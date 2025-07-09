@@ -20,10 +20,13 @@ java {
 repositories {
     mavenLocal()
     mavenCentral()
+    // AdvancedSlimePaper
+    maven("https://repo.infernalsuite.com/repository/maven-snapshots/")
+    // fo fix the Flow-NBT errors when building for AdvancedSlimePaper
+    maven("https://repo.rapture.pw/repository/maven-releases/")
+
     maven("https://jitpack.io")
     maven("https://maven.enginehub.org/repo/")
-    maven("https://maven.citizensnpcs.co/repo")
-    maven("https://repo.repsy.io/mvn/jannyboy11/minecraft")
     maven("https://mvn.lumine.io/repository/maven-public/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://repo.dmulloy2.net/repository/public/")
@@ -31,7 +34,13 @@ repositories {
 
 dependencies {
     paperweight.paperDevBundle(paperVersion)
+
+    compileOnly("com.infernalsuite.aswm:api:3.0.0-SNAPSHOT")
+    implementation("com.infernalsuite.aswm:loaders:3.0.0-SNAPSHOT")
+
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:dev-all")
+
+    api("dev.morphia.morphia:morphia-core:2.4.14")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
@@ -47,12 +56,13 @@ dependencies {
 tasks {
     shadowJar {
         relocate("org.reflections", "gg.mylittleplanet.reflections")
+        relocate("dev.morphia", "gg.mylittleplanet.morphia")
+        relocate("com.infernalsuite.aswm.loaders", "gg.mylittleplanet.aswm.loaders")
     }
 
     build {
         dependsOn(reobfJar)
         dependsOn(shadowJar)
-
     }
 
     compileJava {

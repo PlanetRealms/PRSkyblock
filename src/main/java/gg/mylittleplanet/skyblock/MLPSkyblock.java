@@ -1,6 +1,9 @@
 package gg.mylittleplanet.skyblock;
 
 import com.google.gson.Gson;
+import com.infernalsuite.aswm.api.AdvancedSlimePaperAPI;
+import com.infernalsuite.aswm.api.loaders.SlimeLoader;
+import com.infernalsuite.aswm.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -34,6 +37,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private final Set<Listener> listeners = new HashSet<>();
     private Gson gson;
     private MLPSounds sounds;
+    private SlimeLoader slimeLoader;
+    private final AdvancedSlimePaperAPI slimePaperAPI = AdvancedSlimePaperAPI.instance();
 
     @Override
     public void onLoad() {
@@ -44,8 +49,10 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onEnable() {
         this.gson = GsonHandler.withAnnotations().create();
 
-        this.initializeManagers();
         this.initializeConfigClasses();
+
+        this.initializeSlimeWorldManager();
+        this.initializeManagers();
 
         this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
         this.listeners.addAll(MLPAnnotationsReflection.registerListeners(this, this.getClass().getPackageName()));
@@ -65,6 +72,19 @@ public final class MLPSkyblock extends JavaPlugin {
 
         final Set<Class<?>> configClasses = reflections.getTypesAnnotatedWith(ConfigPropertyClass.class);
         configClasses.forEach(InitializeStatic::initializeAll);
+    }
+
+    private void initializeSlimeWorldManager() {
+        this.slimeLoader = new MongoLoader(
+                WorldManagerConfig.MongoDB.DATABASE.getValue(),
+                WorldManagerConfig.MongoDB.COLLECTION.getValue(),
+                WorldManagerConfig.MongoDB.USERNAME.getValue(),
+                WorldManagerConfig.MongoDB.PASSWORD.getValue(),
+                WorldManagerConfig.MongoDB.AUTH.getValue(),
+                WorldManagerConfig.MongoDB.HOST.getValue(),
+                WorldManagerConfig.MongoDB.PORT.getValue(),
+                WorldManagerConfig.MongoDB.URI.getValue()
+        );
     }
 
     private void initializeManagers() {

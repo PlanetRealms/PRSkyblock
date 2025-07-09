@@ -1,0 +1,9 @@
+mongodb:
+  host: 127.0.0.1
+  port: 27017
+  auth: mylittleplanet
+  username: worldmanager
+  password: worldmanager
+  database: mylittleplanet
+  collection: worlds
+  uri: ''
