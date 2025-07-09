@@ -1,0 +1,91 @@
+plugins {
+    `java-library`
+    `maven-publish`
+    id("io.freefair.lombok") version "8.14"
+    id("io.papermc.paperweight.userdev") version "1.7.3"
+    id("com.gradleup.shadow") version "9.0.0-rc1"
+}
+
+group = "gg.mylittleplanet"
+version = "1.0.0-SNAPSHOT"
+description = "Core plugin for MLP"
+val javaVersion = 21
+val apiVersion = "1.21"
+val paperVersion = "1.21.1-R0.1-SNAPSHOT"
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven("https://jitpack.io")
+    maven("https://maven.enginehub.org/repo/")
+    maven("https://maven.citizensnpcs.co/repo")
+    maven("https://repo.repsy.io/mvn/jannyboy11/minecraft")
+    maven("https://mvn.lumine.io/repository/maven-public/")
+    maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
+    maven("https://repo.dmulloy2.net/repository/public/")
+}
+
+dependencies {
+    paperweight.paperDevBundle(paperVersion)
+    compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:dev-all")
+
+    compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
+
+    implementation("org.reflections:reflections:0.10.2")
+
+    // don't update cuz 1.7.2 imports spigot API as well
+    compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
+    compileOnly("me.clip:placeholderapi:2.11.6")
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
+    compileOnly("com.comphenix.protocol:ProtocolLib:5.3.0")
+}
+
+tasks {
+    shadowJar {
+        relocate("org.reflections", "gg.mylittleplanet.reflections")
+    }
+
+    build {
+        dependsOn(reobfJar)
+        dependsOn(shadowJar)
+
+    }
+
+    compileJava {
+        options.encoding = Charsets.UTF_8.name()
+
+        options.release.set(javaVersion)
+    }
+    javadoc {
+        options.encoding = Charsets.UTF_8.name()
+    }
+    processResources {
+        filteringCharset = Charsets.UTF_8.name()
+        val props = mapOf(
+                "name" to project.name,
+                "version" to project.version,
+                "description" to project.description,
+                "apiVersion" to apiVersion
+        )
+        inputs.properties(props)
+        filesMatching("plugin.yml") {
+            expand(props)
+        }
+    }
+}
+
+tasks.withType<JavaCompile> {
+    options.compilerArgs.addAll(listOf("-Xdiags:verbose", "-Xlint:deprecation", "-Xlint:unchecked"))
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+        }
+    }
+}
