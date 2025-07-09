@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -16,6 +15,4 @@ public class MLPConfig {
         final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml"));
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
-
-    public static final ConfigProperty<Integer> MAX_BACKUP_FILES = new ConfigProperty<>(CONFIG_FILE, "max-backup-files");
 }
