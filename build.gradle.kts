@@ -11,7 +11,7 @@ version = "1.0.0-SNAPSHOT"
 description = "Core plugin for MLP"
 val javaVersion = 21
 val apiVersion = "1.21"
-val paperVersion = "1.21.1-R0.1-SNAPSHOT"
+val paperVersion = "1.21.3-R0.1-SNAPSHOT"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
