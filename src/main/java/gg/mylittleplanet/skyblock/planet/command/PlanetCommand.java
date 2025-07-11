@@ -1,16 +1,19 @@
 package gg.mylittleplanet.skyblock.planet.command;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.command.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPCommand
 public class PlanetCommand extends CommandAPICommand {
-    private final PlanetWorldManager planetWorldManager = MLPSkyblock.INSTANCE.getPlanetWorldManager();
+    private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     public PlanetCommand() {
         super("planet");
@@ -24,9 +27,11 @@ public class PlanetCommand extends CommandAPICommand {
                             planetWorldManager.createPlanetWorld(sender.getUniqueId(), template).thenAccept(world -> {
                                 if (world == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_LOAD_ERROR.getValue()));
+                                    sounds.get("planet-load-error").play(sender);
                                     return;
                                 }
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.getValue()));
+                                sounds.get("planet-creation-success").play(sender);
                             });
                         })
                 )
@@ -36,10 +41,12 @@ public class PlanetCommand extends CommandAPICommand {
                             planetWorldManager.getPlanetWorld(sender.getUniqueId()).thenAccept(world -> {
                                 if (world == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
 
                                 sender.teleportAsync(world.getSpawnLocation());
+                                sounds.get("planet-home");
                             });
                         })
                 );

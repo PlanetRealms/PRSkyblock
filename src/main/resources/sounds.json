@@ -1,0 +1,22 @@
+{
+  "planet-create": {
+    "sound": "minecraft:block.beacon.activate",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "planet-home": {
+    "sound": "minecraft:block.note_block.chime",
+    "volume": 0.8,
+    "pitch": 1.2
+  },
+  "planet-not-created": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 0.7,
+    "pitch": 0.5
+  },
+  "planet-load-error": {
+    "sound": "minecraft:entity.item.break",
+    "volume": 0.8,
+    "pitch": 0.7
+  }
+}
