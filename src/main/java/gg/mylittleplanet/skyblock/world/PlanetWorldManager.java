@@ -24,7 +24,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -146,6 +145,7 @@ public class PlanetWorldManager {
                     taskScheduler.schedule(Tasks.sync(plugin, ctx ->
                             worldFuture.complete(slimePaperAPI.loadWorld(world, true))
                     ));
+                    // FIXME maybe this will be blocking!
                     return worldFuture.join();
                 } catch (NewerFormatException | CorruptedWorldException | IOException e) {
                     logger.log(Level.WARNING, "Failed to load player planet: " + e.getMessage(), e);
@@ -158,10 +158,14 @@ public class PlanetWorldManager {
                 logger.log(Level.WARNING, "Thread interrupted while waiting for start worlds", e);
                 return null;
             }
+        }).exceptionally(ex -> {
+            logger.log(Level.SEVERE, "Error retrieving planet world for UUID: " + uuid, ex);
+            return null;
         });
     }
 
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
+        // First do the async work
         return CompletableFuture.supplyAsync(() -> {
             try {
                 if (!startWorldsLoaded || startWorlds.isEmpty()) {
@@ -169,43 +173,40 @@ public class PlanetWorldManager {
                     return null;
                 }
 
-                // Select a random start world template
                 final SlimeWorld selectedTemplate = startWorlds.get(templateName);
+
                 if (selectedTemplate == null) {
                     logger.warning("Selected start world template '" + templateName + "' does not exist.");
                     return null;
                 }
-                final String selectedTemplateName = selectedTemplate.getName();
 
-                // Create a new world for the player based on the selected start world
-                final SlimeWorld newWorld = selectedTemplate.clone(uuid.toString(), slimeLoader);
-                // Create a latch to synchronize between threads
-
-                final CountDownLatch latch = new CountDownLatch(1);
-                final AtomicReference<SlimeWorldInstance> worldRef = new AtomicReference<>();
-
-                System.out.println("1");
-                taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
-                    try {
-                        System.out.println("2");
-                        final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
-                        logger.info("Created new planet for player: " + uuid + " using template: " + selectedTemplateName);
-                        worldRef.set(loadedWorld);
-                        System.out.println("3");
-                    } finally {
-                        latch.countDown();
-                        System.out.println("4");
-                    }
-                }));
-                // Wait for the sync task to complete
-                System.out.println("5");
-                latch.await();
-                System.out.println("6");
-                return worldRef.get();
-            } catch (IOException | WorldAlreadyExistsException | InterruptedException e) {
+                return selectedTemplate.clone(uuid.toString(), slimeLoader);
+            } catch (IOException | WorldAlreadyExistsException e) {
                 logger.log(Level.SEVERE, "Failed to create planet for player: " + uuid, e);
                 return null;
             }
+        }).thenCompose(newWorld -> {
+            // Then switch to sync for world loading
+            if (newWorld == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+
+            final CompletableFuture<SlimeWorldInstance> future = new CompletableFuture<>();
+            taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+                try {
+                    final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
+                    logger.info("Created new planet for player: " + uuid + " using template: " + newWorld.getName());
+                    future.complete(loadedWorld);
+                } catch (Exception e) {
+                    logger.log(Level.SEVERE, "Failed to load world for player: " + uuid, e);
+                    future.complete(null);
+                }
+            }));
+
+            return future;
+        }).exceptionally(ex -> {
+            logger.log(Level.SEVERE, "Error creating planet world for UUID: " + uuid, ex);
+            return null;
         });
     }
 
@@ -231,6 +232,7 @@ public class PlanetWorldManager {
                                 unloadedWorldFuture.complete(Bukkit.unloadWorld(worldName, false))
                         ));
                         logger.info("Saved world for player: " + uuid);
+                        // FIXME this might be blocking!
                         return unloadedWorldFuture.join();
                     } else {
                         logger.info("Saved world for player: " + uuid + " without unloading.");
@@ -241,6 +243,9 @@ public class PlanetWorldManager {
                 logger.log(Level.SEVERE, "Error saving world for player: " + uuid, e);
                 return false;
             }
+        }).exceptionally(ex -> {
+            logger.log(Level.SEVERE, "Error saving world for UUID: " + uuid, ex);
+            return false;
         });
     }
 
@@ -248,6 +253,7 @@ public class PlanetWorldManager {
      * Synchronously saves all player worlds.
      * This method iterates through all loaded worlds and saves them.
      * It is intended to be called when the server is shutting down otherwise it can be done asynchronously.
+     *
      * @see #saveWorldAsync(UUID, boolean)
      */
     // FIXME it gets stuck here onDisable
@@ -262,6 +268,7 @@ public class PlanetWorldManager {
                 continue;
             }
             try {
+                // FIXME this might be blocking!
                 this.saveWorldAsync(uuid, false).join();
             } catch (IllegalArgumentException e) {
                 logger.severe("Failed to save world sync for player " + uuid + ": " + e.getMessage());

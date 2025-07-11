@@ -32,22 +32,16 @@ public class PlanetCommand extends CommandAPICommand {
 
                             final PlanetData planetData = new PlanetData(sender.getUniqueId(), template);
                             planetManager.createNewPlanetAsync(planetData).thenAccept(planet -> {
-                                System.out.println("PLANET CREATED SUCCESSFULLY = " + planet);
                                 if (planet == null) {
-                                    System.out.println("00");
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_LOAD_ERROR.getValue()));
                                     sounds.get("planet-load-error").play(sender);
                                     return;
                                 }
-                                System.out.println("01");
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.getValue()));
                                 sounds.get("planet-creation-success").play(sender);
-                                System.out.println("02");
 
                                 final MLPPlayer player = playerManager.get(sender.getUniqueId());
-                                System.out.println("03");
                                 planet.joinPlayer(player);
-                                System.out.println("04");
                             });
                         })
                 )

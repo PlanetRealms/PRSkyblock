@@ -64,6 +64,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
             future.complete(planetInstance);
         }).exceptionally(ex -> {
+            logger.log(Level.SEVERE, "Failed to resolve planet with ID: " + planetId, ex);
             future.completeExceptionally(ex);
             return null;
         });
@@ -83,9 +84,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         final UUID planetId = planetData.getPlanetId();
 
-        System.out.println("BEFORE CREATE PLANET");
-        planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName()).thenAccept(world -> {
-            System.out.println("AFTER CREATE PLANET = " + world);
+        planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName()).thenAcceptAsync(world -> {
             if (world == null) {
                 future.complete(null);
                 return;

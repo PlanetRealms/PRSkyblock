@@ -31,12 +31,10 @@ public class PlanetInstance {
     public boolean joinPlayer(@NotNull MLPPlayer mlpPlayer) {
         final UUID playerId = mlpPlayer.getPlayerId();
         final Player player = mlpPlayer.getOnlinePlayer();
-        System.out.println("OFFLINE PLAYER? " + (player == null));
         if (player == null) return false;
 
         player.teleportAsync(this.getSavedPlayerLocation(playerId));
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
-        System.out.println("JOINED WTF");
 
         return true;
     }
