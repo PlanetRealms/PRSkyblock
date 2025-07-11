@@ -17,6 +17,7 @@ import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MorphiaHandler;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -48,9 +49,11 @@ public final class MLPSkyblock extends JavaPlugin {
     private final Set<Listener> listeners = new HashSet<>();
     private Gson gson;
     private MLPSounds sounds;
-    private Datastore datastore;
+    private Datastore mongoDatastore;
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
+
+    private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
 
     @Override
@@ -138,7 +141,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 .storeNulls(true)
                 .build();
 
-        this.datastore = Morphia.createDatastore(mongoClient, MongoDB.DATABASE.getValue(), mapperOptions);
+        this.mongoDatastore = Morphia.createDatastore(mongoClient, MongoDB.DATABASE.getValue(), mapperOptions);
     }
 
     private void initializeSlimeWorldManager() {
@@ -157,6 +160,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, this.dataSavingManager, this.gson);
         this.planetWorldManager = new PlanetWorldManager(this);
+        this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
     }
 
     public void registerCommand(@NotNull CommandAPICommand command) {
@@ -180,6 +184,7 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void saveData() {
-        // FIXME save all worlds with blocking thread
+        this.planetWorldManager.saveAllWorldsSync();
+        this.playerManager.saveAction();
     }
 }

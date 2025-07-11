@@ -25,7 +25,7 @@ public class PlanetCommand extends CommandAPICommand {
                             final String template = args.getUnchecked(0);
                             assert template != null;
 
-                            planetWorldManager.createPlanetWorld(sender.getUniqueId(), template).thenAccept(world -> {
+                            planetWorldManager.createPlanetWorldAsync(sender.getUniqueId(), template).thenAccept(world -> {
                                 if (world == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_LOAD_ERROR.getValue()));
                                     sounds.get("planet-load-error").play(sender);
@@ -39,7 +39,7 @@ public class PlanetCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("home")
                         .withAliases("go")
                         .executesPlayer((sender, args) -> {
-                            planetWorldManager.getPlanetWorld(sender.getUniqueId()).thenAccept(world -> {
+                            planetWorldManager.getPlanetWorldAsync(sender.getUniqueId()).thenAccept(world -> {
                                 if (world == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
