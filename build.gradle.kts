@@ -57,11 +57,14 @@ tasks {
     shadowJar {
         relocate("org.reflections", "gg.mylittleplanet.reflections")
         relocate("dev.morphia", "gg.mylittleplanet.morphia")
-        relocate("com.infernalsuite.aswm.loaders", "gg.mylittleplanet.aswm.loaders")
+        relocate("com.infernalsuite.asp", "gg.mylittleplanet.asp")
+    }
+
+    assemble {
+        dependsOn(reobfJar)
     }
 
     build {
-        dependsOn(reobfJar)
         dependsOn(shadowJar)
     }
 
