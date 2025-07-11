@@ -3,10 +3,19 @@ package gg.mylittleplanet.skyblock;
 import com.google.gson.Gson;
 import com.infernalsuite.aswm.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.aswm.loaders.mongo.MongoLoader;
+import com.mongodb.ConnectionString;
+import com.mongodb.MongoClientSettings;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import dev.morphia.Datastore;
+import dev.morphia.Morphia;
+import dev.morphia.config.MorphiaConfig;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.database.DatabaseConfig;
+import gg.mylittleplanet.skyblock.database.DatabaseConfig.MongoDB;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -38,6 +47,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private final Set<Listener> listeners = new HashSet<>();
     private Gson gson;
     private MLPSounds sounds;
+    private Datastore datastore;
     private MongoLoader slimeLoader;
     private final AdvancedSlimePaperAPI slimePaperAPI = AdvancedSlimePaperAPI.instance();
     private PlanetWorldManager planetWorldManager;
@@ -54,6 +64,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.initializeConfigClasses();
 
         this.initializeSlimeWorldManager();
+        this.initializeMongoDBAndMorphia();
         this.initializeManagers();
 
         this.loadData();
@@ -76,6 +87,36 @@ public final class MLPSkyblock extends JavaPlugin {
 
         final Set<Class<?>> configClasses = reflections.getTypesAnnotatedWith(ConfigPropertyClass.class);
         configClasses.forEach(InitializeStatic::initializeAll);
+    }
+
+    private void initializeMongoDBAndMorphia() {
+        final String uri = MongoDB.URI.getValue();
+        ConnectionString connectionString;
+        if (uri != null && !uri.isEmpty()) {
+            // Use URI to connect
+            connectionString  = new ConnectionString(uri);
+        } else {
+            // Use individual properties to connect
+            final String host = MongoDB.HOST.getValue();
+            final int port = MongoDB.PORT.getValue();
+            final String username = MongoDB.USERNAME.getValue();
+            final String password = MongoDB.PASSWORD.getValue();
+            final String authDb = MongoDB.AUTH.getValue();
+
+            final String connectionStr = String.format(
+                    "mongodb://%s:%s@%s:%d/?authSource=%s",
+                    username, password, host, port, authDb
+            );
+
+            connectionString = new ConnectionString(connectionStr);
+        }
+
+        final MongoClient mongoClient = MongoClients.create(MongoClientSettings.builder()
+                .applyConnectionString(connectionString)
+                .build());
+        final MorphiaConfig morphiaConfig = MorphiaConfig.load(DatabaseConfig.CONFIG_FILE.getAbsolutePath());
+
+        this.datastore = Morphia.createDatastore(mongoClient, morphiaConfig);
     }
 
     private void initializeSlimeWorldManager() {
