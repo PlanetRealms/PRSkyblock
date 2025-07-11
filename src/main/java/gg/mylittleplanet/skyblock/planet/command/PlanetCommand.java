@@ -39,9 +39,12 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.getValue()));
                                 sounds.get("planet-creation-success").play(sender);
+                                System.out.println("1");
 
                                 final MLPPlayer player = playerManager.get(sender.getUniqueId());
+                                System.out.println("2");
                                 planet.joinPlayer(player);
+                                System.out.println("3");
                             });
                         })
                 )

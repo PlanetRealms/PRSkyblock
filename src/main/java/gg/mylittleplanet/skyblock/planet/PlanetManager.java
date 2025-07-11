@@ -83,7 +83,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         final UUID planetId = planetData.getPlanetId();
 
+        System.out.println("BEFORE CREATE PLANET");
         planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName()).thenAccept(world -> {
+            System.out.println("AFTER CREATE PLANET");
             if (world == null) {
                 future.complete(null);
                 return;
@@ -92,7 +94,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = new PlanetInstance(world, planetData);
             this.add(planetId, planetInstance);
 
-            // Save the planet data to the database
+            // Save the planet data to the cache and database
+            planetDataManager.add(planetId, planetData);
             planetDataManager.savePlanet(planetData);
 
             future.complete(planetInstance);
@@ -115,6 +118,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     public void shutdownPlanetsForPlayer(@NotNull UUID playerId) {
         final Set<PlanetData> planetDataList = planetDataManager.getPlanetsInvolvingPlayer(playerId);
         System.out.println("PLANET DATA LIST: " + planetDataList.size());
+        System.out.println("ALL PLANETS DATA LIST " + planetDataManager.getMap());
 
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();
@@ -122,7 +126,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
                         .filter(player -> !playerId.equals(player.getUniqueId()))
                         .count();
-                System.out.println("OLINE MEMBERS: " + onlineMembers);
+                System.out.println("ONLINE MEMBERS: " + onlineMembers);
 
                 // the planet can be unloaded if there are no online members except the leaving player
                 if (onlineMembers == 0) {

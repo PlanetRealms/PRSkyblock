@@ -181,10 +181,16 @@ public class PlanetWorldManager {
                 final CompletableFuture<SlimeWorldInstance> worldFuture = new CompletableFuture<>();
 
                 taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+                    System.out.println("HUUUH");
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
                     logger.info("Created new planet for player: " + uuid + " using template: " + selectedTemplateName);
+                    System.out.println("WTFFFF");
                     worldFuture.complete(loadedWorld);
+                    System.out.println("OK...");
                 }));
+
+                // FIXME never reaches here
+                System.out.println("UUGGHGH");
 
                 return worldFuture.join();
             } catch (IOException | WorldAlreadyExistsException e) {
@@ -235,6 +241,7 @@ public class PlanetWorldManager {
      * It is intended to be called when the server is shutting down otherwise it can be done asynchronously.
      * @see #saveWorldAsync(UUID, boolean)
      */
+    // FIXME it gets stuck here onDisable
     public void saveAllWorldsSync() {
         // Save all player worlds
         for (SlimeWorldInstance world : slimePaperAPI.getLoadedWorlds()) {

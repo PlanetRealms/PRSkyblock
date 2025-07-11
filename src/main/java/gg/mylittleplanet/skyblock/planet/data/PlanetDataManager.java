@@ -43,7 +43,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     public void scheduleSaving(@NotNull Runnable saveAction) {
         INSTANCE.getTaskScheduler().schedule(
                 Tasks.timerAsync(INSTANCE, 600, 600, ctx ->
-                        this.getValues().forEach(this::savePlanet)
+                        saveAction.run()
                 )
         );
     }

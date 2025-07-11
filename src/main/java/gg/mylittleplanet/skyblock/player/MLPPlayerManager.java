@@ -71,7 +71,11 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
             if (player == null) {
                 player = new MLPPlayer(uuid);
                 this.add(uuid, player);
-                this.savePlayer(player);
+
+                final MLPPlayer finalPlayer = player;
+                INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx ->
+                        this.savePlayer(finalPlayer)
+                ));
             } else {
                 // Add to our in-memory map if loaded from database
                 // will be automatically saved to db in the next save cycle
