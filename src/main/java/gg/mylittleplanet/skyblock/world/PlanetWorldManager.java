@@ -23,10 +23,36 @@ import java.util.concurrent.CountDownLatch;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Manages player-specific Skyblock worlds (planets) using the Advanced Slime Paper API.
+ *
+ * <p>This manager handles world creation and loading through a template-based approach:
+ * a "start world" template is loaded once and cloned for new players. After initial creation,
+ * player worlds are loaded directly from MongoDB using the player's UUID.</p>
+ *
+ * <p><b>Usage:</b></p>
+ * <ol>
+ *   <li>Call {@link #loadStartWorldAsync()} during plugin initialization</li>
+ *   <li>Use {@link #getPlayerPlanetWorld(UUID)} to retrieve/create player worlds</li>
+ * </ol>
+ *
+ * <p><b>World Loading Logic:</b></p>
+ * <ul>
+ *   <li>First time: Clones the start world template for the player</li>
+ *   <li>Subsequent times: Loads the existing world from MongoDB</li>
+ * </ul>
+ *
+ * <p><b>Threading:</b> World operations are performed asynchronously to prevent server lag,
+ * with proper synchronization for Bukkit world loading. A latch ensures the start world
+ * is loaded before any player operations.</p>
+ *
+ * <p><b>Error Handling:</b> Returns null for failed operations. If the start world fails
+ * to load, the plugin is disabled.</p>
+ */
 public class PlanetWorldManager {
     private final @NotNull MLPSkyblock plugin;
     private final @NotNull Logger logger;
-    private final @NotNull TaskScheduler scheduler;
+    private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull MongoLoader slimeLoader;
     private final @NotNull AdvancedSlimePaperAPI slimePaperAPI;
     private SlimeWorld startWorld;
@@ -36,12 +62,13 @@ public class PlanetWorldManager {
     public PlanetWorldManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
         this.logger = plugin.getLogger();
+        this.taskScheduler = plugin.getTaskScheduler();
         this.slimeLoader = plugin.getSlimeLoader();
         this.slimePaperAPI = plugin.getSlimePaperAPI();
     }
 
     public void loadStartWorldAsync() {
-        scheduler.schedule(Tasks.async(plugin, ctx -> {
+        taskScheduler.schedule(Tasks.async(plugin, ctx -> {
             final String worldName = WorldManagerConfig.START_WORLD_NAME.getValue();
             try {
                 this.startWorld = slimePaperAPI.readWorld(slimeLoader, worldName, false, new SlimePropertyMap());
@@ -67,18 +94,19 @@ public class PlanetWorldManager {
                     return null;
                 }
 
-                System.out.println("PROPERTY MAP: " + new SlimePropertyMap().toCompound());
+                System.out.println("PROPERTY MAP: " + new SlimePropertyMap().getProperties());
                 try {
                     final SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, uuid.toString(), false, new SlimePropertyMap());
                     // Convert SlimeWorld to Bukkit World and return it
-                    scheduler.schedule(Tasks.sync(plugin, ctx -> {
+                    final CompletableFuture<World> worldFuture = new CompletableFuture<>();
+                    taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                         final SlimeWorld loadedWorld = slimePaperAPI.loadWorld(world, true);
-                        return Bukkit.getWorld(loadedWorld.getName());
+                        worldFuture.complete(Bukkit.getWorld(loadedWorld.getName()));
                     }));
+                    return worldFuture.join();
                 } catch (UnknownWorldException e) {
-                    // FIXME create a new world
                     logger.info("Player planet not found, creating new planet for player: " + uuid);
-                    final World newWorld = this.createStartWorldForPlayer(uuid);
+                    final World newWorld = this.createStartWorldForPlayer(uuid).join();
                     if (newWorld != null) {
                         return newWorld;
                     } else {
@@ -107,16 +135,63 @@ public class PlanetWorldManager {
 
                 // Create a new world for the player based on the start world
                 final SlimeWorld newWorld = startWorld.clone(uuid.toString(), slimeLoader);
-                scheduler.schedule(Tasks.sync(plugin, ctx -> {
+                final CompletableFuture<World> worldFuture = new CompletableFuture<>();
+                taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                     final SlimeWorld loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
 
                     logger.info("Created new planet for player: " + uuid);
-                    return Bukkit.getWorld(loadedWorld.getName());
-                });
+                    worldFuture.complete(Bukkit.getWorld(loadedWorld.getName()));
+                }));
+                return worldFuture.join();
             } catch (IOException | WorldAlreadyExistsException e) {
                 logger.log(Level.SEVERE, "Failed to create planet for player: " + uuid, e);
                 return null;
             }
         });
+    }
+
+    public @NotNull CompletableFuture<@NotNull Boolean> saveWorldForPlayer(@NotNull UUID uuid, boolean unload) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                final String worldName = uuid.toString();
+                final SlimeWorld slimeWorld = slimePaperAPI.getLoadedWorld(worldName);
+                if (slimeWorld != null) {
+                    slimePaperAPI.saveWorld(slimeWorld);
+                    if (unload) {
+                        final CompletableFuture<Boolean> unloadedWorldFuture = new CompletableFuture<>();
+                        taskScheduler.schedule(Tasks.sync(plugin, ctx ->
+                                unloadedWorldFuture.complete(Bukkit.unloadWorld(worldName, false))
+                        ));
+                        logger.info("Saved world for player: " + uuid);
+                        return unloadedWorldFuture.join();
+                    } else {
+                        logger.info("Saved world for player: " + uuid + " without unloading.");
+                        return true;
+                    }
+                } else {
+                    logger.warning("World for player " + uuid + " does not exist, cannot save.");
+                    return false;
+                }
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Error saving world for player: " + uuid, e);
+                return false;
+            }
+        });
+    }
+
+    public void unLoadWorldForPlayer(@NotNull UUID uuid) {
+        taskScheduler.schedule(Tasks.async(plugin, ctx -> {
+            try {
+                final String worldName = uuid.toString();
+                if (Bukkit.getWorld(worldName) != null) {
+                    Bukkit.unloadWorld(worldName, false);
+                    logger.info("Unloaded world for player: " + uuid);
+                } else {
+                    logger.warning("World for player " + uuid + " does not exist, cannot unload.");
+                }
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Error unloading world for player: " + uuid, e);
+            }
+        }));
     }
 }
