@@ -94,7 +94,6 @@ public class PlanetWorldManager {
                     return null;
                 }
 
-                System.out.println("PROPERTY MAP: " + new SlimePropertyMap().getProperties());
                 try {
                     final SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, uuid.toString(), false, new SlimePropertyMap());
                     // Convert SlimeWorld to Bukkit World and return it
