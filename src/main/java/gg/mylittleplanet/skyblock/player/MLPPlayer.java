@@ -1,12 +1,8 @@
 package gg.mylittleplanet.skyblock.player;
 
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
-import dev.morphia.annotations.Reference;
+import dev.morphia.annotations.*;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -23,10 +19,12 @@ import java.util.*;
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MLPPlayer {
     @Id
-    private final @NotNull UUID playerId;
-    // FIXME always set the name on player join
+    private UUID playerId;
+    // player name is always set again on each player join
+    @Indexed
     private @NotNull String playerName;
     // A set of planets this player is a member of
     @Reference
