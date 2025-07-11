@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet;
+package gg.mylittleplanet.skyblock.planet.data;
 
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;

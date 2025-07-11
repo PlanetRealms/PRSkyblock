@@ -3,8 +3,7 @@ package gg.mylittleplanet.skyblock.player;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
-import gg.mylittleplanet.skyblock.planet.Planet;
-import lombok.AllArgsConstructor;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +15,6 @@ import java.util.UUID;
 @Entity("players")
 @Getter
 @Setter
-@AllArgsConstructor
 public class MLPPlayer {
     @Id
     private final @NotNull UUID playerId;
@@ -24,7 +22,7 @@ public class MLPPlayer {
     private @NotNull String playerName;
     // A set of planets this player is a member of
     @Reference
-    private @NotNull Set<@NotNull Planet> memberPlanets;
+    private @NotNull Set<@NotNull PlanetData> memberPlanets;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
