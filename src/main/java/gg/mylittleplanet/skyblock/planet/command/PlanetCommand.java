@@ -17,7 +17,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class PlanetCommand extends CommandAPICommand {
-    // FIXME planet manager should be used here instead
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();

@@ -9,6 +9,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+/**
+ * Handles player login and logout events to manage player data.
+ * This listener preloads player data on login and saves it on logout.
+ */
 @MLPListener
 public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
@@ -26,5 +30,6 @@ public class MLPPlayerListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
 
         playerManager.savePlayer(mlpPlayer);
+        playerManager.removeFromCache(player.getUniqueId());
     }
 }

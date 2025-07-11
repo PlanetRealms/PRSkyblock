@@ -72,6 +72,11 @@ public class PlanetWorldManager {
         this.slimePaperAPI = plugin.getSlimePaperAPI();
     }
 
+    /**
+     * Asynchronously loads the configured start world templates.
+     * This method should be called during plugin initialization to ensure
+     * that start worlds are available before any player operations.
+     */
     public void loadStartWorldsAsync() {
         taskScheduler.schedule(Tasks.async(plugin, ctx -> {
             try {
@@ -108,6 +113,14 @@ public class PlanetWorldManager {
         }));
     }
 
+    /**
+     * Asynchronously retrieves or creates a player-specific planet world.
+     * If the world is already loaded, it returns it immediately.
+     * If not, it loads the world from MongoDB. If the world is not found on the database it will return null.
+     *
+     * @param uuid The UUID of the player whose planet world is requested
+     * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if the world is not found on the database or loading fails.
+     */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorldAsync(@NotNull UUID uuid) {
         if (slimePaperAPI.getLoadedWorld(uuid.toString()) != null) {
             // If the world is already loaded, return it immediately
@@ -181,6 +194,15 @@ public class PlanetWorldManager {
         });
     }
 
+    /**
+     * Asynchronously saves a player's world and optionally unloads it from the server.
+     * This method saves the world to MongoDB and can unload it if specified.
+     *
+     * @param uuid   The UUID of the player whose world is to be saved
+     * @param unload Whether to unload the world after saving
+     * @return A CompletableFuture that resolves to true if the save was successful, false otherwise
+     * @see #saveAllWorldsSync()
+     */
     public @NotNull CompletableFuture<@NotNull Boolean> saveWorldAsync(@NotNull UUID uuid, boolean unload) {
         return CompletableFuture.supplyAsync(() -> {
             try {
@@ -207,6 +229,12 @@ public class PlanetWorldManager {
         });
     }
 
+    /**
+     * Synchronously saves all player worlds.
+     * This method iterates through all loaded worlds and saves them.
+     * It is intended to be called when the server is shutting down otherwise it can be done asynchronously.
+     * @see #saveWorldAsync(UUID, boolean)
+     */
     public void saveAllWorldsSync() {
         // Save all player worlds
         for (SlimeWorldInstance world : slimePaperAPI.getLoadedWorlds()) {

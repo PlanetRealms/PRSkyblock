@@ -103,7 +103,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * <p>
      * This creates a map of UUID to the requested field value.
      *
-     * @param fieldName The name of the field to extract (e.g., "exp", "crystals", "prestige")
+     * @param fieldName The name of the field to extract
      * @param <T>       The type of the field value
      * @return A map of player UUIDs to their field values
      */

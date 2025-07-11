@@ -56,12 +56,12 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     }
 
     /**
-     * Gets or creates an Planet for the given UUID.
+     * Gets or creates a Planet for the given UUID.
      * This method properly uses loadPartial to efficiently load a planet from the database
      * only when needed, instead of loading all planets or relying on a potentially incomplete cache.
      *
      * @param uuid The planet UUID
-     * @return The existing or new Planet instance
+     * @return The existing planet data instance, or null if not found
      */
     @Override
     public @Nullable PlanetData get(@NotNull UUID uuid) {
@@ -104,7 +104,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
      * <p>
      * This creates a map of UUID to the requested field value.
      *
-     * @param fieldName The name of the field to extract (e.g., "exp", "crystals", "prestige")
+     * @param fieldName The name of the field to extract
      * @param <T>       The type of the field value
      * @return A map of planet UUIDs to their field values
      */

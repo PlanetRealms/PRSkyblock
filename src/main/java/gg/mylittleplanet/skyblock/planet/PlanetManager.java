@@ -14,6 +14,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Combines the usage of world and data managers to have a complete control over planets.
+ * This manager handles the creation, retrieval, and shutdown of planets.
+ */
 public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull MLPSkyblock plugin;
     private final @NotNull Logger logger;
@@ -27,6 +31,14 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetWorldManager = plugin.getPlanetWorldManager();
     }
 
+    /**
+     * Checks if a planet with the given ID exists in the cache.
+     * If the planet is not in the cache, it will check the database and resolve all the data
+     * which are then put into a new instance of PlanetInstance.
+     *
+     * @param planetId The UUID of the planet to check
+     * @return true if the planet exists, false otherwise
+     */
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolvePlanetAsync(@NotNull UUID planetId) {
         if (this.has(planetId)) {
             final PlanetInstance planetInstance = this.get(planetId);
@@ -59,6 +71,13 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         return future;
     }
 
+    /**
+     * Creates a new planet asynchronously based on the provided planet data.
+     * This method will create a new world for the planet and save the planet data to the database.
+     *
+     * @param planetData The data for the new planet
+     * @return A CompletableFuture that will complete with the created PlanetInstance or null if creation failed
+     */
     public @NotNull CompletableFuture<@Nullable PlanetInstance> createNewPlanetAsync(@NotNull PlanetData planetData) {
         final CompletableFuture<PlanetInstance> future = new CompletableFuture<>();
 
@@ -86,23 +105,33 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         return future;
     }
 
+    /**
+     * Shuts down all planets which involve the given player and are no longer in use.
+     * Planets are considered no longer in use if there are no online members left except the player in question.
+     * This will save the planet data and remove it from the cache if there are no online members left.
+     *
+     * @param playerId The UUID of the player whose planets should be shut down
+     */
     public void shutdownPlanetsForPlayer(@NotNull UUID playerId) {
         final Set<PlanetData> planetDataList = planetDataManager.getPlanetsInvolvingPlayer(playerId);
 
         for (PlanetData planetData : planetDataList) {
-            this.resolvePlanetAsync(planetData.getPlanetId()).thenAccept(planetInstance -> {
+            final UUID planetId = planetData.getPlanetId();
+            this.resolvePlanetAsync(planetId).thenAccept(planetInstance -> {
                 final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
                         .filter(player -> !playerId.equals(player.getUniqueId()))
                         .count();
 
                 // the planet can be unloaded if there are no online members except the leaving player
-                if (onlineMembers == 0)
+                if (onlineMembers == 0) {
                     planetDataManager.savePlanet(planetData);
+                    planetDataManager.removeFromCache(playerId);
+                }
 
-                planetWorldManager.saveWorldAsync(planetData.getPlanetId(), true);
+                planetWorldManager.saveWorldAsync(planetId, true);
 
-                this.remove(planetData.getPlanetId());
-                logger.info("Shutting down planet with ID: " + planetData.getPlanetId());
+                this.remove(playerId);
+                logger.info("Shut down planet with ID: " + planetData);
             });
         }
     }

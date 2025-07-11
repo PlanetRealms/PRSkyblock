@@ -21,7 +21,7 @@ public class PlanetData {
     private final @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
     private final @NotNull Set<@NotNull UUID> members;
     // if null the planet doesn't have any public warp
-    private final @Nullable PlanetSpawn planetSpawn;
+    private final @Nullable PlanetWarp planetWarp;
     private int planetPoints;
     // used to determine next upgrade
     private int planetLevel;
@@ -31,7 +31,7 @@ public class PlanetData {
         this.templateName = templateName;
         this.savedPlayerLocations = new HashMap<>();
         this.members = new HashSet<>();
-        this.planetSpawn = null; // No public warp by default
+        this.planetWarp = null; // No public warp by default
         this.planetPoints = 0;
         this.planetLevel = 0;
     }

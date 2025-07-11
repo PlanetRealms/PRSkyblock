@@ -9,6 +9,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Handles player quit events to manage planet shutdowns.
+ * This listener ensures that when a player quits, their planets are properly shut down.
+ */
 @MLPListener
 public class PlanetPlayerListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

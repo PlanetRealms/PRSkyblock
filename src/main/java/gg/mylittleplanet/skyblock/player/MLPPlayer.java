@@ -15,6 +15,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+/**
+ * Represents a player in the MLP Skyblock system.
+ * This class is used to store player data
+ */
 @Entity("players")
 @Getter
 @Setter

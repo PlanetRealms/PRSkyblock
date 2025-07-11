@@ -15,6 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Represents a running instance of a planet.
+ */
 @RequiredArgsConstructor
 @Getter
 public class PlanetInstance {
