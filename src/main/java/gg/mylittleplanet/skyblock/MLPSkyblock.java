@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock;
 
 import com.google.gson.Gson;
-import com.infernalsuite.aswm.api.AdvancedSlimePaperAPI;
-import com.infernalsuite.aswm.loaders.mongo.MongoLoader;
+import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
+import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;

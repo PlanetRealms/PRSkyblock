@@ -1,19 +1,19 @@
 package gg.mylittleplanet.skyblock.world;
 
-import com.infernalsuite.aswm.api.AdvancedSlimePaperAPI;
-import com.infernalsuite.aswm.api.exceptions.CorruptedWorldException;
-import com.infernalsuite.aswm.api.exceptions.NewerFormatException;
-import com.infernalsuite.aswm.api.exceptions.UnknownWorldException;
-import com.infernalsuite.aswm.api.exceptions.WorldAlreadyExistsException;
-import com.infernalsuite.aswm.api.world.SlimeWorld;
-import com.infernalsuite.aswm.api.world.properties.SlimePropertyMap;
-import com.infernalsuite.aswm.loaders.mongo.MongoLoader;
+import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
+import com.infernalsuite.asp.api.exceptions.CorruptedWorldException;
+import com.infernalsuite.asp.api.exceptions.NewerFormatException;
+import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
+import com.infernalsuite.asp.api.exceptions.WorldAlreadyExistsException;
+import com.infernalsuite.asp.api.world.SlimeWorld;
+import com.infernalsuite.asp.api.world.SlimeWorldInstance;
+import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
+import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -87,7 +87,7 @@ public class PlanetWorldManager {
                         startWorlds.put(worldName, world);
                         logger.info("Successfully loaded start world: " + worldName);
                         successfullyLoaded++;
-                    } catch (IOException | CorruptedWorldException | NewerFormatException | UnknownWorldException e) {
+                    } catch (CorruptedWorldException | IOException | UnknownWorldException | NewerFormatException e) {
                         logger.log(Level.WARNING, "Failed to load start world '" + worldName + "': " + e.getMessage());
                     }
                 }
@@ -105,7 +105,7 @@ public class PlanetWorldManager {
         }));
     }
 
-    public @NotNull CompletableFuture<@Nullable World> getPlanetWorld(@NotNull UUID uuid) {
+    public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorld(@NotNull UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 // Wait until start worlds are loaded
@@ -119,11 +119,10 @@ public class PlanetWorldManager {
                 try {
                     final SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, uuid.toString(), false, new SlimePropertyMap());
                     // Convert SlimeWorld to Bukkit World and return it
-                    final CompletableFuture<World> worldFuture = new CompletableFuture<>();
-                    taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
-                        final SlimeWorld loadedWorld = slimePaperAPI.loadWorld(world, true);
-                        worldFuture.complete(Bukkit.getWorld(loadedWorld.getName()));
-                    }));
+                    final CompletableFuture<SlimeWorldInstance> worldFuture = new CompletableFuture<>();
+                    taskScheduler.schedule(Tasks.sync(plugin, ctx ->
+                        worldFuture.complete(slimePaperAPI.loadWorld(world, true))
+                    ));
                     return worldFuture.join();
                 } catch (NewerFormatException | CorruptedWorldException | IOException | UnknownWorldException e) {
                     logger.log(Level.WARNING, "Failed to load player planet: " + e.getMessage(), e);
@@ -137,7 +136,7 @@ public class PlanetWorldManager {
         });
     }
 
-    public @NotNull CompletableFuture<@Nullable World> createPlanetWorld(@NotNull UUID uuid, @NotNull String templateName) {
+    public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorld(@NotNull UUID uuid, @NotNull String templateName) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 if (!startWorldsLoaded || startWorlds.isEmpty()) {
@@ -155,12 +154,12 @@ public class PlanetWorldManager {
 
                 // Create a new world for the player based on the selected start world
                 final SlimeWorld newWorld = selectedTemplate.clone(uuid.toString(), slimeLoader);
-                final CompletableFuture<World> worldFuture = new CompletableFuture<>();
+                final CompletableFuture<SlimeWorldInstance> worldFuture = new CompletableFuture<>();
 
                 taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
-                    final SlimeWorld loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
+                    final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
                     logger.info("Created new planet for player: " + uuid + " using template: " + selectedTemplateName);
-                    worldFuture.complete(Bukkit.getWorld(loadedWorld.getName()));
+                    worldFuture.complete(loadedWorld);
                 }));
 
                 return worldFuture.join();

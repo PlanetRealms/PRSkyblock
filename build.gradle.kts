@@ -2,7 +2,7 @@ plugins {
     `java-library`
     `maven-publish`
     id("io.freefair.lombok") version "8.14"
-    id("io.papermc.paperweight.userdev") version "1.7.3"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.17"
     id("com.gradleup.shadow") version "9.0.0-rc1"
 }
 
@@ -11,7 +11,7 @@ version = "1.0.0-SNAPSHOT"
 description = "Core plugin for MLP"
 val javaVersion = 21
 val apiVersion = "1.21"
-val paperVersion = "1.21.3-R0.1-SNAPSHOT"
+val paperVersion = "1.21.4-R0.1-SNAPSHOT"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
@@ -35,8 +35,8 @@ repositories {
 dependencies {
     paperweight.paperDevBundle(paperVersion)
 
-    compileOnly("com.infernalsuite.aswm:api:3.0.0-SNAPSHOT")
-    implementation("com.infernalsuite.aswm:loaders:3.0.0-SNAPSHOT")
+    compileOnly("com.infernalsuite.asp:api:4.0.0-SNAPSHOT")
+    implementation("com.infernalsuite.asp:mongo-loader:4.0.0-SNAPSHOT")
 
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:dev-all")
 

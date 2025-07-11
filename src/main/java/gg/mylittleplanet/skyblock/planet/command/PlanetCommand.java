@@ -12,6 +12,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class PlanetCommand extends CommandAPICommand {
+    // FIXME planet manager should be used here instead
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -45,9 +46,15 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                sender.teleportAsync(world.getSpawnLocation());
+                                // FIXME should TP to the player's last location
+                                sender.teleportAsync(world.getBukkitWorld().getSpawnLocation());
                                 sounds.get("planet-home");
                             });
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("coop")
+                        .executesPlayer((sender, args) -> {
+                            // FIXME finish this. Should take the first member planet from the player data class and tp him to it
                         })
                 );
     }
