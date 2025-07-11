@@ -7,3 +7,5 @@ mongodb:
   database: mylittleplanet
   collection: worlds
   uri: ''
+
+start-world-name: start_world

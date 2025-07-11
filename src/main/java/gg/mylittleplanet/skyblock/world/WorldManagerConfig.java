@@ -1,5 +1,6 @@
-package gg.mylittleplanet.skyblock;
+package gg.mylittleplanet.skyblock.world;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
@@ -26,4 +27,6 @@ public class WorldManagerConfig {
         public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>(CONFIG_FILE, "mongodb.password");
         public static final ConfigProperty<String> URI = new ConfigProperty<>(CONFIG_FILE, "mongodb.uri");
     }
+
+    public static ConfigProperty<String> START_WORLD_NAME = new ConfigProperty<>(CONFIG_FILE, "start-world-name");
 }
