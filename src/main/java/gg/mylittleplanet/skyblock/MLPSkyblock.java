@@ -9,13 +9,13 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import dev.morphia.Datastore;
 import dev.morphia.Morphia;
-import dev.morphia.config.MorphiaConfig;
+import dev.morphia.mapping.MapperOptions;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.database.DatabaseConfig;
-import gg.mylittleplanet.skyblock.database.DatabaseConfig.MongoDB;
+import gg.mylittleplanet.skyblock.database.MorphiaHandler;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -24,6 +24,7 @@ import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
+import org.bson.UuidRepresentation;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -49,12 +50,13 @@ public final class MLPSkyblock extends JavaPlugin {
     private MLPSounds sounds;
     private Datastore datastore;
     private MongoLoader slimeLoader;
-    private final AdvancedSlimePaperAPI slimePaperAPI = AdvancedSlimePaperAPI.instance();
+    private AdvancedSlimePaperAPI slimePaperAPI;
     private PlanetWorldManager planetWorldManager;
 
     @Override
     public void onLoad() {
         INSTANCE = this;
+        this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
     }
 
     @Override
@@ -77,6 +79,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        this.saveData();
         taskScheduler.cancelAllTasks();
     }
 
@@ -94,7 +97,7 @@ public final class MLPSkyblock extends JavaPlugin {
         ConnectionString connectionString;
         if (uri != null && !uri.isEmpty()) {
             // Use URI to connect
-            connectionString  = new ConnectionString(uri);
+            connectionString = new ConnectionString(uri);
         } else {
             // Use individual properties to connect
             final String host = MongoDB.HOST.getValue();
@@ -111,12 +114,31 @@ public final class MLPSkyblock extends JavaPlugin {
             connectionString = new ConnectionString(connectionStr);
         }
 
+        // Create MongoDB client
         final MongoClient mongoClient = MongoClients.create(MongoClientSettings.builder()
                 .applyConnectionString(connectionString)
+                .uuidRepresentation(UuidRepresentation.STANDARD)
+                .codecRegistry(MorphiaHandler.getCodecRegistry())
                 .build());
-        final MorphiaConfig morphiaConfig = MorphiaConfig.load(DatabaseConfig.CONFIG_FILE.getAbsolutePath());
 
-        this.datastore = Morphia.createDatastore(mongoClient, morphiaConfig);
+//        // Create Morphia datastore without attempting to use a custom MapCodec
+//        final MorphiaConfig morphiaConfig = MorphiaConfig.load()
+//                .database(MongoDB.DATABASE.getValue())
+//                .applyIndexes(true)
+//                .storeEmpties(true)
+//                .storeNulls(true)
+//                .packages(List.of(this.getClass().getPackageName()))
+//                .codecProvider(MorphiaHandler.getCodecRegistry())
+//                .discriminatorKey(""); // Removes discriminator keys
+
+        //noinspection removal
+        final MapperOptions mapperOptions = MapperOptions.builder()
+                .discriminatorKey("") //Removes discriminator keys
+                .storeEmpties(true)
+                .storeNulls(true)
+                .build();
+
+        this.datastore = Morphia.createDatastore(mongoClient, MongoDB.DATABASE.getValue(), mapperOptions);
     }
 
     private void initializeSlimeWorldManager() {
@@ -155,5 +177,9 @@ public final class MLPSkyblock extends JavaPlugin {
     private void loadData() {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadStartWorldsAsync();
+    }
+
+    private void saveData() {
+        // FIXME save all worlds with blocking thread
     }
 }

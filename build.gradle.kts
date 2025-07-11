@@ -40,7 +40,7 @@ dependencies {
 
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:dev-all")
 
-    api("dev.morphia.morphia:morphia-core:2.4.14")
+    api("dev.morphia.morphia:morphia-core:2.5.0")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
@@ -57,7 +57,6 @@ tasks {
     shadowJar {
         relocate("org.reflections", "gg.mylittleplanet.reflections")
         relocate("dev.morphia", "gg.mylittleplanet.morphia")
-        relocate("com.infernalsuite.asp", "gg.mylittleplanet.asp")
     }
 
     assemble {

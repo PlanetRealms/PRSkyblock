@@ -29,5 +29,5 @@ public class WorldManagerConfig {
         public static final ConfigProperty<String> URI = new ConfigProperty<>(CONFIG_FILE, "mongodb.uri");
     }
 
-    public static ConfigProperty<List<String>> START_WORLD_NAME = new ConfigProperty<>(CONFIG_FILE, "start-world-name");
+    public static ConfigProperty<List<String>> START_WORLD_NAMES = new ConfigProperty<>(CONFIG_FILE, "start-world-names");
 }

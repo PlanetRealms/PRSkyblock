@@ -13,7 +13,7 @@ public class MLPMessages {
     public static final YamlConfiguration CONFIG_FILE;
 
     static {
-        final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml"));
+        final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml"));
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 

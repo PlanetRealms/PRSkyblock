@@ -72,7 +72,7 @@ public class PlanetWorldManager {
     public void loadStartWorldsAsync() {
         taskScheduler.schedule(Tasks.async(plugin, ctx -> {
             try {
-                final List<String> worldNames = WorldManagerConfig.START_WORLD_NAME.getValue();
+                final List<String> worldNames = WorldManagerConfig.START_WORLD_NAMES.getValue();
 
                 if (worldNames.isEmpty()) {
                     logger.severe("No start world templates configured!");
@@ -106,6 +106,12 @@ public class PlanetWorldManager {
     }
 
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorld(@NotNull UUID uuid) {
+        if (slimePaperAPI.getLoadedWorld(uuid.toString()) != null) {
+            // If the world is already loaded, return it immediately
+            return CompletableFuture.completedFuture(slimePaperAPI.getLoadedWorld(uuid.toString()));
+        }
+
+        // If the world is not loaded, we need to load it from MongoDB
         return CompletableFuture.supplyAsync(() -> {
             try {
                 // Wait until start worlds are loaded
@@ -124,8 +130,10 @@ public class PlanetWorldManager {
                         worldFuture.complete(slimePaperAPI.loadWorld(world, true))
                     ));
                     return worldFuture.join();
-                } catch (NewerFormatException | CorruptedWorldException | IOException | UnknownWorldException e) {
+                } catch (NewerFormatException | CorruptedWorldException | IOException e) {
                     logger.log(Level.WARNING, "Failed to load player planet: " + e.getMessage(), e);
+                    return null;
+                } catch (UnknownWorldException e) {
                     return null;
                 }
             } catch (InterruptedException e) {
