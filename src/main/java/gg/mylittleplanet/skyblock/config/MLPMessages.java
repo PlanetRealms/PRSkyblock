@@ -21,4 +21,5 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>(CONFIG_FILE, "planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-creation-success");
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-template-not-found");
+    public static final ConfigProperty<String> PLANET_NO_COOP = new ConfigProperty<>(CONFIG_FILE, "planet-no-coop");
 }

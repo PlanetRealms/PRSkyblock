@@ -4,16 +4,22 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.command.arg.PlanetTemplateArgument;
-import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class PlanetCommand extends CommandAPICommand {
     // FIXME planet manager should be used here instead
-    private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     public PlanetCommand() {
@@ -25,8 +31,9 @@ public class PlanetCommand extends CommandAPICommand {
                             final String template = args.getUnchecked(0);
                             assert template != null;
 
-                            planetWorldManager.createPlanetWorldAsync(sender.getUniqueId(), template).thenAccept(world -> {
-                                if (world == null) {
+                            final PlanetData planetData = new PlanetData(sender.getUniqueId(), template);
+                            planetManager.createNewPlanetAsync(planetData).thenAccept(planet -> {
+                                if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_LOAD_ERROR.getValue()));
                                     sounds.get("planet-load-error").play(sender);
                                     return;
@@ -39,22 +46,44 @@ public class PlanetCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("home")
                         .withAliases("go")
                         .executesPlayer((sender, args) -> {
-                            planetWorldManager.getPlanetWorldAsync(sender.getUniqueId()).thenAccept(world -> {
-                                if (world == null) {
+                            final UUID playerId = sender.getUniqueId();
+
+                            planetManager.resolvePlanetAsync(playerId).thenAccept(planet -> {
+                                if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
 
-                                // FIXME should TP to the player's last location
-                                sender.teleportAsync(world.getBukkitWorld().getSpawnLocation());
-                                sounds.get("planet-home");
+                                final MLPPlayer player = playerManager.get(playerId);
+
+                                planet.joinPlayer(player);
                             });
                         })
                 )
                 .withSubcommand(new CommandAPICommand("coop")
                         .executesPlayer((sender, args) -> {
-                            // FIXME finish this. Should take the first member planet from the player data class and tp him to it
+                            final MLPPlayer player = playerManager.get(sender.getUniqueId());
+
+                            if (player.getMemberPlanets().isEmpty()) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NO_COOP.getValue()));
+                                sounds.get("planet-no-coop").play(sender);
+                                return;
+                            }
+
+                            // only supports one coop planet for now
+                            final PlanetData data = player.getMemberPlanets().getFirst();
+                            final UUID planetId = data.getPlanetId();
+
+                            planetManager.resolvePlanetAsync(planetId).thenAccept(planet -> {
+                                if (planet == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
+
+                                planet.joinPlayer(player);
+                            });
                         })
                 );
     }

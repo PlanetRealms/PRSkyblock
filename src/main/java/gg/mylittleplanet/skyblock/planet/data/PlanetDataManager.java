@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.nio.ByteBuffer;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -47,6 +48,13 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         );
     }
 
+    @Unmodifiable
+    public @NotNull Set<@NotNull PlanetData> getPlanetsInvolvingPlayer(@NotNull UUID playerId) {
+        return this.getValues().stream()
+                .filter(planet -> planet.getPlanetId().equals(playerId) || planet.getMembers().contains(playerId))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
     /**
      * Gets or creates an Planet for the given UUID.
      * This method properly uses loadPartial to efficiently load a planet from the database
@@ -56,7 +64,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
      * @return The existing or new Planet instance
      */
     @Override
-    public @NotNull PlanetData get(@NotNull UUID uuid) {
+    public @Nullable PlanetData get(@NotNull UUID uuid) {
         // First check if we already have this planet in memory
         PlanetData planetData = super.get(uuid);
 
@@ -65,12 +73,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
             Map<UUID, PlanetData> loaded = this.loadPartial(Collections.singleton(uuid));
             planetData = loaded.get(uuid);
 
-            // If still not found, create a new planet
-            if (planetData == null) {
-                planetData = new PlanetData(uuid);
-                this.add(uuid, planetData);
-                this.savePlanet(planetData);
-            } else {
+            if (planetData != null) {
                 // Add to our in-memory map if loaded from database
                 // will be automatically saved to db in the next save cycle
                 this.add(uuid, planetData);

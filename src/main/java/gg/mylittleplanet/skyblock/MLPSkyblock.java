@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MongoHandler;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
@@ -49,6 +50,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
+    private PlanetManager planetManager;
 
     @Override
     public void onLoad() {
@@ -107,6 +109,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
+        this.planetManager = new PlanetManager(this);
     }
 
     public void registerCommand(@NotNull CommandAPICommand command) {

@@ -18,5 +18,10 @@
     "sound": "minecraft:entity.item.break",
     "volume": 0.8,
     "pitch": 0.7
+  },
+  "planet-no-coop": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }
