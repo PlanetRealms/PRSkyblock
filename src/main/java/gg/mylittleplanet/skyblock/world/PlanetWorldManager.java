@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -178,22 +179,30 @@ public class PlanetWorldManager {
 
                 // Create a new world for the player based on the selected start world
                 final SlimeWorld newWorld = selectedTemplate.clone(uuid.toString(), slimeLoader);
-                final CompletableFuture<SlimeWorldInstance> worldFuture = new CompletableFuture<>();
+                // Create a latch to synchronize between threads
 
+                final CountDownLatch latch = new CountDownLatch(1);
+                final AtomicReference<SlimeWorldInstance> worldRef = new AtomicReference<>();
+
+                System.out.println("1");
                 taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
-                    System.out.println("HUUUH");
-                    final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
-                    logger.info("Created new planet for player: " + uuid + " using template: " + selectedTemplateName);
-                    System.out.println("WTFFFF");
-                    worldFuture.complete(loadedWorld);
-                    System.out.println("OK...");
+                    try {
+                        System.out.println("2");
+                        final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
+                        logger.info("Created new planet for player: " + uuid + " using template: " + selectedTemplateName);
+                        worldRef.set(loadedWorld);
+                        System.out.println("3");
+                    } finally {
+                        latch.countDown();
+                        System.out.println("4");
+                    }
                 }));
-
-                // FIXME never reaches here
-                System.out.println("UUGGHGH");
-
-                return worldFuture.join();
-            } catch (IOException | WorldAlreadyExistsException e) {
+                // Wait for the sync task to complete
+                System.out.println("5");
+                latch.await();
+                System.out.println("6");
+                return worldRef.get();
+            } catch (IOException | WorldAlreadyExistsException | InterruptedException e) {
                 logger.log(Level.SEVERE, "Failed to create planet for player: " + uuid, e);
                 return null;
             }

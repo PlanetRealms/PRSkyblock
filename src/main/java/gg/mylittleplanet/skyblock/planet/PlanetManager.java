@@ -85,7 +85,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         System.out.println("BEFORE CREATE PLANET");
         planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName()).thenAccept(world -> {
-            System.out.println("AFTER CREATE PLANET");
+            System.out.println("AFTER CREATE PLANET = " + world);
             if (world == null) {
                 future.complete(null);
                 return;
