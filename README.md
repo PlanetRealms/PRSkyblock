@@ -6,7 +6,7 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 
 ## Technologies
 
-- **AdvancedSlimePaper (3.0.0)**: The server jar and plugin which allows us to manage worlds efficiently, including loading and saving player-specific worlds to the database.
+- **AdvancedSlimePaper (4.0.0)**: The server jar and plugin which allows us to manage worlds efficiently, including loading and saving player-specific worlds to the database.
 
 - **MongoDB & Morphia (Database)**: Reliable database backend for storing and retrieving world data efficiently, used in combination with object mapping.
 
@@ -39,11 +39,11 @@ Before starting, ensure you have the following infrastructure ready:
 
 2. **AdvancedSlimePaper Server**:
 
-   - Ensure your server is running the **[AdvancedSlimePaper 3.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)** JAR as the server jar.
+   - Ensure your server is running the **[AdvancedSlimePaper 4.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)** JAR as the server jar.
 
 3. **Slime World Plugin Setup**:
 
-   - Download and install the **[Slime World Plugin 3.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)**.
+   - Download and install the **[Slime World Plugin 4.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)**.
 
 4. **Proper User Access**:
 
