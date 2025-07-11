@@ -116,8 +116,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      */
     public void shutdownPlanetsForPlayer(@NotNull UUID playerId) {
         final Set<PlanetData> planetDataList = planetDataManager.getPlanetsInvolvingPlayer(playerId);
-        System.out.println("PLANET DATA LIST: " + planetDataList.size());
-        System.out.println("ALL PLANETS DATA LIST " + planetDataManager.getMap());
 
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();
@@ -125,7 +123,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
                         .filter(player -> !playerId.equals(player.getUniqueId()))
                         .count();
-                System.out.println("ONLINE MEMBERS: " + onlineMembers);
 
                 // the planet can be unloaded if there are no online members except the leaving player
                 if (onlineMembers == 0) {

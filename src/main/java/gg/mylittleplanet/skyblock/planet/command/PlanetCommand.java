@@ -30,6 +30,14 @@ public class PlanetCommand extends CommandAPICommand {
                             final String template = args.getUnchecked(0);
                             assert template != null;
 
+                            final UUID playerId = sender.getUniqueId();
+
+                            if (planetManager.has(playerId)) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_ALREADY_EXISTS.getValue()));
+                                sounds.get("planet-already-exists").play(sender);
+                                return;
+                            }
+
                             final PlanetData planetData = new PlanetData(sender.getUniqueId(), template);
                             planetManager.createNewPlanetAsync(planetData).thenAccept(planet -> {
                                 if (planet == null) {

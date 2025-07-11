@@ -122,10 +122,9 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if the world is not found on the database or loading fails.
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorldAsync(@NotNull UUID uuid) {
-        if (slimePaperAPI.getLoadedWorld(uuid.toString()) != null) {
+        if (slimePaperAPI.getLoadedWorld(uuid.toString()) != null)
             // If the world is already loaded, return it immediately
             return CompletableFuture.completedFuture(slimePaperAPI.getLoadedWorld(uuid.toString()));
-        }
 
         // If the world is not loaded, we need to load it from MongoDB
         return CompletableFuture.supplyAsync(() -> {
@@ -139,14 +138,7 @@ public class PlanetWorldManager {
                 }
 
                 try {
-                    final SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, uuid.toString(), false, new SlimePropertyMap());
-                    // Convert SlimeWorld to Bukkit World and return it
-                    final CompletableFuture<SlimeWorldInstance> worldFuture = new CompletableFuture<>();
-                    taskScheduler.schedule(Tasks.sync(plugin, ctx ->
-                            worldFuture.complete(slimePaperAPI.loadWorld(world, true))
-                    ));
-                    // FIXME maybe this will be blocking!
-                    return worldFuture.join();
+                    return slimePaperAPI.readWorld(slimeLoader, uuid.toString(), false, new SlimePropertyMap());
                 } catch (NewerFormatException | CorruptedWorldException | IOException e) {
                     logger.log(Level.WARNING, "Failed to load player planet: " + e.getMessage(), e);
                     return null;
@@ -158,6 +150,24 @@ public class PlanetWorldManager {
                 logger.log(Level.WARNING, "Thread interrupted while waiting for start worlds", e);
                 return null;
             }
+        }).thenCompose(world -> {
+            // If reading the world failed, return null
+            if (world == null) return CompletableFuture.completedFuture(null);
+
+            // Now we need to load it on the main thread
+            final CompletableFuture<SlimeWorldInstance> worldFuture = new CompletableFuture<>();
+
+            taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+                try {
+                    final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(world, true);
+                    worldFuture.complete(loadedWorld);
+                } catch (Exception e) {
+                    logger.log(Level.SEVERE, "Failed to load world on main thread: " + uuid, e);
+                    worldFuture.complete(null);
+                }
+            }));
+
+            return worldFuture;
         }).exceptionally(ex -> {
             logger.log(Level.SEVERE, "Error retrieving planet world for UUID: " + uuid, ex);
             return null;
@@ -224,25 +234,41 @@ public class PlanetWorldManager {
             try {
                 final String worldName = uuid.toString();
                 final SlimeWorld slimeWorld = slimePaperAPI.getLoadedWorld(worldName);
+
                 if (slimeWorld != null) {
                     slimePaperAPI.saveWorld(slimeWorld);
-                    if (unload) {
-                        final CompletableFuture<Boolean> unloadedWorldFuture = new CompletableFuture<>();
-                        taskScheduler.schedule(Tasks.sync(plugin, ctx ->
-                                unloadedWorldFuture.complete(Bukkit.unloadWorld(worldName, false))
-                        ));
-                        logger.info("Saved world for player: " + uuid);
-                        // FIXME this might be blocking!
-                        return unloadedWorldFuture.join();
-                    } else {
-                        logger.info("Saved world for player: " + uuid + " without unloading.");
-                        return true;
-                    }
-                } else return true;
+                    return slimeWorld; // Return the world for the next stage
+                } else return null; // No world to save
             } catch (Exception e) {
                 logger.log(Level.SEVERE, "Error saving world for player: " + uuid, e);
-                return false;
+                throw new RuntimeException(e); // Let exceptionally handle this
             }
+        }).thenCompose(slimeWorld -> {
+            if (slimeWorld == null)
+                // No world was loaded, so nothing to unload
+                return CompletableFuture.completedFuture(true);
+
+            if (!unload) {
+                // Save completed successfully, no unload needed
+                logger.info("Saved world for player: " + uuid + " without unloading.");
+                return CompletableFuture.completedFuture(true);
+            }
+
+            // Need to unload the world on the main thread
+            final CompletableFuture<Boolean> unloadFuture = new CompletableFuture<>();
+
+            taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
+                try {
+                    boolean unloaded = Bukkit.unloadWorld(uuid.toString(), false);
+                    logger.info("Saved and " + (unloaded ? "unloaded" : "failed to unload") + " world for player: " + uuid);
+                    unloadFuture.complete(unloaded);
+                } catch (Exception e) {
+                    logger.log(Level.SEVERE, "Error unloading world for player: " + uuid, e);
+                    unloadFuture.complete(false);
+                }
+            }));
+
+            return unloadFuture;
         }).exceptionally(ex -> {
             logger.log(Level.SEVERE, "Error saving world for UUID: " + uuid, ex);
             return false;
@@ -256,9 +282,8 @@ public class PlanetWorldManager {
      *
      * @see #saveWorldAsync(UUID, boolean)
      */
-    // FIXME it gets stuck here onDisable
     public void saveAllWorldsSync() {
-        // Save all player worlds
+        // During shutdown, we should save synchronously without using async operations
         for (SlimeWorldInstance world : slimePaperAPI.getLoadedWorlds()) {
             UUID uuid;
             try {
@@ -268,10 +293,15 @@ public class PlanetWorldManager {
                 continue;
             }
             try {
-                // FIXME this might be blocking!
-                this.saveWorldAsync(uuid, false).join();
-            } catch (IllegalArgumentException e) {
-                logger.severe("Failed to save world sync for player " + uuid + ": " + e.getMessage());
+                // Direct synchronous save - no async, no task scheduling
+                final SlimeWorld slimeWorld = slimePaperAPI.getLoadedWorld(uuid.toString());
+
+                if (slimeWorld != null) {
+                    slimePaperAPI.saveWorld(slimeWorld);
+                    logger.info("Saved world for player: " + uuid);
+                }
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Failed to save world for player " + uuid + ": " + e.getMessage(), e);
             }
         }
     }

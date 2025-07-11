@@ -20,7 +20,6 @@ public class PlanetPlayerListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
-        System.out.println("QUIT EVENT: " + player.getName() + " (" + player.getUniqueId() + ")");
 
         planetManager.shutdownPlanetsForPlayer(player.getUniqueId());
     }

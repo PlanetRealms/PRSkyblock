@@ -23,5 +23,10 @@
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
+  },
+  "planet-already-exists": {
+    "sound": "minecraft:block.note_block.bass",
+    "volume": 0.7,
+    "pitch": 0.5
   }
 }

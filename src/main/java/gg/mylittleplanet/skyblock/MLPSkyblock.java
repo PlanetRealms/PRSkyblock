@@ -70,8 +70,6 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.loadData();
 
-        // FIXME the code flow and threads are getting blocked by eachother for some reason. FIGURE IT OUT!
-
         this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
         this.listeners.addAll(MLPAnnotationsReflection.registerListeners(this, this.getClass().getPackageName()));
 

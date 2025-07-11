@@ -21,6 +21,7 @@ public class PlanetData {
     @Id
     private @NotNull UUID planetId;
     private @NotNull String templateName;
+    // FIXME is never set
     private @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
     // if null the planet doesn't have any public warp
