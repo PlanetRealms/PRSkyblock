@@ -153,6 +153,6 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void loadData() {
-        this.planetWorldManager.loadStartWorldAsync();
+        this.planetWorldManager.loadStartWorldsAsync();
     }
 }

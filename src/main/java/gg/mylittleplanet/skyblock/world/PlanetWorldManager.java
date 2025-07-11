@@ -11,13 +11,14 @@ import com.infernalsuite.aswm.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.logging.Level;
@@ -27,26 +28,26 @@ import java.util.logging.Logger;
  * Manages player-specific Skyblock worlds (planets) using the Advanced Slime Paper API.
  *
  * <p>This manager handles world creation and loading through a template-based approach:
- * a "start world" template is loaded once and cloned for new players. After initial creation,
- * player worlds are loaded directly from MongoDB using the player's UUID.</p>
+ * multiple "start world" templates are loaded and one is randomly selected and cloned for new players.
+ * After initial creation, player worlds are loaded directly from MongoDB using the player's UUID.</p>
  *
  * <p><b>Usage:</b></p>
  * <ol>
- *   <li>Call {@link #loadStartWorldAsync()} during plugin initialization</li>
- *   <li>Use {@link #getPlayerPlanetWorld(UUID)} to retrieve/create player worlds</li>
+ *   <li>Call {@link #loadStartWorldsAsync()} during plugin initialization</li>
+ *   <li>Use {@link #getPlanetWorld(UUID)} to retrieve/create player worlds</li>
  * </ol>
  *
  * <p><b>World Loading Logic:</b></p>
  * <ul>
- *   <li>First time: Clones the start world template for the player</li>
+ *   <li>First time: Clones a random start world template for the player</li>
  *   <li>Subsequent times: Loads the existing world from MongoDB</li>
  * </ul>
  *
  * <p><b>Threading:</b> World operations are performed asynchronously to prevent server lag,
- * with proper synchronization for Bukkit world loading. A latch ensures the start world
- * is loaded before any player operations.</p>
+ * with proper synchronization for Bukkit world loading. A latch ensures the start worlds
+ * are loaded before any player operations.</p>
  *
- * <p><b>Error Handling:</b> Returns null for failed operations. If the start world fails
+ * <p><b>Error Handling:</b> Returns null for failed operations. If the start worlds fail
  * to load, the plugin is disabled.</p>
  */
 public class PlanetWorldManager {
@@ -55,9 +56,10 @@ public class PlanetWorldManager {
     private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull MongoLoader slimeLoader;
     private final @NotNull AdvancedSlimePaperAPI slimePaperAPI;
-    private SlimeWorld startWorld;
+    @Getter
+    private final @NotNull Map<String, SlimeWorld> startWorlds = new HashMap<>();
     private final CountDownLatch startWorldLoadLatch = new CountDownLatch(1);
-    private volatile boolean startWorldLoaded = false;
+    private volatile boolean startWorldsLoaded = false;
 
     public PlanetWorldManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
@@ -67,30 +69,50 @@ public class PlanetWorldManager {
         this.slimePaperAPI = plugin.getSlimePaperAPI();
     }
 
-    public void loadStartWorldAsync() {
+    public void loadStartWorldsAsync() {
         taskScheduler.schedule(Tasks.async(plugin, ctx -> {
-            final String worldName = WorldManagerConfig.START_WORLD_NAME.getValue();
             try {
-                this.startWorld = slimePaperAPI.readWorld(slimeLoader, worldName, false, new SlimePropertyMap());
-                logger.info("Successfully loaded start world: " + worldName);
-                startWorldLoaded = true;
-            } catch (IOException | CorruptedWorldException | NewerFormatException | UnknownWorldException e) {
-                logger.log(Level.SEVERE, "Failed to load start world: " + e.getMessage());
-                Bukkit.getPluginManager().disablePlugin(plugin);
+                final List<String> worldNames = WorldManagerConfig.START_WORLD_NAME.getValue();
+
+                if (worldNames.isEmpty()) {
+                    logger.severe("No start world templates configured!");
+                    Bukkit.getPluginManager().disablePlugin(plugin);
+                    return;
+                }
+
+                int successfullyLoaded = 0;
+                for (String worldName : worldNames) {
+                    try {
+                        SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, worldName, false, new SlimePropertyMap());
+                        startWorlds.put(worldName, world);
+                        logger.info("Successfully loaded start world: " + worldName);
+                        successfullyLoaded++;
+                    } catch (IOException | CorruptedWorldException | NewerFormatException | UnknownWorldException e) {
+                        logger.log(Level.WARNING, "Failed to load start world '" + worldName + "': " + e.getMessage());
+                    }
+                }
+
+                if (successfullyLoaded == worldNames.size()) {
+                    startWorldsLoaded = true;
+                    logger.info("Successfully loaded all start worlds: " + startWorlds.keySet());
+                } else {
+                    logger.severe("Failed to load any start worlds!");
+                    Bukkit.getPluginManager().disablePlugin(plugin);
+                }
             } finally {
                 startWorldLoadLatch.countDown();
             }
         }));
     }
 
-    public @NotNull CompletableFuture<@Nullable World> getPlayerPlanetWorld(@NotNull UUID uuid) {
+    public @NotNull CompletableFuture<@Nullable World> getPlanetWorld(@NotNull UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                // Wait until start world is loaded
+                // Wait until start worlds are loaded
                 startWorldLoadLatch.await();
 
-                if (!startWorldLoaded) {
-                    logger.warning("Start world failed to load, cannot load player planet: " + uuid);
+                if (!startWorldsLoaded) {
+                    logger.warning("Start worlds failed to load, cannot load player planet: " + uuid);
                     return null;
                 }
 
@@ -103,44 +125,44 @@ public class PlanetWorldManager {
                         worldFuture.complete(Bukkit.getWorld(loadedWorld.getName()));
                     }));
                     return worldFuture.join();
-                } catch (UnknownWorldException e) {
-                    logger.info("Player planet not found, creating new planet for player: " + uuid);
-                    final World newWorld = this.createStartWorldForPlayer(uuid).join();
-                    if (newWorld != null) {
-                        return newWorld;
-                    } else {
-                        logger.warning("Failed to create new planet for player: " + uuid);
-                        return null;
-                    }
-                } catch (NewerFormatException | CorruptedWorldException | IOException e) {
+                } catch (NewerFormatException | CorruptedWorldException | IOException | UnknownWorldException e) {
                     logger.log(Level.WARNING, "Failed to load player planet: " + e.getMessage(), e);
                     return null;
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                logger.log(Level.WARNING, "Thread interrupted while waiting for start world", e);
+                logger.log(Level.WARNING, "Thread interrupted while waiting for start worlds", e);
                 return null;
             }
         });
     }
 
-    private @NotNull CompletableFuture<@Nullable World> createStartWorldForPlayer(@NotNull UUID uuid) {
+    public @NotNull CompletableFuture<@Nullable World> createPlanetWorld(@NotNull UUID uuid, @NotNull String templateName) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                if (!startWorldLoaded) {
-                    logger.warning("Start world is not loaded, cannot create player planet: " + uuid);
+                if (!startWorldsLoaded || startWorlds.isEmpty()) {
+                    logger.warning("No start worlds are loaded, cannot create player planet: " + uuid);
                     return null;
                 }
 
-                // Create a new world for the player based on the start world
-                final SlimeWorld newWorld = startWorld.clone(uuid.toString(), slimeLoader);
+                // Select a random start world template
+                final SlimeWorld selectedTemplate = startWorlds.get(templateName);
+                if (selectedTemplate == null) {
+                    logger.warning("Selected start world template '" + templateName + "' does not exist.");
+                    return null;
+                }
+                final String selectedTemplateName = selectedTemplate.getName();
+
+                // Create a new world for the player based on the selected start world
+                final SlimeWorld newWorld = selectedTemplate.clone(uuid.toString(), slimeLoader);
                 final CompletableFuture<World> worldFuture = new CompletableFuture<>();
+
                 taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                     final SlimeWorld loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
-
-                    logger.info("Created new planet for player: " + uuid);
+                    logger.info("Created new planet for player: " + uuid + " using template: " + selectedTemplateName);
                     worldFuture.complete(Bukkit.getWorld(loadedWorld.getName()));
                 }));
+
                 return worldFuture.join();
             } catch (IOException | WorldAlreadyExistsException e) {
                 logger.log(Level.SEVERE, "Failed to create planet for player: " + uuid, e);
@@ -149,7 +171,7 @@ public class PlanetWorldManager {
         });
     }
 
-    public @NotNull CompletableFuture<@NotNull Boolean> saveWorldForPlayer(@NotNull UUID uuid, boolean unload) {
+    public @NotNull CompletableFuture<@NotNull Boolean> saveWorld(@NotNull UUID uuid, boolean unload) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 final String worldName = uuid.toString();
@@ -178,7 +200,7 @@ public class PlanetWorldManager {
         });
     }
 
-    public void unLoadWorldForPlayer(@NotNull UUID uuid) {
+    public void unLoadWorld(@NotNull UUID uuid) {
         taskScheduler.schedule(Tasks.async(plugin, ctx -> {
             try {
                 final String worldName = uuid.toString();

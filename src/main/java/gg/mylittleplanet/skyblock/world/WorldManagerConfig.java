@@ -7,6 +7,7 @@ import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.util.List;
 
 @ConfigPropertyClass
 public class WorldManagerConfig {
@@ -28,5 +29,5 @@ public class WorldManagerConfig {
         public static final ConfigProperty<String> URI = new ConfigProperty<>(CONFIG_FILE, "mongodb.uri");
     }
 
-    public static ConfigProperty<String> START_WORLD_NAME = new ConfigProperty<>(CONFIG_FILE, "start-world-name");
+    public static ConfigProperty<List<String>> START_WORLD_NAME = new ConfigProperty<>(CONFIG_FILE, "start-world-name");
 }

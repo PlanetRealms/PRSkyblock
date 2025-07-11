@@ -1,24 +1,24 @@
-## Introduction
+**MLPSkyblock** is a Skyblock plugin designed for the **MyLittlePlanet** Minecraft server
 
-**MLPSkyblock** is a Skyblock plugin designed for the **MyLittlePlanet** Minecraft server. It enables the creation and management of player-specific Skyblock worlds using a seamless, scalable, and high-performance system.
+Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia** for database integration, MLPSkyblock ensures efficient and robust world management.
 
-Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia** for database integration
+---
 
-## Technologies:
+## Technologies
 
 - **AdvancedSlimePaper (3.0.0)**: The server jar and plugin which allows us to manage worlds efficiently, including loading and saving player-specific worlds to the database.
 
-- **MongoDB & Morphia (Database)**: Reliable database backend for storing and retrieving world data efficiently used in combination with object mapping.
+- **MongoDB & Morphia (Database)**: Reliable database backend for storing and retrieving world data efficiently, used in combination with object mapping.
 
 ---
 
 ## How Worlds Are Handled
 
-Worlds in this system operate based on the concept of a **start world** template. This world serves as the foundation for creating individualized player worlds and must be prepared in advance. The steps to set up this environment involve creating, configuring, and saving a world template to the database.
+Worlds in this system operate based on the concept of **start world templates**. These serve as the foundation for creating individualized player worlds and must be prepared in advance. You can now define and use **multiple start worlds**, enabling diverse world templates within the same system.
 
 The Skyblock plugin automates:
-
-1. **World Creation**: New player worlds are created by cloning the pre-configured start world.
+ 
+1. **World Creation**: New player worlds are created by cloning the selected start world.
 
 2. **World Loading**: Pre-existing player worlds are directly loaded from the database.
 
@@ -26,45 +26,58 @@ The Skyblock plugin automates:
 
 ## Setting Up Your Environment
 
-Follow these steps to prepare your environment and configure your start world:
+Follow these steps to prepare your environment and configure your start worlds:
 
-## Prerequisites
+### Prerequisites
 
 Before starting, ensure you have the following infrastructure ready:
 
 1. **MongoDB Database**:
-    - A working MongoDB database is required to store and retrieve world data.
-    - Ensure you have the database credentials and connection URI properly configured.
+
+   - A working MongoDB database is required to store and retrieve world data.
+   - Ensure you have the database credentials and connection URI properly configured.
 
 2. **AdvancedSlimePaper Server**:
-    - Ensure your server is running the **[AdvancedSlimePaper 3.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)** JAR as the server jar.
+
+   - Ensure your server is running the **[AdvancedSlimePaper 3.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)** JAR as the server jar.
 
 3. **Slime World Plugin Setup**:
-    - Download and install the **[Slime World Plugin 3.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)**
-   
+
+   - Download and install the **[Slime World Plugin 3.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)**.
+
 4. **Proper User Access**:
-    - Ensure MongoDB users have the required permissions to read/write for the relevant database and collections.
+
+   - Ensure MongoDB users have the required permissions to read/write for the relevant database and collections.
 
 5. **WorldEdit Plugin** (Optional but recommended):
-    - To prepare and modify the start world schematic
 
-### 1. SlimeWorldPlugin configuration
+   - To prepare and modify the start world schematics.
+
+---
+
+### 1. SlimeWorldPlugin Configuration
 
 - Configure the plugin to use **MongoDB** as the storage source by modifying the configuration files appropriately.
 
-### 2. Create the Start World
+---
 
-- Use the `/swp create` command to create an **empty world** with any name except the name of your desired start world.
+### 2. Create Start Worlds
 
-- Using plugins like **WorldEdit**, add and configure the desired schematic to this world.
+- For each start world, use the `/swp create` command to create an **empty world** with a unique name.
+
+- Using plugins like **WorldEdit**, add and configure the desired schematics to these worlds.
+
+---
 
 ### 3. Configure Start World Properties
 
-- Update the `worlds.yml` file in the SlimeWorldManager plugin. Define the properties for your start world, such as spawn points, environment, and other settings. These properties will automatically propagate to all subsequent player worlds generated from this template.
+- Update the `worlds.yml` file in the SlimeWorldManager plugin. Define the properties for each start world, such as spawn points, environment, and other settings. These properties will automatically propagate to all subsequent player worlds generated from these templates.
 
-### 4. Save the Start World to Database
+---
 
-- Clone the prepared world into the database under your chosen start world name by running:
+### 4. Save the Start Worlds to Database
+
+- Clone each prepared start world into the database under its unique name defined in `world_manager.yml` by running:
 
   ```
   /swp clone-world <created-world-name> <start-world-name> mongodb

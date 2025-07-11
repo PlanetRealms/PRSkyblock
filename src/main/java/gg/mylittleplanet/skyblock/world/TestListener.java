@@ -12,7 +12,7 @@ public class TestListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerQuit(PlayerQuitEvent event) {
-        MLPSkyblock.INSTANCE.getPlanetWorldManager().saveWorldForPlayer(event.getPlayer().getUniqueId(), true);
+        MLPSkyblock.INSTANCE.getPlanetWorldManager().saveWorld(event.getPlayer().getUniqueId(), true);
         System.out.println("SAVED WORLD FOR PLAYER: " + event.getPlayer().getName());
     }
 }
