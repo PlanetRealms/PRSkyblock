@@ -70,7 +70,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.loadData();
 
-        // FIXME next work on upgrades/warp/bin system
+        // FIXME next work on upgrades/warp/bin/member system
         // FIXME what happens when player dies on the planet?
 
         this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
