@@ -23,4 +23,9 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-template-not-found");
     public static final ConfigProperty<String> PLANET_NO_COOP = new ConfigProperty<>(CONFIG_FILE, "planet-no-coop");
     public static final ConfigProperty<String> PLANET_ALREADY_EXISTS = new ConfigProperty<>(CONFIG_FILE, "planet-already-exists");
+    public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>(CONFIG_FILE, "not-on-planet");
+    public static final ConfigProperty<String> PLANET_WARP_SET = new ConfigProperty<>(CONFIG_FILE, "planet-warp-set");
+    public static final ConfigProperty<String> PLANET_WARP_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete");
+
+    public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
 }

@@ -91,7 +91,7 @@ public class PlanetWorldManager {
                 int successfullyLoaded = 0;
                 for (String worldName : worldNames) {
                     try {
-                        SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, worldName, false, new SlimePropertyMap());
+                        SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, worldName, true, new SlimePropertyMap());
                         startWorlds.put(worldName, world);
                         logger.info("Successfully loaded start world: " + worldName);
                         successfullyLoaded++;

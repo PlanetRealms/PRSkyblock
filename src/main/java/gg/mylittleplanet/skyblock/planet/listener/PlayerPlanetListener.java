@@ -1,0 +1,61 @@
+package gg.mylittleplanet.skyblock.planet.listener;
+
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.event.PlayerPlanetJoinEvent;
+import gg.mylittleplanet.skyblock.planet.event.PlayerPlanetLeaveEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPListener
+public class PlayerPlanetListener implements Listener {
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
+    private void onPlayerQuit(PlayerQuitEvent event) {
+        final Player player = event.getPlayer();
+
+        final World playerWorld = player.getWorld();
+        final PlanetInstance planet = planetManager.getFromWorld(playerWorld.getName());
+        if (planet != null) {
+            // Player is leaving their planet
+            final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+            new PlayerPlanetLeaveEvent(planet, mlpPlayer, player.getLocation().clone()).callEvent();
+        }
+
+        planetManager.shutdownPlanetsForPlayer(player.getUniqueId());
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerSwitchWorld(PlayerTeleportEvent event) {
+        if (event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
+
+        final Player player = event.getPlayer();
+        final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+
+        final World fromWorld = event.getFrom().getWorld();
+        final PlanetInstance fromPlanet = planetManager.getFromWorld(fromWorld.getName());
+        if (fromPlanet != null) {
+            // Player is leaving their planet
+            new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, event.getFrom().clone()).callEvent();
+        }
+
+        final World toWorld = event.getTo().getWorld();
+        final PlanetInstance toPlanet = planetManager.getFromWorld(toWorld.getName());
+        if (toPlanet != null) {
+            // Player is joining a planet
+            new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
+        }
+    }
+}

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import org.jetbrains.annotations.NotNull;
@@ -29,6 +30,15 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.logger = plugin.getLogger();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.planetWorldManager = plugin.getPlanetWorldManager();
+    }
+
+    public @Nullable PlanetInstance getFromWorld(@NotNull String worldName) {
+        // world with UUID name are planet worlds
+        try {
+            return this.get(UUID.fromString(worldName));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /**
@@ -132,6 +142,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     planetWorldManager.saveWorldAsync(planetId, true);
 
                     this.remove(playerId);
+
+                    new PlanetShutdownEvent(planetInstance).callEvent();
                     logger.info("Shut down planet with ID: " + planetData);
                 }
             });

@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.command.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -93,6 +94,48 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 planet.joinPlayer(player);
+                            });
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("setwarp")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            planetManager.resolvePlanetAsync(playerId).thenAccept(planet -> {
+                                if (planet == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
+
+                                if (!sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                }
+
+                                planet.getPlanetData().setPlanetWarp(
+                                        new PlanetWarp(
+                                                sender.getLocation().clone()
+                                        )
+                                );
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_WARP_SET.getValue()));
+                                sounds.get("planet-warp-set").play(sender);
+                            });
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("delwarp")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            planetManager.resolvePlanetAsync(playerId).thenAccept(planet -> {
+                                if (planet == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
+
+                                planet.getPlanetData().setPlanetWarp(null);
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_WARP_DELETED.getValue()));
+                                sounds.get("planet-warp-deleted").play(sender);
                             });
                         })
                 );

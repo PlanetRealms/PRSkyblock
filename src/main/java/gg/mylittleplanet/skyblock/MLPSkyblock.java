@@ -70,6 +70,9 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.loadData();
 
+        // FIXME next work on upgrades/warp/bin system
+        // FIXME what happens when player dies on the planet?
+
         this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
         this.listeners.addAll(MLPAnnotationsReflection.registerListeners(this, this.getClass().getPackageName()));
 
@@ -129,6 +132,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
+        this.playerManager.loadAllPlayerNames();
         this.planetWorldManager.loadStartWorldsAsync();
     }
 

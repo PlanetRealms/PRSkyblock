@@ -19,9 +19,8 @@ public class MLPPlayerListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     private void onPlayerLogin(AsyncPlayerPreLoginEvent event) {
-        // preload the player data
-        final MLPPlayer player = playerManager.get(event.getUniqueId());
-        player.setPlayerName(event.getName());
+        // this will also preload the player data
+        playerManager.setPlayerName(event.getUniqueId(), event.getName());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

@@ -1,10 +1,13 @@
 package gg.mylittleplanet.skyblock.player;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import com.mongodb.client.model.Projections;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.database.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import lombok.Getter;
 import org.bson.Document;
 import org.bson.types.Binary;
 import org.bukkit.Bukkit;
@@ -20,7 +23,10 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for MLPPlayer entities using Morphia.
  */
+@Getter
 public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
+    // FIXME what if there are players on more than one server?
+    private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
 
     public MLPPlayerManager(
             @NotNull MLPSkyblock plugin,
@@ -48,6 +54,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                 })
         );
     }
+
 
     /**
      * Gets or creates an MLPPlayer for the given UUID.
@@ -86,6 +93,24 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         return player;
     }
 
+    @Override
+    public boolean add(@NotNull UUID key, @NotNull MLPPlayer value) {
+        allDatabasePlayers.put(key, value.getPlayerName());
+        return super.add(key, value);
+    }
+
+    @Override
+    public boolean remove(@NotNull UUID key) {
+        // Remove from BiMap first to keep it in sync
+        allDatabasePlayers.remove(key);
+        return super.remove(key);
+    }
+
+    public @Nullable UUID getPlayerIdByName(@NotNull String playerName) {
+        // Check if the name exists in the BiMap
+        return this.allDatabasePlayers.inverse().get(playerName);
+    }
+
     /**
      * Saves a specific player's data immediately.
      *
@@ -94,12 +119,57 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      */
     public boolean savePlayer(@NotNull MLPPlayer player) {
         try {
+            allDatabasePlayers.put(player.getPlayerId(), player.getPlayerName());
             this.getDatastore().save(player);
             return true;
         } catch (Exception e) {
             this.getPlugin().getLogger().severe("Failed to save player " + player.getPlayerId() + ": " + e.getMessage());
             return false;
         }
+    }
+
+    public void setPlayerName(@NotNull UUID uuid, @NotNull String newName) {
+        final MLPPlayer player = this.get(uuid);
+
+        final String oldName = player.getPlayerName();
+        if (oldName.equals(newName)) return; // no change
+
+        player.setPlayerName(newName);
+
+        // Update BiMap
+        this.allDatabasePlayers.remove(oldName);
+        this.allDatabasePlayers.put(uuid, newName);
+    }
+
+    /**
+     * Loads all player names from the database into a BiMap.
+     * <p>
+     * This method populates the allDatabasePlayers BiMap with player names as keys and UUIDs as values.
+     * It ensures that each name is unique, throwing an IllegalArgumentException if duplicates are found.
+     *
+     * @return true if loading was successful, false otherwise
+     * @throws IllegalArgumentException if duplicate player names are found
+     */
+    public boolean loadAllPlayerNames() {
+        // Step 1: Load UUID -> Name mapping from DB
+        final Map<UUID, String> uuidToName = this.extractValueFromDB("playerName", String.class);
+
+        if (uuidToName.isEmpty()) {
+            this.getPlugin().getLogger().severe("No player names found in the database.");
+            return false;
+        }
+
+        this.allDatabasePlayers.clear();
+
+        // Step 2: Populate the BiMap (UUID -> Name)
+        final BiMap<UUID, String> uuidToNameBi = HashBiMap.create();
+        uuidToNameBi.putAll(uuidToName);
+
+        // Step 3: Store BiMap reference
+        this.allDatabasePlayers.putAll(uuidToName);
+
+        this.getPlugin().getLogger().info("Loaded " + uuidToName.size() + " player names from the database.");
+        return true;
     }
 
     /**

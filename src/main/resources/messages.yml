@@ -4,3 +4,8 @@ planet-creation-success: "<green>Your planet has been successfully created! You 
 planet-template-not-found: "<red>The specified planet template was not found. Please check the template name and try again."
 planet-no-coop: "<red>You are not a member of any co-op planet. You need to be invited as a planet member first."
 planet-already-exists: "<red>You already have a planet created!"
+not-on-planet: "<red>You are not currently on your planet! Please go to your planet first to perform this action."
+planet-warp-set: "<green>Your public planet warp has been set! Other players can now warp to your planet using the /planet warp <planet_owner> command."
+planet-warp-deleted: "<green>Your public planet warp has been deleted! Other players can no longer warp to your planet"
+
+unknown-player: "<red>Unknown player <player>"
