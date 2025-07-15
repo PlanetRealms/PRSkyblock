@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.event.remote.RemotePlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(eventType = RemotePlanetShutdownEvent.class)

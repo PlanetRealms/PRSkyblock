@@ -22,6 +22,7 @@ import gg.mylittleplanet.skyblock.message_queue.*;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -72,6 +73,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
     private PlanetManager planetManager;
+    private RemotePlanetMessenger remotePlanetMessenger;
     private RemotePlanetManager remotePlanetManager;
 
     @Override
@@ -149,7 +151,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
         this.planetManager = new PlanetManager(this);
-        this.remotePlanetManager = new RemotePlanetManager();
+        this.remotePlanetMessenger = new RemotePlanetMessenger(this);
+        this.remotePlanetManager = new RemotePlanetManager(remotePlanetMessenger);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

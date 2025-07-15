@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.toolkit.data.DataMapManager;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,7 +14,9 @@ import java.util.UUID;
  * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
  * This is useful when we want to check if a planet is already loaded on another server
  */
+@RequiredArgsConstructor
 public class RemotePlanetManager extends DataMapManager<String, Set<UUID>> {
+    private final @NotNull RemotePlanetMessenger messenger;
 
     /**
      * Adds a UUID to the set of UUIDs associated with the given key.
@@ -68,13 +72,13 @@ public class RemotePlanetManager extends DataMapManager<String, Set<UUID>> {
     }
 
 
-    public void joinRemotePlanet(@NotNull String remoteServer, @NotNull UUID planetId) {
-        // FIXME send bungeecord plugin message to move the player to the remote server
+    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        messenger.sendToServer(player, remoteServer);
         // FIXME send rabbit event along with it to make the player join the planet when he connects
     }
 
-    public void warpToRemotePlanet(@NotNull String remoteServer, @NotNull UUID planetId) {
-        // FIXME send bungeecord plugin message to move the player to the remote server
+    public void warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        messenger.sendToServer(player, remoteServer);
         // FIXME send rabbit event along with it to make the player warp to the planet when he connects
     }
 }

@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.event.remote.RemotePlanetLoadEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(eventType = RemotePlanetLoadEvent.class)

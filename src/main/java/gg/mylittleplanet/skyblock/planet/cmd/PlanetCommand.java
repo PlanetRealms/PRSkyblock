@@ -13,6 +13,8 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
@@ -27,6 +29,7 @@ public class PlanetCommand extends CommandAPICommand {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public PlanetCommand() {
         super("planet");
@@ -66,11 +69,12 @@ public class PlanetCommand extends CommandAPICommand {
                             final UUID playerId = sender.getUniqueId();
 
                             if (remotePlanetManager.hasValue(playerId)) {
-                                // FIXME do all this below async
-                                final String targetServer = remotePlanetManager.getByValue(playerId);
-                                assert targetServer != null;
+                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                    final String targetServer = remotePlanetManager.getByValue(playerId);
+                                    assert targetServer != null;
 
-                                remotePlanetManager.joinRemotePlanet(targetServer, playerId);
+                                    remotePlanetManager.joinRemotePlanet(sender, targetServer, playerId);
+                                }));
                                 return;
                             }
 
@@ -159,27 +163,28 @@ public class PlanetCommand extends CommandAPICommand {
                             final String targetName = args.getUnchecked(0);
                             assert targetName != null;
 
-                            // FIXME do all this below async
-                            final UUID targetId = playerManager.getPlayerIdByName(targetName);
-                            if (targetId == null) {
-                                sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLAYER_PLANET_NOT_FOUND.getValue(),
-                                        Placeholder.parsed("player", targetName)
-                                ));
-                                sounds.get("player-planet-not-found").play(sender);
-                                return;
-                            }
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final UUID targetId = playerManager.getPlayerIdByName(targetName);
+                                if (targetId == null) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLAYER_PLANET_NOT_FOUND.getValue(),
+                                            Placeholder.parsed("player", targetName)
+                                    ));
+                                    sounds.get("player-planet-not-found").play(sender);
+                                    return;
+                                }
 
-                            if (remotePlanetManager.hasValue(targetId)) {
-                                final String targetServer = remotePlanetManager.getByValue(targetId);
-                                assert targetServer != null;
+                                if (remotePlanetManager.hasValue(targetId)) {
+                                    final String targetServer = remotePlanetManager.getByValue(targetId);
+                                    assert targetServer != null;
 
-                                remotePlanetManager.warpToRemotePlanet(targetServer, targetId);
-                                return;
-                            }
+                                    remotePlanetManager.warpToRemotePlanet(sender, targetServer, targetId);
+                                    return;
+                                }
 
-                            // FIXME if it is not online on remote try checking if it's online here
-                            // FIXME if it's not load the planet and warp to it otherwise warp to it straight away
+                                // FIXME if it is not online on remote try checking if it's online here
+                                // FIXME if it's not load the planet and warp to it otherwise warp to it straight away
+                            }));
                         })
                 );
     }

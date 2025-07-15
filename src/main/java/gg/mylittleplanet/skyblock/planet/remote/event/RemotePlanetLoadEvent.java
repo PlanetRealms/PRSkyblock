@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.event.remote;
+package gg.mylittleplanet.skyblock.planet.remote.event;
 
 import org.jetbrains.annotations.NotNull;
 

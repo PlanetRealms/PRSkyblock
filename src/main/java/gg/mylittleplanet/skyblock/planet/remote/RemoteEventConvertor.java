@@ -5,8 +5,8 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
-import gg.mylittleplanet.skyblock.planet.event.remote.RemotePlanetLoadEvent;
-import gg.mylittleplanet.skyblock.planet.event.remote.RemotePlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
