@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.command.arg;
+package gg.mylittleplanet.skyblock.planet.cmd.arg;
 
 import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
