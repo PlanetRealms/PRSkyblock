@@ -44,6 +44,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 @Getter
@@ -89,17 +90,20 @@ public final class MLPSkyblock extends JavaPlugin {
         this.initializeManagers();
 
         this.loadData();
-        this.initializeMessageQueue();
+
+        // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
+        this.initializeMessageQueue().thenAccept(unused -> {
+            this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
+            // automatically puts the bukkit listeners into the listeners set
+            // and the remote listeners into the local event registry
+            MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
+
+            CustomBlockData.registerListener(this);
+        });
+
 
         // FIXME next work on upgrades/warp/bin/member system
         // FIXME what happens when player dies on the planet?
-
-        this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
-        // automatically puts the bukkit listeners into the listeners set
-        // and the remote listeners into the local event registry
-        MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
-
-        CustomBlockData.registerListener(this);
     }
 
     @Override
@@ -145,13 +149,16 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetManager = new PlanetManager(this);
     }
 
-    private void initializeMessageQueue() {
+    private CompletableFuture<Void> initializeMessageQueue() {
         this.rabbitManager = new RabbitManager(
                 RabbitMQ.USERNAME.getValue(),
                 RabbitMQ.PASSWORD.getValue(),
                 RabbitMQ.HOST.getValue(),
                 RabbitMQ.PORT.getValue()
         );
+
+        final CompletableFuture<Void> future = new CompletableFuture<>();
+
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.rabbitManager.initializeConnection();
 
@@ -169,10 +176,15 @@ public final class MLPSkyblock extends JavaPlugin {
                 final String queueName = serverId + ".events";
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
                 this.rabbitListener.startListening(queueName);
+                future.complete(null);
             } catch (IOException e) {
+                this.getLogger().log(Level.SEVERE, "Failed to initialize RabbitMQ listener", e);
+                future.completeExceptionally(e);
                 throw new RuntimeException(e);
             }
         }));
+
+        return future;
     }
 
     public void registerCommand(@NotNull CommandAPICommand command) {
