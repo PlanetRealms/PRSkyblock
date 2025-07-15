@@ -2,13 +2,14 @@ package gg.mylittleplanet.skyblock.annotation.reflection;
 
 import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import lombok.experimental.UtilityClass;
-import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
 
@@ -19,7 +20,7 @@ import java.util.logging.Level;
 @UtilityClass
 public class MLPAnnotationsReflection {
 
-    public static @NotNull Set<@NotNull CommandAPICommand> registerCommands(@NotNull JavaPlugin plugin, @NotNull String packageName) {
+    public static @NotNull Set<@NotNull CommandAPICommand> registerCommands(@NotNull MLPSkyblock plugin, @NotNull String packageName) {
         final Reflections reflections = new Reflections(packageName);
         final Set<Class<?>> commandClasses = reflections.getTypesAnnotatedWith(MLPCommand.class);
         final Set<CommandAPICommand> registeredCommands = new HashSet<>();
@@ -36,24 +37,35 @@ public class MLPAnnotationsReflection {
         return registeredCommands;
     }
 
-    public static @NotNull Set<@NotNull Listener> registerListeners(@NotNull JavaPlugin plugin, @NotNull String packageName) {
+    public static void registerAllListeners(@NotNull MLPSkyblock plugin, @NotNull String packageName) {
         final Reflections reflections = new Reflections(packageName);
-        final Set<Class<?>> listenerClasses = reflections.getTypesAnnotatedWith(MLPListener.class);
-        final Set<Listener> registeredListeners = new HashSet<>();
+// Get classes with either MLPListener or MLPRemoteListener annotation
+        final Set<Class<?>> listenerClasses = new HashSet<>();
+        listenerClasses.addAll(reflections.getTypesAnnotatedWith(MLPListener.class));
+        listenerClasses.addAll(reflections.getTypesAnnotatedWith(MLPRemoteListener.class));
 
         for (Class<?> clazz : listenerClasses) {
             try {
-                Listener listener = (Listener) clazz.getDeclaredConstructor().newInstance();
-                Bukkit.getPluginManager().registerEvents(listener, plugin);
-                registeredListeners.add(listener);
+                Object instance = clazz.getDeclaredConstructor().newInstance();
+
+                // Register as Bukkit listener if it implements Listener
+                if (instance instanceof Listener listener)
+                    plugin.registerListener(listener);
+
+                // Register as remote event subscriber if it has the MLPRemoteListener annotation and implements EventSubscriber
+                if (instance instanceof EventSubscriber<?> subscriber && clazz.isAnnotationPresent(MLPRemoteListener.class)) {
+                    Class<?>[] eventTypes = clazz.getAnnotation(MLPRemoteListener.class).eventTypes();
+
+                    for (Class<?> eventType : eventTypes) {
+                        plugin.registerRemoteListener(eventType, subscriber);
+                    }
+                }
             } catch (Exception e) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to register listener annotation: " + clazz.getName(), e);
             }
-        }
-        return registeredListeners;
-    }
+        }}
 
-    public static void registerGsonAdapters(@NotNull JavaPlugin plugin, @NotNull String packageName, @NotNull GsonBuilder builder) {
+    public static void registerGsonAdapters(@NotNull MLPSkyblock plugin, @NotNull String packageName, @NotNull GsonBuilder builder) {
         final Reflections reflections = new Reflections(packageName);
         final Set<Class<?>> adapterClasses = reflections.getTypesAnnotatedWith(MLPJsonAdapter.class);
 

@@ -136,9 +136,13 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
         player.setPlayerName(newName);
 
+        this.updateCachedDatabasePlayerName(uuid, newName, oldName);
+    }
+
+    public void updateCachedDatabasePlayerName(@NotNull UUID uuid, @NotNull String newName, @Nullable String oldName) {
         // Update BiMap
         if (oldName != null)
-            this.allDatabasePlayers.remove(oldName);
+            this.allDatabasePlayers.inverse().remove(oldName);
         this.allDatabasePlayers.put(uuid, newName);
     }
 

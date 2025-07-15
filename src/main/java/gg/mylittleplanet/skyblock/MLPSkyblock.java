@@ -10,7 +10,6 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.*;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
@@ -62,10 +61,10 @@ public final class MLPSkyblock extends JavaPlugin {
     private AdvancedSlimePaperAPI slimePaperAPI;
 
     private RabbitManager rabbitManager;
-    private EventBus<RabbitEvent> localEventBus;
-    private final EventRegistry<RabbitEvent> eventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
-    private RabbitEventBus<RabbitEvent> rabbitEventBus;
-    private RabbitListener<RabbitEvent> rabbitListener;
+    private EventBus<RemoteEvent> localEventBus;
+    private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
+    private RemoteEventBus remoteEventBus;
+    private RemoteListener rabbitListener;
 
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
@@ -96,7 +95,9 @@ public final class MLPSkyblock extends JavaPlugin {
         // FIXME what happens when player dies on the planet?
 
         this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
-        this.listeners.addAll(MLPAnnotationsReflection.registerListeners(this, this.getClass().getPackageName()));
+        // automatically puts the bukkit listeners into the listeners set
+        // and the remote listeners into the local event registry
+        MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
         CustomBlockData.registerListener(this);
     }
@@ -160,10 +161,10 @@ public final class MLPSkyblock extends JavaPlugin {
                     getLogger().log(Level.SEVERE, "Error dispatching event: " + e, throwable);
                 }
             };
-            this.localEventBus = new SimpleEventBus<>(eventRegistry, exceptionHandler);
+            this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
-            this.rabbitEventBus = new RabbitEventBus<>(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId, RabbitEvent.class);
-            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
+            this.remoteEventBus = new RemoteEventBus(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId);
+            this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
             try {
                 final String queueName = serverId + ".events";
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
@@ -184,9 +185,9 @@ public final class MLPSkyblock extends JavaPlugin {
         this.listeners.add(listener);
     }
 
-    // FIXME maybe remove?? Idk if will be used
-    public <E extends RabbitEvent> void registerEventSubscriber(@NotNull Class<? extends E> eventType, @NotNull EventSubscriber<E> subscriber) {
-        this.eventRegistry.subscribe(eventType, subscriber);
+    @SuppressWarnings("unchecked")
+    public <E extends RemoteEvent> void registerRemoteListener(@NotNull Class<?> eventType, @NotNull EventSubscriber<?> subscriber) {
+        this.localEventRegistry.subscribe((Class<E>) eventType, (EventSubscriber<E>) subscriber);
     }
 
     public void unregisterListener(@NotNull Listener listener) {
