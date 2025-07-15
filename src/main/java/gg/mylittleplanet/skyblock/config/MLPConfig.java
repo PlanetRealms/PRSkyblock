@@ -26,4 +26,11 @@ public class MLPConfig {
         public static final ConfigProperty<String> DATABASE = new ConfigProperty<>(CONFIG_FILE, "mongodb.database");
         public static final ConfigProperty<String> URI = new ConfigProperty<>(CONFIG_FILE, "mongodb.uri");
     }
+
+    public static class RabbitMQ {
+        public static final ConfigProperty<String> HOST = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.host");
+        public static final ConfigProperty<Integer> PORT = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.port");
+        public static final ConfigProperty<String> USERNAME = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.username");
+        public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.password");
+    }
 }

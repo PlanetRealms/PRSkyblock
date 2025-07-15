@@ -10,6 +10,8 @@ Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia*
 
 - **MongoDB & Morphia (Database)**: Reliable database backend for storing and retrieving world data efficiently, used in combination with object mapping.
 
+- **RabbitMQ**: For distributed event handling, allowing the plugin to communicate across different components and services.
+
 ---
 
 ## How Worlds Are Handled
@@ -33,24 +35,22 @@ Follow these steps to prepare your environment and configure your start worlds:
 Before starting, ensure you have the following infrastructure ready:
 
 1. **MongoDB Database**:
-
    - A working MongoDB database is required to store and retrieve world data.
    - Ensure you have the database credentials and connection URI properly configured.
 
 2. **AdvancedSlimePaper Server**:
-
    - Ensure your server is running the **[AdvancedSlimePaper 4.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)** JAR as the server jar.
 
 3. **Slime World Plugin Setup**:
-
    - Download and install the **[Slime World Plugin 4.0.0](https://github.com/InfernalSuite/AdvancedSlimePaper)**.
 
-4. **Proper User Access**:
+4. **RabbitMQ Server**:
+   - A RabbitMQ server is required for distributed event handling. Ensure it is running and accessible.
 
+5. **Proper User Access**:
    - Ensure MongoDB users have the required permissions to read/write for the relevant database and collections.
 
-5. **WorldEdit Plugin** (Optional but recommended):
-
+6. **WorldEdit Plugin** (Optional but recommended):
    - To prepare and modify the start world schematics.
 
 ---
