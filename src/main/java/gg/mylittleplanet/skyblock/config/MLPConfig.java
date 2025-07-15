@@ -32,5 +32,7 @@ public class MLPConfig {
         public static final ConfigProperty<Integer> PORT = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.port");
         public static final ConfigProperty<String> USERNAME = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.username");
         public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.password");
+        public static final ConfigProperty<String> EVENTS_EXCHANGE = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.events-exchange");
+        public static final ConfigProperty<String> EVENTS_QUEUE = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.events-queue");
     }
 }

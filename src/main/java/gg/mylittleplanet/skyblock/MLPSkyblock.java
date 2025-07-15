@@ -6,18 +6,19 @@ import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
+import gg.mylittleplanet.event.EventConfig;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.*;
+import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MongoHandler;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
-import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
-import gg.mylittleplanet.skyblock.message_queue.TestEvent;
+import gg.mylittleplanet.skyblock.message_queue.*;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -43,6 +44,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 import java.util.logging.Level;
 
 @Getter
@@ -61,7 +63,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private RabbitManager rabbitManager;
     private EventBus<RabbitEvent> localEventBus;
     private RabbitEventBus<RabbitEvent> rabbitEventBus;
-    private RabbitListener rabbitListener;
+    private RabbitListener<RabbitEvent> rabbitListener;
 
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
@@ -150,9 +152,8 @@ public final class MLPSkyblock extends JavaPlugin {
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.rabbitManager.initializeConnection();
 
-            SimpleEventRegistry<RabbitEvent> eventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
-            eventRegistry.subscriptions(TestEvent.class);
-            System.out.println("EVENT REGISTRY " + eventRegistry.eventTypes());
+            EventRegistry<RabbitEvent> eventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
+            new TestListener(eventRegistry);
 
             EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
@@ -164,19 +165,17 @@ public final class MLPSkyblock extends JavaPlugin {
             this.localEventBus = new SimpleEventBus<>(
                     eventRegistry, exceptionHandler
             );
-            this.rabbitEventBus = new RabbitEventBus<>(gson, rabbitManager.getChannel());
-            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus);
+            // FIXME this should have a file with the server id
+            final String serverId = UUID.randomUUID().toString();
+            this.rabbitEventBus = new RabbitEventBus<>(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId);
+            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
             try {
-                this.rabbitListener.startListening("events"); // FIXME add config value
+                this.rabbitListener.startListening(RabbitMQ.EVENTS_QUEUE.getValue());
                 System.out.println("EVEN LISTENING!");
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
             System.out.println("INITIALIZED ALL!!! :))))");
-
-            rabbitEventBus.registerConfig(TestEvent.class, RabbitEventConfig.defaults());
-
-            System.out.println("RABBIT EVENT CONFIG: " + rabbitEventBus.getConfigMap());
         }));
     }
 
