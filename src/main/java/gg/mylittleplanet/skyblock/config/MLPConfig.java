@@ -17,6 +17,8 @@ public class MLPConfig {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
+    public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>(CONFIG_FILE, "server-id");
+
     public static class MongoDB {
         public static final ConfigProperty<String> HOST = new ConfigProperty<>(CONFIG_FILE, "mongodb.host");
         public static final ConfigProperty<Integer> PORT = new ConfigProperty<>(CONFIG_FILE, "mongodb.port");

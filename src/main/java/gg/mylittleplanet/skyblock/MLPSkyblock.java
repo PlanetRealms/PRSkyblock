@@ -6,7 +6,6 @@ import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
-import gg.mylittleplanet.event.EventConfig;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
@@ -14,6 +13,7 @@ import gg.mylittleplanet.event.impl.rabbitmq.*;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MongoHandler;
@@ -44,7 +44,6 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 import java.util.logging.Level;
 
 @Getter
@@ -54,6 +53,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
     private final Set<CommandAPICommand> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
+    private String serverId;
     private Gson gson;
     private MLPSounds sounds;
     private Datastore mongoDatastore;
@@ -81,6 +81,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.gson = GsonHandler.withAnnotations().create();
 
         this.initializeConfigClasses();
+        this.serverId = MLPConfig.SERVER_ID.getValue();
 
         this.initializeSlimeWorldManager();
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia();
@@ -165,8 +166,6 @@ public final class MLPSkyblock extends JavaPlugin {
             this.localEventBus = new SimpleEventBus<>(
                     eventRegistry, exceptionHandler
             );
-            // FIXME this should have a file with the server id
-            final String serverId = UUID.randomUUID().toString();
             this.rabbitEventBus = new RabbitEventBus<>(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId);
             this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
             try {
