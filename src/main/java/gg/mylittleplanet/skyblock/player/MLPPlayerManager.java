@@ -25,7 +25,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 @Getter
 public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
-    // FIXME what if there are players on more than one server?
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
 
     public MLPPlayerManager(
