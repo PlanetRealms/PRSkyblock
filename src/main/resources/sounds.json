@@ -48,5 +48,15 @@
     "sound": "minecraft:block.anvil.land",
     "volume": 0.7,
     "pitch": 0.5
+  },
+  "planet-warp": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.0
+  },
+  "planet-no-warp": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }

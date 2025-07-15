@@ -8,6 +8,6 @@ import org.jetbrains.annotations.NotNull;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class RemotePlayerEvent implements RemoteEvent {
+public abstract class RemotePlayerEvent extends RemoteEvent {
     private final @NotNull MLPPlayer player;
 }

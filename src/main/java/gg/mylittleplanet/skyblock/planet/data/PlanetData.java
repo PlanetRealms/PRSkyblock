@@ -13,7 +13,7 @@ import java.util.*;
 @Getter
 @Setter
 @AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PRIVATE)  // Add this annotation
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PlanetData {
     // the same UUID as the owner's player UUID
     @Id

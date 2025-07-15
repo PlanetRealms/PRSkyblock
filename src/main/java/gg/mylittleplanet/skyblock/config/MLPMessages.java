@@ -27,6 +27,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_WARP_SET = new ConfigProperty<>(CONFIG_FILE, "planet-warp-set");
     public static final ConfigProperty<String> PLANET_WARP_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete");
     public static final ConfigProperty<String> PLAYER_PLANET_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-planet-not-found");
+    public static final ConfigProperty<String> PLANET_NO_WARP = new ConfigProperty<>(CONFIG_FILE, "planet-no-warp");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
 }

@@ -110,6 +110,11 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         return super.remove(key);
     }
 
+    public @Nullable String getPlayerNameById(@NotNull UUID playerId) {
+        // Check if the ID exists in the BiMap
+        return this.allDatabasePlayers.get(playerId);
+    }
+
     public @Nullable UUID getPlayerIdByName(@NotNull String playerName) {
         // Check if the name exists in the BiMap
         return this.allDatabasePlayers.inverse().get(playerName);

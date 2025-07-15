@@ -39,7 +39,7 @@ public class MLPAnnotationsReflection {
 
     public static void registerAllListeners(@NotNull MLPSkyblock plugin, @NotNull String packageName) {
         final Reflections reflections = new Reflections(packageName);
-// Get classes with either MLPListener or MLPRemoteListener annotation
+        // Get classes with either MLPListener or MLPRemoteListener annotation
         final Set<Class<?>> listenerClasses = new HashSet<>();
         listenerClasses.addAll(reflections.getTypesAnnotatedWith(MLPListener.class));
         listenerClasses.addAll(reflections.getTypesAnnotatedWith(MLPRemoteListener.class));

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
@@ -51,36 +52,30 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@NotNull UUID planetId) {
-        if (this.has(planetId)) {
-            final PlanetInstance planetInstance = this.get(planetId);
-            return CompletableFuture.completedFuture(planetInstance);
-        }
+        if (this.has(planetId))
+            return CompletableFuture.completedFuture(this.get(planetId));
 
-        final CompletableFuture<PlanetInstance> future = new CompletableFuture<>();
+        return planetWorldManager.getPlanetWorldAsync(planetId)
+                .thenCompose(planetWorld -> {
+                    if (planetWorld == null)
+                        return CompletableFuture.completedFuture(null);
 
-        planetWorldManager.getPlanetWorldAsync(planetId).thenAccept(planetWorld -> {
-            if (planetWorld == null) {
-                future.complete(null);
-                return;
-            }
+                    final PlanetData planetData = planetDataManager.get(planetId);
+                    if (planetData == null)
+                        return CompletableFuture.completedFuture(null);
 
-            final PlanetData planetData = planetDataManager.get(planetId);
-            if (planetData == null) {
-                future.complete(null);
-                return;
-            }
+                    final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetData);
+                    this.add(planetId, planetInstance);
 
-            final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetData);
-            this.add(planetId, planetInstance);
+                    // Fire the event
+                    new PlanetLoadEvent(planetInstance).callEvent();
 
-            future.complete(planetInstance);
-        }).exceptionally(ex -> {
-            logger.log(Level.SEVERE, "Failed to resolve planet with ID: " + planetId, ex);
-            future.completeExceptionally(ex);
-            return null;
-        });
-
-        return future;
+                    return CompletableFuture.completedFuture(planetInstance);
+                })
+                .exceptionally(ex -> {
+                    logger.log(Level.SEVERE, "Failed to resolve planet with ID: " + planetId, ex);
+                    return null;
+                });
     }
 
     /**
@@ -91,32 +86,29 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return A CompletableFuture that will complete with the created PlanetInstance or null if creation failed
      */
     public @NotNull CompletableFuture<@Nullable PlanetInstance> createNewPlanetInstanceAsync(@NotNull PlanetData planetData) {
-        final CompletableFuture<PlanetInstance> future = new CompletableFuture<>();
-
         final UUID planetId = planetData.getPlanetId();
 
-        planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName()).thenAcceptAsync(world -> {
-            if (world == null) {
-                future.complete(null);
-                return;
-            }
+        return planetWorldManager.createPlanetWorldAsync(planetId, planetData.getTemplateName())
+                .thenCompose(world -> {
+                    if (world == null)
+                        return CompletableFuture.completedFuture(null);
 
-            final PlanetInstance planetInstance = new PlanetInstance(world, planetData);
-            this.add(planetId, planetInstance);
+                    final PlanetInstance planetInstance = new PlanetInstance(world, planetData);
+                    this.add(planetId, planetInstance);
 
-            // Save the planet data to the cache and database
-            planetDataManager.add(planetId, planetData);
-            planetDataManager.savePlanet(planetData);
+                    // Save the planet data to the cache and database
+                    planetDataManager.add(planetId, planetData);
+                    planetDataManager.savePlanet(planetData);
 
-            future.complete(planetInstance);
-            new PlanetLoadEvent(planetInstance).callEvent();
-        }).exceptionally(ex -> {
-            logger.log(Level.SEVERE, "Failed to create new planet for ID: " + planetId, ex);
-            future.completeExceptionally(ex);
-            return null;
-        });
+                    // Fire the event
+                    new PlanetCreateEvent(planetInstance).callEvent();
 
-        return future;
+                    return CompletableFuture.completedFuture(planetInstance);
+                })
+                .exceptionally(ex -> {
+                    logger.log(Level.SEVERE, "Failed to create new planet for ID: " + planetId, ex);
+                    return null;
+                });
     }
 
     /**

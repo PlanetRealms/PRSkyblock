@@ -1,8 +1,9 @@
-package gg.mylittleplanet.skyblock.planet.remote;
+package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,6 +13,7 @@ public class RemotePlanetLoadListener implements EventSubscriber<RemotePlanetLoa
 
     @Override
     public void onEvent(@NotNull RemotePlanetLoadEvent event) {
-        remotePlanetManager.add(event.getInstanceId(), event.getPlanetId());
+        System.out.println("REMOTE PLANET LOAD: " + event.getPlanetData().planetId() + " on instance " + event.getInstanceId());
+        remotePlanetManager.add(event.getInstanceId(), event.getPlanetData());
     }
 }

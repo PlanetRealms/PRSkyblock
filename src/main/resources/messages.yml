@@ -8,5 +8,6 @@ not-on-planet: "<red>You are not currently on your planet! Please go to your pla
 planet-warp-set: "<green>Your public planet warp has been set! Other players can now warp to your planet using the /planet warp <planet_owner> command."
 planet-warp-deleted: "<green>Your public planet warp has been deleted! Other players can no longer warp to your planet"
 player-planet-not-found: "<red>Player <player> does not have a planet created!"
+planet-no-warp: "<red><player>'s planet does not have a public warp set! You cannot warp to it."
 
 unknown-player: "<red>Unknown player <player>"

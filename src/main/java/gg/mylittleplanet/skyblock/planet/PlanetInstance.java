@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,10 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Represents a running instance of a planet.
@@ -47,6 +51,20 @@ public class PlanetInstance {
         ));
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
 
+        return true;
+    }
+
+    public boolean warpPlayer(@NotNull MLPPlayer mlpPlayer) {
+        final Player player = mlpPlayer.getOnlinePlayer();
+        if (player == null) return false;
+
+        final PlanetWarp planetWarp = this.planetData.getPlanetWarp();
+        if (planetWarp == null) return false;
+
+        final @Nullable Location warpLoc = planetWarp.location();
+        player.teleportAsync(warpLoc);
+
+        MLPSkyblock.INSTANCE.getSounds().get("planet-warp").play(player);
         return true;
     }
 

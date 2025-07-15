@@ -1,8 +1,9 @@
-package gg.mylittleplanet.skyblock.planet.remote;
+package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,6 +15,6 @@ public class RemotePlanetShutdownListener implements EventSubscriber<RemotePlane
     public void onEvent(@NotNull RemotePlanetShutdownEvent event) {
         final String instanceId = event.getInstanceId();
 
-        remotePlanetManager.remove(instanceId, event.getPlanetId());
+        remotePlanetManager.removeByPlanetId(instanceId, event.getPlanetData().planetId());
     }
 }

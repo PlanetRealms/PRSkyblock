@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -25,7 +24,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPCommand
 public class PlanetCommand extends CommandAPICommand {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
@@ -68,26 +66,27 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
-                            if (remotePlanetManager.hasValue(playerId)) {
-                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                    final String targetServer = remotePlanetManager.getByValue(playerId);
-                                    assert targetServer != null;
-
-                                    remotePlanetManager.joinRemotePlanet(sender, targetServer, playerId);
-                                }));
-                                return;
-                            }
-
-                            planetManager.resolveLocalPlanetInstanceAsync(playerId).thenAccept(planet -> {
-                                if (planet == null) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
-                                    sounds.get("planet-not-created").play(sender);
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(playerId);
+                                if (targetServer != null) {
+                                    if (remotePlanetManager.joinRemotePlanet(sender, targetServer, playerId)) {
+                                        // FIXME send error msg
+                                        return;
+                                    }
                                     return;
                                 }
 
-                                final MLPPlayer player = playerManager.get(playerId);
-                                planet.joinPlayer(player);
-                            });
+                                planetManager.resolveLocalPlanetInstanceAsync(playerId).thenAccept(planet -> {
+                                    if (planet == null) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
+
+                                    final MLPPlayer player = playerManager.get(playerId);
+                                    planet.joinPlayer(player);
+                                });
+                            }));
                         })
                 )
                 .withSubcommand(new CommandAPICommand("coop")
@@ -135,7 +134,12 @@ public class PlanetCommand extends CommandAPICommand {
                                                 sender.getLocation().clone()
                                         )
                                 );
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_WARP_SET.getValue()));
+
+                                final String planetOwner = playerManager.getPlayerNameById(planet.getPlanetData().getPlanetId());
+                                sender.sendMessage(ColorUtils.color(
+                                        MLPMessages.PLANET_WARP_SET.getValue(),
+                                        Placeholder.parsed("planet_owner", planetOwner != null ? planetOwner : "N/A")
+                                ));
                                 sounds.get("planet-warp-set").play(sender);
                             });
                         })
@@ -163,6 +167,8 @@ public class PlanetCommand extends CommandAPICommand {
                             final String targetName = args.getUnchecked(0);
                             assert targetName != null;
 
+                            System.out.println("TARGET NAME: " + targetName);
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID targetId = playerManager.getPlayerIdByName(targetName);
                                 if (targetId == null) {
@@ -174,11 +180,21 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                if (remotePlanetManager.hasValue(targetId)) {
-                                    final String targetServer = remotePlanetManager.getByValue(targetId);
-                                    assert targetServer != null;
+                                System.out.println("REMOTE SERVERS: " + remotePlanetManager.getMap());
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(targetId);
+                                System.out.println("TARGET SERVER: " + targetServer);
 
-                                    remotePlanetManager.warpToRemotePlanet(sender, targetServer, targetId);
+                                if (targetServer != null) {
+                                    if (!remotePlanetManager.warpToRemotePlanet(sender, targetServer, targetId)) {
+                                        System.out.println("NO WARP");
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_NO_WARP.getValue(),
+                                                Placeholder.parsed("player", targetName)
+                                        ));
+                                        sounds.get("planet-no-warp").play(sender);
+                                    }
+
+                                    System.out.println("YES WARP");
                                     return;
                                 }
 

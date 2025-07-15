@@ -2,12 +2,10 @@ package gg.mylittleplanet.skyblock.message_queue;
 
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
-public interface RemoteEvent extends RabbitEvent {
-
-    @Override
-    default @NotNull String getInstanceId() {
-        return MLPSkyblock.INSTANCE.getServerId();
-    }
+@Getter
+public abstract class RemoteEvent implements RabbitEvent {
+    private final @NotNull String instanceId = MLPSkyblock.INSTANCE.getServerId();
 }

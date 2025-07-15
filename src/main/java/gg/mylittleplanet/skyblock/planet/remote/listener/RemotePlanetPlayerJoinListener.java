@@ -1,0 +1,56 @@
+package gg.mylittleplanet.skyblock.planet.remote.listener;
+
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.jetbrains.annotations.NotNull;
+
+import java.time.Duration;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPListener
+@MLPRemoteListener(eventType = RemotePlanetPlayerJoinEvent.class)
+public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber<RemotePlanetPlayerJoinEvent> {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+
+    // waiting for the player to actually join the server
+    private final Cache<UUID, UUID> playerJoinCache = CacheBuilder.newBuilder()
+            .maximumSize(100)
+            .expireAfterAccess(Duration.ofSeconds(30))
+            .build();
+
+    @Override
+    public void onEvent(@NotNull RemotePlanetPlayerJoinEvent event) {
+        final MLPPlayer player = playerManager.get(event.getPlayerId());
+        playerJoinCache.put(player.getPlayerId(), event.getPlanetData().planetId());
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerJoin(PlayerJoinEvent event) {
+        final UUID playerId = event.getPlayer().getUniqueId();
+
+        // Check if the player is in the join cache
+        final UUID planetId = playerJoinCache.getIfPresent(playerId);
+        if (planetId == null) return;
+
+        planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+            if (planet == null) return;
+
+            final MLPPlayer player = playerManager.get(playerId);
+            planet.joinPlayer(player);
+        });
+    }
+}
