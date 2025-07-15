@@ -39,6 +39,7 @@ dependencies {
     implementation("com.infernalsuite.asp:mongo-loader:4.0.0-SNAPSHOT")
 
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:dev-all")
+    implementation("gg.mylittleplanet:MLPEvents:0.1-SNAPSHOT")
 
     api("dev.morphia.morphia:morphia-core:2.5.0")
 

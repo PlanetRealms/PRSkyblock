@@ -70,6 +70,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.loadData();
 
+        // FIXME implement rabbit event bus and use it for player syncing
         // FIXME next work on upgrades/warp/bin/member system
         // FIXME what happens when player dies on the planet?
 
