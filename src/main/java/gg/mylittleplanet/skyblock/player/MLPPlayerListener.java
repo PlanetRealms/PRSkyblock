@@ -52,6 +52,5 @@ public class MLPPlayerListener implements Listener, EventSubscriber<RemotePlayer
         final MLPPlayer mlpPlayer = remotePlayerJoinEvent.getPlayer();
 
         playerManager.setPlayerName(mlpPlayer.getPlayerId(), mlpPlayer.getPlayerName());
-        System.out.println("SET REMOTE PLAYER NAME: " + mlpPlayer.getPlayerName() + " (" + mlpPlayer.getPlayerId() + ")");
     }
 }
