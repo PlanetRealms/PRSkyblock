@@ -132,12 +132,13 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         final MLPPlayer player = this.get(uuid);
 
         final String oldName = player.getPlayerName();
-        if (oldName.equals(newName)) return; // no change
+        if (oldName != null && oldName.equals(newName)) return; // no change
 
         player.setPlayerName(newName);
 
         // Update BiMap
-        this.allDatabasePlayers.remove(oldName);
+        if (oldName != null)
+            this.allDatabasePlayers.remove(oldName);
         this.allDatabasePlayers.put(uuid, newName);
     }
 

@@ -38,6 +38,16 @@ public final class RabbitManager {
         }
     }
 
+    public void declareAndBindEphemeralQueue(String queueName, String exchangeName) {
+        try {
+            channel.exchangeDeclare(exchangeName, "fanout", true);
+            channel.queueDeclare(queueName, false, true, true, null); // ephemeral
+            channel.queueBind(queueName, exchangeName, "");
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to declare or bind queue", e);
+        }
+    }
+
     /**
      * Close all connections, channels
      * and set {@link ConnectionFactory} to null

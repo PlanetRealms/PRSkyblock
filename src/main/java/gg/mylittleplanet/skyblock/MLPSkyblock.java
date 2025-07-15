@@ -6,6 +6,7 @@ import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
+import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
@@ -62,6 +63,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private RabbitManager rabbitManager;
     private EventBus<RabbitEvent> localEventBus;
+    private final EventRegistry<RabbitEvent> eventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private RabbitEventBus<RabbitEvent> rabbitEventBus;
     private RabbitListener<RabbitEvent> rabbitListener;
 
@@ -90,7 +92,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.loadData();
         this.initializeMessageQueue();
 
-        // FIXME implement rabbit event bus and use it for player syncing
         // FIXME next work on upgrades/warp/bin/member system
         // FIXME what happens when player dies on the planet?
 
@@ -153,28 +154,23 @@ public final class MLPSkyblock extends JavaPlugin {
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.rabbitManager.initializeConnection();
 
-            EventRegistry<RabbitEvent> eventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
-            new TestListener(eventRegistry);
-
-            EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
+            final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    System.err.println("Error dispatching " + e + " event to " + eventSubscription.subscriber() + ": " + throwable.getMessage());
+                    getLogger().log(Level.SEVERE, "Error dispatching event: " + e, throwable);
                 }
             };
+            this.localEventBus = new SimpleEventBus<>(eventRegistry, exceptionHandler);
 
-            this.localEventBus = new SimpleEventBus<>(
-                    eventRegistry, exceptionHandler
-            );
-            this.rabbitEventBus = new RabbitEventBus<>(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId);
+            this.rabbitEventBus = new RabbitEventBus<>(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId, RabbitEvent.class);
             this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
             try {
-                this.rabbitListener.startListening(RabbitMQ.EVENTS_QUEUE.getValue());
-                System.out.println("EVEN LISTENING!");
+                final String queueName = serverId + ".events";
+                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
+                this.rabbitListener.startListening(queueName);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-            System.out.println("INITIALIZED ALL!!! :))))");
         }));
     }
 
@@ -186,6 +182,11 @@ public final class MLPSkyblock extends JavaPlugin {
     public void registerListener(@NotNull Listener listener) {
         Bukkit.getPluginManager().registerEvents(listener, this);
         this.listeners.add(listener);
+    }
+
+    // FIXME maybe remove?? Idk if will be used
+    public <E extends RabbitEvent> void registerEventSubscriber(@NotNull Class<? extends E> eventType, @NotNull EventSubscriber<E> subscriber) {
+        this.eventRegistry.subscribe(eventType, subscriber);
     }
 
     public void unregisterListener(@NotNull Listener listener) {
