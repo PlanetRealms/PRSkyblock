@@ -54,11 +54,8 @@ public class MLPAnnotationsReflection {
 
                 // Register as remote event subscriber if it has the MLPRemoteListener annotation and implements EventSubscriber
                 if (instance instanceof EventSubscriber<?> subscriber && clazz.isAnnotationPresent(MLPRemoteListener.class)) {
-                    Class<?>[] eventTypes = clazz.getAnnotation(MLPRemoteListener.class).eventTypes();
-
-                    for (Class<?> eventType : eventTypes) {
-                        plugin.registerRemoteListener(eventType, subscriber);
-                    }
+                    Class<?> eventType = clazz.getAnnotation(MLPRemoteListener.class).eventType();
+                    plugin.registerRemoteListener(eventType, subscriber);
                 }
             } catch (Exception e) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to register listener annotation: " + clazz.getName(), e);

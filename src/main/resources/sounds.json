@@ -43,5 +43,10 @@
     "sound": "minecraft:entity.experience_orb.pickup",
     "volume": 1.0,
     "pitch": 0.8
+  },
+  "player-planet-not-found": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 0.7,
+    "pitch": 0.5
   }
 }

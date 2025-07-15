@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
+import com.google.common.cache.CacheBuilder;
 import com.mongodb.client.model.Projections;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -12,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.nio.ByteBuffer;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -27,6 +29,9 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
             @NotNull Datastore datastore
     ) {
         super(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(Duration.ofMinutes(5))
+                        .build(),
                 plugin,
                 datastore,
                 PlanetData.class,

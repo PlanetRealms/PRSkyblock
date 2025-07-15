@@ -7,15 +7,16 @@ import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlayerNameArgument extends CustomArgument<String, String> {
+public class KnownPlayerNameArgument extends CustomArgument<String, String> {
 
-    public PlayerNameArgument() {
-        super(new StringArgument("playerName"), info -> {
+    public KnownPlayerNameArgument(@NotNull String nodeName) {
+        super(new StringArgument(nodeName), info -> {
             final String playerName = info.input();
 
             final BiMap<UUID, String> allPlayers = INSTANCE.getPlayerManager().getAllDatabasePlayers();

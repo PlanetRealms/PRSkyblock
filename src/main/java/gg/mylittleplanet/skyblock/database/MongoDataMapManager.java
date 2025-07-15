@@ -1,6 +1,7 @@
 
 package gg.mylittleplanet.skyblock.database;
 
+import com.google.common.cache.Cache;
 import dev.morphia.Datastore;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.filters.Filters;
@@ -40,8 +41,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     private final @NotNull Class<V> entityClass;
     private final @NotNull Function<K, Object> keyToId; // Used to convert map key to Morphia ID
 
-    public MongoDataMapManager(@NotNull Map<K, V> mapType, @NotNull JavaPlugin plugin, @NotNull Datastore datastore, @NotNull Class<V> entityClass, @NotNull Function<K, Object> keyToId) {
-        super(mapType);
+    public MongoDataMapManager(@NotNull Cache<K, V> mapType, @NotNull JavaPlugin plugin, @NotNull Datastore datastore, @NotNull Class<V> entityClass, @NotNull Function<K, Object> keyToId) {
+        super(mapType.asMap());
         this.plugin = plugin;
         this.datastore = datastore;
         this.entityClass = entityClass;

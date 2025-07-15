@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player;
 
+import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.mongodb.client.model.Projections;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.nio.ByteBuffer;
+import java.time.Duration;
 import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -32,6 +34,9 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
             @NotNull Datastore datastore
     ) {
         super(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(Duration.ofMinutes(5))
+                        .build(),
                 plugin,
                 datastore,
                 MLPPlayer.class,

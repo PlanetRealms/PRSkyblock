@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
@@ -32,7 +33,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetWorldManager = plugin.getPlanetWorldManager();
     }
 
-    public @Nullable PlanetInstance getFromWorld(@NotNull String worldName) {
+    public @Nullable PlanetInstance getInstanceFromWorld(@NotNull String worldName) {
         // world with UUID name are planet worlds
         try {
             return this.get(UUID.fromString(worldName));
@@ -47,9 +48,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * which are then put into a new instance of PlanetInstance.
      *
      * @param planetId The UUID of the planet to check
-     * @return true if the planet exists, false otherwise
+     * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
-    public @NotNull CompletableFuture<@Nullable PlanetInstance> resolvePlanetAsync(@NotNull UUID planetId) {
+    public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@NotNull UUID planetId) {
         if (this.has(planetId)) {
             final PlanetInstance planetInstance = this.get(planetId);
             return CompletableFuture.completedFuture(planetInstance);
@@ -89,7 +90,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param planetData The data for the new planet
      * @return A CompletableFuture that will complete with the created PlanetInstance or null if creation failed
      */
-    public @NotNull CompletableFuture<@Nullable PlanetInstance> createNewPlanetAsync(@NotNull PlanetData planetData) {
+    public @NotNull CompletableFuture<@Nullable PlanetInstance> createNewPlanetInstanceAsync(@NotNull PlanetData planetData) {
         final CompletableFuture<PlanetInstance> future = new CompletableFuture<>();
 
         final UUID planetId = planetData.getPlanetId();
@@ -108,6 +109,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             planetDataManager.savePlanet(planetData);
 
             future.complete(planetInstance);
+            new PlanetLoadEvent(planetInstance).callEvent();
         }).exceptionally(ex -> {
             logger.log(Level.SEVERE, "Failed to create new planet for ID: " + planetId, ex);
             future.completeExceptionally(ex);
@@ -129,7 +131,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();
-            this.resolvePlanetAsync(planetId).thenAccept(planetInstance -> {
+            this.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planetInstance -> {
                 final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
                         .filter(player -> !playerId.equals(player.getUniqueId()))
                         .count();

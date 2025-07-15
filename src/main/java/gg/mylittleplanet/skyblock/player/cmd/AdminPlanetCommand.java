@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cmd.arg.PlayerNameArgument;
+import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -30,7 +30,7 @@ public class AdminPlanetCommand extends CommandAPICommand {
 
         this.withPermission("mlp.admin.command.player")
                 .withSubcommand(new CommandAPICommand("purge")
-                .withArguments(new PlayerNameArgument())
+                .withArguments(new KnownPlayerNameArgument("player"))
                 .executes((sender, args) -> {
                     final String playerName = args.getUnchecked(0);
                     assert playerName != null;

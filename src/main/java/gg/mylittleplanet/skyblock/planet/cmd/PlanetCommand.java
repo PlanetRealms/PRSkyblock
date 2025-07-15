@@ -7,10 +7,14 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import java.util.UUID;
 
@@ -19,7 +23,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPCommand
 public class PlanetCommand extends CommandAPICommand {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     public PlanetCommand() {
@@ -40,7 +46,7 @@ public class PlanetCommand extends CommandAPICommand {
                             }
 
                             final PlanetData planetData = new PlanetData(sender.getUniqueId(), template);
-                            planetManager.createNewPlanetAsync(planetData).thenAccept(planet -> {
+                            planetManager.createNewPlanetInstanceAsync(planetData).thenAccept(planet -> {
                                 if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_LOAD_ERROR.getValue()));
                                     sounds.get("planet-load-error").play(sender);
@@ -59,7 +65,16 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
-                            planetManager.resolvePlanetAsync(playerId).thenAccept(planet -> {
+                            if (remotePlanetManager.hasValue(playerId)) {
+                                // FIXME do all this below async
+                                final String targetServer = remotePlanetManager.getByValue(playerId);
+                                assert targetServer != null;
+
+                                remotePlanetManager.joinRemotePlanet(targetServer, playerId);
+                                return;
+                            }
+
+                            planetManager.resolveLocalPlanetInstanceAsync(playerId).thenAccept(planet -> {
                                 if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
@@ -67,7 +82,6 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final MLPPlayer player = playerManager.get(playerId);
-
                                 planet.joinPlayer(player);
                             });
                         })
@@ -86,7 +100,7 @@ public class PlanetCommand extends CommandAPICommand {
                             final PlanetData data = player.getMemberPlanets().getFirst();
                             final UUID planetId = data.getPlanetId();
 
-                            planetManager.resolvePlanetAsync(planetId).thenAccept(planet -> {
+                            planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                                 if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
@@ -101,7 +115,7 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
-                            planetManager.resolvePlanetAsync(playerId).thenAccept(planet -> {
+                            planetManager.resolveLocalPlanetInstanceAsync(playerId).thenAccept(planet -> {
                                 if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
@@ -126,7 +140,7 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
-                            planetManager.resolvePlanetAsync(playerId).thenAccept(planet -> {
+                            planetManager.resolveLocalPlanetInstanceAsync(playerId).thenAccept(planet -> {
                                 if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
@@ -137,6 +151,35 @@ public class PlanetCommand extends CommandAPICommand {
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_WARP_DELETED.getValue()));
                                 sounds.get("planet-warp-deleted").play(sender);
                             });
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("warp")
+                        .withArguments(new KnownPlayerNameArgument("player"))
+                        .executesPlayer((sender, args) -> {
+                            final String targetName = args.getUnchecked(0);
+                            assert targetName != null;
+
+                            // FIXME do all this below async
+                            final UUID targetId = playerManager.getPlayerIdByName(targetName);
+                            if (targetId == null) {
+                                sender.sendMessage(ColorUtils.color(
+                                        MLPMessages.PLAYER_PLANET_NOT_FOUND.getValue(),
+                                        Placeholder.parsed("player", targetName)
+                                ));
+                                sounds.get("player-planet-not-found").play(sender);
+                                return;
+                            }
+
+                            if (remotePlanetManager.hasValue(targetId)) {
+                                final String targetServer = remotePlanetManager.getByValue(targetId);
+                                assert targetServer != null;
+
+                                remotePlanetManager.warpToRemotePlanet(targetServer, targetId);
+                                return;
+                            }
+
+                            // FIXME if it is not online on remote try checking if it's online here
+                            // FIXME if it's not load the planet and warp to it otherwise warp to it straight away
                         })
                 );
     }
