@@ -9,6 +9,8 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -34,8 +36,16 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerJoinEvent event) {
-        final MLPPlayer player = playerManager.get(event.getPlayerId());
-        playerJoinCache.put(player.getPlayerId(), event.getPlanetData().planetId());
+        final UUID playerId = event.getPlayerId();
+        final Player bukkitPlayer = Bukkit.getPlayer(playerId);
+        if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
+            // Player is not online, we will warp them when they join
+            playerJoinCache.put(playerId, event.getPlanetData().planetId());
+            return;
+        }
+
+        // Player is online, warp them immediately
+        this.joinPlayer(playerId, event.getPlanetData().planetId());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -46,6 +56,11 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
         final UUID planetId = playerJoinCache.getIfPresent(playerId);
         if (planetId == null) return;
 
+        this.joinPlayer(playerId, planetId);
+    }
+
+    private void joinPlayer(@NotNull UUID playerId, @NotNull UUID planetId) {
+        // This method is used to warp the player to the specified planet
         planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
             if (planet == null) return;
 

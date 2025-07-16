@@ -22,7 +22,6 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME adapt the changes from here to RemotePlanetPlayerJoinListener as well
 @MLPListener
 @MLPRemoteListener(eventType = RemotePlanetPlayerWarpEvent.class)
 public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber<RemotePlanetPlayerWarpEvent> {
@@ -37,10 +36,8 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerWarpEvent event) {
-        System.out.println("WARP EVENT");
         final UUID playerId = event.getPlayerId();
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
-        System.out.println("PLAYER ONLINE: " + (bukkitPlayer != null && bukkitPlayer.isOnline()));
         if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
             // Player is not online, we will warp them when they join
             playerJoinCache.put(playerId, event.getPlanetData().planetId());
@@ -53,7 +50,6 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerWarp(PlayerJoinEvent event) {
-        System.out.println("JOIN EVENT");
         final UUID playerId = event.getPlayer().getUniqueId();
 
         // Check if the player is in the join cache
@@ -64,15 +60,12 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
     }
 
     private void warpPlayer(@NotNull UUID playerId, @NotNull UUID planetId) {
-        System.out.println("TRY RESOLVE PLAYER WARP");
         // This method is used to warp the player to the specified planet
         planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
-            System.out.println("RESOLVED WARP PLANET: " + planet);
             if (planet == null) return;
 
             final MLPPlayer player = playerManager.get(playerId);
             planet.warpPlayer(player);
-            System.out.println("WARPED PLAYER: " + player.getPlayerName() + " to planet: " + planet.getPlanetData().getPlanetId());
         });
     }
 }
