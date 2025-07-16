@@ -69,8 +69,11 @@ public class PlanetCommand extends CommandAPICommand {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(playerId);
                                 if (targetServer != null) {
-                                    if (remotePlanetManager.joinRemotePlanet(sender, targetServer, playerId)) {
-                                        // FIXME send error msg
+                                    if (!remotePlanetManager.joinRemotePlanet(sender, targetServer, playerId)) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_NOT_CREATED.getValue(),
+                                                Placeholder.parsed("player", sender.getName())
+                                        ));
                                         return;
                                     }
                                     return;
