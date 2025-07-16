@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
-import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -16,11 +15,6 @@ import static org.bukkit.event.EventPriority.*;
 @MLPListener
 public class RemoteEventConvertor implements Listener {
     private final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
-
-    @EventHandler(ignoreCancelled = true, priority = MONITOR)
-    private void onPlayerJump(PlayerJumpEvent event) {
-        System.out.println("PLAYER JUMP EVENT");
-    }
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetLoad(PlanetLoadEvent event) {

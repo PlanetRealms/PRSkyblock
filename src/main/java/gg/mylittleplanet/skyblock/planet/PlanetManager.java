@@ -98,7 +98,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     // Save the planet data to the cache and database
                     planetDataManager.add(planetId, planetData);
-                    planetDataManager.savePlanet(planetData);
+                    planetDataManager.saveValue(planetData);
 
                     // Fire the event
                     new PlanetCreateEvent(planetInstance).callEvent();
@@ -124,13 +124,14 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();
             this.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planetInstance -> {
+                // FIXME check remote members as well
                 final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
                         .filter(player -> !playerId.equals(player.getUniqueId()))
                         .count();
 
                 // the planet can be unloaded if there are no online members except the leaving player
                 if (onlineMembers == 0) {
-                    planetDataManager.savePlanet(planetData);
+                    planetDataManager.saveValue(planetData);
                     planetDataManager.removeFromCache(playerId);
 
                     planetWorldManager.saveWorldAsync(planetId, true);

@@ -33,7 +33,8 @@ public class MLPPlayerListener implements Listener, EventSubscriber<RemotePlayer
         final UUID playerId = event.getUniqueId();
         // this will also preload the player data
         final MLPPlayer mlpPlayer = playerManager.get(playerId);
-        playerManager.setPlayerName(playerId, event.getName());
+
+        playerManager.setPlayerName(mlpPlayer, event.getName());
         remoteEventBus.post(new RemotePlayerJoinEvent(mlpPlayer));
     }
 
@@ -42,7 +43,7 @@ public class MLPPlayerListener implements Listener, EventSubscriber<RemotePlayer
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
 
-        playerManager.savePlayer(mlpPlayer);
+        playerManager.saveValue(mlpPlayer);
         playerManager.removeFromCache(player.getUniqueId());
         remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer));
     }
@@ -51,6 +52,6 @@ public class MLPPlayerListener implements Listener, EventSubscriber<RemotePlayer
     public void onEvent(@NotNull RemotePlayerJoinEvent remotePlayerJoinEvent) {
         final MLPPlayer mlpPlayer = remotePlayerJoinEvent.getPlayer();
 
-        playerManager.setPlayerName(mlpPlayer.getPlayerId(), mlpPlayer.getPlayerName());
+        playerManager.setPlayerName(mlpPlayer, mlpPlayer.getPlayerName());
     }
 }

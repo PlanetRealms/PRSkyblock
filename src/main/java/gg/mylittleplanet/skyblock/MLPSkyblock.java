@@ -24,6 +24,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
+import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -69,6 +71,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemoteEventBus remoteEventBus;
     private RemoteListener rabbitListener;
 
+    private Player2FADataManager player2FADataManager;
+    private TwoFactorAuthService twoFactorAuthService;
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
@@ -149,6 +153,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
+        this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
+        this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
         this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
         this.planetManager = new PlanetManager(this);
         this.remotePlanetMessenger = new RemotePlanetMessenger(this);

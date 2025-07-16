@@ -2,18 +2,27 @@
 package gg.mylittleplanet.skyblock.database;
 
 import com.google.common.cache.Cache;
+import com.mongodb.client.model.Projections;
 import dev.morphia.Datastore;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.filters.Filters;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.bson.Document;
+import org.bson.types.Binary;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
+import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.function.Function;
 import java.util.logging.Level;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * A Morphia-backed implementation of DataMapManager that provides efficient storage and retrieval
@@ -91,12 +100,86 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
         return super.remove(key);
     }
 
+    public @Nullable V getFromCache(@NotNull K key) {
+        return super.get(key);
+    }
+
+    /**
+     * Creates a new entity instance for the given key.
+     * This method should be overridden by subclasses to provide specific entity creation logic.
+     * <p>
+     * If the method returns null or is not overridden, the manager will not create a new entity if
+     * the key is not found in the cache nor the database.
+     *
+     * @param key The key for which to create a new entity
+     * @return A new instance of V, or null if not applicable
+     */
+    public @Nullable V createNew(@NotNull K key) {
+        return null;
+    }
+
+    /**
+     * Retrieves an entity by its key, loading it from the database if not found in memory.
+     * If the entity does not exist, a new instance is created using {@link #createNew(Object)}.
+     *
+     * @param key The key to retrieve
+     * @return The entity instance, either loaded or newly created
+     * @see #createNew(Object)
+     */
+    @Override
+    public @Nullable V get(@NotNull K key) {
+        // First check if we already have this player in memory
+        V value = super.get(key);
+
+        // If not in memory, try to load it from the database
+        if (value == null) {
+            Map<K, V> loaded = this.loadPartial(Collections.singleton(key));
+            value = loaded.get(key);
+
+            // If still not found, create a new player
+            if (value == null) {
+                value = this.createNew(key);
+                if (value != null) {
+                    this.add(key, value);
+
+                    final V finalKey = value;
+                    INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx ->
+                            this.saveValue(finalKey)
+                    ));
+                }
+            } else {
+                // Add to our in-memory map if loaded from database
+                // will be automatically saved to db in the next save cycle
+                this.add(key, value);
+            }
+        }
+
+        return value;
+    }
+
     /**
      * Schedules periodic saving of the map data.
      * Implementation should be provided by a concrete subclass.
      * @param saveAction The action to execute for saving
      */
     public abstract void scheduleSaving(final @NotNull Runnable saveAction);
+
+
+    /**
+     * Saves a single value to the datastore immediately.
+     *
+     * @param value The value to save
+     * @return true if save was successful, false otherwise
+     */
+    public boolean saveValue(@NotNull V value) {
+        try {
+            this.getDatastore().save(value);
+            return true;
+        } catch (Exception e) {
+            this.getPlugin().getLogger().severe("Failed to save value " + value + ": " + e.getMessage());
+            return false;
+        }
+    }
 
     /**
      * Performs an incremental save: persists new/modified entities and deletes removed entities.
@@ -157,6 +240,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
 
     /**
      * Loads entries for specific keys only.
+     *
      * @param keys The set of keys to fetch
      * @return Map of loaded entities
      */
@@ -188,5 +272,69 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * @return The map key
      */
     protected abstract K extractKeyFromValue(V value);
+
+    /**
+     * Extracts a specific field from all players in the database.
+     * <p>
+     * This creates a map of UUID to the requested field value.
+     * If the key is not UUID, you must override the objectToKey method to convert the ID type to K.
+     *
+     * @param fieldName The name of the field to extract
+     * @param <T>       The type of the field value
+     * @return A map of player UUIDs to their field values
+     */
+    @Unmodifiable
+    public <T> @NotNull Map<K, @Nullable T> extractValueFromDB(@NotNull String fieldName, @NotNull Class<T> fieldType) {
+        final Map<K, T> result = new HashMap<>();
+
+        try {
+            String collectionName = this.getDatastore().getCollection(entityClass).getNamespace().getCollectionName();
+            List<Document> documents = this.getDatastore().getDatabase()
+                    .getCollection(collectionName)
+                    .find()
+                    .projection(Projections.include("_id", fieldName))
+                    .into(new ArrayList<>());
+
+            for (Document doc : documents) {
+                final Object id = doc.get("_id");
+                final K key = this.objectToKey(id);
+
+                if (key == null) continue; // Skip if key conversion failed
+
+                T value = doc.get(fieldName, fieldType);
+
+                result.put(key, value);
+            }
+            return result;
+        } catch (Exception e) {
+            this.getPlugin().getLogger().severe("Failed to extract field '" + fieldName +
+                    "' from database: " + e.getMessage());
+            return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * Converts an ID object from the database to a key of type K.
+     * <p>
+     * This method should be overridden if your key type is not UUID.
+     * </p>
+     *
+     * @param id The ID object from the database
+     * @return The converted key, or null if conversion fails
+     */
+    @SuppressWarnings("unchecked")
+    public @Nullable K objectToKey(@NotNull Object id) {
+        K key;
+        if (id instanceof Binary binary) {
+            // Handle UUIDs stored as Binary (standard representation in MongoDB)
+            ByteBuffer bb = ByteBuffer.wrap(binary.getData());
+            key = (K) new UUID(bb.getLong(), bb.getLong());
+        } else {
+            // Handle UUIDs stored as Strings (less efficient, but possible)
+            key = (K) UUID.fromString(id.toString());
+        }
+
+        return key;
+    }
 }
 

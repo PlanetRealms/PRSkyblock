@@ -30,6 +30,11 @@ public class MLPPlayer {
     @Reference
     private @NotNull List<@NotNull PlanetData> memberPlanets;
 
+    private @Nullable String totpSecret;
+    private boolean twoFactorEnabled;
+    private @Nullable List<String> recoveryCodes;
+    private @Nullable List<String> usedRecoveryCodes;
+
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
         this.playerName = null; // Player name will be set on join
