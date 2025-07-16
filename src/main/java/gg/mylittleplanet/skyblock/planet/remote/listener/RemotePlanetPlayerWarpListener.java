@@ -5,10 +5,14 @@ import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -27,6 +31,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber<RemotePlanetPlayerWarpEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     // waiting for the player to actually join the server
     private final Cache<UUID, UUID> playerJoinCache = CacheBuilder.newBuilder()
@@ -65,7 +70,19 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             if (planet == null) return;
 
             final MLPPlayer player = playerManager.get(playerId);
-            planet.warpPlayer(player);
+            final Player bukkitPlayer = player.getOnlinePlayer();
+            if (bukkitPlayer == null) return;
+
+            final String targetName = playerManager.getPlayerNameById(playerId);
+            if (targetName == null) return;
+
+            if (!planet.warpPlayer(player)) {
+                bukkitPlayer.sendMessage(ColorUtils.color(
+                        MLPMessages.PLANET_NO_WARP.getValue(),
+                        Placeholder.parsed("player", targetName)
+                ));
+                sounds.get("planet-no-warp").play(bukkitPlayer);
+            }
         });
     }
 }

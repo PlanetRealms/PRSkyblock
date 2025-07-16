@@ -106,6 +106,22 @@ public class PlanetCommand extends CommandAPICommand {
                             final PlanetData data = player.getMemberPlanets().getFirst();
                             final UUID planetId = data.getPlanetId();
 
+                            // If the planet is loaded on a remote server, join it
+                            final String remoteServer = remotePlanetManager.getServerByPlanetId(planetId);
+                            System.out.println("REMOTE SERVER: " + remoteServer);
+
+                            if (remoteServer != null) {
+                                if (!remotePlanetManager.joinRemotePlanet(sender, remoteServer, planetId)) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_NOT_CREATED.getValue(),
+                                            Placeholder.parsed("player", sender.getName())
+                                    ));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
+                                return;
+                            }
+
                             planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                                 if (planet == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
@@ -187,22 +203,39 @@ public class PlanetCommand extends CommandAPICommand {
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(targetId);
                                 System.out.println("TARGET SERVER: " + targetServer);
 
+                                // If the planet is loaded on a remote server, warp to it
                                 if (targetServer != null) {
                                     if (!remotePlanetManager.warpToRemotePlanet(sender, targetServer, targetId)) {
-                                        System.out.println("NO WARP");
                                         sender.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_NO_WARP.getValue(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
                                         sounds.get("planet-no-warp").play(sender);
                                     }
-
-                                    System.out.println("YES WARP");
                                     return;
                                 }
 
-                                // FIXME if it is not online on remote try checking if it's online here
-                                // FIXME if it's not load the planet and warp to it otherwise warp to it straight away
+                                // If the planet is not loaded on a remote server try to see if it's loaded on this server
+                                // If the planet is not even here it will load it from the database on this server
+                                planetManager.resolveLocalPlanetInstanceAsync(targetId).thenAccept(planet -> {
+                                    if (planet == null) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_NOT_CREATED.getValue(),
+                                                Placeholder.parsed("player", targetName)
+                                        ));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
+
+                                    final MLPPlayer player = playerManager.get(sender.getUniqueId());
+                                    if (!planet.warpPlayer(player)) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_NO_WARP.getValue(),
+                                                Placeholder.parsed("player", targetName)
+                                        ));
+                                        sounds.get("planet-no-warp").play(sender);
+                                    }
+                                });
                             }));
                         })
                 );

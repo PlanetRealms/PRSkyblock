@@ -106,7 +106,7 @@ public final class MLPSkyblock extends JavaPlugin {
         });
 
 
-        // FIXME next work on upgrades/warp/bin/member system
+        // FIXME next work on upgrades/bin/member system
         // FIXME what happens when player dies on the planet?
     }
 
