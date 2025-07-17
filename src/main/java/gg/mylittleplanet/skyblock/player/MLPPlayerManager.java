@@ -5,11 +5,15 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.database.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.time.Duration;
 import java.util.*;
@@ -19,9 +23,10 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for MLPPlayer entities using Morphia.
  */
-@Getter
 public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
+    @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
+    private final Map<String, BiMap<UUID, String>> onlinePlayers = new HashMap<>();
 
     public MLPPlayerManager(
             @NotNull MLPSkyblock plugin,
@@ -69,7 +74,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     @Override
     public boolean add(@NotNull UUID key, @NotNull MLPPlayer value) {
-        allDatabasePlayers.put(key, value.getPlayerName());
+        allDatabasePlayers.forcePut(key, value.getPlayerName());
         return super.add(key, value);
     }
 
@@ -90,6 +95,15 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         return this.allDatabasePlayers.inverse().get(playerName);
     }
 
+    public @Nullable MLPPlayer getPlayerByName(@NotNull String playerName) {
+        // Get the UUID from the BiMap
+        final UUID playerId = this.allDatabasePlayers.inverse().get(playerName);
+        if (playerId == null) return null; // Player not found
+
+        // Retrieve the player from the cache or database
+        return this.get(playerId);
+    }
+
     public void setPlayerName(@NotNull MLPPlayer player, @NotNull String newName) {
         final String oldName = player.getPlayerName();
         if (oldName != null && oldName.equals(newName)) return; // no change
@@ -103,7 +117,37 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         // Update BiMap
         if (oldName != null)
             this.allDatabasePlayers.inverse().remove(oldName);
-        this.allDatabasePlayers.put(uuid, newName);
+        this.allDatabasePlayers.forcePut(uuid, newName);
+    }
+
+    public void addOnlinePlayer(@NotNull String serverName, @NotNull UUID playerId, @NotNull String playerName) {
+        // Ensure the server name exists in the map
+        this.onlinePlayers.computeIfAbsent(serverName, k -> HashBiMap.create())
+                .forcePut(playerId, playerName);
+    }
+
+    public void removeOnlinePlayer(@NotNull String serverName, @NotNull UUID playerId) {
+        final BiMap<UUID, String> serverPlayers = this.onlinePlayers.get(serverName);
+        if (serverPlayers == null) return;
+
+        serverPlayers.remove(playerId);
+        if (serverPlayers.isEmpty())
+            this.onlinePlayers.remove(serverName);
+    }
+
+    @Unmodifiable
+    public @NotNull Map<@NotNull String, @NotNull BiMap<@NotNull UUID, @NotNull String>> getOnlinePlayers(boolean includeLocal) {
+        final Map<String, BiMap<UUID, String>> onlinePlayers = new HashMap<>(this.onlinePlayers);
+
+        // If includeLocal is true, add the local server's online players
+        if (includeLocal) {
+            final String localServerName = MLPConfig.SERVER_ID.getValue();
+            final BiMap<UUID, String> localPlayers = HashBiMap.create();
+            for (Player player : Bukkit.getOnlinePlayers())
+                localPlayers.put(player.getUniqueId(), player.getName());
+            onlinePlayers.put(localServerName, localPlayers);
+        }
+        return Collections.unmodifiableMap(onlinePlayers);
     }
 
     /**

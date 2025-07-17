@@ -7,11 +7,13 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -24,6 +26,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPCommand
 public class PlanetCommand extends CommandAPICommand {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
@@ -237,6 +240,37 @@ public class PlanetCommand extends CommandAPICommand {
                                     }
                                 });
                             }));
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("invite")
+                        .withArguments(new OnlinePlayerNameArgument("player", true))
+                        .executesPlayer((sender, args) -> {
+                            final String targetName = args.getUnchecked(0);
+                            assert targetName != null;
+
+                            final UUID playerId = sender.getUniqueId();
+                            final MLPPlayer player = playerManager.get(playerId);
+
+                            if (!planetManager.has(playerId)) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                sounds.get("planet-not-created").play(sender);
+                                return;
+                            }
+
+                            final MLPPlayer targetPlayer = playerManager.getPlayerByName(targetName);
+                            final PlanetData planetData = planetDataManager.get(playerId);
+
+                            if (planetData.getMembers().contains(targetPlayer.getPlayerId())) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_ALREADY_MEMBER.getValue()));
+                                sounds.get("planet-already-member").play(sender);
+                                return;
+                            }
+
+                            if (planetData.getInvites().contains(targetPlayer.getPlayerId())) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_PLAYER_ALREADY_INVITED.getValue()));
+                                sounds.get("planet-already-invited").play(sender);
+                                return;
+                            }
                         })
                 );
     }

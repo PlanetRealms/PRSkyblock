@@ -109,7 +109,6 @@ public final class MLPSkyblock extends JavaPlugin {
             CustomBlockData.registerListener(this);
         });
 
-
         // FIXME next work on upgrades/bin/member system
         // FIXME what happens when player dies on the planet?
     }

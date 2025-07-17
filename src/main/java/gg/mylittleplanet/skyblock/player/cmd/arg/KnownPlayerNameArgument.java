@@ -7,6 +7,7 @@ import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -21,11 +22,14 @@ public class KnownPlayerNameArgument extends CustomArgument<String, String> {
 
             final BiMap<UUID, String> allPlayers = INSTANCE.getPlayerManager().getAllDatabasePlayers();
 
-            if (!allPlayers.containsValue(playerName))
+            if (!allPlayers.containsValue(playerName)) {
+                if (info.sender() instanceof Player player)
+                    INSTANCE.getSounds().get("unknown-player").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.UNKNOWN_PLAYER.getValue(),
                         Placeholder.parsed("player", playerName)
                 ));
+            }
 
             return playerName;
         });
