@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -10,9 +11,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -24,8 +27,15 @@ public class PlanetInstance {
     private final @NotNull SlimeWorldInstance worldInstance;
     private final @NotNull PlanetData planetData;
 
-    public @NotNull Location getSavedPlayerLocation(@NotNull UUID playerId) {
-        return this.planetData.getSavedPlayerLocations().getOrDefault(playerId, this.worldInstance.getBukkitWorld().getSpawnLocation());
+    /**
+     * Returns the saved player location for the given player ID.
+     * If no saved location is found, it returns the world's spawn location.
+     *
+     * @param playerId the UUID of the player
+     * @return the saved player location, or the world's spawn location if not found
+     */
+    public @Nullable Location getSavedPlayerLocation(@NotNull UUID playerId) {
+        return this.planetData.getSavedPlayerLocations().get(playerId);
     }
 
     public boolean joinPlayer(@NotNull MLPPlayer mlpPlayer) {
@@ -33,14 +43,33 @@ public class PlanetInstance {
         final Player player = mlpPlayer.getOnlinePlayer();
         if (player == null) return false;
 
-        player.teleportAsync(this.getSavedPlayerLocation(playerId));
+        final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
+
+        player.teleport(Objects.requireNonNullElseGet(
+                savedLocation,
+                () -> this.worldInstance.getBukkitWorld().getSpawnLocation()
+        ));
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
 
         return true;
     }
 
-    public @NotNull List<@NotNull Player> getOnlineMembers(boolean includeOwner) {
-        final List<Player> onlineMembers = new ArrayList<>();
+    public boolean warpPlayer(@NotNull MLPPlayer mlpPlayer) {
+        final Player player = mlpPlayer.getOnlinePlayer();
+        if (player == null) return false;
+
+        final PlanetWarp planetWarp = this.planetData.getPlanetWarp();
+        if (planetWarp == null) return false;
+
+        final @Nullable Location warpLoc = planetWarp.location();
+        player.teleport(warpLoc);
+
+        MLPSkyblock.INSTANCE.getSounds().get("planet-warp").play(player);
+        return true;
+    }
+
+    public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
+        final Set<Player> onlineMembers = new HashSet<>();
         for (UUID memberId : this.planetData.getMembers()) {
             final Player onlinePlayer = Bukkit.getPlayer(memberId);
             if (onlinePlayer == null) continue;
@@ -49,7 +78,7 @@ public class PlanetInstance {
         }
         if (includeOwner) {
             final Player owner = Bukkit.getPlayer(this.planetData.getPlanetId());
-            if (owner != null && !onlineMembers.contains(owner))
+            if (owner != null)
                 onlineMembers.add(owner);
         }
         return onlineMembers;

@@ -1,0 +1,104 @@
+package gg.mylittleplanet.skyblock.planet.remote;
+
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.toolkit.data.DataMapManager;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+/**
+ * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
+ * This is useful when we want to check if a planet is already loaded on another server
+ */
+@RequiredArgsConstructor
+public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
+    private final @NotNull RemotePlanetMessenger messenger;
+
+    /**
+     * Adds a planet to the set of planets associated with the given key.
+     *
+     * @param key   the key to associate with the planet
+     * @param value the planet data to add
+     * @return true if the planet was added, false if it was already present
+     */
+    public boolean add(@NotNull String key, @NotNull RemotePlanetData value) {
+        return this.getOrAdd(key, HashSet::new).add(value);
+    }
+
+    /**
+     * Removes a planet from the set of planets associated with the given key.
+     * If the set becomes empty, the key is removed from the map.
+     *
+     * @param key   the key to remove the planet from
+     * @param value the planet ID to remove
+     * @return true if the planet was removed, false if it was not found
+     */
+    public boolean removeByPlanetId(@NotNull String key, @NotNull UUID value) {
+        final Set<RemotePlanetData> planets = this.get(key);
+        if (planets == null)
+            return false; // No planets associated with the key
+
+        final boolean removed = planets.removeIf(planetData -> planetData.planetId().equals(value));
+        if (planets.isEmpty())
+            this.remove(key); // Remove the key if no planets are left
+        return removed;
+    }
+
+    /**
+     * Retrieves the key associated with a planet ID.
+     *
+     * @param value the planet ID to search for
+     * @return the key if found, null otherwise
+     */
+    public @Nullable String getServerByPlanetId(@NotNull UUID value) {
+        return this.getKeys().stream()
+                .filter(key -> this.get(key).stream()
+                        .anyMatch(planetData -> planetData.planetId().equals(value)))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
+        return this.getValues().stream()
+                .flatMap(Set::stream)
+                .filter(planetData -> planetData.planetId().equals(value))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public boolean joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
+        if (planetData == null) return false;
+
+        messenger.sendToServer(player, remoteServer);
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
+
+        return true;
+    }
+
+    public boolean warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
+        if (planetData == null || !planetData.hasPublicWarp()) return false;
+
+        System.out.println("SEND TO SERVER: " + remoteServer);
+        messenger.sendToServer(player, remoteServer);
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new RemotePlanetPlayerWarpEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
+        System.out.println("POSTED EVENT TO SERVER: " + remoteServer);
+
+        return true;
+    }
+}

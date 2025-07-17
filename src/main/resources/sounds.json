@@ -28,5 +28,95 @@
     "sound": "minecraft:block.note_block.bass",
     "volume": 0.7,
     "pitch": 0.5
+  },
+  "planet-warp-set": {
+    "sound": "minecraft:block.portal.travel",
+    "volume": 0.7,
+    "pitch": 1.3
+  },
+  "planet-warp-deleted": {
+    "sound": "minecraft:block.respawn_anchor.deplete",
+    "volume": 0.8,
+    "pitch": 1.1
+  },
+  "not-on-planet": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "player-planet-not-found": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 0.7,
+    "pitch": 0.5
+  },
+  "planet-warp": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.0
+  },
+  "planet-no-warp": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-full-inventory": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-2fa-setup-start": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-2fa-already-setup": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-failed-to-generate-qr-code": {
+    "sound": "minecraft:entity.item.break",
+    "volume": 0.8,
+    "pitch": 0.7
+  },
+  "player-2fa-setup-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-2fa-recovery-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-2fa-recovery-failed": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-cannot-disable": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-not-enabled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-disabled": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-2fa-invalid-code": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-2fa-verify-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

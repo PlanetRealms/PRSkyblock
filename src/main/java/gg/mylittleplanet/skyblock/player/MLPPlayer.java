@@ -15,7 +15,7 @@ import java.util.*;
  * Represents a player in the MLP Skyblock system.
  * This class is used to store player data
  */
-@Entity("players")
+@Entity(value = "players", useDiscriminator = false)
 @Getter
 @Setter
 @AllArgsConstructor
@@ -25,14 +25,19 @@ public class MLPPlayer {
     private UUID playerId;
     // player name is always set again on each player join
     @Indexed
-    private @NotNull String playerName;
+    private String playerName;
     // A set of planets this player is a member of
     @Reference
     private @NotNull List<@NotNull PlanetData> memberPlanets;
 
+    private @Nullable String totpSecret;
+    private boolean twoFactorEnabled;
+    private @Nullable List<String> recoveryCodes;
+    private @Nullable List<String> usedRecoveryCodes;
+
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
-        this.playerName = "";
+        this.playerName = null; // Player name will be set on join
         this.memberPlanets = new ArrayList<>();
     }
 

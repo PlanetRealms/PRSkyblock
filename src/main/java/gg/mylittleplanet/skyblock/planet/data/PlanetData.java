@@ -2,26 +2,23 @@ package gg.mylittleplanet.skyblock.planet.data;
 
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-@Entity("planets")
+@Entity(value = "planets", useDiscriminator = false)
 @Getter
+@Setter
 @AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PRIVATE)  // Add this annotation
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PlanetData {
     // the same UUID as the owner's player UUID
     @Id
     private @NotNull UUID planetId;
     private @NotNull String templateName;
-    // FIXME is never set
     private @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
     // if null the planet doesn't have any public warp

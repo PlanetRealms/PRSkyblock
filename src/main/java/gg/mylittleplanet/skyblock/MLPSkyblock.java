@@ -6,18 +6,32 @@ import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.event.EventSubscription;
+import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.bus.SimpleEventBus;
+import gg.mylittleplanet.event.registry.EventRegistry;
+import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MongoHandler;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
+import gg.mylittleplanet.skyblock.message_queue.*;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
+import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -30,9 +44,12 @@ import org.reflections.scanners.Scanners;
 import org.reflections.util.ClasspathHelper;
 import org.reflections.util.ConfigurationBuilder;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
@@ -41,16 +58,27 @@ public final class MLPSkyblock extends JavaPlugin {
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
     private final Set<CommandAPICommand> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
+    private String serverId;
     private Gson gson;
     private MLPSounds sounds;
     private Datastore mongoDatastore;
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
 
+    private RabbitManager rabbitManager;
+    private EventBus<RemoteEvent> localEventBus;
+    private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
+    private RemoteEventBus remoteEventBus;
+    private RemoteListener rabbitListener;
+
+    private Player2FADataManager player2FADataManager;
+    private TwoFactorAuthService twoFactorAuthService;
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
     private PlanetManager planetManager;
+    private RemotePlanetMessenger remotePlanetMessenger;
+    private RemotePlanetManager remotePlanetManager;
 
     @Override
     public void onLoad() {
@@ -63,6 +91,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.gson = GsonHandler.withAnnotations().create();
 
         this.initializeConfigClasses();
+        this.serverId = MLPConfig.SERVER_ID.getValue();
 
         this.initializeSlimeWorldManager();
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia();
@@ -70,15 +99,31 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.loadData();
 
-        this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
-        this.listeners.addAll(MLPAnnotationsReflection.registerListeners(this, this.getClass().getPackageName()));
+        // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
+        this.initializeMessageQueue().thenAccept(unused -> {
+            this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
+            // automatically puts the bukkit listeners into the listeners set
+            // and the remote listeners into the local event registry
+            MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
-        CustomBlockData.registerListener(this);
+            CustomBlockData.registerListener(this);
+        });
+
+
+        // FIXME next work on upgrades/bin/member system
+        // FIXME what happens when player dies on the planet?
     }
 
     @Override
     public void onDisable() {
         this.saveData();
+
+        try {
+            rabbitManager.shutdown();
+        } catch (Exception e) {
+            this.getLogger().log(Level.SEVERE, "Failed to shutdown RabbitMQ manager", e);
+        }
+
         taskScheduler.cancelAllTasks();
     }
 
@@ -105,11 +150,53 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void initializeManagers() {
-        this.sounds = new MLPSounds(this, this.dataSavingManager, this.gson);
+        this.sounds = new MLPSounds(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
+        this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
+        this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
         this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
         this.planetManager = new PlanetManager(this);
+        this.remotePlanetMessenger = new RemotePlanetMessenger(this);
+        this.remotePlanetManager = new RemotePlanetManager(remotePlanetMessenger);
+    }
+
+    private CompletableFuture<Void> initializeMessageQueue() {
+        this.rabbitManager = new RabbitManager(
+                RabbitMQ.USERNAME.getValue(),
+                RabbitMQ.PASSWORD.getValue(),
+                RabbitMQ.HOST.getValue(),
+                RabbitMQ.PORT.getValue()
+        );
+
+        final CompletableFuture<Void> future = new CompletableFuture<>();
+
+        taskScheduler.schedule(Tasks.async(this, ctx -> {
+            this.rabbitManager.initializeConnection();
+
+            final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
+                @Override
+                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
+                    getLogger().log(Level.SEVERE, "Error dispatching event: " + e, throwable);
+                }
+            };
+            this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
+
+            this.remoteEventBus = new RemoteEventBus(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId);
+            this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
+            try {
+                final String queueName = serverId + ".events";
+                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
+                this.rabbitListener.startListening(queueName);
+                future.complete(null);
+            } catch (IOException e) {
+                this.getLogger().log(Level.SEVERE, "Failed to initialize RabbitMQ listener", e);
+                future.completeExceptionally(e);
+                throw new RuntimeException(e);
+            }
+        }));
+
+        return future;
     }
 
     public void registerCommand(@NotNull CommandAPICommand command) {
@@ -122,6 +209,11 @@ public final class MLPSkyblock extends JavaPlugin {
         this.listeners.add(listener);
     }
 
+    @SuppressWarnings("unchecked")
+    public <E extends RemoteEvent> void registerRemoteListener(@NotNull Class<?> eventType, @NotNull EventSubscriber<?> subscriber) {
+        this.localEventRegistry.subscribe((Class<E>) eventType, (EventSubscriber<E>) subscriber);
+    }
+
     public void unregisterListener(@NotNull Listener listener) {
         this.listeners.remove(listener);
         HandlerList.unregisterAll(listener);
@@ -129,6 +221,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
+        this.playerManager.loadAllPlayerNames();
         this.planetWorldManager.loadStartWorldsAsync();
     }
 

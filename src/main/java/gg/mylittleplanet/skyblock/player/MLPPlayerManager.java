@@ -1,18 +1,17 @@
 package gg.mylittleplanet.skyblock.player;
 
-import com.mongodb.client.model.Projections;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.database.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import org.bson.Document;
-import org.bson.types.Binary;
-import org.bukkit.Bukkit;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.Unmodifiable;
 
-import java.nio.ByteBuffer;
+import java.time.Duration;
 import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -20,13 +19,28 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for MLPPlayer entities using Morphia.
  */
+@Getter
 public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
+    private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
 
     public MLPPlayerManager(
             @NotNull MLPSkyblock plugin,
             @NotNull Datastore datastore
     ) {
         super(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(Duration.ofMinutes(5))
+                        .removalListener(listener -> {
+                            // When a player is removed from the cache, save it to the database
+                            if (listener.wasEvicted() && listener.getValue() instanceof MLPPlayer player) {
+                                final MLPPlayer finalPlayer = player;
+                                plugin.getTaskScheduler().schedule(Tasks.async(plugin, ctx -> {
+                                    final MLPPlayerManager manager = plugin.getPlayerManager();
+                                    manager.saveValue(finalPlayer);
+                                }));
+                            }
+                        })
+                        .build(),
                 plugin,
                 datastore,
                 MLPPlayer.class,
@@ -42,109 +56,84 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     @Override
     public void scheduleSaving(@NotNull Runnable saveAction) {
         INSTANCE.getTaskScheduler().schedule(
-                Tasks.timerAsync(INSTANCE, 600, 600, ctx -> {
-                    saveAction.run();
-                    Bukkit.getOnlinePlayers().forEach(player -> this.savePlayer(this.get(player.getUniqueId())));
-                })
+                Tasks.timerAsync(INSTANCE, 600, 600, ctx ->
+                        this.getValues().forEach(this::saveValue)
+                )
         );
     }
 
-    /**
-     * Gets or creates an MLPPlayer for the given UUID.
-     * This method properly uses loadPartial to efficiently load a player from the database
-     * only when needed, instead of loading all players or relying on a potentially incomplete cache.
-     *
-     * @param uuid The player UUID
-     * @return The existing or new MLPPlayer instance
-     */
     @Override
-    public @NotNull MLPPlayer get(@NotNull UUID uuid) {
-        // First check if we already have this player in memory
-        MLPPlayer player = super.get(uuid);
+    public @Nullable MLPPlayer createNew(@NotNull UUID key) {
+        return new MLPPlayer(key);
+    }
 
-        // If not in memory, try to load it from the database
-        if (player == null) {
-            Map<UUID, MLPPlayer> loaded = this.loadPartial(Collections.singleton(uuid));
-            player = loaded.get(uuid);
+    @Override
+    public boolean add(@NotNull UUID key, @NotNull MLPPlayer value) {
+        allDatabasePlayers.put(key, value.getPlayerName());
+        return super.add(key, value);
+    }
 
-            // If still not found, create a new player
-            if (player == null) {
-                player = new MLPPlayer(uuid);
-                this.add(uuid, player);
+    @Override
+    public boolean remove(@NotNull UUID key) {
+        // Remove from BiMap first to keep it in sync
+        allDatabasePlayers.remove(key);
+        return super.remove(key);
+    }
 
-                final MLPPlayer finalPlayer = player;
-                INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx ->
-                        this.savePlayer(finalPlayer)
-                ));
-            } else {
-                // Add to our in-memory map if loaded from database
-                // will be automatically saved to db in the next save cycle
-                this.add(uuid, player);
-            }
-        }
+    public @Nullable String getPlayerNameById(@NotNull UUID playerId) {
+        // Check if the ID exists in the BiMap
+        return this.allDatabasePlayers.get(playerId);
+    }
 
-        return player;
+    public @Nullable UUID getPlayerIdByName(@NotNull String playerName) {
+        // Check if the name exists in the BiMap
+        return this.allDatabasePlayers.inverse().get(playerName);
+    }
+
+    public void setPlayerName(@NotNull MLPPlayer player, @NotNull String newName) {
+        final String oldName = player.getPlayerName();
+        if (oldName != null && oldName.equals(newName)) return; // no change
+
+        player.setPlayerName(newName);
+
+        this.updateCachedDatabasePlayerName(player.getPlayerId(), newName, oldName);
+    }
+
+    public void updateCachedDatabasePlayerName(@NotNull UUID uuid, @NotNull String newName, @Nullable String oldName) {
+        // Update BiMap
+        if (oldName != null)
+            this.allDatabasePlayers.inverse().remove(oldName);
+        this.allDatabasePlayers.put(uuid, newName);
     }
 
     /**
-     * Saves a specific player's data immediately.
+     * Loads all player names from the database into a BiMap.
+     * <p>
+     * This method populates the allDatabasePlayers BiMap with player names as keys and UUIDs as values.
+     * It ensures that each name is unique, throwing an IllegalArgumentException if duplicates are found.
      *
-     * @param player The player to save
-     * @return true if save was successful
+     * @return true if loading was successful, false otherwise
+     * @throws IllegalArgumentException if duplicate player names are found
      */
-    public boolean savePlayer(@NotNull MLPPlayer player) {
-        try {
-            this.getDatastore().save(player);
-            return true;
-        } catch (Exception e) {
-            this.getPlugin().getLogger().severe("Failed to save player " + player.getPlayerId() + ": " + e.getMessage());
+    public boolean loadAllPlayerNames() {
+        // Step 1: Load UUID -> Name mapping from DB
+        final Map<UUID, String> uuidToName = this.extractValueFromDB("playerName", String.class);
+
+        if (uuidToName.isEmpty()) {
+            this.getPlugin().getLogger().severe("No player names found in the database.");
             return false;
         }
-    }
 
-    /**
-     * Extracts a specific field from all players in the database.
-     * <p>
-     * This creates a map of UUID to the requested field value.
-     *
-     * @param fieldName The name of the field to extract
-     * @param <T>       The type of the field value
-     * @return A map of player UUIDs to their field values
-     */
-    @Unmodifiable
-    public <T> Map<UUID, @Nullable T> extractValueFromDB(@NotNull String fieldName, @NotNull Class<T> fieldType) {
-        final Map<UUID, T> result = new HashMap<>();
+        this.allDatabasePlayers.clear();
 
-        try {
-            String collectionName = this.getDatastore().getCollection(MLPPlayer.class).getNamespace().getCollectionName();
-            List<Document> documents = this.getDatastore().getDatabase()
-                    .getCollection(collectionName)
-                    .find()
-                    .projection(Projections.include("_id", fieldName))
-                    .into(new ArrayList<>());
+        // Step 2: Populate the BiMap (UUID -> Name)
+        final BiMap<UUID, String> uuidToNameBi = HashBiMap.create();
+        uuidToNameBi.putAll(uuidToName);
 
-            for (Document doc : documents) {
-                UUID uuid;
-                Object id = doc.get("_id");
+        // Step 3: Store BiMap reference
+        this.allDatabasePlayers.putAll(uuidToName);
 
-                if (id instanceof Binary binary) {
-                    // Handle UUIDs stored as Binary (standard representation in MongoDB)
-                    ByteBuffer bb = ByteBuffer.wrap(binary.getData());
-                    uuid = new UUID(bb.getLong(), bb.getLong());
-                } else {
-                    // Handle UUIDs stored as Strings (less efficient, but possible)
-                    uuid = UUID.fromString(id.toString());
-                }
-
-                T value = doc.get(fieldName, fieldType);
-
-                result.put(uuid, value);
-            }
-            return result;
-        } catch (Exception e) {
-            this.getPlugin().getLogger().severe("Failed to extract field '" + fieldName +
-                    "' from database: " + e.getMessage());
-            return Collections.emptyMap();
-        }
+        this.getPlugin().getLogger().info("Loaded " + uuidToName.size() + " player names from the database.");
+        return true;
     }
 }

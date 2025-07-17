@@ -9,7 +9,7 @@ plugins {
 group = "gg.mylittleplanet"
 version = "1.0.0-SNAPSHOT"
 description = "Core plugin for MLP"
-val javaVersion = 24
+val javaVersion = 21
 val apiVersion = "1.21"
 val paperVersion = "1.21.4-R0.1-SNAPSHOT"
 
@@ -38,13 +38,22 @@ dependencies {
     compileOnly("com.infernalsuite.asp:api:4.0.0-SNAPSHOT")
     implementation("com.infernalsuite.asp:mongo-loader:4.0.0-SNAPSHOT")
 
-    compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:dev-all")
+    compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:all")
+    implementation("gg.mylittleplanet:MLPEvents:0.1-SNAPSHOT")
 
     api("dev.morphia.morphia:morphia-core:2.5.0")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
     implementation("org.reflections:reflections:0.10.2")
+
+    implementation("dev.samstevens.totp:totp:1.7.1") {
+        exclude(group = "com.beust", module = "jcommander")
+    }
+    // Add safe alternatives for QR code generation
+    implementation("com.google.zxing:core:3.5.1")
+    implementation("com.google.zxing:javase:3.5.1")
+    implementation("commons-codec:commons-codec:1.15")
 
     // don't update cuz 1.7.2 imports spigot API as well
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")

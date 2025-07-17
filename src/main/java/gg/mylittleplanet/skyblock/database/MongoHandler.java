@@ -8,6 +8,7 @@ import dev.morphia.Datastore;
 import dev.morphia.Morphia;
 import dev.morphia.mapping.MapperOptions;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
+import gg.mylittleplanet.skyblock.database.codec.LocationCodec;
 import lombok.experimental.UtilityClass;
 import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -24,6 +25,7 @@ public class MongoHandler {
         );
         // custom codecs go here
         final CodecRegistry customRegistry = CodecRegistries.fromCodecs(
+                new LocationCodec()
         );
 
         // needs to be after customRegistry, otherwise it will try first the pojo codec instead of the custom one

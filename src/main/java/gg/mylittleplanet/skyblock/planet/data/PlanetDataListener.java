@@ -1,0 +1,27 @@
+package gg.mylittleplanet.skyblock.planet.data;
+
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.event.PlayerPlanetLeaveEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+
+@MLPListener
+public class PlanetDataListener implements Listener {
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
+    private void onPlanetLeave(PlayerPlanetLeaveEvent event) {
+        final MLPPlayer player = event.getPlayer();
+        final Player bukkitPlayer = player.getOnlinePlayer();
+        if (bukkitPlayer == null) return;
+
+        final PlanetInstance planet = event.getPlanetInstance();
+        final PlanetData planetData = planet.getPlanetData();
+
+        // Save the player's location when they leave the planet
+        planetData.getSavedPlayerLocations().put(player.getPlayerId(), event.getLastPlayerLocation());
+    }
+}
