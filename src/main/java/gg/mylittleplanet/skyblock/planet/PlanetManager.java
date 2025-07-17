@@ -124,7 +124,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();
             this.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planetInstance -> {
-                // FIXME check remote members as well
                 final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
                         .filter(player -> !playerId.equals(player.getUniqueId()))
                         .count();

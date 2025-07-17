@@ -34,7 +34,6 @@ public class PlayerPlanetListener implements Listener {
             new PlayerPlanetLeaveEvent(planet, mlpPlayer, player.getLocation().clone()).callEvent();
         }
 
-        // FIXME do this for the member planet as well
         planetManager.shutdownPlanetsForPlayer(player.getUniqueId());
     }
 
