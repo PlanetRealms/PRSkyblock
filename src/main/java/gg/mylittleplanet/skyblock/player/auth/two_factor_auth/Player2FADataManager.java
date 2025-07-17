@@ -68,8 +68,9 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
         return waitingForVerificationCache.getIfPresent(playerId);
     }
 
-    public boolean isWaitingForVerification(@NotNull UUID playerId) {
-        return waitingForVerificationCache.getIfPresent(playerId) != null;
+    public boolean isWaitingForVerificationOrSetup(@NotNull UUID playerId) {
+        return waitingForVerificationCache.getIfPresent(playerId) != null
+                || setupCache.getIfPresent(playerId) != null;
     }
 
     public boolean isWaitingForSetup(@NotNull UUID playerId) {

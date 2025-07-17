@@ -12,10 +12,13 @@ planet-no-warp: "<red><player>'s planet does not have a public warp set! You can
 
 unknown-player: "<red>Unknown player <player>"
 
+player-2fa-invalid-code-format: "<red>Invalid 2FA code format! Please make sure to enter a valid 6-digit code from your authenticator app."
 player-2fa-full-inventory: "<red>There is no empty slot in your inventory. Please make sure to have an empty slot before setting up 2FA."
 player-2fa-setup-start: "<green>2FA setup started! You've been given a map with a QR code. Scan it with your authenticator app to get the code.
 <newline>After that, use the command <yellow>/2fa verify <code> <green>to complete the setup."
 player-2fa-setup-success: "<green>2FA setup completed successfully! You are now protected with two-factor authentication."
+player-2fa-recovery-codes-list: "<green>Here are your recovery codes. Please save them in a secure place: <click:copy_to_clipboard:'<all_codes>'><hover:show_text:'Click to copy all codes'><yellow>[Copy All]</yellow></hover></click> <newline><white><code_list>"
+player-2fa-recovery-codes-list-entry: "<white>- <yellow><code><yellow> <click:copy_to_clipboard:'<code>'><hover:show_text:'Click to copy this code'><green>[Copy]</green></hover></click>"
 player-2fa-already-setup: "<red>2FA is already setup and enabled. You can disable it using the command <yellow>/2fa disable <green>if you wish to remove it
 <newline>or setup a new one."
 player-2fa-failed-to-generate-qr-code: "<red>Failed to generate QR code for 2FA setup. Please try again later or contact an administrator if the problem persists."

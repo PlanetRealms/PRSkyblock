@@ -2,12 +2,13 @@ package gg.mylittleplanet.skyblock.player.auth.cmd;
 
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
-import gg.mylittleplanet.commandapi.arguments.StringArgument;
+import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.auth.cmd.arg.AuthCodeArgument;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FAData;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
@@ -18,6 +19,7 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
@@ -44,58 +46,18 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
 
         this.withSubcommand(new CommandAPICommand("setup")
                         .executesPlayer((sender, args) -> {
-                            final UUID playerId = sender.getUniqueId();
-
-                            try {
-                                final Player2FAData player2FAData = player2FADataManager.get(playerId);
-                                if (player2FAData != null && player2FAData.isTwoFactorEnabled()) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_ALREADY_SETUP.getValue()));
-                                    sounds.get("player-2fa-already-setup").play(sender);
-                                    return;
-                                }
-
-                                final TwoFactorSetupResult setupResult = twoFactorService.setupTwoFactor(sender.getName());
-                                player2FADataManager.addSetupRequest(playerId, setupResult);
-
-                                // Convert QR code bytes to BufferedImage
-                                final ByteArrayInputStream inputStream = new ByteArrayInputStream(setupResult.qrCodeBytes());
-                                final BufferedImage qrCodeImage = ImageIO.read(inputStream);
-
-                                final ItemStack mapItem = QRCodeMapItem.getNew(qrCodeImage);
-
-                                // Give the player the map
-                                final PlayerInventory inventory = sender.getInventory();
-                                final int mapSlot = inventory.firstEmpty();
-                                if (mapSlot == -1) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FULL_INV.getValue()));
-                                    sounds.get("player-2fa-full-inventory").play(sender);
-                                    return;
-                                }
-                                inventory.setItem(mapSlot, mapItem);
-                                inventory.setHeldItemSlot(mapSlot);
-
-                                final Location location = sender.getLocation().clone();
-                                location.setPitch(45);
-
-                                sender.teleport(location);
-
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_START.getValue()));
-                                sounds.get("player-2fa-setup-start").play(sender);
-                            } catch (QrGenerationException | IOException e) {
-                                sounds.get("player-2fa-failed-to-generate-qr-code").play(sender);
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FAILED_TO_GENERATE_QR_CODE.getValue()));
-                                INSTANCE.getLogger().log(Level.SEVERE, "Failed to generate QR code", e);
-                            }
+                            this.handle2FASetup(sender);
                         })
                 )
                 .withSubcommand(new CommandAPICommand("recovery")
-                        .withArguments(new StringArgument("code"))
+                        .withArguments(new GreedyStringArgument("recoveryCode"))
                         .executesPlayer((sender, args) -> {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final MLPPlayer player = playerManager.get(sender.getUniqueId());
                                 final UUID playerId = player.getPlayerId();
-                                final String recoveryCode = args.getUnchecked(0);
+                                String recoveryCode = args.getUnchecked(0);
                                 assert recoveryCode != null;
+                                recoveryCode = recoveryCode.replace(" ", "");
 
                                 final Player2FAData player2FAData = player2FADataManager.get(playerId);
                                 if (player2FAData == null || !player2FAData.isTwoFactorEnabled()) {
@@ -106,6 +68,10 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
 
                                 final boolean success = twoFactorService.verifyRecoveryCode(player2FAData, recoveryCode);
                                 if (success) {
+                                    // remove the data and he will need to do the setup again to re-enable 2FA
+                                    player2FADataManager.remove(playerId);
+                                    player2FADataManager.removeWaitingForVerification(playerId);
+
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_RECOVERY_SUCCESS.getValue()));
                                     sounds.get("player-2fa-recovery-success").play(sender);
                                 } else {
@@ -136,16 +102,16 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                                 }
 
                                 // Disable 2FA
-                                player2FAData.setTwoFactorEnabled(false);
+                                twoFactorService.disableTwoFactor(player2FAData);
                                 player2FADataManager.saveValue(player2FAData);
 
-                                sender.sendMessage(MLPMessages.PLAYER_2FA_DISABLED.getValue());
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_DISABLED.getValue()));
                                 sounds.get("player-2fa-disabled").play(sender);
                             }));
                         })
                 )
                 .withSubcommand(new CommandAPICommand("verify")
-                        .withArguments(new StringArgument("code"))
+                        .withArguments(new AuthCodeArgument())
                         .executesPlayer((sender, args) -> {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final MLPPlayer player = playerManager.get(sender.getUniqueId());
@@ -177,7 +143,7 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
 
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_SUCCESS.getValue()));
                                     sounds.get("player-2fa-setup-success").play(sender);
-                                    new Player2FASuccessfulSetupEvent(playerId).callEvent();
+                                    new Player2FASuccessfulSetupEvent(playerId, player2FAData).callEvent();
                                     return;
                                 }
 
@@ -190,6 +156,9 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
 
                                 final boolean success = twoFactorService.verifyTotpCode(player2FAData, code);
                                 if (success) {
+                                    player2FAData.setIpAddress(sender.getAddress().getAddress().getHostAddress());
+                                    player2FADataManager.saveValue(player2FAData);
+
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_VERIFY_SUCCESS.getValue()));
                                     sounds.get("player-2fa-verify-success").play(sender);
                                     player2FADataManager.removeWaitingForVerification(playerId);
@@ -200,5 +169,49 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                             }));
                         })
                 );
+    }
+
+    private void handle2FASetup(Player sender) {
+        final UUID playerId = sender.getUniqueId();
+        try {
+            final Player2FAData player2FAData = player2FADataManager.get(playerId);
+            if (player2FAData != null && player2FAData.isTwoFactorEnabled()) {
+                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_ALREADY_SETUP.getValue()));
+                sounds.get("player-2fa-already-setup").play(sender);
+                return;
+            }
+
+            final TwoFactorSetupResult setupResult = twoFactorService.setupTwoFactor(sender.getName());
+            player2FADataManager.addSetupRequest(playerId, setupResult);
+
+            // Convert QR code bytes to BufferedImage
+            final ByteArrayInputStream inputStream = new ByteArrayInputStream(setupResult.qrCodeBytes());
+            final BufferedImage qrCodeImage = ImageIO.read(inputStream);
+
+            final ItemStack mapItem = QRCodeMapItem.getNew(qrCodeImage);
+
+            // Give the player the map
+            final PlayerInventory inventory = sender.getInventory();
+            final int mapSlot = inventory.firstEmpty();
+            if (mapSlot == -1) {
+                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FULL_INV.getValue()));
+                sounds.get("player-2fa-full-inventory").play(sender);
+                return;
+            }
+            inventory.setItem(mapSlot, mapItem);
+            inventory.setHeldItemSlot(mapSlot);
+
+            final Location location = sender.getLocation().clone();
+            location.setPitch(45);
+
+            sender.teleport(location);
+
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_START.getValue()));
+            sounds.get("player-2fa-setup-start").play(sender);
+        } catch (QrGenerationException | IOException e) {
+            sounds.get("player-2fa-failed-to-generate-qr-code").play(sender);
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FAILED_TO_GENERATE_QR_CODE.getValue()));
+            INSTANCE.getLogger().log(Level.SEVERE, "Failed to generate QR code", e);
+        }
     }
 }

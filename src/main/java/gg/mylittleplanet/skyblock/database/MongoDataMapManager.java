@@ -2,6 +2,7 @@
 package gg.mylittleplanet.skyblock.database;
 
 import com.google.common.cache.Cache;
+import com.google.common.collect.Sets;
 import com.mongodb.client.model.Projections;
 import dev.morphia.Datastore;
 import dev.morphia.query.MorphiaCursor;
@@ -61,11 +62,11 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
     /**
      * Tracks keys of modified/added entries for incremental persistence.
      */
-    private final Set<K> modifiedKeys = new HashSet<>();
+    private final Set<K> modifiedKeys = Sets.newConcurrentHashSet();
     /**
      * Tracks keys of deleted entries for incremental persistence.
      */
-    private final Set<K> deletedKeys = new HashSet<>();
+    private final Set<K> deletedKeys = Sets.newConcurrentHashSet();
 
     {
         this.scheduleSaving(this::saveAction);
@@ -128,7 +129,10 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      */
     @Override
     public @Nullable V get(@NotNull K key) {
-        // First check if we already have this player in memory
+        // First check if this key has been deleted
+        if (deletedKeys.contains(key)) return null;
+
+        // Check if we already have this entity in memory
         V value = super.get(key);
 
         // If not in memory, try to load it from the database
@@ -136,15 +140,15 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
             Map<K, V> loaded = this.loadPartial(Collections.singleton(key));
             value = loaded.get(key);
 
-            // If still not found, create a new player
+            // If still not found, create a new entity
             if (value == null) {
                 value = this.createNew(key);
                 if (value != null) {
                     this.add(key, value);
 
-                    final V finalKey = value;
+                    final V finalValue = value;
                     INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx ->
-                            this.saveValue(finalKey)
+                            this.saveValue(finalValue)
                     ));
                 }
             } else {
