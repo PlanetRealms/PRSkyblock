@@ -83,7 +83,6 @@ public class Player2FADataManager extends MongoDataMapManager<UUID, Player2FADat
 
     @Override
     public void scheduleSaving(@NotNull Runnable saveAction) {
-        // FIXME are you sure?
         // no scheduling needed, we save immediately on every new value
     }
 
