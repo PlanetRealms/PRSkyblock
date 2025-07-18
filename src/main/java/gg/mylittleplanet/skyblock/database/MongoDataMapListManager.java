@@ -62,6 +62,20 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         this.keyToId = keyToId;
     }
 
+    public MongoDataMapListManager(@NotNull Map<K, @NotNull List<V>> mapType,
+                                   @NotNull JavaPlugin plugin,
+                                   @NotNull Datastore datastore,
+                                   @NotNull Class<V> entityClass,
+                                   @NotNull String keyFieldName,
+                                   @NotNull Function<K, @NotNull Object> keyToId) {
+        super(mapType);
+        this.plugin = plugin;
+        this.datastore = datastore;
+        this.entityClass = entityClass;
+        this.keyFieldName = keyFieldName;
+        this.keyToId = keyToId;
+    }
+
     /**
      * Tracks keys of modified/added entries for incremental persistence.
      */

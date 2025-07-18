@@ -33,6 +33,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_INVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-success");
     public static final ConfigProperty<String> PLANET_INVITE_RECEIVED = new ConfigProperty<>(CONFIG_FILE, "planet-invite-received");
     public static final ConfigProperty<String> PLANET_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-invite-not-found");
+    public static final ConfigProperty<String> PLANET_INVITE_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-owner");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success");
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-success");
 

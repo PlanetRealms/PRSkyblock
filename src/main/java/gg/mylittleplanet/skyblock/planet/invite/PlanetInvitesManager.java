@@ -5,11 +5,13 @@ import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.filters.Filters;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.database.MongoDataMapListManager;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * MongoDB-backed manager for PlanetInvites entities using Morphia.
@@ -21,12 +23,41 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
             @NotNull Datastore datastore
     ) {
         super(
+                new ConcurrentHashMap<>(),
                 plugin,
                 datastore,
                 PlanetInvite.class,
                 "planetId",
                 uuid -> uuid // UUID is already the Morphia @Id
         );
+
+        this.runExpireTask();
+    }
+
+    private void runExpireTask() {
+        INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(INSTANCE, 0L, 20L, ctx -> {
+            final Map<UUID, List<PlanetInvite>> expiredInvites = new HashMap<>();
+
+            // Iterate through all cached invites and check for expiration
+            this.getMap().forEach((key, value) -> value.stream()
+                    .filter(PlanetInvite::isExpired)
+                    .forEach(planetInvite -> expiredInvites.computeIfAbsent(
+                                    planetInvite.getPlanetId(),
+                                    k -> new ArrayList<>()
+                            ).add(planetInvite)
+                    ));
+
+            // Remove expired invites from the database
+            if (!expiredInvites.isEmpty()) {
+                expiredInvites.forEach((key, value) ->
+                        value.forEach(planetInvite ->
+                                this.removeFromList(key, planetInvite)
+                        )
+                );
+            }
+
+            this.saveAction();
+        }));
     }
 
     @Override
@@ -81,11 +112,11 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
 
     public void unCacheInvitesForPlayer(@NotNull UUID playerId) {
         this.getMap().entrySet().stream()
-            .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
-            .forEach(entry -> {
-                if (entry.getValue().isEmpty())
-                    this.removeFromCache(entry.getKey());
-            });
+                .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
+                .forEach(entry -> {
+                    if (entry.getValue().isEmpty())
+                        this.removeFromCache(entry.getKey());
+                });
     }
 
     /**

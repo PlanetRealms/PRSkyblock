@@ -11,6 +11,8 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -32,6 +34,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     // waiting for the player to actually join the server
     private final Cache<UUID, UUID> playerJoinCache = CacheBuilder.newBuilder()
@@ -76,13 +79,15 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             final String targetName = playerManager.getPlayerNameById(playerId);
             if (targetName == null) return;
 
-            if (!planet.warpPlayer(player)) {
-                bukkitPlayer.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_NO_WARP.getValue(),
-                        Placeholder.parsed("player", targetName)
-                ));
-                sounds.get("planet-no-warp").play(bukkitPlayer);
-            }
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                if (!planet.warpPlayer(player)) {
+                    bukkitPlayer.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_NO_WARP.getValue(),
+                            Placeholder.parsed("player", targetName)
+                    ));
+                    sounds.get("planet-no-warp").play(bukkitPlayer);
+                }
+            }));
         });
     }
 }

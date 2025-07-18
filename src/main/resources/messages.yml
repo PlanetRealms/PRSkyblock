@@ -14,6 +14,7 @@ planet-invite-already-invited: "<red><player> has already been invited to your p
 planet-invite-success: "<green>You have successfully invited <player> to your planet! They can now accept the invitation using the /planet join <planet_owner> command."
 planet-invite-received: "<green>You have received an invitation to join <planet_owner>'s planet! Use the command <yellow>/planet join <planet_owner> <green>to accept the invitation."
 planet-invite-not-found: "<red><player> has not invited you to their planet! Please make sure to check the correct player name."
+planet-invite-owner: "<red>The owner of the planet cannot be invited as a member of their own planet!"
 planet-join-success: "<green>You have successfully joined <planet_owner>'s planet! You can now do /planet home to teleport to their planet."
 planet-leave-success: "<green>You have successfully left <planet_owner>'s planet! You can now play on your own planet or join another one."
 

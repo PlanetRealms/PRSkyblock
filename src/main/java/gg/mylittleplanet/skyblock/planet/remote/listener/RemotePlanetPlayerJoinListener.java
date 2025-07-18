@@ -9,6 +9,8 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -27,6 +29,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber<RemotePlanetPlayerJoinEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     // waiting for the player to actually join the server
     private final Cache<UUID, UUID> playerJoinCache = CacheBuilder.newBuilder()
@@ -65,7 +68,9 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
             if (planet == null) return;
 
             final MLPPlayer player = playerManager.get(playerId);
-            planet.joinPlayer(player);
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+            planet.joinPlayer(player)
+            ));
         });
     }
 }

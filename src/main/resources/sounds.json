@@ -144,6 +144,11 @@
     "volume": 1.0,
     "pitch": 0.8
   },
+  "planet-invite-owner": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-invite-not-found": {
     "sound": "minecraft:block.anvil.land",
     "volume": 0.7,
