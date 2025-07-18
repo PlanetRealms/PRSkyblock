@@ -99,4 +99,12 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
         return true;
     }
+
+    public void leaveRemovePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
+        if (planetData == null) return;
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
+    }
 }

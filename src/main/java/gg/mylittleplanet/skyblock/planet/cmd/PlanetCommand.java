@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInvitationArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
@@ -395,17 +396,8 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                                // If the planet is loaded on a remote server, warp to it
-                                if (targetServer != null) {
-                                    // FIXME I need to update the data here and on the remote server as well. How to do it nicely??
-
-                                    return;
-                                }
-
                                 planetData.getMembers().remove(playerId);
                                 player.getMemberPlanets().remove(planetData);
-
-                                planetDataManager.saveValue(planetData);
 
                                 sender.sendMessage(ColorUtils.color(
                                         MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
@@ -417,6 +409,50 @@ public class PlanetCommand extends CommandAPICommand {
                                     final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
                                     sender.teleport(spawnWorld.getSpawnLocation());
                                 }));
+
+                                // If the planet is loaded on a remote server, warp to it
+                                if (targetServer != null) {
+                                    player.getMemberPlanets().remove(planetData);
+                                    playerManager.saveValue(player);
+                                    // FIXME what if the planet data same exact instance is loaded for someone else here though?
+                                    //  it will never be up to date with the remote server planet data (where it's actually loaded)
+
+                                    remotePlanetManager.leaveRemovePlanet(sender, targetServer, planetId);
+                                } else {
+                                    planetDataManager.saveValue(planetData);
+                                }
+                                playerManager.saveValue(player);
+                            }));
+                        })
+                )
+                // FIXME again what if the player is on a remote server?
+                //   I really need to think about syncing this all correctly and database saving race
+                .withSubcommand(new CommandAPICommand("kick")
+                        .withArguments(new PlanetMemberArgument(true))
+                        .executesPlayer((sender, args) -> {
+                            final UUID targetId = args.getUnchecked(0);
+                            assert targetId != null;
+
+                            final UUID playerId = sender.getUniqueId();
+
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final MLPPlayer player = playerManager.get(playerId);
+
+                                final PlanetData planetData = player.getMemberPlanets().getFirst();
+                                final UUID planetId = planetData.getPlanetId();
+
+                                planetData.getMembers().remove(targetId);
+                                playerManager.get(targetId).getMemberPlanets().remove(planetData);
+
+                                planetDataManager.saveValue(planetData);
+                                playerManager.saveValue(player);
+
+                                sender.sendMessage(ColorUtils.color(
+                                        MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
+                                        Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId)),
+                                        Placeholder.parsed("player", Bukkit.getOfflinePlayer(targetId).getName())
+                                ));
+                                sounds.get("planet-leave-success").play(sender);
                             }));
                         })
                 );
