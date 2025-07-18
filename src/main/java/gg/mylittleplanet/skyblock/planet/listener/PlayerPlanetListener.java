@@ -25,7 +25,6 @@ public class PlayerPlanetListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(AsyncPlayerPreLoginEvent event) {
-        System.out.println("PRELOAD PLANET");
         // preload the player's planet data
         planetManager.resolveLocalPlanetInstanceAsync(event.getUniqueId());
     }

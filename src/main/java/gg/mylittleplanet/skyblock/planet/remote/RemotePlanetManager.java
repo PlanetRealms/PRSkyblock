@@ -92,12 +92,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
         if (planetData == null || !planetData.hasPublicWarp()) return false;
 
-        System.out.println("SEND TO SERVER: " + remoteServer);
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new RemotePlanetPlayerWarpEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
-        System.out.println("POSTED EVENT TO SERVER: " + remoteServer);
 
         return true;
     }

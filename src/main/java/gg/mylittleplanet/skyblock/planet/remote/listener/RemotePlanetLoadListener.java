@@ -13,7 +13,6 @@ public class RemotePlanetLoadListener implements EventSubscriber<RemotePlanetLoa
 
     @Override
     public void onEvent(@NotNull RemotePlanetLoadEvent event) {
-        System.out.println("REMOTE PLANET LOAD: " + event.getPlanetData().planetId() + " on instance " + event.getInstanceId());
         remotePlanetManager.add(event.getInstanceId(), event.getPlanetData());
     }
 }

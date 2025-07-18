@@ -123,5 +123,40 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-invite-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-invite-already-invited": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-invite-already-member": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-invite-received": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "planet-invite-not-found": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 0.7,
+    "pitch": 0.5
+  },
+  "planet-join-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-leave-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

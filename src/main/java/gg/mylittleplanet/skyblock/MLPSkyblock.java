@@ -21,6 +21,7 @@ import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.message_queue.*;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -76,6 +77,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
+    private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
     private RemotePlanetMessenger remotePlanetMessenger;
     private RemotePlanetManager remotePlanetManager;
@@ -152,6 +154,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
+        this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
         this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
         this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
         this.playerManager = new MLPPlayerManager(this,  mongoDatastore);

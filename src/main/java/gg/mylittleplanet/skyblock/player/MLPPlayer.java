@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player;
 
 import dev.morphia.annotations.*;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;

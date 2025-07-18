@@ -18,13 +18,11 @@ public class RemoteEventConvertor implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetLoad(PlanetLoadEvent event) {
-        System.out.println("PLANET LOAD EVENT SENT TO REMOTE");
         remoteEventBus.post(new RemotePlanetLoadEvent(RemotePlanetData.of(event.getPlanetInstance())));
     }
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetShutdown(PlanetShutdownEvent event) {
-        System.out.println("PLANET SHUTDOWN EVENT SENT TO REMOTE");
         remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(event.getPlanetInstance())));
     }
 }

@@ -28,8 +28,16 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_WARP_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete");
     public static final ConfigProperty<String> PLAYER_PLANET_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-planet-not-found");
     public static final ConfigProperty<String> PLANET_NO_WARP = new ConfigProperty<>(CONFIG_FILE, "planet-no-warp");
+    public static final ConfigProperty<String> PLANET_INVITE_ALREADY_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-already-member");
+    public static final ConfigProperty<String> PLANET_INVITE_ALREADY_INVITED = new ConfigProperty<>(CONFIG_FILE, "planet-invite-already-invited");
+    public static final ConfigProperty<String> PLANET_INVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-success");
+    public static final ConfigProperty<String> PLANET_INVITE_RECEIVED = new ConfigProperty<>(CONFIG_FILE, "planet-invite-received");
+    public static final ConfigProperty<String> PLANET_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-invite-not-found");
+    public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success");
+    public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-success");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
+    public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
 
     public static final ConfigProperty<String> PLAYER_2FA_INVALID_CODE_FORMAT = new ConfigProperty<>(CONFIG_FILE, "player-2fa-invalid-code-format");
     public static final ConfigProperty<String> PLAYER_2FA_FULL_INV = new ConfigProperty<>(CONFIG_FILE, "player-2fa-full-inventory");
