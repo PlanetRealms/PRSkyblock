@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
@@ -21,6 +22,13 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerPlanetListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerJoin(AsyncPlayerPreLoginEvent event) {
+        System.out.println("PRELOAD PLANET");
+        // preload the player's planet data
+        planetManager.resolveLocalPlanetInstanceAsync(event.getUniqueId());
+    }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onPlayerQuit(PlayerQuitEvent event) {
