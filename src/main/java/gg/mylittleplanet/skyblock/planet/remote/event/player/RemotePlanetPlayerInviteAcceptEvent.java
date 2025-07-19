@@ -9,14 +9,14 @@ import java.util.UUID;
 
 
 /**
- * Event triggered when a player sends an invite to another player on a remote planet.
- * This event is used to notify the remote server that a player has sent an invite to another player.
+ * Event triggered when a player accepts an invitation to join a remote planet.
+ * This event is used to notify the remote server that a player has accepted an invitation to a specific planet.
  */
 @Getter
-public class RemotePlanetPlayerSentInviteEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerInviteAcceptEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetInvite invite;
 
-    public RemotePlanetPlayerSentInviteEvent(@NotNull RemotePlanetData planetData, @NotNull UUID playerId, @NotNull PlanetInvite invite) {
+    public RemotePlanetPlayerInviteAcceptEvent(@NotNull RemotePlanetData planetData, @NotNull UUID playerId, @NotNull PlanetInvite invite) {
         super(planetData, playerId);
         this.invite = invite;
     }

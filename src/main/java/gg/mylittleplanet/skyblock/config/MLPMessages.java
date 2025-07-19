@@ -18,6 +18,7 @@ public class MLPMessages {
     }
 
     public static final ConfigProperty<String> PLANET_LOAD_ERROR = new ConfigProperty<>(CONFIG_FILE, "planet-load-error");
+    public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>(CONFIG_FILE, "unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>(CONFIG_FILE, "planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-creation-success");
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-template-not-found");

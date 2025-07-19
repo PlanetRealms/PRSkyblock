@@ -67,9 +67,8 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
 
     @Override
     public void scheduleSaving(@NotNull Runnable saveAction) {
-        // FIXME I think scheduling is not needed
+        // all saves are done manually
     }
-
 
     public boolean removeFromList(@NotNull UUID key, @NotNull UUID recipientId) {
         final List<PlanetInvite> values = super.get(key);

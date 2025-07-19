@@ -6,8 +6,9 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerSentInviteEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerInviteAcceptEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -22,13 +23,14 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
-@MLPRemoteListener(eventType = RemotePlanetPlayerSentInviteEvent.class)
-public class RemotePlanetPlayerSentInviteListener implements Listener, EventSubscriber<RemotePlanetPlayerSentInviteEvent> {
+@MLPRemoteListener(eventType = RemotePlanetPlayerInviteAcceptEvent.class)
+public class RemotePlanetPlayerInviteAcceptListener implements Listener, EventSubscriber<RemotePlanetPlayerInviteAcceptEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerSentInviteEvent event) {
+    public void onEvent(@NotNull RemotePlanetPlayerInviteAcceptEvent event) {
         final PlanetInvite invite = event.getInvite();
         final UUID inviteRecipientId = invite.getRecipientId();
         final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
@@ -47,6 +49,10 @@ public class RemotePlanetPlayerSentInviteListener implements Listener, EventSubs
 
         final UUID playerId = event.getPlayerId();
         final RemotePlanetData remotePlanetData = event.getPlanetData();
+
+        // add it to the cache in all remote servers so it's up to date
+        planetInvitesManager.addToList(remotePlanetData.getPlanetId(), invite);
+
         final Set<UUID> members = remotePlanetData.getMembers(true);
 
         members.stream()
