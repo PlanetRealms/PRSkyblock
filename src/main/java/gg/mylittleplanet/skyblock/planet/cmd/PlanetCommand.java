@@ -256,9 +256,10 @@ public class PlanetCommand extends CommandAPICommand {
                                 final MLPPlayer player = playerManager.get(playerId);
 
                                 final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
-                                final UUID planetId = memberPlanetExists
-                                        ? player.getMemberPlanets().getFirst().getPlanetId()
-                                        : playerId;
+                                final PlanetData planetData = memberPlanetExists
+                                        ? player.getMemberPlanets().getFirst()
+                                        : planetDataManager.get(playerId);
+                                final UUID planetId = planetData.getPlanetId();
 
                                 if (!planetManager.has(planetId)) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
@@ -277,8 +278,6 @@ public class PlanetCommand extends CommandAPICommand {
                                         sounds.get("planet-invite-owner").play(sender);
                                         return;
                                     }
-
-                                    final PlanetData planetData = planetDataManager.get(planetId);
 
                                     if (planetData.getMembers().contains(targetPlayer.getPlayerId())) {
                                         sender.sendMessage(ColorUtils.color(
@@ -455,7 +454,10 @@ public class PlanetCommand extends CommandAPICommand {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final MLPPlayer player = playerManager.get(playerId);
 
-                                final PlanetData planetData = player.getMemberPlanets().getFirst();
+                                final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
+                                final PlanetData planetData = memberPlanetExists
+                                        ? player.getMemberPlanets().getFirst()
+                                        : planetDataManager.get(playerId);
                                 final UUID planetId = planetData.getPlanetId();
 
                                 if (planetId.equals(targetId)) {
@@ -470,13 +472,12 @@ public class PlanetCommand extends CommandAPICommand {
                                 planetDataManager.saveValue(planetData);
                                 playerManager.saveValue(player);
 
-                                // FIXME change msg and sound
                                 sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
+                                        MLPMessages.PLANET_KICK_SUCCESS.getValue(),
                                         Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId)),
                                         Placeholder.parsed("player", Bukkit.getOfflinePlayer(targetId).getName())
                                 ));
-                                sounds.get("planet-leave-success").play(sender);
+                                sounds.get("planet-kick-success").play(sender);
 
                                 // FIXME notify online planet members
                             }));

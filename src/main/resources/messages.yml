@@ -19,6 +19,8 @@ planet-join-success: "<green>You have successfully joined <planet_owner>'s plane
 planet-leave-success: "<green>You have successfully left <planet_owner>'s planet! You can now play on your own planet or join another one."
 planet-player-not-member: "<red><player> is not a member of your planet!"
 planet-kick-owner: "<red>You cannot kick the owner of the planet!"
+planet-kick-success: "<green>You have successfully kicked <player> from your planet! They can no longer access your planet."
+planet-kick-success-message: "<green>You have been kicked from <planet_owner>'s planet! You can no longer access their planet."
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"

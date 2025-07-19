@@ -173,5 +173,15 @@
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
+  },
+  "planet-kick-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-kick-success-member": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

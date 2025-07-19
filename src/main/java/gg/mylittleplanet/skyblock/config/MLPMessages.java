@@ -38,6 +38,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-success");
     public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-player-not-member");
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-owner");
+    public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success");
+    public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success-member");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
