@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerLeaveEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerLeaveEvent;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +21,7 @@ public class RemotePlanetPlayerLeaveListener implements Listener, EventSubscribe
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerLeaveEvent event) {
         final UUID playerId = event.getPlayerId();
-        final UUID planetId = event.getPlanetData().planetId();
+        final UUID planetId = event.getPlanetData().getPlanetId();
 
         final PlanetData planetData = planetDataManager.get(planetId);
         planetData.getMembers().remove(playerId);

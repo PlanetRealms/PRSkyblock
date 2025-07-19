@@ -5,10 +5,12 @@ import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -24,6 +26,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -45,19 +48,38 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerWarpEvent event) {
         final UUID playerId = event.getPlayerId();
-        final Player bukkitPlayer = Bukkit.getPlayer(playerId);
-        if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
-            // Player is not online, we will warp them when they join
-            playerJoinCache.put(playerId, event.getPlanetData().planetId());
-            return;
+
+        if (event.getTargetServer().equals(MLPConfig.SERVER_ID.getValue())) {
+            final Player bukkitPlayer = Bukkit.getPlayer(playerId);
+            if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
+                // Player is not online, we will warp them when they join
+                playerJoinCache.put(playerId, event.getPlanetData().getPlanetId());
+                return;
+            }
+
+            // Player is online, warp them immediately
+            this.warpPlayer(playerId, event.getPlanetData().getPlanetId());
         }
 
-        // Player is online, warp them immediately
-        this.warpPlayer(playerId, event.getPlanetData().planetId());
+        // notify members of the planet about the warp use
+        final String playerName = playerManager.getPlayerNameById(playerId);
+        final RemotePlanetData remotePlanetData = event.getPlanetData();
+        final Set<UUID> members = remotePlanetData.getMembers(true);
+        members.stream()
+                .filter(uuid -> !playerId.equals(uuid))
+                .map(Bukkit::getPlayer)
+                .filter(player -> player != null && player.isOnline())
+                .forEach(member -> {
+                    member.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_WARP_USED.getValue(),
+                            Placeholder.parsed("player", playerName)
+                    ));
+                    sounds.get("planet-warp-used").play(member);
+                });
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerWarp(PlayerJoinEvent event) {
+    private void onPlayerJoin(PlayerJoinEvent event) {
         final UUID playerId = event.getPlayer().getUniqueId();
 
         // Check if the player is in the join cache

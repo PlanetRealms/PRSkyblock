@@ -3,6 +3,8 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -19,9 +21,17 @@ public class RemotePlanetMessenger {
     }
 
     public void sendToServer(@NotNull Player player, @NotNull String serverName) {
-        ByteArrayDataOutput out = ByteStreams.newDataOutput();
+        final ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("Connect");
         out.writeUTF(serverName);
+        player.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
+    }
+
+    public void sendMessageToPlayer(@NotNull Player player, @NotNull Component message) {
+        final ByteArrayDataOutput out = ByteStreams.newDataOutput();
+        out.writeUTF("MessageRaw");
+        out.writeUTF(player.getName());
+        out.writeUTF(GsonComponentSerializer.gson().serialize(message));
         player.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
     }
 }

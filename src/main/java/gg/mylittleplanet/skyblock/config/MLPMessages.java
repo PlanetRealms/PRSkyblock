@@ -25,7 +25,10 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_ALREADY_EXISTS = new ConfigProperty<>(CONFIG_FILE, "planet-already-exists");
     public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>(CONFIG_FILE, "not-on-planet");
     public static final ConfigProperty<String> PLANET_WARP_SET = new ConfigProperty<>(CONFIG_FILE, "planet-warp-set");
+    public static final ConfigProperty<String> PLANET_WARP_SET_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-set-notify-members");
     public static final ConfigProperty<String> PLANET_WARP_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete");
+    public static final ConfigProperty<String> PLANET_WARP_DELETED_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete-notify-members");
+    public static final ConfigProperty<String> PLANET_WARP_USED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-used");
     public static final ConfigProperty<String> PLAYER_PLANET_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-planet-not-found");
     public static final ConfigProperty<String> PLANET_NO_WARP = new ConfigProperty<>(CONFIG_FILE, "planet-no-warp");
     public static final ConfigProperty<String> PLANET_INVITE_ALREADY_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-already-member");

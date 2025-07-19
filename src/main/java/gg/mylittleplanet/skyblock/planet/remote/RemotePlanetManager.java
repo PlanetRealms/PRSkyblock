@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerLeaveEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerLeaveEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 
@@ -49,7 +48,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         if (planets == null)
             return false; // No planets associated with the key
 
-        final boolean removed = planets.removeIf(planetData -> planetData.planetId().equals(value));
+        final boolean removed = planets.removeIf(planetData -> planetData.getPlanetId().equals(value));
         if (planets.isEmpty())
             this.remove(key); // Remove the key if no planets are left
         return removed;
@@ -64,7 +63,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public @Nullable String getServerByPlanetId(@NotNull UUID value) {
         return this.getKeys().stream()
                 .filter(key -> this.get(key).stream()
-                        .anyMatch(planetData -> planetData.planetId().equals(value)))
+                        .anyMatch(planetData -> planetData.getPlanetId().equals(value)))
                 .findFirst()
                 .orElse(null);
     }
@@ -72,7 +71,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
         return this.getValues().stream()
                 .flatMap(Set::stream)
-                .filter(planetData -> planetData.planetId().equals(value))
+                .filter(planetData -> planetData.getPlanetId().equals(value))
                 .findFirst()
                 .orElse(null);
     }
@@ -84,19 +83,19 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
+        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetData, player.getUniqueId()), remoteServer);
 
         return true;
     }
 
     public boolean warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null || !planetData.hasPublicWarp()) return false;
+        if (planetData == null || !planetData.isPublicWarp()) return false;
 
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerWarpEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
+        remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetData, player.getUniqueId(), remoteServer));
 
         return true;
     }
@@ -106,6 +105,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         if (planetData == null) return;
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
+        remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetData, player.getUniqueId()), remoteServer);
     }
 }

@@ -39,10 +39,25 @@
     "volume": 0.7,
     "pitch": 1.3
   },
+  "planet-warp-set-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-warp-deleted-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-warp-deleted": {
     "sound": "minecraft:block.respawn_anchor.deplete",
     "volume": 0.8,
     "pitch": 1.1
+  },
+  "planet-warp-used": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.0
   },
   "not-on-planet": {
     "sound": "minecraft:entity.experience_orb.pickup",

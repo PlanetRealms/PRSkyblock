@@ -4,6 +4,7 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInvitationArgument;
@@ -14,7 +15,11 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerDeletedWarpEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerSetWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -26,10 +31,13 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -43,6 +51,7 @@ public class PlanetCommand extends CommandAPICommand {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final RemotePlanetMessenger remotePlanetMessenger = INSTANCE.getRemotePlanetMessenger();
 
     public PlanetCommand() {
         super("planet");
@@ -141,20 +150,37 @@ public class PlanetCommand extends CommandAPICommand {
                                         sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
                                     }
 
-                                    planet.getPlanetData().setPlanetWarp(
-                                            new PlanetWarp(
-                                                    sender.getLocation().clone()
-                                            )
-                                    );
+                                    final Location planetWarpLoc = sender.getLocation().clone();
+                                    final PlanetWarp planetWarp = new PlanetWarp(planetWarpLoc);
+                                    planet.getPlanetData().setPlanetWarp(planetWarp);
 
                                     final String planetOwnerName = planetManager.getPlanetOwnerName(planetId);
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_WARP_SET.getValue(),
-                                            Placeholder.parsed("planet_owner", planetOwnerName)
+                                            Placeholder.parsed("planet_owner", planetOwnerName),
+                                            Placeholder.parsed("x", String.valueOf(planetWarpLoc.getX())),
+                                            Placeholder.parsed("y", String.valueOf(planetWarpLoc.getY())),
+                                            Placeholder.parsed("z", String.valueOf(planetWarpLoc.getZ()))
                                     ));
                                     sounds.get("planet-warp-set").play(sender);
 
-                                    // FIXME notify online planet members
+                                    final Set<Player> onlineMembers = new HashSet<>(planet.getOnlineMembers(true));
+                                    onlineMembers.removeIf(onlineMember -> onlineMember.getUniqueId().equals(playerId));
+
+                                    onlineMembers.forEach(onlineMember -> {
+                                        onlineMember.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_WARP_SET_NOTIFY_MEMBERS.getValue(),
+                                                Placeholder.parsed("player", sender.getName()),
+                                                Placeholder.parsed("x", String.valueOf(planetWarpLoc.getX())),
+                                                Placeholder.parsed("y", String.valueOf(planetWarpLoc.getY())),
+                                                Placeholder.parsed("z", String.valueOf(planetWarpLoc.getZ()))
+                                        ));
+                                        sounds.get("planet-warp-set-notify-members").play(onlineMember);
+                                    });
+
+                                    // Notify members on remote servers about the warp set
+                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                    remoteEventBus.post(new RemotePlanetPlayerSetWarpEvent(RemotePlanetData.of(planet), playerId, planetWarp));
                                 });
                             }));
                         })
@@ -178,11 +204,27 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
-                                    planet.getPlanetData().setPlanetWarp(null);
+                                    final PlanetData planetData = planet.getPlanetData();
+                                    planetData.setPlanetWarp(null);
+                                    planetDataManager.saveValue(planetData);
+
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_WARP_DELETED.getValue()));
                                     sounds.get("planet-warp-deleted").play(sender);
 
-                                    // FIXME notify online planet members
+                                    final Set<Player> onlineMembers = new HashSet<>(planet.getOnlineMembers(true));
+                                    onlineMembers.removeIf(onlineMember -> onlineMember.getUniqueId().equals(playerId));
+
+                                    onlineMembers.forEach(onlineMember -> {
+                                        onlineMember.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_WARP_DELETED_NOTIFY_MEMBERS.getValue(),
+                                                Placeholder.parsed("player", sender.getName())
+                                        ));
+                                        sounds.get("planet-warp-deleted-notify-members").play(onlineMember);
+                                    });
+
+                                    // Notify members on remote servers about the warp deletion
+                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                    remoteEventBus.post(new RemotePlanetPlayerDeletedWarpEvent(RemotePlanetData.of(planet), playerId));
                                 });
                             }));
                         })
@@ -353,43 +395,42 @@ public class PlanetCommand extends CommandAPICommand {
 
                             final UUID playerId = sender.getUniqueId();
 
-                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
-                                    if (planet == null) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
-                                        sounds.get("planet-not-created").play(sender);
-                                        return;
-                                    }
+                            planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                                if (planet == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
 
-                                    final MLPPlayer player = playerManager.get(playerId);
+                                final MLPPlayer player = playerManager.get(playerId);
 
-                                    final PlanetData planetData = planet.getPlanetData();
-                                    planetData.getMembers().add(playerId);
-                                    player.getMemberPlanets().add(planetData);
+                                final PlanetData planetData = planet.getPlanetData();
+                                planetData.getMembers().add(playerId);
+                                player.getMemberPlanets().add(planetData);
 
-                                    planetDataManager.saveValue(planetData);
-                                    playerManager.saveValue(player);
+                                planetDataManager.saveValue(planetData);
+                                playerManager.saveValue(player);
 
-                                    if (planetInvitesManager.removeFromList(planetId, planetInvite.getRecipientId())) {
-                                        sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
-                                                Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
-                                        ));
-                                        sounds.get("planet-join-success").play(sender);
+                                if (planetInvitesManager.removeFromList(planetId, planetInvite.getRecipientId())) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
+                                            Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                    ));
+                                    sounds.get("planet-join-success").play(sender);
 
-                                        // FIXME notify online planet members
+                                    // FIXME notify online planet members
 
-                                        planetInvitesManager.saveAction();
-                                    } else {
-                                        sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
-                                                Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
-                                        ));
-                                        sounds.get("planet-invite-not-found").play(sender);
-                                        INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
-                                    }
-                                });
-                            }));
+                                    planetInvitesManager.saveAction();
+                                } else {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                                            Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                    ));
+                                    sounds.get("planet-invite-not-found").play(sender);
+                                    INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
+                                }
+                            });
+
                         })
                 )
                 // FIXME add remote server support for leaving planet members

@@ -6,7 +6,7 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -24,6 +24,8 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME add notification that a member has joined the network
+// FIXME add notification that a member has left the network
 @MLPListener
 @MLPRemoteListener(eventType = RemotePlanetPlayerJoinEvent.class)
 public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber<RemotePlanetPlayerJoinEvent> {
@@ -43,12 +45,12 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
         if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
             // Player is not online, we will warp them when they join
-            playerJoinCache.put(playerId, event.getPlanetData().planetId());
+            playerJoinCache.put(playerId, event.getPlanetData().getPlanetId());
             return;
         }
 
         // Player is online, warp them immediately
-        this.joinPlayer(playerId, event.getPlanetData().planetId());
+        this.joinPlayer(playerId, event.getPlanetData().getPlanetId());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

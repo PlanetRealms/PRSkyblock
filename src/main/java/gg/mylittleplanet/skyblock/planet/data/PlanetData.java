@@ -3,7 +3,9 @@ package gg.mylittleplanet.skyblock.planet.data;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import lombok.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,6 +37,22 @@ public class PlanetData {
         this.planetWarp = null; // No public warp by default
         this.planetPoints = 0;
         this.planetLevel = 0;
+    }
+
+    public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
+        final Set<Player> onlineMembers = new HashSet<>();
+        for (UUID memberId : members) {
+            final Player onlinePlayer = Bukkit.getPlayer(memberId);
+            if (onlinePlayer == null) continue;
+
+            onlineMembers.add(onlinePlayer);
+        }
+        if (includeOwner) {
+            final Player owner = Bukkit.getPlayer(planetId);
+            if (owner != null)
+                onlineMembers.add(owner);
+        }
+        return onlineMembers;
     }
 
     @Override
