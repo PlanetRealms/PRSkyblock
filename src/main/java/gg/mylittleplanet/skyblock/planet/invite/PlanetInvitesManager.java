@@ -70,6 +70,23 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
         // FIXME I think scheduling is not needed
     }
 
+
+    public boolean removeFromList(@NotNull UUID key, @NotNull UUID recipientId) {
+        final List<PlanetInvite> values = super.get(key);
+        if (values == null)
+            return false;
+
+        final boolean result = values.removeIf(invite -> invite.getRecipientId().equals(recipientId));
+        if (result) {
+            this.modifiedKeys.add(key);
+            if (values.isEmpty()) {
+                super.remove(key);
+                deletedKeys.add(key);
+            }
+        }
+        return result;
+    }
+
     /**
      * Loads all planet invites where the specified player is the recipient.
      * This filters invites from the database based on the recipient ID field.

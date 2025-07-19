@@ -153,6 +153,8 @@ public class PlanetCommand extends CommandAPICommand {
                                             Placeholder.parsed("planet_owner", planetOwnerName)
                                     ));
                                     sounds.get("planet-warp-set").play(sender);
+
+                                    // FIXME notify online planet members
                                 });
                             }));
                         })
@@ -179,6 +181,8 @@ public class PlanetCommand extends CommandAPICommand {
                                     planet.getPlanetData().setPlanetWarp(null);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_WARP_DELETED.getValue()));
                                     sounds.get("planet-warp-deleted").play(sender);
+
+                                    // FIXME notify online planet members
                                 });
                             }));
                         })
@@ -317,6 +321,8 @@ public class PlanetCommand extends CommandAPICommand {
                                     ));
                                     sounds.get("planet-invite-success").play(sender);
 
+                                    // FIXME notify online planet members
+
                                     final Player targetBukkitPlayer = targetPlayer.getOnlinePlayer();
                                     if (targetBukkitPlayer != null && targetBukkitPlayer.isOnline()) {
                                         targetBukkitPlayer.sendMessage(ColorUtils.color(
@@ -335,7 +341,8 @@ public class PlanetCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("deinvite")
                         .withArguments(new KnownPlayerNameArgument("player"))
                         .executesPlayer((sender, args) -> {
-
+                            // FIXME complete
+                            // FIXME notify online planet members
                         })
                 )
                 .withSubcommand(new CommandAPICommand("join")
@@ -364,15 +371,24 @@ public class PlanetCommand extends CommandAPICommand {
                                     planetDataManager.saveValue(planetData);
                                     playerManager.saveValue(player);
 
-                                    planetInvitesManager.removeFromList(planetId, planetInvite);
+                                    if (planetInvitesManager.removeFromList(planetId, planetInvite.getRecipientId())) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
+                                                Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                        ));
+                                        sounds.get("planet-join-success").play(sender);
 
-                                    sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
-                                            Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
-                                    ));
-                                    sounds.get("planet-join-success").play(sender);
+                                        // FIXME notify online planet members
 
-                                    planetInvitesManager.saveAction();
+                                        planetInvitesManager.saveAction();
+                                    } else {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                                                Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                        ));
+                                        sounds.get("planet-invite-not-found").play(sender);
+                                        INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
+                                    }
                                 });
                             }));
                         })
@@ -396,8 +412,20 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                                planetData.getMembers().remove(playerId);
                                 player.getMemberPlanets().remove(planetData);
+                                playerManager.saveValue(player);
+
+                                // If the planet is loaded on a remote server make sure to modify the data there
+                                if (targetServer != null) {
+                                    // the planet data instance in the planet object will be modified on the remote server
+                                    remotePlanetManager.leaveRemovePlanet(sender, targetServer, planetId);
+                                } else {
+                                    // If the planet is not loaded on a remote server, remove the player from the planet data
+                                    // and modify the data on this server
+                                    // the instance of the data class in player and planet is the same one
+                                    planetData.getMembers().remove(playerId);
+                                    planetDataManager.saveValue(planetData);
+                                }
 
                                 sender.sendMessage(ColorUtils.color(
                                         MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
@@ -405,30 +433,19 @@ public class PlanetCommand extends CommandAPICommand {
                                 ));
                                 sounds.get("planet-leave-success").play(sender);
 
+                                // FIXME notify online planet members
+
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                     final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
-                                    sender.teleport(spawnWorld.getSpawnLocation());
+                                    sender.teleportAsync(spawnWorld.getSpawnLocation());
                                 }));
-
-                                // If the planet is loaded on a remote server, warp to it
-                                if (targetServer != null) {
-                                    player.getMemberPlanets().remove(planetData);
-                                    playerManager.saveValue(player);
-                                    // FIXME what if the planet data same exact instance is loaded for someone else here though?
-                                    //  it will never be up to date with the remote server planet data (where it's actually loaded)
-
-                                    remotePlanetManager.leaveRemovePlanet(sender, targetServer, planetId);
-                                } else {
-                                    planetDataManager.saveValue(planetData);
-                                }
-                                playerManager.saveValue(player);
                             }));
                         })
                 )
                 // FIXME again what if the player is on a remote server?
                 //   I really need to think about syncing this all correctly and database saving race
                 .withSubcommand(new CommandAPICommand("kick")
-                        .withArguments(new PlanetMemberArgument(true))
+                        .withArguments(new PlanetMemberArgument(false))
                         .executesPlayer((sender, args) -> {
                             final UUID targetId = args.getUnchecked(0);
                             assert targetId != null;
@@ -441,18 +458,27 @@ public class PlanetCommand extends CommandAPICommand {
                                 final PlanetData planetData = player.getMemberPlanets().getFirst();
                                 final UUID planetId = planetData.getPlanetId();
 
+                                if (planetId.equals(targetId)) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_KICK_OWNER.getValue()));
+                                    sounds.get("planet-kick-owner").play(sender);
+                                    return;
+                                }
+
                                 planetData.getMembers().remove(targetId);
                                 playerManager.get(targetId).getMemberPlanets().remove(planetData);
 
                                 planetDataManager.saveValue(planetData);
                                 playerManager.saveValue(player);
 
+                                // FIXME change msg and sound
                                 sender.sendMessage(ColorUtils.color(
                                         MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
                                         Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId)),
                                         Placeholder.parsed("player", Bukkit.getOfflinePlayer(targetId).getName())
                                 ));
                                 sounds.get("planet-leave-success").play(sender);
+
+                                // FIXME notify online planet members
                             }));
                         })
                 );

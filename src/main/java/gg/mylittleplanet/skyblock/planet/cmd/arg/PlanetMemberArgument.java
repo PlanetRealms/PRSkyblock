@@ -69,16 +69,16 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
 
             return CompletableFuture.supplyAsync(() -> {
                 final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player.getUniqueId());
+                if (mlpPlayer.getMemberPlanets().isEmpty()) return Collections.emptyList();
+
                 final Set<UUID> planetMembers = new HashSet<>();
 
-                if (!mlpPlayer.getMemberPlanets().isEmpty()) {
-                    final UUID planetId = mlpPlayer.getMemberPlanets().getFirst().getPlanetId();
-                    final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
-                    planetMembers.addAll(planetData.getMembers());
-                    planetMembers.add(planetData.getPlanetId());
-                } else {
-                    planetMembers.add(player.getUniqueId());
-                }
+                final PlanetData planetData = mlpPlayer.getMemberPlanets().getFirst();
+                final UUID planetId = planetData.getPlanetId();
+                planetMembers.addAll(planetData.getMembers());
+
+                if (includeOwner)
+                    planetMembers.add(planetId);
 
                 return planetMembers.stream()
                         .map(INSTANCE.getPlayerManager()::getPlayerNameById)

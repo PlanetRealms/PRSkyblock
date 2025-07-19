@@ -45,7 +45,7 @@ public class PlanetInstance {
 
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
 
-        player.teleport(Objects.requireNonNullElseGet(
+        player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
                 () -> this.worldInstance.getBukkitWorld().getSpawnLocation()
         ));
@@ -62,7 +62,7 @@ public class PlanetInstance {
         if (planetWarp == null) return false;
 
         final @Nullable Location warpLoc = planetWarp.location();
-        player.teleport(warpLoc);
+        player.teleportAsync(warpLoc);
 
         MLPSkyblock.INSTANCE.getSounds().get("planet-warp").play(player);
         return true;

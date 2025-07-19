@@ -79,11 +79,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     /**
      * Tracks keys of modified/added entries for incremental persistence.
      */
-    private final Set<K> modifiedKeys = Sets.newConcurrentHashSet();
+    protected final Set<K> modifiedKeys = Sets.newConcurrentHashSet();
     /**
      * Tracks keys of deleted entries for incremental persistence.
      */
-    private final Set<K> deletedKeys = Sets.newConcurrentHashSet();
+    protected final Set<K> deletedKeys = Sets.newConcurrentHashSet();
 
     {
         this.scheduleSaving(this::saveAction);
@@ -127,12 +127,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * @return true if the value was removed, false otherwise
      */
     public boolean removeFromList(@NotNull K key, @NotNull V value) {
-        List<V> values = super.get(key);
-        if (values == null) {
+        final List<V> values = super.get(key);
+        if (values == null)
             return false;
-        }
         
-        boolean result = values.remove(value);
+        final boolean result = values.remove(value);
         if (result) {
             this.modifiedKeys.add(key);
             if (values.isEmpty()) {

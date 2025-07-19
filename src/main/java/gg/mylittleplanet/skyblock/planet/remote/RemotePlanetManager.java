@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import lombok.RequiredArgsConstructor;
@@ -105,6 +106,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         if (planetData == null) return;
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
+        remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetData, player.getUniqueId()), remoteServer, OptionalInt.empty());
     }
 }
