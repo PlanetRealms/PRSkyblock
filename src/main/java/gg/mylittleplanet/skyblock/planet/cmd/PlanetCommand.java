@@ -531,7 +531,6 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                // FIXME add remote server support for leaving planet members
                 .withSubcommand(new CommandAPICommand("leave")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
@@ -547,6 +546,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final PlanetData planetData = player.getMemberPlanets().getFirst();
                                 final UUID planetId = planetData.getPlanetId();
+                                final String planetOwnerName = planetManager.getPlanetOwnerName(planetId);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -555,41 +555,17 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 // If the planet is loaded on a remote server make sure to modify the data there
                                 if (targetServer != null) {
-                                    // FIXME notify local members
-                                    // the planet data instance in the planet object will be modified on the remote server
                                     remotePlanetManager.leaveRemovePlanet(sender, planetId);
-
-                                    // FIXME put msg into method
-                                    sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
-                                            Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
-                                    ));
-                                    sounds.get("planet-leave-success").play(sender);
-                                } else {
-                                    // If the planet is not loaded on a remote server, remove the player from the planet data
-                                    // and modify the data on this server
-                                    // the instance of the data class in player and planet is the same one
-                                    planetData.getMembers().remove(playerId);
-                                    planetDataManager.saveValue(planetData);
+                                    notifySenderAboutPlanetLeave(planetOwnerName);
+                                    notifyMembersAboutPlanetLeave(
+                                            planetData.getMembers(true),
+                                            playerId,
+                                            planetOwnerName
+                                    );
+                                    return;
                                 }
 
-                                // FIXME put msg into method
-                                sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
-                                        Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
-                                ));
-                                sounds.get("planet-leave-success").play(sender);
-
-                                // FIXME use method
-                                final Set<Player> members = new HashSet<>(planetData.getOnlineMembers(true));
-
-                                members.forEach(member -> {
-                                    member.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_LEAVE_SUCCESS_NOTIFY_MEMBERS.getValue(),
-                                            Placeholder.parsed("player", sender.getName())
-                                    ));
-                                    sounds.get("planet-leave-success-notify-members").play(member);
-                                });
+                                handlePlayerLeavePlanet(planetData, playerId);
 
                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                                 remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(
@@ -1006,5 +982,59 @@ public class PlanetCommand extends CommandAPICommand {
             INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
             return false;
         }
+    }
+
+    public static void notifySenderAboutPlanetLeave(String planetOwnerName) {
+        final MLPSounds sounds = INSTANCE.getSounds();
+        final Player sender = Bukkit.getPlayer(INSTANCE.getServerId());
+
+        if (sender != null) {
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
+                    Placeholder.parsed("planet_owner", planetOwnerName)
+            ));
+            sounds.get("planet-leave-success").play(sender);
+        }
+    }
+
+    public static void notifyMembersAboutPlanetLeave(
+            @NotNull Set<UUID> members,
+            @NotNull UUID callerId,
+            @NotNull String planetOwnerName
+    ) {
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        members.stream()
+                .filter(uuid -> !uuid.equals(callerId))
+                .map(Bukkit::getPlayer)
+                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
+                .forEach(onlineMember -> {
+                    onlineMember.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_LEAVE_SUCCESS_NOTIFY_MEMBERS.getValue(),
+                            Placeholder.parsed("player", Bukkit.getPlayer(callerId).getName()),
+                            Placeholder.parsed("planet_owner", planetOwnerName)
+                    ));
+                    sounds.get("planet-leave-success-notify-members").play(onlineMember);
+                });
+    }
+
+    public static void handlePlayerLeavePlanet(PlanetData planetData, UUID playerId) {
+        final PlanetManager planetManager = INSTANCE.getPlanetManager();
+        final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+
+        final String planetOwnerName = planetManager.getPlanetOwnerName(planetData.getPlanetId());
+
+        // If the planet is not loaded on a remote server, remove the player from the planet data
+        // and modify the data on this server
+        // the instance of the data class in player and planet is the same one
+        planetData.getMembers().remove(playerId);
+        planetDataManager.saveValue(planetData);
+
+        notifySenderAboutPlanetLeave(planetOwnerName);
+        notifyMembersAboutPlanetLeave(
+                planetData.getMembers(true),
+                playerId,
+                planetOwnerName
+        );
     }
 }
