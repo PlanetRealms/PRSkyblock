@@ -25,10 +25,10 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
-import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutWarpUse;
 
 @MLPListener
 @MLPRemoteListener(eventType = RemotePlanetPlayerWarpEvent.class)
@@ -47,34 +47,22 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerWarpEvent event) {
         final UUID playerId = event.getPlayerId();
+        final RemotePlanetData planetData = event.getPlanetData();
+        final UUID planetId = planetData.getPlanetId();
 
         if (event.getTargetServer().equals(INSTANCE.getServerId())) {
             final Player bukkitPlayer = Bukkit.getPlayer(playerId);
             if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
                 // Player is not online, we will warp them when they join
-                playerJoinCache.put(playerId, event.getPlanetData().getPlanetId());
+                playerJoinCache.put(playerId, planetId);
                 return;
             }
-
             // Player is online, warp them immediately
-            this.warpPlayer(playerId, event.getPlanetData().getPlanetId());
+            this.warpPlayer(playerId, planetId);
         }
 
         // notify members of the planet about the warp use
-        final String playerName = playerManager.getPlayerNameById(playerId);
-        final RemotePlanetData remotePlanetData = event.getPlanetData();
-        final Set<UUID> members = remotePlanetData.getMembers(true);
-        members.stream()
-                .filter(uuid -> !playerId.equals(uuid))
-                .map(Bukkit::getPlayer)
-                .filter(player -> player != null && player.isOnline())
-                .forEach(member -> {
-                    member.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_WARP_USED.getValue(),
-                            Placeholder.parsed("player", playerName)
-                    ));
-                    sounds.get("planet-warp-used").play(member);
-                });
+        notifyMembersAboutWarpUse(planetData.getMembers(), playerId);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -107,6 +95,8 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
                             Placeholder.parsed("player", targetName)
                     ));
                     sounds.get("planet-no-warp").play(bukkitPlayer);
+                } else {
+                    notifyMembersAboutWarpUse(planet.getPlanetData().getMembers(), playerId);
                 }
             }));
         });

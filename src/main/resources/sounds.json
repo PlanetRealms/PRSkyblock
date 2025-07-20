@@ -54,9 +54,14 @@
     "volume": 0.8,
     "pitch": 1.1
   },
-  "planet-warp-used": {
+  "planet-warp-use": {
     "sound": "minecraft:entity.enderman.teleport",
     "volume": 0.9,
+    "pitch": 1.0
+  },
+  "planet-warp-use-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
     "pitch": 1.0
   },
   "not-on-planet": {

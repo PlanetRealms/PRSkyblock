@@ -29,7 +29,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_WARP_SET_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-set-notify-members");
     public static final ConfigProperty<String> PLANET_WARP_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete");
     public static final ConfigProperty<String> PLANET_WARP_DELETED_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete-notify-members");
-    public static final ConfigProperty<String> PLANET_WARP_USED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-used");
+    public static final ConfigProperty<String> PLANET_WARP_USE = new ConfigProperty<>(CONFIG_FILE, "planet-warp-use");
+    public static final ConfigProperty<String> PLANET_WARP_USE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-use-notify-members");
     public static final ConfigProperty<String> PLAYER_PLANET_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-planet-not-found");
     public static final ConfigProperty<String> PLANET_NO_WARP = new ConfigProperty<>(CONFIG_FILE, "planet-no-warp");
     public static final ConfigProperty<String> PLANET_INVITE_ALREADY_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-already-member");
