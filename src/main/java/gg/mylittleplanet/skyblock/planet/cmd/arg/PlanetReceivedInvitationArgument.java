@@ -62,9 +62,9 @@ public class PlanetReceivedInvitationArgument extends CustomArgument<PlanetInvit
                 return CompletableFuture.completedFuture(Collections.emptyList());
 
             return CompletableFuture.supplyAsync(() ->
-                    INSTANCE.getPlanetInvitesManager().getInvitesForPlayer(player.getUniqueId()).stream()
-                            .map(planetId ->
-                                    INSTANCE.getPlayerManager().getPlayerNameById(planetId)
+                    INSTANCE.getPlanetInvitesManager().getInvitesForRecipient(player.getUniqueId()).stream()
+                            .map(invite ->
+                                    INSTANCE.getPlayerManager().getPlayerNameById(invite.getRecipientId())
                             )
                             .filter(Objects::nonNull)
                             .toList());

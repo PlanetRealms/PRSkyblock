@@ -87,17 +87,17 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
     }
 
     /**
-     * Loads all planet invites where the specified player is the recipient.
-     * This filters invites from the database based on the recipient ID field.
+     * Common method to load invites filtered by a specific field and value.
      *
-     * @param playerId The UUID of the player to load invites for
-     * @return List of PlanetInvite objects for the specified player
+     * @param fieldName  The name of the field to filter by
+     * @param fieldValue The value to filter for
+     * @return List of PlanetInvite objects matching the filter
      */
-    public @NotNull List<@NotNull PlanetInvite> loadInvitesForPlayer(@NotNull UUID playerId) {
+    private @NotNull List<@NotNull PlanetInvite> loadInvitesByField(@NotNull String fieldName, @NotNull UUID fieldValue) {
         final List<PlanetInvite> invites = new ArrayList<>();
 
         try (MorphiaCursor<PlanetInvite> cursor = datastore.find(entityClass)
-                .filter(Filters.eq("recipientId", playerId))
+                .filter(Filters.eq(fieldName, fieldValue))
                 .iterator()) {
 
             // Collect all invites from the cursor
@@ -121,9 +121,29 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
 
             return invites;
         } catch (Exception e) {
-            plugin.getLogger().severe("Failed to load invites for player " + playerId + ": " + e.getMessage());
+            plugin.getLogger().severe("Failed to load invites by " + fieldName + " " + fieldValue + ": " + e.getMessage());
             return new ArrayList<>();
         }
+    }
+
+    /**
+     * Loads all planet invites where the specified player is the recipient.
+     *
+     * @param playerId The UUID of the player to load invites for
+     * @return List of PlanetInvite objects for the specified player
+     */
+    public @NotNull List<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID playerId) {
+        return this.loadInvitesByField("recipientId", playerId);
+    }
+
+    /**
+     * Loads all planet invites where the specified player is the sender.
+     *
+     * @param senderId The UUID of the player who sent the invites
+     * @return List of PlanetInvite objects sent by the specified player
+     */
+    public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
+        return this.loadInvitesByField("senderId", senderId);
     }
 
     public void unCacheInvitesForPlayer(@NotNull UUID playerId) {
@@ -135,25 +155,30 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
                 });
     }
 
+
     /**
-     * Retrieves all invites for a specific player, either from the cache or by loading from the database.
+     * Retrieves all invites for a specific recipient from the cached map.
      *
-     * @param playerId The UUID of the player to get invites for
-     * @return List of UUIDs representing the planet IDs for which the player has invites
+     * @param playerId The UUID of the recipient
+     * @return List of PlanetInvite objects for the specified recipient
      */
-    public @NotNull List<@NotNull UUID> getInvitesForPlayer(@NotNull UUID playerId) {
-        final List<PlanetInvite> cachedInvites = this.getFromCache(playerId);
-        if (cachedInvites != null) {
-            // Return cached invites
-            return cachedInvites.stream()
-                    .map(PlanetInvite::getPlanetId)
-                    .toList();
-        } else {
-            // Load invites from the database
-            final List<PlanetInvite> loadedInvites = this.loadInvitesForPlayer(playerId);
-            return loadedInvites.stream()
-                    .map(PlanetInvite::getPlanetId)
-                    .toList();
-        }
+    public @NotNull List<@NotNull PlanetInvite> getInvitesForRecipient(@NotNull UUID playerId) {
+        return this.getMap().entrySet().stream()
+                .flatMap(entry -> entry.getValue().stream()
+                        .filter(invite -> invite.getRecipientId().equals(playerId)))
+                .toList();
+    }
+
+    /**
+     * Retrieves all invites sent by a specific sender from the cached map.
+     *
+     * @param senderId The UUID of the sender
+     * @return List of PlanetInvite objects sent by the specified sender
+     */
+    public @NotNull List<@NotNull PlanetInvite> getInvitesForSender(@NotNull UUID senderId) {
+        return this.getMap().entrySet().stream()
+                .flatMap(entry -> entry.getValue().stream()
+                        .filter(invite -> invite.getSenderId().equals(senderId)))
+                .toList();
     }
 }

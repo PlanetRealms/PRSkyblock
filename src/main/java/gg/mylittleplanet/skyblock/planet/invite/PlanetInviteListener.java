@@ -15,7 +15,7 @@ public class PlanetInviteListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     private void onPlayerJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
-        invitesManager.loadInvitesForPlayer(player.getUniqueId());
+        invitesManager.loadInvitesForRecipient(player.getUniqueId());
     }
 
     @EventHandler

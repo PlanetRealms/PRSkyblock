@@ -100,7 +100,6 @@ public class PlanetCommand extends CommandAPICommand {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final MLPPlayer player = playerManager.get(playerId);
 
-                                System.out.println("MEMBERS PLANETS: " + player.getMemberPlanets());
                                 final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
                                 final UUID planetId = memberPlanetExists
                                         ? player.getMemberPlanets().getFirst().getPlanetId()
