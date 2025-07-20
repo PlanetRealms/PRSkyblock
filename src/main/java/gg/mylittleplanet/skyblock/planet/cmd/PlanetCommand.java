@@ -579,7 +579,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         playerId
                                 ));
 
-                                if (!sender.getWorld().getName().equals(planetId.toString())) {
+                                if (sender.getWorld().getName().equals(planetId.toString())) {
                                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                         final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
                                         sender.teleportAsync(spawnWorld.getSpawnLocation());
