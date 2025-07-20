@@ -57,10 +57,10 @@ public class RemotePlanetPlayerLeaveListener implements Listener, EventSubscribe
                 .filter(player -> player != null && player.isOnline())
                 .forEach(member -> {
                     member.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS.getValue(),
+                            MLPMessages.PLANET_LEAVE_SUCCESS_NOTIFY_MEMBERS.getValue(),
                             Placeholder.parsed("player", senderName)
                     ));
-                    sounds.get("planet-join-success-notify-members").play(member);
+                    sounds.get("planet-leave-success-notify-members").play(member);
                 });
     }
 }
