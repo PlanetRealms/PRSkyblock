@@ -414,8 +414,6 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                // FIXME this works the other way. It rejects the invite but instead it should be the sender
-                //   reverting the invite
                 .withSubcommand(new CommandAPICommand("deinvite")
                         .withArguments(new PlanetSentInvitationArgument())
                         .executesPlayer((sender, args) -> {
