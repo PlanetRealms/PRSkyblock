@@ -612,8 +612,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final String targetName = playerManager.getPlayerNameById(targetId);
-                                // FIXME I'm getting this as true
-                                if (!planetData.getMembers().contains(playerId)) {
+                                if (!planetData.getMembers().contains(targetId)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
                                             Placeholder.parsed("player", targetName)
