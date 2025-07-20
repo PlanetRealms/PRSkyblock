@@ -28,6 +28,7 @@ import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.NumberUtils;
 import lombok.extern.slf4j.Slf4j;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bson.types.ObjectId;
@@ -162,6 +163,10 @@ public class PlanetCommand extends CommandAPICommand {
                                     }
 
                                     final Location planetWarpLoc = sender.getLocation().clone();
+                                    planetWarpLoc.setX(NumberUtils.roundBy(planetWarpLoc.getX(), 1));
+                                    planetWarpLoc.setY(NumberUtils.roundBy(planetWarpLoc.getY(), 1));
+                                    planetWarpLoc.setZ(NumberUtils.roundBy(planetWarpLoc.getZ(), 1));
+
                                     final PlanetWarp planetWarp = new PlanetWarp(planetWarpLoc);
                                     planet.getPlanetData().setPlanetWarp(planetWarp);
 
@@ -410,6 +415,8 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
+                // FIXME this works the other way. It rejects the invite but instead it should be the sender
+                //   reverting the invite
                 .withSubcommand(new CommandAPICommand("deinvite")
                         .withArguments(new PlanetSentInvitationArgument())
                         .executesPlayer((sender, args) -> {
@@ -553,7 +560,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // If the planet is loaded on a remote server make sure to modify the data there
                                 if (targetServer != null) {
                                     if (remotePlanetManager.leaveRemovePlanet(sender, planetId)) {
-                                        notifySenderAboutPlanetLeave(planetOwnerName);
+                                        notifySenderAboutPlanetLeave(playerId, planetOwnerName);
                                         notifyMembersAboutPlanetLeave(
                                                 planetData.getMembers(true),
                                                 playerId,
@@ -606,6 +613,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final String targetName = playerManager.getPlayerNameById(targetId);
+                                // FIXME I'm getting this as true
                                 if (!planetData.getMembers().contains(playerId)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
@@ -1025,9 +1033,9 @@ public class PlanetCommand extends CommandAPICommand {
         }
     }
 
-    public static void notifySenderAboutPlanetLeave(String planetOwnerName) {
+    public static void notifySenderAboutPlanetLeave(UUID senderId, String planetOwnerName) {
         final MLPSounds sounds = INSTANCE.getSounds();
-        final Player sender = Bukkit.getPlayer(INSTANCE.getServerId());
+        final Player sender = Bukkit.getPlayer(senderId);
 
         if (sender != null) {
             sender.sendMessage(ColorUtils.color(
@@ -1073,7 +1081,7 @@ public class PlanetCommand extends CommandAPICommand {
         planetData.getMembers().remove(playerId);
         planetDataManager.saveValue(planetData);
 
-        notifySenderAboutPlanetLeave(planetOwnerName);
+        notifySenderAboutPlanetLeave(playerId, planetOwnerName);
         notifyMembersAboutPlanetLeave(
                 planetData.getMembers(true),
                 playerId,

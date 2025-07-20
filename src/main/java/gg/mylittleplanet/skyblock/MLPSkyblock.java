@@ -13,6 +13,7 @@ import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MongoHandler;
@@ -92,7 +93,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.gson = GsonHandler.withAnnotations().create();
 
         this.initializeConfigClasses();
-        this.serverId = INSTANCE.getServerId();
+        this.serverId = MLPConfig.SERVER_ID.getValue();
 
         this.initializeSlimeWorldManager();
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia();
