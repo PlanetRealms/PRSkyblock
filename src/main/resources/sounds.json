@@ -179,6 +179,11 @@
     "volume": 1.0,
     "pitch": 1.2
   },
+  "planet-join-success-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-leave-success": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,

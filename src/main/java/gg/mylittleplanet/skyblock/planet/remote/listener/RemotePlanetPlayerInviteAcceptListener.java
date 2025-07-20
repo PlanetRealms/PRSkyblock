@@ -39,15 +39,13 @@ public class RemotePlanetPlayerInviteAcceptListener implements Listener, EventSu
     public void onEvent(@NotNull RemotePlanetPlayerInviteAcceptEvent event) {
         final PlanetInvite invite = event.getInvite();
         final UUID inviteRecipientId = invite.getRecipientId();
-        final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
-        final UUID inviteSenderId = invite.getSenderId();
-        final String inviteSenderName = playerManager.getPlayerNameById(inviteSenderId);
         final UUID playerId = event.getPlayerId();
         final RemotePlanetData remotePlanetData = event.getPlanetData();
+        final String planetOwnerName = planetManager.getPlanetOwnerName(invite.getPlanetId());
 
         // if this server doesn't have the planet loaded, just notify the members of the planet on this server
         if (!event.getInstanceId().equals(MLPConfig.SERVER_ID.getValue())) {
-            this.notifyOnlineMemebers(remotePlanetData, playerId, inviteSenderName, inviteRecipientName);
+            this.notifyOnlineMembers(remotePlanetData, playerId);
             return;
         }
 
@@ -59,7 +57,7 @@ public class RemotePlanetPlayerInviteAcceptListener implements Listener, EventSu
         if (planetInvitesManager.removeFromList(planetId, invite.getRecipientId())) {
             sender.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
-                    Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                    Placeholder.parsed("planet_owner", planetOwnerName)
             ));
             sounds.get("planet-join-success").play(sender);
 
@@ -69,19 +67,20 @@ public class RemotePlanetPlayerInviteAcceptListener implements Listener, EventSu
 
             planetInvitesManager.saveAction();
 
-            this.notifyOnlineMemebers(remotePlanetData, playerId, inviteSenderName, inviteRecipientName);
+            this.notifyOnlineMembers(remotePlanetData, playerId);
         } else {
             sender.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
-                    Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                    Placeholder.parsed("planet_owner", planetOwnerName)
             ));
             sounds.get("planet-invite-not-found").play(sender);
             INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
         }
     }
 
-    private void notifyOnlineMemebers(RemotePlanetData remotePlanetData, UUID playerId, String inviteSenderName, String inviteRecipientName) {
+    private void notifyOnlineMembers(@NotNull RemotePlanetData remotePlanetData, @NotNull UUID playerId) {
         final Set<UUID> members = remotePlanetData.getMembers(true);
+        final String senderName = playerManager.getPlayerNameById(playerId);
 
         members.stream()
                 .filter(uuid -> !playerId.equals(uuid))
@@ -89,11 +88,10 @@ public class RemotePlanetPlayerInviteAcceptListener implements Listener, EventSu
                 .filter(player -> player != null && player.isOnline())
                 .forEach(member -> {
                     member.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_INVITE_NOTIFY_MEMBERS.getValue(),
-                            Placeholder.parsed("player", inviteSenderName),
-                            Placeholder.parsed("invited_player", inviteRecipientName)
+                            MLPMessages.PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS.getValue(),
+                            Placeholder.parsed("player", senderName)
                     ));
-                    sounds.get("planet-invite-notify-members").play(member);
+                    sounds.get("planet-join-success-notify-members").play(member);
                 });
     }
 }
