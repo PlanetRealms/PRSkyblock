@@ -979,8 +979,6 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull UUID senderId,
             @NotNull String planetOwnerName
     ) {
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-
         final MLPSounds sounds = INSTANCE.getSounds();
 
         final Player senderBukkitPlayer = Bukkit.getPlayer(senderId);
