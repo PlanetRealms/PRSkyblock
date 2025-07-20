@@ -39,6 +39,15 @@ public class PlanetData {
         this.planetLevel = 0;
     }
 
+    public @NotNull Set<@NotNull UUID> getMembers(boolean includeOwner) {
+        if (includeOwner) {
+            Set<UUID> allMembers = new HashSet<>(members);
+            allMembers.add(planetId); // Include the owner
+            return Set.copyOf(allMembers);
+        }
+        return Set.copyOf(members);
+    }
+
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
         final Set<Player> onlineMembers = new HashSet<>();
         for (UUID memberId : members) {

@@ -2,15 +2,11 @@ package gg.mylittleplanet.skyblock.planet;
 
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -66,21 +62,6 @@ public class PlanetInstance {
         final @Nullable Location warpLoc = planetWarp.location();
         player.teleportAsync(warpLoc);
 
-        final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
-
-        // notify local players about the warp usage
-        // remote players will be notified by the remote event bus and the listener
-        this.getOnlineMembers(true).stream()
-                .filter(onlineMember -> !onlineMember.getUniqueId().equals(player.getUniqueId()))
-                .forEach(onlineMember -> {
-                    onlineMember.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_WARP_USED.getValue(),
-                            Placeholder.parsed("player", player.getName())
-                    ));
-                    sounds.get("planet-warp-used").play(onlineMember);
-                });
-
-       sounds.get("planet-warp").play(player);
         return true;
     }
 

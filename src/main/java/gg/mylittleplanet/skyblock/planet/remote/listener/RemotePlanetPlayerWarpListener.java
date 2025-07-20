@@ -5,8 +5,6 @@ import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerWarpEvent;
@@ -14,8 +12,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -28,6 +24,7 @@ import java.time.Duration;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handlePlayerWarp;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutWarpUse;
 
 @MLPListener
@@ -35,7 +32,6 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersA
 public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber<RemotePlanetPlayerWarpEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     // waiting for the player to actually join the server
@@ -82,23 +78,11 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             if (planet == null) return;
 
             final MLPPlayer player = playerManager.get(playerId);
-            final Player bukkitPlayer = player.getOnlinePlayer();
-            if (bukkitPlayer == null) return;
 
             final String targetName = playerManager.getPlayerNameById(playerId);
             if (targetName == null) return;
 
-            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                if (!planet.warpPlayer(player)) {
-                    bukkitPlayer.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_NO_WARP.getValue(),
-                            Placeholder.parsed("player", targetName)
-                    ));
-                    sounds.get("planet-no-warp").play(bukkitPlayer);
-                } else {
-                    notifyMembersAboutWarpUse(planet.getPlanetData().getMembers(), playerId);
-                }
-            }));
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> handlePlayerWarp(player, planet, targetName)));
         });
     }
 }
