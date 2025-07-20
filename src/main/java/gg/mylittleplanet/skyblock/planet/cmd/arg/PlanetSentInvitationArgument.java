@@ -19,6 +19,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetSentInvitationArgument extends CustomArgument<PlanetInvite, String> {
 
+    // currently only allows to retrieve invites sent by the player. Not for the whole planet
     public PlanetSentInvitationArgument() {
         super(new StringArgument("invitedPlayer"), info -> {
             if (!(info.sender() instanceof Player player))
@@ -26,6 +27,7 @@ public class PlanetSentInvitationArgument extends CustomArgument<PlanetInvite, S
                         MLPMessages.PLAYER_COMMAND_ONLY.getValue()
                 ));
 
+            final UUID senderId = player.getUniqueId();
             final String planetOwnerName = info.input();
             final UUID planetOwnerId = INSTANCE.getPlayerManager().getPlayerIdByName(planetOwnerName);
 
@@ -46,7 +48,7 @@ public class PlanetSentInvitationArgument extends CustomArgument<PlanetInvite, S
             }
 
             return planetInvites.stream()
-                    .filter(planetInvite -> planetInvite.getRecipientId().equals(player.getUniqueId()))
+                    .filter(planetInvite -> planetInvite.getSenderId().equals(senderId))
                     .findAny()
                     .orElseThrow(() -> {
                         INSTANCE.getSounds().get("planet-invite-not-found").play(player);
