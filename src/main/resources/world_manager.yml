@@ -8,5 +8,7 @@ mongodb:
   collection: worlds
   uri: ''
 
+spawn-world-name: "world"
+
 start-world-names:
   - "start_world"

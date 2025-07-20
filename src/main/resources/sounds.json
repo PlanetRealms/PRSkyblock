@@ -1,4 +1,9 @@
 {
+  "unknown-player": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-creation-success": {
     "sound": "minecraft:block.beacon.activate",
     "volume": 1.0,
@@ -14,7 +19,7 @@
     "volume": 0.7,
     "pitch": 0.5
   },
-  "planet-load-error": {
+  "unexpected-error": {
     "sound": "minecraft:entity.item.break",
     "volume": 0.8,
     "pitch": 0.7
@@ -34,10 +39,30 @@
     "volume": 0.7,
     "pitch": 1.3
   },
+  "planet-warp-set-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-warp-deleted-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-warp-deleted": {
     "sound": "minecraft:block.respawn_anchor.deplete",
     "volume": 0.8,
     "pitch": 1.1
+  },
+  "planet-warp-use": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.0
+  },
+  "planet-warp-use-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
   },
   "not-on-planet": {
     "sound": "minecraft:entity.experience_orb.pickup",
@@ -118,5 +143,100 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-invite-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-deinvite-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-deinvite-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-invite-already-invited": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-invite-already-member": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-invite-received": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "planet-invite-owner": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-invite-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-invite-not-found": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 0.7,
+    "pitch": 0.5
+  },
+  "planet-join-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-join-success-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-leave-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-leave-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-player-not-member": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-kick-owner": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-kick-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-kick-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-kick-success-member": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "unknown-planet": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }

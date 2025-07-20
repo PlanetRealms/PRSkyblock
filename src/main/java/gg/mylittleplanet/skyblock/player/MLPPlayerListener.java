@@ -1,18 +1,16 @@
 package gg.mylittleplanet.skyblock.player;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.player.event.RemotePlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.event.RemotePlayerQuitEvent;
+import gg.mylittleplanet.skyblock.planet.remote.player.event.RemotePlayerJoinEvent;
+import gg.mylittleplanet.skyblock.planet.remote.player.event.RemotePlayerQuitEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
@@ -24,7 +22,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 @MLPListener
 @MLPRemoteListener(eventType = RemotePlayerJoinEvent.class)
-public class MLPPlayerListener implements Listener, EventSubscriber<RemotePlayerJoinEvent> {
+public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
@@ -33,9 +31,10 @@ public class MLPPlayerListener implements Listener, EventSubscriber<RemotePlayer
         final UUID playerId = event.getUniqueId();
         // this will also preload the player data
         final MLPPlayer mlpPlayer = playerManager.get(playerId);
+        final String playerName = event.getName();
 
-        playerManager.setPlayerName(mlpPlayer, event.getName());
-        remoteEventBus.post(new RemotePlayerJoinEvent(mlpPlayer));
+        playerManager.setPlayerName(mlpPlayer, playerName);
+        remoteEventBus.post(new RemotePlayerJoinEvent(mlpPlayer.getPlayerId(), playerName));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -45,13 +44,6 @@ public class MLPPlayerListener implements Listener, EventSubscriber<RemotePlayer
 
         playerManager.saveValue(mlpPlayer);
         playerManager.removeFromCache(player.getUniqueId());
-        remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer));
-    }
-
-    @Override
-    public void onEvent(@NotNull RemotePlayerJoinEvent remotePlayerJoinEvent) {
-        final MLPPlayer mlpPlayer = remotePlayerJoinEvent.getPlayer();
-
-        playerManager.setPlayerName(mlpPlayer, mlpPlayer.getPlayerName());
+        remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer.getPlayerId()));
     }
 }

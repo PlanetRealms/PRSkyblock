@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player;
 
 import dev.morphia.annotations.*;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -29,11 +30,9 @@ public class MLPPlayer {
     // A set of planets this player is a member of
     @Reference
     private @NotNull List<@NotNull PlanetData> memberPlanets;
-
-    private @Nullable String totpSecret;
-    private boolean twoFactorEnabled;
-    private @Nullable List<String> recoveryCodes;
-    private @Nullable List<String> usedRecoveryCodes;
+    private @NotNull List<@NotNull PlanetInvite> pendingInvites = new ArrayList<>();
+    // FIXME finish this
+    private int stars;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

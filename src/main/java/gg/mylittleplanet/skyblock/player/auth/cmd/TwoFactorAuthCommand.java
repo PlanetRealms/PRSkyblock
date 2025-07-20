@@ -204,7 +204,7 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
             final Location location = sender.getLocation().clone();
             location.setPitch(45);
 
-            sender.teleport(location);
+            sender.teleportAsync(location);
 
             sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_SETUP_START.getValue()));
             sounds.get("player-2fa-setup-start").play(sender);

@@ -17,7 +17,8 @@ public class MLPMessages {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
-    public static final ConfigProperty<String> PLANET_LOAD_ERROR = new ConfigProperty<>(CONFIG_FILE, "planet-load-error");
+    public static final ConfigProperty<String> UNEXPECTED_ERROR = new ConfigProperty<>(CONFIG_FILE, "unexpected-error");
+    public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>(CONFIG_FILE, "unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>(CONFIG_FILE, "planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-creation-success");
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-template-not-found");
@@ -25,11 +26,34 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_ALREADY_EXISTS = new ConfigProperty<>(CONFIG_FILE, "planet-already-exists");
     public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>(CONFIG_FILE, "not-on-planet");
     public static final ConfigProperty<String> PLANET_WARP_SET = new ConfigProperty<>(CONFIG_FILE, "planet-warp-set");
+    public static final ConfigProperty<String> PLANET_WARP_SET_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-set-notify-members");
     public static final ConfigProperty<String> PLANET_WARP_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete");
+    public static final ConfigProperty<String> PLANET_WARP_DELETED_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-delete-notify-members");
+    public static final ConfigProperty<String> PLANET_WARP_USE = new ConfigProperty<>(CONFIG_FILE, "planet-warp-use");
+    public static final ConfigProperty<String> PLANET_WARP_USE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-warp-use-notify-members");
     public static final ConfigProperty<String> PLAYER_PLANET_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-planet-not-found");
     public static final ConfigProperty<String> PLANET_NO_WARP = new ConfigProperty<>(CONFIG_FILE, "planet-no-warp");
+    public static final ConfigProperty<String> PLANET_INVITE_ALREADY_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-already-member");
+    public static final ConfigProperty<String> PLANET_INVITE_ALREADY_INVITED = new ConfigProperty<>(CONFIG_FILE, "planet-invite-already-invited");
+    public static final ConfigProperty<String> PLANET_INVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-success");
+    public static final ConfigProperty<String> PLANET_INVITE_RECEIVED = new ConfigProperty<>(CONFIG_FILE, "planet-invite-received");
+    public static final ConfigProperty<String> PLANET_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-invite-not-found");
+    public static final ConfigProperty<String> PLANET_INVITE_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-owner");
+    public static final ConfigProperty<String> PLANET_INVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-notify-members");
+    public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-success");
+    public static final ConfigProperty<String> PLANET_DEINVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-notify-members");
+    public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success");
+    public static final ConfigProperty<String> PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success-notify-members");
+    public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-success");
+    public static final ConfigProperty<String> PLANET_LEAVE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-notify-members");
+    public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-player-not-member");
+    public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-owner");
+    public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success");
+    public static final ConfigProperty<String> PLANET_KICK_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-kick-notify-members");
+    public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success-member");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
+    public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
 
     public static final ConfigProperty<String> PLAYER_2FA_INVALID_CODE_FORMAT = new ConfigProperty<>(CONFIG_FILE, "player-2fa-invalid-code-format");
     public static final ConfigProperty<String> PLAYER_2FA_FULL_INV = new ConfigProperty<>(CONFIG_FILE, "player-2fa-full-inventory");

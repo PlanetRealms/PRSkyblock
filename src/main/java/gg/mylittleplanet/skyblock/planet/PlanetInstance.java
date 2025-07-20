@@ -7,13 +7,11 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -45,7 +43,7 @@ public class PlanetInstance {
 
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
 
-        player.teleport(Objects.requireNonNullElseGet(
+        player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
                 () -> this.worldInstance.getBukkitWorld().getSpawnLocation()
         ));
@@ -62,25 +60,12 @@ public class PlanetInstance {
         if (planetWarp == null) return false;
 
         final @Nullable Location warpLoc = planetWarp.location();
-        player.teleport(warpLoc);
+        player.teleportAsync(warpLoc);
 
-        MLPSkyblock.INSTANCE.getSounds().get("planet-warp").play(player);
         return true;
     }
 
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
-        final Set<Player> onlineMembers = new HashSet<>();
-        for (UUID memberId : this.planetData.getMembers()) {
-            final Player onlinePlayer = Bukkit.getPlayer(memberId);
-            if (onlinePlayer == null) continue;
-
-            onlineMembers.add(onlinePlayer);
-        }
-        if (includeOwner) {
-            final Player owner = Bukkit.getPlayer(this.planetData.getPlanetId());
-            if (owner != null)
-                onlineMembers.add(owner);
-        }
-        return onlineMembers;
+        return planetData.getOnlineMembers(includeOwner);
     }
 }

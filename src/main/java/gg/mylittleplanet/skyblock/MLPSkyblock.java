@@ -21,8 +21,9 @@ import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.message_queue.*;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
@@ -76,6 +77,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
+    private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
     private RemotePlanetMessenger remotePlanetMessenger;
     private RemotePlanetManager remotePlanetManager;
@@ -109,8 +111,8 @@ public final class MLPSkyblock extends JavaPlugin {
             CustomBlockData.registerListener(this);
         });
 
-
-        // FIXME next work on upgrades/bin/member system
+        // FIXME create a message database that gets sent the next time the player joins
+        // FIXME next work on upgrades/bin system
         // FIXME what happens when player dies on the planet?
     }
 
@@ -153,6 +155,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
+        this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
         this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
         this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
         this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
