@@ -1,11 +1,16 @@
 package gg.mylittleplanet.skyblock.planet.remote.player.event;
 
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
-public class RemotePlayerJoinEvent extends RemotePlayerEvent {
+import java.util.UUID;
 
-    public RemotePlayerJoinEvent(@NotNull MLPPlayer player) {
-        super(player);
+@Getter
+public class RemotePlayerJoinEvent extends RemotePlayerEvent {
+    private final @NotNull String playerName;
+
+    public RemotePlayerJoinEvent(@NotNull UUID playerId, @NotNull String playerName) {
+        super(playerId);
+        this.playerName = playerName;
     }
 }

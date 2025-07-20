@@ -1,11 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.remote.player.event;
 
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
 
 public class RemotePlayerQuitEvent extends RemotePlayerEvent {
 
-    public RemotePlayerQuitEvent(@NotNull MLPPlayer player) {
-        super(player);
+    public RemotePlayerQuitEvent(@NotNull UUID playerId) {
+        super(playerId);
     }
 }

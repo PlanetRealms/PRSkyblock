@@ -34,7 +34,7 @@ public class MLPPlayerListener implements Listener {
         final String playerName = event.getName();
 
         playerManager.setPlayerName(mlpPlayer, playerName);
-        remoteEventBus.post(new RemotePlayerJoinEvent(mlpPlayer));
+        remoteEventBus.post(new RemotePlayerJoinEvent(mlpPlayer.getPlayerId(), playerName));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -44,6 +44,6 @@ public class MLPPlayerListener implements Listener {
 
         playerManager.saveValue(mlpPlayer);
         playerManager.removeFromCache(player.getUniqueId());
-        remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer));
+        remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer.getPlayerId()));
     }
 }

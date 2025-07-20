@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.remote.player.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.planet.remote.player.event.RemotePlayerQuitEvent;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,8 +19,7 @@ public class RemotePlayerQuitListener implements  EventSubscriber<RemotePlayerQu
 
     @Override
     public void onEvent(@NotNull RemotePlayerQuitEvent event) {
-        final MLPPlayer mlpPlayer = event.getPlayer();
-        final UUID playerId = mlpPlayer.getPlayerId();
+        final UUID playerId = event.getPlayerId();
 
         playerManager.removeOnlinePlayer(event.getInstanceId(), playerId);
     }

@@ -3,9 +3,7 @@ package gg.mylittleplanet.skyblock.planet.remote.player.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.remote.player.event.RemotePlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.planet.remote.player.event.RemotePlayerJoinEvent;import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -19,11 +17,9 @@ public class RemotePlayerJoinListener implements  EventSubscriber<RemotePlayerJo
 
     @Override
     public void onEvent(@NotNull RemotePlayerJoinEvent event) {
-        final MLPPlayer mlpPlayer = event.getPlayer();
-        final UUID playerId = mlpPlayer.getPlayerId();
-        final String playerName = mlpPlayer.getPlayerName();
+        final UUID playerId = event.getPlayerId();
+        final String playerName = event.getPlayerName();
 
-        playerManager.setPlayerName(mlpPlayer, playerName);
         playerManager.addOnlinePlayer(event.getInstanceId(), playerId, playerName);
     }
 }
