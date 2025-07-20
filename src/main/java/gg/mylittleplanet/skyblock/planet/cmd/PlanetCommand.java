@@ -426,46 +426,62 @@ public class PlanetCommand extends CommandAPICommand {
 
                             final UUID playerId = sender.getUniqueId();
 
-                            // FIXME the planet data can be already loaded on a remote server!!
-                            final PlanetData planetData = planetDataManager.get(planetId);
-                            if (planetData == null) {
-                                sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
-                                sounds.get("unknown-planet").play(sender);
-                                return;
-                            }
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final PlanetData planetData = planetDataManager.get(planetId);
+                                if (planetData == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
+                                    sounds.get("unknown-planet").play(sender);
+                                    return;
+                                }
 
-                            final MLPPlayer player = playerManager.get(playerId);
+                                final MLPPlayer player = playerManager.get(playerId);
 
-                            planetData.getMembers().add(playerId);
-                            player.getMemberPlanets().add(planetData);
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                if (targetServer != null) {
+                                    // pre-save the planet data to the database so the remote server can latest data
+                                    planetDataManager.saveValue(planetData);
+                                    if (!remotePlanetManager.acceptRemotePlanetInvite(planetInvite)) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
+                                        sounds.get("unknown-planet").play(sender);
+                                        return;
+                                    } else {
+                                        // the planet data instance in the planet object will be modified on the remote server
+                                        player.getMemberPlanets().add(planetData);
+                                        playerManager.saveValue(player);
+                                    }
+                                    return;
+                                }
 
-                            planetDataManager.saveValue(planetData);
-                            playerManager.saveValue(player);
+                                if (planetInvitesManager.removeFromList(planetId, planetInvite.getRecipientId())) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
+                                            Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                    ));
+                                    sounds.get("planet-join-success").play(sender);
 
-                            if (planetInvitesManager.removeFromList(planetId, planetInvite.getRecipientId())) {
-                                sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
-                                        Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
-                                ));
-                                sounds.get("planet-join-success").play(sender);
+                                    player.getMemberPlanets().add(planetData);
+                                    planetData.getMembers().add(playerId);
 
-                                // FIXME notify online planet members
-                                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(
-                                        RemotePlanetData.of(planetData),
-                                        playerId,
-                                        planetInvite
-                                ));
+                                    planetDataManager.saveValue(planetData);
+                                    playerManager.saveValue(player);
 
-                                planetInvitesManager.saveAction();
-                            } else {
-                                sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
-                                        Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
-                                ));
-                                sounds.get("planet-invite-not-found").play(sender);
-                                INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
-                            }
+                                    planetInvitesManager.saveAction();
+
+                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                    remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(
+                                            RemotePlanetData.of(planetData),
+                                            playerId,
+                                            planetInvite
+                                    ));
+                                } else {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                                            Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                    ));
+                                    sounds.get("planet-invite-not-found").play(sender);
+                                    INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
+                                }
+                            }));
                         })
                 )
                 // FIXME add remote server support for leaving planet members

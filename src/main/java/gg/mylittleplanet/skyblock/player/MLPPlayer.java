@@ -31,6 +31,7 @@ public class MLPPlayer {
     @Reference
     private @NotNull List<@NotNull PlanetData> memberPlanets;
     private @NotNull List<@NotNull PlanetInvite> pendingInvites = new ArrayList<>();
+    private int stars;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
