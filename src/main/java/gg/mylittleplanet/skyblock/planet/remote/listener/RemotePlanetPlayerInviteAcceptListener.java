@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -44,7 +43,7 @@ public class RemotePlanetPlayerInviteAcceptListener implements Listener, EventSu
         final String planetOwnerName = planetManager.getPlanetOwnerName(invite.getPlanetId());
 
         // if this server doesn't have the planet loaded, just notify the members of the planet on this server
-        if (!event.getInstanceId().equals(MLPConfig.SERVER_ID.getValue())) {
+        if (!event.getInstanceId().equals(INSTANCE.getServerId())) {
             this.notifyOnlineMembers(remotePlanetData, playerId);
             return;
         }

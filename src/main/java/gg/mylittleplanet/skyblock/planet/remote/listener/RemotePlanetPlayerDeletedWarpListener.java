@@ -5,6 +5,9 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerDeletedWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -23,15 +26,37 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPRemoteListener(eventType = RemotePlanetPlayerDeletedWarpEvent.class)
 public class RemotePlanetPlayerDeletedWarpListener implements Listener, EventSubscriber<RemotePlanetPlayerDeletedWarpEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerDeletedWarpEvent event) {
         final UUID playerId = event.getPlayerId();
-        final String playerName = playerManager.getPlayerNameById(playerId);
         final RemotePlanetData remotePlanetData = event.getPlanetData();
+        final UUID planetId = remotePlanetData.getPlanetId();
+
+        if (!event.getInstanceId().equals(INSTANCE.getServerId())) {
+            // If this server doesn't have the planet loaded, just notify the members of the planet on this server
+            this.notifyOnlineMembers(remotePlanetData, playerId);
+            return;
+        }
+
+        planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+            final String senderName = playerManager.getPlayerNameById(playerId);
+
+            final PlanetData planetData = planet.getPlanetData();
+            planetData.setPlanetWarp(null);
+            planetDataManager.saveValue(planetData);
+
+            this.notifyOnlineMembers(remotePlanetData, playerId);
+        });
+    }
+
+    private void notifyOnlineMembers(@NotNull RemotePlanetData remotePlanetData, @NotNull UUID playerId) {
         final Set<UUID> members = remotePlanetData.getMembers(true);
-        
+        final String playerName = playerManager.getPlayerNameById(playerId);
+
         members.stream()
                 .filter(uuid -> !playerId.equals(uuid))
                 .map(Bukkit::getPlayer)

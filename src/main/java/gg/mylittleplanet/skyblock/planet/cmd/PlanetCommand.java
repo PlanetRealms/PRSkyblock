@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -208,11 +207,23 @@ public class PlanetCommand extends CommandAPICommand {
                                         ? player.getMemberPlanets().getFirst().getPlanetId()
                                         : playerId;
 
-
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                // FIXME handle target server
                                 if (targetServer != null) {
-
+                                    if (!remotePlanetManager.deleteRemotePlanetWarp(sender, targetServer, planetId)) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_NO_WARP.getValue(),
+                                                Placeholder.parsed("player", sender.getName())
+                                        ));
+                                        sounds.get("planet-no-warp").play(sender);
+                                        return;
+                                    } else {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_WARP_DELETED.getValue(),
+                                                Placeholder.parsed("player", sender.getName())
+                                        ));
+                                        sounds.get("planet-warp-deleted").play(sender);
+                                        // FIXME notify local members
+                                    }
                                     return;
                                 }
 
@@ -245,7 +256,8 @@ public class PlanetCommand extends CommandAPICommand {
                                     final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                                     remoteEventBus.post(new RemotePlanetPlayerDeletedWarpEvent(
                                             RemotePlanetData.of(planet),
-                                            playerId
+                                            playerId,
+                                            targetServer
                                     ));
                                 });
                             }));
@@ -307,7 +319,7 @@ public class PlanetCommand extends CommandAPICommand {
                                             remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
                                                     RemotePlanetData.of(planet),
                                                     player.getPlayerId(),
-                                                    MLPConfig.SERVER_ID.getValue()
+                                                    INSTANCE.getServerId()
                                             ));
                                         }
                                     }));
@@ -457,6 +469,12 @@ public class PlanetCommand extends CommandAPICommand {
                                         sounds.get("unknown-planet").play(sender);
                                         return;
                                     } else {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
+                                                Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                        ));
+                                        sounds.get("planet-join-success").play(sender);
+
                                         // the planet data instance in the planet object will be modified on the remote server
                                         player.getMemberPlanets().add(planetData);
                                         playerManager.saveValue(player);
@@ -530,8 +548,14 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 // If the planet is loaded on a remote server make sure to modify the data there
                                 if (targetServer != null) {
+                                    // FIXME notify local members
                                     // the planet data instance in the planet object will be modified on the remote server
                                     remotePlanetManager.leaveRemovePlanet(sender, planetId);
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
+                                            Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId))
+                                    ));
+                                    sounds.get("planet-leave-success").play(sender);
                                 } else {
                                     // If the planet is not loaded on a remote server, remove the player from the planet data
                                     // and modify the data on this server
@@ -556,7 +580,6 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("planet-leave-success-notify-members").play(member);
                                 });
 
-                                // FIXME notify online planet members
                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                                 remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(
                                         RemotePlanetData.of(planetData),
@@ -570,8 +593,7 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                // FIXME again what if the player is on a remote server?
-                //   I really need to think about syncing this all correctly and database saving race
+                // FIXME add remote server support
                 .withSubcommand(new CommandAPICommand("kick")
                         .withArguments(new PlanetMemberArgument(false))
                         .executesPlayer((sender, args) -> {

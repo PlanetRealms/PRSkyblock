@@ -12,9 +12,12 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerDeletedWarpEvent extends RemotePlanetPlayerEvent {
+    private final @NotNull String remoteServer;
 
     public RemotePlanetPlayerDeletedWarpEvent(@NotNull RemotePlanetData planetData,
-                                              @NotNull UUID playerId) {
+                                              @NotNull UUID playerId,
+                                              @NotNull String remoteServer) {
         super(planetData, playerId);
+        this.remoteServer = remoteServer;
     }
 }

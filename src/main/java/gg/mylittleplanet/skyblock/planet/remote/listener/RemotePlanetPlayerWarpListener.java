@@ -5,7 +5,6 @@ import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -49,7 +48,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
     public void onEvent(@NotNull RemotePlanetPlayerWarpEvent event) {
         final UUID playerId = event.getPlayerId();
 
-        if (event.getTargetServer().equals(MLPConfig.SERVER_ID.getValue())) {
+        if (event.getTargetServer().equals(INSTANCE.getServerId())) {
             final Player bukkitPlayer = Bukkit.getPlayer(playerId);
             if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
                 // Player is not online, we will warp them when they join

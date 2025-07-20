@@ -5,7 +5,6 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import dev.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.database.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -141,7 +140,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
         // If includeLocal is true, add the local server's online players
         if (includeLocal) {
-            final String localServerName = MLPConfig.SERVER_ID.getValue();
+            final String localServerName = INSTANCE.getServerId();
             final BiMap<UUID, String> localPlayers = HashBiMap.create();
             for (Player player : Bukkit.getOnlinePlayers())
                 localPlayers.put(player.getUniqueId(), player.getName());

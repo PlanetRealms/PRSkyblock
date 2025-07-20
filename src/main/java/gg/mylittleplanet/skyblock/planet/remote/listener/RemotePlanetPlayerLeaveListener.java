@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -34,7 +33,7 @@ public class RemotePlanetPlayerLeaveListener implements Listener, EventSubscribe
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetData().getPlanetId();
 
-        if (!event.getInstanceId().equals(MLPConfig.SERVER_ID.getValue())) {
+        if (!event.getInstanceId().equals(INSTANCE.getServerId())) {
             this.notifyOnlineMembers(event.getPlanetData(), playerId);
             return;
         }

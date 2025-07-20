@@ -2,10 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerInviteAcceptEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerLeaveEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -117,6 +114,17 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetData, invite.getRecipientId(), invite));
+
+        return true;
+    }
+
+    public boolean deleteRemotePlanetWarp(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
+        if (planetData == null) return false;
+        if (planetData.isPublicWarp()) return false;
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerDeletedWarpEvent(planetData, player.getUniqueId(), remoteServer));
 
         return true;
     }
