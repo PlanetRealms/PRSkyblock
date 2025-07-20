@@ -19,7 +19,7 @@
     "volume": 0.7,
     "pitch": 0.5
   },
-  "planet-load-error": {
+  "unexpected-error": {
     "sound": "minecraft:entity.item.break",
     "volume": 0.8,
     "pitch": 0.7

@@ -15,9 +15,14 @@ import java.util.UUID;
 @Getter
 public class RemotePlanetPlayerInviteSentEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetInvite invite;
+    private final @NotNull String remoteServer;
 
-    public RemotePlanetPlayerInviteSentEvent(@NotNull RemotePlanetData planetData, @NotNull UUID playerId, @NotNull PlanetInvite invite) {
+    public RemotePlanetPlayerInviteSentEvent(@NotNull RemotePlanetData planetData,
+                                             @NotNull UUID playerId,
+                                             @NotNull PlanetInvite invite,
+                                             @NotNull String remoteServer) {
         super(planetData, playerId);
         this.invite = invite;
+        this.remoteServer = remoteServer;
     }
 }
