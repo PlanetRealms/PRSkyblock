@@ -40,12 +40,16 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-invite-not-found");
     public static final ConfigProperty<String> PLANET_INVITE_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-owner");
     public static final ConfigProperty<String> PLANET_INVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-notify-members");
+    public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-success");
+    public static final ConfigProperty<String> PLANET_DEINVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-notify-members");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success-notify-members");
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-success");
+    public static final ConfigProperty<String> PLANET_LEAVE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-notify-members");
     public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-player-not-member");
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success");
+    public static final ConfigProperty<String> PLANET_KICK_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-kick-notify-members");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success-member");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");

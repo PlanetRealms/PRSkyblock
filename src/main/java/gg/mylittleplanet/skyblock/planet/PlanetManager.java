@@ -112,22 +112,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     /**
-     * Retrieves the owner name of the planet with the given ID.
-     * If the planet does not exist or the owner cannot be found, it returns "Unknown Player".
-     *
-     * @param planetId The UUID of the planet
-     * @return The name of the planet owner, or "Unknown Player" if not found
-     */
-    public @NotNull String getPlanetOwnerName(@NotNull UUID planetId) {
-        final PlanetData planetData = planetDataManager.get(planetId);
-        if (planetData == null) return null;
-
-        final UUID ownerId = planetData.getPlanetId();
-        final String ownerName = plugin.getPlayerManager().getPlayerNameById(ownerId);
-        return ownerName != null ? ownerName : "Unknown Player";
-    }
-
-    /**
      * Shuts down all planets which involve the given player and are no longer in use.
      * Planets are considered no longer in use if there are no online members left except the player in question.
      * This will save the planet data and remove it from the cache if there are no online members left.

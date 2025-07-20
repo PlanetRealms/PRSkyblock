@@ -17,10 +17,9 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
+import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.planet.event.player.*;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -38,7 +37,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -56,7 +54,6 @@ public class PlanetCommand extends CommandAPICommand {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final RemotePlanetMessenger remotePlanetMessenger = INSTANCE.getRemotePlanetMessenger();
     private final String serverId = INSTANCE.getServerId();
     private final Logger logger = INSTANCE.getLogger();
 
@@ -168,7 +165,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     final PlanetWarp planetWarp = new PlanetWarp(planetWarpLoc);
                                     planet.getPlanetData().setPlanetWarp(planetWarp);
 
-                                    final String planetOwnerName = planetManager.getPlanetOwnerName(planetId);
+                                    final String planetOwnerName = playerManager.getPlayerNameById(planetId);
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_WARP_SET.getValue(),
                                             Placeholder.parsed("planet_owner", planetOwnerName),
@@ -494,6 +491,10 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final MLPPlayer player = playerManager.get(playerId);
 
+                                // the planet data instance in the planet object will be modified on the remote server
+                                player.getMemberPlanets().add(planetData);
+                                playerManager.saveValue(player);
+
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer != null) {
                                     if (!remotePlanetManager.acceptRemotePlanetInvite(planetInvite)) {
@@ -501,7 +502,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         sounds.get("unknown-planet").play(sender);
                                         return;
                                     } else {
-                                        final String planetOwnerName = planetManager.getPlanetOwnerName(planetId);
+                                        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
                                         notifySenderAboutInviteAccept(
                                                 playerId,
                                                 planetOwnerName
@@ -512,10 +513,6 @@ public class PlanetCommand extends CommandAPICommand {
                                                 playerId,
                                                 planetOwnerName
                                         );
-
-                                        // the planet data instance in the planet object will be modified on the remote server
-                                        player.getMemberPlanets().add(planetData);
-                                        playerManager.saveValue(player);
                                     }
                                     return;
                                 }
@@ -546,7 +543,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final PlanetData planetData = player.getMemberPlanets().getFirst();
                                 final UUID planetId = planetData.getPlanetId();
-                                final String planetOwnerName = planetManager.getPlanetOwnerName(planetId);
+                                final String planetOwnerName = playerManager.getPlayerNameById(planetId);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -555,13 +552,18 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 // If the planet is loaded on a remote server make sure to modify the data there
                                 if (targetServer != null) {
-                                    remotePlanetManager.leaveRemovePlanet(sender, planetId);
-                                    notifySenderAboutPlanetLeave(planetOwnerName);
-                                    notifyMembersAboutPlanetLeave(
-                                            planetData.getMembers(true),
-                                            playerId,
-                                            planetOwnerName
-                                    );
+                                    if (remotePlanetManager.leaveRemovePlanet(sender, planetId)) {
+                                        notifySenderAboutPlanetLeave(planetOwnerName);
+                                        notifyMembersAboutPlanetLeave(
+                                                planetData.getMembers(true),
+                                                playerId,
+                                                planetOwnerName
+                                        );
+                                    } else {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                                        sounds.get("unexpected-error").play(sender);
+                                        logger.severe("Failed to leave remote planet " + planetId + " for player " + playerId);
+                                    }
                                     return;
                                 }
 
@@ -580,7 +582,6 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                // FIXME add remote server support
                 .withSubcommand(new CommandAPICommand("kick")
                         .withArguments(new PlanetMemberArgument(false))
                         .executesPlayer((sender, args) -> {
@@ -604,20 +605,60 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                planetData.getMembers().remove(targetId);
-                                playerManager.get(targetId).getMemberPlanets().remove(planetData);
+                                final String targetName = playerManager.getPlayerNameById(targetId);
+                                if (!planetData.getMembers().contains(playerId)) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
+                                            Placeholder.parsed("player", targetName)
+                                    ));
+                                    sounds.get("planet-player-not-member").play(sender);
+                                    return;
+                                }
 
-                                planetDataManager.saveValue(planetData);
-                                playerManager.saveValue(player);
+                                final boolean targetOnlineOnRemote = playerManager.getServerByPlayerId(targetId) != null;
 
-                                sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLANET_KICK_SUCCESS.getValue(),
-                                        Placeholder.parsed("planet_owner", planetManager.getPlanetOwnerName(planetId)),
-                                        Placeholder.parsed("player", Bukkit.getOfflinePlayer(targetId).getName())
-                                ));
-                                sounds.get("planet-kick-success").play(sender);
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                if (targetServer != null) {
+                                    if (remotePlanetManager.kickRemotePlanetPlayer(sender, targetServer, planetId, targetId)) {
+                                        notifySenderAboutPlayerKick(sender, planetId, targetId);
+                                        notifyMembersAboutPlayerKick(
+                                                planetData.getMembers(true),
+                                                playerId,
+                                                targetName
+                                        );
+                                        notifyKickedPlayerAboutKick(
+                                                targetId,
+                                                planetData.getPlanetId()
+                                        );
+                                    } else {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                                        sounds.get("unexpected-error").play(sender);
+                                        logger.severe("Failed to kick player " + targetId + " from remote planet " + planetId);
+                                    }
+                                }
 
-                                // FIXME notify online planet members
+                                if (targetOnlineOnRemote) return;
+
+                                removePlayerFromPlayerData(
+                                        targetId,
+                                        planetData
+                                );
+
+                                removePlayerFromPlanetData(
+                                        targetId,
+                                        planetData
+                                );
+
+                                notifySenderAboutPlayerKick(sender, planetId, targetId);
+                                notifyKickedPlayerAboutKick(
+                                        targetId,
+                                        planetData.getPlanetId()
+                                );
+                                notifyMembersAboutPlayerKick(
+                                        planetData.getMembers(true),
+                                        playerId,
+                                        targetName
+                                );
                             }));
                         })
                 );
@@ -767,7 +808,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String targetName = playerManager.getPlayerNameById(targetPlayerId);
 
         final PlanetManager planetManager = INSTANCE.getPlanetManager();
-        final String planetOwnerName = planetManager.getPlanetOwnerName(planetId);
+        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -955,12 +996,12 @@ public class PlanetCommand extends CommandAPICommand {
         final UUID planetId = planetData.getPlanetId();
 
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
-        final PlanetManager planetManager = INSTANCE.getPlanetManager();
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
-        final String planetOwnerName = planetManager.getPlanetOwnerName(planetId);
+        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
 
         if (planetInvitesManager.removeFromList(planetId, invite.getRecipientId())) {
             notifySenderAboutInviteAccept(playerId, planetOwnerName);
@@ -1003,6 +1044,8 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull String planetOwnerName
     ) {
         final MLPSounds sounds = INSTANCE.getSounds();
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String callerName = playerManager.getPlayerNameById(callerId);
 
         members.stream()
                 .filter(uuid -> !uuid.equals(callerId))
@@ -1010,19 +1053,19 @@ public class PlanetCommand extends CommandAPICommand {
                 .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
                 .forEach(onlineMember -> {
                     onlineMember.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_LEAVE_SUCCESS_NOTIFY_MEMBERS.getValue(),
-                            Placeholder.parsed("player", Bukkit.getPlayer(callerId).getName()),
+                            MLPMessages.PLANET_LEAVE_NOTIFY_MEMBERS.getValue(),
+                            Placeholder.parsed("player", callerName),
                             Placeholder.parsed("planet_owner", planetOwnerName)
                     ));
-                    sounds.get("planet-leave-success-notify-members").play(onlineMember);
+                    sounds.get("planet-leave-notify-members").play(onlineMember);
                 });
     }
 
     public static void handlePlayerLeavePlanet(PlanetData planetData, UUID playerId) {
-        final PlanetManager planetManager = INSTANCE.getPlanetManager();
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-        final String planetOwnerName = planetManager.getPlanetOwnerName(planetData.getPlanetId());
+        final String planetOwnerName = playerManager.getPlayerNameById(planetData.getPlanetId());
 
         // If the planet is not loaded on a remote server, remove the player from the planet data
         // and modify the data on this server
@@ -1036,5 +1079,81 @@ public class PlanetCommand extends CommandAPICommand {
                 playerId,
                 planetOwnerName
         );
+    }
+
+    public static void notifySenderAboutPlayerKick(Player sender, UUID planetId, UUID playerId) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        final String targetName = playerManager.getPlayerNameById(playerId);
+
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_KICK_SUCCESS.getValue(),
+                Placeholder.parsed("planet_owner", playerManager.getPlayerNameById(planetId)),
+                Placeholder.parsed("player", targetName)
+        ));
+        sounds.get("planet-kick-success").play(sender);
+    }
+
+    public static void notifyMembersAboutPlayerKick(
+            @NotNull Set<UUID> members,
+            @NotNull UUID callerId,
+            @NotNull String targetName
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String senderName = playerManager.getPlayerNameById(callerId);
+
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        members.stream()
+                .filter(uuid -> !uuid.equals(callerId))
+                .map(Bukkit::getPlayer)
+                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
+                .forEach(onlineMember -> {
+                    onlineMember.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_KICK_NOTIFY_MEMBERS.getValue(),
+                            Placeholder.parsed("player", senderName),
+                            Placeholder.parsed("kicked_player", targetName)
+                    ));
+                    sounds.get("planet-kick-notify-members").play(onlineMember);
+                });
+    }
+
+    public static void notifyKickedPlayerAboutKick(
+            @NotNull UUID playerId,
+            @NotNull UUID planetId
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        final Player kickedPlayer = Bukkit.getPlayer(playerId);
+        if (kickedPlayer != null) {
+            kickedPlayer.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_KICK_SUCCESS_MEMBER.getValue(),
+                    Placeholder.parsed("planet_owner", playerManager.getPlayerNameById(planetId))
+            ));
+            sounds.get("planet-kick-success-member").play(kickedPlayer);
+        }
+    }
+
+    public static void removePlayerFromPlayerData(
+            @NotNull UUID playerId,
+            @NotNull PlanetData planetData
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final MLPPlayer player = playerManager.get(playerId);
+
+        if (player != null) {
+            player.getMemberPlanets().remove(planetData);
+            playerManager.saveValue(player);
+        }
+    }
+
+    public static void removePlayerFromPlanetData(
+            @NotNull UUID playerId,
+            @NotNull PlanetData planetData
+    ) {
+        planetData.getMembers().remove(playerId);
+        INSTANCE.getPlanetDataManager().saveValue(planetData);
     }
 }

@@ -149,6 +149,16 @@
     "volume": 1.0,
     "pitch": 1.2
   },
+  "planet-deinvite-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-deinvite-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-invite-already-invited": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
@@ -194,6 +204,11 @@
     "volume": 1.0,
     "pitch": 1.2
   },
+  "planet-leave-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-player-not-member": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
@@ -208,6 +223,11 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-kick-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
   },
   "planet-kick-success-member": {
     "sound": "minecraft:entity.player.levelup",

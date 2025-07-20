@@ -15,7 +15,10 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.time.Duration;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -132,6 +135,20 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         serverPlayers.remove(playerId);
         if (serverPlayers.isEmpty())
             this.onlinePlayers.remove(serverName);
+    }
+
+    /**
+     * Retrieves the server name where the player with the given UUID is currently online.
+     *
+     * @param playerId The UUID of the player.
+     * @return The server name if the player is online, or null if not found.
+     */
+    public @Nullable String getServerByPlayerId(@NotNull UUID playerId) {
+        return this.onlinePlayers.entrySet().stream()
+                .filter(entry -> entry.getValue().containsKey(playerId))
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElse(null);
     }
 
     @Unmodifiable

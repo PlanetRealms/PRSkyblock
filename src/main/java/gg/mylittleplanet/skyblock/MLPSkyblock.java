@@ -21,8 +21,8 @@ import gg.mylittleplanet.skyblock.message_queue.*;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
+import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
@@ -110,7 +110,8 @@ public final class MLPSkyblock extends JavaPlugin {
             CustomBlockData.registerListener(this);
         });
 
-        // FIXME next work on upgrades/bin/member system
+        // FIXME create a message database that gets sent the next time the player joins
+        // FIXME next work on upgrades/bin system
         // FIXME what happens when player dies on the planet?
     }
 
