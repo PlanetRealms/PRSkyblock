@@ -335,7 +335,6 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                // FIXME add remote server support
                 .withSubcommand(new CommandAPICommand("invite")
                         .withArguments(new OnlinePlayerNameArgument("player", true))
                         .executesPlayer((sender, args) -> {
@@ -359,6 +358,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final UUID planetId = planetData.getPlanetId();
+                                final UUID senderId = sender.getUniqueId();
 
                                 final MLPPlayer targetPlayer = playerManager.getPlayerByName(targetName);
                                 final UUID targetPlayerId = targetPlayer.getPlayerId();
@@ -406,7 +406,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (targetServer != null) {
                                     if (remotePlanetManager.inviteRemotePlanetPlayer(sender, targetServer, planetId, invite)) {
                                         notifySenderAndRecipientAboutInvite(
-                                                sender,
+                                                senderId,
                                                 targetPlayerId,
                                                 planetId
                                         );
@@ -427,7 +427,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 planetInvitesManager.addToList(planetId, invite);
 
                                 notifySenderAndRecipientAboutInvite(
-                                        sender,
+                                        senderId,
                                         targetPlayerId,
                                         planetId
                                 );

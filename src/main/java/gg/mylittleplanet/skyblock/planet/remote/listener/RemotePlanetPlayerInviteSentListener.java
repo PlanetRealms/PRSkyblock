@@ -33,7 +33,6 @@ public class RemotePlanetPlayerInviteSentListener implements Listener, EventSubs
         final UUID inviteRecipientId = invite.getRecipientId();
         final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
         final UUID inviteSenderId = invite.getSenderId();
-        final String inviteSenderName = playerManager.getPlayerNameById(inviteSenderId);
         final UUID planetId = remotePlanetData.getPlanetId();
 
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
