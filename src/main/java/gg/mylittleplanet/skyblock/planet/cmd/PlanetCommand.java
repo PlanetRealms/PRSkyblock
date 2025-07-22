@@ -501,8 +501,15 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                                player.getMemberPlanets().remove(planetData);
-                                playerManager.saveValue(player);
+                                System.out.println("HAS PLANET = " + player.getMemberPlanets().stream()
+                                        .anyMatch(pd -> pd.getPlanetId().equals(planetId))
+                                );
+                                System.out.println("BEFORE MEMBER PLANETS = " + player.getMemberPlanets().size());
+                                removePlanetFromPlayerData(
+                                        playerId,
+                                        planetData
+                                );
+                                System.out.println("AFTER MEMBER PLANETS = " + player.getMemberPlanets().size());
 
                                 // If the planet is loaded on a remote server make sure to modify the data there
                                 if (targetServer != null) {
@@ -529,12 +536,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         playerId
                                 ));
 
-                                if (sender.getWorld().getName().equals(planetId.toString())) {
-                                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                        final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
-                                        sender.teleportAsync(spawnWorld.getSpawnLocation());
-                                    }));
-                                }
+                                teleportPlayerAwayFromPlanet(sender, planetId);
                             }));
                         })
                 )
@@ -595,7 +597,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 if (targetOnlineOnRemote) return;
 
-                                removePlayerFromPlayerData(
+                                removePlanetFromPlayerData(
                                         targetId,
                                         planetData
                                 );
@@ -615,6 +617,10 @@ public class PlanetCommand extends CommandAPICommand {
                                         playerId,
                                         targetName
                                 );
+
+                                teleportPlayerAwayFromPlanet(sender, planetId);
+
+                                // FIXME this won't notify remote members if remote server is null
                             }));
                         })
                 );
@@ -986,16 +992,13 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static void handlePlayerLeavePlanet(PlanetData planetData, UUID playerId) {
+        removePlayerFromPlanetData(
+                playerId,
+                planetData
+        );
+
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
-
         final String planetOwnerName = playerManager.getPlayerNameById(planetData.getPlanetId());
-
-        // If the planet is not loaded on a remote server, remove the player from the planet data
-        // and modify the data on this server
-        // the instance of the data class in player and planet is the same one
-        planetData.getMembers().remove(playerId);
-        planetDataManager.saveValue(planetData);
 
         notifySenderAboutPlanetLeave(playerId, planetOwnerName);
         notifyMembersAboutPlanetLeave(
@@ -1057,10 +1060,11 @@ public class PlanetCommand extends CommandAPICommand {
                     Placeholder.parsed("planet_owner", playerManager.getPlayerNameById(planetId))
             ));
             sounds.get("planet-kick-success-member").play(kickedPlayer);
+            // FIXME here
         }
     }
 
-    public static void removePlayerFromPlayerData(
+    public static void removePlanetFromPlayerData(
             @NotNull UUID playerId,
             @NotNull PlanetData planetData
     ) {
@@ -1068,7 +1072,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPPlayer player = playerManager.get(playerId);
 
         if (player != null) {
-            player.getMemberPlanets().remove(planetData);
+            System.out.println("REMOVED ANYTHING = " + player.getMemberPlanets().remove(planetData));
             playerManager.saveValue(player);
         }
     }
@@ -1079,5 +1083,15 @@ public class PlanetCommand extends CommandAPICommand {
     ) {
         planetData.getMembers().remove(playerId);
         INSTANCE.getPlanetDataManager().saveValue(planetData);
+    }
+
+    public static void teleportPlayerAwayFromPlanet(Player player, UUID planetId) {
+        if (player.getWorld().getName().equals(planetId.toString())) {
+            // FIXME does this really need to be sync?
+            INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
+                player.teleportAsync(spawnWorld.getSpawnLocation());
+            }));
+        }
     }
 }

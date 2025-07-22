@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.remote.planet.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetData;
@@ -37,10 +36,11 @@ public class RemotePlanetPlayerKickListener implements Listener, EventSubscriber
 
         final @Nullable Player targetPlayerBukkit = Bukkit.getPlayer(targetId);
         if (targetPlayerBukkit != null) {
-            PlanetCommand.removePlayerFromPlayerData(
+            removePlanetFromPlayerData(
                     targetId,
                     planetData
             );
+            teleportPlayerAwayFromPlanet(targetPlayerBukkit, planetId);
         }
 
         if (!event.getInstanceId().equals(INSTANCE.getServerId())) {
