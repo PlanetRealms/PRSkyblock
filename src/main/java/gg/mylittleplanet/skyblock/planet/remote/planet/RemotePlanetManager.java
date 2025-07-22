@@ -89,7 +89,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
     public boolean warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null || !planetData.isPublicWarp()) return false;
+        if (planetData == null || !planetData.isPublicHome()) return false;
 
         messenger.sendToServer(player, remoteServer);
 
@@ -115,17 +115,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetData, invite.getRecipientId(), invite));
-
-        return true;
-    }
-
-    public boolean deleteRemotePlanetWarp(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null) return false;
-        if (planetData.isPublicWarp()) return false;
-
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerDeletedWarpEvent(planetData, player.getUniqueId(), remoteServer));
 
         return true;
     }

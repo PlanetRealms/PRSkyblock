@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
+import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -56,11 +56,11 @@ public class PlanetInstance {
         final Player player = mlpPlayer.getOnlinePlayer();
         if (player == null) return false;
 
-        final PlanetWarp planetWarp = this.planetData.getPlanetWarp();
-        if (planetWarp == null) return false;
+        final PlanetHome planetHome = this.planetData.getPlanetHome();
+        if (planetHome == null) return false;
 
-        final @Nullable Location warpLoc = planetWarp.location();
-        player.teleportAsync(warpLoc);
+        final @Nullable Location homeLoc = planetHome.location();
+        player.teleportAsync(homeLoc);
 
         return true;
     }

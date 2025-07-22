@@ -14,7 +14,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetWarp;
+import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetData;
@@ -131,7 +131,7 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                .withSubcommand(new CommandAPICommand("setwarp")
+                .withSubcommand(new CommandAPICommand("sethome")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
@@ -161,90 +161,34 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
-                                    final Location planetWarpLoc = sender.getLocation().clone();
-                                    planetWarpLoc.setX(NumberUtils.roundBy(planetWarpLoc.getX(), 1));
-                                    planetWarpLoc.setY(NumberUtils.roundBy(planetWarpLoc.getY(), 1));
-                                    planetWarpLoc.setZ(NumberUtils.roundBy(planetWarpLoc.getZ(), 1));
-
-                                    final PlanetWarp planetWarp = new PlanetWarp(planetWarpLoc);
-                                    planet.getPlanetData().setPlanetWarp(planetWarp);
+                                    final Location planetHomeLoc = sender.getLocation().clone();
+                                    planetHomeLoc.setX(NumberUtils.roundBy(planetHomeLoc.getX(), 1));
+                                    planetHomeLoc.setY(NumberUtils.roundBy(planetHomeLoc.getY(), 1));
+                                    planetHomeLoc.setZ(NumberUtils.roundBy(planetHomeLoc.getZ(), 1));
+                                    
+                                    final PlanetData planetData = planet.getPlanetData();
+                                    
+                                    final PlanetHome planetHome = new PlanetHome(planetHomeLoc, planetData.getPlanetHome().publicHome());
+                                    planetData.setPlanetHome(planetHome);
 
                                     final String planetOwnerName = playerManager.getPlayerNameById(planetId);
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_WARP_SET.getValue(),
+                                            MLPMessages.PLANET_HOME_SET.getValue(),
                                             Placeholder.parsed("planet_owner", planetOwnerName),
-                                            Placeholder.parsed("x", String.valueOf(planetWarpLoc.getX())),
-                                            Placeholder.parsed("y", String.valueOf(planetWarpLoc.getY())),
-                                            Placeholder.parsed("z", String.valueOf(planetWarpLoc.getZ()))
+                                            Placeholder.parsed("x", String.valueOf(planetHomeLoc.getX())),
+                                            Placeholder.parsed("y", String.valueOf(planetHomeLoc.getY())),
+                                            Placeholder.parsed("z", String.valueOf(planetHomeLoc.getZ()))
                                     ));
-                                    sounds.get("planet-warp-set").play(sender);
+                                    sounds.get("planet-home-set").play(sender);
 
-                                    notifyMembersAboutWarpSet(planet.getPlanetData().getMembers(true), playerId, planetWarp);
+                                    notifyMembersAboutHomeSet(planetData.getMembers(true), playerId, planetHome);
 
                                     // Notify members on remote servers about the warp set
                                     final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                    remoteEventBus.post(new RemotePlanetPlayerSetWarpEvent(
+                                    remoteEventBus.post(new RemotePlanetPlayerSetHomeEvent(
                                             RemotePlanetData.of(planet),
                                             playerId,
-                                            planetWarp
-                                    ));
-                                });
-                            }));
-                        })
-                )
-                .withSubcommand(new CommandAPICommand("delwarp")
-                        .executesPlayer((sender, args) -> {
-                            final UUID playerId = sender.getUniqueId();
-
-                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final MLPPlayer player = playerManager.get(playerId);
-
-                                final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
-                                final UUID planetId = memberPlanetExists
-                                        ? player.getMemberPlanets().getFirst().getPlanetId()
-                                        : playerId;
-
-                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                if (targetServer != null) {
-                                    if (!remotePlanetManager.deleteRemotePlanetWarp(sender, targetServer, planetId)) {
-                                        sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_NO_WARP.getValue(),
-                                                Placeholder.parsed("player", sender.getName())
-                                        ));
-                                        sounds.get("planet-no-warp").play(sender);
-                                        return;
-                                    } else {
-                                        sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_WARP_DELETED.getValue(),
-                                                Placeholder.parsed("player", sender.getName())
-                                        ));
-                                        sounds.get("planet-warp-deleted").play(sender);
-
-                                        // the data will never be modified here so we should be good
-                                        final PlanetData planetData = planetDataManager.get(planetId);
-                                        notifyMembersAboutWarpDeleted(planetData.getMembers(true), playerId);
-                                    }
-                                    return;
-                                }
-
-                                planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
-                                    if (planet == null) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
-                                        sounds.get("planet-not-created").play(sender);
-                                        return;
-                                    }
-
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_WARP_DELETED.getValue()));
-                                    sounds.get("planet-warp-deleted").play(sender);
-
-                                    handleWarpDelete(planet.getPlanetData(), playerId);
-
-                                    // Notify members on remote servers about the warp deletion
-                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                    remoteEventBus.post(new RemotePlanetPlayerDeletedWarpEvent(
-                                            RemotePlanetData.of(planet),
-                                            playerId,
-                                            serverId
+                                            planetHome
                                     ));
                                 });
                             }));
@@ -273,10 +217,10 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (targetServer != null) {
                                     if (!remotePlanetManager.warpToRemotePlanet(sender, targetServer, targetId)) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_NO_WARP.getValue(),
+                                                MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
-                                        sounds.get("planet-no-warp").play(sender);
+                                        sounds.get("planet-warp-not-public").play(sender);
                                     }
                                     return;
                                 }
@@ -670,12 +614,12 @@ public class PlanetCommand extends CommandAPICommand {
                 );
     }
 
-    public static void notifyMembersAboutWarpSet(
+    public static void notifyMembersAboutHomeSet(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
-            @NotNull PlanetWarp planetWarp
+            @NotNull PlanetHome planetHome
     ) {
-        final Location planetWarpLoc = planetWarp.location();
+        final Location planetHomeLoc = planetHome.location();
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final String senderName = playerManager.getPlayerNameById(callerId);
@@ -688,46 +632,16 @@ public class PlanetCommand extends CommandAPICommand {
                 .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
                 .forEach(onlineMember -> {
                     onlineMember.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_WARP_SET_NOTIFY_MEMBERS.getValue(),
+                            MLPMessages.PLANET_HOME_SET_NOTIFY_MEMBERS.getValue(),
                             Placeholder.parsed("player", senderName),
-                            Placeholder.parsed("x", String.valueOf(planetWarpLoc.getX())),
-                            Placeholder.parsed("y", String.valueOf(planetWarpLoc.getY())),
-                            Placeholder.parsed("z", String.valueOf(planetWarpLoc.getZ()))
+                            Placeholder.parsed("x", String.valueOf(planetHomeLoc.getX())),
+                            Placeholder.parsed("y", String.valueOf(planetHomeLoc.getY())),
+                            Placeholder.parsed("z", String.valueOf(planetHomeLoc.getZ()))
                     ));
-                    sounds.get("planet-warp-set-notify-members").play(onlineMember);
+                    sounds.get("planet-home-set-notify-members").play(onlineMember);
                 });
     }
 
-    public static void notifyMembersAboutWarpDeleted(
-            @NotNull Set<UUID> members,
-            @NotNull UUID callerId
-    ) {
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(callerId);
-
-        final MLPSounds sounds = INSTANCE.getSounds();
-
-        members.stream()
-                .filter(uuid -> !uuid.equals(callerId))
-                .map(Bukkit::getPlayer)
-                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
-                .forEach(onlineMember -> {
-                    onlineMember.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_WARP_DELETED_NOTIFY_MEMBERS.getValue(),
-                            Placeholder.parsed("player", senderName)
-                    ));
-                    sounds.get("planet-warp-deleted-notify-members").play(onlineMember);
-                });
-    }
-
-    public static void handleWarpDelete(PlanetData planetData, UUID callerId) {
-        planetData.setPlanetWarp(null);
-
-        final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
-        planetDataManager.saveValue(planetData);
-
-        notifyMembersAboutWarpDeleted(planetData.getMembers(true), callerId);
-    }
 
     public static void notifyMembersAboutWarpUse(
             @NotNull Set<UUID> members,
@@ -763,11 +677,11 @@ public class PlanetCommand extends CommandAPICommand {
 
         if (!planet.warpPlayer(player)) {
             bukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_NO_WARP.getValue(),
+                    MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
                     Placeholder.parsed("player", targetName)
             ));
 
-            sounds.get("planet-no-warp").play(bukkitPlayer);
+            sounds.get("planet-warp-not-public").play(bukkitPlayer);
             return false;
         } else {
             bukkitPlayer.sendMessage(ColorUtils.color(

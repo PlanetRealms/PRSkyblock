@@ -34,25 +34,15 @@
     "volume": 0.7,
     "pitch": 0.5
   },
-  "planet-warp-set": {
+  "planet-home-set": {
     "sound": "minecraft:block.portal.travel",
     "volume": 0.7,
     "pitch": 1.3
   },
-  "planet-warp-set-notify-members": {
+  "planet-home-set-notify-members": {
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,
     "pitch": 1.0
-  },
-  "planet-warp-deleted-notify-members": {
-    "sound": "minecraft:block.note_block.bell",
-    "volume": 0.8,
-    "pitch": 1.0
-  },
-  "planet-warp-deleted": {
-    "sound": "minecraft:block.respawn_anchor.deplete",
-    "volume": 0.8,
-    "pitch": 1.1
   },
   "planet-warp-use": {
     "sound": "minecraft:entity.enderman.teleport",
@@ -74,12 +64,7 @@
     "volume": 0.7,
     "pitch": 0.5
   },
-  "planet-warp": {
-    "sound": "minecraft:entity.enderman.teleport",
-    "volume": 0.9,
-    "pitch": 1.0
-  },
-  "planet-no-warp": {
+  "planet-warp-not-public": {
     "sound": "minecraft:entity.villager.hurt",
     "volume": 0.6,
     "pitch": 1.0

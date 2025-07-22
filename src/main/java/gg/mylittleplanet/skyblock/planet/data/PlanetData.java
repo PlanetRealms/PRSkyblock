@@ -7,7 +7,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -23,8 +22,7 @@ public class PlanetData {
     private @NotNull String templateName;
     private @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
-    // if null the planet doesn't have any public warp
-    private @Nullable PlanetWarp planetWarp;
+    private @NotNull PlanetHome planetHome;
     private int planetPoints;
     // used to determine next upgrade
     private int planetLevel;
@@ -34,7 +32,7 @@ public class PlanetData {
         this.templateName = templateName;
         this.savedPlayerLocations = new HashMap<>();
         this.members = new HashSet<>();
-        this.planetWarp = null; // No public warp by default
+        this.planetHome = null; // No public warp by default
         this.planetPoints = 0;
         this.planetLevel = 0;
     }

@@ -20,7 +20,7 @@ import java.util.UUID;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RemotePlanetData {
     private final @NotNull UUID planetId;
-    private final boolean publicWarp;
+    private final boolean publicHome;
     private final @NotNull Set<@NotNull UUID> members = new HashSet<>();
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
@@ -30,7 +30,7 @@ public final class RemotePlanetData {
     public static @NotNull RemotePlanetData of(@NotNull PlanetData planetData) {
         return new RemotePlanetData(
                 planetData.getPlanetId(),
-                planetData.getPlanetWarp() != null
+                planetData.getPlanetHome() != null
         );
     }
 
