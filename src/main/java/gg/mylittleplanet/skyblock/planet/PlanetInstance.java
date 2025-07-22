@@ -45,7 +45,7 @@ public class PlanetInstance {
 
         player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
-                () -> this.worldInstance.getBukkitWorld().getSpawnLocation()
+                () -> planetData.getPlanetHome().location()
         ));
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
 

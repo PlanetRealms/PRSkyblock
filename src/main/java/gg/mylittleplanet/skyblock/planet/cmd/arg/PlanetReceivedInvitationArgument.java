@@ -38,9 +38,9 @@ public class PlanetReceivedInvitationArgument extends CustomArgument<PlanetInvit
             // Check if the player has an invite from this planet owner
             final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetOwnerId);
             if (planetInvites == null) {
-                INSTANCE.getSounds().get("planet-invite-not-found").play(player);
+                INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                        MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.getValue(),
                         Placeholder.parsed("player", planetOwnerName)
                 ));
             }
@@ -49,9 +49,9 @@ public class PlanetReceivedInvitationArgument extends CustomArgument<PlanetInvit
                     .filter(planetInvite -> planetInvite.getRecipientId().equals(player.getUniqueId()))
                     .findAny()
                     .orElseThrow(() -> {
-                        INSTANCE.getSounds().get("planet-invite-not-found").play(player);
+                        INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                                MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                                MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.getValue(),
                                 Placeholder.parsed("player", planetOwnerName)
                         ));
                     });

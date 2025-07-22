@@ -82,6 +82,12 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("unexpected-error").play(sender);
                                     return;
                                 }
+
+                                planetData.setPlanetHome(new PlanetHome(
+                                        planet.getWorldInstance().getBukkitWorld().getSpawnLocation(),
+                                        true
+                                ));
+
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.getValue()));
                                 sounds.get("planet-creation-success").play(sender);
 
@@ -388,10 +394,10 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (targetServer != null) {
                                     if (!remotePlanetManager.deInviteRemotePlanetPlayer(sender, targetServer, planetId, invite)) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                                                MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
-                                        sounds.get("planet-invite-not-found").play(sender);
+                                        sounds.get("planet-sent-invite-not-found").play(sender);
                                         return;
                                     } else {
                                         notifySenderAboutInviteRemove(
@@ -678,7 +684,7 @@ public class PlanetCommand extends CommandAPICommand {
         if (!planet.warpPlayer(player)) {
             bukkitPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
-                    Placeholder.parsed("player", targetName)
+                    Placeholder.parsed("planet_owner", targetName)
             ));
 
             sounds.get("planet-warp-not-public").play(bukkitPlayer);
@@ -686,7 +692,7 @@ public class PlanetCommand extends CommandAPICommand {
         } else {
             bukkitPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_USE.getValue(),
-                    Placeholder.parsed("player", targetName)
+                    Placeholder.parsed("planet_owner", targetName)
             ));
             sounds.get("planet-warp-use").play(bukkitPlayer);
 
@@ -843,10 +849,10 @@ public class PlanetCommand extends CommandAPICommand {
             final Player sender = Bukkit.getPlayer(inviteSenderId);
             if (sender != null) {
                 sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
                         Placeholder.parsed("player", inviteRecipientName)
                 ));
-                sounds.get("planet-invite-not-found").play(sender);
+                sounds.get("planet-sent-invite-not-found").play(sender);
             }
             return false;
         }
@@ -934,10 +940,10 @@ public class PlanetCommand extends CommandAPICommand {
             return true;
         } else {
             sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                    MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.getValue(),
                     Placeholder.parsed("planet_owner", planetOwnerName)
             ));
-            sounds.get("planet-invite-not-found").play(sender);
+            sounds.get("planet-received-invite-not-found").play(sender);
             INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + playerId);
             return false;
         }

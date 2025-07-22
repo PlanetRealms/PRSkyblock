@@ -169,7 +169,12 @@
     "volume": 0.8,
     "pitch": 1.0
   },
-  "planet-invite-not-found": {
+  "planet-received-invite-not-found": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 0.7,
+    "pitch": 0.5
+  },
+  "planet-sent-invite-not-found": {
     "sound": "minecraft:block.anvil.land",
     "volume": 0.7,
     "pitch": 0.5

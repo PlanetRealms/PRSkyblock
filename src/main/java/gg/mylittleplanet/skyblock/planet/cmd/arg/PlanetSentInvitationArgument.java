@@ -53,9 +53,9 @@ public class PlanetSentInvitationArgument extends CustomArgument<PlanetInvite, S
 
             final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetData.getPlanetId());
             if (planetInvites == null) {
-                INSTANCE.getSounds().get("planet-invite-not-found").play(player);
+                INSTANCE.getSounds().get("planet-sent-invite-not-found").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
                         Placeholder.parsed("player", invitedPlayerName)
                 ));
             }
@@ -66,9 +66,9 @@ public class PlanetSentInvitationArgument extends CustomArgument<PlanetInvite, S
                     )
                     .findAny()
                     .orElseThrow(() -> {
-                        INSTANCE.getSounds().get("planet-invite-not-found").play(player);
+                        INSTANCE.getSounds().get("planet-sent-invite-not-found").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                                MLPMessages.PLANET_INVITE_NOT_FOUND.getValue(),
+                                MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
                                 Placeholder.parsed("player", invitedPlayerName)
                         ));
                     });

@@ -22,7 +22,8 @@ public class PlanetData {
     private @NotNull String templateName;
     private @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
-    private @NotNull PlanetHome planetHome;
+    // will be set later when the planet world is created
+    private PlanetHome planetHome;
     private int planetPoints;
     // used to determine next upgrade
     private int planetLevel;
@@ -32,7 +33,7 @@ public class PlanetData {
         this.templateName = templateName;
         this.savedPlayerLocations = new HashMap<>();
         this.members = new HashSet<>();
-        this.planetHome = null; // No public warp by default
+        this.planetHome = null;
         this.planetPoints = 0;
         this.planetLevel = 0;
     }

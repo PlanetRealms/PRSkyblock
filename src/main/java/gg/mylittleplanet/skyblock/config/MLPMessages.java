@@ -35,7 +35,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_INVITE_ALREADY_INVITED = new ConfigProperty<>(CONFIG_FILE, "planet-invite-already-invited");
     public static final ConfigProperty<String> PLANET_INVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-success");
     public static final ConfigProperty<String> PLANET_INVITE_RECEIVED = new ConfigProperty<>(CONFIG_FILE, "planet-invite-received");
-    public static final ConfigProperty<String> PLANET_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-invite-not-found");
+    public static final ConfigProperty<String> PLANET_RECEIVED_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-received-invite-not-found");
+    public static final ConfigProperty<String> PLANET_SENT_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-sent-invite-not-found");
     public static final ConfigProperty<String> PLANET_INVITE_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-owner");
     public static final ConfigProperty<String> PLANET_INVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-notify-members");
     public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-success");
