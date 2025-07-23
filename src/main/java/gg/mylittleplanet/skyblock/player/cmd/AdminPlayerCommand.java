@@ -12,6 +12,8 @@ import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -41,6 +43,11 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 return;
                             }
 
+                            final Player bukkitPlayer = Bukkit.getPlayer(playerId);
+                            if (bukkitPlayer != null)
+                                // kick the player to make sure no additional data is saved or used
+                                bukkitPlayer.kick(ColorUtils.color("<red>Your planet data has been purged! Please rejoin to create a new planet."));
+
                             try {
                                 slimeLoader.deleteWorld(playerId.toString());
                             } catch (IOException | UnknownWorldException e) {
@@ -50,6 +57,9 @@ public class AdminPlayerCommand extends CommandAPICommand {
                             playerManager.remove(playerId);
                             planetManager.remove(playerId);
                             planetDataManager.remove(playerId);
+
+                            // FIXME need to remove him as a member from all planets
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 playerManager.saveAction();
                                 planetDataManager.saveAction();

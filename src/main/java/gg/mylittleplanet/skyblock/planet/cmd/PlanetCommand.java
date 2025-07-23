@@ -17,9 +17,9 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.planet.event.player.*;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -747,6 +747,8 @@ public class PlanetCommand extends CommandAPICommand {
         final String targetName = playerManager.getPlayerNameById(targetPlayerId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
+
+        System.out.println("DB PLAYERS = " + playerManager.getAllDatabasePlayers());
 
         final Player targetBukkitPlayer = Bukkit.getPlayer(targetPlayerId);
         if (targetBukkitPlayer != null && targetBukkitPlayer.isOnline()) {

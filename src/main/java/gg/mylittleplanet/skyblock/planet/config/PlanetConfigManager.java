@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
-import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -12,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.io.FileReader;
 import java.util.List;
-import java.util.Map;
 import java.util.logging.Level;
 
 public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConfig> {
@@ -23,8 +21,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet"),
-                new TypeToken<Map<String, PlanetConfig>>() {
-                }.getType()
+                PlanetConfig.class
         );
     }
 
@@ -34,15 +31,14 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                 .map(name -> new File(this.getFile(), name))
                 .toList();
         final File folder = this.getFile();
-        if (!folder.exists()) {
-            folder.mkdirs();
-            if (createDefault) {
-                folders.forEach(folder2 -> {
-                    if (!folder2.exists())
-                        folder2.mkdirs();
-                    FileLoader.loadSingleFile(this.getPlugin(), new File(folder2, "/planet_config.json"));
-                });
-            }
+
+        folder.mkdirs();
+        if (createDefault) {
+            folders.forEach(folder2 -> {
+                if (!folder2.exists())
+                    folder2.mkdirs();
+                FileLoader.loadSingleFile(this.getPlugin(), new File(folder2, "planet_config.json"));
+            });
         }
 
         for (File subFolder : folders) {

@@ -23,8 +23,8 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetMessenger;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
@@ -39,6 +39,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -54,6 +55,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
+import java.util.stream.Collectors;
 
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
@@ -127,7 +129,10 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onDisable() {
         this.saveData();
 
-        remoteEventBus.post(new RemoteServerStopEvent());
+        remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
+                .map(Entity::getUniqueId)
+                .collect(Collectors.toSet())
+        ));
 
         try {
             rabbitManager.shutdown();
