@@ -32,6 +32,7 @@ public class PlanetSentInvitationArgument extends CustomArgument<PlanetInvite, S
             final UUID senderId = player.getUniqueId();
             final MLPPlayer sender = INSTANCE.getPlayerManager().get(senderId);
 
+            // FIXME I need to create a getter somewhere for this really. It's used too many times
             final boolean memberPlanetExists = !sender.getMemberPlanets().isEmpty();
             final PlanetData planetData = memberPlanetExists
                     ? sender.getMemberPlanets().getFirst()

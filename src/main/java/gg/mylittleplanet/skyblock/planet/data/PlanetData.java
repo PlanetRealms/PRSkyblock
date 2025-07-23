@@ -9,6 +9,7 @@ import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -25,6 +26,7 @@ public class PlanetData {
     private @NotNull String templateName;
     private @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
+    private @NotNull List<@NotNull ItemStack> binnedItems;
     // will be set later when the planet world is created
     private PlanetHome planetHome;
     private int planetPoints;
