@@ -123,6 +123,10 @@ public final class MLPSkyblock extends JavaPlugin {
         // FIXME create a message database that gets sent the next time the player joins
         // FIXME next work on upgrades/bin system
         // FIXME what happens when player dies on the planet?
+
+
+        // FIXME remove (just for testing)
+        new Test();
     }
 
     @Override

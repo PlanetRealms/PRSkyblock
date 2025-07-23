@@ -34,9 +34,10 @@ public class MLPPlayerListener implements Listener {
         // this will also preload the player data
         final MLPPlayer mlpPlayer = playerManager.get(playerId);
         final String playerName = event.getName();
+        final String oldPlayerName = mlpPlayer.getPlayerName();
 
         playerManager.setPlayerName(mlpPlayer, playerName);
-        remoteEventBus.post(new RemotePlayerJoinEvent(mlpPlayer.getPlayerId(), playerName));
+        remoteEventBus.post(new RemotePlayerJoinEvent(mlpPlayer.getPlayerId(), playerName, oldPlayerName));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

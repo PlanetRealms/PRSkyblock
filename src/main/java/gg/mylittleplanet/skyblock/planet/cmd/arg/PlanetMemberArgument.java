@@ -27,10 +27,8 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
             final UUID playerId = bukkitPlayer.getUniqueId();
             final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
 
-            final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
-            final PlanetData planetData = memberPlanetExists
-                    ? player.getMemberPlanets().getFirst()
-                    : INSTANCE.getPlanetDataManager().get(player.getPlayerId());
+            final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
+            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
 
             if (planetData == null)
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
@@ -68,10 +66,8 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
             return CompletableFuture.supplyAsync(() -> {
                 final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player.getUniqueId());
 
-                final boolean memberPlanetExists = !mlpPlayer.getMemberPlanets().isEmpty();
-                final PlanetData planetData = memberPlanetExists
-                        ? mlpPlayer.getMemberPlanets().getFirst()
-                        : INSTANCE.getPlanetDataManager().get(player.getUniqueId());
+                final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
+                final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
 
                 if (planetData == null) return Collections.emptyList();
 

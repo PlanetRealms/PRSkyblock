@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet;
 
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -33,7 +34,10 @@ public class PlanetInstance {
      * @return the saved player location, or the world's spawn location if not found
      */
     public @Nullable Location getSavedPlayerLocation(@NotNull UUID playerId) {
-        return this.planetData.getSavedPlayerLocations().get(playerId);
+        final LocationData locationData = this.planetData.getSavedPlayerLocations().get(playerId);
+        return locationData != null
+                ? locationData.toBukkitLocation()
+                : null;
     }
 
     public boolean joinPlayer(@NotNull MLPPlayer mlpPlayer) {
@@ -42,10 +46,12 @@ public class PlanetInstance {
         if (player == null) return false;
 
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
+        System.out.println("SAVED LOCATION " + savedLocation);
+        System.out.println("HOME LOCATION " + planetData.getPlanetHome().location());
 
         player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
-                () -> planetData.getPlanetHome().location()
+                () -> planetData.getPlanetHome().location().toBukkitLocation()
         ));
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
 
@@ -59,7 +65,7 @@ public class PlanetInstance {
         final PlanetHome planetHome = this.planetData.getPlanetHome();
         if (planetHome == null) return false;
 
-        final @Nullable Location homeLoc = planetHome.location();
+        final @Nullable Location homeLoc = planetHome.location().toBukkitLocation();
         player.teleportAsync(homeLoc);
 
         return true;

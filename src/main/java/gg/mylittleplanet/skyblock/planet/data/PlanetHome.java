@@ -1,8 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
-import org.bukkit.Location;
+import gg.mylittleplanet.skyblock.database.type.LocationData;
 import org.jetbrains.annotations.NotNull;
 
-public record PlanetHome(@NotNull Location location, boolean publicHome) {
-
+public record PlanetHome(@NotNull LocationData location, boolean publicHome) {
 }

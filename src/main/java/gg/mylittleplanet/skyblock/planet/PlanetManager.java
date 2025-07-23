@@ -1,11 +1,14 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import org.jetbrains.annotations.NotNull;
@@ -32,6 +35,13 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.logger = plugin.getLogger();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.planetWorldManager = plugin.getPlanetWorldManager();
+    }
+
+    public @NotNull UUID getPlanetIdForPlayer(@NotNull MLPPlayer player) {
+        final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
+        return memberPlanetExists
+                ? player.getMemberPlanets().getFirst().getPlanetId()
+                : player.getPlayerId();
     }
 
     public @Nullable PlanetInstance getInstanceFromWorld(@NotNull String worldName) {
@@ -68,7 +78,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     this.add(planetId, planetInstance);
 
                     // Fire the event
+                    System.out.println("BEFORE FIRE EVENT");
                     new PlanetLoadEvent(planetInstance).callEvent();
+                    System.out.println("AFTER FIRE EVENT");
 
                     return CompletableFuture.completedFuture(planetInstance);
                 })
@@ -92,6 +104,11 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 .thenCompose(world -> {
                     if (world == null)
                         return CompletableFuture.completedFuture(null);
+
+                    planetData.setPlanetHome(new PlanetHome(
+                            LocationData.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation()),
+                            true
+                    ));
 
                     final PlanetInstance planetInstance = new PlanetInstance(world, planetData);
                     this.add(planetId, planetInstance);

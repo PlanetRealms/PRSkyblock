@@ -82,6 +82,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             final String targetName = playerManager.getPlayerNameById(playerId);
             if (targetName == null) return;
 
+            // FIXME does this really need to be sync?
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> handlePlayerWarp(player, planet, targetName)));
         });
     }

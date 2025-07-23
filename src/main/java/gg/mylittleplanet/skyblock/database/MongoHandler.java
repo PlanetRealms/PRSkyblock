@@ -9,7 +9,6 @@ import dev.morphia.Morphia;
 import dev.morphia.mapping.MapperOptions;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.database.codec.ItemStackCodec;
-import gg.mylittleplanet.skyblock.database.codec.LocationCodec;
 import lombok.experimental.UtilityClass;
 import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -26,7 +25,6 @@ public class MongoHandler {
         );
         // custom codecs go here
         final CodecRegistry customRegistry = CodecRegistries.fromCodecs(
-                new LocationCodec(),
                 new ItemStackCodec()
         );
 

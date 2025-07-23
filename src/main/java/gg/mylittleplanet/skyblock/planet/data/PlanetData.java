@@ -3,11 +3,11 @@ package gg.mylittleplanet.skyblock.planet.data;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import lombok.*;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -19,12 +19,13 @@ import java.util.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
+@ToString // FIXME for debugging purposes, remove later
 public class PlanetData {
     // the same UUID as the owner's player UUID
     @Id
     private @NotNull UUID planetId;
     private @NotNull String templateName;
-    private @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
+    private @NotNull Map<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
     private @NotNull List<@NotNull ItemStack> binnedItems;
     // will be set later when the planet world is created

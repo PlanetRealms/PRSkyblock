@@ -37,7 +37,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
                     targetId,
                     planetData
             );
-            teleportPlayerAwayFromPlanet(targetPlayerBukkit, planetId);
+            teleportPlayerAwayFromPlanet(targetId, planetId);
         }
 
         if (!event.getInstanceId().equals(INSTANCE.getServerId())) {

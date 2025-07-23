@@ -68,8 +68,9 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
             if (planet == null) return;
 
             final MLPPlayer player = playerManager.get(playerId);
+            // FIXME does this really need to be sync?
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-            planet.joinPlayer(player)
+                    planet.joinPlayer(player)
             ));
         });
     }
