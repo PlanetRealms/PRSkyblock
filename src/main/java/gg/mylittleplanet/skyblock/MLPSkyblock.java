@@ -118,7 +118,6 @@ public final class MLPSkyblock extends JavaPlugin {
             remoteEventBus.post(new RemoteServerStartEvent());
         });
 
-        // FIXME when player joins tp him to the spawn world
         // FIXME create a message database that gets sent the next time the player joins
         // FIXME next work on upgrades/bin system
         // FIXME what happens when player dies on the planet?

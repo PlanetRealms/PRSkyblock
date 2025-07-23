@@ -7,12 +7,15 @@ import gg.mylittleplanet.skyblock.planet.event.PlayerPlanetJoinEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.utils.UUIDUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
@@ -22,12 +25,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerPlanetListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerJoin(AsyncPlayerPreLoginEvent event) {
-        // preload the player's planet data
-        planetManager.resolveLocalPlanetInstanceAsync(event.getUniqueId());
-    }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onPlayerQuit(PlayerQuitEvent event) {
@@ -64,5 +61,16 @@ public class PlayerPlanetListener implements Listener {
             // Player is joining a planet
             new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
         }
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerJoin(PlayerJoinEvent event) {
+        final Player player = event.getPlayer();
+        final World playerWorld = player.getWorld();
+
+        if (!UUIDUtils.isValidUUID(playerWorld.getName())) return;
+
+        final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
+        player.teleportAsync(spawnWorld.getSpawnLocation());
     }
 }
