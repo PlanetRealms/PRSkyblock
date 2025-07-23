@@ -456,8 +456,9 @@ public class PlanetCommand extends CommandAPICommand {
                                 playerManager.saveValue(player);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                System.out.println("TARGET SERVER = ");
                                 if (targetServer != null) {
-                                    if (!remotePlanetManager.acceptRemotePlanetInvite(planetInvite)) {
+                                    if (!remotePlanetManager.acceptRemotePlanetInvite(planetInvite, targetServer)) {
                                         sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
                                         sounds.get("unknown-planet").play(sender);
                                         return;
@@ -482,6 +483,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(
                                             RemotePlanetData.of(planetData),
                                             playerId,
+                                            serverId,
                                             planetInvite
                                     ));
                                 }
@@ -576,8 +578,11 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final boolean targetOnlineOnRemote = playerManager.getServerByPlayerId(targetId) != null;
 
-                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                if (targetServer != null) {
+                                String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                if (targetServer != null || targetOnlineOnRemote) {
+                                    if (targetServer == null)
+                                        targetServer = serverId;
+
                                     if (remotePlanetManager.kickRemotePlanetPlayer(sender, targetServer, planetId, targetId)) {
                                         notifySenderAboutPlayerKick(sender, planetId, targetId);
                                         notifyMembersAboutPlayerKick(
@@ -596,6 +601,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     }
                                 }
 
+                                // can return because it will be handled by the code above meaning on the remote server
                                 if (targetOnlineOnRemote) return;
 
                                 removePlanetFromPlayerData(

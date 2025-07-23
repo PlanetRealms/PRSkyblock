@@ -108,13 +108,13 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         return true;
     }
 
-    public boolean acceptRemotePlanetInvite(@NotNull PlanetInvite invite) {
+    public boolean acceptRemotePlanetInvite(@NotNull PlanetInvite invite, @NotNull String remoteServer) {
         final UUID planetId = invite.getPlanetId();
         final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
         if (planetData == null) return false;
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetData, invite.getRecipientId(), invite));
+        remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetData, invite.getRecipientId(), remoteServer, invite));
 
         return true;
     }

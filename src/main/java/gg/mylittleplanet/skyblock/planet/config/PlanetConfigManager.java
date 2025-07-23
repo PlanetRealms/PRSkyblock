@@ -37,9 +37,11 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
         if (!folder.exists()) {
             folder.mkdirs();
             if (createDefault) {
-                folders.forEach(folder2 ->
-                        FileLoader.loadSingleFile(this.getPlugin(), new File(folder2, "/planet_config.json"))
-                );
+                folders.forEach(folder2 -> {
+                    if (!folder2.exists())
+                        folder2.mkdirs();
+                    FileLoader.loadSingleFile(this.getPlugin(), new File(folder2, "/planet_config.json"));
+                });
             }
         }
 

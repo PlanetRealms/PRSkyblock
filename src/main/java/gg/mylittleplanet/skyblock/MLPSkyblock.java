@@ -28,6 +28,8 @@ import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
+import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
+import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -112,6 +114,8 @@ public final class MLPSkyblock extends JavaPlugin {
             MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
             CustomBlockData.registerListener(this);
+
+            remoteEventBus.post(new RemoteServerStartEvent());
         });
 
         // FIXME when player joins tp him to the spawn world
@@ -123,6 +127,8 @@ public final class MLPSkyblock extends JavaPlugin {
     @Override
     public void onDisable() {
         this.saveData();
+
+        remoteEventBus.post(new RemoteServerStopEvent());
 
         try {
             rabbitManager.shutdown();
