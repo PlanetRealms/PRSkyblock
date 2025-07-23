@@ -13,7 +13,7 @@ public class PlanetTemplateArgument extends CustomArgument<String, String> {
         super(new StringArgument("template"), info -> {
             final String template = info.currentInput();
 
-            if (MLPSkyblock.INSTANCE.getPlanetWorldManager().getStartWorlds().containsKey(template))
+            if (MLPSkyblock.INSTANCE.getPlanetWorldManager().getTemplateWorlds().containsKey(template))
                 return template;
 
             throw CustomArgumentException.fromAdventureComponent(
@@ -22,7 +22,7 @@ public class PlanetTemplateArgument extends CustomArgument<String, String> {
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                MLPSkyblock.INSTANCE.getPlanetWorldManager().getStartWorlds().keySet()
+                MLPSkyblock.INSTANCE.getPlanetWorldManager().getTemplateWorlds().keySet()
         ));
     }
 }

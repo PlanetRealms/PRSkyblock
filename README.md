@@ -20,7 +20,7 @@ Worlds in this system operate based on the concept of **start world templates**.
 
 The Skyblock plugin automates:
  
-1. **World Creation**: New player worlds are created by cloning the selected start world.
+1. **World Creation**: New player worlds are created by cloning the selected start world template.
 
 2. **World Loading**: Pre-existing player worlds are directly loaded from the database.
 
@@ -28,7 +28,7 @@ The Skyblock plugin automates:
 
 ## Setting Up Your Environment
 
-Follow these steps to prepare your environment and configure your start worlds:
+Follow these steps to prepare your environment and configure your start worlds templates:
 
 ### Prerequisites
 
@@ -51,7 +51,7 @@ Before starting, ensure you have the following infrastructure ready:
    - Ensure MongoDB users have the required permissions to read/write for the relevant database and collections.
 
 6. **WorldEdit Plugin** (Optional but recommended):
-   - To prepare and modify the start world schematics.
+   - To prepare and modify the start world template schematics.
 
 ---
 
@@ -61,23 +61,23 @@ Before starting, ensure you have the following infrastructure ready:
 
 ---
 
-### 2. Create Start Worlds
+### 2. Create Template (Start) Worlds
 
-- For each start world, use the `/swp create` command to create an **empty world** with a unique name.
+- For each start world template, use the `/swp create` command to create an **empty world** with a unique name.
 
 - Using plugins like **WorldEdit**, add and configure the desired schematics to these worlds.
 
 ---
 
-### 3. Configure Start World Properties
+### 3. Configure Start World Template Properties
 
-- Update the `worlds.yml` file in the SlimeWorldManager plugin. Define the properties for each start world, such as spawn points, environment, and other settings. These properties will automatically propagate to all subsequent player worlds generated from these templates.
+- Update the `worlds.yml` file in the SlimeWorldManager plugin. Define the properties for each start world template, such as spawn points, environment, and other settings. These properties will automatically propagate to all subsequent player worlds generated from these templates.
 
 ---
 
-### 4. Save the Start Worlds to Database
+### 4. Save the Start Worlds Templates to Database
 
-- Clone each prepared start world into the database under its unique name defined in `world_manager.yml` by running:
+- Clone each prepared start world template into the database under its unique name defined in `world_manager.yml` by running:
 
   ```
   /swp clone-world <created-world-name> <start-world-name> mongodb

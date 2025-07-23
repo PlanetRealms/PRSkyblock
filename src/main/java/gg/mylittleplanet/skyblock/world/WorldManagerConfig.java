@@ -30,5 +30,5 @@ public class WorldManagerConfig {
     }
 
     public static final ConfigProperty<String> SPAWN_WORLD_NAME = new ConfigProperty<>(CONFIG_FILE, "spawn-world-name");
-    public static ConfigProperty<List<String>> START_WORLD_NAMES = new ConfigProperty<>(CONFIG_FILE, "start-world-names");
+    public static ConfigProperty<List<String>> TEMPLATE_WORLD_NAMES = new ConfigProperty<>(CONFIG_FILE, "template-world-names");
 }

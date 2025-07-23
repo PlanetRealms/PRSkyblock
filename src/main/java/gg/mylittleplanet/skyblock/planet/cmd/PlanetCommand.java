@@ -11,7 +11,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInvitationArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetSentInvitationArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
-import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
@@ -321,7 +321,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final PlanetInvite invite = new PlanetInvite(
                                         new ObjectId(),
                                         System.currentTimeMillis(),
-                                        System.currentTimeMillis() + (PlanetConfig.PlanetInvite.EXPIRE_TIME.getValue() * 1000),
+                                        System.currentTimeMillis() + (PlanetGlobalConfig.PlanetInvite.EXPIRE_TIME.getValue() * 1000),
                                         planetId,
                                         playerId,
                                         targetPlayerId

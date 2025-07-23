@@ -20,6 +20,7 @@ import gg.mylittleplanet.skyblock.database.MongoHandler;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.message_queue.*;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetManager;
@@ -72,6 +73,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemoteEventBus remoteEventBus;
     private RemoteListener rabbitListener;
 
+    private PlanetConfigManager planetConfigManager;
+
     private Player2FADataManager player2FADataManager;
     private TwoFactorAuthService twoFactorAuthService;
     private MLPPlayerManager playerManager;
@@ -111,7 +114,7 @@ public final class MLPSkyblock extends JavaPlugin {
             CustomBlockData.registerListener(this);
         });
 
-        // FIXME when player joins tp him to the start world
+        // FIXME when player joins tp him to the spawn world
         // FIXME create a message database that gets sent the next time the player joins
         // FIXME next work on upgrades/bin system
         // FIXME what happens when player dies on the planet?
@@ -154,6 +157,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
@@ -225,8 +229,9 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
+        this.planetConfigManager.loadAction(true);
         this.playerManager.loadAllPlayerNames();
-        this.planetWorldManager.loadStartWorldsAsync();
+        this.planetWorldManager.loadTemplateWorldsAsync();
     }
 
     private void saveData() {

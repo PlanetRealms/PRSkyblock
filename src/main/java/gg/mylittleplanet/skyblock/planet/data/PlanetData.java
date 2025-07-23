@@ -2,6 +2,9 @@ package gg.mylittleplanet.skyblock.planet.data;
 
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -61,6 +64,14 @@ public class PlanetData {
                 onlineMembers.add(owner);
         }
         return onlineMembers;
+    }
+
+    public @NotNull PlanetConfig getPlanetConfig() {
+        final PlanetConfigManager planetConfigManager = MLPSkyblock.INSTANCE.getPlanetConfigManager();
+
+        return planetConfigManager.getOrThrow(templateName,
+            () -> new IllegalStateException("Planet config not found for template world: " + templateName)
+        );
     }
 
     @Override
