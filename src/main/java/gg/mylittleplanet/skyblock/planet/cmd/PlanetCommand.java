@@ -222,6 +222,10 @@ public class PlanetCommand extends CommandAPICommand {
                                     }
 
                                     remotePlanetManager.warpToRemotePlanet(sender, targetServer, planetId);
+                                    notifyMembersAboutWarpUse(
+                                            remotePlanetData.getMembers(true),
+                                            sender.getUniqueId()
+                                    );
                                     return;
                                 }
 
@@ -309,22 +313,11 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     remotePlanetManager.inviteRemotePlanetPlayer(sender, targetServer, playerId, invite);
 
-                                    // FIXME put into a method
-                                    notifySenderAboutInviteSent(
+                                    notifyEveryoneAboutInviteSent(
                                             senderId,
                                             targetPlayerId,
-                                            planetId
-                                    );
-
-                                    handleRecipientInviteReceive(
-                                            targetPlayerId,
-                                            planetId
-                                    );
-
-                                    notifyMembersAboutInviteSent(
-                                            remotePlanetData.getMembers(true),
-                                            playerId,
-                                            targetName
+                                            planetId,
+                                            remotePlanetData.getMembers(true)
                                     );
 
                                     return;
@@ -408,15 +401,10 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     remotePlanetManager.deInviteRemotePlanetPlayer(sender, targetServer, planetId, invite);
 
-                                    notifySenderAboutInviteRemove(
+                                    notifyEveryoneAboutDeInvite(
                                             playerId,
-                                            targetPlayerId
-                                    );
-
-                                    notifyMembersAboutInviteRemove(
-                                            planetData.getMembers(true),
-                                            playerId,
-                                            targetName
+                                            targetPlayerId,
+                                            planetData.getMembers(true)
                                     );
 
                                     return;
@@ -455,13 +443,10 @@ public class PlanetCommand extends CommandAPICommand {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
                                     remotePlanetManager.acceptRemotePlanetInvite(planetInvite, targetServer);
 
-                                    notifyRecipientAboutInviteAccept(playerId, targetServer);
-
-                                    final String planetOwnerName = playerManager.getPlayerNameById(planetId);
-                                    notifyMembersAboutInviteAccept(
+                                    notifyEveryoneAboutInviteAccept(
                                             remotePlanetData.getMembers(true),
-                                            planetInvite.getSenderId(),
-                                            planetOwnerName
+                                            playerId,
+                                            planetId
                                     );
                                     return;
                                 }
@@ -519,13 +504,11 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (targetServer != null) {
                                     final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
                                     remotePlanetManager.leaveRemovePlanet(sender, targetServer, planetId);
-                                    notifySenderAboutPlanetLeave(playerId, planetOwnerName);
-                                    notifyMembersAboutPlanetLeave(
-                                            planetData.getMembers(true),
+                                    notifyEveryoneAboutPlanetLeave(
                                             playerId,
-                                            planetOwnerName
+                                            planetId,
+                                            planetData.getMembers(true)
                                     );
-                                    teleportPlayerAwayFromPlanet(sender.getUniqueId(), planetId);
                                     return;
                                 }
 
@@ -576,7 +559,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     }
 
                                     remotePlanetManager.kickRemotePlanetPlayer(senderId, targetServer, planetId, targetId);
-                                    handleNotifiesAboutPlayerKick(
+                                    notifyEveryoneAboutPlayerKick(
                                             planetId,
                                             senderId,
                                             targetId,
@@ -772,6 +755,33 @@ public class PlanetCommand extends CommandAPICommand {
         }
     }
 
+    public static void notifyEveryoneAboutInviteSent(
+            @NotNull UUID senderId,
+            @NotNull UUID targetPlayerId,
+            @NotNull UUID planetId,
+            @NotNull Set<UUID> members
+    ) {
+        notifySenderAboutInviteSent(
+                senderId,
+                targetPlayerId,
+                planetId
+        );
+
+        handleRecipientInviteReceive(
+                targetPlayerId,
+                planetId
+        );
+
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String targetName = playerManager.getPlayerNameById(targetPlayerId);
+
+        notifyMembersAboutInviteSent(
+                members,
+                senderId,
+                targetName
+        );
+    }
+
     public static void handleInviteSend(
             @NotNull PlanetData planetData,
             @NotNull PlanetInvite invite
@@ -784,22 +794,11 @@ public class PlanetCommand extends CommandAPICommand {
         planetInvitesManager.addValue(planetId, invite);
         planetInvitesManager.saveAction();
 
-        notifySenderAboutInviteSent(
+        notifyEveryoneAboutInviteSent(
                 senderId,
                 targetPlayerId,
-                planetId
-        );
-
-        handleRecipientInviteReceive(
-                targetPlayerId,
-                planetId
-        );
-
-        final String targetName = INSTANCE.getPlayerManager().getPlayerNameById(targetPlayerId);
-        notifyMembersAboutInviteSent(
-                planetData.getMembers(true),
-                senderId,
-                targetName
+                planetId,
+                planetData.getMembers(true)
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -851,6 +850,25 @@ public class PlanetCommand extends CommandAPICommand {
         }
     }
 
+    public static void notifyEveryoneAboutDeInvite(
+            @NotNull UUID inviteSenderId,
+            @NotNull UUID inviteRecipientId,
+            @NotNull Set<UUID> members
+    ) {
+        notifySenderAboutInviteRemove(
+                inviteSenderId,
+                inviteRecipientId
+        );
+
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
+        notifyMembersAboutInviteRemove(
+                members,
+                inviteSenderId,
+                inviteRecipientName
+        );
+    }
+
     public static boolean handleDeInvite(PlanetData planetData, PlanetInvite invite) {
         final UUID inviteSenderId = invite.getSenderId();
         final UUID planetId = invite.getPlanetId();
@@ -876,15 +894,10 @@ public class PlanetCommand extends CommandAPICommand {
 
         planetInvitesManager.saveAction();
 
-        notifySenderAboutInviteRemove(
+        notifyEveryoneAboutDeInvite(
                 inviteSenderId,
-                inviteRecipientId
-        );
-
-        notifyMembersAboutInviteRemove(
-                planetData.getMembers(true),
-                inviteSenderId,
-                inviteRecipientName
+                inviteRecipientId,
+                planetData.getMembers(true)
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -895,16 +908,16 @@ public class PlanetCommand extends CommandAPICommand {
 
     public static void notifyMembersAboutInviteAccept(
             @NotNull Set<UUID> members,
-            @NotNull UUID inviteSenderId,
+            @NotNull UUID inviteAccepterId,
             @NotNull String planetOwnerName
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(inviteSenderId);
+        final String senderName = playerManager.getPlayerNameById(inviteAccepterId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
         members.stream()
-                .filter(uuid -> !uuid.equals(inviteSenderId))
+                .filter(uuid -> !uuid.equals(inviteAccepterId))
                 .map(Bukkit::getPlayer)
                 .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
                 .forEach(onlineMember -> {
@@ -918,12 +931,12 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static void notifyRecipientAboutInviteAccept(
-            @NotNull UUID senderId,
+            @NotNull UUID recipientID,
             @NotNull String planetOwnerName
     ) {
         final MLPSounds sounds = INSTANCE.getSounds();
 
-        final Player senderBukkitPlayer = Bukkit.getPlayer(senderId);
+        final Player senderBukkitPlayer = Bukkit.getPlayer(recipientID);
         if (senderBukkitPlayer != null) {
             senderBukkitPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
@@ -931,6 +944,23 @@ public class PlanetCommand extends CommandAPICommand {
             ));
             sounds.get("planet-join-success").play(senderBukkitPlayer);
         }
+    }
+
+    public static void notifyEveryoneAboutInviteAccept(
+            @NotNull Set<UUID> members,
+            @NotNull UUID recipientId,
+            @NotNull UUID planetId
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+
+        notifyRecipientAboutInviteAccept(recipientId, planetOwnerName);
+
+        notifyMembersAboutInviteAccept(
+                members,
+                recipientId,
+                planetOwnerName
+        );
     }
 
     public static boolean handleInviteAccept(
@@ -952,9 +982,11 @@ public class PlanetCommand extends CommandAPICommand {
             planetData.getMembers().add(invite.getRecipientId());
             planetDataManager.saveValue(planetData);
 
-            notifyRecipientAboutInviteAccept(recipientId, planetOwnerName);
-
-            notifyMembersAboutInviteAccept(planetData.getMembers(true), recipientId, planetOwnerName);
+            notifyEveryoneAboutInviteAccept(
+                    planetData.getMembers(true),
+                    recipientId,
+                    planetId
+            );
 
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
             remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
@@ -1002,20 +1034,33 @@ public class PlanetCommand extends CommandAPICommand {
                 });
     }
 
+    public static void notifyEveryoneAboutPlanetLeave(
+            @NotNull UUID playerId,
+            @NotNull UUID planetId,
+            @NotNull Set<UUID> members
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+
+        notifySenderAboutPlanetLeave(playerId, planetOwnerName);
+        notifyMembersAboutPlanetLeave(
+                members,
+                playerId,
+                planetOwnerName
+        );
+        teleportPlayerAwayFromPlanet(playerId, planetId);
+    }
+
     public static void handlePlayerLeavePlanet(PlanetData planetData, UUID playerId) {
         removePlayerFromPlanetData(
                 playerId,
                 planetData
         );
 
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String planetOwnerName = playerManager.getPlayerNameById(planetData.getPlanetId());
-
-        notifySenderAboutPlanetLeave(playerId, planetOwnerName);
-        notifyMembersAboutPlanetLeave(
-                planetData.getMembers(true),
+        notifyEveryoneAboutPlanetLeave(
                 playerId,
-                planetOwnerName
+                planetData.getPlanetId(),
+                planetData.getMembers(true)
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -1098,7 +1143,7 @@ public class PlanetCommand extends CommandAPICommand {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
     }
 
-    public static void handleNotifiesAboutPlayerKick(
+    public static void notifyEveryoneAboutPlayerKick(
             @NotNull UUID planetId,
             @NotNull UUID playerId,
             @NotNull UUID targetId,
@@ -1139,7 +1184,7 @@ public class PlanetCommand extends CommandAPICommand {
         }
 
         final String targetName = playerManager.getPlayerNameById(targetId);
-        handleNotifiesAboutPlayerKick(
+        notifyEveryoneAboutPlayerKick(
                 planetId,
                 senderId,
                 targetId,
