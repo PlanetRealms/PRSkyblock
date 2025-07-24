@@ -37,7 +37,6 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
 
             // Check if the player has an invite from this planet owner
             final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetOwnerId);
-            System.out.println("PLANET INVITES CMD: " + planetInvites);
 
             if (planetInvites == null) {
                 INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
@@ -62,8 +61,6 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
         this.replaceSuggestions(ArgumentSuggestions.stringCollectionAsync(info -> {
             if (!(info.sender() instanceof Player player))
                 return CompletableFuture.completedFuture(Collections.emptyList());
-
-            System.out.println("INVITE MAP = " + INSTANCE.getPlanetInvitesManager().getMap());
 
             return CompletableFuture.supplyAsync(() ->
                     INSTANCE.getPlanetInvitesManager().getInvitesForRecipient(player.getUniqueId()).stream()

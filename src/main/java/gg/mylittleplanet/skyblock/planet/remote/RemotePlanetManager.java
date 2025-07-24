@@ -107,9 +107,9 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId(), remoteServer));
     }
 
-    public void leaveRemovePlanet(@NotNull Player player, @NotNull UUID planetId) {
+    public void leaveRemovePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(planetId, player.getUniqueId()));
+        remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(planetId, player.getUniqueId(), remoteServer));
     }
 
     public void acceptRemotePlanetInvite(@NotNull PlanetInvite invite, @NotNull String remoteServer) {

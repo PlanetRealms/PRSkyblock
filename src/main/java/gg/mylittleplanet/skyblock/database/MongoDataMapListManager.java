@@ -130,10 +130,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         final List<V> values = super.get(key);
         if (values == null) return false;
 
-        System.out.println("VALUES = " + values);
-        System.out.println("REMOVE VALUE = " + value);
         final boolean removed = values.remove(value);
-        System.out.println("REMOVED = " + removed);
         if (removed) {
             if (values.isEmpty()) {
                 super.remove(key);

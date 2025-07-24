@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.player;
 
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -7,9 +8,12 @@ import java.util.UUID;
 /**
  * Event triggered when a player leaves the as a member of a planet which is loaded on a remote server.
  */
+@Getter
 public class RemotePlanetPlayerLeaveEvent extends RemotePlanetPlayerEvent {
+    private final @NotNull String remoteServer;
 
-    public RemotePlanetPlayerLeaveEvent(@NotNull UUID planetId, @NotNull UUID playerId) {
+    public RemotePlanetPlayerLeaveEvent(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull String remoteServer) {
         super(planetId, playerId);
+        this.remoteServer = remoteServer;
     }
 }

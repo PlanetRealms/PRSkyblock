@@ -27,7 +27,7 @@ public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePl
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
-        if (!event.getInstanceId().equals(INSTANCE.getServerId())) {
+        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
             final String planetOwnerName = playerManager.getPlayerNameById(planetId);
 
