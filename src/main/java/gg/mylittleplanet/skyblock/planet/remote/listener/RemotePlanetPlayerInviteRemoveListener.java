@@ -32,13 +32,11 @@ public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<R
 
         final UUID inviteRecipientId = invite.getRecipientId();
         final Player recipient = Bukkit.getPlayer(inviteRecipientId);
-        System.out.println("RECIPIENT = " + recipient);
         if (recipient != null) {
             // load the invites for the recipient on this server again to reflect the removal
             planetInvitesManager.loadInvitesForRecipient(inviteRecipientId);
         }
 
-        System.out.println("IS INCORRECT SERVER = " + !event.getRemoteServer().equals(INSTANCE.getServerId()));
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
             final UUID inviteSenderId = invite.getSenderId();

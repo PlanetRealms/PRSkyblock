@@ -40,7 +40,6 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
     public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateAllPlayerDBEvent> {
         private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
-        // FIXME is this ever registered when it's a subclass?
         @Override
         public void onEvent(@NotNull RemoteServerUpdateAllPlayerDBEvent event) {
             System.out.println("UPDATE ALL PLAYERS DB EVENT RECEIVED");

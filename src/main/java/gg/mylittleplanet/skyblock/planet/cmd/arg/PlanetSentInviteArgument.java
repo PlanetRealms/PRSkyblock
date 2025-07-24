@@ -19,10 +19,10 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetSentInvitationArgument extends CustomArgument<PlanetInvite, String> {
+public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, String> {
 
     // currently only allows to retrieve invites sent by the player. Not for the whole planet
-    public PlanetSentInvitationArgument() {
+    public PlanetSentInviteArgument() {
         super(new StringArgument("invitedPlayer"), info -> {
             if (!(info.sender() instanceof Player player))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(

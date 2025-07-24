@@ -17,9 +17,9 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetReceivedInvitationArgument extends CustomArgument<PlanetInvite, String> {
+public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, String> {
 
-    public PlanetReceivedInvitationArgument() {
+    public PlanetReceivedInviteArgument() {
         super(new StringArgument("planetOwner"), info -> {
             if (!(info.sender() instanceof Player player))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
@@ -37,6 +37,8 @@ public class PlanetReceivedInvitationArgument extends CustomArgument<PlanetInvit
 
             // Check if the player has an invite from this planet owner
             final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetOwnerId);
+            System.out.println("PLANET INVITES CMD: " + planetInvites);
+
             if (planetInvites == null) {
                 INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
@@ -60,6 +62,8 @@ public class PlanetReceivedInvitationArgument extends CustomArgument<PlanetInvit
         this.replaceSuggestions(ArgumentSuggestions.stringCollectionAsync(info -> {
             if (!(info.sender() instanceof Player player))
                 return CompletableFuture.completedFuture(Collections.emptyList());
+
+            System.out.println("INVITE MAP = " + INSTANCE.getPlanetInvitesManager().getMap());
 
             return CompletableFuture.supplyAsync(() ->
                     INSTANCE.getPlanetInvitesManager().getInvitesForRecipient(player.getUniqueId()).stream()

@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerW
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -84,8 +83,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             final String targetName = playerManager.getPlayerNameById(playerId);
             if (targetName == null) return;
 
-            // FIXME does this really need to be sync?
-            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> handlePlayerWarp(player, planet, targetName)));
+            handlePlayerWarp(player, planet, targetName);
         });
     }
 }

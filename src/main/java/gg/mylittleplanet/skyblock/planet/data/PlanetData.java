@@ -19,7 +19,6 @@ import java.util.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@ToString // FIXME for debugging purposes, remove later
 public class PlanetData {
     // the same UUID as the owner's player UUID
     @Id

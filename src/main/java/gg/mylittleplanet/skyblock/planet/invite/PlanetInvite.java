@@ -36,4 +36,11 @@ public final class PlanetInvite {
     public boolean isExpired() {
         return System.currentTimeMillis() > expiryTimestamp;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof PlanetInvite that)) return false;
+        return planetId.equals(that.planetId);
+    }
 }

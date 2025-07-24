@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
@@ -40,35 +39,21 @@ public class PlanetInstance {
                 : null;
     }
 
-    public boolean joinPlayer(@NotNull MLPPlayer mlpPlayer) {
-        final UUID playerId = mlpPlayer.getPlayerId();
-        final Player player = mlpPlayer.getOnlinePlayer();
-        if (player == null) return false;
-
+    public void joinPlayer(@NotNull Player player) {
+        final UUID playerId = player.getUniqueId();
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
-        System.out.println("SAVED LOCATION " + savedLocation);
-        System.out.println("HOME LOCATION " + planetData.getPlanetHome().location());
 
         player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
                 () -> planetData.getPlanetHome().location().toBukkitLocation()
         ));
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
-
-        return true;
     }
 
-    public boolean warpPlayer(@NotNull MLPPlayer mlpPlayer) {
-        final Player player = mlpPlayer.getOnlinePlayer();
-        if (player == null) return false;
-
+    public void warpPlayer(@NotNull Player player) {
         final PlanetHome planetHome = this.planetData.getPlanetHome();
-        if (planetHome == null) return false;
-
         final @Nullable Location homeLoc = planetHome.location().toBukkitLocation();
         player.teleportAsync(homeLoc);
-
-        return true;
     }
 
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {

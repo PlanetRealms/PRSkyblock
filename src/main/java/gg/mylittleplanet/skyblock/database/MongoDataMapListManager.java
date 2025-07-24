@@ -32,6 +32,7 @@ import java.util.logging.Level;
  *     <li>Bulk operation support for multiple simultaneous updates</li>
  *     <li>Partial loading for specific keys</li>
  *     <li>Change tracking to minimize database operations</li>
+ *     <li>Individual value operations within lists</li>
  * </ul>
  *
  * <p>Entities used must be annotated with Morphia's {@code @Entity}.
@@ -45,13 +46,13 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     protected final @NotNull JavaPlugin plugin;
     protected final @NotNull Datastore datastore;
     protected final @NotNull Class<V> entityClass;
-    protected  final @NotNull String keyFieldName;
+    protected final @NotNull String keyFieldName;
     protected final @NotNull Function<K, Object> keyToId; // Used to convert map key to Morphia ID
 
     public MongoDataMapListManager(@NotNull Cache<K, @NotNull List<V>> mapType,
                                    @NotNull JavaPlugin plugin,
                                    @NotNull Datastore datastore,
-                                   @NotNull Class<V> entityClass, 
+                                   @NotNull Class<V> entityClass,
                                    @NotNull String keyFieldName,
                                    @NotNull Function<K, @NotNull Object> keyToId) {
         super(mapType.asMap());
@@ -108,38 +109,76 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
     }
 
     /**
-     * Adds a single value to a list for the given key.
-     * If the key doesn't exist, creates a new list.
-     * 
-     * @param key The key
-     * @param value The value to add to the list
-     * @return true if the value was added, false otherwise
+     * Adds a single value to the list for the given key and marks for saving.
+     * Creates a new list if the key doesn't exist.
      */
-    public boolean addToList(@NotNull K key, @NotNull V value) {
-        return super.getOrAdd(key, ArrayList::new).add(value);
+    public boolean addValue(@NotNull K key, @NotNull V value) {
+        final List<V> values = super.getOrAdd(key, ArrayList::new);
+        final boolean added = values.add(value);
+        if (added) {
+            modifiedKeys.add(key);
+            deletedKeys.remove(key); // Remove from deleted if we're adding
+        }
+        return added;
     }
 
     /**
-     * Removes a specific value from the list associated with a key
-     * 
-     * @param key The key
-     * @param value The value to remove
-     * @return true if the value was removed, false otherwise
+     * Removes a specific value from the list and marks for saving.
+     * If list becomes empty, marks the entire key for deletion.
      */
-    public boolean removeFromList(@NotNull K key, @NotNull V value) {
+    public boolean removeValue(@NotNull K key, @NotNull V value) {
         final List<V> values = super.get(key);
-        if (values == null)
-            return false;
-        
-        final boolean result = values.remove(value);
-        if (result) {
-            this.modifiedKeys.add(key);
+        if (values == null) return false;
+
+        System.out.println("VALUES = " + values);
+        System.out.println("REMOVE VALUE = " + value);
+        final boolean removed = values.remove(value);
+        System.out.println("REMOVED = " + removed);
+        if (removed) {
             if (values.isEmpty()) {
                 super.remove(key);
                 deletedKeys.add(key);
+                modifiedKeys.remove(key);
+            } else {
+                modifiedKeys.add(key);
             }
         }
-        return result;
+        return removed;
+    }
+
+    /**
+     * Updates a value in the list (removes old, adds new).
+     * Useful when V has equals() but you need to replace the object.
+     */
+    public boolean updateValue(@NotNull K key, @NotNull V oldValue, @NotNull V newValue) {
+        final List<V> values = super.get(key);
+        if (values == null) return false;
+
+        final int index = values.indexOf(oldValue);
+        if (index >= 0) {
+            values.set(index, newValue);
+            modifiedKeys.add(key);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Checks if a specific value exists in the list for the given key.
+     */
+    public boolean containsValue(@NotNull K key, @NotNull V value) {
+        final List<V> values = super.get(key);
+        return values != null && values.contains(value);
+    }
+
+    /**
+     * Gets all values for a key as an unmodifiable list.
+     * Use addValue/removeValue for modifications to ensure proper tracking.
+     */
+    @Unmodifiable
+    public @NotNull List<V> getValues(@NotNull K key) {
+        final List<V> values = this.get(key);
+        return values != null ? Collections.unmodifiableList(values) : Collections.emptyList();
     }
 
     /**
@@ -206,7 +245,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
 
         // If not in memory, try to load it from the database
         if (values == null) {
-            Map<K, List<V>> loaded = this.loadPartial(Collections.singleton(key));
+            final Map<K, List<V>> loaded = this.loadPartial(Collections.singleton(key));
             values = loaded.get(key);
 
             // If still not found, create a new empty list
@@ -265,15 +304,15 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
                     }
                 }
             }
-            
+
             // Delete removed entries by ID
             for (K key : deletedKeys) {
                 Object id = keyToId.apply(key);
                 datastore.find(entityClass)
-                        .filter(Filters.eq(keyFieldName, id)) // Adjust fieldname based on how keys are stored in entities
+                        .filter(Filters.eq(keyFieldName, id))
                         .delete();
             }
-            
+
             // Reset tracking sets after save
             modifiedKeys.clear();
             deletedKeys.clear();
@@ -296,10 +335,10 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
             while (loaded.hasNext()) {
                 V value = loaded.next();
                 K key = extractKeyFromValue(value);
-                
+
                 result.computeIfAbsent(key, k -> new ArrayList<>()).add(value);
             }
-            
+
             this.set(result);
             modifiedKeys.clear();
             deletedKeys.clear();
@@ -323,14 +362,14 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
             for (K key : keys) {
                 Object id = keyToId.apply(key);
                 try (MorphiaCursor<V> cursor = datastore.find(entityClass)
-                        .filter(Filters.eq(keyFieldName, id)) // Adjust fieldname based on how keys are stored in entities
+                        .filter(Filters.eq(keyFieldName, id))
                         .iterator()) {
-                    
+
                     List<V> values = new ArrayList<>();
                     while (cursor.hasNext()) {
                         values.add(cursor.next());
                     }
-                    
+
                     if (!values.isEmpty()) {
                         result.put(key, values);
                     }
@@ -371,11 +410,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
             List<Document> documents = this.getDatastore().getDatabase()
                     .getCollection(collectionName)
                     .find()
-                    .projection(Projections.include(keyFieldName, fieldName)) // Include key field
+                    .projection(Projections.include(keyFieldName, fieldName))
                     .into(new ArrayList<>());
 
             for (Document doc : documents) {
-                final Object keyFieldValue = doc.get(keyFieldName); // Adjust based on how keys are stored
+                final Object keyFieldValue = doc.get(keyFieldName);
                 final K key = this.objectToKey(keyFieldValue);
 
                 if (key == null) continue; // Skip if key conversion failed

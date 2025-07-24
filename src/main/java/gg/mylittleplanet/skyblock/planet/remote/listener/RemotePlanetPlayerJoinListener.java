@@ -6,10 +6,8 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -50,30 +48,27 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
         }
 
         // Player is online, warp them immediately
-        this.joinPlayer(playerId, planetId);
+        this.joinPlayer(bukkitPlayer, planetId);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(PlayerJoinEvent event) {
-        final UUID playerId = event.getPlayer().getUniqueId();
+        final Player player = event.getPlayer();
+        final UUID playerId = player.getUniqueId();
 
         // Check if the player is in the join cache
         final UUID planetId = playerJoinCache.getIfPresent(playerId);
         if (planetId == null) return;
 
-        this.joinPlayer(playerId, planetId);
+        this.joinPlayer(player, planetId);
     }
 
-    private void joinPlayer(@NotNull UUID playerId, @NotNull UUID planetId) {
+    private void joinPlayer(@NotNull Player player, @NotNull UUID planetId) {
         // This method is used to warp the player to the specified planet
         planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
             if (planet == null) return;
 
-            final MLPPlayer player = playerManager.get(playerId);
-            // FIXME does this really need to be sync?
-            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                    planet.joinPlayer(player)
-            ));
+            planet.joinPlayer(player);
         });
     }
 }

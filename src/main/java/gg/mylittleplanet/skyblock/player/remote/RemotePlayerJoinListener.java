@@ -22,7 +22,5 @@ public class RemotePlayerJoinListener implements EventSubscriber<RemotePlayerJoi
         System.out.println("REMOTE PLAYER JOINED: " + playerName + " (" + playerId + ") on instance " + event.getInstanceId());
         playerManager.updateCachedDatabasePlayerName(playerId, event.getPlayerName(), event.getOldPlayerName());
         playerManager.addOnlinePlayer(event.getInstanceId(), playerId, playerName);
-
-        System.out.println("DB PLAYERS = " + playerManager.getAllDatabasePlayers());
     }
 }

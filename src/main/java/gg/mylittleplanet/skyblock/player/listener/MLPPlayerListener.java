@@ -3,10 +3,12 @@ package gg.mylittleplanet.skyblock.player.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -27,6 +29,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     private void onPlayerLogin(AsyncPlayerPreLoginEvent event) {
@@ -43,10 +46,13 @@ public class MLPPlayerListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
-        final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
 
-        playerManager.saveValue(mlpPlayer);
-        playerManager.removeFromCache(player.getUniqueId());
-        remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer.getPlayerId()));
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+
+            playerManager.saveValue(mlpPlayer);
+            playerManager.removeFromCache(player.getUniqueId());
+            remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer.getPlayerId()));
+        }));
     }
 }

@@ -52,7 +52,7 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
             if (!expiredInvites.isEmpty()) {
                 expiredInvites.forEach((key, value) ->
                         value.forEach(planetInvite ->
-                                this.removeFromList(key, planetInvite)
+                                this.removeValue(key, planetInvite)
                         )
                 );
             }
@@ -69,22 +69,6 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
     @Override
     public void scheduleSaving(@NotNull Runnable saveAction) {
         // all saves are done manually
-    }
-
-    public boolean removeFromList(@NotNull UUID key, @NotNull UUID recipientId) {
-        final List<PlanetInvite> values = super.get(key);
-        if (values == null)
-            return false;
-
-        final boolean result = values.removeIf(invite -> invite.getRecipientId().equals(recipientId));
-        if (result) {
-            this.modifiedKeys.add(key);
-            if (values.isEmpty()) {
-                super.remove(key);
-                deletedKeys.add(key);
-            }
-        }
-        return result;
     }
 
     /**

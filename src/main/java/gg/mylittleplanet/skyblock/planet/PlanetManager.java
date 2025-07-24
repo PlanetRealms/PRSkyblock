@@ -78,9 +78,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     this.add(planetId, planetInstance);
 
                     // Fire the event
-                    System.out.println("BEFORE FIRE EVENT");
                     new PlanetLoadEvent(planetInstance).callEvent();
-                    System.out.println("AFTER FIRE EVENT");
 
                     return CompletableFuture.completedFuture(planetInstance);
                 })
