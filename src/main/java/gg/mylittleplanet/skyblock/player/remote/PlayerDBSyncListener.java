@@ -8,13 +8,12 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
-import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerUpdateAllPlayerDBEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.RemoteServerUpdateAllPlayersDBEvent;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-// FIXME do the same syncing for remote planets
 @MLPRemoteListener(eventType = RemoteServerStartEvent.class)
 public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEvent> {
     private final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
@@ -32,16 +31,16 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
         });
 
         System.out.println("Sending all online players to remote server: " + event.getInstanceId());
-        remoteEventBus.postToServer(new RemoteServerUpdateAllPlayerDBEvent(playerIdToNameMap), event.getInstanceId());
+        remoteEventBus.postToServer(new RemoteServerUpdateAllPlayersDBEvent(playerIdToNameMap), event.getInstanceId());
     }
 
 
-    @MLPRemoteListener(eventType = RemoteServerUpdateAllPlayerDBEvent.class)
-    public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateAllPlayerDBEvent> {
+    @MLPRemoteListener(eventType = RemoteServerUpdateAllPlayersDBEvent.class)
+    public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateAllPlayersDBEvent> {
         private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
         @Override
-        public void onEvent(@NotNull RemoteServerUpdateAllPlayerDBEvent event) {
+        public void onEvent(@NotNull RemoteServerUpdateAllPlayersDBEvent event) {
             System.out.println("UPDATE ALL PLAYERS DB EVENT RECEIVED");
             final BiMap<UUID, String> playerIdToNameMap = event.getPlayerIdToNameMap();
             playerIdToNameMap.forEach((playerId, playerName) -> {
