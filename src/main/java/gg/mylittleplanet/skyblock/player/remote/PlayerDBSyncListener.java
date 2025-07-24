@@ -44,7 +44,6 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
             System.out.println("UPDATE ALL PLAYERS DB EVENT RECEIVED");
             final BiMap<UUID, String> playerIdToNameMap = event.getPlayerIdToNameMap();
             playerIdToNameMap.forEach((playerId, playerName) -> {
-                // FIXME can this really be null here?
                 playerManager.updateCachedDatabasePlayerName(playerId, playerName, null);
                 playerManager.addOnlinePlayer(event.getInstanceId(), playerId, playerName);
             });
