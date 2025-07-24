@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -142,6 +143,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      *
      * @param playerId The UUID of the player.
      * @return The server name if the player is online, or null if not found.
+     * Can also return the current server name if the player is online on this server.
      */
     public @Nullable String getServerByPlayerId(@NotNull UUID playerId) {
         return this.onlinePlayers.entrySet().stream()
@@ -153,15 +155,26 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     @Unmodifiable
     public @NotNull Map<@NotNull String, @NotNull BiMap<@NotNull UUID, @NotNull String>> getOnlinePlayers(boolean includeLocal) {
-        final Map<String, BiMap<UUID, String>> onlinePlayers = new HashMap<>(this.onlinePlayers);
+        final String serverId = INSTANCE.getServerId();
+
+        Map<String, BiMap<UUID, String>> onlinePlayers = new HashMap<>(this.onlinePlayers);
+        if (!includeLocal) {
+            onlinePlayers = onlinePlayers.entrySet().stream()
+                    .filter(entry -> !entry.getKey().equals(serverId))
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey,
+                            Map.Entry::getValue,
+                            (v1, v2) -> v2,  // In case of duplicate keys (shouldn't happen here)
+                            HashMap::new
+                    ));
+        }
 
         // If includeLocal is true, add the local server's online players
         if (includeLocal) {
-            final String localServerName = INSTANCE.getServerId();
             final BiMap<UUID, String> localPlayers = HashBiMap.create();
             for (Player player : Bukkit.getOnlinePlayers())
                 localPlayers.put(player.getUniqueId(), player.getName());
-            onlinePlayers.put(localServerName, localPlayers);
+            onlinePlayers.put(serverId, localPlayers);
         }
         return Collections.unmodifiableMap(onlinePlayers);
     }

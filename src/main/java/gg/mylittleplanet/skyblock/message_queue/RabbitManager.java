@@ -13,7 +13,7 @@ public final class RabbitManager {
     private Connection connection;
     @Getter
     private Channel channel;
-    private ConnectionFactory factory;
+    private final ConnectionFactory factory;
 
     /**
      * Sets parameters and creates new channel and queue.
@@ -53,10 +53,9 @@ public final class RabbitManager {
      * and set {@link ConnectionFactory} to null
      */
     public void shutdown() throws IOException, TimeoutException {
-        if (channel != null)
+        if (channel != null && channel.isOpen())
             channel.close();
-        if (connection != null)
+        if (connection != null && connection.isOpen())
             connection.close();
-        factory = null;
     }
 }
