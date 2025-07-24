@@ -65,22 +65,25 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
 
-        return planetWorldManager.getPlanetWorldAsync(planetId)
-                .thenCompose(planetWorld -> {
-                    if (planetWorld == null)
-                        return CompletableFuture.completedFuture(null);
-
-                    final PlanetData planetData = planetDataManager.get(planetId);
+        return CompletableFuture.supplyAsync(() -> planetDataManager.get(planetId))
+                .thenCompose(planetData -> {
                     if (planetData == null)
                         return CompletableFuture.completedFuture(null);
 
-                    final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetData);
-                    this.add(planetId, planetInstance);
+                    // Compose with planet world retrieval
+                    return planetWorldManager.getPlanetWorldAsync(planetId)
+                            .thenCompose(planetWorld -> {
+                                if (planetWorld == null)
+                                    return CompletableFuture.completedFuture(null);
 
-                    // Fire the event
-                    new PlanetLoadEvent(planetInstance).callEvent();
+                                final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetData);
+                                this.add(planetId, planetInstance);
 
-                    return CompletableFuture.completedFuture(planetInstance);
+                                // Fire the event
+                                new PlanetLoadEvent(planetInstance).callEvent();
+
+                                return CompletableFuture.completedFuture(planetInstance);
+                            });
                 })
                 .exceptionally(ex -> {
                     logger.log(Level.SEVERE, "Failed to resolve planet with ID: " + planetId, ex);
