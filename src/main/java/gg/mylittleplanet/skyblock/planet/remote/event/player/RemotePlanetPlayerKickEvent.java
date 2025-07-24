@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.player;
 
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,11 +14,11 @@ public class RemotePlanetPlayerKickEvent extends RemotePlanetPlayerEvent {
     private final @NotNull String remoteServer;
     private final @NotNull UUID kickedPlayerId;
 
-    public RemotePlanetPlayerKickEvent(@NotNull RemotePlanetData planetData,
+    public RemotePlanetPlayerKickEvent(@NotNull UUID planetId,
                                        @NotNull UUID playerId,
                                        @NotNull UUID kickedPlayerId,
                                        @NotNull String remoteServer) {
-        super(planetData, playerId);
+        super(planetId, playerId);
         this.kickedPlayerId = kickedPlayerId;
         this.remoteServer = remoteServer;
     }

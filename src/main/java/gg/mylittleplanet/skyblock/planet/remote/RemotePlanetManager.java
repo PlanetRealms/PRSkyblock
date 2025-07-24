@@ -28,10 +28,18 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      *
      * @param key   the key to associate with the planet
      * @param value the planet data to add
-     * @return true if the planet was added, false if it was already present
+     * @return true if the planet was added, false if it was already present and was replaced
      */
     public boolean add(@NotNull String key, @NotNull RemotePlanetData value) {
-        return this.getOrAdd(key, HashSet::new).add(value);
+        final Set<RemotePlanetData> set = this.getOrAdd(key, HashSet::new);
+
+        // First remove any existing planet with the same ID
+        final boolean removedOld = set.removeIf(existingPlanet -> existingPlanet.getPlanetId().equals(value.getPlanetId()));
+
+        // Then add the new planet data
+        set.add(value);
+
+        return !removedOld;
     }
 
     /**
@@ -67,6 +75,16 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .orElse(null);
     }
 
+    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull String remoteServer, @NotNull UUID value) {
+        final Set<RemotePlanetData> planets = this.get(remoteServer);
+        if (planets == null) return null;
+
+        return planets.stream()
+                .filter(planetData -> planetData.getPlanetId().equals(value))
+                .findFirst()
+                .orElse(null);
+    }
+
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
         return this.getValues().stream()
                 .flatMap(Set::stream)
@@ -75,86 +93,54 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .orElse(null);
     }
 
-    public boolean joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null) return false;
-
+    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetData, player.getUniqueId()), remoteServer);
-
-        return true;
+        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId()), remoteServer);
     }
 
-    public boolean warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null || !planetData.isPublicHome()) return false;
-
+    public void warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetData, player.getUniqueId(), remoteServer));
-
-        return true;
+        remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId(), remoteServer));
     }
 
-    public boolean leaveRemovePlanet(@NotNull Player player, @NotNull UUID planetId) {
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null) return false;
-
+    public void leaveRemovePlanet(@NotNull Player player, @NotNull UUID planetId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(planetData, player.getUniqueId()));
-        return true;
+        remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(planetId, player.getUniqueId()));
     }
 
-    public boolean acceptRemotePlanetInvite(@NotNull PlanetInvite invite, @NotNull String remoteServer) {
+    public void acceptRemotePlanetInvite(@NotNull PlanetInvite invite, @NotNull String remoteServer) {
         final UUID planetId = invite.getPlanetId();
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null) return false;
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetData, invite.getRecipientId(), remoteServer, invite));
-
-        return true;
+        remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetId, invite.getRecipientId(), remoteServer, invite));
     }
 
-    public boolean inviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null) return false;
-
+    public void inviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
-                planetData,
+                planetId,
                 player.getUniqueId(),
                 invite,
                 remoteServer
         ));
-
-        return true;
     }
 
-    public boolean deInviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null) return false;
-
+    public void deInviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
-                planetData,
+                planetId,
                 player.getUniqueId(),
                 invite,
                 remoteServer
         ));
-
-        return true;
     }
 
-    public boolean kickRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
-        final RemotePlanetData planetData = this.getPlanetDataByPlanetId(planetId);
-        if (planetData == null) return false;
-
+    public void kickRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetData, player.getUniqueId(), targetPlayerId, remoteServer));
-        return true;
+        remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, player.getUniqueId(), targetPlayerId, remoteServer));
     }
 }

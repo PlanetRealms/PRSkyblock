@@ -158,6 +158,21 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         return super.remove(key);
     }
 
+    public boolean removeFromCache(@NotNull K key, @NotNull V value) {
+        final List<V> values = super.get(key);
+        if (values == null) return false;
+
+        final boolean removed = values.remove(value);
+        if (removed) {
+            if (values.isEmpty()) {
+                super.remove(key);
+            } else {
+                super.add(key, values); // Update the cache with the modified list
+            }
+        }
+        return removed;
+    }
+
     public @Nullable List<V> getFromCache(@NotNull K key) {
         return super.get(key);
     }

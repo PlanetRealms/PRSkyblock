@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.player;
 
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -10,7 +9,7 @@ import java.util.UUID;
  */
 public class RemotePlanetPlayerLeaveEvent extends RemotePlanetPlayerEvent {
 
-    public RemotePlanetPlayerLeaveEvent(@NotNull RemotePlanetData planetData, @NotNull UUID playerId) {
-        super(planetData, playerId);
+    public RemotePlanetPlayerLeaveEvent(@NotNull UUID planetId, @NotNull UUID playerId) {
+        super(planetId, playerId);
     }
 }

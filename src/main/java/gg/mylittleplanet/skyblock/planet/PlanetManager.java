@@ -40,7 +40,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     public @NotNull UUID getPlanetIdForPlayer(@NotNull MLPPlayer player) {
         final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
         return memberPlanetExists
-                ? player.getMemberPlanets().getFirst().getPlanetId()
+                ? player.getMemberPlanets().getFirst()
                 : player.getPlayerId();
     }
 

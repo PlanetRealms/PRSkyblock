@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.player;
 
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,10 +14,10 @@ import java.util.UUID;
 public class RemotePlanetPlayerSetHomeEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetHome planetHome;
 
-    public RemotePlanetPlayerSetHomeEvent(@NotNull RemotePlanetData planetData,
+    public RemotePlanetPlayerSetHomeEvent(@NotNull UUID planetId,
                                           @NotNull UUID playerId,
                                           @NotNull PlanetHome planetHome) {
-        super(planetData, playerId);
+        super(planetId, playerId);
         this.planetHome = planetHome;
     }
 }

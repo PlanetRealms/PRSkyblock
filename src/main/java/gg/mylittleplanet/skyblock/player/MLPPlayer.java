@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.player;
 
 import dev.morphia.annotations.*;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import lombok.*;
 import org.bukkit.Bukkit;
@@ -28,8 +27,7 @@ public class MLPPlayer {
     @Indexed
     private String playerName;
     // A set of planets this player is a member of
-    @Reference
-    private @NotNull List<@NotNull PlanetData> memberPlanets;
+    private @NotNull List<@NotNull UUID> memberPlanets;
     private @NotNull List<@NotNull PlanetInvite> pendingInvites = new ArrayList<>();
     // FIXME finish this
     private int stars;

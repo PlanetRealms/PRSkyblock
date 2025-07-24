@@ -16,6 +16,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for PlanetInvites entities using Morphia.
  */
+// FIXME are the invites ever removed from the cache here? Should be when the planet data is unloaded or maybe when members leaves??
 public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetInvite> {
 
     public PlanetInvitesManager(
@@ -133,7 +134,22 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      * @return List of PlanetInvite objects for the specified player
      */
     public @NotNull List<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID playerId) {
+        this.unLoadInvitesForRecipient(playerId);
         return this.loadInvitesByField("recipientId", playerId);
+    }
+
+    /**
+     * Unloads all planet invites for a specific recipient by removing them from the cache.
+     *
+     * @param playerId The UUID of the recipient whose invites should be unloaded
+     */
+    public void unLoadInvitesForRecipient(@NotNull UUID playerId) {
+        this.getMap().entrySet().stream()
+                .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
+                .forEach(entry -> {
+                    if (entry.getValue().isEmpty())
+                        this.removeFromCache(entry.getKey());
+                });
     }
 
     /**
@@ -143,7 +159,22 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      * @return List of PlanetInvite objects sent by the specified player
      */
     public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
+        this.unLoadInvitesForSender(senderId);
         return this.loadInvitesByField("senderId", senderId);
+    }
+
+    /**
+     * Unloads all planet invites for a specific sender by removing them from the cache.
+     *
+     * @param senderId The UUID of the sender whose invites should be unloaded
+     */
+    public void unLoadInvitesForSender(@NotNull UUID senderId) {
+        this.getMap().entrySet().stream()
+                .filter(entry -> entry.getValue().removeIf(invite -> invite.getSenderId().equals(senderId)))
+                .forEach(entry -> {
+                    if (entry.getValue().isEmpty())
+                        this.removeFromCache(entry.getKey());
+                });
     }
 
     public void unCacheInvitesForPlayer(@NotNull UUID playerId) {

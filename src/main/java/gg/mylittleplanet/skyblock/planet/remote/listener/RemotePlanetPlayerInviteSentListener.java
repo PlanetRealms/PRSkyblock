@@ -2,8 +2,11 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.jetbrains.annotations.NotNull;
@@ -17,33 +20,39 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
 @MLPRemoteListener(eventType = RemotePlanetPlayerInviteSentEvent.class)
 public class RemotePlanetPlayerInviteSentListener implements EventSubscriber<RemotePlanetPlayerInviteSentEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerInviteSentEvent event) {
         final PlanetInvite invite = event.getInvite();
-        final RemotePlanetData remotePlanetData = event.getPlanetData();
+        final UUID planetId = event.getPlanetId();
+
         final UUID inviteRecipientId = invite.getRecipientId();
-        final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
-        final UUID inviteSenderId = invite.getSenderId();
-        final UUID planetId = remotePlanetData.getPlanetId();
+
+        handleRecipientInviteReceive(
+                inviteRecipientId,
+                planetId
+        );
 
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            // if this server doesn't have the planet loaded, just notify the members of the planet on this server
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
             final Set<UUID> members = remotePlanetData.getMembers(true);
-            notifyRecipientAboutInviteSent(
-                    inviteRecipientId,
-                    planetId
-            );
+            final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
+            final UUID inviteSenderId = invite.getSenderId();
+
             notifyMembersAboutInviteSent(
                     members,
                     inviteSenderId,
                     inviteRecipientName
             );
+
             return;
         }
 
+        final PlanetInstance planetInstance = planetManager.get(planetId);
         handleInviteSend(
-                remotePlanetData.getMembers(true),
+                planetInstance.getPlanetData(),
                 invite
         );
     }

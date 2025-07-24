@@ -1,7 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +14,7 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Represents a limited view of planet data, primarily used for sending data about the planet
@@ -21,16 +25,22 @@ import java.util.UUID;
 public final class RemotePlanetData {
     private final @NotNull UUID planetId;
     private final boolean publicHome;
-    private final @NotNull Set<@NotNull UUID> members = new HashSet<>();
+    private final @NotNull Set<@NotNull UUID> members;
+    private final @NotNull Set<@NotNull UUID> invitedMembers;
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
         return of(planetInstance.getPlanetData());
     }
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetData planetData) {
+        final PlanetInvitesManager invitesManager = MLPSkyblock.INSTANCE.getPlanetInvitesManager();
         return new RemotePlanetData(
                 planetData.getPlanetId(),
-                planetData.getPlanetHome() != null
+                planetData.getPlanetHome() != null,
+                planetData.getMembers(true),
+                invitesManager.get(planetData.getPlanetId()).stream()
+                        .map(PlanetInvite::getRecipientId)
+                        .collect(Collectors.toUnmodifiableSet())
         );
     }
 
@@ -43,5 +53,4 @@ public final class RemotePlanetData {
         }
         return Set.copyOf(members);
     }
-
 }

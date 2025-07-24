@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.player;
 
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,11 +16,11 @@ public class RemotePlanetPlayerInviteRemoveEvent extends RemotePlanetPlayerEvent
     private final @NotNull PlanetInvite invite;
     private final @NotNull String remoteServer;
 
-    public RemotePlanetPlayerInviteRemoveEvent(@NotNull RemotePlanetData planetData,
+    public RemotePlanetPlayerInviteRemoveEvent(@NotNull UUID planetId,
                                                @NotNull UUID playerId,
                                                @NotNull PlanetInvite invite,
                                                @NotNull String remoteServer) {
-        super(planetData, playerId);
+        super(planetId, playerId);
         this.invite = invite;
         this.remoteServer = remoteServer;
     }

@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -32,6 +33,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersA
 public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber<RemotePlanetPlayerWarpEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     // waiting for the player to actually join the server
@@ -43,8 +45,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerWarpEvent event) {
         final UUID playerId = event.getPlayerId();
-        final RemotePlanetData planetData = event.getPlanetData();
-        final UUID planetId = planetData.getPlanetId();
+        final UUID planetId = event.getPlanetId();
 
         if (event.getTargetServer().equals(INSTANCE.getServerId())) {
             final Player bukkitPlayer = Bukkit.getPlayer(playerId);
@@ -58,7 +59,8 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
         }
 
         // notify members of the planet about the warp use
-        notifyMembersAboutWarpUse(planetData.getMembers(true), playerId);
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+        notifyMembersAboutWarpUse(remotePlanetData.getMembers(true), playerId);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
