@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote;
+package gg.mylittleplanet.skyblock.server.remote;
 
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
@@ -12,10 +12,10 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Handles sending messages to remote servers and proxy using the BungeeCord plugin messaging channel.
  */
-public class RemotePlanetMessenger {
+public class RemoteServerMessenger {
     private final @NotNull MLPSkyblock plugin;
 
-    public RemotePlanetMessenger(@NotNull MLPSkyblock plugin) {
+    public RemoteServerMessenger(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
         Bukkit.getMessenger().registerOutgoingPluginChannel(plugin, "BungeeCord");
     }
@@ -27,11 +27,19 @@ public class RemotePlanetMessenger {
         player.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
     }
 
-    public void sendMessageToPlayer(@NotNull Player player, @NotNull Component message) {
+    public void sendMessageToPlayer(@NotNull Player messageSender, @NotNull String playerName, @NotNull Component message) {
         final ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("MessageRaw");
-        out.writeUTF(player.getName());
+        out.writeUTF(playerName);
         out.writeUTF(GsonComponentSerializer.gson().serialize(message));
-        player.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
+        messageSender.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
+    }
+
+    public void kickPlayer(@NotNull Player messageSender, @NotNull String playerName, @NotNull Component message) {
+        final ByteArrayDataOutput out = ByteStreams.newDataOutput();
+        out.writeUTF("KickPlayerRaw");
+        out.writeUTF(playerName);
+        out.writeUTF(GsonComponentSerializer.gson().serialize(message));
+        messageSender.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
     }
 }

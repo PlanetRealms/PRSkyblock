@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -21,7 +22,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 @RequiredArgsConstructor
 public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
-    private final @NotNull RemotePlanetMessenger messenger;
+    private final @NotNull RemoteServerMessenger messenger;
 
     /**
      * Adds a planet to the set of planets associated with the given key.
@@ -62,10 +63,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     /**
-     * Retrieves the key associated with a planet ID.
+     * Returns the server name associated with the given planet ID.
      *
-     * @param value the planet ID to search for
-     * @return the key if found, null otherwise
+     * @param value the UUID of the planet
+     * @return the server name if found, or null if no server is managing the planet
      */
     public @Nullable String getServerByPlanetId(@NotNull UUID value) {
         return this.getKeys().stream()
@@ -139,8 +140,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         ));
     }
 
-    public void kickRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
+    public void kickRemotePlanetPlayer(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, player.getUniqueId(), targetPlayerId, remoteServer));
+        remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, senderId, targetPlayerId, remoteServer));
     }
 }

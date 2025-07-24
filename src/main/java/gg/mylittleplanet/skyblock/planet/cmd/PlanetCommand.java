@@ -506,14 +506,14 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final UUID planetId = player.getMemberPlanets().getFirst();
-                                final String planetOwnerName = playerManager.getPlayerNameById(planetId);
-
-                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                 removePlanetFromPlayerData(
                                         player,
                                         planetId
                                 );
+
+                                final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                 // If the planet is loaded on a remote server make sure to modify the data there
                                 if (targetServer != null) {
@@ -549,10 +549,10 @@ public class PlanetCommand extends CommandAPICommand {
                             final UUID targetId = args.getUnchecked(0);
                             assert targetId != null;
 
-                            final UUID playerId = sender.getUniqueId();
+                            final UUID senderId = sender.getUniqueId();
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final MLPPlayer player = playerManager.get(playerId);
+                                final MLPPlayer player = playerManager.get(senderId);
                                 final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
                                 if (planetId.equals(targetId)) {
@@ -575,14 +575,15 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
-                                    remotePlanetManager.kickRemotePlanetPlayer(sender, targetServer, planetId, targetId);
+                                    remotePlanetManager.kickRemotePlanetPlayer(senderId, targetServer, planetId, targetId);
                                     handleNotifiesAboutPlayerKick(
                                             planetId,
-                                            playerId,
+                                            senderId,
                                             targetId,
                                             targetName,
                                             planetData.getMembers(true)
                                     );
+                                    return;
                                 }
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
@@ -596,31 +597,17 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                removePlayerFromPlanetData(
-                                        targetId,
-                                        planetData
-                                );
-
-                                final @Nullable String playerServerId = playerManager.getServerByPlayerId(targetId);
-                                final boolean onlineOnRemoteServer = playerServerId != null && !playerServerId.equals(serverId);
-                                // if he's online elsewhere we want to remove data from the player instance there
-                                if (!onlineOnRemoteServer) {
-                                    final MLPPlayer targetPlayer = playerManager.get(targetId);
-                                    removePlanetFromPlayerData(targetPlayer, planetId);
-                                }
-
-                                handleNotifiesAboutPlayerKick(
+                                handlePlayerKick(
                                         planetId,
-                                        playerId,
                                         targetId,
-                                        targetName,
+                                        senderId,
                                         planetData.getMembers(true)
                                 );
 
                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                                 remoteEventBus.post(new RemotePlanetPlayerKickEvent(
                                         planetId,
-                                        playerId,
+                                        senderId,
                                         targetId,
                                         serverId
                                 ));
@@ -1133,6 +1120,32 @@ public class PlanetCommand extends CommandAPICommand {
         );
 
         teleportPlayerAwayFromPlanet(targetId, planetId);
+    }
+
+    public static void handlePlayerKick(
+            @NotNull UUID planetId,
+            @NotNull UUID targetId,
+            @NotNull UUID senderId,
+            @NotNull Set<UUID> members
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+        final @Nullable String playerServerId = playerManager.getServerByPlayerId(targetId);
+        final boolean onlineOnRemoteServer = playerServerId != null && !playerServerId.equals(INSTANCE.getServerId());
+        // if he's online elsewhere we want to remove data from the player instance there
+        if (!onlineOnRemoteServer) {
+            final MLPPlayer targetPlayer = playerManager.get(targetId);
+            removePlanetFromPlayerData(targetPlayer, planetId);
+        }
+
+        final String targetName = playerManager.getPlayerNameById(targetId);
+        handleNotifiesAboutPlayerKick(
+                planetId,
+                senderId,
+                targetId,
+                targetName,
+                members
+        );
     }
 
     public static void teleportPlayerAwayFromPlanet(UUID targetId, UUID planetId) {

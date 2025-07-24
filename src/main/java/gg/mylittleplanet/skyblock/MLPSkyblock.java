@@ -24,7 +24,7 @@ import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMessenger;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
@@ -86,7 +86,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetDataManager planetDataManager;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
-    private RemotePlanetMessenger remotePlanetMessenger;
+    private RemoteServerMessenger remoteServerMessenger;
     private RemotePlanetManager remotePlanetManager;
 
     @Override
@@ -179,8 +179,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
         this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
         this.planetManager = new PlanetManager(this);
-        this.remotePlanetMessenger = new RemotePlanetMessenger(this);
-        this.remotePlanetManager = new RemotePlanetManager(remotePlanetMessenger);
+        this.remoteServerMessenger = new RemoteServerMessenger(this);
+        this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

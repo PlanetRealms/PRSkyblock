@@ -28,7 +28,6 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final UUID targetId = event.getKickedPlayerId();
-        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
 
         if (playerManager.has(targetId)) {
             final MLPPlayer targetPlayer = playerManager.get(targetId);
@@ -40,12 +39,11 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
 
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-            handleNotifiesAboutPlayerKick(
-                    planetId,
+            final String targetName = playerManager.getPlayerNameById(targetId);
+            notifyMembersAboutPlayerKick(
+                    planetData.getMembers(true),
                     playerId,
-                    targetId,
-                    planetOwnerName,
-                    planetData.getMembers(true)
+                    targetName
             );
             return;
         }
@@ -57,12 +55,10 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
                     targetId,
                     planetData
             );
-
-            handleNotifiesAboutPlayerKick(
+            handlePlayerKick(
                     planetId,
-                    playerId,
                     targetId,
-                    planetOwnerName,
+                    playerId,
                     planetData.getMembers(true)
             );
         }
