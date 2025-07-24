@@ -16,7 +16,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for PlanetInvites entities using Morphia.
  */
-// FIXME are the invites ever removed from the cache here? Should be when the planet data is unloaded or maybe when members leaves??
 public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetInvite> {
 
     public PlanetInvitesManager(
@@ -160,16 +159,6 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
                         this.removeFromCache(entry.getKey());
                 });
     }
-
-    public void unCacheInvitesForPlayer(@NotNull UUID playerId) {
-        this.getMap().entrySet().stream()
-                .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
-                .forEach(entry -> {
-                    if (entry.getValue().isEmpty())
-                        this.removeFromCache(entry.getKey());
-                });
-    }
-
 
     /**
      * Retrieves all invites for a specific recipient from the cached map.
