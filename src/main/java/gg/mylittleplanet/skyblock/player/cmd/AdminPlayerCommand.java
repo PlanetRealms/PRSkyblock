@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -37,7 +38,9 @@ public class AdminPlayerCommand extends CommandAPICommand {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final RemoteServerMessenger remoteServerMessenger = INSTANCE.getRemoteServerMessenger();
     private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
+    private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
 
+    // FIXME this needs more fixes
     public AdminPlayerCommand() {
         super("adminplayer");
 
@@ -48,35 +51,35 @@ public class AdminPlayerCommand extends CommandAPICommand {
                             final String targetName = args.getUnchecked(0);
                             assert targetName != null;
 
-                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID targetId = playerManager.getPlayerIdByName(targetName);
-                                if (targetId == null) {
-                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                            final UUID targetId = playerManager.getPlayerIdByName(targetName);
+                            if (targetId == null) {
+                                sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                return;
+                            }
+
+                            final String remotePlayerServer = playerManager.getServerByPlayerId(targetId);
+                            if (remotePlayerServer != null && !remotePlayerServer.equals(INSTANCE.getServerId())) {
+                                if (Bukkit.getOnlinePlayers().isEmpty()) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
+                                    ));
                                     return;
                                 }
+                                final Player anyPlayer = List.copyOf(Bukkit.getOnlinePlayers()).getFirst();
+                                remoteServerMessenger.kickPlayer(
+                                        anyPlayer,
+                                        targetName,
+                                        ColorUtils.color("<red>Your data has been purged")
+                                );
+                                return;
+                            } else {
+                                final Player bukkitPlayer = Bukkit.getPlayer(targetId);
+                                if (bukkitPlayer != null)
+                                    // kick the player to make sure no additional data is saved or used
+                                    bukkitPlayer.kick(ColorUtils.color("<red>Your planet data has been purged! Please rejoin to create a new planet."));
+                            }
 
-                                final String remotePlayerServer = playerManager.getServerByPlayerId(targetId);
-                                if (remotePlayerServer != null && !remotePlayerServer.equals(INSTANCE.getServerId())) {
-                                    if (Bukkit.getOnlinePlayers().isEmpty()) {
-                                        sender.sendMessage(ColorUtils.color(
-                                                "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
-                                        ));
-                                        return;
-                                    }
-                                    final Player anyPlayer = List.copyOf(Bukkit.getOnlinePlayers()).getFirst();
-                                    remoteServerMessenger.kickPlayer(
-                                            anyPlayer,
-                                            targetName,
-                                            ColorUtils.color("<red>Your data has been purged")
-                                    );
-                                    return;
-                                } else {
-                                    final Player bukkitPlayer = Bukkit.getPlayer(targetId);
-                                    if (bukkitPlayer != null)
-                                        // kick the player to make sure no additional data is saved or used
-                                        bukkitPlayer.kick(ColorUtils.color("<red>Your planet data has been purged! Please rejoin to create a new planet."));
-                                }
-
+                            taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40L, ctx -> {
                                 try {
                                     slimeLoader.deleteWorld(targetId.toString());
                                 } catch (IOException | UnknownWorldException e) {
@@ -90,7 +93,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                     // is on different server
                                     if (remotePlanetServer != null)
                                         remotePlanetManager.kickRemotePlanetPlayer(targetId, remotePlanetServer, planetId, targetId);
-                                    // is either here or is not loaded anywhere so we can load it here
+                                        // is either here or is not loaded anywhere so we can load it here
                                     else {
                                         final PlanetData planetData = planetDataManager.get(planetId);
                                         removePlayerFromPlanetData(
@@ -109,32 +112,66 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 planetInvitesManager.getInvitesForRecipient(targetId).forEach(invite ->
                                         planetInvitesManager.removeValue(invite.getPlanetId(), invite)
                                 );
+                                player2FADataManager.remove(targetId);
 
                                 playerManager.saveAction();
                                 planetDataManager.saveAction();
                                 planetInvitesManager.saveAction();
+                                player2FADataManager.saveAction();
 
                                 sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetId + "!"));
                             }));
                         })
                 )
-                .withSubcommand(new CommandAPICommand("stars")
-                        .withSubcommand(new CommandAPICommand("add")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new IntegerArgument("stars"))
-                                .executes((sender, args) -> {
+                        .
+
+                withSubcommand(new CommandAPICommand("stars")
+                        .
+
+                        withSubcommand(new CommandAPICommand("add")
+                                .
+
+                                withArguments(new KnownPlayerNameArgument("player"))
+                                        .
+
+                                withArguments(new IntegerArgument("stars"))
+                                        .
+
+                                executes((sender, args) ->
+
+                                {
                                 })
                         )
-                        .withSubcommand(new CommandAPICommand("remove")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new IntegerArgument("stars"))
-                                .executes((sender, args) -> {
+                                .
+
+                        withSubcommand(new CommandAPICommand("remove")
+                                .
+
+                                withArguments(new KnownPlayerNameArgument("player"))
+                                        .
+
+                                withArguments(new IntegerArgument("stars"))
+                                        .
+
+                                executes((sender, args) ->
+
+                                {
                                 })
                         )
-                        .withSubcommand(new CommandAPICommand("set")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new IntegerArgument("stars"))
-                                .executes((sender, args) -> {
+                                .
+
+                        withSubcommand(new CommandAPICommand("set")
+                                .
+
+                                withArguments(new KnownPlayerNameArgument("player"))
+                                        .
+
+                                withArguments(new IntegerArgument("stars"))
+                                        .
+
+                                executes((sender, args) ->
+
+                                {
 
                                 })
                         )

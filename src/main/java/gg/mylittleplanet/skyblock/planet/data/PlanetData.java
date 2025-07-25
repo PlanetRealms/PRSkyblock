@@ -43,6 +43,7 @@ public class PlanetData {
         this.templateName = templateName;
         this.savedPlayerLocations = new HashMap<>();
         this.members = new HashSet<>();
+        this.binnedItems = new ArrayList<>();
         this.planetHome = null;
         this.planetPoints = 0;
         this.planetLevel = 0;

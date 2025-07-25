@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -25,7 +26,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * Listens for item drops and pickups on planets, managing items that fall below the bin level.
  * Items that fall below the bin level are removed and added to the planet's binned items.
  */
-// FIXME test if it actually works
 @MLPListener
 public class PlanetBinListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -35,13 +35,14 @@ public class PlanetBinListener implements Listener {
     private final Cache<UUID, UUID> itemToPlanet = CacheBuilder.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(15))
             .build();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public PlanetBinListener() {
         this.runCheckTask();
     }
 
     private void runCheckTask() {
-        INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(INSTANCE, 0, 5, ctx -> {
+        taskScheduler.schedule(Tasks.timerAsync(INSTANCE, 0, 5, ctx -> {
             for (Map.Entry<UUID, Item> entry : trackedItems.asMap().entrySet()) {
                 final Item item = entry.getValue();
                 if (!item.isValid() || item.isDead()) {
@@ -57,11 +58,14 @@ public class PlanetBinListener implements Listener {
                 final PlanetData planetData = planetInstance.getPlanetData();
 
                 if (item.getLocation().getY() < planetData.getPlanetConfig().binYLevel()) {
-                    item.remove();
                     trackedItems.invalidate(entry.getKey());
                     itemToPlanet.invalidate(entry.getKey());
 
                     planetData.getBinnedItems().add(item.getItemStack().clone());
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                            item.remove()
+                    ));
                 }
             }
         }));
