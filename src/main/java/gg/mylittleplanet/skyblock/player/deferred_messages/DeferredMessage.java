@@ -10,6 +10,7 @@ import org.bson.types.ObjectId;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.UUID;
 
 @Entity(value = "players.deferred_messages", useDiscriminator = false)
@@ -23,4 +24,7 @@ public final class DeferredMessage {
     private @NotNull String message;
     private @Nullable String sound;
     private long expiration; // Timestamp in milliseconds
+
+    private @NotNull String type;
+    private @NotNull Map<@NotNull String, @Nullable String> metadata;
 }
