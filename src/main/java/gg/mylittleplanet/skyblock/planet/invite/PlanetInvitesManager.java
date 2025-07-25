@@ -5,6 +5,7 @@ import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.filters.Filters;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.database.MongoDataMapListManager;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
@@ -127,11 +128,16 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
 
     /**
      * Unloads all planet invites for a specific recipient by removing them from the cache.
+     * Invites for planets which are still loaded will not be uncached because the planet might still use them
+     * When the planet is shutdown it will uncache all its invites with it.
      *
      * @param playerId The UUID of the recipient whose invites should be unloaded
      */
     public void unLoadInvitesForRecipient(@NotNull UUID playerId) {
+        final PlanetManager planetManager = INSTANCE.getPlanetManager();
         this.getMap().entrySet().stream()
+                // don't uncache invites for planets that are still loaded
+                .filter(entry -> !planetManager.has(entry.getKey()))
                 .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
                 .forEach(entry -> {
                     if (entry.getValue().isEmpty())
@@ -152,11 +158,16 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
 
     /**
      * Unloads all planet invites for a specific sender by removing them from the cache.
+     * Invites for planets which are still loaded will not be uncached because the planet might still use them
+     * When the planet is shutdown it will uncache all it's invites with it.
      *
      * @param senderId The UUID of the sender whose invites should be unloaded
      */
     public void unLoadInvitesForSender(@NotNull UUID senderId) {
+        final PlanetManager planetManager = INSTANCE.getPlanetManager();
         this.getMap().entrySet().stream()
+                // don't uncache invites for planets that are still loaded
+                .filter(entry -> !planetManager.has(entry.getKey()))
                 .filter(entry -> entry.getValue().removeIf(invite -> invite.getSenderId().equals(senderId)))
                 .forEach(entry -> {
                     if (entry.getValue().isEmpty())

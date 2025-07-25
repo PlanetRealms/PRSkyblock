@@ -358,7 +358,6 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 // player already invited to the planet
-                                System.out.println("PLANET DATA INSTANCE = " + planetData);
                                 if (planetData.getMembers().contains(targetPlayerId)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_INVITE_ALREADY_MEMBER.getValue(),
@@ -497,9 +496,6 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
-                                System.out.println("PLANET DATA = " + planetData);
-                                System.out.println("MAP = " + planetDataManager.getMap());
-                                System.out.println("DELETED KEYS = " + planetDataManager.getDeletedKeys());
                                 if (planetData == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
                                     sounds.get("unknown-planet").play(sender);
@@ -1051,7 +1047,6 @@ public class PlanetCommand extends CommandAPICommand {
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
         // If the invite is not found, we cannot accept it
-        System.out.println("INVITE MAP = " + planetInvitesManager.getMap());
         if (!planetInvitesManager.removeValue(planetId, invite)) {
             final Player recipientPlayer = Bukkit.getPlayer(recipientId);
             if (recipientPlayer != null)
