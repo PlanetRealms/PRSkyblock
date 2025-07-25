@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -33,20 +32,6 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                         MLPMessages.PLAYER_COMMAND_ONLY.getValue()
                 ));
 
-            final UUID playerId = bukkitPlayer.getUniqueId();
-            final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
-
-            final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
-            // FIXME check remote servers first to prevent needing to load this all the time
-            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
-
-            if (planetData == null)
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_NOT_CREATED.getValue()
-                ));
-
-            final Set<UUID> planetMembers = new HashSet<>(planetData.getMembers(includeOwner));
-
             final String planetMemberName = info.input();
             final UUID planetMemberId = INSTANCE.getPlayerManager().getPlayerIdByName(planetMemberName);
 
@@ -55,6 +40,19 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                         MLPMessages.UNKNOWN_PLAYER.getValue(),
                         Placeholder.parsed("player", planetMemberName)
                 ));
+
+            final UUID playerId = bukkitPlayer.getUniqueId();
+            final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
+            final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
+
+            final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
+            // planet is not created
+            if (planetMembers == null || planetMembers.isEmpty()) {
+                INSTANCE.getSounds().get("planet-not-created").play(bukkitPlayer);
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
+                        MLPMessages.PLANET_NOT_CREATED.getValue()
+                ));
+            }
 
             if (!planetMembers.contains(planetMemberId)) {
                 INSTANCE.getSounds().get("planet-player-not-member").play(bukkitPlayer);
@@ -73,17 +71,11 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
 
             return CompletableFuture.supplyAsync(() -> {
                 final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player.getUniqueId());
-
                 final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
-                // FIXME check remote servers first to prevent needing to load this all the time
-                final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
 
-                if (planetData == null) return Collections.emptyList();
-
-                final Set<UUID> planetMembers = new HashSet<>(planetData.getMembers());
-
-                if (includeOwner)
-                    planetMembers.add(planetData.getPlanetId());
+                final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
+                if (planetMembers == null || planetMembers.isEmpty())
+                    return Collections.emptyList();
 
                 return planetMembers.stream()
                         .map(INSTANCE.getPlayerManager()::getPlayerNameById)

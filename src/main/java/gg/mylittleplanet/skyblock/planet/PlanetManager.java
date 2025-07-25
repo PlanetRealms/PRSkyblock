@@ -8,17 +8,22 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Combines the usage of world and data managers to have a complete control over planets.
@@ -48,6 +53,35 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         return memberPlanetExists
                 ? player.getMemberPlanets().getFirst()
                 : player.getPlayerId();
+    }
+
+    /**
+     * Returns the members of a planet by its ID.
+     * We first check if the planet is managed remotely and if so, we retrieve the members from the remote data.
+     * If the planet is not managed remotely, we retrieve the members from the local cache or load it from the database.
+     *
+     * @param planetId the UUID of the planet
+     * @param includeOwner whether to include the owner of the planet in the returned set of members
+     * @return a set of UUIDs representing the members of the planet, or null if the planet does not exist
+     */
+    @Unmodifiable
+    public @Nullable Set<@NotNull UUID> getPlanetMembers(@NotNull UUID planetId, boolean includeOwner) {
+        final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+        final String remoteServer = INSTANCE.getRemotePlanetManager().getServerByPlanetId(planetId);
+        Set<UUID> planetMembers;
+        if (remoteServer != null) {
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
+            planetMembers = remotePlanetData.getMembers(includeOwner);
+        } else {
+            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
+
+            if (planetData == null)
+                return null;
+
+            planetMembers = planetData.getMembers(includeOwner);
+        }
+
+        return Set.copyOf(planetMembers);
     }
 
     /**

@@ -11,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 
@@ -47,6 +48,7 @@ public class PlanetData {
         this.planetLevel = 0;
     }
 
+    @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembers(boolean includeOwner) {
         if (includeOwner) {
             Set<UUID> allMembers = new HashSet<>(members);
