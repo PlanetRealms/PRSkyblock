@@ -24,6 +24,6 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
         remotePlanetManager.add(instanceId, event.getPlanetData());
         // this is done so if this server uses the planet data but the planet is not loaded here it will force
         // it to re-fetch the data from the database where it's now saved with the new changes
-        planetDataManager.remove(planetId);
+        planetDataManager.removeFromCache(planetId);
     }
 }

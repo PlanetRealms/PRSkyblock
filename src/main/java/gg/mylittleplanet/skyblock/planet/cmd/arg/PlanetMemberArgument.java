@@ -47,7 +47,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
 
             final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
             // planet is not created
-            if (planetMembers == null || planetMembers.isEmpty()) {
+            if (planetMembers == null) {
                 INSTANCE.getSounds().get("planet-not-created").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLANET_NOT_CREATED.getValue()
@@ -74,7 +74,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                 final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
 
                 final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
-                if (planetMembers == null || planetMembers.isEmpty())
+                if (planetMembers == null)
                     return Collections.emptyList();
 
                 return planetMembers.stream()

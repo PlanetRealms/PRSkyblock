@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.listener;
+package gg.mylittleplanet.skyblock.planet.bin;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -25,6 +25,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * Listens for item drops and pickups on planets, managing items that fall below the bin level.
  * Items that fall below the bin level are removed and added to the planet's binned items.
  */
+// FIXME test if it actually works
 @MLPListener
 public class PlanetBinListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

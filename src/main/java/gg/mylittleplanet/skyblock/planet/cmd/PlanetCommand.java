@@ -497,6 +497,9 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
+                                System.out.println("PLANET DATA = " + planetData);
+                                System.out.println("MAP = " + planetDataManager.getMap());
+                                System.out.println("DELETED KEYS = " + planetDataManager.getDeletedKeys());
                                 if (planetData == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
                                     sounds.get("unknown-planet").play(sender);
@@ -1053,7 +1056,7 @@ public class PlanetCommand extends CommandAPICommand {
             final Player recipientPlayer = Bukkit.getPlayer(recipientId);
             if (recipientPlayer != null)
                 recipientPlayer.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
-            INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + senderId);
+            INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + recipientId);
             return false;
         }
 
