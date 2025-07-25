@@ -125,7 +125,7 @@ public final class MLPSkyblock extends JavaPlugin {
             remoteEventBus.post(new RemoteServerStartEvent());
         });
 
-        // FIXME next work on upgrades/bin system
+        // FIXME next work on bin system then upgrades
         // FIXME what happens when player dies on the planet?
 
         // FIXME add a message that a planet member has joined the network
