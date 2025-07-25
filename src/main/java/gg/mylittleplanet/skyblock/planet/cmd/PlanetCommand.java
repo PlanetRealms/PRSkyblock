@@ -48,7 +48,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -67,7 +66,6 @@ public class PlanetCommand extends CommandAPICommand {
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final String serverId = INSTANCE.getServerId();
-    private final Logger logger = INSTANCE.getLogger();
 
     public PlanetCommand() {
         super("planet");
@@ -296,8 +294,6 @@ public class PlanetCommand extends CommandAPICommand {
                                 final MLPPlayer player = playerManager.get(playerId);
 
                                 final UUID planetId = planetManager.getPlanetIdForPlayer(player);
-
-                                final UUID senderId = sender.getUniqueId();
 
                                 final UUID targetPlayerId = playerManager.getPlayerIdByName(targetName);
 
