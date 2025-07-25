@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInviteArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetSentInviteArgument;
@@ -149,8 +150,10 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 // if there is the planet loaded on a remote server the player needs to be
                                 // there to be able to set the home
-                                if (targetServer != null) {
+                                // he also needs to be in the planet's world
+                                if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString())) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                    sounds.get("not-on-planet").play(sender);
                                     return;
                                 }
 
@@ -158,12 +161,6 @@ public class PlanetCommand extends CommandAPICommand {
                                     if (planet == null) {
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                         sounds.get("planet-not-created").play(sender);
-                                        return;
-                                    }
-
-                                    // the player is on the correct server but not in the planet's world
-                                    if (!sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
                                         return;
                                     }
 
@@ -658,6 +655,42 @@ public class PlanetCommand extends CommandAPICommand {
                                 ));
                             }));
                         })
+                )
+                .withSubcommand(new CommandAPICommand("bin")
+                        .withAliases("collect")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                // the player is definitely on this server. It's safe to call this since it should
+                                // already be cached anyway
+                                final MLPPlayer player = playerManager.get(playerId);
+
+                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                                if (targetServer != null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                    sounds.get("not-on-planet").play(sender);
+                                    return;
+                                }
+
+                                final PlanetInstance planet = planetManager.get(planetId);
+                                // planet is not created or loaded or the player is not on the planet world
+                                if (planet == null || !sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                    sounds.get("not-on-planet").play(sender);
+                                    return;
+                                }
+
+                                final PlanetData planetData = planet.getPlanetData();
+
+                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                    new PlanetBinGUI(planetData).show(sender);
+                                    sounds.get("planet-bin-gui-open").play(sender);
+                                }));
+                            }));
+                        })
                 );
     }
 
@@ -748,7 +781,6 @@ public class PlanetCommand extends CommandAPICommand {
 
         notifyMembersAboutWarpUse(planetData.getMembers(true), player.getPlayerId());
         return true;
-
     }
 
     public static void notifyMembersAboutInviteSent(

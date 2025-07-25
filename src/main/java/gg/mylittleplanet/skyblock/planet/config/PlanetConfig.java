@@ -1,7 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
+import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Represents the configuration for each planet template
  */
-public record PlanetConfig(float binYLevel){
+public record PlanetConfig(@NotNull PlanetBinConfig bin) {
 }

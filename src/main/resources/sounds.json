@@ -228,5 +228,45 @@
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
+  },
+  "planet-bin-gui-open": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "planet-bin-item-expired": {
+    "sound": "minecraft:entity.item.break",
+    "volume": 0.8,
+    "pitch": 0.7
+  },
+  "planet-bin-item-deleted": {
+    "sound": "minecraft:entity.item.break",
+    "volume": 0.8,
+    "pitch": 0.7
+  },
+  "planet-bin-item-take-inv-full": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-bin-item-take-success": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-bin-shift-click-to-clear": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "planet-bin-already-empty": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-bin-cleared": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

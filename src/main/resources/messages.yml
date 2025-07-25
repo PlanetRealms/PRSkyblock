@@ -32,6 +32,14 @@ planet-kick-success: "<green>You have successfully kicked <player> from your pla
 planet-kick-notify-members: "<green><player> has been kicked from the planet by <kicked_player>! They can no longer access the planet."
 planet-kick-success-member: "<green>You have been kicked from <planet_owner>'s planet! You can no longer access their planet."
 
+planet-bin-item-expired: "<red>This item has already expired"
+planet-bin-item-deleted: "<green>This item has been successfully deleted from your planet's bin."
+planet-bin-item-take-inv-full: "<red>Your inventory is full! Please make sure to have an empty slot before taking items from the planet bin."
+planet-bin-item-take-success: "<green>You have successfully taken the item from the planet bin! It has been added to your inventory."
+planet-bin-shift-click-to-clear: "<yellow>Shift-click to clear the bin"
+planet-bin-already-empty: "<red>Your planet's bin is already empty!"
+planet-bin-cleared: "<green>Your planet's bin has been successfully cleared! All items have been removed."
+
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"
 

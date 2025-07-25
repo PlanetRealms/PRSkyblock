@@ -1,3 +1,22 @@
 {
-  "binYLevel": 20
+  "bin": {
+    "yLevel": 20,
+    "itemExpiryMillis": 60000,
+    "expiryTimeFormat": "yyyy-MM-dd HH:mm:ss",
+    "binItemAppendLore": [
+      "",
+      "<white>Expires at: <red><expiry_time>",
+      "",
+      "<gray>Right-Click to take the item",
+      "<gray>Left-Click to delete it"
+    ],
+    "clearBinButton": {
+      "material": "BARRIER",
+      "display": "<red>Clear Bin",
+      "lore": [
+        "<gray>Shift-Click to clear",
+        "<dark_gray>the entire bin"
+      ]
+    }
+  }
 }

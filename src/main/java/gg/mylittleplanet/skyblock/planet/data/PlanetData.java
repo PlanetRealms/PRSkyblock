@@ -4,12 +4,12 @@ import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.database.type.LocationData;
+import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -31,7 +31,7 @@ public class PlanetData {
     private @NotNull String templateName;
     private @NotNull Map<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
-    private @NotNull List<@NotNull ItemStack> binnedItems;
+    private @NotNull List<@NotNull BinnedItem> binnedItems;
     // will be set later when the planet world is created
     private PlanetHome planetHome;
     private int planetPoints;

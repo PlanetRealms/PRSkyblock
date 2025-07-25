@@ -5,6 +5,7 @@ import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -57,11 +58,15 @@ public class PlanetBinListener implements Listener {
                 if (planetInstance == null) continue;
                 final PlanetData planetData = planetInstance.getPlanetData();
 
+                final PlanetConfig planetConfig = planetData.getPlanetConfig();
                 if (item.getLocation().getY() < planetData.getPlanetConfig().binYLevel()) {
                     trackedItems.invalidate(entry.getKey());
                     itemToPlanet.invalidate(entry.getKey());
 
-                    planetData.getBinnedItems().add(item.getItemStack().clone());
+                    planetData.getBinnedItems().add(new BinnedItem(
+                            item.getItemStack().clone(),
+                            System.currentTimeMillis() + planetConfig.binItemExpiryMillis()
+                    ));
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                             item.remove()

@@ -51,6 +51,14 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_KICK_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-kick-notify-members");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success-member");
 
+    public static final ConfigProperty<String> PLANET_BIN_ITEM_EXPIRED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-expired");
+    public static final ConfigProperty<String> PLANET_BIN_ITEM_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-deleted");
+    public static final ConfigProperty<String> PLANET_BIN_ITEM_TAKE_INV_FULL = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-take-inv-full");
+    public static final ConfigProperty<String> PLANET_BIN_ITEM_TAKE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-take-success");
+    public static final ConfigProperty<String> PLANET_BIN_SHIFT_CLICK_TO_CLEAR = new ConfigProperty<>(CONFIG_FILE, "planet-bin-shift-click-to-clear");
+    public static final ConfigProperty<String> PLANET_BIN_ALREADY_EMPTY = new ConfigProperty<>(CONFIG_FILE, "planet-bin-already-empty");
+    public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-cleared");
+
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
 
