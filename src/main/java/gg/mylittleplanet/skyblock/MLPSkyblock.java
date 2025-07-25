@@ -125,8 +125,6 @@ public final class MLPSkyblock extends JavaPlugin {
             remoteEventBus.post(new RemoteServerStartEvent());
         });
 
-        // FIXME create a message database that gets sent the next time the player joins. This will be used to sent like
-        //   reminders about planet invite etc. Just any message that might be sent to the player but he wasn't online at that time
         // FIXME next work on upgrades/bin system
         // FIXME what happens when player dies on the planet?
 
