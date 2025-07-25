@@ -36,7 +36,7 @@ public class PlayerDeferredMessagesListener implements Listener {
 
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final List<DeferredMessage> messageList = deferredMessagesManager.get(playerId);
-            if (messageList == null || messageList.isEmpty())
+            if (messageList == null)
                 return; // no messages to process
 
             // Process all deferred messages for the player

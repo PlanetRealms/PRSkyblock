@@ -4,6 +4,7 @@ import com.google.common.cache.Cache;
 import com.google.common.collect.Sets;
 import com.mongodb.client.model.Projections;
 import dev.morphia.Datastore;
+import dev.morphia.DeleteOptions;
 import dev.morphia.query.MorphiaCursor;
 import dev.morphia.query.filters.Filters;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
@@ -85,6 +86,8 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * Tracks keys of deleted entries for incremental persistence.
      */
     protected final Set<K> deletedKeys = Sets.newConcurrentHashSet();
+
+    protected static final DeleteOptions DELETE_OPTIONS = new DeleteOptions().multi(true);
 
     {
         this.scheduleSaving(this::saveAction);
@@ -307,7 +310,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
                 final Object id = keyToId.apply(key);
                 datastore.find(entityClass)
                         .filter(Filters.eq(keyFieldName, id))
-                        .delete();
+                        .delete(DELETE_OPTIONS);
             }
 
             // Reset tracking sets after save

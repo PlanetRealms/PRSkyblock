@@ -69,7 +69,7 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
                         Filters.eq("type", "planet_invite"),
                         Filters.eq("metadata.planetId", planetId.toString())
                 )
-                .delete()
+                .delete(DELETE_OPTIONS)
                 .getDeletedCount();
 
         // If we updated the cache, save those changes

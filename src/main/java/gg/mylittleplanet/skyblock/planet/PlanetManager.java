@@ -203,7 +203,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     this.remove(playerId);
 
-                    logger.info("Shut down planet with ID: " + planetData);
+                    logger.info("Shut down planet with ID: " + planetId);
                 }
             });
         }

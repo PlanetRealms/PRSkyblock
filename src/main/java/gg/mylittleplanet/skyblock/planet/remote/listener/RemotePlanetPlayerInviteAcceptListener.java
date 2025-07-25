@@ -43,6 +43,8 @@ public class RemotePlanetPlayerInviteAcceptListener implements EventSubscriber<R
         }
 
         // if the planet is loaded on this server, handle the invite accept here
+        System.out.println("SERVER = " + INSTANCE.getServerId() + ", PLANET ID = " + planetId);
+        System.out.println("MAP OF PLANETS = " + INSTANCE.getPlanetDataManager().getMap());
         final PlanetInstance instance = planetManager.get(planetId);
         handleInviteAccept(instance.getPlanetData(), invite);
     }
