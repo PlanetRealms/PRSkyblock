@@ -47,7 +47,8 @@ public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<R
             notifyMembersAboutInviteRemove(
                     remotePlanetData.getMembers(true),
                     inviteSenderId,
-                    inviteRecipientName
+                    inviteRecipientName,
+                    false
             );
 
             return;

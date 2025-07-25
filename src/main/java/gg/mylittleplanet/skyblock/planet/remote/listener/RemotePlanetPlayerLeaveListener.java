@@ -35,7 +35,8 @@ public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePl
             notifyMembersAboutPlanetLeave(
                     remotePlanetData.getMembers(true),
                     playerId,
-                    planetOwnerName
+                    planetOwnerName,
+                    false
             );
             return;
         }

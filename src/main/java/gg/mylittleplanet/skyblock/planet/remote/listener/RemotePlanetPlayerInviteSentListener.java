@@ -40,7 +40,8 @@ public class RemotePlanetPlayerInviteSentListener implements EventSubscriber<Rem
                     inviteSenderId,
                     inviteRecipientId,
                     planetId,
-                    members
+                    members,
+                    false
             );
 
             return;

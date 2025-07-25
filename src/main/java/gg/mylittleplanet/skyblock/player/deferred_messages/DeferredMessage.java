@@ -1,0 +1,25 @@
+package gg.mylittleplanet.skyblock.player.deferred_messages;
+
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.bson.types.ObjectId;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+@Entity(value = "players.deferred_messages", useDiscriminator = false)
+@NoArgsConstructor(access = AccessLevel.PRIVATE) // No-args constructor for Morphia
+@AllArgsConstructor
+@Getter
+public final class DeferredMessage {
+    @Id
+    private @NotNull ObjectId objectId;
+    private @NotNull UUID playerId;
+    private @NotNull String message;
+    private @Nullable String sound;
+}

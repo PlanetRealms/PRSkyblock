@@ -30,6 +30,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
+import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -91,6 +92,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetManager planetManager;
     private RemoteServerMessenger remoteServerMessenger;
     private RemotePlanetManager remotePlanetManager;
+    private PlayerDeferredMessagesManager playerDeferredMessagesManager;
 
     @Override
     public void onLoad() {
@@ -187,6 +189,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetManager = new PlanetManager(this);
         this.remoteServerMessenger = new RemoteServerMessenger(this);
         this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
+        this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

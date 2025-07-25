@@ -33,7 +33,12 @@ public class RemotePlanetPlayerInviteAcceptListener implements EventSubscriber<R
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
             final String planetOwnerName = playerManager.getPlayerNameById(planetId);
 
-            notifyMembersAboutInviteAccept(remotePlanetData.getMembers(true), invite.getSenderId(), planetOwnerName);
+            notifyMembersAboutInviteAccept(
+                    remotePlanetData.getMembers(true),
+                    invite.getSenderId(),
+                    planetOwnerName,
+                    false
+            );
             return;
         }
 
