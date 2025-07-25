@@ -347,9 +347,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     remotePlanetManager.inviteRemotePlanetPlayer(sender, targetServer, playerId, invite);
 
                                     notifyEveryoneAboutInviteSent(
-                                            senderId,
-                                            targetPlayerId,
-                                            planetId,
+                                            invite,
                                             remotePlanetData.getMembers(true),
                                             true
                                     );
@@ -776,15 +774,15 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static void handleRecipientInviteReceive(
-            @NotNull UUID targetPlayerId,
-            @NotNull UUID planetId,
+            @NotNull PlanetInvite invite,
             boolean deferredMessages
     ) {
+        final UUID planetId = invite.getPlanetId();
+        final UUID targetPlayerId = invite.getRecipientId();
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final String planetOwnerName = playerManager.getPlayerNameById(planetId);
         final String targetName = playerManager.getPlayerNameById(targetPlayerId);
-
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_INVITE_RECEIVED.getValue(),
@@ -815,7 +813,8 @@ public class PlanetCommand extends CommandAPICommand {
             addDeferredMessageToOfflineMembers(
                     Set.of(targetPlayerId),
                     msg,
-                    sound
+                    sound,
+                    invite.getExpiryTimestamp()
             );
     }
 
@@ -844,12 +843,14 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static void notifyEveryoneAboutInviteSent(
-            @NotNull UUID senderId,
-            @NotNull UUID targetPlayerId,
-            @NotNull UUID planetId,
+            @NotNull PlanetInvite invite,
             @NotNull Set<UUID> members,
             boolean deferredMessages
     ) {
+        final UUID planetId = invite.getPlanetId();
+        final UUID senderId = invite.getSenderId();
+        final UUID targetPlayerId = invite.getRecipientId();
+
         notifySenderAboutInviteSent(
                 senderId,
                 targetPlayerId,
@@ -857,8 +858,7 @@ public class PlanetCommand extends CommandAPICommand {
         );
 
         handleRecipientInviteReceive(
-                targetPlayerId,
-                planetId,
+                invite,
                 deferredMessages
         );
 
@@ -887,9 +887,7 @@ public class PlanetCommand extends CommandAPICommand {
         planetInvitesManager.saveAction();
 
         notifyEveryoneAboutInviteSent(
-                senderId,
-                targetPlayerId,
-                planetId,
+                invite,
                 planetData.getMembers(true),
                 true
         );
@@ -920,7 +918,7 @@ public class PlanetCommand extends CommandAPICommand {
                 });
 
         if (deferredMessages)
-            addDeferredMessageToOfflineMembers(members, msg, sound);
+            addDeferredMessageToOfflineMembers(members, msg, sound, -1);
     }
 
     public static void notifyMembersAboutInviteRemove(
@@ -1243,7 +1241,8 @@ public class PlanetCommand extends CommandAPICommand {
 
     public static void notifyKickedPlayerAboutKick(
             @NotNull UUID playerId,
-            @NotNull UUID planetId
+            @NotNull UUID planetId,
+            boolean deferredMessages
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final MLPSounds sounds = INSTANCE.getSounds();
@@ -1258,8 +1257,9 @@ public class PlanetCommand extends CommandAPICommand {
         if (kickedPlayer != null) {
             kickedPlayer.sendMessage(msg);
             sounds.get(sound).play(kickedPlayer);
-        } else {
-            addDeferredMessageToOfflineMembers(Set.of(playerId), msg, sound);
+        } else if (deferredMessages) {
+            System.out.println("ADD DEFERRED KICK MESSAGE TO KICKED PLAYER: " + playerId);
+            addDeferredMessageToOfflineMembers(Set.of(playerId), msg, sound, -1);
         }
     }
 
@@ -1299,7 +1299,8 @@ public class PlanetCommand extends CommandAPICommand {
 
         notifyKickedPlayerAboutKick(
                 targetId,
-                planetId
+                planetId,
+                deferredMessages
         );
         notifyMembersAboutPlayerKick(
                 members,
@@ -1352,8 +1353,7 @@ public class PlanetCommand extends CommandAPICommand {
         }
     }
 
-    // FIXME is sent too many times
-    public static void addDeferredMessageToOfflineMembers(@NotNull Set<UUID> members, @NotNull Component msg, @Nullable String sound) {
+    public static void addDeferredMessageToOfflineMembers(@NotNull Set<UUID> members, @NotNull Component msg, @Nullable String sound, long expiration) {
         final PlayerDeferredMessagesManager deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
@@ -1367,7 +1367,7 @@ public class PlanetCommand extends CommandAPICommand {
         // we only want to add messages for offline members
         for (UUID memberId : offlineMembers) {
             final String message = MiniMessage.miniMessage().serialize(msg);
-            final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), memberId, message, sound);
+            final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), memberId, message, sound, expiration);
             deferredMessagesManager.addValue(memberId, deferredMessage);
         }
 

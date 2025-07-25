@@ -37,9 +37,7 @@ public class RemotePlanetPlayerInviteSentListener implements EventSubscriber<Rem
             final UUID inviteSenderId = invite.getSenderId();
 
             notifyEveryoneAboutInviteSent(
-                    inviteSenderId,
-                    inviteRecipientId,
-                    planetId,
+                    invite,
                     members,
                     false
             );

@@ -22,4 +22,5 @@ public final class DeferredMessage {
     private @NotNull UUID playerId;
     private @NotNull String message;
     private @Nullable String sound;
+    private long expiration; // Timestamp in milliseconds
 }
