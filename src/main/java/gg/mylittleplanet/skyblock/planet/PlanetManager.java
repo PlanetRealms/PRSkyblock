@@ -122,7 +122,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                 if (planetWorld == null)
                                     return CompletableFuture.completedFuture(null);
 
-                                final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetData);
+                                final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetId);
                                 this.add(planetId, planetInstance);
 
                                 // Fire the event
@@ -157,7 +157,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             true
                     ));
 
-                    final PlanetInstance planetInstance = new PlanetInstance(world, planetData);
+                    final PlanetInstance planetInstance = new PlanetInstance(world, planetId);
                     this.add(planetId, planetInstance);
 
                     // Save the planet data to the cache and database
@@ -194,6 +194,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                 // the planet can be unloaded if there are no online members except the leaving player
                 if (onlineMembers == 0) {
+                    new PlanetShutdownEvent(planetInstance).callEvent();
+
                     planetDataManager.saveValue(planetData);
                     planetDataManager.removeFromCache(playerId);
 
@@ -201,7 +203,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     this.remove(playerId);
 
-                    new PlanetShutdownEvent(planetInstance).callEvent();
                     logger.info("Shut down planet with ID: " + planetData);
                 }
             });

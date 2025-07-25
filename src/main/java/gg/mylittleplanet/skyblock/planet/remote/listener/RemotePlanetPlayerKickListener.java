@@ -42,10 +42,12 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
             final String targetName = playerManager.getPlayerNameById(targetId);
-            notifyMembersAboutPlayerKick(
-                    planetData.getMembers(true),
+            notifyEveryoneAboutPlayerKick(
+                    planetId,
                     playerId,
-                    targetName
+                    targetId,
+                    targetName,
+                    planetData.getMembers(true)
             );
             return;
         }

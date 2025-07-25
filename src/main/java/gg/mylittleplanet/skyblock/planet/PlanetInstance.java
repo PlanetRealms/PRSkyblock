@@ -23,7 +23,16 @@ import java.util.UUID;
 @Getter
 public class PlanetInstance {
     private final @NotNull SlimeWorldInstance worldInstance;
-    private final @NotNull PlanetData planetData;
+    // is not the instance here because the instance can be invalided from the cache,
+    // so we want to always get the planet data from the manager
+    private final @NotNull UUID planetId;
+
+    public @NotNull PlanetData getPlanetData() {
+        return MLPSkyblock.INSTANCE.getPlanetDataManager().getOrThrow(
+                planetId,
+                () -> new IllegalStateException("Planet data not found for planet ID: " + planetId)
+        );
+    }
 
     /**
      * Returns the saved player location for the given player ID.
@@ -33,7 +42,7 @@ public class PlanetInstance {
      * @return the saved player location, or the world's spawn location if not found
      */
     public @Nullable Location getSavedPlayerLocation(@NotNull UUID playerId) {
-        final LocationData locationData = this.planetData.getSavedPlayerLocations().get(playerId);
+        final LocationData locationData = this.getPlanetData().getSavedPlayerLocations().get(playerId);
         return locationData != null
                 ? locationData.toBukkitLocation()
                 : null;
@@ -51,7 +60,7 @@ public class PlanetInstance {
 
         player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
-                () -> planetData.getPlanetHome().location().toBukkitLocation()
+                () -> this.getPlanetData().getPlanetHome().location().toBukkitLocation()
         ));
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
     }
@@ -62,12 +71,12 @@ public class PlanetInstance {
      * @param player the player to warp
      */
     public void warpPlayer(@NotNull Player player) {
-        final PlanetHome planetHome = this.planetData.getPlanetHome();
+        final PlanetHome planetHome = this.getPlanetData().getPlanetHome();
         final @Nullable Location homeLoc = planetHome.location().toBukkitLocation();
         player.teleportAsync(homeLoc);
     }
 
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
-        return planetData.getOnlineMembers(includeOwner);
+        return this.getPlanetData().getOnlineMembers(includeOwner);
     }
 }

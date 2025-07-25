@@ -6,7 +6,6 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
@@ -26,6 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.removePlayerFromPlanetData;
 
 @MLPCommand
 public class AdminPlayerCommand extends CommandAPICommand {
@@ -93,7 +93,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                     // is either here or is not loaded anywhere so we can load it here
                                     else {
                                         final PlanetData planetData = planetDataManager.get(planetId);
-                                        PlanetCommand.removePlayerFromPlanetData(
+                                        removePlayerFromPlanetData(
                                                 targetId,
                                                 planetData
                                         );

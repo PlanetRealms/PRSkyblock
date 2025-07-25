@@ -358,6 +358,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 // player already invited to the planet
+                                System.out.println("PLANET DATA INSTANCE = " + planetData);
                                 if (planetData.getMembers().contains(targetPlayerId)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_INVITE_ALREADY_MEMBER.getValue(),
@@ -485,6 +486,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (targetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
                                     remotePlanetManager.acceptRemotePlanetInvite(planetInvite, targetServer);
+                                    planetInvitesManager.removeFromCache(planetId, planetInvite);
 
                                     notifyEveryoneAboutInviteAccept(
                                             remotePlanetData.getMembers(true),
@@ -597,6 +599,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                 // If the planet is loaded on a remote server, kick the player there
+                                System.out.println("TARGET SERVER = " + targetServer);
                                 if (targetServer != null) {
                                     final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
@@ -632,6 +635,11 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("planet-player-not-member").play(sender);
                                     return;
                                 }
+
+                                removePlayerFromPlanetData(
+                                        targetId,
+                                        planetData
+                                );
 
                                 handlePlayerKick(
                                         planetId,
