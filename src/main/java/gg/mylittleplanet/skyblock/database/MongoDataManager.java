@@ -7,11 +7,13 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.logging.Level;
 
 /**
@@ -52,7 +54,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      */
     @Override
     public boolean add(@NotNull T data) {
-        boolean changed = super.add(data);
+        final boolean changed = super.add(data);
         if (changed) {
             modifiedValues.add(data);
             removedValues.remove(data);
@@ -68,7 +70,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      */
     @Override
     public boolean remove(@NotNull T data) {
-        boolean changed = super.remove(data);
+        final boolean changed = super.remove(data);
         if (changed) {
             removedValues.add(data);
             modifiedValues.remove(data);
@@ -121,7 +123,7 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      */
     public boolean loadAction() {
         try (MorphiaCursor<T> cursor = datastore.find(entityClass).iterator()){
-            List<T> loaded = cursor.toList();
+            final List<T> loaded = cursor.toList();
             this.set(loaded);
 
             // Clear tracking sets after successful load
@@ -142,7 +144,8 @@ public abstract class MongoDataManager<T> extends DataManager<T> {
      * @param filterPredicate The predicate to filter entities
      * @return List of loaded and filtered entities
      */
-    public List<T> loadFiltered(java.util.function.Predicate<T> filterPredicate) {
+    @Unmodifiable
+    public @NotNull List<T> loadFiltered(@NotNull Predicate<T> filterPredicate) {
         try {
             return datastore.find(entityClass)
                     .stream()

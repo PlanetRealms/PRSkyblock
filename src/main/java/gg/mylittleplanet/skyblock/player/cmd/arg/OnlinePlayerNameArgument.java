@@ -16,6 +16,11 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Custom argument similar to {@link KnownPlayerNameArgument} but
+ * it only suggests online players. Offline players are still valid and pass the argument check.
+ * but they will not be suggested.
+ */
 public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
 
     public OnlinePlayerNameArgument(@NotNull String nodeName, boolean includeLocal) {

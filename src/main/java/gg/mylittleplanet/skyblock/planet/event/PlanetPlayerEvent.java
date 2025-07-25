@@ -5,8 +5,11 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * This is a base class for events that involve a player on a planet.
+ */
 @Getter
-public class PlanetPlayerEvent extends PlanetEvent {
+public abstract class PlanetPlayerEvent extends PlanetEvent {
     private final @NotNull MLPPlayer player;
 
     public PlanetPlayerEvent(@NotNull PlanetInstance planetInstance, @NotNull MLPPlayer player) {

@@ -294,7 +294,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         try {
             // Save or update changed entries
             for (K key : modifiedKeys) {
-                List<V> values = super.get(key);
+                final List<V> values = super.get(key);
                 if (values != null && !values.isEmpty()) {
                     for (V value : values) {
                         datastore.save(value);
@@ -304,7 +304,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
 
             // Delete removed entries by ID
             for (K key : deletedKeys) {
-                Object id = keyToId.apply(key);
+                final Object id = keyToId.apply(key);
                 datastore.find(entityClass)
                         .filter(Filters.eq(keyFieldName, id))
                         .delete();
@@ -327,11 +327,11 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      */
     public boolean loadAction() {
         try (MorphiaCursor<V> loaded = datastore.find(entityClass).iterator()) {
-            Map<K, List<V>> result = new HashMap<>();
+            final Map<K, List<V>> result = new HashMap<>();
 
             while (loaded.hasNext()) {
-                V value = loaded.next();
-                K key = extractKeyFromValue(value);
+                final V value = loaded.next();
+                final K key = extractKeyFromValue(value);
 
                 result.computeIfAbsent(key, k -> new ArrayList<>()).add(value);
             }
@@ -354,15 +354,15 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
      * @return Map of loaded entities grouped by key
      */
     public @NotNull Map<@NotNull K, @NotNull List<@NotNull V>> loadPartial(@NotNull Collection<@NotNull K> keys) {
-        Map<K, List<V>> result = new HashMap<>();
+        final Map<K, List<V>> result = new HashMap<>();
         try {
             for (K key : keys) {
-                Object id = keyToId.apply(key);
+                final Object id = keyToId.apply(key);
                 try (MorphiaCursor<V> cursor = datastore.find(entityClass)
                         .filter(Filters.eq(keyFieldName, id))
                         .iterator()) {
 
-                    List<V> values = new ArrayList<>();
+                    final List<V> values = new ArrayList<>();
                     while (cursor.hasNext()) {
                         values.add(cursor.next());
                     }
@@ -403,8 +403,8 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         final Map<K, List<T>> result = new HashMap<>();
 
         try {
-            String collectionName = this.getDatastore().getCollection(entityClass).getNamespace().getCollectionName();
-            List<Document> documents = this.getDatastore().getDatabase()
+            final String collectionName = this.getDatastore().getCollection(entityClass).getNamespace().getCollectionName();
+            final List<Document> documents = this.getDatastore().getDatabase()
                     .getCollection(collectionName)
                     .find()
                     .projection(Projections.include(keyFieldName, fieldName))
@@ -416,7 +416,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
 
                 if (key == null) continue; // Skip if key conversion failed
 
-                T value = doc.get(fieldName, fieldType);
+                final T value = doc.get(fieldName, fieldType);
                 result.computeIfAbsent(key, k -> new ArrayList<>()).add(value);
             }
             return result;
@@ -441,7 +441,7 @@ public abstract class MongoDataMapListManager<K, V> extends DataMapManager<K, Li
         K key;
         if (id instanceof Binary binary) {
             // Handle UUIDs stored as Binary (standard representation in MongoDB)
-            ByteBuffer bb = ByteBuffer.wrap(binary.getData());
+            final ByteBuffer bb = ByteBuffer.wrap(binary.getData());
             key = (K) new UUID(bb.getLong(), bb.getLong());
         } else {
             // Handle UUIDs stored as Strings (less efficient, but possible)

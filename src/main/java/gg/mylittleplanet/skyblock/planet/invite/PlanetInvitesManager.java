@@ -15,6 +15,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * MongoDB-backed manager for PlanetInvites entities using Morphia.
+ * Stores invites in a map where the key is the planet ID and the value is a list of PlanetInvite objects.
  */
 public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetInvite> {
 
@@ -34,6 +35,9 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
         this.runExpireTask();
     }
 
+    /**
+     * Schedules a task to periodically check for expired invites and remove them from the database.
+     */
     private void runExpireTask() {
         INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(INSTANCE, 0L, 20L, ctx -> {
             final Map<UUID, List<PlanetInvite>> expiredInvites = new HashMap<>();

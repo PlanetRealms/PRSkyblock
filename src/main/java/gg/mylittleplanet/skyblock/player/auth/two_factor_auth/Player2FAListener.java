@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.player.auth.two_factor_auth;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.event.Player2FASuccessfulSetupEvent;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.event.Player2FAVerifyTimeoutEvent;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.item.QRCodeMapItem;
@@ -34,6 +33,10 @@ import java.util.*;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FAData.PERMISSION;
 
+/**
+ * Listener for player events related to two-factor authentication (2FA).
+ * Blocks player actions if they are waiting for 2FA verification or setup.
+ */
 @MLPListener
 public class Player2FAListener implements Listener {
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();

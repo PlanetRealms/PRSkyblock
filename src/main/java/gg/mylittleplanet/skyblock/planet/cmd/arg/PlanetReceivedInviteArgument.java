@@ -17,6 +17,11 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Custom argument for specifying a name of owner of a planet from which the player has received an invite.
+ * This argument checks if the player has an invite from the specified planet owner and provides suggestions
+ * for received invites.
+ */
 public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, String> {
 
     public PlanetReceivedInviteArgument() {

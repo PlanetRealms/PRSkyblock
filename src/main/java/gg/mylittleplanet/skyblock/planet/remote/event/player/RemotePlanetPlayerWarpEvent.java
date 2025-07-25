@@ -11,6 +11,7 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerWarpEvent extends RemotePlanetPlayerEvent {
+    // The server the planet is currently loaded on
     private final @NotNull String remoteServer;
 
     public RemotePlanetPlayerWarpEvent(@NotNull UUID planetId,

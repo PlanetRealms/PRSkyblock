@@ -76,6 +76,13 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .orElse(null);
     }
 
+    /**
+     * Returns the RemotePlanetData associated with the given planet ID on the specified remote server.
+     *
+     * @param remoteServer the name of the remote server
+     * @param value the UUID of the planet
+     * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by the remote server
+     */
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull String remoteServer, @NotNull UUID value) {
         final Set<RemotePlanetData> planets = this.get(remoteServer);
         if (planets == null) return null;
@@ -86,6 +93,12 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .orElse(null);
     }
 
+    /**
+     * Returns the RemotePlanetData associated with the given planet ID across all remote servers.
+     *
+     * @param value the UUID of the planet
+     * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by any remote server
+     */
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
         return this.getValues().stream()
                 .flatMap(Set::stream)
@@ -94,6 +107,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .orElse(null);
     }
 
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player join.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player joining.
+     */
     public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         messenger.sendToServer(player, remoteServer);
 
@@ -101,6 +118,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId()), remoteServer);
     }
 
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player warp.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player warping.
+     */
     public void warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         messenger.sendToServer(player, remoteServer);
 
@@ -108,11 +129,19 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId(), remoteServer));
     }
 
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player leaving the planet.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player leaving.
+     */
     public void leaveRemovePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(planetId, player.getUniqueId(), remoteServer));
     }
 
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player accepting the invite.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player accepting the invite.
+     */
     public void acceptRemotePlanetInvite(@NotNull PlanetInvite invite, @NotNull String remoteServer) {
         final UUID planetId = invite.getPlanetId();
 
@@ -120,6 +149,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetId, invite.getRecipientId(), remoteServer, invite));
     }
 
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player declining the invite.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player declining the invite.
+     */
     public void inviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
@@ -130,6 +163,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         ));
     }
 
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player removing the invite.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player removing the invite.
+     */
     public void deInviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
@@ -140,6 +177,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         ));
     }
 
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player kick.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player being kicked.
+     */
     public void kickRemotePlanetPlayer(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, senderId, targetPlayerId, remoteServer));

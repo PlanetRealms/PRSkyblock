@@ -68,6 +68,7 @@ public class PlayerPlanetListener implements Listener {
         final Player player = event.getPlayer();
         final World playerWorld = player.getWorld();
 
+        // all planet worlds are UUIDs, so we can check if the world name is a valid UUID
         if (!UUIDUtils.isValidUUID(playerWorld.getName())) return;
 
         final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());

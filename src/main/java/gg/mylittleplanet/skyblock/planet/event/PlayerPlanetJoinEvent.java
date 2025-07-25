@@ -5,8 +5,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * This event is called when a player leaves their planet.
- * It is triggered when the player switches to another world or logs out while on their planet.
+ * This event is called when a player joins a planet world
  */
 public class PlayerPlanetJoinEvent extends PlanetPlayerEvent {
 

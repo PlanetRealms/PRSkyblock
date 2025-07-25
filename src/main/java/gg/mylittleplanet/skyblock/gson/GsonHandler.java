@@ -21,6 +21,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * Utility class for creating and configuring a GsonBuilder with custom adapters for various types.
+ * This class provides methods to create a new GsonBuilder instance with specific serialization settings
+ * and registered type adapters
+ */
 @UtilityClass
 public class GsonHandler {
 

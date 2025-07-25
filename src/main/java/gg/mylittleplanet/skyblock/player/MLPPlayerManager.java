@@ -57,7 +57,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     @Override
-    protected UUID extractKeyFromValue(MLPPlayer value) {
+    protected @NotNull UUID extractKeyFromValue(@NotNull MLPPlayer value) {
         return value.getPlayerId();
     }
 
@@ -88,16 +88,35 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         return super.remove(key);
     }
 
+    /**
+     * Retrieves the player name by UUID from the BiMap.
+     *
+     * @param playerId The UUID of the player.
+     * @return The player's name if found, or null if not found.
+     */
     public @Nullable String getPlayerNameById(@NotNull UUID playerId) {
         // Check if the ID exists in the BiMap
         return this.allDatabasePlayers.get(playerId);
     }
 
+    /**
+     * Retrieves the player ID by name from the BiMap.
+     *
+     * @param playerName The name of the player.
+     * @return The player's UUID if found, or null if not found.
+     */
     public @Nullable UUID getPlayerIdByName(@NotNull String playerName) {
         // Check if the name exists in the BiMap
         return this.allDatabasePlayers.inverse().get(playerName);
     }
 
+    /**
+     * Retrieves a player by their name.
+     * This method first checks the cache, then the database.
+     *
+     * @param playerName The name of the player.
+     * @return The MLPPlayer object if found, or null if not found.
+     */
     public @Nullable MLPPlayer getPlayerByName(@NotNull String playerName) {
         // Get the UUID from the BiMap
         final UUID playerId = this.allDatabasePlayers.inverse().get(playerName);
@@ -107,6 +126,13 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         return this.get(playerId);
     }
 
+    /**
+     * Sets the player's name and updates the cached database player name.
+     * This method is used to update the player's name in both the MLPPlayer object and the BiMap.
+     *
+     * @param player    The MLPPlayer object to update.
+     * @param newName   The new name to set for the player.
+     */
     public void setPlayerName(@NotNull MLPPlayer player, @NotNull String newName) {
         final String oldName = player.getPlayerName();
         if (oldName != null && oldName.equals(newName)) return; // no change
@@ -116,6 +142,14 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         this.updateCachedDatabasePlayerName(player.getPlayerId(), newName, oldName);
     }
 
+    /**
+     * Updates the cached database player name in the BiMap.
+     * This method is used to ensure that the BiMap remains consistent with the player's name changes.
+     *
+     * @param uuid      The UUID of the player.
+     * @param newName   The new name to set for the player.
+     * @param oldName   The old name of the player, can be null if not known.
+     */
     public void updateCachedDatabasePlayerName(@NotNull UUID uuid, @NotNull String newName, @Nullable String oldName) {
         // Update BiMap
         if (oldName != null)
@@ -123,12 +157,27 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         this.allDatabasePlayers.forcePut(uuid, newName);
     }
 
+    /**
+     * Adds an online player to the online players map.
+     * This method is used to track players currently online on different servers.
+     *
+     * @param serverName The name of the server where the player is online.
+     * @param playerId   The UUID of the player.
+     * @param playerName The name of the player.
+     */
     public void addOnlinePlayer(@NotNull String serverName, @NotNull UUID playerId, @NotNull String playerName) {
         // Ensure the server name exists in the map
         this.onlinePlayers.computeIfAbsent(serverName, k -> HashBiMap.create())
                 .forcePut(playerId, playerName);
     }
 
+    /**
+     * Removes an online player from the online players map.
+     * This method is used to track players who have logged out or changed servers.
+     *
+     * @param serverName The name of the server where the player was online.
+     * @param playerId   The UUID of the player to remove.
+     */
     public void removeOnlinePlayer(@NotNull String serverName, @NotNull UUID playerId) {
         final BiMap<UUID, String> serverPlayers = this.onlinePlayers.get(serverName);
         if (serverPlayers == null) return;
@@ -153,6 +202,15 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                 .orElse(null);
     }
 
+    /**
+     * Retrieves a map of online players across all servers.
+     * <p>
+     * If includeLocal is true, the local server's online players are included.
+     * If false, only remote servers' online players are included.
+     *
+     * @param includeLocal Whether to include the local server's online players.
+     * @return A map of server names to BiMaps of player UUIDs and names.
+     */
     @Unmodifiable
     public @NotNull Map<@NotNull String, @NotNull BiMap<@NotNull UUID, @NotNull String>> getOnlinePlayers(boolean includeLocal) {
         final String serverId = INSTANCE.getServerId();

@@ -7,6 +7,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Represents an event that is triggered when a remote server stops completely.
+ */
 @Getter
 @RequiredArgsConstructor
 public class RemoteServerStopEvent extends RemoteServerEvent {

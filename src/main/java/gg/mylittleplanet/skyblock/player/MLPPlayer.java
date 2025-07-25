@@ -12,7 +12,7 @@ import java.util.*;
 
 /**
  * Represents a player in the MLP Skyblock system.
- * This class is used to store player data
+ * This class is used to store player data in the database and manage player-related operations.
  */
 @Entity(value = "players", useDiscriminator = false)
 @Getter

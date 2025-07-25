@@ -9,6 +9,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * This event is called when a player successfully sets up two-factor authentication.
+ */
 @Getter
 public class Player2FASuccessfulSetupEvent extends Event {
     private static final HandlerList HANDLERS = new HandlerList();

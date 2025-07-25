@@ -18,16 +18,19 @@ import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MongoHandler;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
-import gg.mylittleplanet.skyblock.message_queue.*;
+import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
@@ -125,6 +128,9 @@ public final class MLPSkyblock extends JavaPlugin {
         // FIXME next work on upgrades/bin system
         // FIXME what happens when player dies on the planet?
 
+        // FIXME add a message that a planet member has joined the network
+        // FIXME add a message that a planet member has left the network
+
         // FIXME remove (just for testing)
         new Test();
     }
@@ -177,7 +183,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
         this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
         this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
-        this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
+        this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.planetManager = new PlanetManager(this);
         this.remoteServerMessenger = new RemoteServerMessenger(this);
         this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);

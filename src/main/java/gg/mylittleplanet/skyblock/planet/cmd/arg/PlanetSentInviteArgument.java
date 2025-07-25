@@ -19,9 +19,13 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Custom argument for specifying a name of a player who has been invited to a planet.
+ * This argument checks if the player has sent an invite to the specified player and provides suggestions
+ * for sent invites.
+ */
 public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, String> {
 
-    // currently only allows to retrieve invites sent by the player. Not for the whole planet
     public PlanetSentInviteArgument() {
         super(new StringArgument("invitedPlayer"), info -> {
             if (!(info.sender() instanceof Player player))

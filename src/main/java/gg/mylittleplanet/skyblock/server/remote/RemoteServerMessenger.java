@@ -20,6 +20,12 @@ public class RemoteServerMessenger {
         Bukkit.getMessenger().registerOutgoingPluginChannel(plugin, "BungeeCord");
     }
 
+    /**
+     * Switches the player to a specified server using the BungeeCord plugin messaging channel.
+     *
+     * @param player     The player to switch.
+     * @param serverName The name of the server to switch to.
+     */
     public void sendToServer(@NotNull Player player, @NotNull String serverName) {
         final ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("Connect");
@@ -27,6 +33,13 @@ public class RemoteServerMessenger {
         player.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
     }
 
+    /**
+     * Sends a raw message to a player on the remote server using the BungeeCord plugin messaging channel.
+     *
+     * @param messageSender The player sending the message.
+     * @param playerName    The name of the player to receive the message.
+     * @param message       The message to send, serialized as JSON.
+     */
     public void sendMessageToPlayer(@NotNull Player messageSender, @NotNull String playerName, @NotNull Component message) {
         final ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("MessageRaw");
@@ -35,6 +48,13 @@ public class RemoteServerMessenger {
         messageSender.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
     }
 
+    /**
+     * Kicks a player from the remote server with a specified message using the BungeeCord plugin messaging channel.
+     *
+     * @param messageSender The player sending the kick command.
+     * @param playerName    The name of the player to kick.
+     * @param message       The kick message, serialized as JSON.
+     */
     public void kickPlayer(@NotNull Player messageSender, @NotNull String playerName, @NotNull Component message) {
         final ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("KickPlayerRaw");

@@ -8,6 +8,10 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 
+/**
+ * Global configuration for planets.
+ * This configuration file contains settings that apply to all planets.
+ */
 @ConfigPropertyClass
 public class PlanetGlobalConfig {
     public static final YamlConfiguration CONFIG_FILE;

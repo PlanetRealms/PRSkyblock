@@ -174,6 +174,14 @@ public class PlanetWorldManager {
         });
     }
 
+    /**
+     * Asynchronously creates a new planet world for a player using a specified template.
+     * This method clones a start world template and loads it as the player's world.
+     *
+     * @param uuid          The UUID of the player for whom the planet world is created
+     * @param templateName  The name of the start world template to use
+     * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if creation fails
+     */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
         // First do the async work
         return CompletableFuture.supplyAsync(() -> {

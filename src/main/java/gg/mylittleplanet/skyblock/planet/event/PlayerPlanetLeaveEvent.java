@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * This event is called when a player leaves their planet.
- * It is triggered when the player switches to another world or logs out while on their planet.
+ * It is triggered when the player switches to another world or logs out while on their planet world.
  */
 @Getter
 public class PlayerPlanetLeaveEvent extends PlanetPlayerEvent {

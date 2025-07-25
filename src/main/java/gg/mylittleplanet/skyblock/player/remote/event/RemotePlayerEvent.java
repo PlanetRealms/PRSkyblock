@@ -7,6 +7,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * Represents an event related to a remote player.
+ * This class is the base class for all player-related remote events.
+ */
 @RequiredArgsConstructor
 @Getter
 public abstract class RemotePlayerEvent extends RemoteEvent {

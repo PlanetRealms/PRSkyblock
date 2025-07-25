@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Represents a limited view of planet data, primarily used for sending data about the planet
+ * Represents a limited view of {@link PlanetData}, primarily used for sending data about the planet
  * to other servers or clients without sending the entire planet data.
  */
 @Getter

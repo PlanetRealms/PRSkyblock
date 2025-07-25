@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
-import gg.mylittleplanet.skyblock.player.remote.event.RemoteServerUpdateAllPlayersDBEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.RemoteServerUpdateOnlinePlayersDBEvent;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,16 +31,16 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
         });
 
         System.out.println("Sending all online players to remote server: " + event.getInstanceId());
-        remoteEventBus.postToServer(new RemoteServerUpdateAllPlayersDBEvent(playerIdToNameMap), event.getInstanceId());
+        remoteEventBus.postToServer(new RemoteServerUpdateOnlinePlayersDBEvent(playerIdToNameMap), event.getInstanceId());
     }
 
 
-    @MLPRemoteListener(eventType = RemoteServerUpdateAllPlayersDBEvent.class)
-    public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateAllPlayersDBEvent> {
+    @MLPRemoteListener(eventType = RemoteServerUpdateOnlinePlayersDBEvent.class)
+    public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateOnlinePlayersDBEvent> {
         private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
         @Override
-        public void onEvent(@NotNull RemoteServerUpdateAllPlayersDBEvent event) {
+        public void onEvent(@NotNull RemoteServerUpdateOnlinePlayersDBEvent event) {
             System.out.println("UPDATE ALL PLAYERS DB EVENT RECEIVED");
             final BiMap<UUID, String> playerIdToNameMap = event.getPlayerIdToNameMap();
             playerIdToNameMap.forEach((playerId, playerName) -> {

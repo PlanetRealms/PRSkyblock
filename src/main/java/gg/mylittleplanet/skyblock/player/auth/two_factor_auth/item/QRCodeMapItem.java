@@ -24,6 +24,10 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Utility class to create a QR code map item for two-factor authentication setup.
+ * This item displays a QR code that players can scan with their 2FA app.
+ */
 @UtilityClass
 public class QRCodeMapItem {
 

@@ -21,6 +21,10 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Listens for item drops and pickups on planets, managing items that fall below the bin level.
+ * Items that fall below the bin level are removed and added to the planet's binned items.
+ */
 @MLPListener
 public class PlanetBinListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

@@ -137,7 +137,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
 
         // If not in memory, try to load it from the database
         if (value == null) {
-            Map<K, V> loaded = this.loadPartial(Collections.singleton(key));
+            final Map<K, V> loaded = this.loadPartial(Collections.singleton(key));
             value = loaded.get(key);
 
             // If still not found, create a new entity
@@ -193,14 +193,14 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
         try {
             // Save or update changed entries
             for (K key : modifiedKeys) {
-                V value = super.get(key);
+                final V value = super.get(key);
                 if (value != null) {
                     datastore.save(value);
                 }
             }
             // Delete removed entries by ID
             for (K key : deletedKeys) {
-                Object id = keyToId.apply(key);
+                final Object id = keyToId.apply(key);
                 datastore.find(entityClass)
                         .filter(Filters.eq("_id", id))
                         .delete();
@@ -222,13 +222,13 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      */
     public boolean loadAction() {
         try (MorphiaCursor<V> loaded = datastore.find(entityClass).iterator()) {
-            Map<K, V> result = new HashMap<>();
+            final Map<K, V> result = new HashMap<>();
 
             while (loaded.hasNext()) {
-                V value = loaded.next();
+                final V value = loaded.next();
                 // Assume V provides a public getKey() that returns K, or adapt as needed
                 // This requires your V entity to provide a mapping method for the key
-                K key = extractKeyFromValue(value);
+                final K key = extractKeyFromValue(value);
                 result.put(key, value);
             }
             this.set(result);
@@ -248,12 +248,12 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * @param keys The set of keys to fetch
      * @return Map of loaded entities
      */
-    public Map<K, V> loadPartial(Collection<K> keys) {
-        Map<K, V> result = new HashMap<>();
+    public @NotNull Map<K, V> loadPartial(Collection<K> keys) {
+        final Map<K, V> result = new HashMap<>();
         try {
             for (K key : keys) {
-                Object id = keyToId.apply(key);
-                V value = datastore.find(entityClass)
+                final Object id = keyToId.apply(key);
+                final V value = datastore.find(entityClass)
                         .filter(Filters.eq("_id", id))
                         .first();
                 if (value != null) {
@@ -275,7 +275,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
      * @param value The entity value
      * @return The map key
      */
-    protected abstract K extractKeyFromValue(V value);
+    protected abstract @NotNull K extractKeyFromValue(@NotNull V value);
 
     /**
      * Extracts a specific field from all players in the database.
@@ -292,8 +292,8 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
         final Map<K, T> result = new HashMap<>();
 
         try {
-            String collectionName = this.getDatastore().getCollection(entityClass).getNamespace().getCollectionName();
-            List<Document> documents = this.getDatastore().getDatabase()
+            final String collectionName = this.getDatastore().getCollection(entityClass).getNamespace().getCollectionName();
+            final List<Document> documents = this.getDatastore().getDatabase()
                     .getCollection(collectionName)
                     .find()
                     .projection(Projections.include("_id", fieldName))
@@ -305,7 +305,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
 
                 if (key == null) continue; // Skip if key conversion failed
 
-                T value = doc.get(fieldName, fieldType);
+                final T value = doc.get(fieldName, fieldType);
 
                 result.put(key, value);
             }
@@ -331,7 +331,7 @@ public abstract class MongoDataMapManager<K, V> extends DataMapManager<K, V> {
         K key;
         if (id instanceof Binary binary) {
             // Handle UUIDs stored as Binary (standard representation in MongoDB)
-            ByteBuffer bb = ByteBuffer.wrap(binary.getData());
+            final ByteBuffer bb = ByteBuffer.wrap(binary.getData());
             key = (K) new UUID(bb.getLong(), bb.getLong());
         } else {
             // Handle UUIDs stored as Strings (less efficient, but possible)

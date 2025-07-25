@@ -9,6 +9,9 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
 
+/**
+ * Manages RabbitMQ connections, channels, and queues.
+ */
 public final class RabbitManager {
     private Connection connection;
     @Getter

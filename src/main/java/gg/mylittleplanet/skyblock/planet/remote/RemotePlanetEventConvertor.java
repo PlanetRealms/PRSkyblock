@@ -14,6 +14,10 @@ import org.bukkit.event.Listener;
 
 import static org.bukkit.event.EventPriority.*;
 
+/**
+ * Converts local planet events to remote planet events.
+ * This is used to notify other servers about planet creation, loading, shutdown, etc.
+ */
 @MLPListener
 public class RemotePlanetEventConvertor implements Listener {
     private final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();

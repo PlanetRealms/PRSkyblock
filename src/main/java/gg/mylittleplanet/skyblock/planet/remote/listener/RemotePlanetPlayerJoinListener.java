@@ -6,8 +6,6 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,13 +19,9 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME add a message that a planet member has joined the network
-// FIXME add a message that a planet member has left the network
 @MLPRemoteListener(eventType = RemotePlanetPlayerJoinEvent.class)
 public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber<RemotePlanetPlayerJoinEvent> {
-    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     // waiting for the player to actually join the server
     private final Cache<UUID, UUID> playerJoinCache = CacheBuilder.newBuilder()

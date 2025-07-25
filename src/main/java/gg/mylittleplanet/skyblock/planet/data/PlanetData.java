@@ -14,6 +14,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
+/**
+ * Represents the modifiable data of a planet.
+ * This class is what's stored in the database for each planet when it's not in use.
+ */
 @Entity(value = "planets", useDiscriminator = false)
 @Getter
 @Setter

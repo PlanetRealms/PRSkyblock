@@ -33,17 +33,17 @@ public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<R
         final UUID inviteRecipientId = invite.getRecipientId();
         final Player recipient = Bukkit.getPlayer(inviteRecipientId);
         if (recipient != null) {
-            // load the invites for the recipient on this server again to reflect the removal
+            // load the invites for the recipient on this server again to reflect the removal of the invite
             planetInvitesManager.loadInvitesForRecipient(inviteRecipientId);
         }
 
+        // if this server doesn't have the planet loaded, just notify the members of the planet on this server
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
             final UUID inviteSenderId = invite.getSenderId();
 
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), event.getPlanetId());
 
-            // if this server doesn't have the planet loaded, just notify the members of the planet on this server
             notifyMembersAboutInviteRemove(
                     remotePlanetData.getMembers(true),
                     inviteSenderId,
@@ -53,6 +53,7 @@ public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<R
             return;
         }
 
+        // if the planet is loaded on this server, handle the invite removal here
         final PlanetInstance planetInstance = planetManager.get(event.getPlanetId());
         handleDeInvite(planetInstance.getPlanetData(), invite);
     }

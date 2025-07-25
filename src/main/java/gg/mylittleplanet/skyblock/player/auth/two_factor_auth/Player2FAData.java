@@ -9,6 +9,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Represents the two-factor authentication data for a player.
+ * This is the data that is then stored in the database.
+ */
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Setter

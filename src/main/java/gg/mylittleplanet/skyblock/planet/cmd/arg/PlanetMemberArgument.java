@@ -15,8 +15,17 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Custom argument for specifying a member of a planet.
+ * This argument checks if the player is a member of the planet and provides suggestions for valid members.
+ */
 public class PlanetMemberArgument extends CustomArgument<UUID, String> {
 
+    /**
+     * Constructs a new PlanetMemberArgument.
+     *
+     * @param includeOwner Whether to allow to input the planet owner as well
+     */
     public PlanetMemberArgument(boolean includeOwner) {
         super(new StringArgument("planetMember"), info -> {
             if (!(info.sender() instanceof Player bukkitPlayer))
@@ -28,6 +37,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
             final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
 
             final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
+            // FIXME check remote servers first to prevent needing to load this all the time
             final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
 
             if (planetData == null)
@@ -35,9 +45,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                         MLPMessages.PLANET_NOT_CREATED.getValue()
                 ));
 
-            final Set<UUID> planetMembers = new HashSet<>(planetData.getMembers());
-            if (includeOwner)
-                planetMembers.add(planetData.getPlanetId());
+            final Set<UUID> planetMembers = new HashSet<>(planetData.getMembers(includeOwner));
 
             final String planetMemberName = info.input();
             final UUID planetMemberId = INSTANCE.getPlayerManager().getPlayerIdByName(planetMemberName);
@@ -67,6 +75,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                 final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player.getUniqueId());
 
                 final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
+                // FIXME check remote servers first to prevent needing to load this all the time
                 final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
 
                 if (planetData == null) return Collections.emptyList();

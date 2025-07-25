@@ -7,8 +7,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * Base class for events related to remote planets.
+ * This class is used to represent events that occur on a remote planet.
+ */
 @RequiredArgsConstructor
 @Getter
-public class RemotePlanetEvent extends RemoteEvent {
+public abstract class RemotePlanetEvent extends RemoteEvent {
     private final @NotNull UUID planetId;
 }

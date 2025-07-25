@@ -7,6 +7,10 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 
+/**
+ * Custom argument for specifying a planet template name.
+ * This argument checks if the specified template exists in the planet world manager.
+ */
 public class PlanetTemplateArgument extends CustomArgument<String, String> {
 
     public PlanetTemplateArgument() {

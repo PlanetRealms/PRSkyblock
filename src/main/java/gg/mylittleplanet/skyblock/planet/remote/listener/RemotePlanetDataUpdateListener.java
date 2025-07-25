@@ -19,7 +19,8 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
     public void onEvent(@NotNull RemotePlanetDataUpdateEvent event) {
         final String instanceId = event.getInstanceId();
         final UUID planetId = event.getPlanetId();
- 
+
+        // update the remote planet data with the new changes
         remotePlanetManager.add(instanceId, event.getPlanetData());
         // this is done so if this server uses the planet data but the planet is not loaded here it will force
         // it to re-fetch the data from the database where it's now saved with the new changes

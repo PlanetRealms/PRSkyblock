@@ -39,6 +39,12 @@ public class PlanetInstance {
                 : null;
     }
 
+    /**
+     * Joins the player to the planet, teleporting them to their saved location
+     * or the planet's home if no saved location exists.
+     *
+     * @param player the player to join the planet
+     */
     public void joinPlayer(@NotNull Player player) {
         final UUID playerId = player.getUniqueId();
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
@@ -50,6 +56,11 @@ public class PlanetInstance {
         MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
     }
 
+    /**
+     * Warps the player to the planet's home location.
+     *
+     * @param player the player to warp
+     */
     public void warpPlayer(@NotNull Player player) {
         final PlanetHome planetHome = this.planetData.getPlanetHome();
         final @Nullable Location homeLoc = planetHome.location().toBukkitLocation();

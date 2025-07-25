@@ -15,6 +15,7 @@ public class RemotePlanetShutdownListener implements EventSubscriber<RemotePlane
     public void onEvent(@NotNull RemotePlanetShutdownEvent event) {
         final String instanceId = event.getInstanceId();
 
+        // update our local cache of remote planets
         remotePlanetManager.removeByPlanetId(instanceId, event.getPlanetData().getPlanetId());
     }
 }
