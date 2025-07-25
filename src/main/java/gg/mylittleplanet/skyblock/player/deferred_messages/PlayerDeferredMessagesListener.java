@@ -41,7 +41,7 @@ public class PlayerDeferredMessagesListener implements Listener {
 
             // Process all deferred messages for the player
             for (DeferredMessage message : messageList) {
-                if (message.getExpiration() <= System.currentTimeMillis())
+                if (message.getExpiration() != -1 && message.getExpiration() <= System.currentTimeMillis())
                     // Message has expired, skip it
                     continue;
 
