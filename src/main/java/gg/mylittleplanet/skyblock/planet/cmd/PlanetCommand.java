@@ -1044,7 +1044,6 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull PlanetData planetData,
             @NotNull PlanetInvite invite
     ) {
-        final UUID senderId = invite.getSenderId();
         final UUID planetId = planetData.getPlanetId();
         final UUID recipientId = invite.getRecipientId();
 
@@ -1052,6 +1051,7 @@ public class PlanetCommand extends CommandAPICommand {
         final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
         // If the invite is not found, we cannot accept it
+        System.out.println("INVITE MAP = " + planetInvitesManager.getMap());
         if (!planetInvitesManager.removeValue(planetId, invite)) {
             final Player recipientPlayer = Bukkit.getPlayer(recipientId);
             if (recipientPlayer != null)
