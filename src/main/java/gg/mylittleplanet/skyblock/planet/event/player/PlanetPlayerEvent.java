@@ -1,6 +1,7 @@
-package gg.mylittleplanet.skyblock.planet.event;
+package gg.mylittleplanet.skyblock.planet.event.player;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.event.PlanetEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;

@@ -133,9 +133,6 @@ public final class MLPSkyblock extends JavaPlugin {
             remoteEventBus.post(new RemoteServerStartEvent());
         });
 
-        // FIXME implement placeholderAPI support
-        // FIXME what happens when player dies on the planet?
-
         // FIXME add a message that a planet member has joined the network
         // FIXME add a message that a planet member has left the network
 

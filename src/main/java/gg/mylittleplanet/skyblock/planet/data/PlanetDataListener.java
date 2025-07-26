@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet.data;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.event.PlayerPlanetLeaveEvent;
+import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
