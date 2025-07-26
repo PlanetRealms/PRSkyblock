@@ -45,7 +45,6 @@ public class MLPPlayerListener implements Listener {
 
         playerManager.setPlayerName(mlpPlayer, playerName);
 
-        // FIXME do the same but for player network quit
         // check if player joined the network now or if he just switched servers
         if (playerManager.getOnlinePlayers(true).values().stream()
                 .noneMatch(biMap -> biMap.containsKey(playerId))
