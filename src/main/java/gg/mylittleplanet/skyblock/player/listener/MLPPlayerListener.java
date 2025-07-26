@@ -7,8 +7,10 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkJoinEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkJoinListener;
+import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -67,6 +69,18 @@ public class MLPPlayerListener implements Listener {
             playerManager.saveValue(mlpPlayer);
             playerManager.removeFromCache(player.getUniqueId());
             remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer.getPlayerId()));
+
+            // check if player left the network. For that we need to have a delayed task and check later if
+            // he's still online anywhere
+            taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40, ctx2 -> {
+                if (playerManager.getOnlinePlayers(true).values().stream()
+                        .noneMatch(biMap -> biMap.containsKey(player.getUniqueId()))) {
+                    // notify local members
+                    RemotePlayerNetworkQuitListener.notifyPlanetMembers(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets());
+                    // notify remote members
+                    remoteEventBus.post(new RemotePlayerNetworkQuitEvent(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets()));
+                }
+            }));
         }));
     }
 }

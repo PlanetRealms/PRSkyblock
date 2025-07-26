@@ -51,6 +51,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_KICK_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-kick-notify-members");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success-member");
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_JOIN = new ConfigProperty<>(CONFIG_FILE, "planet-player-network-join");
+    public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_QUIT = new ConfigProperty<>(CONFIG_FILE, "planet-player-network-quit");
 
     public static final ConfigProperty<String> PLANET_BIN_ITEM_EXPIRED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-expired");
     public static final ConfigProperty<String> PLANET_BIN_ITEM_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-deleted");

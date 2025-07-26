@@ -24,7 +24,6 @@ public class RemotePlayerNetworkJoinListener implements EventSubscriber<RemotePl
 
     @Override
     public void onEvent(@NotNull RemotePlayerNetworkJoinEvent event) {
-        System.out.println("NETWORK JOIN EVENT RECEIVED");
         final UUID playerId = event.getPlayerId();
         final String playerName = event.getPlayerName();
 
