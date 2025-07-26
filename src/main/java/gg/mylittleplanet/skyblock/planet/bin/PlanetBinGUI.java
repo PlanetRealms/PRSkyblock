@@ -221,7 +221,6 @@ public class PlanetBinGUI extends ChestGui {
                     }
 
                     synchronized (planetData.getBinnedItemsLock()) {
-                        // FIXME send event to all members
                         binnedItems.clear();
                         itemsPane.setPage(0);
 

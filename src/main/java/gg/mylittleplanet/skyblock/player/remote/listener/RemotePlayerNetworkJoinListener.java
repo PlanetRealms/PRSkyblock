@@ -21,30 +21,28 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(eventType = RemotePlayerNetworkJoinEvent.class)
 public class RemotePlayerNetworkJoinListener implements EventSubscriber<RemotePlayerNetworkJoinEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final MLPSounds sounds = INSTANCE.getSounds();
 
     @Override
     public void onEvent(@NotNull RemotePlayerNetworkJoinEvent event) {
         System.out.println("NETWORK JOIN EVENT RECEIVED");
         final UUID playerId = event.getPlayerId();
         final String playerName = event.getPlayerName();
-        final List<UUID> involvingPlanets = new ArrayList<>(event.getMemberPlanets());
+
+        notifyPlanetMembers(playerId, playerName, event.getMemberPlanets());
+    }
+
+    public static void notifyPlanetMembers(@NotNull UUID playerId, @NotNull String playerName, @NotNull List<UUID> memberPlanets) {
+        final PlanetManager planetManager = INSTANCE.getPlanetManager();
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        final List<UUID> involvingPlanets = new ArrayList<>(memberPlanets);
         involvingPlanets.add(playerId);
 
-        // FIXME can the same be done but for quit event?
-        // send message to all online members of the planets the player is a member of
-        // that the player has joined the network
         Bukkit.getOnlinePlayers().stream()
                 .map(Player::getUniqueId)
                 .filter(memberId -> !memberId.equals(playerId))
                 .map(playerManager::get)
-                .peek(player -> {
-                    System.out.println("ONLINE PLAYER: " + player.getPlayerName());
-                    System.out.println("PLAYER PLANET ID: " + planetManager.getPlanetIdForPlayer(player));
-                    System.out.println("INVOLVING PLANETS: " + involvingPlanets);
-                })
                 .filter(player -> involvingPlanets.contains(planetManager.getPlanetIdForPlayer(player)))
                 .forEach(member -> {
                     final Player memberPlayer = member.getOnlinePlayer();

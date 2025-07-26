@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
+import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkJoinListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -42,16 +43,16 @@ public class MLPPlayerListener implements Listener {
 
         playerManager.setPlayerName(mlpPlayer, playerName);
 
+        // FIXME do the same but for player network quit
         // check if player joined the network now or if he just switched servers
-        if (playerManager.getOnlinePlayers(false).values().stream()
+        if (playerManager.getOnlinePlayers(true).values().stream()
                 .noneMatch(biMap -> biMap.containsKey(playerId))
         ) {
-            // FIXME is sent even when it shouldn't be sent
-            System.out.println("SENDING NETWORK JOIN EVENT for: " + playerName);
+            // notify local members
+            RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
+            // notify remote members
             remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanets()));
-            return;
         }
-
 
         remoteEventBus.post(new RemotePlayerJoinEvent(playerId, playerName, oldPlayerName));
     }

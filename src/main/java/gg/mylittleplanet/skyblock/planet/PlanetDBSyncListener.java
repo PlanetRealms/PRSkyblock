@@ -31,7 +31,6 @@ public class PlanetDBSyncListener implements EventSubscriber<RemoteServerStartEv
         final Set<RemotePlanetData> planetDataSet = planetManager.getValues().stream()
                 .map(RemotePlanetData::of)
                 .collect(Collectors.toUnmodifiableSet());
-        System.out.println("Sending all online planets to remote server: " + event.getInstanceId());
         remoteEventBus.postToServer(new RemoteServerUpdateOnlinePlanetsDBEvent(planetDataSet), event.getInstanceId());
     }
 
