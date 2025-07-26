@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.remote;
+package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;

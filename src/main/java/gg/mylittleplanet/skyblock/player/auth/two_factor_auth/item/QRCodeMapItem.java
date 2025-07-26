@@ -31,6 +31,7 @@ import java.util.List;
 @UtilityClass
 public class QRCodeMapItem {
 
+    // FIXME make configurable
     public static @NotNull ItemStack getNew(@NotNull BufferedImage qrCodeImage) throws IOException {
         final ItemStack mapItem = new ItemBuilder(Material.FILLED_MAP)
                 .pdcKey(Key.INSTANCE, true)

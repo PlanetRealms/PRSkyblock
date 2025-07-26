@@ -24,6 +24,7 @@ import org.bukkit.entity.Player;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -58,11 +59,11 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                     return;
                                 }
 
-
                                 this.kickPlayer(sender, targetId, targetName);
-                                final PlanetData targetPlanetData = planetDataManager.get(targetId);
-                                if (targetPlanetData != null) {
-                                    targetPlanetData.getMembers().forEach(memberId -> {
+
+                                final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
+                                if (planetMembers != null) {
+                                    planetManager.getPlanetMembers(targetId, false).forEach(memberId -> {
                                         final String memberName = playerManager.getPlayerNameById(memberId);
                                         this.kickPlayer(sender, memberId, memberName != null ? memberName : "Unknown Player");
                                     });

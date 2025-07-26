@@ -72,6 +72,8 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
                                     return;
                                 }
                                 inventory.setItem(mapSlot, mapItem);
+                                // FIXME improve this and keep it within range of 0-8
+                                //   and if there is an item already just hold onto it and then give it back
                                 inventory.setHeldItemSlot(mapSlot);
 
                                 final Location location = sender.getLocation().clone();

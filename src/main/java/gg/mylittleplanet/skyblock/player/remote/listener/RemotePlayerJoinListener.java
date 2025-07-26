@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.remote;
+package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
@@ -19,7 +19,6 @@ public class RemotePlayerJoinListener implements EventSubscriber<RemotePlayerJoi
         final UUID playerId = event.getPlayerId();
         final String playerName = event.getPlayerName();
 
-        System.out.println("REMOTE PLAYER JOINED: " + playerName + " (" + playerId + ") on instance " + event.getInstanceId());
         playerManager.updateCachedDatabasePlayerName(playerId, event.getPlayerName(), event.getOldPlayerName());
         playerManager.addOnlinePlayer(event.getInstanceId(), playerId, playerName);
     }

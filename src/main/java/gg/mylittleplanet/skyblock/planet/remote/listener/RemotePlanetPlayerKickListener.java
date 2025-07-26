@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerKickEvent;
@@ -19,7 +20,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
 
 @MLPRemoteListener(eventType = RemotePlanetPlayerKickEvent.class)
 public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePlanetPlayerKickEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
@@ -53,10 +54,9 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
             return;
         }
 
-        final PlanetInstance planetInstance = planetManager.get(planetId);
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
         // if the planet instance is handled here, we can remove the player from the planet data here
-        if (planetInstance != null) {
-            final PlanetData planetData = planetInstance.getPlanetData();
+        if (planetData != null) {
             removePlayerFromPlanetData(
                     targetId,
                     planetData

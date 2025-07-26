@@ -4,6 +4,8 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -20,7 +22,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersA
 @MLPRemoteListener(eventType = RemotePlanetPlayerInviteAcceptEvent.class)
 public class RemotePlanetPlayerInviteAcceptListener implements EventSubscriber<RemotePlanetPlayerInviteAcceptEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
@@ -43,9 +45,7 @@ public class RemotePlanetPlayerInviteAcceptListener implements EventSubscriber<R
         }
 
         // if the planet is loaded on this server, handle the invite accept here
-        System.out.println("SERVER = " + INSTANCE.getServerId() + ", PLANET ID = " + planetId);
-        System.out.println("MAP OF PLANETS = " + INSTANCE.getPlanetDataManager().getMap());
-        final PlanetInstance instance = planetManager.get(planetId);
-        handleInviteAccept(instance.getPlanetData(), invite);
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        handleInviteAccept(planetData, invite);
     }
 }

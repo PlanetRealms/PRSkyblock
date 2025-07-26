@@ -41,7 +41,6 @@ public class PlanetDBSyncListener implements EventSubscriber<RemoteServerStartEv
 
         @Override
         public void onEvent(@NotNull RemoteServerUpdateOnlinePlanetsDBEvent event) {
-            System.out.println("UPDATE ALL PLANETS DB EVENT RECEIVED");
             final Set<RemotePlanetData> planetDataSet = event.getRemotePlanetDataSet();
             remotePlanetManager.add(event.getInstanceId(), planetDataSet);
         }

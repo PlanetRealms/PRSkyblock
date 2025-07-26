@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerLeaveEvent;
@@ -18,7 +18,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersA
 
 @MLPRemoteListener(eventType = RemotePlanetPlayerLeaveEvent.class)
 public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePlanetPlayerLeaveEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
@@ -42,7 +42,7 @@ public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePl
         }
 
         // if the planet is handled here, we can remove the player from the planet data here
-        final PlanetInstance planetInstance = planetManager.get(planetId);
-        handlePlayerLeavePlanet(planetInstance.getPlanetData(), playerId);
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        handlePlayerLeavePlanet(planetData, playerId);
     }
 }

@@ -31,6 +31,7 @@ planet-kick-owner: "<red>You cannot kick the owner of the planet!"
 planet-kick-success: "<green>You have successfully kicked <player> from your planet! They can no longer access your planet."
 planet-kick-notify-members: "<green><player> has been kicked from the planet by <kicked_player>! They can no longer access the planet."
 planet-kick-success-member: "<green>You have been kicked from <planet_owner>'s planet! You can no longer access their planet."
+planet-player-network-join: "<green><player> has joined the network!"
 
 planet-bin-item-expired: "<red>This item has already expired"
 planet-bin-item-deleted: "<green>This item has been successfully deleted from your planet's bin."

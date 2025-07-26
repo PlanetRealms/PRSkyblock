@@ -596,7 +596,6 @@ public class PlanetCommand extends CommandAPICommand {
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                 // If the planet is loaded on a remote server, kick the player there
-                                System.out.println("TARGET SERVER = " + targetServer);
                                 if (targetServer != null) {
                                     final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 

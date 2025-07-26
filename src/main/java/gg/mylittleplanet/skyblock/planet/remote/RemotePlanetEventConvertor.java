@@ -24,13 +24,11 @@ public class RemotePlanetEventConvertor implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetCreate(PlanetCreateEvent event) {
-        System.out.println("LOCAL PLANET CREATE EVENT: " + event.getPlanetInstance().getPlanetData().getPlanetId());
         remoteEventBus.post(new RemotePlanetCreateEvent(RemotePlanetData.of(event.getPlanetInstance())));
     }
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetLoad(PlanetLoadEvent event) {
-        System.out.println("LOCAL PLANET LOAD EVENT: " + event.getPlanetInstance().getPlanetData().getPlanetId());
         remoteEventBus.post(new RemotePlanetLoadEvent(RemotePlanetData.of(event.getPlanetInstance())));
     }
 

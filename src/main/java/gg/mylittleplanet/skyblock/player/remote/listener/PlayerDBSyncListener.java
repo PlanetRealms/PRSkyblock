@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.remote;
+package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -30,7 +30,6 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
             playerIdToNameMap.put(playerId, playerName);
         });
 
-        System.out.println("Sending all online players to remote server: " + event.getInstanceId());
         remoteEventBus.postToServer(new RemoteServerUpdateOnlinePlayersDBEvent(playerIdToNameMap), event.getInstanceId());
     }
 
@@ -41,7 +40,6 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
 
         @Override
         public void onEvent(@NotNull RemoteServerUpdateOnlinePlayersDBEvent event) {
-            System.out.println("UPDATE ALL PLAYERS DB EVENT RECEIVED");
             final BiMap<UUID, String> playerIdToNameMap = event.getPlayerIdToNameMap();
             playerIdToNameMap.forEach((playerId, playerName) -> {
                 playerManager.updateCachedDatabasePlayerName(playerId, playerName, null);

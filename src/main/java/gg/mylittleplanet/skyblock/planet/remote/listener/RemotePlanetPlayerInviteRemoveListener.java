@@ -4,6 +4,8 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -22,13 +24,14 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
 @MLPRemoteListener(eventType = RemotePlanetPlayerInviteRemoveEvent.class)
 public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<RemotePlanetPlayerInviteRemoveEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerInviteRemoveEvent event) {
         final PlanetInvite invite = event.getInvite();
+        final UUID planetId = event.getPlanetId();
 
         final UUID inviteRecipientId = invite.getRecipientId();
         final Player recipient = Bukkit.getPlayer(inviteRecipientId);
@@ -42,7 +45,7 @@ public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<R
             final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
             final UUID inviteSenderId = invite.getSenderId();
 
-            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), event.getPlanetId());
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
 
             notifyMembersAboutInviteRemove(
                     remotePlanetData.getMembers(true),
@@ -55,7 +58,7 @@ public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<R
         }
 
         // if the planet is loaded on this server, handle the invite removal here
-        final PlanetInstance planetInstance = planetManager.get(event.getPlanetId());
-        handleDeInvite(planetInstance.getPlanetData(), invite);
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        handleDeInvite(planetData, invite);
     }
 }

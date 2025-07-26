@@ -13,7 +13,6 @@ public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetC
 
     @Override
     public void onEvent(@NotNull RemotePlanetCreateEvent event) {
-        System.out.println("REMOTE PLANET CREATE LISTENER: " + event.getInstanceId() + " - " + event.getPlanetData().getPlanetId());
         remotePlanetManager.add(event.getInstanceId(), event.getPlanetData());
     }
 }

@@ -47,7 +47,6 @@ public class PlayerPlanetListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerSwitchWorld(PlayerTeleportEvent event) {
-        System.out.println("TELEPORT EVENT: " + event.getFrom().getWorld().getName() + " -> " + event.getTo().getWorld().getName());
         if (event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
 
         final Player player = event.getPlayer();
