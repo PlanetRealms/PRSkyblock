@@ -27,7 +27,6 @@ public class MLPPlayer {
     private String playerName;
     // A set of planets this player is a member of
     private @NotNull List<@NotNull UUID> memberPlanets;
-    // FIXME finish this
     private int stars;
 
     public MLPPlayer(@NotNull UUID playerId) {

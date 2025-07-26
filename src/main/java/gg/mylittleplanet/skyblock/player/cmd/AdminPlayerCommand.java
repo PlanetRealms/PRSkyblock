@@ -118,18 +118,86 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 .withArguments(new KnownPlayerNameArgument("player"))
                                 .withArguments(new IntegerArgument("stars"))
                                 .executes((sender, args) -> {
+                                    final String targetName = args.getUnchecked(0);
+                                    final int starsToAdd = args.getUnchecked(1);
+                                    assert targetName != null;
+
+                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+
+                                    if (mlpPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                        return;
+                                    }
+
+                                    mlpPlayer.setStars(mlpPlayer.getStars() + starsToAdd);
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                                            playerManager.saveAction()
+                                    ));
+
+                                    sender.sendMessage(ColorUtils.color("<green>Added " + starsToAdd + " stars to " + targetName + "!"));
                                 })
                         )
                         .withSubcommand(new CommandAPICommand("remove")
                                 .withArguments(new KnownPlayerNameArgument("player"))
                                 .withArguments(new IntegerArgument("stars"))
                                 .executes((sender, args) -> {
+                                    final String targetName = args.getUnchecked(0);
+                                    int starsToRemove = args.getUnchecked(1);
+                                    assert targetName != null;
+
+                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+
+                                    if (mlpPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                        return;
+                                    }
+
+                                    starsToRemove = Math.max(0, mlpPlayer.getStars() - starsToRemove);
+                                    mlpPlayer.setStars(starsToRemove);
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                                            playerManager.saveAction()
+                                    ));
+
+                                    sender.sendMessage(ColorUtils.color("<green>Removed " + starsToRemove + " stars from " + targetName + "!"));
                                 })
                         )
                         .withSubcommand(new CommandAPICommand("set")
                                 .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new IntegerArgument("stars"))
+                                .withArguments(new IntegerArgument("stars", 0))
                                 .executes((sender, args) -> {
+                                    final String targetName = args.getUnchecked(0);
+                                    final int starsToSet = args.getUnchecked(1);
+                                    assert targetName != null;
+
+                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+
+                                    if (mlpPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                        return;
+                                    }
+
+                                    mlpPlayer.setStars(starsToSet);
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                                            playerManager.saveAction()
+                                    ));
+
+                                    sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s stars to " + starsToSet + "!"));
+                                })
+                        )
+                        .withSubcommand(new CommandAPICommand("get")
+                                .withArguments(new KnownPlayerNameArgument("player"))
+                                .executes((sender, args) -> {
+                                    final String targetName = args.getUnchecked(0);
+                                    assert targetName != null;
+
+                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+
+                                    if (mlpPlayer == null) {
+                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                        return;
+                                    }
+
+                                    sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + mlpPlayer.getStars() + " stars."));
                                 })
                         )
                 );

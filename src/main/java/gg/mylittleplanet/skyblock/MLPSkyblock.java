@@ -17,6 +17,7 @@ import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.database.MongoHandler;
+import gg.mylittleplanet.skyblock.economy.StarEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
@@ -42,10 +43,12 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
+import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
@@ -74,6 +77,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private Datastore mongoDatastore;
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
+
+    private final StarEconomy starEconomy = new StarEconomy();
 
     private RabbitManager rabbitManager;
     private EventBus<RemoteEvent> localEventBus;
@@ -104,6 +109,8 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onEnable() {
         this.gson = GsonHandler.withAnnotations().create();
 
+        Bukkit.getServicesManager().register(Economy.class, starEconomy, this, ServicePriority.High);
+
         this.initializeConfigClasses();
         this.serverId = MLPConfig.SERVER_ID.getValue();
 
@@ -125,6 +132,7 @@ public final class MLPSkyblock extends JavaPlugin {
             remoteEventBus.post(new RemoteServerStartEvent());
         });
 
+        // FIXME implement placeholderAPI support
         // FIXME what happens when player dies on the planet?
 
         // FIXME add a message that a planet member has joined the network
@@ -136,6 +144,8 @@ public final class MLPSkyblock extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        Bukkit.getServicesManager().unregister(Economy.class, starEconomy);
+
         this.saveData();
 
         remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
