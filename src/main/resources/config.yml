@@ -15,3 +15,12 @@ rabbitmq:
   username: guest
   password: guest
   events-exchange: mylittleplanet.events
+
+2fa:
+  item:
+    material: FILLED_MAP
+    display: "<color:#00FF00>2FA QR Code Map</color>"
+    lore:
+      - "<gray>Scan this QR code"
+      - "<gray>with your 2FA app to"
+      - "<gray>set up two-factor authentication."

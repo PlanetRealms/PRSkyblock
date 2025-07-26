@@ -2,16 +2,14 @@ package gg.mylittleplanet.skyblock.player.auth.two_factor_auth.item;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.MapImageRenderer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.MapMeta;
 import org.bukkit.map.MapRenderer;
@@ -31,16 +29,10 @@ import java.util.List;
 @UtilityClass
 public class QRCodeMapItem {
 
-    // FIXME make configurable
     public static @NotNull ItemStack getNew(@NotNull BufferedImage qrCodeImage) throws IOException {
-        final ItemStack mapItem = new ItemBuilder(Material.FILLED_MAP)
+        final ItemStack mapItem = MLPConfig.TwoFactorAuth.TWO_FA_ITEM.clone()
+                .builder()
                 .pdcKey(Key.INSTANCE, true)
-                .displayName(ColorUtils.color("<color:#00FF00>2FA QR Code Map</color>"))
-                .lore(List.of(
-                        ColorUtils.color("<gray>Scan this QR code"),
-                        ColorUtils.color("<gray>with your 2FA app to"),
-                        ColorUtils.color("<gray>set up two-factor authentication.")
-                ))
                 .hideFlags()
                 .build();
 

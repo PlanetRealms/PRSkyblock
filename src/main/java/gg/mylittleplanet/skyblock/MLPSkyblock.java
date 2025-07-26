@@ -133,9 +133,6 @@ public final class MLPSkyblock extends JavaPlugin {
             remoteEventBus.post(new RemoteServerStartEvent());
         });
 
-        // FIXME add a message that a planet member has joined the network
-        // FIXME add a message that a planet member has left the network
-
         // FIXME remove (just for testing)
         new Test();
 
