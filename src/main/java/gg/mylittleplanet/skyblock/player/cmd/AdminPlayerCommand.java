@@ -41,7 +41,6 @@ public class AdminPlayerCommand extends CommandAPICommand {
     private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
     private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
 
-    // FIXME this needs more fixes
     public AdminPlayerCommand() {
         super("adminplayer");
 
@@ -135,7 +134,6 @@ public class AdminPlayerCommand extends CommandAPICommand {
                         )
                 );
     }
-
 
     private void kickPlayer(CommandSender sender, UUID targetId, String targetName) {
         final String remotePlayerServer = playerManager.getServerByPlayerId(targetId);
