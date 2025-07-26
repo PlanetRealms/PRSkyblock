@@ -59,14 +59,18 @@ public class PlanetBinListener implements Listener {
                 final PlanetData planetData = planetInstance.getPlanetData();
 
                 final PlanetConfig planetConfig = planetData.getPlanetConfig();
-                if (item.getLocation().getY() < planetData.getPlanetConfig().binYLevel()) {
+                final PlanetBinConfig planetBinConfig = planetConfig.bin();
+
+                if (item.getLocation().getY() < planetBinConfig.getYLevel()) {
                     trackedItems.invalidate(entry.getKey());
                     itemToPlanet.invalidate(entry.getKey());
 
-                    planetData.getBinnedItems().add(new BinnedItem(
-                            item.getItemStack().clone(),
-                            System.currentTimeMillis() + planetConfig.binItemExpiryMillis()
-                    ));
+                    synchronized (planetData.getBinnedItemsLock()) {
+                        planetData.getBinnedItems().add(new BinnedItem(
+                                item.getItemStack().clone(),
+                                System.currentTimeMillis() + planetBinConfig.getItemExpiryMillis()
+                        ));
+                    }
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                             item.remove()

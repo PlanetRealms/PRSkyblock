@@ -32,6 +32,7 @@ public class PlanetData {
     private @NotNull Map<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
     private @NotNull List<@NotNull BinnedItem> binnedItems;
+    private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
     private PlanetHome planetHome;
     private int planetPoints;
