@@ -65,15 +65,16 @@ public class TwoFactorAuthCommand extends CommandAPICommand {
 
                                 // Give the player the map
                                 final PlayerInventory inventory = sender.getInventory();
-                                final int mapSlot = inventory.firstEmpty();
+                                int mapSlot = inventory.firstEmpty();
                                 if (mapSlot == -1) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_2FA_FULL_INV.getValue()));
                                     sounds.get("player-2fa-full-inventory").play(sender);
                                     return;
-                                }
+                                } else if (mapSlot > 8)
+                                    // if there is no empty slot in the hotbar just default to the first slot
+                                    mapSlot = 0;
+
                                 inventory.setItem(mapSlot, mapItem);
-                                // FIXME improve this and keep it within range of 0-8
-                                //   and if there is an item already just hold onto it and then give it back
                                 inventory.setHeldItemSlot(mapSlot);
 
                                 final Location location = sender.getLocation().clone();
