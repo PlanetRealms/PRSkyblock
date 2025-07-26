@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.player;
 
-import dev.morphia.annotations.*;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.Indexed;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;

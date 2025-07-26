@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.player.deferred_messages;
 
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Id;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

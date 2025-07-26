@@ -37,8 +37,4 @@ public class MLPConfig {
         public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.password");
         public static final ConfigProperty<String> EVENTS_EXCHANGE = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.events-exchange");
     }
-
-    public static class TwoFactorAuth {
-        public static final ConfigItemBuilder TWO_FA_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("2fa.item"));
-    }
 }

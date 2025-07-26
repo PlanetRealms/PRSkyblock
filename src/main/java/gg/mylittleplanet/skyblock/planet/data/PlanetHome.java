@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
-import gg.mylittleplanet.skyblock.database.type.LocationData;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -2,9 +2,9 @@ package gg.mylittleplanet.skyblock.planet;
 
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;

@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -40,7 +39,6 @@ public class AdminPlayerCommand extends CommandAPICommand {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final RemoteServerMessenger remoteServerMessenger = INSTANCE.getRemoteServerMessenger();
     private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
-    private final Player2FADataManager player2FADataManager = INSTANCE.getPlayer2FADataManager();
 
     public AdminPlayerCommand() {
         super("adminplayer");
@@ -96,12 +94,10 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                     planetInvitesManager.getInvitesForRecipient(targetId).forEach(invite ->
                                             planetInvitesManager.removeValue(invite.getPlanetId(), invite)
                                     );
-                                    player2FADataManager.remove(targetId);
 
                                     playerManager.saveAction();
                                     planetDataManager.saveAction();
                                     planetInvitesManager.saveAction();
-                                    player2FADataManager.saveAction();
 
                                     try {
                                         slimeLoader.deleteWorld(targetId.toString());

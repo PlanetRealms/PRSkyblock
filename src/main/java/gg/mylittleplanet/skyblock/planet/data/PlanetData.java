@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.database.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

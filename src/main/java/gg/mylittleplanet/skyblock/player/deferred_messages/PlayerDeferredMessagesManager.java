@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.deferred_messages;
 
-import dev.morphia.Datastore;
-import dev.morphia.query.filters.Filters;
-import gg.mylittleplanet.skyblock.database.MongoDataMapListManager;
+import gg.mylittleplanet.morphia.query.filters.Filters;
+import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.toolkit.mongo.MongoDataMapListManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 

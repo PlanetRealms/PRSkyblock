@@ -27,13 +27,13 @@
           "<gray>Click to go to the next page"
         ]
       },
-        "previousPageButton": {
-            "material": "ARROW",
-            "display": "<gray>Previous Page",
-            "lore": [
-            "<gray>Click to go to the previous page"
-            ]
-        }
+      "previousPageButton": {
+        "material": "ARROW",
+        "display": "<gray>Previous Page",
+        "lore": [
+          "<gray>Click to go to the previous page"
+        ]
+      }
     }
   }
 }

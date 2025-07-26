@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
 import com.google.common.cache.CacheBuilder;
-import dev.morphia.Datastore;
+import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.database.MongoDataMapManager;
+import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;

@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock;
 import com.google.gson.Gson;
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
-import dev.morphia.Datastore;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.event.EventSubscriber;
@@ -12,11 +11,12 @@ import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
+import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.database.MongoHandler;
 import gg.mylittleplanet.skyblock.economy.StarEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
@@ -30,8 +30,6 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
-import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
@@ -40,6 +38,7 @@ import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
+import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
@@ -89,8 +88,6 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private PlanetConfigManager planetConfigManager;
 
-    private Player2FADataManager player2FADataManager;
-    private TwoFactorAuthService twoFactorAuthService;
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
@@ -116,7 +113,15 @@ public final class MLPSkyblock extends JavaPlugin {
         this.serverId = MLPConfig.SERVER_ID.getValue();
 
         this.initializeSlimeWorldManager();
-        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia();
+        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
+                MongoDB.URI.getValue(),
+                MongoDB.HOST.getValue(),
+                MongoDB.PORT.getValue(),
+                MongoDB.USERNAME.getValue(),
+                MongoDB.PASSWORD.getValue(),
+                MongoDB.AUTH.getValue(),
+                MongoDB.DATABASE.getValue()
+        );
         this.initializeManagers();
 
         this.loadData();
@@ -187,8 +192,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
-        this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
-        this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.planetManager = new PlanetManager(this);
         this.remoteServerMessenger = new RemoteServerMessenger(this);
