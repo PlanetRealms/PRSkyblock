@@ -23,6 +23,7 @@ import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
+import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -140,6 +141,8 @@ public final class MLPSkyblock extends JavaPlugin {
 
         // FIXME remove (just for testing)
         new Test();
+
+        new MLPPlaceholderHook().register();
     }
 
     @Override
