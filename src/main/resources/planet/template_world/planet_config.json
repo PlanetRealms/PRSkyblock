@@ -38,7 +38,18 @@
   },
   "sizeUpgrades": {
     "1": {
-      "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem"
+      "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem",
+      "requirements": [
+        {
+          "type": "PLANET_POINTS",
+          "amount": 1000,
+          "metDescription": "<green>✔ 1000 Planet Points",
+          "notMetDescription": "<red>✘ 1000 Planet Points"
+        }
+      ],
+      "actions": [
+        // FIXME continue here
+      ]
     },
     "2": {
       "schematicFile": "/planet/template_world/upgrade_schems/planet3.schem"

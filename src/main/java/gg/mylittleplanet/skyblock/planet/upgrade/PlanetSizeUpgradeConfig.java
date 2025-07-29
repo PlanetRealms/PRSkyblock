@@ -12,7 +12,7 @@ import java.util.Map;
 @Getter
 @RequiredArgsConstructor
 public final class PlanetSizeUpgradeConfig {
-    private final @NotNull Map<Integer, PlanetSizeUpgrade> upgrades;
+    private final @NotNull Map<@NotNull Integer, @NotNull PlanetSizeUpgrade> upgrades;
 
     /**
      * Returns the maximum size of the planet based on the size upgrades.

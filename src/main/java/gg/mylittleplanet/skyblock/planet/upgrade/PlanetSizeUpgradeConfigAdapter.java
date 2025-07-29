@@ -1,21 +1,22 @@
 package gg.mylittleplanet.skyblock.planet.upgrade;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.google.gson.*;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
+import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirementFactory;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 
@@ -47,7 +48,24 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
                 continue;
             }
 
-            upgrades.put(level, new PlanetSizeUpgrade(clipboard));
+            final List<PlanetRequirement> requirements = new ArrayList<>();
+            final JsonArray requirementsJson = upgradeJson.getAsJsonArray("requirements");
+            if (requirementsJson != null) {
+                for (JsonElement requirementElement : requirementsJson) {
+                    final JsonObject requirementEntry = requirementElement.getAsJsonObject();
+                    final String requirementType = requirementEntry.get("type").getAsString();
+                    final PlanetRequirement requirement = PlanetRequirementFactory.createRequirement(requirementType, requirementEntry);
+
+                    if (requirement == null) {
+                        MLPSkyblock.INSTANCE.getLogger().log(Level.WARNING, "Unknown requirement type: " + requirementType);
+                        continue;
+                    }
+
+                    requirements.add(requirement);
+                }
+            }
+
+            upgrades.put(level, new PlanetSizeUpgrade(clipboard, requirements));
         }
 
         return new PlanetSizeUpgradeConfig(upgrades);
