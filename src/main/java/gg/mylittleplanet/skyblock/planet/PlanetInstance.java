@@ -1,13 +1,25 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
+import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.WorldEdit;
+import com.sk89q.worldedit.WorldEditException;
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.function.operation.Operation;
+import com.sk89q.worldedit.function.operation.Operations;
+import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.logging.Level;
 
 /**
  * Represents a running instance of a planet.
@@ -78,5 +91,43 @@ public class PlanetInstance {
 
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
         return this.getPlanetData().getOnlineMembers(includeOwner);
+    }
+
+    public boolean upgradeIslandSize() {
+        final PlanetData planetData = this.getPlanetData();
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final PlanetSizeUpgradeConfig upgradeConfig = config.sizeUpgrades();
+        final int nextUpgrade = planetData.getPlanetLevel() + 1;
+
+        if (nextUpgrade > upgradeConfig.getMaxSize()) {
+            System.out.println("MAX SIZE");
+            return false; // No more upgrades available
+        }
+
+        final Clipboard clipboard = upgradeConfig.getUpgrades().get(nextUpgrade).schematic();
+
+        // FIXME should be ran async
+        final World bukkitWorld = worldInstance.getBukkitWorld();
+        final Location spawnLoc = bukkitWorld.getSpawnLocation().clone();
+        final com.sk89q.worldedit.world.World adaptedWorld = BukkitAdapter.adapt(worldInstance.getBukkitWorld());
+        try (EditSession editSession = WorldEdit.getInstance().newEditSession(adaptedWorld)) {
+            final Operation operation = new ClipboardHolder(clipboard)
+                    .createPaste(editSession)
+                    .to(BlockVector3.at(spawnLoc.getBlockX(), spawnLoc.getBlockY(), spawnLoc.getBlockZ()))
+                    .ignoreAirBlocks(true)
+                    .copyBiomes(true)
+                    .copyEntities(true)
+                    .build();
+
+            try {
+                Operations.complete(operation);
+            } catch (WorldEditException e) {
+                MLPSkyblock.INSTANCE.getLogger().log(Level.SEVERE, "Failed to paste upgrade schematic for planet: " + this.planetId, e);
+                return false;
+            }
+        }
+
+        planetData.setPlanetLevel(planetData.getPlanetLevel() + 1);
+        return true;
     }
 }

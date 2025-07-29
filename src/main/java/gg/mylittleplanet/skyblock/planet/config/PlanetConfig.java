@@ -1,10 +1,11 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents the configuration for each planet template
  */
-public record PlanetConfig(@NotNull PlanetBinConfig bin) {
+public record PlanetConfig(@NotNull PlanetBinConfig bin, @NotNull PlanetSizeUpgradeConfig sizeUpgrades) {
 }

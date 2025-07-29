@@ -1,0 +1,19 @@
+package gg.mylittleplanet.skyblock;
+
+import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+
+@MLPCommand
+public class TestCommand extends CommandAPICommand {
+
+    public TestCommand() {
+        super("test");
+
+        this.executesPlayer((sender, args) -> {
+            final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
+
+            System.out.println("UPGRADED = " + planetInstance.upgradeIslandSize());
+        });
+    }
+}

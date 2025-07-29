@@ -1,0 +1,191 @@
+{
+  "bin": {
+    "yLevel": 20,
+    "itemExpiryMillis": 60000,
+    "expiryTimeFormat": "yyyy-MM-dd HH:mm:ss",
+    "gui": {
+      "title": "<red>Planet's Bin",
+      "binItemAppendLore": [
+        "",
+        "<white>Expires at: <red><expiry_time>",
+        "",
+        "<gray>Left-Click to take the item",
+        "<gray>Right-Click to delete it"
+      ],
+      "clearBinButton": {
+        "material": "BARRIER",
+        "display": "<red>Clear Bin",
+        "lore": [
+          "<gray>Shift-Click to clear",
+          "<dark_gray>the entire bin"
+        ]
+      },
+      "nextPageButton": {
+        "material": "ARROW",
+        "display": "<gray>Next Page",
+        "lore": [
+          "<gray>Click to go to the next page"
+        ]
+      },
+      "previousPageButton": {
+        "material": "ARROW",
+        "display": "<gray>Previous Page",
+        "lore": [
+          "<gray>Click to go to the previous page"
+        ]
+      }
+    }
+  },
+  "sizeUpgrades": {
+    "1": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem"
+    },
+    "2": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet3.schem"
+    },
+    "3": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet4.schem"
+    },
+    "4": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet5.schem"
+    },
+    "5": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet6.schem"
+    },
+    "6": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet7.schem"
+    },
+    "7": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet8.schem"
+    },
+    "8": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet9.schem"
+    },
+    "9": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet10.schem"
+    },
+    "10": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet11.schem"
+    },
+    "11": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet12.schem"
+    },
+    "12": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet13.schem"
+    },
+    "13": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet14.schem"
+    },
+    "14": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet15.schem"
+    },
+    "15": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet16.schem"
+    },
+    "16": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet17.schem"
+    },
+    "17": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet18.schem"
+    },
+    "18": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet19.schem"
+    },
+    "19": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet20.schem"
+    },
+    "20": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet21.schem"
+    },
+    "21": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet22.schem"
+    },
+    "22": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet23.schem"
+    },
+    "23": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet24.schem"
+    },
+    "24": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet25.schem"
+    },
+    "25": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet26.schem"
+    },
+    "26": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet27.schem"
+    },
+    "27": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet28.schem"
+    },
+    "28": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet29.schem"
+    },
+    "29": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet30.schem"
+    },
+    "30": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet31.schem"
+    },
+    "31": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet32.schem"
+    },
+    "32": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet33.schem"
+    },
+    "33": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet34.schem"
+    },
+    "34": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet35.schem"
+    },
+    "35": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet36.schem"
+    },
+    "36": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet37.schem"
+    },
+    "37": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet38.schem"
+    },
+    "38": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet39.schem"
+    },
+    "39": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet40.schem"
+    },
+    "40": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet41.schem"
+    },
+    "41": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet42.schem"
+    },
+    "42": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet43.schem"
+    },
+    "43": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet44.schem"
+    },
+    "44": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet45.schem"
+    },
+    "45": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet46.schem"
+    },
+    "46": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet47.schem"
+    },
+    "47": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet48.schem"
+    },
+    "48": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet49.schem"
+    },
+    "49": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet50.schem"
+    },
+    "50": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet51.schem"
+    }
+  }
+}

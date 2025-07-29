@@ -259,9 +259,11 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
-        this.planetConfigManager.loadAction(true);
         this.playerManager.loadAllPlayerNames();
         this.planetWorldManager.loadTemplateWorldsAsync();
+        taskScheduler.schedule(Tasks.async(this, ctx -> {
+            this.planetConfigManager.loadAction(true);
+        }));
     }
 
     private void saveData() {
