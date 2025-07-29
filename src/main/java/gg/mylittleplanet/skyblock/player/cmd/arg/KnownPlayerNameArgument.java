@@ -14,6 +14,13 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Custom argument containing all known player names.
+ * Player name is known if it exists in the database.
+ * If the player name is not known, an error is thrown
+ * and a sound is played to the player.
+ * The argument also provides suggestions for all known player names.
+ */
 public class KnownPlayerNameArgument extends CustomArgument<String, String> {
 
     public KnownPlayerNameArgument(@NotNull String nodeName) {

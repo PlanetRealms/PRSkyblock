@@ -3,19 +3,27 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Combines the usage of world and data managers to have a complete control over planets.
@@ -34,6 +42,54 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetWorldManager = plugin.getPlanetWorldManager();
     }
 
+    /**
+     * Returns the planet id for the player.
+     * This is done because a player can either have his own planet or be a member of a planet.
+     * The member planet is prioritized over the player's own planet.
+     * @return the UUID of the planet where the player is a member or their own planet if no member planets exist.
+     */
+    public @NotNull UUID getPlanetIdForPlayer(@NotNull MLPPlayer player) {
+        final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
+        return memberPlanetExists
+                ? player.getMemberPlanets().getFirst()
+                : player.getPlayerId();
+    }
+
+    /**
+     * Returns the members of a planet by its ID.
+     * We first check if the planet is managed remotely and if so, we retrieve the members from the remote data.
+     * If the planet is not managed remotely, we retrieve the members from the local cache or load it from the database.
+     *
+     * @param planetId the UUID of the planet
+     * @param includeOwner whether to include the owner of the planet in the returned set of members
+     * @return a set of UUIDs representing the members of the planet, or null if the planet does not exist
+     */
+    @Unmodifiable
+    public @Nullable Set<@NotNull UUID> getPlanetMembers(@NotNull UUID planetId, boolean includeOwner) {
+        final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+        final String remoteServer = INSTANCE.getRemotePlanetManager().getServerByPlanetId(planetId);
+        Set<UUID> planetMembers;
+        if (remoteServer != null) {
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
+            planetMembers = remotePlanetData.getMembers(includeOwner);
+        } else {
+            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
+
+            if (planetData == null)
+                return null;
+
+            planetMembers = planetData.getMembers(includeOwner);
+        }
+
+        return Set.copyOf(planetMembers);
+    }
+
+    /**
+     * Returns the instance from the world name. This is done by trying to parse the world name as a UUID.
+     * and then checking the local cache for the planet instance.
+     * @param worldName the name of the world, which is expected to be a UUID
+     * @return the PlanetInstance if it exists, or null if it does not
+     */
     public @Nullable PlanetInstance getInstanceFromWorld(@NotNull String worldName) {
         // world with UUID name are planet worlds
         try {
@@ -55,22 +111,25 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
 
-        return planetWorldManager.getPlanetWorldAsync(planetId)
-                .thenCompose(planetWorld -> {
-                    if (planetWorld == null)
-                        return CompletableFuture.completedFuture(null);
-
-                    final PlanetData planetData = planetDataManager.get(planetId);
+        return CompletableFuture.supplyAsync(() -> planetDataManager.get(planetId))
+                .thenCompose(planetData -> {
                     if (planetData == null)
                         return CompletableFuture.completedFuture(null);
 
-                    final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetData);
-                    this.add(planetId, planetInstance);
+                    // Compose with planet world retrieval
+                    return planetWorldManager.getPlanetWorldAsync(planetId)
+                            .thenCompose(planetWorld -> {
+                                if (planetWorld == null)
+                                    return CompletableFuture.completedFuture(null);
 
-                    // Fire the event
-                    new PlanetLoadEvent(planetInstance).callEvent();
+                                final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetId);
+                                this.add(planetId, planetInstance);
 
-                    return CompletableFuture.completedFuture(planetInstance);
+                                // Fire the event
+                                new PlanetLoadEvent(planetInstance).callEvent();
+
+                                return CompletableFuture.completedFuture(planetInstance);
+                            });
                 })
                 .exceptionally(ex -> {
                     logger.log(Level.SEVERE, "Failed to resolve planet with ID: " + planetId, ex);
@@ -93,7 +152,12 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     if (world == null)
                         return CompletableFuture.completedFuture(null);
 
-                    final PlanetInstance planetInstance = new PlanetInstance(world, planetData);
+                    planetData.setPlanetHome(new PlanetHome(
+                            LocationData.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation()),
+                            true
+                    ));
+
+                    final PlanetInstance planetInstance = new PlanetInstance(world, planetId);
                     this.add(planetId, planetInstance);
 
                     // Save the planet data to the cache and database
@@ -130,6 +194,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                 // the planet can be unloaded if there are no online members except the leaving player
                 if (onlineMembers == 0) {
+                    new PlanetShutdownEvent(planetInstance).callEvent();
+
                     planetDataManager.saveValue(planetData);
                     planetDataManager.removeFromCache(playerId);
 
@@ -137,8 +203,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     this.remove(playerId);
 
-                    new PlanetShutdownEvent(planetInstance).callEvent();
-                    logger.info("Shut down planet with ID: " + planetData);
+                    logger.info("Shut down planet with ID: " + planetId);
                 }
             });
         }

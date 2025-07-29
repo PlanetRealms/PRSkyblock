@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
 import com.google.common.cache.CacheBuilder;
-import dev.morphia.Datastore;
+import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.database.MongoDataMapManager;
+import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -44,7 +44,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     }
 
     @Override
-    protected UUID extractKeyFromValue(PlanetData value) {
+    protected @NotNull UUID extractKeyFromValue(@NotNull PlanetData value) {
         return value.getPlanetId();
     }
 
@@ -57,6 +57,12 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         );
     }
 
+    /**
+     * Retrieves all planets that involve a specific player. The player is either a member or the owner of the planet.
+     *
+     * @param playerId The UUID of the player to check.
+     * @return A set of PlanetData objects that involve the specified player.
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull PlanetData> getPlanetsInvolvingPlayer(@NotNull UUID playerId) {
         return this.getValues().stream()

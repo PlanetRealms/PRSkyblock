@@ -1,10 +1,11 @@
 package gg.mylittleplanet.skyblock.planet.invite;
 
-import dev.morphia.Datastore;
-import dev.morphia.query.MorphiaCursor;
-import dev.morphia.query.filters.Filters;
+import gg.mylittleplanet.morphia.query.MorphiaCursor;
+import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.database.MongoDataMapListManager;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.toolkit.mongo.MongoDataMapListManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,6 +16,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * MongoDB-backed manager for PlanetInvites entities using Morphia.
+ * Stores invites in a map where the key is the planet ID and the value is a list of PlanetInvite objects.
  */
 public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetInvite> {
 
@@ -34,6 +36,9 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
         this.runExpireTask();
     }
 
+    /**
+     * Schedules a task to periodically check for expired invites and remove them from the database.
+     */
     private void runExpireTask() {
         INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(INSTANCE, 0L, 20L, ctx -> {
             final Map<UUID, List<PlanetInvite>> expiredInvites = new HashMap<>();
@@ -51,7 +56,7 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
             if (!expiredInvites.isEmpty()) {
                 expiredInvites.forEach((key, value) ->
                         value.forEach(planetInvite ->
-                                this.removeFromList(key, planetInvite)
+                                this.removeValue(key, planetInvite)
                         )
                 );
             }
@@ -68,22 +73,6 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
     @Override
     public void scheduleSaving(@NotNull Runnable saveAction) {
         // all saves are done manually
-    }
-
-    public boolean removeFromList(@NotNull UUID key, @NotNull UUID recipientId) {
-        final List<PlanetInvite> values = super.get(key);
-        if (values == null)
-            return false;
-
-        final boolean result = values.removeIf(invite -> invite.getRecipientId().equals(recipientId));
-        if (result) {
-            this.modifiedKeys.add(key);
-            if (values.isEmpty()) {
-                super.remove(key);
-                deletedKeys.add(key);
-            }
-        }
-        return result;
     }
 
     /**
@@ -133,7 +122,27 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      * @return List of PlanetInvite objects for the specified player
      */
     public @NotNull List<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID playerId) {
+        this.unLoadInvitesForRecipient(playerId);
         return this.loadInvitesByField("recipientId", playerId);
+    }
+
+    /**
+     * Unloads all planet invites for a specific recipient by removing them from the cache.
+     * Invites for planets which are still loaded will not be uncached because the planet might still use them
+     * When the planet is shutdown it will uncache all its invites with it.
+     *
+     * @param playerId The UUID of the recipient whose invites should be unloaded
+     */
+    public void unLoadInvitesForRecipient(@NotNull UUID playerId) {
+        final PlanetManager planetManager = INSTANCE.getPlanetManager();
+        this.getMap().entrySet().stream()
+                // don't uncache invites for planets that are still loaded
+                .filter(entry -> !planetManager.has(entry.getKey()))
+                .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
+                .forEach(entry -> {
+                    if (entry.getValue().isEmpty())
+                        this.removeFromCache(entry.getKey());
+                });
     }
 
     /**
@@ -143,18 +152,28 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      * @return List of PlanetInvite objects sent by the specified player
      */
     public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
+        this.unLoadInvitesForSender(senderId);
         return this.loadInvitesByField("senderId", senderId);
     }
 
-    public void unCacheInvitesForPlayer(@NotNull UUID playerId) {
+    /**
+     * Unloads all planet invites for a specific sender by removing them from the cache.
+     * Invites for planets which are still loaded will not be uncached because the planet might still use them
+     * When the planet is shutdown it will uncache all it's invites with it.
+     *
+     * @param senderId The UUID of the sender whose invites should be unloaded
+     */
+    public void unLoadInvitesForSender(@NotNull UUID senderId) {
+        final PlanetManager planetManager = INSTANCE.getPlanetManager();
         this.getMap().entrySet().stream()
-                .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
+                // don't uncache invites for planets that are still loaded
+                .filter(entry -> !planetManager.has(entry.getKey()))
+                .filter(entry -> entry.getValue().removeIf(invite -> invite.getSenderId().equals(senderId)))
                 .forEach(entry -> {
                     if (entry.getValue().isEmpty())
                         this.removeFromCache(entry.getKey());
                 });
     }
-
 
     /**
      * Retrieves all invites for a specific recipient from the cached map.

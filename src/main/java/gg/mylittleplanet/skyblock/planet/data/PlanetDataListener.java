@@ -2,8 +2,9 @@ package gg.mylittleplanet.skyblock.planet.data;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.event.PlayerPlanetLeaveEvent;
+import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -22,6 +23,9 @@ public class PlanetDataListener implements Listener {
         final PlanetData planetData = planet.getPlanetData();
 
         // Save the player's location when they leave the planet
-        planetData.getSavedPlayerLocations().put(player.getPlayerId(), event.getLastPlayerLocation());
+        planetData.getSavedPlayerLocations().put(
+                player.getPlayerId(),
+                LocationData.fromBukkitLocation(event.getLastPlayerLocation())
+        );
     }
 }

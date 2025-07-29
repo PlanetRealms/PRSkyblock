@@ -1,0 +1,68 @@
+package gg.mylittleplanet.skyblock.planet.remote.listener;
+
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerJoinEvent;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.jetbrains.annotations.NotNull;
+
+import java.time.Duration;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPRemoteListener(eventType = RemotePlanetPlayerJoinEvent.class)
+public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber<RemotePlanetPlayerJoinEvent> {
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+
+    // waiting for the player to actually join the server
+    private final Cache<UUID, UUID> playerJoinCache = CacheBuilder.newBuilder()
+            .maximumSize(100)
+            .expireAfterAccess(Duration.ofSeconds(30))
+            .build();
+
+    @Override
+    public void onEvent(@NotNull RemotePlanetPlayerJoinEvent event) {
+        final UUID playerId = event.getPlayerId();
+        final UUID planetId = event.getPlanetId();
+
+        final Player bukkitPlayer = Bukkit.getPlayer(playerId);
+        if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
+            // Player is not online, we will warp them when they join
+            playerJoinCache.put(playerId, planetId);
+            return;
+        }
+
+        // Player is online, warp them immediately
+        this.joinPlayer(bukkitPlayer, planetId);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerJoin(PlayerJoinEvent event) {
+        final Player player = event.getPlayer();
+        final UUID playerId = player.getUniqueId();
+
+        // Check if the player is in the join cache
+        final UUID planetId = playerJoinCache.getIfPresent(playerId);
+        if (planetId == null) return;
+
+        this.joinPlayer(player, planetId);
+    }
+
+    private void joinPlayer(@NotNull Player player, @NotNull UUID planetId) {
+        // This method is used to warp the player to the specified planet
+        planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+            if (planet == null) return;
+
+            planet.joinPlayer(player);
+        });
+    }
+}

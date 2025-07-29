@@ -1,0 +1,48 @@
+package gg.mylittleplanet.skyblock.planet.remote.listener;
+
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerLeaveEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handlePlayerLeavePlanet;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutPlanetLeave;
+
+@MLPRemoteListener(eventType = RemotePlanetPlayerLeaveEvent.class)
+public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePlanetPlayerLeaveEvent> {
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+    @Override
+    public void onEvent(@NotNull RemotePlanetPlayerLeaveEvent event) {
+        final UUID playerId = event.getPlayerId();
+        final UUID planetId = event.getPlanetId();
+
+        // if the event is not meant for this server, we just notify the members of the remote planet
+        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+
+            notifyMembersAboutPlanetLeave(
+                    remotePlanetData.getMembers(true),
+                    playerId,
+                    planetOwnerName,
+                    false
+            );
+            return;
+        }
+
+        // if the planet is handled here, we can remove the player from the planet data here
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        handlePlayerLeavePlanet(planetData, playerId);
+    }
+}

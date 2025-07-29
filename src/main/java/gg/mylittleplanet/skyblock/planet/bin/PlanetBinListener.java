@@ -1,0 +1,102 @@
+package gg.mylittleplanet.skyblock.planet.bin;
+
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+/**
+ * Listens for item drops and pickups on planets, managing items that fall below the bin level.
+ * Items that fall below the bin level are removed and added to the planet's binned items.
+ */
+@MLPListener
+public class PlanetBinListener implements Listener {
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final Cache<UUID, Item> trackedItems = CacheBuilder.newBuilder()
+            .expireAfterWrite(Duration.ofMinutes(15))
+            .build();
+    private final Cache<UUID, UUID> itemToPlanet = CacheBuilder.newBuilder()
+            .expireAfterWrite(Duration.ofMinutes(15))
+            .build();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+
+    public PlanetBinListener() {
+        this.runCheckTask();
+    }
+
+    private void runCheckTask() {
+        taskScheduler.schedule(Tasks.timerAsync(INSTANCE, 0, 5, ctx -> {
+            for (Map.Entry<UUID, Item> entry : trackedItems.asMap().entrySet()) {
+                final Item item = entry.getValue();
+                if (!item.isValid() || item.isDead()) {
+                    trackedItems.invalidate(entry.getKey());
+                    itemToPlanet.invalidate(entry.getKey());
+                    continue;
+                }
+
+                final UUID planetUUID = itemToPlanet.getIfPresent(entry.getKey());
+                if (planetUUID == null) continue;
+                final PlanetInstance planetInstance = planetManager.get(planetUUID);
+                if (planetInstance == null) continue;
+                final PlanetData planetData = planetInstance.getPlanetData();
+
+                final PlanetConfig planetConfig = planetData.getPlanetConfig();
+                final PlanetBinConfig planetBinConfig = planetConfig.bin();
+
+                if (item.getLocation().getY() < planetBinConfig.getYLevel()) {
+                    trackedItems.invalidate(entry.getKey());
+                    itemToPlanet.invalidate(entry.getKey());
+
+                    synchronized (planetData.getBinnedItemsLock()) {
+                        planetData.getBinnedItems().add(new BinnedItem(
+                                item.getItemStack().clone(),
+                                System.currentTimeMillis() + planetBinConfig.getItemExpiryMillis()
+                        ));
+                    }
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                            item.remove()
+                    ));
+                }
+            }
+        }));
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onItemDrop(PlayerDropItemEvent event) {
+        final Player player = event.getPlayer();
+        final PlanetInstance planetInstance = planetManager.getInstanceFromWorld(player.getWorld().getName());
+        if (planetInstance == null) return;
+
+        final PlanetData planetData = planetInstance.getPlanetData();
+
+        Item droppedItem = event.getItemDrop();
+        trackedItems.put(droppedItem.getUniqueId(), droppedItem);
+        itemToPlanet.put(droppedItem.getUniqueId(), planetData.getPlanetId());
+    }
+
+    @EventHandler
+    private void onItemPickup(EntityPickupItemEvent event) {
+        UUID itemUUID = event.getItem().getUniqueId();
+        trackedItems.invalidate(itemUUID);
+        itemToPlanet.invalidate(itemUUID);
+    }
+}

@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -15,31 +14,23 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Custom argument for specifying a member of a planet.
+ * This argument checks if the player is a member of the planet and provides suggestions for valid members.
+ */
 public class PlanetMemberArgument extends CustomArgument<UUID, String> {
 
+    /**
+     * Constructs a new PlanetMemberArgument.
+     *
+     * @param includeOwner Whether to allow to input the planet owner as well
+     */
     public PlanetMemberArgument(boolean includeOwner) {
         super(new StringArgument("planetMember"), info -> {
             if (!(info.sender() instanceof Player bukkitPlayer))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLAYER_COMMAND_ONLY.getValue()
                 ));
-
-            final UUID playerId = bukkitPlayer.getUniqueId();
-            final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
-
-            final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
-            final PlanetData planetData = memberPlanetExists
-                    ? player.getMemberPlanets().getFirst()
-                    : INSTANCE.getPlanetDataManager().get(player.getPlayerId());
-
-            if (planetData == null)
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_NOT_CREATED.getValue()
-                ));
-
-            final Set<UUID> planetMembers = new HashSet<>(planetData.getMembers());
-            if (includeOwner)
-                planetMembers.add(planetData.getPlanetId());
 
             final String planetMemberName = info.input();
             final UUID planetMemberId = INSTANCE.getPlayerManager().getPlayerIdByName(planetMemberName);
@@ -49,6 +40,19 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                         MLPMessages.UNKNOWN_PLAYER.getValue(),
                         Placeholder.parsed("player", planetMemberName)
                 ));
+
+            final UUID playerId = bukkitPlayer.getUniqueId();
+            final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
+            final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
+
+            final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
+            // planet is not created
+            if (planetMembers == null) {
+                INSTANCE.getSounds().get("planet-not-created").play(bukkitPlayer);
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
+                        MLPMessages.PLANET_NOT_CREATED.getValue()
+                ));
+            }
 
             if (!planetMembers.contains(planetMemberId)) {
                 INSTANCE.getSounds().get("planet-player-not-member").play(bukkitPlayer);
@@ -67,18 +71,11 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
 
             return CompletableFuture.supplyAsync(() -> {
                 final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player.getUniqueId());
+                final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
 
-                final boolean memberPlanetExists = !mlpPlayer.getMemberPlanets().isEmpty();
-                final PlanetData planetData = memberPlanetExists
-                        ? mlpPlayer.getMemberPlanets().getFirst()
-                        : INSTANCE.getPlanetDataManager().get(player.getUniqueId());
-
-                if (planetData == null) return Collections.emptyList();
-
-                final Set<UUID> planetMembers = new HashSet<>(planetData.getMembers());
-
-                if (includeOwner)
-                    planetMembers.add(planetData.getPlanetId());
+                final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
+                if (planetMembers == null)
+                    return Collections.emptyList();
 
                 return planetMembers.stream()
                         .map(INSTANCE.getPlayerManager()::getPlayerNameById)

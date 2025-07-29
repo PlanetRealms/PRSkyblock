@@ -1,6 +1,9 @@
 package gg.mylittleplanet.skyblock.gson;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -16,6 +19,13 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.UUID;
+
+/**
+ * Utility class for creating and configuring a GsonBuilder with custom adapters for various types.
+ * This class provides methods to create a new GsonBuilder instance with specific serialization settings
+ * and registered type adapters
+ */
 @UtilityClass
 public class GsonHandler {
 
@@ -29,10 +39,14 @@ public class GsonHandler {
                 .registerTypeAdapter(BoundingBox.class, new BoundingBoxAdapter())
                 .registerTypeHierarchyAdapter(Component.class, new ComponentAdapter())
                 .registerTypeAdapter(ConfigItemBuilder.class, new ConfigItemBuilderAdapter())
-                .registerTypeAdapter(Location.class, new LocationAdapter())
+                .registerTypeAdapter(Location.class, new LocationAdapter(false, false))
                 .registerTypeHierarchyAdapter(Sign.class, new SignAdapter())
                 .registerTypeAdapter(ProtectedRegion.class, new WGRegionAdapter())
-                .registerTypeHierarchyAdapter(World.class, new WorldAdapter());
+                .registerTypeHierarchyAdapter(World.class, new WorldAdapter())
+                .registerTypeAdapter(
+                        TypeToken.getParameterized(BiMap.class, UUID.class, String.class).getType(),
+                        new BiMapAdapter<>(HashBiMap::create, UUID.class, String.class)
+                );
     }
 
     public static @NotNull GsonBuilder withAnnotations() {

@@ -1,23 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.config.ConfigProperty;
-import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.toolkit.file.FileLoader;
-import org.bukkit.configuration.file.YamlConfiguration;
+import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
+import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
-
-@ConfigPropertyClass
-public class PlanetConfig {
-    public static final YamlConfiguration CONFIG_FILE;
-
-    static {
-        final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/planet_config.yml"));
-        CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
-    }
-
-    public static class PlanetInvite {
-        public static final ConfigProperty<Integer> EXPIRE_TIME = new ConfigProperty<>(CONFIG_FILE, "planet-invite.expire-time");
-    }
+/**
+ * Represents the configuration for each planet template
+ */
+public record PlanetConfig(@NotNull PlanetBinConfig bin) {
 }

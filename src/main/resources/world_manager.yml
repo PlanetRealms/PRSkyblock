@@ -10,5 +10,5 @@ mongodb:
 
 spawn-world-name: "world"
 
-start-world-names:
+template-world-names:
   - "start_world"

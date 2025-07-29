@@ -1,16 +1,24 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Id;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.*;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 
+/**
+ * Represents the modifiable data of a planet.
+ * This class is what's stored in the database for each planet when it's not in use.
+ */
 @Entity(value = "planets", useDiscriminator = false)
 @Getter
 @Setter
@@ -21,10 +29,12 @@ public class PlanetData {
     @Id
     private @NotNull UUID planetId;
     private @NotNull String templateName;
-    private @NotNull Map<@NotNull UUID, @NotNull Location> savedPlayerLocations;
+    private @NotNull Map<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
     private @NotNull Set<@NotNull UUID> members;
-    // if null the planet doesn't have any public warp
-    private @Nullable PlanetWarp planetWarp;
+    private @NotNull List<@NotNull BinnedItem> binnedItems;
+    private transient final Object binnedItemsLock = new Object();
+    // will be set later when the planet world is created
+    private PlanetHome planetHome;
     private int planetPoints;
     // used to determine next upgrade
     private int planetLevel;
@@ -34,11 +44,13 @@ public class PlanetData {
         this.templateName = templateName;
         this.savedPlayerLocations = new HashMap<>();
         this.members = new HashSet<>();
-        this.planetWarp = null; // No public warp by default
+        this.binnedItems = new ArrayList<>();
+        this.planetHome = null;
         this.planetPoints = 0;
         this.planetLevel = 0;
     }
 
+    @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembers(boolean includeOwner) {
         if (includeOwner) {
             Set<UUID> allMembers = new HashSet<>(members);
@@ -62,6 +74,14 @@ public class PlanetData {
                 onlineMembers.add(owner);
         }
         return onlineMembers;
+    }
+
+    public @NotNull PlanetConfig getPlanetConfig() {
+        final PlanetConfigManager planetConfigManager = MLPSkyblock.INSTANCE.getPlanetConfigManager();
+
+        return planetConfigManager.getOrThrow(templateName,
+            () -> new IllegalStateException("Planet config not found for template world: " + templateName)
+        );
     }
 
     @Override

@@ -1,0 +1,64 @@
+package gg.mylittleplanet.skyblock.planet.remote.listener;
+
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerInviteRemoveEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
+
+@MLPRemoteListener(eventType = RemotePlanetPlayerInviteRemoveEvent.class)
+public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<RemotePlanetPlayerInviteRemoveEvent> {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
+
+    @Override
+    public void onEvent(@NotNull RemotePlanetPlayerInviteRemoveEvent event) {
+        final PlanetInvite invite = event.getInvite();
+        final UUID planetId = event.getPlanetId();
+
+        final UUID inviteRecipientId = invite.getRecipientId();
+        final Player recipient = Bukkit.getPlayer(inviteRecipientId);
+        if (recipient != null) {
+            // load the invites for the recipient on this server again to reflect the removal of the invite
+            planetInvitesManager.loadInvitesForRecipient(inviteRecipientId);
+        }
+
+        // if this server doesn't have the planet loaded, just notify the members of the planet on this server
+        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
+            final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
+            final UUID inviteSenderId = invite.getSenderId();
+
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+
+            notifyMembersAboutInviteRemove(
+                    remotePlanetData.getMembers(true),
+                    inviteSenderId,
+                    inviteRecipientName,
+                    false
+            );
+
+            return;
+        }
+
+        // if the planet is loaded on this server, handle the invite removal here
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        handleDeInvite(planetData, invite);
+    }
+}

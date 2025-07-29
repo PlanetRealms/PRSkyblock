@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player;
 
-import dev.morphia.annotations.*;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.Indexed;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -14,7 +14,7 @@ import java.util.*;
 
 /**
  * Represents a player in the MLP Skyblock system.
- * This class is used to store player data
+ * This class is used to store player data in the database and manage player-related operations.
  */
 @Entity(value = "players", useDiscriminator = false)
 @Getter
@@ -28,10 +28,7 @@ public class MLPPlayer {
     @Indexed
     private String playerName;
     // A set of planets this player is a member of
-    @Reference
-    private @NotNull List<@NotNull PlanetData> memberPlanets;
-    private @NotNull List<@NotNull PlanetInvite> pendingInvites = new ArrayList<>();
-    // FIXME finish this
+    private @NotNull List<@NotNull UUID> memberPlanets;
     private int stars;
 
     public MLPPlayer(@NotNull UUID playerId) {

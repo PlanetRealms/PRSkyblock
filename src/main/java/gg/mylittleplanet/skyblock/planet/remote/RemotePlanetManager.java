@@ -1,0 +1,188 @@
+package gg.mylittleplanet.skyblock.planet.remote;
+
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
+import gg.mylittleplanet.toolkit.data.DataMapManager;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+/**
+ * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
+ * This is useful when we want to check if a planet is already loaded on another server
+ */
+@RequiredArgsConstructor
+public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
+    private final @NotNull RemoteServerMessenger messenger;
+
+    /**
+     * Adds a planet to the set of planets associated with the given key.
+     *
+     * @param key   the key to associate with the planet
+     * @param value the planet data to add
+     * @return true if the planet was added, false if it was already present and was replaced
+     */
+    public boolean add(@NotNull String key, @NotNull RemotePlanetData value) {
+        final Set<RemotePlanetData> set = this.getOrAdd(key, HashSet::new);
+
+        // First remove any existing planet with the same ID
+        final boolean removedOld = set.removeIf(existingPlanet -> existingPlanet.getPlanetId().equals(value.getPlanetId()));
+
+        // Then add the new planet data
+        set.add(value);
+
+        return !removedOld;
+    }
+
+    /**
+     * Removes a planet from the set of planets associated with the given key.
+     * If the set becomes empty, the key is removed from the map.
+     *
+     * @param key   the key to remove the planet from
+     * @param value the planet ID to remove
+     * @return true if the planet was removed, false if it was not found
+     */
+    public boolean removeByPlanetId(@NotNull String key, @NotNull UUID value) {
+        final Set<RemotePlanetData> planets = this.get(key);
+        if (planets == null)
+            return false; // No planets associated with the key
+
+        final boolean removed = planets.removeIf(planetData -> planetData.getPlanetId().equals(value));
+        if (planets.isEmpty())
+            this.remove(key); // Remove the key if no planets are left
+        return removed;
+    }
+
+    /**
+     * Returns the server name associated with the given planet ID.
+     *
+     * @param value the UUID of the planet
+     * @return the server name if found, or null if no server is managing the planet
+     */
+    public @Nullable String getServerByPlanetId(@NotNull UUID value) {
+        return this.getKeys().stream()
+                .filter(key -> this.get(key).stream()
+                        .anyMatch(planetData -> planetData.getPlanetId().equals(value)))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Returns the RemotePlanetData associated with the given planet ID on the specified remote server.
+     *
+     * @param remoteServer the name of the remote server
+     * @param value the UUID of the planet
+     * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by the remote server
+     */
+    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull String remoteServer, @NotNull UUID value) {
+        final Set<RemotePlanetData> planets = this.get(remoteServer);
+        if (planets == null) return null;
+
+        return planets.stream()
+                .filter(planetData -> planetData.getPlanetId().equals(value))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Returns the RemotePlanetData associated with the given planet ID across all remote servers.
+     *
+     * @param value the UUID of the planet
+     * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by any remote server
+     */
+    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
+        return this.getValues().stream()
+                .flatMap(Set::stream)
+                .filter(planetData -> planetData.getPlanetId().equals(value))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player join.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player joining.
+     */
+    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        messenger.sendToServer(player, remoteServer);
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId()), remoteServer);
+    }
+
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player warp.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player warping.
+     */
+    public void warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        messenger.sendToServer(player, remoteServer);
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId(), remoteServer));
+    }
+
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player leaving the planet.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player leaving.
+     */
+    public void leaveRemovePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(planetId, player.getUniqueId(), remoteServer));
+    }
+
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player accepting the invite.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player accepting the invite.
+     */
+    public void acceptRemotePlanetInvite(@NotNull PlanetInvite invite, @NotNull String remoteServer) {
+        final UUID planetId = invite.getPlanetId();
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetId, invite.getRecipientId(), remoteServer, invite));
+    }
+
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player declining the invite.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player declining the invite.
+     */
+    public void inviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
+                planetId,
+                player.getUniqueId(),
+                invite,
+                remoteServer
+        ));
+    }
+
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player removing the invite.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player removing the invite.
+     */
+    public void deInviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
+                planetId,
+                player.getUniqueId(),
+                invite,
+                remoteServer
+        ));
+    }
+
+    /**
+     * Sends an event to all remote servers while specifying the remote server to which should handle the player kick.
+     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player being kicked.
+     */
+    public void kickRemotePlanetPlayer(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, senderId, targetPlayerId, remoteServer));
+    }
+}

@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.invite;
 
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Id;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,5 +35,12 @@ public final class PlanetInvite {
      */
     public boolean isExpired() {
         return System.currentTimeMillis() > expiryTimestamp;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof PlanetInvite that)) return false;
+        return planetId.equals(that.planetId);
     }
 }

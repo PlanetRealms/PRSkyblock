@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock;
 import com.google.gson.Gson;
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
-import dev.morphia.Datastore;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.event.EventSubscriber;
@@ -12,32 +11,44 @@ import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
+import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.database.MongoHandler;
+import gg.mylittleplanet.skyblock.economy.StarEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
-import gg.mylittleplanet.skyblock.message_queue.*;
+import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
+import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.planet.RemotePlanetMessenger;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.Player2FADataManager;
-import gg.mylittleplanet.skyblock.player.auth.two_factor_auth.TwoFactorAuthService;
+import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
+import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
+import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
+import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
+import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
@@ -51,6 +62,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
+import java.util.stream.Collectors;
 
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
@@ -66,21 +78,24 @@ public final class MLPSkyblock extends JavaPlugin {
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
 
+    private final StarEconomy starEconomy = new StarEconomy();
+
     private RabbitManager rabbitManager;
     private EventBus<RemoteEvent> localEventBus;
     private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
     private RemoteEventBus remoteEventBus;
     private RemoteListener rabbitListener;
 
-    private Player2FADataManager player2FADataManager;
-    private TwoFactorAuthService twoFactorAuthService;
+    private PlanetConfigManager planetConfigManager;
+
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
-    private RemotePlanetMessenger remotePlanetMessenger;
+    private RemoteServerMessenger remoteServerMessenger;
     private RemotePlanetManager remotePlanetManager;
+    private PlayerDeferredMessagesManager playerDeferredMessagesManager;
 
     @Override
     public void onLoad() {
@@ -92,11 +107,21 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onEnable() {
         this.gson = GsonHandler.withAnnotations().create();
 
+        Bukkit.getServicesManager().register(Economy.class, starEconomy, this, ServicePriority.High);
+
         this.initializeConfigClasses();
         this.serverId = MLPConfig.SERVER_ID.getValue();
 
         this.initializeSlimeWorldManager();
-        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia();
+        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
+                MongoDB.URI.getValue(),
+                MongoDB.HOST.getValue(),
+                MongoDB.PORT.getValue(),
+                MongoDB.USERNAME.getValue(),
+                MongoDB.PASSWORD.getValue(),
+                MongoDB.AUTH.getValue(),
+                MongoDB.DATABASE.getValue()
+        );
         this.initializeManagers();
 
         this.loadData();
@@ -109,16 +134,26 @@ public final class MLPSkyblock extends JavaPlugin {
             MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
             CustomBlockData.registerListener(this);
+
+            remoteEventBus.post(new RemoteServerStartEvent());
         });
 
-        // FIXME create a message database that gets sent the next time the player joins
-        // FIXME next work on upgrades/bin system
-        // FIXME what happens when player dies on the planet?
+        // FIXME remove (just for testing)
+        new Test();
+
+        new MLPPlaceholderHook().register();
     }
 
     @Override
     public void onDisable() {
+        Bukkit.getServicesManager().unregister(Economy.class, starEconomy);
+
         this.saveData();
+
+        remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
+                .map(Entity::getUniqueId)
+                .collect(Collectors.toSet())
+        ));
 
         try {
             rabbitManager.shutdown();
@@ -153,15 +188,15 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
-        this.player2FADataManager = new Player2FADataManager(this, mongoDatastore);
-        this.twoFactorAuthService = new TwoFactorAuthService("MyLittlePlanet Skyblock");
-        this.playerManager = new MLPPlayerManager(this,  mongoDatastore);
+        this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.planetManager = new PlanetManager(this);
-        this.remotePlanetMessenger = new RemotePlanetMessenger(this);
-        this.remotePlanetManager = new RemotePlanetManager(remotePlanetMessenger);
+        this.remoteServerMessenger = new RemoteServerMessenger(this);
+        this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
+        this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -224,8 +259,9 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
+        this.planetConfigManager.loadAction(true);
         this.playerManager.loadAllPlayerNames();
-        this.planetWorldManager.loadStartWorldsAsync();
+        this.planetWorldManager.loadTemplateWorldsAsync();
     }
 
     private void saveData() {

@@ -36,7 +36,7 @@ import java.util.logging.Logger;
  *
  * <p><b>Usage:</b></p>
  * <ol>
- *   <li>Call {@link #loadStartWorldsAsync()} during plugin initialization</li>
+ *   <li>Call {@link #loadTemplateWorldsAsync()} during plugin initialization</li>
  *   <li>Use {@link #getPlanetWorldAsync(UUID)} to retrieve/create player worlds</li>
  * </ol>
  *
@@ -60,9 +60,9 @@ public class PlanetWorldManager {
     private final @NotNull MongoLoader slimeLoader;
     private final @NotNull AdvancedSlimePaperAPI slimePaperAPI;
     @Getter
-    private final @NotNull Map<String, SlimeWorld> startWorlds = new HashMap<>();
-    private final CountDownLatch startWorldLoadLatch = new CountDownLatch(1);
-    private volatile boolean startWorldsLoaded = false;
+    private final @NotNull Map<String, SlimeWorld> templateWorlds = new HashMap<>();
+    private final CountDownLatch templateWorldLoadLatch = new CountDownLatch(1);
+    private volatile boolean templateWorldsLoaded = false;
 
     public PlanetWorldManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
@@ -77,10 +77,10 @@ public class PlanetWorldManager {
      * This method should be called during plugin initialization to ensure
      * that start worlds are available before any player operations.
      */
-    public void loadStartWorldsAsync() {
+    public void loadTemplateWorldsAsync() {
         taskScheduler.schedule(Tasks.async(plugin, ctx -> {
             try {
-                final List<String> worldNames = WorldManagerConfig.START_WORLD_NAMES.getValue();
+                final List<String> worldNames = WorldManagerConfig.TEMPLATE_WORLD_NAMES.getValue();
 
                 if (worldNames.isEmpty()) {
                     logger.severe("No start world templates configured!");
@@ -92,23 +92,23 @@ public class PlanetWorldManager {
                 for (String worldName : worldNames) {
                     try {
                         SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, worldName, true, new SlimePropertyMap());
-                        startWorlds.put(worldName, world);
-                        logger.info("Successfully loaded start world: " + worldName);
+                        templateWorlds.put(worldName, world);
+                        logger.info("Successfully loaded start world template: " + worldName);
                         successfullyLoaded++;
                     } catch (CorruptedWorldException | IOException | UnknownWorldException | NewerFormatException e) {
-                        logger.log(Level.WARNING, "Failed to load start world '" + worldName + "': " + e.getMessage());
+                        logger.log(Level.WARNING, "Failed to load start world template '" + worldName + "': " + e.getMessage());
                     }
                 }
 
                 if (successfullyLoaded == worldNames.size()) {
-                    startWorldsLoaded = true;
-                    logger.info("Successfully loaded all start worlds: " + startWorlds.keySet());
+                    templateWorldsLoaded = true;
+                    logger.info("Successfully loaded all start worlds templates: " + templateWorlds.keySet());
                 } else {
-                    logger.severe("Failed to load any start worlds!");
+                    logger.severe("Failed to load any start world templates!");
                     Bukkit.getPluginManager().disablePlugin(plugin);
                 }
             } finally {
-                startWorldLoadLatch.countDown();
+                templateWorldLoadLatch.countDown();
             }
         }));
     }
@@ -130,10 +130,10 @@ public class PlanetWorldManager {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 // Wait until start worlds are loaded
-                startWorldLoadLatch.await();
+                templateWorldLoadLatch.await();
 
-                if (!startWorldsLoaded) {
-                    logger.warning("Start worlds failed to load, cannot load player planet: " + uuid);
+                if (!templateWorldsLoaded) {
+                    logger.warning("Start worlds templates failed to load, cannot load player planet: " + uuid);
                     return null;
                 }
 
@@ -147,7 +147,7 @@ public class PlanetWorldManager {
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                logger.log(Level.WARNING, "Thread interrupted while waiting for start worlds", e);
+                logger.log(Level.WARNING, "Thread interrupted while waiting for start worlds templates", e);
                 return null;
             }
         }).thenCompose(world -> {
@@ -174,16 +174,24 @@ public class PlanetWorldManager {
         });
     }
 
+    /**
+     * Asynchronously creates a new planet world for a player using a specified template.
+     * This method clones a start world template and loads it as the player's world.
+     *
+     * @param uuid          The UUID of the player for whom the planet world is created
+     * @param templateName  The name of the start world template to use
+     * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if creation fails
+     */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
         // First do the async work
         return CompletableFuture.supplyAsync(() -> {
             try {
-                if (!startWorldsLoaded || startWorlds.isEmpty()) {
-                    logger.warning("No start worlds are loaded, cannot create player planet: " + uuid);
+                if (!templateWorldsLoaded || templateWorlds.isEmpty()) {
+                    logger.warning("No start worlds templates are loaded, cannot create player planet: " + uuid);
                     return null;
                 }
 
-                final SlimeWorld selectedTemplate = startWorlds.get(templateName);
+                final SlimeWorld selectedTemplate = templateWorlds.get(templateName);
 
                 if (selectedTemplate == null) {
                     logger.warning("Selected start world template '" + templateName + "' does not exist.");
