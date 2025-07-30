@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.requirement;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import gg.mylittleplanet.skyblock.planet.points.PlanetPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.requirement.impl.PlanetPointsRequirement;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
@@ -24,7 +24,7 @@ public class PlanetRequirementFactory {
 
         return switch (type.toUpperCase()) {
             case "PLANET_POINTS": {
-                final PlanetPointsSource source = PlanetPointsSource.valueOf(requirementData.get("source").getAsString().toUpperCase());
+                final PlanetPointsSourceType source = PlanetPointsSourceType.valueOf(requirementData.get("source").getAsString().toUpperCase());
                 final int points = requirementData.get("amount").getAsInt();
                 yield new PlanetPointsRequirement(metDescription, notMetDescription, notMetActions, source, points);
             }

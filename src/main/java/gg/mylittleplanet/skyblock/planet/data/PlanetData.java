@@ -7,7 +7,9 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
-import gg.mylittleplanet.skyblock.planet.points.PlanetPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -15,6 +17,7 @@ import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -39,7 +42,7 @@ public class PlanetData {
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
     private PlanetHome planetHome;
-    private @NotNull Map<@NotNull PlanetPointsSource, @NotNull Integer> planetPoints;
+    private @NotNull Map<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> planetPoints;
     // used to determine next upgrade
     private int planetLevel;
 
@@ -50,7 +53,7 @@ public class PlanetData {
         this.members = new HashSet<>();
         this.binnedItems = new ArrayList<>();
         this.planetHome = null;
-        this.planetPoints = new EnumMap<>(PlanetPointsSource.class);
+        this.planetPoints = new EnumMap<>(PlanetPointsSourceType.class);
         this.planetLevel = 0;
     }
 
@@ -62,16 +65,22 @@ public class PlanetData {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public void setPlanetPoints(@NotNull PlanetPointsSource source, int planetPoints) {
-        this.planetPoints.put(source, this.planetPoints.getOrDefault(source, 0) + planetPoints);
+    public <T extends PlanetPointsContext> void addPlanetPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
+        // Get or create the source instance
+        final PlanetPointsSource<T> sourceInstance = (PlanetPointsSource<T>) this.planetPoints.computeIfAbsent(
+                source,
+                k -> source.getNewSourceSupplier().get()
+        );
 
-        // Notify the remote event bus about the update
+        // Delegate to the specific source to handle the context
+        sourceInstance.addPoints(context);
+
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public int getPlanetPoints(@NotNull PlanetPointsSource source) {
-        return this.planetPoints.getOrDefault(source, 0);
+    public @Nullable PlanetPointsSource<?> getPlanetPoints(@NotNull PlanetPointsSourceType source) {
+        return this.planetPoints.get(source);
     }
 
     public void setPlanetLevel(int planetLevel) {
@@ -112,7 +121,7 @@ public class PlanetData {
         final PlanetConfigManager planetConfigManager = MLPSkyblock.INSTANCE.getPlanetConfigManager();
 
         return planetConfigManager.getOrThrow(templateName,
-            () -> new IllegalStateException("Planet config not found for template world: " + templateName)
+                () -> new IllegalStateException("Planet config not found for template world: " + templateName)
         );
     }
 

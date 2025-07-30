@@ -104,7 +104,11 @@ public class PlanetWorldManager {
                     templateWorldsLoaded = true;
                     logger.info("Successfully loaded all start worlds templates: " + templateWorlds.keySet());
                 } else {
-                    logger.severe("Failed to load any start world templates, disabling plugin.");
+                    logger.severe(
+                            "Failed to load any start world templates, disabling plugin. " +
+                            "YOU CAN IGNORE ANY ERRORS AFTER THIS POINT AS THEY MIGHT NOT BE RELEVANT. " +
+                            "First solve this issue."
+                    );
                     Bukkit.getPluginManager().disablePlugin(plugin);
                 }
             } finally {
