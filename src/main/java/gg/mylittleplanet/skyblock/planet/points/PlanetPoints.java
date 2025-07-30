@@ -10,15 +10,16 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-
-@Getter
 @AllArgsConstructor
-@NoArgsConstructor // No-args constructor for Morphia
+@NoArgsConstructor
+@Getter
 public class PlanetPoints {
     private Map<String, PlanetPointsSource<?>> sources;
 
     @SuppressWarnings("unchecked")
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType sourceType, @NotNull T context) {
+        System.out.println("SOURCES = " + sources);
+
         // Get or create the source instance
         final PlanetPointsSource<T> sourceInstance = (PlanetPointsSource<T>) sources.computeIfAbsent(
                 sourceType.name(),

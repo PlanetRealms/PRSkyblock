@@ -184,11 +184,9 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void initializeMongoDatastore() {
-        final CodecRegistry defaultRegistry = MongoHandler.getCodecRegistry();
-        final CodecRegistry allRegistries = CodecRegistries.fromRegistries(
-                defaultRegistry,
+        final CodecRegistry codecRegistry = MongoHandler.getCodecRegistry(codecs ->
                 CodecRegistries.fromCodecs(
-                        new PlanetPointsSourceCodec<>(defaultRegistry)
+                        new PlanetPointsSourceCodec<>(codecs)
                 )
         );
 
@@ -200,7 +198,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 MongoDB.PASSWORD.getValue(),
                 MongoDB.AUTH.getValue(),
                 MongoDB.DATABASE.getValue(),
-                allRegistries
+                codecRegistry
         );
     }
 

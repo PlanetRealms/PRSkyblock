@@ -27,6 +27,7 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
 
         if (value instanceof BlocksBrokenSource blocksBrokenSource) {
             writer.writeName("blocksBroken");
+            System.out.println("SERIALIZE MAP = " + blocksBrokenSource.getBlocksBroken());
             registry.get(Map.class).encode(writer, blocksBrokenSource.getBlocksBroken(), encoderContext);
         }
 
@@ -42,6 +43,7 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
         final PlanetPointsSource<T> source = (PlanetPointsSource<T>) switch (type) {
             case BLOCKS_BROKEN -> {
                 final Map<String, Integer> blocksBroken = registry.get(Map.class).decode(reader, decoderContext);
+                System.out.println("DESERIALIZED MAP = " + blocksBroken);
                 yield new BlocksBrokenSource(blocksBroken);
             }
         };
