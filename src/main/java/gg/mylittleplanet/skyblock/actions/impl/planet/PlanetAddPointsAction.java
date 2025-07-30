@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.actions.impl.planet;
 import gg.mylittleplanet.skyblock.actions.CustomAction;
 import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPointsSource;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,10 +17,11 @@ public class PlanetAddPointsAction extends CustomAction<PlanetActionContext> {
         final Player player = contextType.getPlayer().getOnlinePlayer();
         if (player == null) return false;
 
-        final int points = Integer.parseInt(args[0]);
+        final PlanetPointsSource source = PlanetPointsSource.valueOf(args[0].toUpperCase());
+        final int points = Integer.parseInt(args[1]);
 
         final PlanetInstance planet = contextType.getPlanetInstance();
-        planet.getPlanetData().setPlanetPoints(planet.getPlanetData().getPlanetPoints() + points);
+        planet.getPlanetData().setPlanetPoints(source, planet.getPlanetData().getPlanetPoints(source) + points);
         return true;
     }
 

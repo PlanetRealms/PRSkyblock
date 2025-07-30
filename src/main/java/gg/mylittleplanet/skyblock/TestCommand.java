@@ -15,7 +15,7 @@ public class TestCommand extends CommandAPICommand {
             final MLPPlayer player = MLPSkyblock.INSTANCE.getPlayerManager().get(sender.getUniqueId());
             final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
 
-            System.out.println("UPGRADED = " + planetInstance.upgradeIslandSize(player));
+            planetInstance.upgradeIslandSize(player).thenAccept(result -> System.out.println("Upgrade result: " + result));
         });
     }
 }

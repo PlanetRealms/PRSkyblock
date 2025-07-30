@@ -42,6 +42,7 @@
       "requirements": [
         {
           "type": "PLANET_POINTS",
+          "source": "BLOCKS_BROKEN",
           "amount": 1000,
           "metDescription": "<green>✔ 1000 Planet Points",
           "notMetDescription": "<red>✘ 1000 Planet Points",

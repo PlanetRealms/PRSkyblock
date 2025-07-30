@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -38,7 +39,7 @@ public class PlanetData {
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
     private PlanetHome planetHome;
-    private int planetPoints;
+    private @NotNull Map<@NotNull PlanetPointsSource, @NotNull Integer> planetPoints;
     // used to determine next upgrade
     private int planetLevel;
 
@@ -49,7 +50,7 @@ public class PlanetData {
         this.members = new HashSet<>();
         this.binnedItems = new ArrayList<>();
         this.planetHome = null;
-        this.planetPoints = 0;
+        this.planetPoints = new EnumMap<>(PlanetPointsSource.class);
         this.planetLevel = 0;
     }
 
@@ -61,12 +62,16 @@ public class PlanetData {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public void setPlanetPoints(int planetPoints) {
-        this.planetPoints = planetPoints;
+    public void setPlanetPoints(@NotNull PlanetPointsSource source, int planetPoints) {
+        this.planetPoints.put(source, this.planetPoints.getOrDefault(source, 0) + planetPoints);
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    public int getPlanetPoints(@NotNull PlanetPointsSource source) {
+        return this.planetPoints.getOrDefault(source, 0);
     }
 
     public void setPlanetLevel(int planetLevel) {
