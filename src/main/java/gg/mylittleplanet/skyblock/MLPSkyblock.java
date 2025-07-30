@@ -12,6 +12,7 @@ import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
@@ -88,6 +89,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private PlanetConfigManager planetConfigManager;
 
+    private CustomActionManager customActionManager;
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetDataManager planetDataManager;
@@ -188,6 +190,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);

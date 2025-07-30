@@ -10,11 +10,15 @@ import java.util.List;
  * Represents a single upgrade for a planet.
  * Each upgrade is a step in the progression of a planet with a schematic being pasted
  */
-public record PlanetSizeUpgrade(@NotNull Clipboard schematic, @NotNull List<@NotNull PlanetRequirement> requirements) {
+public record PlanetSizeUpgrade(@NotNull Clipboard schematic,
+                                @NotNull List<@NotNull PlanetRequirement> requirements,
+                                @NotNull List<@NotNull String> actionsForInitiator,
+                                @NotNull List<@NotNull String> actionsForMembers
+) {
 
     public enum Result {
         SUCCESS,
-        FAILED_REQUIREMENTS,
+        REQUIREMENTS_NOT_MET,
         MAX_SIZE_REACHED,
         FAILED_UNEXPECTED
     }

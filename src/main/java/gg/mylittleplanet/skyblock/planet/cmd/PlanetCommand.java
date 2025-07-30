@@ -192,9 +192,6 @@ public class PlanetCommand extends CommandAPICommand {
                                     // Notify members on remote servers about the warp set
                                     final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
-                                    // the planet data has changed, we need to notify other servers about it
-                                    remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
-
                                     // this will notify the remote servers about the home set so they can
                                     // notify the planet members on that server about it
                                     remoteEventBus.post(new RemotePlanetPlayerSetHomeEvent(

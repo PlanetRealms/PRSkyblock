@@ -3,9 +3,12 @@ package gg.mylittleplanet.skyblock.planet.data;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.*;
 import org.bukkit.Bukkit;
@@ -48,6 +51,30 @@ public class PlanetData {
         this.planetHome = null;
         this.planetPoints = 0;
         this.planetLevel = 0;
+    }
+
+    public void setPlanetHome(@NotNull PlanetHome planetHome) {
+        this.planetHome = planetHome;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    public void setPlanetPoints(int planetPoints) {
+        this.planetPoints = planetPoints;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    public void setPlanetLevel(int planetLevel) {
+        this.planetLevel = planetLevel;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     @Unmodifiable

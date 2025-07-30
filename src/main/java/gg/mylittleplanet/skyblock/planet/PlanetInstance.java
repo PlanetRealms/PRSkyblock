@@ -10,12 +10,16 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.skyblock.actions.CustomActionManager;
+import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
+import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -26,6 +30,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -98,7 +103,7 @@ public class PlanetInstance {
         return this.getPlanetData().getOnlineMembers(includeOwner);
     }
 
-    public @NotNull CompletableFuture<@NotNull Result> upgradeIslandSize() {
+    public @NotNull CompletableFuture<@NotNull Result> upgradeIslandSize(@NotNull MLPPlayer initiator) {
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetSizeUpgradeConfig upgradeConfig = config.sizeUpgrades();
@@ -109,10 +114,22 @@ public class PlanetInstance {
 
         final PlanetSizeUpgrade upgrade = upgradeConfig.getUpgrades().get(nextUpgrade);
 
+        final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
+
         // check requirements
-        if (upgrade.requirements().stream()
-                .anyMatch(requirement -> !requirement.isMet(this))
-        ) return CompletableFuture.completedFuture(Result.FAILED_REQUIREMENTS);
+        boolean anyNotMet = false;
+        for (final PlanetRequirement requirement : upgrade.requirements()) {
+            if (!requirement.isMet(this)) {
+                anyNotMet = true;
+                actionManager.runAction(
+                        new PlanetActionContext(initiator, this),
+                        requirement.getNotMetActions(),
+                        new HashMap<>()
+                );
+            }
+        }
+        if (anyNotMet)
+            return CompletableFuture.completedFuture(Result.REQUIREMENTS_NOT_MET);
 
         final CompletableFuture<Result> future = new CompletableFuture<>();
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
@@ -142,6 +159,21 @@ public class PlanetInstance {
             planetData.setPlanetLevel(planetData.getPlanetLevel() + 1);
             future.complete(Result.SUCCESS);
         }));
+
+        // run the actions
+        actionManager.runAction(
+                new PlanetActionContext(initiator, this),
+                upgrade.actionsForInitiator(),
+                new HashMap<>()
+        );
+        this.getOnlineMembers(true).forEach(member -> {
+            final MLPPlayer mlpMember = INSTANCE.getPlayerManager().get(member.getUniqueId());
+            actionManager.runAction(
+                    new PlanetActionContext(mlpMember, this),
+                    upgrade.actionsForMembers(),
+                    new HashMap<>()
+            );
+        });
 
         return future;
     }

@@ -65,7 +65,14 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
                 }
             }
 
-            upgrades.put(level, new PlanetSizeUpgrade(clipboard, requirements));
+            final List<String> actionsForInitiator = upgradeJson.getAsJsonArray("actionsForInitiator").asList().stream()
+                    .map(JsonElement::getAsString)
+                    .toList();
+            final List<String> actionsForMembers = upgradeJson.getAsJsonArray("actionsForMembers").asList().stream()
+                    .map(JsonElement::getAsString)
+                    .toList();
+
+            upgrades.put(level, new PlanetSizeUpgrade(clipboard, requirements, actionsForInitiator, actionsForMembers));
         }
 
         return new PlanetSizeUpgradeConfig(upgrades);
