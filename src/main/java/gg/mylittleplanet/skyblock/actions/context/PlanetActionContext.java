@@ -21,7 +21,7 @@ public class PlanetActionContext extends PlayerActionContext {
         super.addPlaceholders(runtimePlaceholders);
 
         runtimePlaceholders.put("planet_owner_uuid", planetInstance.getPlanetId().toString());
-        runtimePlaceholders.put("planet_points", String.valueOf(planetInstance.getPlanetData().getPlanetPoints()));
+        runtimePlaceholders.put("planet_points", String.valueOf(planetInstance.getPlanetData().getTotalPoints()));
         runtimePlaceholders.put("planet_level", String.valueOf(planetInstance.getPlanetData().getPlanetLevel()));
     }
 }

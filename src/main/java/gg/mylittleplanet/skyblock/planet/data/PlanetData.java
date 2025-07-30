@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
@@ -42,7 +43,8 @@ public class PlanetData {
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
     private PlanetHome planetHome;
-    private @NotNull Map<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> planetPoints;
+    @Getter(AccessLevel.NONE)
+    private @NotNull PlanetPoints planetPoints;
     // used to determine next upgrade
     private int planetLevel;
 
@@ -53,7 +55,7 @@ public class PlanetData {
         this.members = new HashSet<>();
         this.binnedItems = new ArrayList<>();
         this.planetHome = null;
-        this.planetPoints = new EnumMap<>(PlanetPointsSourceType.class);
+        this.planetPoints = new PlanetPoints(new HashMap<>());
         this.planetLevel = 0;
     }
 
@@ -65,22 +67,23 @@ public class PlanetData {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public <T extends PlanetPointsContext> void addPlanetPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
-        // Get or create the source instance
-        final PlanetPointsSource<T> sourceInstance = (PlanetPointsSource<T>) this.planetPoints.computeIfAbsent(
-                source,
-                k -> source.getNewSourceSupplier().get()
-        );
-
-        // Delegate to the specific source to handle the context
-        sourceInstance.addPoints(context);
+    public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
+        planetPoints.addPoints(source, context);
 
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public @Nullable PlanetPointsSource<?> getPlanetPoints(@NotNull PlanetPointsSourceType source) {
-        return this.planetPoints.get(source);
+    public int getPointsForSource(@NotNull PlanetPointsSourceType source) {
+        return planetPoints.getPointsForSource(source);
+    }
+
+    public @Nullable PlanetPointsSource<?> getPointsSource(@NotNull PlanetPointsSourceType source) {
+        return planetPoints.getSources().get(source);
+    }
+
+    public int getTotalPoints() {
+        return planetPoints.getTotalPoints();
     }
 
     public void setPlanetLevel(int planetLevel) {

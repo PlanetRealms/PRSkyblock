@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken;
 
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -9,7 +10,17 @@ import java.util.Map;
 
 @Getter
 public class BlocksBrokenSource extends PlanetPointsSource<BlocksBrokenContext> {
-    private final @NotNull Map<@NotNull String, @NotNull Integer> blocksBroken = new HashMap<>();
+    private final @NotNull Map<@NotNull String, @NotNull Integer> blocksBroken;
+
+    public BlocksBrokenSource() {
+        super(PlanetPointsSourceType.BLOCKS_BROKEN);
+        this.blocksBroken = new HashMap<>();
+    }
+
+    public BlocksBrokenSource(@NotNull Map<@NotNull String, @NotNull Integer> blocksBroken) {
+        super(PlanetPointsSourceType.BLOCKS_BROKEN);
+        this.blocksBroken = blocksBroken;
+    }
 
     @Override
     public int getTotalPoints() {

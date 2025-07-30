@@ -17,7 +17,9 @@ public class TestCommand extends CommandAPICommand {
             final MLPPlayer player = MLPSkyblock.INSTANCE.getPlayerManager().get(sender.getUniqueId());
             final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
 
-            planetInstance.getPlanetData().addPlanetPoints(PlanetPointsSourceType.BLOCKS_BROKEN, new BlocksBrokenContext(100, "DIRT"));
+            planetInstance.getPlanetData().addPoints(PlanetPointsSourceType.BLOCKS_BROKEN, new BlocksBrokenContext(100, "DIRT"));
+            System.out.println("POINS TOTAL = " + planetInstance.getPlanetData().getTotalPoints());
+            System.out.println("POINS SOURCE = " + planetInstance.getPlanetData().getPointsForSource(PlanetPointsSourceType.BLOCKS_BROKEN));
             //planetInstance.upgradeIslandSize(player).thenAccept(result -> System.out.println("Upgrade result: " + result));
         });
     }

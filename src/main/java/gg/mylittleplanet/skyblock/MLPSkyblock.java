@@ -29,6 +29,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -45,6 +46,8 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
 import net.milkbowl.vault.economy.Economy;
+import org.bson.codecs.configuration.CodecRegistries;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.HandlerList;
@@ -115,15 +118,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.serverId = MLPConfig.SERVER_ID.getValue();
 
         this.initializeSlimeWorldManager();
-        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
-                MongoDB.URI.getValue(),
-                MongoDB.HOST.getValue(),
-                MongoDB.PORT.getValue(),
-                MongoDB.USERNAME.getValue(),
-                MongoDB.PASSWORD.getValue(),
-                MongoDB.AUTH.getValue(),
-                MongoDB.DATABASE.getValue()
-        );
+        this.initializeMongoDatastore();
         this.initializeManagers();
 
         this.loadData();
@@ -185,6 +180,27 @@ public final class MLPSkyblock extends JavaPlugin {
                 WorldManagerConfig.MongoDB.HOST.getValue(),
                 WorldManagerConfig.MongoDB.PORT.getValue(),
                 WorldManagerConfig.MongoDB.URI.getValue()
+        );
+    }
+
+    private void initializeMongoDatastore() {
+        final CodecRegistry defaultRegistry = MongoHandler.getCodecRegistry();
+        final CodecRegistry allRegistries = CodecRegistries.fromRegistries(
+                defaultRegistry,
+                CodecRegistries.fromCodecs(
+                        new PlanetPointsSourceCodec<>(defaultRegistry)
+                )
+        );
+
+        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
+                MongoDB.URI.getValue(),
+                MongoDB.HOST.getValue(),
+                MongoDB.PORT.getValue(),
+                MongoDB.USERNAME.getValue(),
+                MongoDB.PASSWORD.getValue(),
+                MongoDB.AUTH.getValue(),
+                MongoDB.DATABASE.getValue(),
+                allRegistries
         );
     }
 
