@@ -29,6 +29,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPointsCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -78,6 +79,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private String serverId;
     private Gson gson;
     private MLPSounds sounds;
+    private CodecRegistry codecRegistry;
     private Datastore mongoDatastore;
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
@@ -184,9 +186,10 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void initializeMongoDatastore() {
-        final CodecRegistry codecRegistry = MongoHandler.getCodecRegistry(codecs ->
+        this.codecRegistry = MongoHandler.getCodecRegistry(codecs ->
                 CodecRegistries.fromCodecs(
-                        new PlanetPointsSourceCodec<>(codecs)
+                        new PlanetPointsSourceCodec<>(codecs),
+                        new PlanetPointsCodec()
                 )
         );
 
