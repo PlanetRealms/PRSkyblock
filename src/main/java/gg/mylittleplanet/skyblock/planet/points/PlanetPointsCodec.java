@@ -65,20 +65,19 @@ public class PlanetPointsCodec implements Codec<PlanetPoints> {
 
         writer.writeStartDocument();
 
-        if (value.getSources() != null) {
-            writer.writeName("sources");
-            writer.writeStartDocument();
+        writer.writeName("sources");
+        writer.writeStartDocument();
 
-            for (Map.Entry<PlanetPointsSourceType, PlanetPointsSource<?>> entry : value.getSources().entrySet()) {
-                writer.writeName(entry.getKey().name());
+        for (Map.Entry<PlanetPointsSourceType, PlanetPointsSource<?>> entry : value.getSources().entrySet()) {
+            writer.writeName(entry.getKey().name());
 
-                // Get the appropriate source codec
-                final Codec<PlanetPointsSource> sourceCodec = MLPSkyblock.INSTANCE.getCodecRegistry().get(PlanetPointsSource.class);
-                sourceCodec.encode(writer, entry.getValue(), encoderContext);
-            }
-
-            writer.writeEndDocument();
+            // Get the appropriate source codec
+            final Codec<PlanetPointsSource> sourceCodec = MLPSkyblock.INSTANCE.getCodecRegistry().get(PlanetPointsSource.class);
+            sourceCodec.encode(writer, entry.getValue(), encoderContext);
         }
+
+        writer.writeEndDocument();
+
 
         writer.writeEndDocument();
     }
