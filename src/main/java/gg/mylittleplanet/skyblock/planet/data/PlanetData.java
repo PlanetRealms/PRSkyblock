@@ -13,6 +13,8 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.*;
 import org.bukkit.Bukkit;
@@ -47,6 +49,7 @@ public class PlanetData {
     private @NotNull PlanetPoints planetPoints;
     // used to determine next upgrade
     private int planetLevel;
+    private @NotNull Map<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -57,6 +60,7 @@ public class PlanetData {
         this.planetHome = null;
         this.planetPoints = new PlanetPoints(new HashMap<>());
         this.planetLevel = 0;
+        this.settings = new HashMap<>();
     }
 
     public void setPlanetHome(@NotNull PlanetHome planetHome) {

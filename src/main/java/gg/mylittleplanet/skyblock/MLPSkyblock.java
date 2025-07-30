@@ -37,6 +37,7 @@ import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessage
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
+import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -189,7 +190,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.codecRegistry = MongoHandler.getCodecRegistry(codecs ->
                 CodecRegistries.fromCodecs(
                         new PlanetPointsSourceCodec<>(codecs),
-                        new PlanetPointsCodec()
+                        new PlanetPointsCodec(),
+                        new AbstractSettingCodec<>(codecs)
                 )
         );
 
