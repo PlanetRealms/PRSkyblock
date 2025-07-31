@@ -5,8 +5,11 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
@@ -52,7 +55,7 @@ public class PlanetSettingsGUI extends ChestGui {
 
     private void setSettingButtons() {
         settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
-            final AbstractSetting<?> setting = planetData.getSettings().get(settingImpl);
+            final AbstractSetting<?> setting = planetData.getSetting(settingImpl);
 
             final Map<String, PlanetSettingState> stateMap = config.states();
             final String itemState = setting.getStringRepresentation();
@@ -64,6 +67,10 @@ public class PlanetSettingsGUI extends ChestGui {
 
                 final Player clicker = (Player) event.getWhoClicked();
                 setting.setNextValue();
+
+                final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+                remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+
                 state.clickSound().play(clicker);
                 this.repopulate();
             }));

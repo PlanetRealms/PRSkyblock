@@ -14,7 +14,6 @@ import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
@@ -83,7 +82,7 @@ public class PlanetInstance {
 
         player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
-                () -> this.getPlanetData().getPlanetHome().location().toBukkitLocation()
+                () -> this.getPlanetData().getPlanetHomeLocation().toBukkitLocation()
         ));
         INSTANCE.getSounds().get("planet-home").play(player);
     }
@@ -94,8 +93,8 @@ public class PlanetInstance {
      * @param player the player to warp
      */
     public void warpPlayer(@NotNull Player player) {
-        final PlanetHome planetHome = this.getPlanetData().getPlanetHome();
-        final @Nullable Location homeLoc = planetHome.location().toBukkitLocation();
+        final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
+        final @Nullable Location homeLoc = planetHome.toBukkitLocation();
         player.teleportAsync(homeLoc);
     }
 

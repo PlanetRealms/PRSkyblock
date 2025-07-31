@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +37,7 @@ public final class RemotePlanetData {
         final PlanetInvitesManager invitesManager = MLPSkyblock.INSTANCE.getPlanetInvitesManager();
         return new RemotePlanetData(
                 planetData.getPlanetId(),
-                planetData.getPlanetHome() != null,
+                Boolean.TRUE.equals(planetData.getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue()),
                 planetData.getMembers(true),
                 invitesManager.get(planetData.getPlanetId()).stream()
                         .map(PlanetInvite::getRecipientId)

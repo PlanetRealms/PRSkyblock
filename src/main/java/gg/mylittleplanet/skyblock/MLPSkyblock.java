@@ -32,6 +32,7 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPointsCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
@@ -98,6 +99,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private CustomActionManager customActionManager;
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
+    private PlanetSettingsConfigManager planetSettingsConfigManager;
     private PlanetDataManager planetDataManager;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
@@ -191,7 +193,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 CodecRegistries.fromCodecs(
                         new PlanetPointsSourceCodec<>(codecs),
                         new PlanetPointsCodec(),
-                        new AbstractSettingCodec<>(codecs)
+                        new AbstractSettingCodec(codecs)
                 )
         );
 
@@ -212,6 +214,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
+        this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
@@ -281,9 +284,10 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
-        this.playerManager.loadAllPlayerNames();
         this.planetWorldManager.loadTemplateWorldsAsync();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
+            this.planetSettingsConfigManager.loadAction(true);
+            this.playerManager.loadAllPlayerNames();
             this.planetConfigManager.loadAction(true);
         }));
     }

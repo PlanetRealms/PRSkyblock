@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.setttings.type;
 
-import com.google.gson.reflect.TypeToken;
 import gg.mylittleplanet.skyblock.setttings.impl.BooleanSettings;
 import org.bson.BsonReader;
 import org.bson.BsonWriter;
@@ -10,7 +9,7 @@ import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecRegistry;
 
 @SuppressWarnings("unchecked")
-public class AbstractSettingCodec<T> implements Codec<AbstractSetting<T>> {
+public class AbstractSettingCodec implements Codec<AbstractSetting> {
     private final CodecRegistry registry;
 
     public AbstractSettingCodec(CodecRegistry registry) {
@@ -18,12 +17,12 @@ public class AbstractSettingCodec<T> implements Codec<AbstractSetting<T>> {
     }
 
     @Override
-    public AbstractSetting<T> decode(BsonReader reader, DecoderContext decoderContext) {
+    public AbstractSetting decode(BsonReader reader, DecoderContext decoderContext) {
         reader.readStartDocument();
 
         final String implString = reader.readString("impl");
         final AbstractSettingImpl impl = AbstractSettingImpl.valueOf(implString);
-        final T value = (T) registry.get(impl.getClazz()).decode(reader, decoderContext);
+        final Object value = registry.get(impl.getClazz()).decode(reader, decoderContext);
 
         reader.readEndDocument();
 
@@ -31,21 +30,21 @@ public class AbstractSettingCodec<T> implements Codec<AbstractSetting<T>> {
     }
 
     @Override
-    public void encode(BsonWriter writer, AbstractSetting<T> value, EncoderContext encoderContext) {
+    public void encode(BsonWriter writer, AbstractSetting value, EncoderContext encoderContext) {
         writer.writeStartDocument();
         writer.writeString("impl", value.getImpl().name());
         writer.writeName("value");
-        registry.get((Class<T>) value.getImpl().getClazz()).encode(writer, value.getValue(), encoderContext);
+        registry.get((Class) value.getImpl().getClazz()).encode(writer, value.getValue(), encoderContext);
         writer.writeEndDocument();
     }
 
     @Override
-    public Class<AbstractSetting<T>> getEncoderClass() {
-        return (Class<AbstractSetting<T>>) new TypeToken<AbstractSetting<T>>() {}.getRawType();
+    public Class<AbstractSetting> getEncoderClass() {
+        return AbstractSetting.class;
     }
 
-    private AbstractSetting<T> createSetting(AbstractSettingImpl impl, T value) {
-        return (AbstractSetting<T>) switch (impl) {
+    private AbstractSetting<?> createSetting(AbstractSettingImpl impl, Object value) {
+        return switch (impl) {
             case BOOLEAN -> new BooleanSettings((Boolean) value);
             // Add cases for other setting types as needed
         };

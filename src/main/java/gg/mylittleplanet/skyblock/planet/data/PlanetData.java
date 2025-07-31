@@ -44,11 +44,12 @@ public class PlanetData {
     private @NotNull List<@NotNull BinnedItem> binnedItems;
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
-    private PlanetHome planetHome;
+    private LocationData planetHomeLocation;
     @Getter(AccessLevel.NONE)
     private @NotNull PlanetPoints planetPoints;
     // used to determine next upgrade
     private int planetLevel;
+    @Getter(AccessLevel.NONE)
     private @NotNull Map<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
@@ -57,14 +58,14 @@ public class PlanetData {
         this.savedPlayerLocations = new HashMap<>();
         this.members = new HashSet<>();
         this.binnedItems = new ArrayList<>();
-        this.planetHome = null;
+        this.planetHomeLocation = null;
         this.planetPoints = new PlanetPoints(new HashMap<>());
         this.planetLevel = 0;
         this.settings = new HashMap<>();
     }
 
-    public void setPlanetHome(@NotNull PlanetHome planetHome) {
-        this.planetHome = planetHome;
+    public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
+        this.planetHomeLocation = planetHomeLocation;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
@@ -96,6 +97,18 @@ public class PlanetData {
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> AbstractSetting<T> getSetting(@NotNull PlanetSettingImpl settingImpl) {
+        final AbstractSetting<T> setting = (AbstractSetting<T>) settings.get(settingImpl);
+        if (setting == null) {
+            final AbstractSetting<T> newSetting = (AbstractSetting<T>) settingImpl.getDefaultValueSupplier().get();
+            settings.put(settingImpl, newSetting);
+            return newSetting;
+        }
+
+        return setting;
     }
 
     @Unmodifiable

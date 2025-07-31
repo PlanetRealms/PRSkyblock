@@ -23,6 +23,6 @@ public class RemotePlanetPlayerSetHomeListener implements EventSubscriber<Remote
         final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), event.getPlanetId());
 
         final Set<UUID> members = remotePlanetData.getMembers(true);
-        notifyMembersAboutHomeSet(members, playerId, event.getPlanetHome(), false);
+        notifyMembersAboutHomeSet(members, playerId, event.getHomeLocation(), false);
     }
 }

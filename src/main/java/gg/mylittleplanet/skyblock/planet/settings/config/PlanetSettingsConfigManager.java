@@ -21,8 +21,7 @@ public class PlanetSettingsConfigManager extends SavingDataMapManager<PlanetSett
                 plugin,
                 dataSavingManager,
                 gson,
-                // FIXME fix path
-                new File(plugin.getDataFolder(), "player/player-settings.json"),
+                new File(plugin.getDataFolder(), "planet/planet_settings.json"),
                 new TypeToken<Map<PlanetSettingImpl, PlanetSettingsConfig>>() {}.getType()
         );
     }

@@ -15,13 +15,13 @@ import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -171,11 +171,8 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     final PlanetData planetData = planet.getPlanetData();
 
-                                    final PlanetHome planetHome = new PlanetHome(
-                                            LocationData.fromBukkitLocation(planetHomeLoc),
-                                            planetData.getPlanetHome().publicHome()
-                                    );
-                                    planetData.setPlanetHome(planetHome);
+                                    final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
+                                    planetData.setPlanetHomeLocation(planetHome);
 
                                     final String planetOwnerName = playerManager.getPlayerNameById(planetId);
                                     sender.sendMessage(ColorUtils.color(
@@ -693,10 +690,10 @@ public class PlanetCommand extends CommandAPICommand {
     public static void notifyMembersAboutHomeSet(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
-            @NotNull PlanetHome planetHome,
+            @NotNull LocationData planetHome,
             boolean deferredMessages
     ) {
-        final Location planetHomeLoc = planetHome.location().toBukkitLocation();
+        final Location planetHomeLoc = planetHome.toBukkitLocation();
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final String senderName = playerManager.getPlayerNameById(callerId);
@@ -758,7 +755,7 @@ public class PlanetCommand extends CommandAPICommand {
         final PlanetData planetData = planet.getPlanetData();
 
         // planet home is not public
-        if (!planetData.getPlanetHome().publicHome()) {
+        if (Boolean.FALSE.equals(planetData.getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
             bukkitPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
                     Placeholder.parsed("planet_owner", targetName)
