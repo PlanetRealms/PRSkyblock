@@ -9,7 +9,7 @@
           "pitch": 1.0
         },
         "item": {
-          "material": "ENDER_PEARL",
+          "material": "LIME_STAINED_GLASS_PANE",
           "display": "<color:#ab5641>Public Home (Warp) (<green>PUBLIC</green>)</color>",
           "lore": [
             "<gray>Allows others to warp to the planet's home</gray>",
@@ -25,7 +25,7 @@
           "pitch": 1.0
         },
         "item": {
-          "material": "ENDER_PEARL",
+          "material": "RED_STAINED_GLASS_PANE",
           "display": "<color:#ab5641>Public Home (Warp) (<red>PRIVATE</red>)</color>",
           "lore": [
             "<gray>Allows others to warp to the planet's home</gray>",

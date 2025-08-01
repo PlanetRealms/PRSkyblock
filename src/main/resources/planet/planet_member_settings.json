@@ -1,0 +1,409 @@
+{
+  "KICK_MEMBERS": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Kick Members (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to kick other members</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Kick Members (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to kick other members</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "INVITE_MEMBERS": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Invite Members (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to invite new players</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Invite Members (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to invite new players</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "ACCESS_PLANET_BANK": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Access Planet Bank (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to access the planet bank</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Access Planet Bank (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to access the planet bank</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "PLANET_WARP_VISIBILITY_TOGGLE": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Toggle Warp Visibility (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to toggle the planet warp visibility</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Toggle Warp Visibility (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to toggle the planet warp visibility</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "PLANET_WARP_LOCATION_SET": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Set Warp Location (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to set the planet warp location</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Set Warp Location (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to set the planet warp location</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "BREAK_BLOCKS": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Break Blocks (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to break blocks on the planet</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Break Blocks (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to break blocks on the planet</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "PLACE_BLOCKS": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Place Blocks (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to place blocks on the planet</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Place Blocks (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to place blocks on the planet</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "OPEN_CHEST": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Open Chests (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to open chests on the planet</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Open Chests (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to open chests on the planet</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "PLACE_AND_COLLECT_PET_EGGS": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Pet Eggs (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to place and collect pet eggs</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Pet Eggs (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to place and collect pet eggs</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "PLACE_AND_BREAK_SPAWNERS": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Spawners (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to place and break spawners</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Spawners (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to place and break spawners</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "MANAGE_PERMISSIONS": {
+    "priority": 100,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Manage Permissions (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to manage permissions of other members</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Manage Permissions (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to manage permissions of other members</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  }
+}

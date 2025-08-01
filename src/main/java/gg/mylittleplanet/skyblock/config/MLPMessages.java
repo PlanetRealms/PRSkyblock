@@ -41,6 +41,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_INVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-notify-members");
     public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-success");
     public static final ConfigProperty<String> PLANET_DEINVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-notify-members");
+    public static final ConfigProperty<String> PLANET_JOIN_KICK_OWN_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-join-kick-own-members");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success-notify-members");
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-success");

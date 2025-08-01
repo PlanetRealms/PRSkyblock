@@ -2,8 +2,6 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -65,7 +63,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
                     planetId,
                     targetId,
                     playerId,
-                    planetData.getMembers(true)
+                    planetData.getMembersUUIDs(true)
             );
         }
     }

@@ -179,6 +179,11 @@
     "volume": 0.7,
     "pitch": 0.5
   },
+  "planet-join-kick-own-members": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-join-success": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,

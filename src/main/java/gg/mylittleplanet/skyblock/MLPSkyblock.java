@@ -29,6 +29,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPointsCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -100,6 +101,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
     private PlanetSettingsConfigManager planetSettingsConfigManager;
+    private PlanetMemberSettingsConfigManager planetMemberSettingsConfigManager;
     private PlanetDataManager planetDataManager;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
@@ -215,6 +217,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
+        this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
@@ -287,6 +290,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetWorldManager.loadTemplateWorldsAsync();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.planetSettingsConfigManager.loadAction(true);
+            this.planetMemberSettingsConfigManager.loadAction(true);
             this.playerManager.loadAllPlayerNames();
             this.planetConfigManager.loadAction(true);
         }));

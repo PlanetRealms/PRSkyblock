@@ -78,7 +78,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             if (planetData == null)
                 return null;
 
-            planetMembers = planetData.getMembers(includeOwner);
+            planetMembers = planetData.getMembersUUIDs(includeOwner);
         }
 
         return Set.copyOf(planetMembers);

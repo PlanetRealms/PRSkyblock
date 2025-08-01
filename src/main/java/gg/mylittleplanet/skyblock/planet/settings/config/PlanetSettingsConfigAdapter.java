@@ -1,16 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.settings.config;
 
-import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 
-@MLPJsonAdapter(PlanetSettingsConfig.class)
+// FIXME is the adapter really needed?
+// @MLPJsonAdapter(PlanetSettingsConfig.class)
 public class PlanetSettingsConfigAdapter implements JsonDeserializer<PlanetSettingsConfig> {
-    private final Type stateMap = new TypeToken<Map<String, PlanetSettingState>>() {}.getType();
 
     @Override
     public PlanetSettingsConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {

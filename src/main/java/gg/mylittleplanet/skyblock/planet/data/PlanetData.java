@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
@@ -24,6 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Represents the modifiable data of a planet.
@@ -32,7 +34,6 @@ import java.util.*;
 @Entity(value = "planets", useDiscriminator = false)
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PlanetData {
     // the same UUID as the owner's player UUID
@@ -40,7 +41,7 @@ public class PlanetData {
     private @NotNull UUID planetId;
     private @NotNull String templateName;
     private @NotNull Map<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
-    private @NotNull Set<@NotNull UUID> members;
+    private @NotNull Set<@NotNull PlanetMember> members;
     private @NotNull List<@NotNull BinnedItem> binnedItems;
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
@@ -111,19 +112,26 @@ public class PlanetData {
         return setting;
     }
 
+    public @Nullable PlanetMember getMember(@NotNull UUID playerId) {
+        return members.stream()
+                .filter(member -> member.getPlayerId().equals(playerId))
+                .findFirst()
+                .orElse(null);
+    }
+
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getMembers(boolean includeOwner) {
-        if (includeOwner) {
-            Set<UUID> allMembers = new HashSet<>(members);
+    public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
+        final Set<UUID> allMembers = members.stream()
+                .map(PlanetMember::getPlayerId)
+                .collect(Collectors.toSet());
+        if (includeOwner)
             allMembers.add(planetId); // Include the owner
-            return Set.copyOf(allMembers);
-        }
-        return Set.copyOf(members);
+        return Set.copyOf(allMembers);
     }
 
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
         final Set<Player> onlineMembers = new HashSet<>();
-        for (UUID memberId : members) {
+        for (UUID memberId : this.getMembersUUIDs(includeOwner)) {
             final Player onlinePlayer = Bukkit.getPlayer(memberId);
             if (onlinePlayer == null) continue;
 

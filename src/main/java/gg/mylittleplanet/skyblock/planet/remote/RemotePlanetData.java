@@ -38,7 +38,7 @@ public final class RemotePlanetData {
         return new RemotePlanetData(
                 planetData.getPlanetId(),
                 Boolean.TRUE.equals(planetData.getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue()),
-                planetData.getMembers(true),
+                planetData.getMembersUUIDs(true),
                 invitesManager.get(planetData.getPlanetId()).stream()
                         .map(PlanetInvite::getRecipientId)
                         .collect(Collectors.toUnmodifiableSet())

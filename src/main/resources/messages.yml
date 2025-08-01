@@ -22,6 +22,7 @@ planet-invite-owner: "<red>The owner of the planet cannot be invited as a member
 planet-invite-notify-members: "<green><player> has invited <invited_player> to the planet!"
 planet-deinvite-success: "<green>You have successfully removed the invitation for <player> to join your planet! They can no longer accept the invitation."
 planet-deinvite-notify-members: "<green><player> has removed the invitation for <invited_player> to join the planet!"
+planet-join-kick-own-members: "<red>You cannot join the other planet until you kick all your own members! Please make sure to remove all members from your planet before joining another one."
 planet-join-success: "<green>You have successfully joined <planet_owner>'s planet! You can now do /planet home to teleport to their planet."
 planet-join-success-notify-members: "<green><player> has accepted the invitation to join the planet!"
 planet-leave-success: "<green>You have successfully left <planet_owner>'s planet! You can now play on your own planet or join another one."
