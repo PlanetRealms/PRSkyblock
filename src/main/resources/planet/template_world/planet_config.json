@@ -71,5 +71,19 @@
       "actionsForInitiator": [],
       "actionsForMembers": []
     }
+  },
+  "membersGUIConfig": {
+    "title": "<blue>Planet Members",
+    "memberButton": {
+      "material": "PLAYER_HEAD",
+      "display": "<green><member_name>",
+      "lore": [
+        "",
+        "<gray>Joined: <join_date>",
+        "<gray>Last Seen: <last_seen>",
+        "",
+        "<yellow>Click to manage this member"
+      ]
+    }
   }
 }

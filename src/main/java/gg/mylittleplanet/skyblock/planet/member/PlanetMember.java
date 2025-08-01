@@ -15,10 +15,12 @@ import java.util.UUID;
 @Entity
 public class PlanetMember {
     private @NotNull UUID playerId;
+    private long joinedPlanetTimestamp;
     private @NotNull HashMap<@NotNull PlanetMemberSettingImpl, @NotNull AbstractSetting<?>> settings;
 
     public PlanetMember(@NotNull UUID playerId) {
         this.playerId = playerId;
+        this.joinedPlanetTimestamp = System.currentTimeMillis();
         this.settings = new HashMap<>();
     }
 

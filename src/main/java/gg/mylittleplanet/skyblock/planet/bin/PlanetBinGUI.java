@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -42,7 +43,7 @@ public class PlanetBinGUI extends ChestGui {
     private final GUI guiConfig;
     private final List<BinnedItem> binnedItems;
 
-    public PlanetBinGUI(@NotNull PlanetData planetData) {
+    public PlanetBinGUI(@NotNull PlanetData planetData, @NotNull CompletableFuture<Void> guiInit) {
         super(
                 getRows(filterBinnedItems(planetData).size()),
                 ComponentHolder.of(ColorUtils.color(planetData.getPlanetConfig().bin().getGui().title()))
@@ -60,6 +61,8 @@ public class PlanetBinGUI extends ChestGui {
         this.clearButtonPane = new StaticPane(4, rows - 1, 1, 1, Pane.Priority.NORMAL);
 
         this.initialize();
+
+        guiInit.complete(null);
     }
 
     private static int getRows(int itemCount) {
@@ -154,23 +157,28 @@ public class PlanetBinGUI extends ChestGui {
 
                     // delete item
                     if (event.isRightClick()) {
-                        synchronized (planetData.getBinnedItemsLock()) {
-                            if (planetData.getBinnedItems().remove(binnedItem)) {
-                                TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
-                                        PLANET_DATA_MANAGER.saveValue(planetData)
-                                ));
+                        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
 
-                                player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_DELETED.getValue()));
-                                SOUNDS.get("planet-bin-item-deleted").play(player);
+                            synchronized (planetData.getBinnedItemsLock()) {
+                                if (planetData.getBinnedItems().remove(binnedItem)) {
+                                    TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
+                                            PLANET_DATA_MANAGER.saveValue(planetData)
+                                    ));
 
-                                this.initialize();
-                                this.update();
-                            } else {
-                                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
-                                SOUNDS.get("unexpected-error").play(player);
-                                INSTANCE.getLogger().severe("Failed to delete item from bin: " + binnedItem + " for planet: " + planetData.getPlanetId());
+                                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_DELETED.getValue()));
+                                    SOUNDS.get("planet-bin-item-deleted").play(player);
+
+                                    TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx3 -> {
+                                        this.initialize();
+                                        this.update();
+                                    }));
+                                } else {
+                                    player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                                    SOUNDS.get("unexpected-error").play(player);
+                                    INSTANCE.getLogger().severe("Failed to delete item from bin: " + binnedItem + " for planet: " + planetData.getPlanetId());
+                                }
                             }
-                        }
+                        }));
                     } else if (event.isLeftClick()) {
                         if (!InvUtils.canFit(player.getInventory())) {
                             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_INV_FULL.getValue()));
@@ -179,23 +187,25 @@ public class PlanetBinGUI extends ChestGui {
                         }
 
                         // take item
-                        synchronized (planetData.getBinnedItemsLock()) {
-                            if (planetData.getBinnedItems().remove(binnedItem)) {
-                                TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
-                                        PLANET_DATA_MANAGER.saveValue(planetData)
-                                ));
+                        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                            synchronized (planetData.getBinnedItemsLock()) {
+                                if (planetData.getBinnedItems().remove(binnedItem)) {
+                                    TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
+                                            PLANET_DATA_MANAGER.saveValue(planetData)
+                                    ));
 
-                                player.getInventory().addItem(binnedItem.itemStack());
-                                player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.getValue()));
-                                SOUNDS.get("planet-bin-item-take-success").play(player);
-                            } else {
-                                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
-                                SOUNDS.get("unexpected-error").play(player);
+                                    player.getInventory().addItem(binnedItem.itemStack());
+                                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.getValue()));
+                                    SOUNDS.get("planet-bin-item-take-success").play(player);
+                                } else {
+                                    player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                                    SOUNDS.get("unexpected-error").play(player);
+                                }
                             }
-                        }
 
-                        this.initialize();
-                        this.update();
+                            this.initialize();
+                            this.update();
+                        }));
                     }
                 }
         );
@@ -220,20 +230,24 @@ public class PlanetBinGUI extends ChestGui {
                         return;
                     }
 
-                    synchronized (planetData.getBinnedItemsLock()) {
-                        binnedItems.clear();
-                        itemsPane.setPage(0);
+                    TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                        synchronized (planetData.getBinnedItemsLock()) {
+                            binnedItems.clear();
+                            itemsPane.setPage(0);
 
-                        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
-                                PLANET_DATA_MANAGER.saveValue(planetData)
-                        ));
-                    }
+                            TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
+                                    PLANET_DATA_MANAGER.saveValue(planetData)
+                            ));
+                        }
 
-                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.getValue()));
-                    SOUNDS.get("planet-bin-cleared").play(player);
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.getValue()));
+                        SOUNDS.get("planet-bin-cleared").play(player);
 
-                    this.initialize();
-                    this.update();
+                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx3 -> {
+                            this.initialize();
+                            this.update();
+                        }));
+                    }));
                 }
         );
     }

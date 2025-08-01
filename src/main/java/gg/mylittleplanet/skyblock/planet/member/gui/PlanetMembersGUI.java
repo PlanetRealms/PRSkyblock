@@ -1,0 +1,87 @@
+package gg.mylittleplanet.skyblock.planet.member.gui;
+
+import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
+import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.IF.gui.type.ChestGui;
+import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.HumanEntity;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+public class PlanetMembersGUI extends ChestGui {
+    private final OutlinePane membersPane;
+
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
+    private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
+    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
+
+    private final PlanetData planetData;
+    private final List<PlanetMember> members;
+    private final PlanetMembersGUIConfig config;
+
+    public PlanetMembersGUI(@NotNull PlanetData planetData) {
+        super(
+                getRows(planetData.getMembers().size()),
+                ComponentHolder.of(ColorUtils.color(planetData.getPlanetConfig().membersGUIConfig().title()))
+        );
+
+        this.planetData = planetData;
+        this.members = planetData.getMembers();
+        this.config = planetData.getPlanetConfig().membersGUIConfig();
+
+        final int rows = getRows(members.size());
+
+        this.membersPane = new OutlinePane(0, 0, 9, rows);
+
+        this.initialize();
+    }
+
+    private static int getRows(int membersCount) {
+        int calculatedRows = (int) Math.ceil(membersCount / 9f) + 1; // +1 for the navigation row
+        return Math.max(2, Math.min(calculatedRows, 6)); // Cap at maximum of 6 rows
+    }
+
+    private void initialize() {
+        this.setOnGlobalClick(event -> event.setCancelled(true));
+
+        this.membersPane.clear();
+
+        members.stream()
+                .map(this::getMemberGuiButton)
+                .forEach(this.membersPane::addItem);
+
+        this.addPane(membersPane);
+    }
+
+    private GuiItem getMemberGuiButton(PlanetMember member) {
+        final String memberName = PLAYER_MANAGER.getPlayerNameById(member.getPlayerId());
+
+        return new GuiItem(config.memberButton()
+                .setTagResolvers(
+                        Placeholder.parsed("member_name", memberName)
+                )
+                .builder()
+                .buildToSkull(member.getPlayerId()),
+                event -> {
+                    event.setCancelled(true);
+                    final HumanEntity player = event.getWhoClicked();
+
+                    // FIXME check if member is still valid!!
+                    new PlanetMemberSettingsGUI(planetData, member).show(player);
+                }
+        );
+    }
+}

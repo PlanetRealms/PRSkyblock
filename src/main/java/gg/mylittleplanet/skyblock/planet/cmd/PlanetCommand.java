@@ -18,6 +18,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
+import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
@@ -47,6 +48,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -696,10 +698,47 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final PlanetData planetData = planet.getPlanetData();
 
-                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                    new PlanetBinGUI(planetData).show(sender);
-                                    sounds.get("planet-bin-gui-open").play(sender);
-                                }));
+                                // pre-load it here so that the calculations are done async
+                                // this is because the gui initialization uses synchronized
+                                // so it can technically block the thread
+                                final CompletableFuture<Void> guiInitFuture = new CompletableFuture<>();
+                                final PlanetBinGUI gui = new PlanetBinGUI(planetData, guiInitFuture);
+                                guiInitFuture.thenAccept(unused ->
+                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                            gui.show(sender);
+                                            sounds.get("planet-bin-gui-open").play(sender);
+                                        }))
+                                );
+                            }));
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("members")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                // the player is definitely on this server. It's safe to call this since it should
+                                // already be cached anyway
+                                final MLPPlayer player = playerManager.get(playerId);
+
+                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                                if (targetServer != null) {
+                                    // FIXME what should happen here? Waiting for answer from the client
+                                    return;
+                                }
+
+                                final PlanetData planetData = planetDataManager.get(planetId);
+                                if (planetData == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
+
+                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                        new PlanetMembersGUI(planetData).show(sender)
+                                ));
                             }));
                         })
                 );

@@ -18,7 +18,7 @@ public class TestCommand extends CommandAPICommand {
             final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
 
             new PlanetMemberSettingsGUI(
-                    planetInstance,
+                    planetInstance.getPlanetData(),
                     planetInstance.getPlanetData().getMember(Bukkit.getPlayerUniqueId("test2"))
             ).show(sender);
 

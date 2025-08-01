@@ -30,6 +30,9 @@ public class MLPPlayer {
     // A set of planets this player is a member of
     private @NotNull List<@NotNull UUID> memberPlanets;
     private int stars;
+    // FIXME actually update this when the player logs in
+    //   maybe extend the all database players in cache with more data??
+    private long lastLoginTimestamp;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

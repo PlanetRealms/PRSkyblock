@@ -6,7 +6,6 @@ import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
@@ -24,14 +23,12 @@ public class PlanetMemberSettingsGUI extends ChestGui {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = MLPSkyblock.INSTANCE.getPlanetMemberSettingsConfigManager();
     private final OutlinePane settingsPane = new OutlinePane(1, 1, 7, getSettingsHeight());
 
-    private final PlanetInstance planetInstance;
     private final PlanetData planetData;
     private final PlanetMember planetMember;
 
-    public PlanetMemberSettingsGUI(@NotNull PlanetInstance planetInstance, @NotNull PlanetMember planetMember) {
+    public PlanetMemberSettingsGUI(@NotNull PlanetData planetData, @NotNull PlanetMember planetMember) {
         super(getSettingsHeight() + 2, StringHolder.of("Planet Settings"));
-        this.planetInstance = planetInstance;
-        this.planetData = planetInstance.getPlanetData();
+        this.planetData = planetData;
         this.planetMember = planetMember;
         this.initialize();
     }
