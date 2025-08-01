@@ -14,6 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PRIVATE) // for morphia
 public class PlanetMember {
     private @NotNull UUID playerId;
+    @Getter(AccessLevel.NONE)
     private @NotNull Map<@NotNull PlanetMemberSettingImpl, @NotNull AbstractSetting<?>> settings;
 
     public PlanetMember(@NotNull UUID playerId) {
