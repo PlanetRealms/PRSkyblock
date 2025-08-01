@@ -30,7 +30,6 @@ import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
-import gg.mylittleplanet.skyblock.planet.points.PlanetPointsCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
@@ -194,7 +193,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.codecRegistry = MongoHandler.getCodecRegistry(codecs ->
                 CodecRegistries.fromCodecs(
                         new PlanetPointsSourceCodec<>(codecs),
-                        new PlanetPointsCodec(),
                         new AbstractSettingCodec(codecs)
                 )
         );

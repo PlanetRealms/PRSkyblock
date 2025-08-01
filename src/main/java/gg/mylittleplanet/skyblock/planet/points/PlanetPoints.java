@@ -1,18 +1,24 @@
 package gg.mylittleplanet.skyblock.planet.points;
 
+import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
+import java.util.HashMap;
 
+@Entity
 @Getter
-@RequiredArgsConstructor
+@AllArgsConstructor
 public class PlanetPoints {
-    private final @NotNull Map<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
+    private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
+
+    public PlanetPoints() {
+        this.sources = new HashMap<>();
+    }
 
     @SuppressWarnings("unchecked")
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType sourceType, @NotNull T context) {

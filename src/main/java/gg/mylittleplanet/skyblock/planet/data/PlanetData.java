@@ -40,27 +40,25 @@ public class PlanetData {
     @Id
     private @NotNull UUID planetId;
     private @NotNull String templateName;
-    private @NotNull Map<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
-    private @NotNull Set<@NotNull PlanetMember> members;
-    private @NotNull List<@NotNull BinnedItem> binnedItems;
+    private @NotNull HashMap<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
+    private @NotNull ArrayList<@NotNull PlanetMember> members;
+    private @NotNull ArrayList<@NotNull BinnedItem> binnedItems;
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
     private LocationData planetHomeLocation;
-    @Getter(AccessLevel.NONE)
     private @NotNull PlanetPoints planetPoints;
     // used to determine next upgrade
     private int planetLevel;
-    @Getter(AccessLevel.NONE)
-    private @NotNull Map<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
+    private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
         this.templateName = templateName;
         this.savedPlayerLocations = new HashMap<>();
-        this.members = new HashSet<>();
+        this.members = new ArrayList<>();
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
-        this.planetPoints = new PlanetPoints(new HashMap<>());
+        this.planetPoints = new PlanetPoints();
         this.planetLevel = 0;
         this.settings = new HashMap<>();
     }
@@ -121,6 +119,7 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
+        System.out.println("MEMBERS = " + members);
         final Set<UUID> allMembers = members.stream()
                 .map(PlanetMember::getPlayerId)
                 .collect(Collectors.toSet());

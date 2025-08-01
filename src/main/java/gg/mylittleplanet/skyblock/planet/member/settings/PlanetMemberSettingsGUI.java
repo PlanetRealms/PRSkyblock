@@ -58,6 +58,10 @@ public class PlanetMemberSettingsGUI extends ChestGui {
     }
 
     private void setSettingButtons() {
+        System.out.println("SETTINGS " + planetMember.getSettings().entrySet().stream()
+                .map(e -> e.getKey() + ": " + e.getValue().getStringRepresentation())
+                .toList()
+        );
         settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
             final AbstractSetting<?> setting = planetMember.getSetting(settingImpl);
 

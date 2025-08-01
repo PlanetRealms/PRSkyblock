@@ -105,7 +105,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                         sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
                                     }
 
-                                    sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetId + "!"));
+                                    sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
                                 }));
                             }));
                         })

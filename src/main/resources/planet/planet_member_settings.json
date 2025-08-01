@@ -1,6 +1,6 @@
 {
   "KICK_MEMBERS": {
-    "priority": 100,
+    "priority": 1,
     "states": {
       "true": {
         "sound": {
@@ -37,7 +37,7 @@
     }
   },
   "INVITE_MEMBERS": {
-    "priority": 100,
+    "priority": 2,
     "states": {
       "true": {
         "sound": {
@@ -74,7 +74,7 @@
     }
   },
   "ACCESS_PLANET_BANK": {
-    "priority": 100,
+    "priority": 3,
     "states": {
       "true": {
         "sound": {
@@ -111,7 +111,7 @@
     }
   },
   "PLANET_WARP_VISIBILITY_TOGGLE": {
-    "priority": 100,
+    "priority": 4,
     "states": {
       "true": {
         "sound": {
@@ -148,7 +148,7 @@
     }
   },
   "PLANET_WARP_LOCATION_SET": {
-    "priority": 100,
+    "priority": 5,
     "states": {
       "true": {
         "sound": {
@@ -185,7 +185,7 @@
     }
   },
   "BREAK_BLOCKS": {
-    "priority": 100,
+    "priority": 6,
     "states": {
       "true": {
         "sound": {
@@ -222,7 +222,7 @@
     }
   },
   "PLACE_BLOCKS": {
-    "priority": 100,
+    "priority": 7,
     "states": {
       "true": {
         "sound": {
@@ -259,7 +259,7 @@
     }
   },
   "OPEN_CHEST": {
-    "priority": 100,
+    "priority": 8,
     "states": {
       "true": {
         "sound": {
@@ -296,7 +296,7 @@
     }
   },
   "PLACE_AND_COLLECT_PET_EGGS": {
-    "priority": 100,
+    "priority": 9,
     "states": {
       "true": {
         "sound": {
@@ -333,7 +333,7 @@
     }
   },
   "PLACE_AND_BREAK_SPAWNERS": {
-    "priority": 100,
+    "priority": 10,
     "states": {
       "true": {
         "sound": {
@@ -370,7 +370,7 @@
     }
   },
   "MANAGE_PERMISSIONS": {
-    "priority": 100,
+    "priority": 11,
     "states": {
       "true": {
         "sound": {
