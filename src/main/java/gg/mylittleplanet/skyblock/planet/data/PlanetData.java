@@ -46,11 +46,9 @@ public class PlanetData {
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
     private LocationData planetHomeLocation;
-    @Getter(AccessLevel.NONE)
     private @NotNull PlanetPoints planetPoints;
     // used to determine next upgrade
     private int planetLevel;
-    @Getter(AccessLevel.NONE)
     private @NotNull Map<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {

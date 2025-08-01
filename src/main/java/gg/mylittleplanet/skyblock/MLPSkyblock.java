@@ -27,8 +27,10 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataCodec;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.member.PlanetMemberCodec;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPointsCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
@@ -193,9 +195,11 @@ public final class MLPSkyblock extends JavaPlugin {
     private void initializeMongoDatastore() {
         this.codecRegistry = MongoHandler.getCodecRegistry(codecs ->
                 CodecRegistries.fromCodecs(
+                        new PlanetDataCodec(),
                         new PlanetPointsSourceCodec<>(codecs),
                         new PlanetPointsCodec(),
-                        new AbstractSettingCodec(codecs)
+                        new AbstractSettingCodec(codecs),
+                        new PlanetMemberCodec()
                 )
         );
 
