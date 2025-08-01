@@ -52,6 +52,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     public void scheduleSaving(@NotNull Runnable saveAction) {
         INSTANCE.getTaskScheduler().schedule(
                 Tasks.timerAsync(INSTANCE, 600, 600, ctx ->
+                        // FIXME save these in batches
                         this.getValues().forEach(this::saveValue)
                 )
         );
