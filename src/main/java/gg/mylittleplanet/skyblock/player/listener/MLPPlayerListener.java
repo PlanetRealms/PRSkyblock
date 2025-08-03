@@ -67,25 +67,26 @@ public class MLPPlayerListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
+        final UUID playerId = player.getUniqueId();
 
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+            final MLPPlayer mlpPlayer = playerManager.get(playerId);
 
-            playerManager.removeFromCache(player.getUniqueId());
-            remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer.getPlayerId()));
+            playerManager.removeFromCache(playerId);
+            remoteEventBus.post(new RemotePlayerQuitEvent(playerId));
 
             // check if player left the network. For that we need to have a delayed task and check later if
             // he's still online anywhere
             taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40, ctx2 -> {
                 if (playerManager.getOnlinePlayers(true).values().stream()
-                        .noneMatch(biMap -> biMap.containsKey(player.getUniqueId()))) {
+                        .noneMatch(biMap -> biMap.containsKey(playerId))) {
 
                     mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());
 
                     // notify local members
-                    notifyPlanetMembers(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets());
+                    notifyPlanetMembers(playerId, player.getName(), mlpPlayer.getMemberPlanets());
                     // notify remote members
-                    remoteEventBus.post(new RemotePlayerNetworkQuitEvent(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets()));
+                    remoteEventBus.post(new RemotePlayerNetworkQuitEvent(playerId, player.getName(), mlpPlayer.getMemberPlanets()));
                 }
 
                 playerManager.saveValue(mlpPlayer);
