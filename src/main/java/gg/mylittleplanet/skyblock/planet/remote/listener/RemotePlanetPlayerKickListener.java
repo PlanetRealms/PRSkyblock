@@ -30,7 +30,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
 
         // if the player data is handled here, we can remove the planet from the player data here
         if (playerManager.has(targetId)) {
-            final MLPPlayer targetPlayer = playerManager.get(targetId);
+            final MLPPlayer targetPlayer = playerManager.getFromCache(targetId);
             removePlanetFromPlayerData(
                     targetPlayer,
                     planetId
