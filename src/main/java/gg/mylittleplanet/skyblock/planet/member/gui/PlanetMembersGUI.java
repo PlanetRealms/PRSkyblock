@@ -9,12 +9,16 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -66,9 +70,25 @@ public class PlanetMembersGUI extends ChestGui {
     private GuiItem getMemberGuiButton(PlanetMember member) {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(member.getPlayerId());
 
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final MLPPlayer mlpPlayer = playerManager.get(member.getPlayerId());
+
+        final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
+                "joined",
+                config.dateFormatter().format(Instant.ofEpochMilli(mlpPlayer.getFirstLoginTimestamp())
+                        .atZone(ZoneId.systemDefault())
+                ));
+        final TagResolver.Single lastSeenPlaceholder = Placeholder.parsed(
+                "last_seen",
+                config.dateFormatter().format(Instant.ofEpochMilli(mlpPlayer.getLastLoginTimestamp())
+                        .atZone(ZoneId.systemDefault())
+                ));
+
         return new GuiItem(config.memberButton()
                 .setTagResolvers(
-                        Placeholder.parsed("member_name", memberName)
+                        Placeholder.parsed("member_name", memberName),
+                        joinedPlaceholder,
+                        lastSeenPlaceholder
                 )
                 .builder()
                 .buildToSkull(member.getPlayerId()),

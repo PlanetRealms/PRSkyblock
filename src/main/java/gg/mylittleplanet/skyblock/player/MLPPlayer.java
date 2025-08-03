@@ -32,6 +32,9 @@ public class MLPPlayer {
     private int stars;
     // FIXME actually update this when the player logs in
     //   maybe extend the all database players in cache with more data??
+    private long firstLoginTimestamp;
+    // FIXME actually update this when the player logs in
+    //   maybe extend the all database players in cache with more data??
     private long lastLoginTimestamp;
 
     public MLPPlayer(@NotNull UUID playerId) {

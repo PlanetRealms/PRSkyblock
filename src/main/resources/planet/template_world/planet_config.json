@@ -84,6 +84,7 @@
         "",
         "<yellow>Click to manage this member"
       ]
-    }
+    },
+    "dateFormat": "yyyy-MM-dd HH:mm:ss"
   }
 }
