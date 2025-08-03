@@ -21,7 +21,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerActionCooldownManager {
     private final @NotNull Map<UUID, @NotNull Map<@NotNull String, @NotNull Long>> playerActionTimestamps = new ConcurrentHashMap<>();
 
-
     public PlayerActionCooldownManager() {
         this.runExpiryTask();
     }

@@ -95,7 +95,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemoteEventBus remoteEventBus;
     private RemoteListener rabbitListener;
 
-    private final PlayerActionCooldownManager playerActionCooldownManager = new PlayerActionCooldownManager();
+    private PlayerActionCooldownManager playerActionCooldownManager;
     private PlanetConfigManager planetConfigManager;
     private CustomActionManager customActionManager;
     private MLPPlayerManager playerManager;
@@ -212,6 +212,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.playerActionCooldownManager = new PlayerActionCooldownManager();
         this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
