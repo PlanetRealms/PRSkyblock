@@ -84,6 +84,7 @@ public class PlayerPlanetListener implements Listener {
         player.teleportAsync(spawnWorld.getSpawnLocation());
     }
 
+    // FIXME client wants to just tp the player to the spawn world
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerDeath(PlayerDeathEvent event) {
         final Player player = event.getEntity();
