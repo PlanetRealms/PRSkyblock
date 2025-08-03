@@ -80,7 +80,7 @@
       "lore": [
         "",
         "<gray>Joined: <join_date>",
-        "<gray>Last Seen: <last_seen>",
+        "<gray>Last Seen: <last_seen_date>",
         "",
         "<yellow>Click to manage this member"
       ]

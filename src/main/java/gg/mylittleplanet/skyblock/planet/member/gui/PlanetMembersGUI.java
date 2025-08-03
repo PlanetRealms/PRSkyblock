@@ -74,12 +74,12 @@ public class PlanetMembersGUI extends ChestGui {
         final MLPPlayer mlpPlayer = playerManager.get(member.getPlayerId());
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
-                "joined",
+                "join_date",
                 config.dateFormatter().format(Instant.ofEpochMilli(mlpPlayer.getFirstLoginTimestamp())
                         .atZone(ZoneId.systemDefault())
                 ));
         final TagResolver.Single lastSeenPlaceholder = Placeholder.parsed(
-                "last_seen",
+                "last_seen_date",
                 config.dateFormatter().format(Instant.ofEpochMilli(mlpPlayer.getLastLoginTimestamp())
                         .atZone(ZoneId.systemDefault())
                 ));
