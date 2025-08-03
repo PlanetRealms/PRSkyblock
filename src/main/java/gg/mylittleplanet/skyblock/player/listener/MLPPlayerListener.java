@@ -9,8 +9,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
-import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkJoinListener;
-import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -23,6 +21,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener.notifyPlanetMembers;
 
 /**
  * Handles player login and logout events to manage player data.
@@ -50,7 +49,7 @@ public class MLPPlayerListener implements Listener {
                 .noneMatch(biMap -> biMap.containsKey(playerId))
         ) {
             // notify local members
-            RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
+            notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
             // notify remote members
             remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanets()));
         }
@@ -75,7 +74,7 @@ public class MLPPlayerListener implements Listener {
                 if (playerManager.getOnlinePlayers(true).values().stream()
                         .noneMatch(biMap -> biMap.containsKey(player.getUniqueId()))) {
                     // notify local members
-                    RemotePlayerNetworkQuitListener.notifyPlanetMembers(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets());
+                    notifyPlanetMembers(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets());
                     // notify remote members
                     remoteEventBus.post(new RemotePlayerNetworkQuitEvent(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets()));
                 }

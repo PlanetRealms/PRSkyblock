@@ -17,6 +17,7 @@ public class MLPMessages {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
+    public static final ConfigProperty<String> ACTION_RATE_LIMIT = new ConfigProperty<>(CONFIG_FILE, "action-rate-limit");
     public static final ConfigProperty<String> UNEXPECTED_ERROR = new ConfigProperty<>(CONFIG_FILE, "unexpected-error");
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>(CONFIG_FILE, "unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>(CONFIG_FILE, "planet-not-created");

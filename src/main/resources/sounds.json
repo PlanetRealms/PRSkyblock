@@ -1,4 +1,9 @@
 {
+  "action-rate-limit": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "unknown-player": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,

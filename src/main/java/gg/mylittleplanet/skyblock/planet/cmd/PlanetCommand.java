@@ -28,6 +28,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -67,6 +68,7 @@ public class PlanetCommand extends CommandAPICommand {
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final String serverId = INSTANCE.getServerId();
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
 
     public PlanetCommand() {
         super("planet");
@@ -78,6 +80,9 @@ public class PlanetCommand extends CommandAPICommand {
                             assert template != null;
 
                             final UUID playerId = sender.getUniqueId();
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-create", 2500))
+                                return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // technically might fetch it from the db, but it's needed to know if the player already has a planet
@@ -112,6 +117,12 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-home"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-home", 1000))
+                                return;
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
@@ -129,6 +140,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // or we just load it from the database here
                                 planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                                     if (planet == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-home", 3000);
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
@@ -142,6 +154,12 @@ public class PlanetCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("sethome")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
+
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-set-home"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-set-home", 1500))
+                                return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
@@ -162,6 +180,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                                     if (planet == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
@@ -209,6 +228,12 @@ public class PlanetCommand extends CommandAPICommand {
                             final String targetName = args.getUnchecked(0);
                             assert targetName != null;
 
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-warp"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-warp", 1500))
+                                return;
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID planetId = playerManager.getPlayerIdByName(targetName);
                                 // player doesn't have a planet created yet
@@ -247,6 +272,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // If the planet is not even here it will load it from the database on this server
                                 planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                                     if (planet == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-warp", 3000);
                                         sender.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_NOT_CREATED.getValue(),
                                                 Placeholder.parsed("player", targetName)
@@ -278,6 +304,12 @@ public class PlanetCommand extends CommandAPICommand {
                             assert targetName != null;
 
                             final UUID playerId = sender.getUniqueId();
+
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-invite"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-invite", 1500))
+                                return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
@@ -344,6 +376,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
                                 if (planetData == null) {
+                                    cooldownManager.addActionCooldown(sender, "planet-not-created-invite", 3000);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
@@ -394,6 +427,12 @@ public class PlanetCommand extends CommandAPICommand {
 
                             final UUID playerId = sender.getUniqueId();
 
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-deinvite"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-deinvite", 1500))
+                                return;
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
@@ -435,6 +474,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final PlanetData planetData = planetDataManager.get(planetId);
 
                                 if (planetData == null) {
+                                    cooldownManager.addActionCooldown(sender, "planet-not-created-deinvite", 3000);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
@@ -461,6 +501,12 @@ public class PlanetCommand extends CommandAPICommand {
 
                             final UUID playerId = sender.getUniqueId();
 
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-join"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-join", 1500))
+                                return;
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
@@ -477,6 +523,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     }
                                 } else {
                                     final PlanetData planetData = planetDataManager.get(playerId);
+
                                     if (planetData != null && !planetData.getMembers().isEmpty()) {
                                         notifySenderAboutNeedingToKickPlanetMembers(sender);
                                         return;
@@ -508,6 +555,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
                                 if (planetData == null) {
+                                    cooldownManager.addActionCooldown(sender, "planet-not-created-join", 3000);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
                                     sounds.get("unknown-planet").play(sender);
                                     return;
@@ -537,6 +585,9 @@ public class PlanetCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("leave")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-leave", 1500))
+                                return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
@@ -590,9 +641,15 @@ public class PlanetCommand extends CommandAPICommand {
                         .withArguments(new PlanetMemberArgument(false))
                         .executesPlayer((sender, args) -> {
                             final UUID targetId = args.getUnchecked(0);
-                            assert targetId != null;
+                            if (targetId == null) return; // this happens when action is on cooldown
 
                             final UUID senderId = sender.getUniqueId();
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-kick", 1500))
+                                return;
+
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created"))
+                                return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
@@ -636,6 +693,8 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
+                                // the argument handles the case where the planet is not created
+                                assert planetData != null;
 
                                 // player is not a member of the planet
                                 if (!planetData.getMembersUUIDs(false).contains(targetId)) {
@@ -673,6 +732,9 @@ public class PlanetCommand extends CommandAPICommand {
                         .withAliases("collect")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bin-gui-open", 1500))
+                                return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
@@ -716,6 +778,12 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-members"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-members-gui-open", 1500))
+                                return;
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
@@ -731,6 +799,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
                                 if (planetData == null) {
+                                    cooldownManager.addActionCooldown(sender, "planet-not-created-members", 3000);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;

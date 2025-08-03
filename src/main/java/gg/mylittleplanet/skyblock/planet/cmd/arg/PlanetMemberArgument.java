@@ -5,6 +5,7 @@ import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -32,6 +33,10 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                         MLPMessages.PLAYER_COMMAND_ONLY.getValue()
                 ));
 
+            final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
+            if (cooldownManager.handleActionCooldown(bukkitPlayer, "planet-not-created"))
+                return null;
+
             final String planetMemberName = info.input();
             final UUID planetMemberId = INSTANCE.getPlayerManager().getPlayerIdByName(planetMemberName);
 
@@ -48,6 +53,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
             final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
             // planet is not created
             if (planetMembers == null) {
+                cooldownManager.addActionCooldown(bukkitPlayer, "planet-not-created", 5000);
                 INSTANCE.getSounds().get("planet-not-created").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLANET_NOT_CREATED.getValue()

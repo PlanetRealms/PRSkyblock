@@ -20,6 +20,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -103,6 +104,7 @@ public class PlanetInstance {
     }
 
     public @NotNull CompletableFuture<@NotNull Result> upgradeIslandSize(@NotNull MLPPlayer initiator) {
+        final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetSizeUpgradeConfig upgradeConfig = config.sizeUpgrades();
@@ -131,7 +133,7 @@ public class PlanetInstance {
             return CompletableFuture.completedFuture(Result.REQUIREMENTS_NOT_MET);
 
         final CompletableFuture<Result> future = new CompletableFuture<>();
-        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final Clipboard clipboard = upgrade.schematic();
             final World bukkitWorld = worldInstance.getBukkitWorld();
             final Location spawnLoc = bukkitWorld.getSpawnLocation().clone();
@@ -166,6 +168,7 @@ public class PlanetInstance {
                 new HashMap<>()
         );
         this.getOnlineMembers(true).forEach(member -> {
+            // FIXME this needs to be synced cross server
             final MLPPlayer mlpMember = INSTANCE.getPlayerManager().get(member.getUniqueId());
             actionManager.runAction(
                     new PlanetActionContext(mlpMember, this),

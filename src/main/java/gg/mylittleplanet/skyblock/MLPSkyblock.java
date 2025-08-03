@@ -34,6 +34,7 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
@@ -94,8 +95,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemoteEventBus remoteEventBus;
     private RemoteListener rabbitListener;
 
+    private final PlayerActionCooldownManager playerActionCooldownManager = new PlayerActionCooldownManager();
     private PlanetConfigManager planetConfigManager;
-
     private CustomActionManager customActionManager;
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
