@@ -5,6 +5,7 @@ import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
+import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
@@ -17,6 +18,8 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEven
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -42,6 +45,7 @@ public class PlanetData {
     private @NotNull String templateName;
     private @NotNull HashMap<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
     private @NotNull ArrayList<@NotNull PlanetMember> members;
+    private static final int MAX_BINNED_ITEMS = 45;
     private @NotNull ArrayList<@NotNull BinnedItem> binnedItems;
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
@@ -119,7 +123,6 @@ public class PlanetData {
 
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
-        System.out.println("MEMBERS = " + members);
         final Set<UUID> allMembers = members.stream()
                 .map(PlanetMember::getPlayerId)
                 .collect(Collectors.toSet());
@@ -150,6 +153,32 @@ public class PlanetData {
         return planetConfigManager.getOrThrow(templateName,
                 () -> new IllegalStateException("Planet config not found for template world: " + templateName)
         );
+    }
+
+    public void addItemToBin(@NotNull BinnedItem item) {
+        final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
+
+        taskScheduler.schedule(Tasks.async(MLPSkyblock.INSTANCE, ctx -> {
+            PlanetBinGUI.filterBinnedItems(this);
+
+            synchronized (binnedItemsLock) {
+                if (binnedItems.size() >= MAX_BINNED_ITEMS) {
+                    // Sort by expiration timestamp in descending order (most recent first)
+                    List<BinnedItem> sortedItems = new ArrayList<>(binnedItems);
+                    sortedItems.sort(Comparator.comparingLong(BinnedItem::expiration).reversed());
+
+                    // Calculate how many items to remove
+                    int itemsToRemove = binnedItems.size() - MAX_BINNED_ITEMS + 1;
+
+                    // Remove the items with the most recent expiration dates
+                    for (int i = 0; i < itemsToRemove; i++) {
+                        binnedItems.remove(sortedItems.get(i));
+                    }
+                }
+
+                binnedItems.add(item);
+            }
+        }));
     }
 
     @Override

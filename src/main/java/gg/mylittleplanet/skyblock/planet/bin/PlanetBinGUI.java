@@ -60,9 +60,10 @@ public class PlanetBinGUI extends ChestGui {
         this.pageNavigationPane = new StaticPane(0, rows - 1, 9, 1, Pane.Priority.LOW);
         this.clearButtonPane = new StaticPane(4, rows - 1, 1, 1, Pane.Priority.NORMAL);
 
-        this.initialize();
-
-        guiInit.complete(null);
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+            this.initialize();
+            guiInit.complete(null);
+        }));
     }
 
     private static int getRows(int itemCount) {
@@ -70,7 +71,7 @@ public class PlanetBinGUI extends ChestGui {
         return Math.max(2, Math.min(calculatedRows, 6)); // Cap at maximum of 6 rows
     }
 
-    private static List<BinnedItem> filterBinnedItems(PlanetData planetData) {
+    public static List<BinnedItem> filterBinnedItems(PlanetData planetData) {
         // Get a thread-safe copy of the binned items
         final List<BinnedItem> binnedItems = List.copyOf(planetData.getBinnedItems());
 
@@ -115,6 +116,7 @@ public class PlanetBinGUI extends ChestGui {
         );
         this.clearButtonPane.addItem(this.getClearButton(), 0, 0);
 
+        // NO PAGINATION NOW
         if (itemsPane.getPage() > 0)
             this.pageNavigationPane.addItem(this.getPreviousPageButton(), 2, 0);
         if (itemsPane.getPage() < (itemsPane.getPages() - 1))
