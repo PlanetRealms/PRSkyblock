@@ -79,7 +79,8 @@ public class PlanetMembersGUI extends ChestGui {
                     event.setCancelled(true);
                     final HumanEntity player = event.getWhoClicked();
 
-                    // FIXME check if member is still valid!!
+                    // FIXME check if member is still planet member because he might not be
+                    //  and this gui might be outdated
                     new PlanetMemberSettingsGUI(planetData, member).show(player);
                 }
         );
