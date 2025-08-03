@@ -241,13 +241,13 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @return true if loading was successful, false otherwise
      * @throws IllegalArgumentException if duplicate player names are found
      */
-    public boolean loadAllPlayerNames() {
+    public void loadAllPlayerNames() {
         // Step 1: Load UUID -> Name mapping from DB
         final Map<UUID, String> uuidToName = this.extractValueFromDB("playerName", String.class);
 
         if (uuidToName.isEmpty()) {
             this.getPlugin().getLogger().severe("No player names found in the database.");
-            return false;
+            return;
         }
 
         this.allDatabasePlayers.clear();
@@ -260,6 +260,5 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         this.allDatabasePlayers.putAll(uuidToName);
 
         this.getPlugin().getLogger().info("Loaded " + uuidToName.size() + " player names from the database.");
-        return true;
     }
 }
