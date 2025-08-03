@@ -46,5 +46,10 @@ planet-bin-already-empty: "<red>Your planet's bin is already empty!"
 planet-bin-cleared: "<green>Your planet's bin has been successfully cleared! All items have been removed."
 planet-bin-notify: "<yellow><item_count>x <item> has fallen into the void and has been automatically added to the planet bin. You can retrieve it using the /planet bin command or clicking <click:run_command:'/planet bin'><hover:show_text:'<green>Open Planet Bin'>HERE</hover></click>"
 
+planet-setting-changed: "<green>Changed <setting> setting to <value> for <planet_owner>'s planet!"
+planet-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value>!"
+planet-member-setting-changed: "<green>Changed <setting> setting to <value> for <player>!"
+planet-member-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value> for <planet_member>!"
+
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"

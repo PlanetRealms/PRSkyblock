@@ -5,18 +5,25 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetMemberSettingChangeEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
 public class PlanetMemberSettingsGUI extends ChestGui {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = MLPSkyblock.INSTANCE.getPlanetMemberSettingsConfigManager();
@@ -72,15 +79,38 @@ public class PlanetMemberSettingsGUI extends ChestGui {
                 final Player clicker = (Player) event.getWhoClicked();
                 setting.setNextValue();
 
-                final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
-                remoteEventBus.post(new RemotePlanetMemberSettingChangeEvent(
-                        planetData.getPlanetId(),
-                        planetMember.getPlayerId(),
+                clicker.sendMessage(ColorUtils.color(
+                        MLPMessages.PLANET_MEMBER_SETTING_CHANGED.getValue(),
+                        Placeholder.parsed("setting", settingImpl.name()),
+                        Placeholder.parsed("value", setting.getStringRepresentation())
+                ));
+                final ConfigSound sound = state.clickSound();
+                sound.play(clicker);
+
+                final UUID memberId = planetMember.getPlayerId();
+                final UUID clickerId = clicker.getUniqueId();
+
+                notifyMembers(
+                        planetData.getMembersUUIDs(true),
+                        clickerId,
+                        memberId,
+                        sound,
                         settingImpl,
-                        setting.getValue()
+                        setting.getStringRepresentation()
+                );
+
+                final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+                remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
+                        planetData.getPlanetId(),
+                        clickerId,
+                        memberId,
+                        settingImpl,
+                        setting.getValue(),
+                        setting.getStringRepresentation(),
+                        planetData.getMembersUUIDs(true),
+                        sound
                 ));
 
-                state.clickSound().play(clicker);
                 this.repopulate();
             }));
         });

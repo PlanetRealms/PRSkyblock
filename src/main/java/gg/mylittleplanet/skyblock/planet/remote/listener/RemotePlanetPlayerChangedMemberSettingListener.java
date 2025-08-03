@@ -1,0 +1,88 @@
+package gg.mylittleplanet.skyblock.planet.remote.listener;
+
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedMemberSettingEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Set;
+import java.util.UUID;
+
+@MLPRemoteListener(eventType = RemotePlanetPlayerChangedMemberSettingEvent.class)
+public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubscriber<RemotePlanetPlayerChangedMemberSettingEvent> {
+    private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
+    private static final MLPPlayerManager PLAYER_MANAGER = MLPSkyblock.INSTANCE.getPlayerManager();
+
+    @Override
+    public void onEvent(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
+        final UUID memberId = event.getMemberId();
+        final UUID planetId = event.getPlanetId();
+        final PlanetMemberSettingImpl settingImpl = event.getSetting();
+
+        if (!planetDataManager.has(planetId)) {
+            notifyMembers(
+                    event.getMembers(),
+                    event.getPlayerId(),
+                    memberId,
+                    event.getSound(),
+                    settingImpl,
+                    event.getValueString()
+            );
+            return;
+        }
+
+        final PlanetData planetData = planetDataManager.get(planetId);
+        final PlanetMember member = planetData.getMember(memberId);
+
+        // we want to update the value here so it's up to date with the data from the remote server
+        // where the change was initiated from
+        final AbstractSetting setting = member.getSetting(settingImpl);
+        setting.setValue(event.getValue());
+
+        notifyMembers(
+                event.getMembers(),
+                event.getPlayerId(),
+                memberId,
+                event.getSound(),
+                settingImpl,
+                event.getValueString()
+        );
+    }
+
+    public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
+                                     @NotNull UUID playerId,
+                                     @NotNull UUID memberId,
+                                     @NotNull ConfigSound sound,
+                                     @NotNull PlanetMemberSettingImpl setting,
+                                     @NotNull String value) {
+        final String playerName = PLAYER_MANAGER.getPlayerNameById(playerId);
+        final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
+
+        members.stream()
+                .filter(member -> !member.equals(playerId))
+                .map(Bukkit::getPlayer)
+                .filter(player -> player != null && player.isOnline())
+                .forEach(member -> {
+                    member.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS.getValue(),
+                            Placeholder.parsed("player", playerName),
+                            Placeholder.parsed("planet_member", memberName),
+                            Placeholder.parsed("setting", setting.name()),
+                            Placeholder.parsed("value", value)
+                    ));
+                    sound.play(member);
+                });
+    }
+}
