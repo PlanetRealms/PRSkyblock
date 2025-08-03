@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
+// FIXME actually implement the settings
 @Getter
 @RequiredArgsConstructor
 public enum PlanetMemberSettingImpl {
