@@ -76,7 +76,6 @@ public class MLPPlayerListener implements Listener {
 
             // check if player left the network. For that we need to have a delayed task and check later if
             // he's still online anywhere
-            // FIXME does this actually work? Test it out
             taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40, ctx2 -> {
                 if (playerManager.getOnlinePlayers(true).values().stream()
                         .noneMatch(biMap -> biMap.containsKey(player.getUniqueId()))) {
