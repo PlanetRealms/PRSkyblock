@@ -1,6 +1,7 @@
 {
+  "voidYLevel": -30,
   "bin": {
-    "yLevel": 20,
+    "yLevel": -30,
     "itemExpiryMillis": 60000,
     "expiryTimeFormat": "yyyy-MM-dd HH:mm:ss",
     "gui": {

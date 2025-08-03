@@ -63,6 +63,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_BIN_SHIFT_CLICK_TO_CLEAR = new ConfigProperty<>(CONFIG_FILE, "planet-bin-shift-click-to-clear");
     public static final ConfigProperty<String> PLANET_BIN_ALREADY_EMPTY = new ConfigProperty<>(CONFIG_FILE, "planet-bin-already-empty");
     public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-cleared");
+    public static final ConfigProperty<String> PLANET_BIN_NOTIFY = new ConfigProperty<>(CONFIG_FILE, "planet-bin-notify");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");

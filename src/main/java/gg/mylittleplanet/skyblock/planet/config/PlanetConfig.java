@@ -8,8 +8,10 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Represents the configuration for each planet template
  */
-public record PlanetConfig(@NotNull PlanetBinConfig bin,
-                           @NotNull PlanetSizeUpgradeConfig sizeUpgrades,
-                           @NotNull PlanetMembersGUIConfig membersGUIConfig
+public record PlanetConfig(
+        int voidYLevel,
+        @NotNull PlanetBinConfig bin,
+        @NotNull PlanetSizeUpgradeConfig sizeUpgrades,
+        @NotNull PlanetMembersGUIConfig membersGUIConfig
 ) {
 }

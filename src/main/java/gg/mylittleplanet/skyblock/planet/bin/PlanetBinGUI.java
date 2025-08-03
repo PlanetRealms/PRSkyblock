@@ -30,9 +30,9 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetBinGUI extends ChestGui {
-    private final PaginatedPane itemsPane;
-    private final StaticPane pageNavigationPane;
-    private final StaticPane clearButtonPane;
+    private PaginatedPane itemsPane;
+    private StaticPane pageNavigationPane;
+    private StaticPane clearButtonPane;
 
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -41,7 +41,7 @@ public class PlanetBinGUI extends ChestGui {
     private final PlanetData planetData;
     private final PlanetBinConfig planetBinConfig;
     private final GUI guiConfig;
-    private final List<BinnedItem> binnedItems;
+    private List<BinnedItem> binnedItems;
 
     public PlanetBinGUI(@NotNull PlanetData planetData, @NotNull CompletableFuture<Void> guiInit) {
         super(
@@ -52,13 +52,6 @@ public class PlanetBinGUI extends ChestGui {
         this.planetData = planetData;
         this.planetBinConfig = planetData.getPlanetConfig().bin();
         this.guiConfig = planetBinConfig.getGui();
-        this.binnedItems = planetData.getBinnedItems();
-
-        final int rows = getRows(binnedItems.size());
-
-        this.itemsPane = new PaginatedPane(0, 0, 9, rows - 1);
-        this.pageNavigationPane = new StaticPane(0, rows - 1, 9, 1, Pane.Priority.LOW);
-        this.clearButtonPane = new StaticPane(4, rows - 1, 1, 1, Pane.Priority.NORMAL);
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             this.initialize();
@@ -102,28 +95,33 @@ public class PlanetBinGUI extends ChestGui {
     }
 
     private void initialize() {
+        this.getPanes().clear();
+
+        this.binnedItems = List.copyOf(planetData.getBinnedItems());
+
+        final int rows = getRows(binnedItems.size());
+
+        this.itemsPane = new PaginatedPane(0, 0, 9, rows - 1);
+        this.pageNavigationPane = new StaticPane(0, rows - 1, 9, 1, Pane.Priority.LOW);
+        this.clearButtonPane = new StaticPane(4, rows - 1, 1, 1, Pane.Priority.NORMAL);
+
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         filterBinnedItems(planetData);
 
-        this.itemsPane.clear();
-        this.pageNavigationPane.clear();
-        this.clearButtonPane.clear();
-
-        this.itemsPane.populateWithGuiItems(List.copyOf(binnedItems).stream()
+        this.itemsPane.populateWithGuiItems(binnedItems.stream()
                 .map(this::getItemGuiButton)
                 .toList()
         );
         this.clearButtonPane.addItem(this.getClearButton(), 0, 0);
 
-        // NO PAGINATION NOW
         if (itemsPane.getPage() > 0)
             this.pageNavigationPane.addItem(this.getPreviousPageButton(), 2, 0);
         if (itemsPane.getPage() < (itemsPane.getPages() - 1))
             this.pageNavigationPane.addItem(this.getNextPageButton(), 6, 0);
 
         this.addPane(itemsPane);
-        this.addPane(pageNavigationPane);
+        // this.addPane(pageNavigationPane);
         this.addPane(clearButtonPane);
     }
 
@@ -228,12 +226,13 @@ public class PlanetBinGUI extends ChestGui {
 
                     TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
                         synchronized (planetData.getBinnedItemsLock()) {
-                            binnedItems.clear();
-                            itemsPane.setPage(0);
+                            if (planetData.getBinnedItems().removeAll(binnedItems)) {
+                                // itemsPane.setPage(0);
 
-                            TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
-                                    PLANET_DATA_MANAGER.saveValue(planetData)
-                            ));
+                                TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
+                                        PLANET_DATA_MANAGER.saveValue(planetData)
+                                ));
+                            }
                         }
 
                         player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.getValue()));

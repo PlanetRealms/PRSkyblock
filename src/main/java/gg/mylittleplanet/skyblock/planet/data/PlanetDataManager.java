@@ -25,7 +25,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     ) {
         super(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(Duration.ofMinutes(5))
+                        .expireAfterAccess(Duration.ofMinutes(5))
                         .removalListener(listener -> {
                             // When a planet is removed from the cache, save it to the database
                             if (listener.wasEvicted() && listener.getValue() instanceof PlanetData data) {
