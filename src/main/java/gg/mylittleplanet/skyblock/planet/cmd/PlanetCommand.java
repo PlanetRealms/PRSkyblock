@@ -725,7 +725,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                 if (targetServer != null) {
-                                    // FIXME what should happen here? Waiting for answer from the client
+                                    // FIXME needs to work cross server
                                     return;
                                 }
 
