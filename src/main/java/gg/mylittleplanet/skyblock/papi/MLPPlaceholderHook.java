@@ -36,7 +36,9 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
         switch (params) {
             case "stars" -> {
                 final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
-                return mlpPlayer != null ? String.valueOf(mlpPlayer.getStars()) : "-1";
+                return mlpPlayer != null
+                        ? String.valueOf(mlpPlayer.getStars())
+                        : "-1";
             }
         }
 

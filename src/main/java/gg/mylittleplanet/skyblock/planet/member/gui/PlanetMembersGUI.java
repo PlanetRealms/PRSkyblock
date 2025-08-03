@@ -71,6 +71,7 @@ public class PlanetMembersGUI extends ChestGui {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(member.getPlayerId());
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        // FIXME this can do a DB call!
         final MLPPlayer mlpPlayer = playerManager.get(member.getPlayerId());
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(

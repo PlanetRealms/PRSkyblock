@@ -71,11 +71,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     @Override
-    public @Nullable MLPPlayer createNew(@NotNull UUID key) {
-        return new MLPPlayer(key);
-    }
-
-    @Override
     public boolean add(@NotNull UUID key, @NotNull MLPPlayer value) {
         allDatabasePlayers.forcePut(key, value.getPlayerName());
         return super.add(key, value);
