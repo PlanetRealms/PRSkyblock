@@ -37,7 +37,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     ) {
         super(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(Duration.ofMinutes(5))
+                        .expireAfterAccess(Duration.ofMinutes(5))
                         .removalListener(listener -> {
                             // When a player is removed from the cache, save it to the database
                             if (listener.wasEvicted() && listener.getValue() instanceof MLPPlayer player) {
