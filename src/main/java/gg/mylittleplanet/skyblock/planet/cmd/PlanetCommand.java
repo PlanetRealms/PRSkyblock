@@ -790,13 +790,10 @@ public class PlanetCommand extends CommandAPICommand {
                                 final MLPPlayer player = playerManager.get(playerId);
 
                                 final UUID planetId = planetManager.getPlanetIdForPlayer(player);
-                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                                if (targetServer != null) {
-                                    // FIXME needs to work cross server
-                                    return;
-                                }
-
+                                // I need to always load the data locally here even if the planet is loaded on a remote server
+                                // then we update the data here and just tell the other servers to update their data
+                                // only settings though as the other data might be more relevant on the remote server
                                 final PlanetData planetData = planetDataManager.get(planetId);
                                 if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-members", 3000);
