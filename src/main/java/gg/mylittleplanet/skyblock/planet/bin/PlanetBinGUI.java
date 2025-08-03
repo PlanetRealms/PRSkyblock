@@ -19,7 +19,6 @@ import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
@@ -152,7 +151,7 @@ public class PlanetBinGUI extends ChestGui {
                         player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_EXPIRED.getValue()));
                         SOUNDS.get("planet-bin-item-expired").play(player);
 
-                        this.reloadGui(player);
+                        this.reloadGui();
                         return;
                     }
 
@@ -165,18 +164,13 @@ public class PlanetBinGUI extends ChestGui {
                                     TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
                                             PLANET_DATA_MANAGER.saveValue(planetData)
                                     ));
-                                } else {
-                                    player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
-                                    SOUNDS.get("unexpected-error").play(player);
-                                    INSTANCE.getLogger().severe("Failed to delete item from bin: " + binnedItem + " for planet: " + planetData.getPlanetId());
-                                    return;
                                 }
                             }
 
                             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_DELETED.getValue()));
                             SOUNDS.get("planet-bin-item-deleted").play(player);
 
-                            this.reloadGui(player);
+                            this.reloadGui();
                         }));
                     } else if (event.isLeftClick()) {
                         if (!InvUtils.canFit(player.getInventory())) {
@@ -196,22 +190,18 @@ public class PlanetBinGUI extends ChestGui {
                                     player.getInventory().addItem(binnedItem.itemStack());
                                     player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.getValue()));
                                     SOUNDS.get("planet-bin-item-take-success").play(player);
-                                } else {
-                                    player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
-                                    SOUNDS.get("unexpected-error").play(player);
                                 }
                             }
 
-                            this.reloadGui(player);
+                            this.reloadGui();
                         }));
                     }
                 }
         );
     }
 
-    private void reloadGui(HumanEntity player) {
+    private void reloadGui() {
         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx -> {
-            player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
             this.initialize();
             this.update();
         }));
@@ -249,10 +239,7 @@ public class PlanetBinGUI extends ChestGui {
                         player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.getValue()));
                         SOUNDS.get("planet-bin-cleared").play(player);
 
-                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx3 -> {
-                            this.initialize();
-                            this.update();
-                        }));
+                        this.reloadGui();
                     }));
                 }
         );
@@ -265,8 +252,7 @@ public class PlanetBinGUI extends ChestGui {
                     event.setCancelled(true);
                     itemsPane.setPage(itemsPane.getPage() + 1);
 
-                    this.initialize();
-                    this.update();
+                    this.reloadGui();
                 }
         );
     }
@@ -278,8 +264,7 @@ public class PlanetBinGUI extends ChestGui {
                     event.setCancelled(true);
                     itemsPane.setPage(itemsPane.getPage() - 1);
 
-                    this.initialize();
-                    this.update();
+                    this.reloadGui();
                 }
         );
     }
