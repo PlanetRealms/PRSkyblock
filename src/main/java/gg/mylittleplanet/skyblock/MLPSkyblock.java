@@ -142,8 +142,6 @@ public final class MLPSkyblock extends JavaPlugin {
             remoteEventBus.post(new RemoteServerStartEvent());
         });
 
-        // FIXME add rate limit cooldown for all player db interactions
-
         // FIXME remove (just for testing)
         new Test();
 
