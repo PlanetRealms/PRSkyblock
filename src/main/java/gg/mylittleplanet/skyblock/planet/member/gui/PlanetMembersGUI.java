@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -68,22 +69,29 @@ public class PlanetMembersGUI extends ChestGui {
     }
 
     private GuiItem getMemberGuiButton(PlanetMember member) {
-        final String memberName = PLAYER_MANAGER.getPlayerNameById(member.getPlayerId());
+        final UUID memberId = member.getPlayerId();
+        final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        // FIXME this can do a DB call!
-        final MLPPlayer mlpPlayer = playerManager.get(member.getPlayerId());
+        final MLPPlayer mlpPlayer = playerManager.get(memberId);
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",
                 config.dateFormatter().format(Instant.ofEpochMilli(mlpPlayer.getFirstLoginTimestamp())
                         .atZone(ZoneId.systemDefault())
                 ));
+
+        final boolean isOnline = playerManager.isOnline(memberId);
+
         final TagResolver.Single lastSeenPlaceholder = Placeholder.parsed(
                 "last_seen_date",
-                config.dateFormatter().format(Instant.ofEpochMilli(mlpPlayer.getLastLoginTimestamp())
-                        .atZone(ZoneId.systemDefault())
-                ));
+                isOnline
+                        ? "Online"
+                        : config.dateFormatter().format(
+                        Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
+                                .atZone(ZoneId.systemDefault())
+                )
+        );
 
         return new GuiItem(config.memberButton()
                 .setTagResolvers(

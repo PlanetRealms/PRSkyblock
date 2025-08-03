@@ -35,12 +35,15 @@ public class MLPPlayer {
     private long firstLoginTimestamp;
     // FIXME actually update this when the player logs in
     //   maybe extend the all database players in cache with more data??
-    private long lastLoginTimestamp;
+    // is saved on player quit
+    private long lastSeenTimestamp;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
         this.playerName = null; // Player name will be set on join
         this.memberPlanets = new ArrayList<>();
+        this.firstLoginTimestamp = System.currentTimeMillis();
+        this.lastSeenTimestamp = System.currentTimeMillis();
     }
 
     public @Nullable Player getOnlinePlayer() {

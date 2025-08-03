@@ -38,7 +38,14 @@ public class MLPPlayerListener implements Listener {
     private void onPlayerLogin(AsyncPlayerPreLoginEvent event) {
         final UUID playerId = event.getUniqueId();
         // this will also preload the player data
-        final MLPPlayer mlpPlayer = playerManager.get(playerId);
+        MLPPlayer mlpPlayer = playerManager.get(playerId);
+
+        // if the player is not in the database, create a new MLPPlayer instance
+        if (mlpPlayer == null) {
+            mlpPlayer = new MLPPlayer(playerId);
+            playerManager.add(playerId, mlpPlayer);
+        }
+
         final String playerName = event.getName();
         final String oldPlayerName = mlpPlayer.getPlayerName();
 
@@ -64,20 +71,25 @@ public class MLPPlayerListener implements Listener {
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
 
-            playerManager.saveValue(mlpPlayer);
             playerManager.removeFromCache(player.getUniqueId());
             remoteEventBus.post(new RemotePlayerQuitEvent(mlpPlayer.getPlayerId()));
 
             // check if player left the network. For that we need to have a delayed task and check later if
             // he's still online anywhere
+            // FIXME does this actually work? Test it out
             taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40, ctx2 -> {
                 if (playerManager.getOnlinePlayers(true).values().stream()
                         .noneMatch(biMap -> biMap.containsKey(player.getUniqueId()))) {
+
+                    mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());
+
                     // notify local members
                     notifyPlanetMembers(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets());
                     // notify remote members
                     remoteEventBus.post(new RemotePlayerNetworkQuitEvent(player.getUniqueId(), player.getName(), mlpPlayer.getMemberPlanets()));
                 }
+
+                playerManager.saveValue(mlpPlayer);
             }));
         }));
     }

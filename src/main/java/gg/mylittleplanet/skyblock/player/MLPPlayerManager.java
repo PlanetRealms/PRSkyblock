@@ -183,6 +183,21 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
+     * Checks if a player with the given UUID is currently online on any server.
+     *
+     * @param playerId The UUID of the player to check.
+     * @return true if the player is online, false otherwise.
+     */
+    public boolean isOnline(@NotNull UUID playerId) {
+        if (Bukkit.getPlayer(playerId) != null)
+            return true; // Player is online on this server
+
+        // Check if the player is online on any remote server
+        return this.onlinePlayers.values().stream()
+                .anyMatch(biMap -> biMap.containsKey(playerId));
+    }
+
+    /**
      * Retrieves the server name where the player with the given UUID is currently online.
      *
      * @param playerId The UUID of the player.

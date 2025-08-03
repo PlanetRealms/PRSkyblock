@@ -37,7 +37,6 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
             final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
             final UUID senderId = player.getUniqueId();
-            // FIXME this can do a db call!
             final MLPPlayer sender = playerManager.get(senderId);
 
             final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(sender);
