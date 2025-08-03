@@ -4,13 +4,12 @@ import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
@@ -24,8 +23,6 @@ public class PlanetMembersGUI extends ChestGui {
     private final OutlinePane membersPane;
 
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
-    private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
     private final PlanetData planetData;
@@ -79,9 +76,18 @@ public class PlanetMembersGUI extends ChestGui {
                     event.setCancelled(true);
                     final HumanEntity player = event.getWhoClicked();
 
-                    // FIXME check if member is still planet member because he might not be
-                    //  and this gui might be outdated
+                    // check if player is still member of the planet
+                    if (!planetData.getMembers().contains(member)) {
+                        player.sendMessage(ColorUtils.color(
+                                MLPMessages.PLANET_PLAYER_NO_LONGER_MEMBER.getValue(),
+                                Placeholder.parsed("player", memberName)
+                        ));
+                        SOUNDS.get("planet-player-no-longer-member").play(player);
+                        return;
+                    }
+
                     new PlanetMemberSettingsGUI(planetData, member).show(player);
+                    SOUNDS.get("member-settings-open").play(player);
                 }
         );
     }
