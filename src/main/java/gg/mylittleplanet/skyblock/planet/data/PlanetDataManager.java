@@ -64,7 +64,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
      * @return A set of PlanetData objects that involve the specified player.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetData> getPlanetsInvolvingPlayer(@NotNull UUID playerId) {
+    public @NotNull Set<@NotNull PlanetData> getLoadedPlanetsInvolvingPlayer(@NotNull UUID playerId) {
         return this.getValues().stream()
                 .filter(planet -> planet.getMembersUUIDs(true).contains(playerId))
                 .collect(Collectors.toUnmodifiableSet());

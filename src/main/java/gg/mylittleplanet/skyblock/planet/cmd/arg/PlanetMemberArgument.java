@@ -80,7 +80,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                 final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
 
                 final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
-                if (planetMembers == null)
+                if (planetMembers == null || planetMembers.isEmpty())
                     return Collections.emptyList();
 
                 return planetMembers.stream()

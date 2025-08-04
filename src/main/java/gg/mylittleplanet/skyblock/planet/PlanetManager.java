@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -82,6 +84,25 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         }
 
         return Set.copyOf(planetMembers);
+    }
+
+    @Unmodifiable
+    public @Nullable List<@NotNull PlayerPlanetHome> getPlayerPlanetHomes(@NotNull UUID planetId, @NotNull UUID playerId) {
+        final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+        final String remoteServer = INSTANCE.getRemotePlanetManager().getServerByPlanetId(planetId);
+        List<PlayerPlanetHome> homes;
+        if (remoteServer != null) {
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
+            homes = remotePlanetData.get
+        } else {
+            final PlanetData planetData = this.planetDataManager.get(planetId);
+            if (planetData == null)
+                return null;
+
+            homes = planetData.getPlayerHomes().get(playerId);
+        }
+
+        return List.copyOf(homes);
     }
 
     /**
@@ -183,7 +204,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param playerId The UUID of the player whose planets should be shut down
      */
     public void shutdownPlanetsForPlayer(@NotNull UUID playerId) {
-        final Set<PlanetData> planetDataList = planetDataManager.getPlanetsInvolvingPlayer(playerId);
+        final Set<PlanetData> planetDataList = planetDataManager.getLoadedPlanetsInvolvingPlayer(playerId);
 
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();

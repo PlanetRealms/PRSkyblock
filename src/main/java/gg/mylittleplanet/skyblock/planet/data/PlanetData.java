@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
@@ -43,6 +44,7 @@ public class PlanetData {
     private @NotNull UUID planetId;
     private @NotNull String templateName;
     private @NotNull HashMap<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
+    private @NotNull HashMap<@NotNull UUID, @NotNull ArrayList<@NotNull PlayerPlanetHome>> playerHomes;
     private @NotNull HashMap<@NotNull UUID, @NotNull PlanetMember> members;
     private static final int MAX_BINNED_ITEMS = 45;
     private @NotNull ArrayList<@NotNull BinnedItem> binnedItems;
@@ -169,6 +171,24 @@ public class PlanetData {
                 binnedItems.add(item);
             }
         }));
+    }
+
+    public @Nullable PlayerPlanetHome getPlayerPlanetHome(@NotNull UUID playerId, @NotNull String homeName) {
+        if (!playerHomes.containsKey(playerId))
+            return null; // No homes set for this player
+
+        return playerHomes.get(playerId).stream()
+                .filter(home -> home.getName().equalsIgnoreCase(homeName))
+                .findFirst()
+                .orElse(null); // Return null if no home with the given name exists
+    }
+
+    public void addPlayerPlanetHome(@NotNull UUID playerId, @NotNull PlayerPlanetHome home) {
+        playerHomes.computeIfAbsent(playerId, k -> new ArrayList<>()).add(home);
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     @Override
