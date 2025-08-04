@@ -76,6 +76,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");
     public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-home-not-found");
     public static final ConfigProperty<String> PLAYER_HOME_DELETED = new ConfigProperty<>(CONFIG_FILE, "player-home-deleted");
+    public static final ConfigProperty<String> PLAYER_HOME_LIST = new ConfigProperty<>(CONFIG_FILE, "player-home-list");
+    public static final ConfigProperty<String> PLAYER_HOME_LIST_ENTRY = new ConfigProperty<>(CONFIG_FILE, "player-home-list-entry");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");

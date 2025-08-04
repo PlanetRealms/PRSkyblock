@@ -55,6 +55,7 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
             if (planetMemberHome == null) {
                 cooldownManager.addActionCooldown(bukkitPlayer, "no-player-homes", 1000);
                 INSTANCE.getSounds().get("player-home-not-found").play(bukkitPlayer);
+                // FIXME list the available homes
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLAYER_HOME_NOT_FOUND.getValue(),
                         Placeholder.parsed("home", homeName)

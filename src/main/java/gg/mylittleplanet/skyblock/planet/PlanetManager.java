@@ -93,7 +93,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         List<PlayerPlanetHome> homes;
         if (remoteServer != null) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
-            homes = remotePlanetData.get
+            homes = remotePlanetData.getPlayerHomes().get(planetId);
         } else {
             final PlanetData planetData = this.planetDataManager.get(planetId);
             if (planetData == null)
