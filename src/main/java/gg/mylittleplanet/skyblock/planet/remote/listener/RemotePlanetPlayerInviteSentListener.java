@@ -2,8 +2,6 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -31,7 +29,7 @@ public class RemotePlanetPlayerInviteSentListener implements EventSubscriber<Rem
         // if the server is not loaded here, just notify the members of the planet on this server
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-            final Set<UUID> members = remotePlanetData.getMembers(true);
+            final Set<UUID> members = remotePlanetData.getMemberUUIDs(true);
 
             notifyEveryoneAboutInviteSent(
                     invite,

@@ -42,7 +42,7 @@ public class PlanetInviteListener implements Listener {
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
 
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 100, ctx -> {
             final MLPPlayer mlpPlayer = playerManager.get(playerId);
             final UUID planetId = planetManager.getPlanetIdForPlayer(mlpPlayer);
             // this is done in case the player has some invites loaded here but the planet is not loaded anymore

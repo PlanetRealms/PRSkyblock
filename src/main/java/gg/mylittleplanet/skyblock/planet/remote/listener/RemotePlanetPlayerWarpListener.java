@@ -57,7 +57,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
 
         // notify members of the planet about the warp use
         final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-        notifyMembersAboutWarpUse(remotePlanetData.getMembers(true), playerId);
+        notifyMembersAboutWarpUse(remotePlanetData.getMemberUUIDs(true), playerId);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -76,7 +76,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
         planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
             if (planet == null) return;
 
-            final MLPPlayer player = playerManager.get(playerId);
+            final MLPPlayer player = playerManager.getFromCache(playerId);
 
             final String targetName = playerManager.getPlayerNameById(playerId);
             if (targetName == null) return;

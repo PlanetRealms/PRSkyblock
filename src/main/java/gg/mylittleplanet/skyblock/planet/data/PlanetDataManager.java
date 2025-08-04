@@ -25,7 +25,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     ) {
         super(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(Duration.ofMinutes(5))
+                        .expireAfterAccess(Duration.ofMinutes(5))
                         .removalListener(listener -> {
                             // When a planet is removed from the cache, save it to the database
                             if (listener.wasEvicted() && listener.getValue() instanceof PlanetData data) {
@@ -64,9 +64,9 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
      * @return A set of PlanetData objects that involve the specified player.
      */
     @Unmodifiable
-    public @NotNull Set<@NotNull PlanetData> getPlanetsInvolvingPlayer(@NotNull UUID playerId) {
+    public @NotNull Set<@NotNull PlanetData> getLoadedPlanetsInvolvingPlayer(@NotNull UUID playerId) {
         return this.getValues().stream()
-                .filter(planet -> planet.getMembers(true).contains(playerId))
+                .filter(planet -> planet.getMembersUUIDs(true).contains(playerId))
                 .collect(Collectors.toUnmodifiableSet());
     }
 }

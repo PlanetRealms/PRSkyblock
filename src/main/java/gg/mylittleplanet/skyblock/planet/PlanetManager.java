@@ -3,10 +3,10 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -46,6 +47,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * Returns the planet id for the player.
      * This is done because a player can either have his own planet or be a member of a planet.
      * The member planet is prioritized over the player's own planet.
+     *
      * @return the UUID of the planet where the player is a member or their own planet if no member planets exist.
      */
     public @NotNull UUID getPlanetIdForPlayer(@NotNull MLPPlayer player) {
@@ -60,7 +62,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * We first check if the planet is managed remotely and if so, we retrieve the members from the remote data.
      * If the planet is not managed remotely, we retrieve the members from the local cache or load it from the database.
      *
-     * @param planetId the UUID of the planet
+     * @param planetId     the UUID of the planet
      * @param includeOwner whether to include the owner of the planet in the returned set of members
      * @return a set of UUIDs representing the members of the planet, or null if the planet does not exist
      */
@@ -71,22 +73,42 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         Set<UUID> planetMembers;
         if (remoteServer != null) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
-            planetMembers = remotePlanetData.getMembers(includeOwner);
+            planetMembers = remotePlanetData.getMemberUUIDs(includeOwner);
         } else {
             final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
 
             if (planetData == null)
                 return null;
 
-            planetMembers = planetData.getMembers(includeOwner);
+            planetMembers = planetData.getMembersUUIDs(includeOwner);
         }
 
         return Set.copyOf(planetMembers);
     }
 
+    @Unmodifiable
+    public @Nullable List<@NotNull PlayerPlanetHome> getPlayerPlanetHomes(@NotNull UUID planetId, @NotNull UUID playerId) {
+        final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+        final String remoteServer = INSTANCE.getRemotePlanetManager().getServerByPlanetId(planetId);
+        List<PlayerPlanetHome> homes;
+        if (remoteServer != null) {
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
+            homes = remotePlanetData.getPlayerHomes().get(planetId);
+        } else {
+            final PlanetData planetData = this.planetDataManager.get(planetId);
+            if (planetData == null)
+                return null;
+
+            homes = planetData.getPlayerHomes().get(playerId);
+        }
+
+        return List.copyOf(homes);
+    }
+
     /**
      * Returns the instance from the world name. This is done by trying to parse the world name as a UUID.
      * and then checking the local cache for the planet instance.
+     *
      * @param worldName the name of the world, which is expected to be a UUID
      * @return the PlanetInstance if it exists, or null if it does not
      */
@@ -152,10 +174,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     if (world == null)
                         return CompletableFuture.completedFuture(null);
 
-                    planetData.setPlanetHome(new PlanetHome(
-                            LocationData.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation()),
-                            true
-                    ));
+                    planetData.setPlanetHomeLocation(
+                            LocationData.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation())
+                    );
 
                     final PlanetInstance planetInstance = new PlanetInstance(world, planetId);
                     this.add(planetId, planetInstance);
@@ -183,7 +204,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param playerId The UUID of the player whose planets should be shut down
      */
     public void shutdownPlanetsForPlayer(@NotNull UUID playerId) {
-        final Set<PlanetData> planetDataList = planetDataManager.getPlanetsInvolvingPlayer(playerId);
+        final Set<PlanetData> planetDataList = planetDataManager.getLoadedPlanetsInvolvingPlayer(playerId);
 
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();

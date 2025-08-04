@@ -37,7 +37,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     ) {
         super(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(Duration.ofMinutes(5))
+                        .expireAfterAccess(Duration.ofMinutes(5))
                         .removalListener(listener -> {
                             // When a player is removed from the cache, save it to the database
                             if (listener.wasEvicted() && listener.getValue() instanceof MLPPlayer player) {
@@ -68,11 +68,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                         this.getValues().forEach(this::saveValue)
                 )
         );
-    }
-
-    @Override
-    public @Nullable MLPPlayer createNew(@NotNull UUID key) {
-        return new MLPPlayer(key);
     }
 
     @Override
@@ -188,6 +183,21 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
+     * Checks if a player with the given UUID is currently online on any server.
+     *
+     * @param playerId The UUID of the player to check.
+     * @return true if the player is online, false otherwise.
+     */
+    public boolean isOnline(@NotNull UUID playerId) {
+        if (Bukkit.getPlayer(playerId) != null)
+            return true; // Player is online on this server
+
+        // Check if the player is online on any remote server
+        return this.onlinePlayers.values().stream()
+                .anyMatch(biMap -> biMap.containsKey(playerId));
+    }
+
+    /**
      * Retrieves the server name where the player with the given UUID is currently online.
      *
      * @param playerId The UUID of the player.
@@ -246,13 +256,13 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @return true if loading was successful, false otherwise
      * @throws IllegalArgumentException if duplicate player names are found
      */
-    public boolean loadAllPlayerNames() {
+    public void loadAllPlayerNames() {
         // Step 1: Load UUID -> Name mapping from DB
         final Map<UUID, String> uuidToName = this.extractValueFromDB("playerName", String.class);
 
         if (uuidToName.isEmpty()) {
             this.getPlugin().getLogger().severe("No player names found in the database.");
-            return false;
+            return;
         }
 
         this.allDatabasePlayers.clear();
@@ -265,6 +275,5 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         this.allDatabasePlayers.putAll(uuidToName);
 
         this.getPlugin().getLogger().info("Loaded " + uuidToName.size() + " player names from the database.");
-        return true;
     }
 }

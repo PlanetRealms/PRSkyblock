@@ -12,6 +12,7 @@ import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
@@ -28,12 +29,17 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
+import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -44,6 +50,8 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
 import net.milkbowl.vault.economy.Economy;
+import org.bson.codecs.configuration.CodecRegistries;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.HandlerList;
@@ -74,6 +82,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private String serverId;
     private Gson gson;
     private MLPSounds sounds;
+    private CodecRegistry codecRegistry;
     private Datastore mongoDatastore;
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
@@ -86,10 +95,13 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemoteEventBus remoteEventBus;
     private RemoteListener rabbitListener;
 
+    private PlayerActionCooldownManager playerActionCooldownManager;
     private PlanetConfigManager planetConfigManager;
-
+    private CustomActionManager customActionManager;
     private MLPPlayerManager playerManager;
     private PlanetWorldManager planetWorldManager;
+    private PlanetSettingsConfigManager planetSettingsConfigManager;
+    private PlanetMemberSettingsConfigManager planetMemberSettingsConfigManager;
     private PlanetDataManager planetDataManager;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
@@ -113,15 +125,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.serverId = MLPConfig.SERVER_ID.getValue();
 
         this.initializeSlimeWorldManager();
-        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
-                MongoDB.URI.getValue(),
-                MongoDB.HOST.getValue(),
-                MongoDB.PORT.getValue(),
-                MongoDB.USERNAME.getValue(),
-                MongoDB.PASSWORD.getValue(),
-                MongoDB.AUTH.getValue(),
-                MongoDB.DATABASE.getValue()
-        );
+        this.initializeMongoDatastore();
         this.initializeManagers();
 
         this.loadData();
@@ -186,10 +190,34 @@ public final class MLPSkyblock extends JavaPlugin {
         );
     }
 
+    private void initializeMongoDatastore() {
+        this.codecRegistry = MongoHandler.getCodecRegistry(codecs ->
+                CodecRegistries.fromCodecs(
+                        new PlanetPointsSourceCodec<>(codecs),
+                        new AbstractSettingCodec(codecs)
+                )
+        );
+
+        this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
+                MongoDB.URI.getValue(),
+                MongoDB.HOST.getValue(),
+                MongoDB.PORT.getValue(),
+                MongoDB.USERNAME.getValue(),
+                MongoDB.PASSWORD.getValue(),
+                MongoDB.AUTH.getValue(),
+                MongoDB.DATABASE.getValue(),
+                codecRegistry
+        );
+    }
+
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.playerActionCooldownManager = new PlayerActionCooldownManager();
+        this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
+        this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
+        this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
@@ -259,9 +287,13 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
-        this.planetConfigManager.loadAction(true);
-        this.playerManager.loadAllPlayerNames();
         this.planetWorldManager.loadTemplateWorldsAsync();
+        taskScheduler.schedule(Tasks.async(this, ctx -> {
+            this.planetSettingsConfigManager.loadAction(true);
+            this.planetMemberSettingsConfigManager.loadAction(true);
+            this.playerManager.loadAllPlayerNames();
+            this.planetConfigManager.loadAction(true);
+        }));
     }
 
     private void saveData() {

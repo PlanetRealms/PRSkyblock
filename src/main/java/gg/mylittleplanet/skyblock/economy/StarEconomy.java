@@ -9,6 +9,7 @@ import net.milkbowl.vault.economy.EconomyResponse.ResponseType;
 
 import java.util.List;
 
+// FIXME convert to VaultUnlocked
 public class StarEconomy extends AbstractEconomy {
 
     @Override

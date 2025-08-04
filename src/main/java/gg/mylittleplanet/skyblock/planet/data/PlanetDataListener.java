@@ -10,6 +10,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPListener
 public class PlanetDataListener implements Listener {
 
@@ -21,6 +23,12 @@ public class PlanetDataListener implements Listener {
 
         final PlanetInstance planet = event.getPlanetInstance();
         final PlanetData planetData = planet.getPlanetData();
+
+        // If the player has the metadata set, we do not save their location
+        if (bukkitPlayer.hasMetadata("planet-ignore-location-save")) {
+            bukkitPlayer.removeMetadata("planet-ignore-location-save", INSTANCE);
+            return;
+        }
 
         // Save the player's location when they leave the planet
         planetData.getSavedPlayerLocations().put(

@@ -3,12 +3,18 @@ package gg.mylittleplanet.skyblock.planet.bin;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,6 +22,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.inventory.ItemStack;
+import oshi.util.tuples.Pair;
 
 import java.time.Duration;
 import java.util.Map;
@@ -33,10 +41,11 @@ public class PlanetBinListener implements Listener {
     private final Cache<UUID, Item> trackedItems = CacheBuilder.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(15))
             .build();
-    private final Cache<UUID, UUID> itemToPlanet = CacheBuilder.newBuilder()
+    private final Cache<UUID, Pair<UUID, UUID>> itemToPlanetAndPlayer = CacheBuilder.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(15))
             .build();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     public PlanetBinListener() {
         this.runCheckTask();
@@ -48,13 +57,13 @@ public class PlanetBinListener implements Listener {
                 final Item item = entry.getValue();
                 if (!item.isValid() || item.isDead()) {
                     trackedItems.invalidate(entry.getKey());
-                    itemToPlanet.invalidate(entry.getKey());
+                    itemToPlanetAndPlayer.invalidate(entry.getKey());
                     continue;
                 }
 
-                final UUID planetUUID = itemToPlanet.getIfPresent(entry.getKey());
-                if (planetUUID == null) continue;
-                final PlanetInstance planetInstance = planetManager.get(planetUUID);
+                final Pair<UUID, UUID> uuidPair = itemToPlanetAndPlayer.getIfPresent(entry.getKey());
+                if (uuidPair == null) continue;
+                final PlanetInstance planetInstance = planetManager.get(uuidPair.getA());
                 if (planetInstance == null) continue;
                 final PlanetData planetData = planetInstance.getPlanetData();
 
@@ -63,13 +72,27 @@ public class PlanetBinListener implements Listener {
 
                 if (item.getLocation().getY() < planetBinConfig.getYLevel()) {
                     trackedItems.invalidate(entry.getKey());
-                    itemToPlanet.invalidate(entry.getKey());
+                    itemToPlanetAndPlayer.invalidate(entry.getKey());
 
                     synchronized (planetData.getBinnedItemsLock()) {
-                        planetData.getBinnedItems().add(new BinnedItem(
-                                item.getItemStack().clone(),
+                        final ItemStack itemStack = item.getItemStack().clone();
+                        planetData.addItemToBin(new BinnedItem(
+                                itemStack,
                                 System.currentTimeMillis() + planetBinConfig.getItemExpiryMillis()
                         ));
+
+                        final UUID playerUUID = uuidPair.getB();
+                        final Player player = Bukkit.getPlayer(playerUUID);
+                        if (player != null && planetData.getMembersUUIDs(true).contains(playerUUID)) {
+                            player.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLANET_BIN_NOTIFY.getValue(),
+                                    Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
+                                            .hoverEvent(itemStack)
+                                    ),
+                                    Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
+                            ));
+                            sounds.get("planet-bin-notify").play(player);
+                        }
                     }
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
@@ -90,13 +113,13 @@ public class PlanetBinListener implements Listener {
 
         Item droppedItem = event.getItemDrop();
         trackedItems.put(droppedItem.getUniqueId(), droppedItem);
-        itemToPlanet.put(droppedItem.getUniqueId(), planetData.getPlanetId());
+        itemToPlanetAndPlayer.put(droppedItem.getUniqueId(), new Pair<>(planetData.getPlanetId(), player.getUniqueId()));
     }
 
     @EventHandler
     private void onItemPickup(EntityPickupItemEvent event) {
         UUID itemUUID = event.getItem().getUniqueId();
         trackedItems.invalidate(itemUUID);
-        itemToPlanet.invalidate(itemUUID);
+        itemToPlanetAndPlayer.invalidate(itemUUID);
     }
 }

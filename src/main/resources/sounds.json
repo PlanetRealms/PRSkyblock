@@ -1,4 +1,9 @@
 {
+  "action-rate-limit": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "unknown-player": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
@@ -179,6 +184,11 @@
     "volume": 0.7,
     "pitch": 0.5
   },
+  "planet-join-kick-own-members": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-join-success": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
@@ -278,5 +288,56 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-bin-notify": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-player-no-longer-member": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "member-settings-open": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "planet-member-no-permission": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-member-self-manage": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-home-set": {
+    "sound": "minecraft:block.portal.travel",
+    "volume": 0.7,
+    "pitch": 1.3
+  },
+  "player-no-homes": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-home-not-found": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 0.7,
+    "pitch": 0.5
+  },
+  "player-home-deleted": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  // FIXME don't forget to use this sound in the /listhomes command
+  "player-home-list": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
   }
 }

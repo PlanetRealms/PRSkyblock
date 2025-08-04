@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -33,8 +34,10 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
                         MLPMessages.PLAYER_COMMAND_ONLY.getValue()
                 ));
 
+            final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
             final UUID senderId = player.getUniqueId();
-            final MLPPlayer sender = INSTANCE.getPlayerManager().get(senderId);
+            final MLPPlayer sender = playerManager.get(senderId);
 
             final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(sender);
             final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
@@ -45,7 +48,7 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
                 ));
 
             final String invitedPlayerName = info.input();
-            final UUID invitedPlayerId = INSTANCE.getPlayerManager().getPlayerIdByName(invitedPlayerName);
+            final UUID invitedPlayerId = playerManager.getPlayerIdByName(invitedPlayerName);
 
             if (invitedPlayerId == null)
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(

@@ -16,10 +16,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.UUID;
 
@@ -80,24 +81,31 @@ public class PlayerPlanetListener implements Listener {
         // all planet worlds are UUIDs, so we can check if the world name is a valid UUID
         if (!UUIDUtils.isValidUUID(playerWorld.getName())) return;
 
-        final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
-        player.teleportAsync(spawnWorld.getSpawnLocation());
+        this.teleportToSpawn(player);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerDeath(PlayerDeathEvent event) {
-        final Player player = event.getEntity();
+    private void onPlayerMove(PlayerMoveEvent event) {
+        if (!event.hasChangedPosition()) return;
+
+        final Player player = event.getPlayer();
 
         final World playerWorld = player.getWorld();
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet != null) {
-            event.getDrops().clear();
-            event.setKeepInventory(true);
-            event.setKeepLevel(true);
-            event.setDroppedExp(0);
+            if (event.getTo().getY() > planet.getPlanetData().getPlanetConfig().voidYLevel()) return;
+
+            player.setMetadata("planet-ignore-location-save", new FixedMetadataValue(INSTANCE, true));
+            player.setFallDistance(0);
+            this.teleportToSpawn(player);
 
             final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
             new PlayerPlanetDiedEvent(planet, mlpPlayer).callEvent();
         }
+    }
+
+    private void teleportToSpawn(Player player) {
+        final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
+        player.teleportAsync(spawnWorld.getSpawnLocation());
     }
 }

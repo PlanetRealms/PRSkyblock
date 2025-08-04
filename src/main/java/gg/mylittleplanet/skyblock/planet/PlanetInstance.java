@@ -1,20 +1,43 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
+import com.sk89q.worldedit.EditSession;
+import com.sk89q.worldedit.WorldEdit;
+import com.sk89q.worldedit.WorldEditException;
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.function.operation.Operation;
+import com.sk89q.worldedit.function.operation.Operations;
+import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.skyblock.actions.CustomActionManager;
+import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetHome;
+import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Represents a running instance of a planet.
@@ -28,7 +51,7 @@ public class PlanetInstance {
     private final @NotNull UUID planetId;
 
     public @NotNull PlanetData getPlanetData() {
-        return MLPSkyblock.INSTANCE.getPlanetDataManager().getOrThrow(
+        return INSTANCE.getPlanetDataManager().getOrThrow(
                 planetId,
                 () -> new IllegalStateException("Planet data not found for planet ID: " + planetId)
         );
@@ -60,9 +83,9 @@ public class PlanetInstance {
 
         player.teleportAsync(Objects.requireNonNullElseGet(
                 savedLocation,
-                () -> this.getPlanetData().getPlanetHome().location().toBukkitLocation()
+                () -> this.getPlanetData().getPlanetHomeLocation().toBukkitLocation()
         ));
-        MLPSkyblock.INSTANCE.getSounds().get("planet-home").play(player);
+        INSTANCE.getSounds().get("planet-home").play(player);
     }
 
     /**
@@ -71,12 +94,89 @@ public class PlanetInstance {
      * @param player the player to warp
      */
     public void warpPlayer(@NotNull Player player) {
-        final PlanetHome planetHome = this.getPlanetData().getPlanetHome();
-        final @Nullable Location homeLoc = planetHome.location().toBukkitLocation();
+        final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
+        final @Nullable Location homeLoc = planetHome.toBukkitLocation();
         player.teleportAsync(homeLoc);
     }
 
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
         return this.getPlanetData().getOnlineMembers(includeOwner);
+    }
+
+    public @NotNull CompletableFuture<@NotNull Result> upgradeIslandSize(@NotNull MLPPlayer initiator) {
+        final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+        final PlanetData planetData = this.getPlanetData();
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final PlanetSizeUpgradeConfig upgradeConfig = config.sizeUpgrades();
+        final int nextUpgrade = planetData.getPlanetLevel() + 1;
+
+        if (nextUpgrade > upgradeConfig.getMaxSize())
+            return CompletableFuture.completedFuture(Result.MAX_SIZE_REACHED);
+
+        final PlanetSizeUpgrade upgrade = upgradeConfig.getUpgrades().get(nextUpgrade);
+
+        final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
+
+        // check requirements
+        boolean anyNotMet = false;
+        for (final PlanetRequirement requirement : upgrade.requirements()) {
+            if (!requirement.isMet(this)) {
+                anyNotMet = true;
+                actionManager.runAction(
+                        new PlanetActionContext(initiator, this),
+                        requirement.getNotMetActions(),
+                        new HashMap<>()
+                );
+            }
+        }
+        if (anyNotMet)
+            return CompletableFuture.completedFuture(Result.REQUIREMENTS_NOT_MET);
+
+        final CompletableFuture<Result> future = new CompletableFuture<>();
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final Clipboard clipboard = upgrade.schematic();
+            final World bukkitWorld = worldInstance.getBukkitWorld();
+            final Location spawnLoc = bukkitWorld.getSpawnLocation().clone();
+            final com.sk89q.worldedit.world.World adaptedWorld = BukkitAdapter.adapt(worldInstance.getBukkitWorld());
+
+            // paste he schematic at the spawn location of the world
+            try (EditSession editSession = WorldEdit.getInstance().newEditSession(adaptedWorld)) {
+                final Operation operation = new ClipboardHolder(clipboard)
+                        .createPaste(editSession)
+                        .to(BlockVector3.at(spawnLoc.getBlockX(), spawnLoc.getBlockY(), spawnLoc.getBlockZ()))
+                        .ignoreAirBlocks(true)
+                        .copyBiomes(true)
+                        .copyEntities(true)
+                        .build();
+
+                try {
+                    Operations.complete(operation);
+                } catch (WorldEditException e) {
+                    INSTANCE.getLogger().log(Level.SEVERE, "Failed to paste upgrade schematic for planet: " + this.planetId, e);
+                    future.complete(Result.FAILED_UNEXPECTED);
+                }
+            }
+
+            planetData.setPlanetLevel(planetData.getPlanetLevel() + 1);
+            future.complete(Result.SUCCESS);
+        }));
+
+        // run the actions
+        actionManager.runAction(
+                new PlanetActionContext(initiator, this),
+                upgrade.actionsForInitiator(),
+                new HashMap<>()
+        );
+        this.getOnlineMembers(true).forEach(member -> {
+            // FIXME this needs to be synced cross server
+            final MLPPlayer mlpMember = INSTANCE.getPlayerManager().get(member.getUniqueId());
+            actionManager.runAction(
+                    new PlanetActionContext(mlpMember, this),
+                    upgrade.actionsForMembers(),
+                    new HashMap<>()
+            );
+        });
+
+        return future;
     }
 }

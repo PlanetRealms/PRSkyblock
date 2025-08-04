@@ -1,0 +1,106 @@
+{
+  "voidYLevel": -30,
+  "bin": {
+    "yLevel": -30,
+    "itemExpiryMillis": 60000,
+    "expiryTimeFormat": "yyyy-MM-dd HH:mm:ss",
+    "gui": {
+      "title": "<red>Planet's Bin",
+      "binItemAppendLore": [
+        "",
+        "<white>Expires at: <red><expiry_time>",
+        "",
+        "<gray>Left-Click to take the item",
+        "<gray>Right-Click to delete it"
+      ],
+      "clearBinButton": {
+        "material": "BARRIER",
+        "display": "<red>Clear Bin",
+        "lore": [
+          "<gray>Shift-Click to clear",
+          "<dark_gray>the entire bin"
+        ]
+      },
+      "nextPageButton": {
+        "material": "ARROW",
+        "display": "<gray>Next Page",
+        "lore": [
+          "<gray>Click to go to the next page"
+        ]
+      },
+      "previousPageButton": {
+        "material": "ARROW",
+        "display": "<gray>Previous Page",
+        "lore": [
+          "<gray>Click to go to the previous page"
+        ]
+      }
+    }
+  },
+  "sizeUpgrades": {
+    "1": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem",
+      "requirements": [
+        {
+          "type": "PLANET_POINTS",
+          "source": "BLOCKS_BROKEN",
+          "amount": 1000,
+          "metDescription": "<green>✔ 1000 Planet Points",
+          "notMetDescription": "<red>✘ 1000 Planet Points",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+          ]
+        }
+      ],
+      "actionsForInitiator": [
+        "COMMAND:give <player> dirt 22"
+      ],
+      "actionsForMembers": [
+        "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+        "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+      ]
+    },
+    "2": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet3.schem",
+      "requirements": [],
+      "actionsForInitiator": [],
+      "actionsForMembers": []
+    },
+    "3": {
+      "schematicFile": "/planet/template_world/upgrade_schems/planet4.schem",
+      "requirements": [],
+      "actionsForInitiator": [],
+      "actionsForMembers": []
+    }
+  },
+  "membersGUI": {
+    "title": "<blue>Planet Members",
+    "memberButton": {
+      "material": "PLAYER_HEAD",
+      "display": "<green><member_name>",
+      "lore": [
+        "",
+        "<gray>Joined: <join_date>",
+        "<gray>Last Seen: <last_seen_date>",
+        "",
+        "<yellow>Click to manage this member"
+      ]
+    },
+    "ownerButton": {
+      "material": "PLAYER_HEAD",
+      "display": "<gold><owner_name>",
+      "lore": [
+        "<gold>Owner",
+        "",
+        "<gray>Last Seen: <last_seen_date>"
+      ]
+    },
+    "dateFormat": "yyyy-MM-dd HH:mm:ss"
+  },
+  "memberSettingsGUI": {
+    "title": "<blue><player> Settings"
+  },
+  "planetSettingsGUI": {
+    "title": "<blue>Planet Settings"
+  }
+}

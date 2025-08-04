@@ -36,7 +36,11 @@ dependencies {
     paperweight.paperDevBundle(paperVersion)
 
     compileOnly("com.infernalsuite.asp:api:4.0.0-SNAPSHOT")
-    implementation("com.infernalsuite.asp:mongo-loader:4.0.0-SNAPSHOT")
+    implementation("com.infernalsuite.asp:mongo-loader:4.0.0-SNAPSHOT") {
+        exclude(group = "org.mongodb", module = "mongodb-driver-sync")
+        exclude(group = "org.mongodb", module = "mongodb-driver-core")
+        exclude(group = "org.bson", module = "bson")
+    }
 
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:all")
     implementation("gg.mylittleplanet:MLPEvents:0.1-SNAPSHOT")

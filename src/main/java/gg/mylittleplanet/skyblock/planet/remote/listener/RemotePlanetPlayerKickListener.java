@@ -2,8 +2,6 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -32,7 +30,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
 
         // if the player data is handled here, we can remove the planet from the player data here
         if (playerManager.has(targetId)) {
-            final MLPPlayer targetPlayer = playerManager.get(targetId);
+            final MLPPlayer targetPlayer = playerManager.getFromCache(targetId);
             removePlanetFromPlayerData(
                     targetPlayer,
                     planetId
@@ -48,7 +46,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
                     playerId,
                     targetId,
                     targetName,
-                    planetData.getMembers(true),
+                    planetData.getMemberUUIDs(true),
                     false
             );
             return;
@@ -65,7 +63,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
                     planetId,
                     targetId,
                     playerId,
-                    planetData.getMembers(true)
+                    planetData.getMembersUUIDs(true)
             );
         }
     }

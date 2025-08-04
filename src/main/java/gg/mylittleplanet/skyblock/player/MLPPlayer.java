@@ -30,11 +30,16 @@ public class MLPPlayer {
     // A set of planets this player is a member of
     private @NotNull List<@NotNull UUID> memberPlanets;
     private int stars;
+    private long firstLoginTimestamp;
+    // is saved on player quit
+    private long lastSeenTimestamp;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
         this.playerName = null; // Player name will be set on join
         this.memberPlanets = new ArrayList<>();
+        this.firstLoginTimestamp = System.currentTimeMillis();
+        this.lastSeenTimestamp = System.currentTimeMillis();
     }
 
     public @Nullable Player getOnlinePlayer() {

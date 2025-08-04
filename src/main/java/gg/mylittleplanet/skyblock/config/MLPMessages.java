@@ -17,6 +17,7 @@ public class MLPMessages {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
+    public static final ConfigProperty<String> ACTION_RATE_LIMIT = new ConfigProperty<>(CONFIG_FILE, "action-rate-limit");
     public static final ConfigProperty<String> UNEXPECTED_ERROR = new ConfigProperty<>(CONFIG_FILE, "unexpected-error");
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>(CONFIG_FILE, "unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>(CONFIG_FILE, "planet-not-created");
@@ -41,6 +42,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_INVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-notify-members");
     public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-success");
     public static final ConfigProperty<String> PLANET_DEINVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-notify-members");
+    public static final ConfigProperty<String> PLANET_JOIN_KICK_OWN_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-join-kick-own-members");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-join-success-notify-members");
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-leave-success");
@@ -52,6 +54,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-kick-success-member");
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_JOIN = new ConfigProperty<>(CONFIG_FILE, "planet-player-network-join");
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_QUIT = new ConfigProperty<>(CONFIG_FILE, "planet-player-network-quit");
+    public static final ConfigProperty<String> PLANET_PLAYER_NO_LONGER_MEMBER = new ConfigProperty<>(CONFIG_FILE, "planet-player-no-longer-member");
 
     public static final ConfigProperty<String> PLANET_BIN_ITEM_EXPIRED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-expired");
     public static final ConfigProperty<String> PLANET_BIN_ITEM_DELETED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-item-deleted");
@@ -60,8 +63,22 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_BIN_SHIFT_CLICK_TO_CLEAR = new ConfigProperty<>(CONFIG_FILE, "planet-bin-shift-click-to-clear");
     public static final ConfigProperty<String> PLANET_BIN_ALREADY_EMPTY = new ConfigProperty<>(CONFIG_FILE, "planet-bin-already-empty");
     public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>(CONFIG_FILE, "planet-bin-cleared");
+    public static final ConfigProperty<String> PLANET_BIN_NOTIFY = new ConfigProperty<>(CONFIG_FILE, "planet-bin-notify");
+
+    public static final ConfigProperty<String> PLANET_SETTING_CHANGED = new ConfigProperty<>(CONFIG_FILE, "planet-setting-changed");
+    public static final ConfigProperty<String> PLANET_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-setting-changed-notify-members");
+    public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED = new ConfigProperty<>(CONFIG_FILE, "planet-member-setting-changed");
+    public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-member-setting-changed-notify-members");
+    public static final ConfigProperty<String> PLANET_MEMBER_NO_PERMISSION = new ConfigProperty<>(CONFIG_FILE, "planet-member-no-permission");
+    public static final ConfigProperty<String> PLANET_MEMBER_SELF_MANAGE = new ConfigProperty<>(CONFIG_FILE, "planet-member-self-manage");
+
+    public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
+    public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");
+    public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-home-not-found");
+    public static final ConfigProperty<String> PLAYER_HOME_DELETED = new ConfigProperty<>(CONFIG_FILE, "player-home-deleted");
+    public static final ConfigProperty<String> PLAYER_HOME_LIST = new ConfigProperty<>(CONFIG_FILE, "player-home-list");
+    public static final ConfigProperty<String> PLAYER_HOME_LIST_ENTRY = new ConfigProperty<>(CONFIG_FILE, "player-home-list-entry");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
-
 }
