@@ -28,7 +28,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Represents the modifiable data of a planet.
@@ -44,7 +43,7 @@ public class PlanetData {
     private @NotNull UUID planetId;
     private @NotNull String templateName;
     private @NotNull HashMap<@NotNull UUID, @NotNull LocationData> savedPlayerLocations;
-    private @NotNull ArrayList<@NotNull PlanetMember> members;
+    private @NotNull HashMap<@NotNull UUID, @NotNull PlanetMember> members;
     private static final int MAX_BINNED_ITEMS = 45;
     private @NotNull ArrayList<@NotNull BinnedItem> binnedItems;
     private transient final Object binnedItemsLock = new Object();
@@ -59,7 +58,7 @@ public class PlanetData {
         this.planetId = planetId;
         this.templateName = templateName;
         this.savedPlayerLocations = new HashMap<>();
-        this.members = new ArrayList<>();
+        this.members = new HashMap<>();
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
         this.planetPoints = new PlanetPoints();
@@ -114,18 +113,9 @@ public class PlanetData {
         return setting;
     }
 
-    public @Nullable PlanetMember getMember(@NotNull UUID playerId) {
-        return members.stream()
-                .filter(member -> member.getPlayerId().equals(playerId))
-                .findFirst()
-                .orElse(null);
-    }
-
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
-        final Set<UUID> allMembers = members.stream()
-                .map(PlanetMember::getPlayerId)
-                .collect(Collectors.toSet());
+        final Set<UUID> allMembers = new HashSet<>(members.keySet());
         if (includeOwner)
             allMembers.add(planetId); // Include the owner
         return Set.copyOf(allMembers);

@@ -2,8 +2,6 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -48,7 +46,7 @@ public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<R
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
 
             notifyMembersAboutInviteRemove(
-                    remotePlanetData.getMembers(true),
+                    remotePlanetData.getMemberUUIDs(true),
                     inviteSenderId,
                     inviteRecipientName,
                     false

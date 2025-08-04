@@ -30,11 +30,15 @@ public class PlanetMemberSettingsGUI extends ChestGui {
     private final OutlinePane settingsPane = new OutlinePane(1, 1, 7, getSettingsHeight());
 
     private final PlanetData planetData;
+    private final UUID planetMemberId;
     private final PlanetMember planetMember;
 
-    public PlanetMemberSettingsGUI(@NotNull PlanetData planetData, @NotNull PlanetMember planetMember) {
-        super(getSettingsHeight() + 2, StringHolder.of("Planet Settings"));
+    public PlanetMemberSettingsGUI(@NotNull PlanetData planetData,
+                                   @NotNull UUID planetMemberId,
+                                   @NotNull PlanetMember planetMember) {
+        super(getSettingsHeight() + 2, StringHolder.of("Planet Settings")); // FIXME make configurable
         this.planetData = planetData;
+        this.planetMemberId = planetMemberId;
         this.planetMember = planetMember;
         this.initialize();
     }
@@ -87,13 +91,12 @@ public class PlanetMemberSettingsGUI extends ChestGui {
                 final ConfigSound sound = state.clickSound();
                 sound.play(clicker);
 
-                final UUID memberId = planetMember.getPlayerId();
                 final UUID clickerId = clicker.getUniqueId();
 
                 notifyMembers(
                         planetData.getMembersUUIDs(true),
                         clickerId,
-                        memberId,
+                        planetMemberId,
                         sound,
                         settingImpl,
                         setting.getStringRepresentation()
@@ -103,7 +106,7 @@ public class PlanetMemberSettingsGUI extends ChestGui {
                 remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
                         planetData.getPlanetId(),
                         clickerId,
-                        memberId,
+                        planetMemberId,
                         settingImpl,
                         setting.getValue(),
                         setting.getStringRepresentation(),

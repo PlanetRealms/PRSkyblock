@@ -19,7 +19,8 @@ public class TestCommand extends CommandAPICommand {
 
             new PlanetMemberSettingsGUI(
                     planetInstance.getPlanetData(),
-                    planetInstance.getPlanetData().getMember(Bukkit.getPlayerUniqueId("test2"))
+                    Bukkit.getPlayerUniqueId("test2"),
+                    planetInstance.getPlanetData().getMembers().get(Bukkit.getPlayerUniqueId("test2"))
             ).show(sender);
 
 //            new PlanetSettingsGUI(planetInstance).show(sender);

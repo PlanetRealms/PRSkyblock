@@ -7,19 +7,15 @@ import lombok.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
-import java.util.UUID;
 
 @Getter
 @Setter
-@NoArgsConstructor
 @Entity
 public class PlanetMember {
-    private @NotNull UUID playerId;
     private long joinedPlanetTimestamp;
     private @NotNull HashMap<@NotNull PlanetMemberSettingImpl, @NotNull AbstractSetting<?>> settings;
 
-    public PlanetMember(@NotNull UUID playerId) {
-        this.playerId = playerId;
+    public PlanetMember() {
         this.joinedPlanetTimestamp = System.currentTimeMillis();
         this.settings = new HashMap<>();
     }

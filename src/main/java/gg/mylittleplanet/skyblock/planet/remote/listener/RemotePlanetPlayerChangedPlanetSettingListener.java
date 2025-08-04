@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -45,8 +44,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
 
         // we want to update the value here so it's up to date with the data from the remote server
         // where the change was initiated from
-        final AbstractSetting setting = planetData.getSetting(settingImpl);
-        setting.setValue(event.getValue());
+        planetData.getSetting(settingImpl).setValue(event.getValue());
 
         notifyMembers(
                 event.getMembers(),

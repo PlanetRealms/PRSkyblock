@@ -18,9 +18,12 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
+import gg.mylittleplanet.skyblock.planet.member.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUI;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
@@ -186,12 +189,18 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
+                                    final PlanetData planetData = planet.getPlanetData();
+
+                                    if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                            sender,
+                                            planetData,
+                                            PlanetMemberSettingImpl.PLANET_WARP_LOCATION_SET
+                                    )) return;
+
                                     final Location planetHomeLoc = sender.getLocation().clone();
                                     planetHomeLoc.setX(NumberUtils.roundBy(planetHomeLoc.getX(), 1));
                                     planetHomeLoc.setY(NumberUtils.roundBy(planetHomeLoc.getY(), 1));
                                     planetHomeLoc.setZ(NumberUtils.roundBy(planetHomeLoc.getZ(), 1));
-
-                                    final PlanetData planetData = planet.getPlanetData();
 
                                     final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
                                     planetData.setPlanetHomeLocation(planetHome);
@@ -262,7 +271,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     remotePlanetManager.warpToRemotePlanet(sender, targetServer, planetId);
                                     notifyMembersAboutWarpUse(
-                                            remotePlanetData.getMembers(true),
+                                            remotePlanetData.getMemberUUIDs(true),
                                             sender.getUniqueId()
                                     );
                                     return;
@@ -353,8 +362,10 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
+                                    final RemotePlanetMember remoteTargetMember = remotePlanetData.getMembers().get(targetPlayerId);
+
                                     // player already member of the planet
-                                    if (remotePlanetData.getMembers().contains(targetPlayerId)) {
+                                    if (remoteTargetMember != null) {
                                         sender.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_INVITE_ALREADY_MEMBER.getValue(),
                                                 Placeholder.parsed("player", targetName)
@@ -363,11 +374,18 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
+                                    // if player is a member and not owner do a permission check
+                                    if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                            sender,
+                                            remotePlanetData,
+                                            PlanetMemberSettingImpl.INVITE_MEMBERS
+                                    )) return;
+
                                     remotePlanetManager.inviteRemotePlanetPlayer(sender, targetServer, playerId, invite);
 
                                     notifyEveryoneAboutInviteSent(
                                             invite,
-                                            remotePlanetData.getMembers(true),
+                                            remotePlanetData.getMemberUUIDs(true),
                                             true
                                     );
 
@@ -406,6 +424,12 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("planet-invite-already-invited").play(sender);
                                     return;
                                 }
+
+                                if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                        sender,
+                                        planetData,
+                                        PlanetMemberSettingImpl.INVITE_MEMBERS
+                                )) return;
 
                                 handleInviteSend(planetData, invite);
 
@@ -464,7 +488,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     notifyEveryoneAboutDeInvite(
                                             playerId,
                                             targetPlayerId,
-                                            remotePlanetData.getMembers(true),
+                                            remotePlanetData.getMemberUUIDs(true),
                                             true
                                     );
 
@@ -517,7 +541,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (playerPlanetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(playerPlanetServer, playerId);
 
-                                    if (!remotePlanetData.getMembers().isEmpty()) {
+                                    if (!remotePlanetData.getMembers().keySet().isEmpty()) {
                                         notifySenderAboutNeedingToKickPlanetMembers(sender);
                                         return;
                                     }
@@ -545,7 +569,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     planetInvitesManager.removeFromCache(planetId, planetInvite);
 
                                     notifyEveryoneAboutInviteAccept(
-                                            remotePlanetData.getMembers(true),
+                                            remotePlanetData.getMemberUUIDs(true),
                                             playerId,
                                             planetId,
                                             true
@@ -619,7 +643,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     notifyEveryoneAboutPlanetLeave(
                                             playerId,
                                             planetId,
-                                            planetData.getMembers(true),
+                                            planetData.getMemberUUIDs(true),
                                             true
                                     );
                                     return;
@@ -668,10 +692,12 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 // If the planet is loaded on a remote server, kick the player there
                                 if (targetServer != null) {
-                                    final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                    final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+
+                                    final RemotePlanetMember remoteMember = remotePlanetData.getMembers().get(targetId);
 
                                     // player is not a member of the planet
-                                    if (!planetData.getMembers().contains(targetId)) {
+                                    if (remoteMember == null) {
                                         sender.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
                                                 Placeholder.parsed("player", targetName)
@@ -680,13 +706,19 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
+                                    if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                            sender,
+                                            remotePlanetData,
+                                            PlanetMemberSettingImpl.KICK_MEMBERS
+                                    )) return;
+
                                     remotePlanetManager.kickRemotePlanetPlayer(senderId, targetServer, planetId, targetId);
                                     notifyEveryoneAboutPlayerKick(
                                             planetId,
                                             senderId,
                                             targetId,
                                             targetName,
-                                            planetData.getMembers(true),
+                                            remotePlanetData.getMemberUUIDs(true),
                                             true
                                     );
                                     return;
@@ -696,8 +728,10 @@ public class PlanetCommand extends CommandAPICommand {
                                 // the argument handles the case where the planet is not created
                                 assert planetData != null;
 
+                                final PlanetMember targetMember = planetData.getMembers().get(targetId);
+
                                 // player is not a member of the planet
-                                if (!planetData.getMembersUUIDs(false).contains(targetId)) {
+                                if (targetMember == null) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
                                             Placeholder.parsed("player", targetName)
@@ -705,6 +739,12 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("planet-player-not-member").play(sender);
                                     return;
                                 }
+
+                                if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                        sender,
+                                        planetData,
+                                        PlanetMemberSettingImpl.KICK_MEMBERS
+                                )) return;
 
                                 removePlayerFromPlanetData(
                                         targetId,
@@ -1293,7 +1333,7 @@ public class PlanetCommand extends CommandAPICommand {
          the player data part will be handled on the server where the player executed the command
          and thus where he's currently online
         */
-        planetData.getMembers().add(new PlanetMember(invite.getRecipientId()));
+        planetData.getMembers().put(invite.getRecipientId(), new PlanetMember());
         planetDataManager.saveValue(planetData);
 
         notifyEveryoneAboutInviteAccept(
@@ -1482,7 +1522,7 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull UUID playerId,
             @NotNull PlanetData planetData
     ) {
-        planetData.getMembers().removeIf(member -> member.getPlayerId().equals(playerId));
+        planetData.getMembers().keySet().removeIf(member -> member.equals(playerId));
         INSTANCE.getPlanetDataManager().saveValue(planetData);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();

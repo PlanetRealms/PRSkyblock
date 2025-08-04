@@ -8,6 +8,8 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
+import gg.mylittleplanet.skyblock.planet.member.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -19,7 +21,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -31,7 +33,7 @@ public class PlanetMembersGUI extends ChestGui {
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
     private final PlanetData planetData;
-    private final List<PlanetMember> members;
+    private final Map<UUID, PlanetMember> members;
     private final PlanetMembersGUIConfig config;
 
     public PlanetMembersGUI(@NotNull PlanetData planetData) {
@@ -61,15 +63,14 @@ public class PlanetMembersGUI extends ChestGui {
 
         this.membersPane.clear();
 
-        members.stream()
-                .map(this::getMemberGuiButton)
+        members.entrySet().stream()
+                .map(entry -> this.getMemberGuiButton(entry.getKey(), entry.getValue()))
                 .forEach(this.membersPane::addItem);
 
         this.addPane(membersPane);
     }
 
-    private GuiItem getMemberGuiButton(PlanetMember member) {
-        final UUID memberId = member.getPlayerId();
+    private GuiItem getMemberGuiButton(UUID memberId, PlanetMember member) {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -77,7 +78,7 @@ public class PlanetMembersGUI extends ChestGui {
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",
-                config.dateFormatter().format(Instant.ofEpochMilli(mlpPlayer.getFirstLoginTimestamp())
+                config.dateFormatter().format(Instant.ofEpochMilli(member.getJoinedPlanetTimestamp())
                         .atZone(ZoneId.systemDefault())
                 ));
 
@@ -100,13 +101,13 @@ public class PlanetMembersGUI extends ChestGui {
                         lastSeenPlaceholder
                 )
                 .builder()
-                .buildToSkull(member.getPlayerId()),
+                .buildToSkull(memberId),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity player = event.getWhoClicked();
 
                     // check if player is still member of the planet
-                    if (!planetData.getMembers().contains(member)) {
+                    if (!planetData.getMembers().containsKey(memberId)) {
                         player.sendMessage(ColorUtils.color(
                                 MLPMessages.PLANET_PLAYER_NO_LONGER_MEMBER.getValue(),
                                 Placeholder.parsed("player", memberName)
@@ -115,7 +116,13 @@ public class PlanetMembersGUI extends ChestGui {
                         return;
                     }
 
-                    new PlanetMemberSettingsGUI(planetData, member).show(player);
+                    if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                            player,
+                            planetData,
+                            PlanetMemberSettingImpl.MANAGE_PERMISSIONS
+                    )) return;
+
+                    new PlanetMemberSettingsGUI(planetData, memberId, member).show(player);
                     SOUNDS.get("member-settings-open").play(player);
                 }
         );

@@ -50,6 +50,7 @@ planet-setting-changed: "<green>Changed <setting> setting to <value> for <planet
 planet-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value>!"
 planet-member-setting-changed: "<green>Changed <setting> setting to <value> for <player>!"
 planet-member-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value> for <planet_member>!"
+planet-member-no-permission: "<red>You do not have permission for this. Ask the planet owner to change the setting for you."
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"

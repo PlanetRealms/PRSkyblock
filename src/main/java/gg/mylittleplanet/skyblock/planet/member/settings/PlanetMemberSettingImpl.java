@@ -9,19 +9,21 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
-// FIXME actually implement the settings
 @Getter
 @RequiredArgsConstructor
 public enum PlanetMemberSettingImpl {
     KICK_MEMBERS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     INVITE_MEMBERS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
+    // FIXME actually implement the settings
     ACCESS_PLANET_BANK(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     PLANET_WARP_VISIBILITY_TOGGLE(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     PLANET_WARP_LOCATION_SET(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     BREAK_BLOCKS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     PLACE_BLOCKS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     OPEN_CHEST(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
+    // FIXME actually implement the settings
     PLACE_AND_COLLECT_PET_EGGS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
+    // FIXME actually implement the settings
     PLACE_AND_BREAK_SPAWNERS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     MANAGE_PERMISSIONS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false));
 

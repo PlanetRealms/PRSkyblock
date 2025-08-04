@@ -33,7 +33,7 @@ public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePl
             final String planetOwnerName = playerManager.getPlayerNameById(planetId);
 
             notifyMembersAboutPlanetLeave(
-                    remotePlanetData.getMembers(true),
+                    remotePlanetData.getMemberUUIDs(true),
                     playerId,
                     planetOwnerName,
                     false
