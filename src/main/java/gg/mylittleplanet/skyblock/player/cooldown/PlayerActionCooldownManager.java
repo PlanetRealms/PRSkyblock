@@ -89,7 +89,7 @@ public class PlayerActionCooldownManager {
 
         if (System.currentTimeMillis() < cooldownEnd) {
             player.sendMessage(ColorUtils.color(MLPMessages.ACTION_RATE_LIMIT.getValue()));
-            INSTANCE.getSounds().get(action).play(player.getLocation());
+            INSTANCE.getSounds().get("action-rate-limit").play(player.getLocation());
             return true;
         }
 

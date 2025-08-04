@@ -117,6 +117,16 @@ public class PlanetMembersGUI extends ChestGui {
                         return;
                     }
 
+                    // check if player is not trying to manage their own permissions
+                    if (memberId.equals(player.getUniqueId())) {
+                        player.sendMessage(ColorUtils.color(
+                                MLPMessages.PLANET_MEMBER_SELF_MANAGE.getValue(),
+                                Placeholder.parsed("player", memberName)
+                        ));
+                        SOUNDS.get("planet-member-self-manage").play(player);
+                        return;
+                    }
+
                     if (!PlanetMemberPermissionCheck.passPermissionCheck(
                             player,
                             planetData,

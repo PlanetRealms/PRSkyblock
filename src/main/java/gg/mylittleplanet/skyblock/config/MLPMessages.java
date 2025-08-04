@@ -70,6 +70,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED = new ConfigProperty<>(CONFIG_FILE, "planet-member-setting-changed");
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-member-setting-changed-notify-members");
     public static final ConfigProperty<String> PLANET_MEMBER_NO_PERMISSION = new ConfigProperty<>(CONFIG_FILE, "planet-member-no-permission");
+    public static final ConfigProperty<String> PLANET_MEMBER_SELF_MANAGE = new ConfigProperty<>(CONFIG_FILE, "planet-member-self-manage");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
