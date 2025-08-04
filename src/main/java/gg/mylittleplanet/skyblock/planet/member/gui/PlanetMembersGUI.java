@@ -40,12 +40,12 @@ public class PlanetMembersGUI extends ChestGui {
     public PlanetMembersGUI(@NotNull PlanetData planetData) {
         super(
                 getRows(planetData.getMembers().size()),
-                ComponentHolder.of(ColorUtils.color(planetData.getPlanetConfig().membersGUIConfig().title()))
+                ComponentHolder.of(ColorUtils.color(planetData.getPlanetConfig().membersGUI().title()))
         );
 
         this.planetData = planetData;
         this.members = planetData.getMembers();
-        this.config = planetData.getPlanetConfig().membersGUIConfig();
+        this.config = planetData.getPlanetConfig().membersGUI();
 
         final int rows = getRows(members.size());
 

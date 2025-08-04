@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.member.settings;
 
-import gg.mylittleplanet.IF.adventuresupport.StringHolder;
+import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
@@ -36,7 +36,9 @@ public class PlanetMemberSettingsGUI extends ChestGui {
     public PlanetMemberSettingsGUI(@NotNull PlanetData planetData,
                                    @NotNull UUID planetMemberId,
                                    @NotNull PlanetMember planetMember) {
-        super(getSettingsHeight() + 2, StringHolder.of("Planet Settings")); // FIXME make configurable
+        super(getSettingsHeight() + 2, ComponentHolder.of(ColorUtils.color(
+                planetData.getPlanetConfig().memberSettingsGUI().title()
+        )));
         this.planetData = planetData;
         this.planetMemberId = planetMemberId;
         this.planetMember = planetMember;

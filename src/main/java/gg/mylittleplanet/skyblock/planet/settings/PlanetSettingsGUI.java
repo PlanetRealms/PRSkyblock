@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.settings;
 
-import gg.mylittleplanet.IF.adventuresupport.StringHolder;
+import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
@@ -35,7 +35,9 @@ public class PlanetSettingsGUI extends ChestGui {
     private final PlanetData planetData;
 
     public PlanetSettingsGUI(@NotNull PlanetInstance planetInstance) {
-        super(getSettingsHeight() + 2, StringHolder.of("Planet Settings"));
+        super(getSettingsHeight() + 2, ComponentHolder.of(ColorUtils.color(
+                planetInstance.getPlanetData().getPlanetConfig().settingsGUI().title()
+        )));
         this.planetInstance = planetInstance;
         this.planetData = planetInstance.getPlanetData();
         this.initialize();

@@ -73,7 +73,7 @@
       "actionsForMembers": []
     }
   },
-  "membersGUIConfig": {
+  "membersGUI": {
     "title": "<blue>Planet Members",
     "memberButton": {
       "material": "PLAYER_HEAD",
@@ -87,5 +87,11 @@
       ]
     },
     "dateFormat": "yyyy-MM-dd HH:mm:ss"
+  },
+  "memberSettingsGUI": {
+    "title": "<blue><player> Settings"
+  },
+  "planetSettingsGUI": {
+    "title": "<blue>Planet Settings"
   }
 }
