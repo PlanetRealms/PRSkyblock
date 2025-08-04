@@ -541,7 +541,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (playerPlanetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(playerPlanetServer, playerId);
 
-                                    if (!remotePlanetData.getMembers().keySet().isEmpty()) {
+                                    if (!remotePlanetData.getMembers().isEmpty()) {
                                         notifySenderAboutNeedingToKickPlanetMembers(sender);
                                         return;
                                     }

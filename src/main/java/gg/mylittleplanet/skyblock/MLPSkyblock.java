@@ -145,8 +145,6 @@ public final class MLPSkyblock extends JavaPlugin {
         // FIXME remove (just for testing)
         new Test();
 
-        // FIXME if player leaves from a different world than the planet the planet never shuts down
-
         new MLPPlaceholderHook().register();
     }
 
