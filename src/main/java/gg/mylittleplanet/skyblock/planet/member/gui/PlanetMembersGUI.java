@@ -4,6 +4,7 @@ import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -14,6 +15,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
@@ -26,8 +28,8 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME members gui shows the owner as well
 public class PlanetMembersGUI extends ChestGui {
+    private final StaticPane ownerPane = new StaticPane(4, 0, 9, 1);
     private final OutlinePane membersPane;
 
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -49,13 +51,13 @@ public class PlanetMembersGUI extends ChestGui {
 
         final int rows = getRows(members.size());
 
-        this.membersPane = new OutlinePane(0, 0, 9, rows);
+        this.membersPane = new OutlinePane(0, 2, 9, rows - 2);
 
         this.initialize();
     }
 
     private static int getRows(int membersCount) {
-        int calculatedRows = (int) Math.ceil(membersCount / 9f) + 1; // +1 for the navigation row
+        int calculatedRows = (int) Math.ceil(membersCount / 9f) + 2; // +2 for header
         return Math.max(2, Math.min(calculatedRows, 6)); // Cap at maximum of 6 rows
     }
 
@@ -63,15 +65,18 @@ public class PlanetMembersGUI extends ChestGui {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         this.membersPane.clear();
+        this.ownerPane.clear();
 
-        members.entrySet().stream()
-                .map(entry -> this.getMemberGuiButton(entry.getKey(), entry.getValue()))
+        this.members.entrySet().stream()
+                .map(entry -> this.getMemberButton(entry.getKey(), entry.getValue()))
                 .forEach(this.membersPane::addItem);
+        this.ownerPane.addItem(this.getOwnerButton(), 0, 0);
 
         this.addPane(membersPane);
+        this.addPane(ownerPane);
     }
 
-    private GuiItem getMemberGuiButton(UUID memberId, PlanetMember member) {
+    private GuiItem getMemberButton(UUID memberId, PlanetMember member) {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -85,17 +90,19 @@ public class PlanetMembersGUI extends ChestGui {
 
         final boolean isOnline = playerManager.isOnline(memberId);
 
-        final TagResolver.Single lastSeenPlaceholder = Placeholder.parsed(
+        final TagResolver.Single lastSeenPlaceholder = Placeholder.component(
                 "last_seen_date",
                 isOnline
-                        ? "Online"
-                        : config.dateFormatter().format(
-                        Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
-                                .atZone(ZoneId.systemDefault())
+                        ? ColorUtils.color("<green>Online")
+                        : Component.text(
+                        config.dateFormatter().format(
+                                Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
+                                        .atZone(ZoneId.systemDefault())
+                        )
                 )
         );
 
-        return new GuiItem(config.memberButton()
+        return new GuiItem(config.memberButton().clone()
                 .setTagResolvers(
                         Placeholder.parsed("member_name", memberName),
                         joinedPlaceholder,
@@ -136,6 +143,38 @@ public class PlanetMembersGUI extends ChestGui {
                     new PlanetMemberSettingsGUI(planetData, memberId, member).show(player);
                     SOUNDS.get("member-settings-open").play(player);
                 }
+        );
+    }
+
+    private GuiItem getOwnerButton() {
+        final UUID ownerId = planetData.getPlanetId();
+        final String ownerName = PLAYER_MANAGER.getPlayerNameById(ownerId);
+
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final MLPPlayer mlpPlayer = playerManager.get(ownerId);
+
+        final boolean isOnline = playerManager.isOnline(ownerId);
+
+        final TagResolver.Single lastSeenPlaceholder = Placeholder.component(
+                "last_seen_date",
+                isOnline
+                        ? ColorUtils.color("<green>Online")
+                        : Component.text(
+                        config.dateFormatter().format(
+                                Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
+                                        .atZone(ZoneId.systemDefault())
+                        )
+                )
+        );
+
+        return new GuiItem(config.ownerButton().clone()
+                .setTagResolvers(
+                        Placeholder.parsed("owner_name", ownerName),
+                        lastSeenPlaceholder
+                )
+                .builder()
+                .buildToSkull(ownerId),
+                event -> event.setCancelled(true)
         );
     }
 }

@@ -86,6 +86,15 @@
         "<yellow>Click to manage this member"
       ]
     },
+    "ownerButton": {
+      "material": "PLAYER_HEAD",
+      "display": "<gold><owner_name>",
+      "lore": [
+        "<gold>Owner",
+        "",
+        "<gray>Last Seen: <last_seen_date>"
+      ]
+    },
     "dateFormat": "yyyy-MM-dd HH:mm:ss"
   },
   "memberSettingsGUI": {

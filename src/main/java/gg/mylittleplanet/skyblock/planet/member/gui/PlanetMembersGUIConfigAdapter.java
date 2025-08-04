@@ -19,8 +19,9 @@ public class PlanetMembersGUIConfigAdapter implements JsonDeserializer<PlanetMem
 
         final String title = jsonObject.get("title").getAsString();
         final ConfigItemBuilder memberButton = new ConfigItemBuilder(jsonObject.get("memberButton").getAsJsonObject());
+        final ConfigItemBuilder ownerButton = new ConfigItemBuilder(jsonObject.get("ownerButton").getAsJsonObject());
         final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(jsonObject.get("dateFormat").getAsString());
 
-        return new PlanetMembersGUIConfig(title, memberButton, dateFormatter);
+        return new PlanetMembersGUIConfig(title, memberButton, ownerButton, dateFormatter);
     }
 }
