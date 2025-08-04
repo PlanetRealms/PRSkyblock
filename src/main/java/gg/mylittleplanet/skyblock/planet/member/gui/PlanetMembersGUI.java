@@ -26,6 +26,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME members gui shows the owner as well
 public class PlanetMembersGUI extends ChestGui {
     private final OutlinePane membersPane;
 

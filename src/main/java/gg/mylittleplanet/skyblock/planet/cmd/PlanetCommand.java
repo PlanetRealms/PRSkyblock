@@ -661,6 +661,7 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
+                // FIXME 2 members should not be able to kick eachother
                 .withSubcommand(new CommandAPICommand("kick")
                         .withArguments(new PlanetMemberArgument(false))
                         .executesPlayer((sender, args) -> {
