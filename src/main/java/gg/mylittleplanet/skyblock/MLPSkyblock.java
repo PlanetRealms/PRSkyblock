@@ -40,6 +40,7 @@ import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -140,6 +141,9 @@ public final class MLPSkyblock extends JavaPlugin {
             CustomBlockData.registerListener(this);
 
             remoteEventBus.post(new RemoteServerStartEvent());
+        }).exceptionally(throwable -> {
+            ErrorLog.unexpectedError(null,"Failed to initialize message queue", throwable);
+            return null;
         });
 
         // FIXME remove (just for testing)
@@ -243,7 +247,7 @@ public final class MLPSkyblock extends JavaPlugin {
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    getLogger().log(Level.SEVERE, "Error dispatching event: " + e, throwable);
+                    ErrorLog.unexpectedError(null, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
@@ -256,9 +260,8 @@ public final class MLPSkyblock extends JavaPlugin {
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {
-                this.getLogger().log(Level.SEVERE, "Failed to initialize RabbitMQ listener", e);
+                ErrorLog.unexpectedError(null, "Failed to initialize RabbitMQ listener", e);
                 future.completeExceptionally(e);
-                throw new RuntimeException(e);
             }
         }));
 

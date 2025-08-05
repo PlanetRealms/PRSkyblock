@@ -10,6 +10,7 @@ import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -166,14 +167,14 @@ public class PlanetWorldManager {
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(world, true);
                     worldFuture.complete(loadedWorld);
                 } catch (Exception e) {
-                    logger.log(Level.SEVERE, "Failed to load world on main thread: " + uuid, e);
+                    ErrorLog.unexpectedError(null, "Failed to load world on main thread for UUID: " + uuid, e);
                     worldFuture.complete(null);
                 }
             }));
 
             return worldFuture;
         }).exceptionally(ex -> {
-            logger.log(Level.SEVERE, "Error retrieving planet world for UUID: " + uuid, ex);
+            ErrorLog.unexpectedError(null, "Error retrieving planet world for UUID: " + uuid, ex);
             return null;
         });
     }
@@ -204,7 +205,7 @@ public class PlanetWorldManager {
 
                 return selectedTemplate.clone(uuid.toString(), slimeLoader);
             } catch (IOException | WorldAlreadyExistsException e) {
-                logger.log(Level.SEVERE, "Failed to create planet for player: " + uuid, e);
+                ErrorLog.unexpectedError(null, "Failed to create player planet: " + uuid, e);
                 return null;
             }
         }).thenCompose(newWorld -> {
@@ -220,14 +221,14 @@ public class PlanetWorldManager {
                     logger.info("Created new planet for player: " + uuid + " using template: " + newWorld.getName());
                     future.complete(loadedWorld);
                 } catch (Exception e) {
-                    logger.log(Level.SEVERE, "Failed to load world for player: " + uuid, e);
+                    ErrorLog.unexpectedError(null, "Failed to create new planet for player: " + uuid, e);
                     future.complete(null);
                 }
             }));
 
             return future;
         }).exceptionally(ex -> {
-            logger.log(Level.SEVERE, "Error creating planet world for UUID: " + uuid, ex);
+            ErrorLog.unexpectedError(null, "Error creating planet world for UUID: " + uuid, ex);
             return null;
         });
     }
@@ -252,7 +253,7 @@ public class PlanetWorldManager {
                     return slimeWorld; // Return the world for the next stage
                 } else return null; // No world to save
             } catch (Exception e) {
-                logger.log(Level.SEVERE, "Error saving world for player: " + uuid, e);
+                ErrorLog.unexpectedError(null, "Failed to save player planet: " + uuid, e);
                 throw new RuntimeException(e); // Let exceptionally handle this
             }
         }).thenCompose(slimeWorld -> {
@@ -275,14 +276,14 @@ public class PlanetWorldManager {
                     logger.info("Saved and " + (unloaded ? "unloaded" : "failed to unload") + " world for player: " + uuid);
                     unloadFuture.complete(unloaded);
                 } catch (Exception e) {
-                    logger.log(Level.SEVERE, "Error unloading world for player: " + uuid, e);
+                    ErrorLog.unexpectedError(null, "Failed to unload world for player: " + uuid, e);
                     unloadFuture.complete(false);
                 }
             }));
 
             return unloadFuture;
         }).exceptionally(ex -> {
-            logger.log(Level.SEVERE, "Error saving world for UUID: " + uuid, ex);
+            ErrorLog.unexpectedError(null, "Error saving world for player: " + uuid, ex);
             return false;
         });
     }
@@ -313,7 +314,7 @@ public class PlanetWorldManager {
                     logger.info("Saved world for player: " + uuid);
                 }
             } catch (Exception e) {
-                logger.log(Level.SEVERE, "Failed to save world for player " + uuid + ": " + e.getMessage(), e);
+                ErrorLog.unexpectedError(null, "Failed to save player planet: " + uuid, e);
             }
         }
     }

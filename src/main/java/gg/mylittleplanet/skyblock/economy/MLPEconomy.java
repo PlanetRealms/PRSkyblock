@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.economy;
 
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import net.milkbowl.vault2.economy.AccountPermission;
 import net.milkbowl.vault2.economy.Economy;
 import net.milkbowl.vault2.economy.EconomyResponse;
@@ -7,6 +9,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.util.*;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class MLPEconomy implements Economy {
 
@@ -22,7 +26,7 @@ public class MLPEconomy implements Economy {
 
     @Override
     public boolean hasSharedAccountSupport() {
-        return false;
+        return true;
     }
 
     @Override
@@ -37,27 +41,27 @@ public class MLPEconomy implements Economy {
 
     @Override
     public @NotNull String format(@NotNull BigDecimal amount) {
-        return String.valueOf(amount.intValue());
+        return String.valueOf(amount.longValue());
     }
 
     @Override
     public @NotNull String format(@NotNull String pluginName, @NotNull BigDecimal amount) {
-        return String.valueOf(amount.intValue());
+        return String.valueOf(amount.longValue());
     }
 
     @Override
     public @NotNull String format(@NotNull BigDecimal amount, @NotNull String currency) {
-        return String.valueOf(amount.intValue());
+        return String.valueOf(amount.longValue());
     }
 
     @Override
     public @NotNull String format(@NotNull String pluginName, @NotNull BigDecimal amount, @NotNull String currency) {
-        return String.valueOf(amount.intValue());
+        return String.valueOf(amount.longValue());
     }
 
     @Override
     public boolean hasCurrency(@NotNull String currency) {
-        return currency.equals("money") || currency.equals("xp") || currency.equals("stars");
+        return currency.equals("money") || currency.equals("exp") || currency.equals("stars");
     }
 
     @Override
@@ -79,7 +83,7 @@ public class MLPEconomy implements Economy {
     public @NotNull Collection<String> currencies() {
         return List.of(
                 "money",
-                "xp",
+                "exp",
                 "stars"
         );
     }
@@ -97,17 +101,18 @@ public class MLPEconomy implements Economy {
 
     @Override
     public boolean createAccount(@NotNull UUID accountID, @NotNull String name, @NotNull String worldName) {
-        return false;
+        return this.createAccount(accountID, name);
     }
 
     @Override
     public boolean createAccount(@NotNull UUID accountID, @NotNull String name, @NotNull String worldName, boolean player) {
-        return false;
+        return this.createAccount(accountID, name, player);
     }
 
     @Override
     public @NotNull Map<UUID, String> getUUIDNameMap() {
-        return Map.of();
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        return playerManager.getAllDatabasePlayers();
     }
 
     @Override
@@ -117,12 +122,13 @@ public class MLPEconomy implements Economy {
 
     @Override
     public boolean hasAccount(@NotNull UUID accountID) {
-        return false;
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        return playerManager.getPlayerNameById(accountID) != null;
     }
 
     @Override
     public boolean hasAccount(@NotNull UUID accountID, @NotNull String worldName) {
-        return false;
+        return this.hasAccount(accountID);
     }
 
     @Override
@@ -152,62 +158,177 @@ public class MLPEconomy implements Economy {
 
     @Override
     public @NotNull BigDecimal getBalance(@NotNull String pluginName, @NotNull UUID accountID) {
-        return null;
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+        if (playerManager.getPlayerNameById(accountID) == null)
+            return BigDecimal.ZERO;
+
+        final MLPPlayer player = playerManager.get(accountID);
+        final long money = player.getMoney();
+
+        return BigDecimal.valueOf(money);
     }
 
     @Override
     public @NotNull BigDecimal getBalance(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String world) {
-        return null;
+        return this.getBalance(pluginName, accountID);
     }
 
     @Override
     public @NotNull BigDecimal getBalance(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String world, @NotNull String currency) {
-        return null;
+        switch (currency) {
+            case "money" -> {
+                return this.getBalance(pluginName, accountID, world);
+            }
+            case "exp" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long exp = player.getExp();
+                return BigDecimal.valueOf(exp);
+            }
+            case "stars" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long stars = player.getStars();
+                return BigDecimal.valueOf(stars);
+            }
+            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
+        }
     }
 
     @Override
     public boolean has(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        return false;
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        if (playerManager.getPlayerNameById(accountID) == null)
+            return false;
+
+        final MLPPlayer player = playerManager.get(accountID);
+        final long money = player.getMoney();
+        return money >= amount.longValue();
     }
 
     @Override
     public boolean has(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull BigDecimal amount) {
-        return false;
+        return this.has(pluginName, accountID, amount);
     }
 
     @Override
     public boolean has(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull String currency, @NotNull BigDecimal amount) {
-        return false;
+        switch (currency) {
+            case "money" -> {
+                return this.has(pluginName, accountID, amount);
+            }
+            case "exp" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long exp = player.getExp();
+                return exp >= amount.longValue();
+            }
+            case "stars" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long stars = player.getStars();
+                return stars >= amount.longValue();
+            }
+            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
+        }
     }
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        return null;
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        if (playerManager.getPlayerNameById(accountID) == null)
+            return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
+
+        final MLPPlayer player = playerManager.get(accountID);
+        final long money = player.getMoney();
+
+        if (money < amount.longValue())
+            return new EconomyResponse(amount, BigDecimal.valueOf(money), EconomyResponse.ResponseType.FAILURE, "Insufficient funds");
+
+        player.setMoney(money - amount.longValue());
+        return new EconomyResponse(amount, BigDecimal.valueOf(money - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Withdrawal successful");
     }
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull BigDecimal amount) {
-        return null;
+        return this.withdraw(pluginName, accountID, amount);
     }
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull String currency, @NotNull BigDecimal amount) {
-        return null;
+        switch (currency) {
+            case "money" -> {
+                return this.withdraw(pluginName, accountID, amount);
+            }
+            case "exp" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long exp = player.getExp();
+
+                if (exp < amount.longValue())
+                    return new EconomyResponse(amount, BigDecimal.valueOf(exp), EconomyResponse.ResponseType.FAILURE, "Insufficient experience");
+
+                player.setExp(exp - amount.longValue());
+                return new EconomyResponse(amount, BigDecimal.valueOf(exp - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Experience withdrawal successful");
+            }
+            case "stars" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long stars = player.getStars();
+
+                if (stars < amount.longValue())
+                    return new EconomyResponse(amount, BigDecimal.valueOf(stars), EconomyResponse.ResponseType.FAILURE, "Insufficient stars");
+
+                player.setStars(stars - amount.longValue());
+                return new EconomyResponse(amount, BigDecimal.valueOf(stars - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Stars withdrawal successful");
+            }
+            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
+        }
     }
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        return null;
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        if (playerManager.getPlayerNameById(accountID) == null)
+            return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
+
+        final MLPPlayer player = playerManager.get(accountID);
+        final long money = player.getMoney();
+
+        player.setMoney(money + amount.longValue());
+        return new EconomyResponse(amount, BigDecimal.valueOf(money + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Deposit successful");
     }
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull BigDecimal amount) {
-        return null;
+        return this.deposit(pluginName, accountID, amount);
     }
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull String currency, @NotNull BigDecimal amount) {
-        return null;
+        switch (currency) {
+            case "money" -> {
+                return this.deposit(pluginName, accountID, amount);
+            }
+            case "exp" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long exp = player.getExp();
+
+                player.setExp(exp + amount.longValue());
+                return new EconomyResponse(amount, BigDecimal.valueOf(exp + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Experience deposit successful");
+            }
+            case "stars" -> {
+                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+                final MLPPlayer player = playerManager.get(accountID);
+                final long stars = player.getStars();
+
+                player.setStars(stars + amount.longValue());
+                return new EconomyResponse(amount, BigDecimal.valueOf(stars + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Stars deposit successful");
+            }
+            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
+        }
     }
 
     @Override

@@ -9,5 +9,6 @@ depend: [
   MLPToolkit,
   ProtocolLib,
   PlaceholderAPI,
-  FastAsyncWorldEdit
+  FastAsyncWorldEdit,
+  Vault
 ]

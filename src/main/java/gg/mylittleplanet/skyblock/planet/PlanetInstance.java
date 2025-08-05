@@ -19,6 +19,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -80,11 +81,22 @@ public class PlanetInstance {
     public void joinPlayer(@NotNull Player player) {
         final UUID playerId = player.getUniqueId();
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
-
-        player.teleportAsync(Objects.requireNonNullElseGet(
+        final Location tpLoc = Objects.requireNonNullElseGet(
                 savedLocation,
                 () -> this.getPlanetData().getPlanetHomeLocation().toBukkitLocation()
-        ));
+        );
+        this.joinPlayer(player, tpLoc);
+    }
+
+    /**
+     * Joins the player to the planet, teleporting them to their saved location
+     * or the planet's home if no saved location exists.
+     *
+     * @param player the player to join the planet
+     * @param location the location to teleport the player to
+     */
+    public void joinPlayer(@NotNull Player player, @NotNull Location location) {
+        player.teleportAsync(location);
         INSTANCE.getSounds().get("planet-home").play(player);
     }
 
@@ -152,7 +164,7 @@ public class PlanetInstance {
                 try {
                     Operations.complete(operation);
                 } catch (WorldEditException e) {
-                    INSTANCE.getLogger().log(Level.SEVERE, "Failed to paste upgrade schematic for planet: " + this.planetId, e);
+                    ErrorLog.unexpectedError(initiator.getOnlinePlayer(), "Failed to paste upgrade schematic for planet: " + this.planetId, e);
                     future.complete(Result.FAILED_UNEXPECTED);
                 }
             }

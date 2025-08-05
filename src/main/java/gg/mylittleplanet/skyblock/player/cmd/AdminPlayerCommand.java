@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.cmd;
 import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
-import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
+import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -85,6 +85,8 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                         }
                                     });
 
+                                    mlpPlayer.getHomes().clear();
+
                                     playerManager.remove(targetId);
                                     planetManager.remove(targetId);
                                     planetDataManager.remove(targetId);
@@ -113,10 +115,10 @@ public class AdminPlayerCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("stars")
                         .withSubcommand(new CommandAPICommand("add")
                                 .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new IntegerArgument("stars"))
+                                .withArguments(new LongArgument("stars"))
                                 .executes((sender, args) -> {
                                     final String targetName = args.getUnchecked(0);
-                                    final int starsToAdd = args.getUnchecked(1);
+                                    final long starsToAdd = args.getUnchecked(1);
                                     assert targetName != null;
 
                                     final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
@@ -136,10 +138,10 @@ public class AdminPlayerCommand extends CommandAPICommand {
                         )
                         .withSubcommand(new CommandAPICommand("remove")
                                 .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new IntegerArgument("stars"))
+                                .withArguments(new LongArgument("stars"))
                                 .executes((sender, args) -> {
                                     final String targetName = args.getUnchecked(0);
-                                    int starsToRemove = args.getUnchecked(1);
+                                    long starsToRemove = args.getUnchecked(1);
                                     assert targetName != null;
 
                                     final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
@@ -160,10 +162,10 @@ public class AdminPlayerCommand extends CommandAPICommand {
                         )
                         .withSubcommand(new CommandAPICommand("set")
                                 .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new IntegerArgument("stars", 0))
+                                .withArguments(new LongArgument("stars", 0))
                                 .executes((sender, args) -> {
                                     final String targetName = args.getUnchecked(0);
-                                    final int starsToSet = args.getUnchecked(1);
+                                    final long starsToSet = args.getUnchecked(1);
                                     assert targetName != null;
 
                                     final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);

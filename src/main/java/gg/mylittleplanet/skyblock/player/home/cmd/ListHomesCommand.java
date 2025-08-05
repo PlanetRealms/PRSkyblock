@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.planet.member.home.cmd;
+package gg.mylittleplanet.skyblock.player.home.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.member.home.PlanetMemberHome;
+import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -39,11 +39,12 @@ public class ListHomesCommand extends CommandAPICommand {
 
                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                         final MLPPlayer player = playerManager.get(playerId);
-                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
-                        final List<PlanetMemberHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
+                        System.out.println("HOMES = " + player.getHomes());
 
-                        if (homes == null || homes.isEmpty()) {
+                        final List<PlayerHome> homes = player.getHomes();
+
+                        if (homes.isEmpty()) {
                             sender.sendMessage(ColorUtils.color(
                                     MLPMessages.PLAYER_NO_HOMES.getValue()
                             ));
@@ -56,11 +57,11 @@ public class ListHomesCommand extends CommandAPICommand {
                 });
     }
 
-    public static void listHomes(@NotNull Player player, @NotNull List<@NotNull PlanetMemberHome> homes) {
+    public static void listHomes(@NotNull Player player, @NotNull List<@NotNull PlayerHome> homes) {
         final List<Component> homesComponents = new ArrayList<>();
         final String codeEntry = MLPMessages.PLAYER_HOME_LIST_ENTRY.getValue();
 
-        for (PlanetMemberHome home : homes) {
+        for (PlayerHome home : homes) {
             final LocationData locData = home.getLocationData();
             homesComponents.add(ColorUtils.color(
                     codeEntry,

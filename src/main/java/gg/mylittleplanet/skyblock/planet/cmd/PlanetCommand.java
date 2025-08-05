@@ -18,8 +18,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
-import gg.mylittleplanet.skyblock.planet.member.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUI;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -34,6 +34,7 @@ import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -102,8 +103,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 planetManager.createNewPlanetInstanceAsync(newPlanetData).thenAccept(planet -> {
                                     // something unexpected happened probably when creating the world
                                     if (planet == null) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
-                                        sounds.get("unexpected-error").play(sender);
+                                        ErrorLog.unexpectedError(sender, "Error while creating new planet instance");
                                         return;
                                     }
 
@@ -111,6 +111,9 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("planet-creation-success").play(sender);
 
                                     planet.joinPlayer(sender);
+                                }).exceptionally(throwable -> {
+                                    ErrorLog.unexpectedError(sender, "Error while creating new planet instance", throwable);
+                                    return null;
                                 });
                             }));
                         })
@@ -150,6 +153,9 @@ public class PlanetCommand extends CommandAPICommand {
                                     }
 
                                     planet.joinPlayer(sender);
+                                }).exceptionally(throwable -> {
+                                    ErrorLog.unexpectedError(sender, "Error while joining planet home", throwable);
+                                    return null;
                                 });
                             }));
                         })
@@ -164,71 +170,73 @@ public class PlanetCommand extends CommandAPICommand {
                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-set-home", 1500))
                                 return;
 
-                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                final MLPPlayer player = playerManager.get(playerId);
 
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                            // the player is definitely on this server. It's safe to call this since it should
+                            final MLPPlayer player = playerManager.get(playerId);
 
-                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                            final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
-                                // if there is the planet loaded on a remote server the player needs to be
-                                // there to be able to set the home
-                                // he also needs to be in the planet's world
-                                if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString())) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
-                                    sounds.get("not-on-planet").play(sender);
+                            final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                            // if there is the planet loaded on a remote server the player needs to be
+                            // there to be able to set the home
+                            // he also needs to be in the planet's world
+                            if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString())) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                sounds.get("not-on-planet").play(sender);
+                                return;
+                            }
+
+                            planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                                if (planet == null) {
+                                    cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
 
-                                planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
-                                    if (planet == null) {
-                                        cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
-                                        sounds.get("planet-not-created").play(sender);
-                                        return;
-                                    }
+                                final PlanetData planetData = planet.getPlanetData();
 
-                                    final PlanetData planetData = planet.getPlanetData();
+                                if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                        sender,
+                                        planetData,
+                                        PlanetMemberSettingImpl.PLANET_WARP_LOCATION_SET
+                                )) return;
 
-                                    if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                                            sender,
-                                            planetData,
-                                            PlanetMemberSettingImpl.PLANET_WARP_LOCATION_SET
-                                    )) return;
+                                final Location planetHomeLoc = sender.getLocation().clone();
+                                planetHomeLoc.setX(NumberUtils.roundBy(planetHomeLoc.getX(), 1));
+                                planetHomeLoc.setY(NumberUtils.roundBy(planetHomeLoc.getY(), 1));
+                                planetHomeLoc.setZ(NumberUtils.roundBy(planetHomeLoc.getZ(), 1));
 
-                                    final Location planetHomeLoc = sender.getLocation().clone();
-                                    planetHomeLoc.setX(NumberUtils.roundBy(planetHomeLoc.getX(), 1));
-                                    planetHomeLoc.setY(NumberUtils.roundBy(planetHomeLoc.getY(), 1));
-                                    planetHomeLoc.setZ(NumberUtils.roundBy(planetHomeLoc.getZ(), 1));
+                                final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
+                                planetData.setPlanetHomeLocation(planetHome);
 
-                                    final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
-                                    planetData.setPlanetHomeLocation(planetHome);
+                                final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+                                sender.sendMessage(ColorUtils.color(
+                                        MLPMessages.PLANET_HOME_SET.getValue(),
+                                        Placeholder.parsed("planet_owner", planetOwnerName),
+                                        Placeholder.parsed("x", String.valueOf(planetHomeLoc.getX())),
+                                        Placeholder.parsed("y", String.valueOf(planetHomeLoc.getY())),
+                                        Placeholder.parsed("z", String.valueOf(planetHomeLoc.getZ()))
+                                ));
+                                sounds.get("planet-home-set").play(sender);
 
-                                    final String planetOwnerName = playerManager.getPlayerNameById(planetId);
-                                    sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_HOME_SET.getValue(),
-                                            Placeholder.parsed("planet_owner", planetOwnerName),
-                                            Placeholder.parsed("x", String.valueOf(planetHomeLoc.getX())),
-                                            Placeholder.parsed("y", String.valueOf(planetHomeLoc.getY())),
-                                            Placeholder.parsed("z", String.valueOf(planetHomeLoc.getZ()))
-                                    ));
-                                    sounds.get("planet-home-set").play(sender);
+                                notifyMembersAboutHomeSet(planetData.getMembersUUIDs(true), playerId, planetHome, true);
 
-                                    notifyMembersAboutHomeSet(planetData.getMembersUUIDs(true), playerId, planetHome, true);
+                                // Notify members on remote servers about the warp set
+                                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
-                                    // Notify members on remote servers about the warp set
-                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-
-                                    // this will notify the remote servers about the home set so they can
-                                    // notify the planet members on that server about it
-                                    remoteEventBus.post(new RemotePlanetPlayerSetHomeEvent(
-                                            planetId,
-                                            playerId,
-                                            planetHome
-                                    ));
-                                });
-                            }));
+                                // this will notify the remote servers about the home set so they can
+                                // notify the planet members on that server about it
+                                remoteEventBus.post(new RemotePlanetPlayerSetHomeEvent(
+                                        planetId,
+                                        playerId,
+                                        planetHome
+                                ));
+                            }).exceptionally(throwable -> {
+                                ErrorLog.unexpectedError(sender, "Error while setting planet home", throwable);
+                                return null;
+                            });
                         })
                 )
                 .withSubcommand(new CommandAPICommand("warp")
@@ -302,6 +310,9 @@ public class PlanetCommand extends CommandAPICommand {
                                                 serverId
                                         ));
                                     }
+                                }).exceptionally(throwable -> {
+                                    ErrorLog.unexpectedError(sender, "Error while warping to planet", throwable);
+                                    return null;
                                 });
                             }));
                         })
@@ -810,7 +821,10 @@ public class PlanetCommand extends CommandAPICommand {
                                             gui.show(sender);
                                             sounds.get("planet-bin-gui-open").play(sender);
                                         }))
-                                );
+                                ).exceptionally(throwable -> {
+                                    ErrorLog.unexpectedError(sender, "Error while opening planet bin GUI", throwable);
+                                    return null;
+                                });
                             }));
                         })
                 )
@@ -847,7 +861,58 @@ public class PlanetCommand extends CommandAPICommand {
                                 ));
                             }));
                         })
+                )
+                .withSubcommand(new CommandAPICommand("bank")
+                                .executesPlayer((sender, args) -> {
+                                    final UUID playerId = sender.getUniqueId();
+
+                                    if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-gui-open", 1500))
+                                        return;
+
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                        // the player is definitely on this server. It's safe to call this since it should
+                                        // already be cached anyway
+                                        final MLPPlayer player = playerManager.get(playerId);
+
+                                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                                        sender.sendMessage("MONEY = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "money"));
+                                        sender.sendMessage("EXP = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "exp"));
+                                        sender.sendMessage("STARS = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "stars"));
+
+//                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+//
+//                                if (targetServer != null) {
+//                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+//                                    sounds.get("not-on-planet").play(sender);
+//                                    return;
+//                                }
+//
+//                                final PlanetInstance planet = planetManager.get(planetId);
+//                                // planet is not created or loaded or the player is not on the planet world
+//                                if (planet == null || !sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
+//                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+//                                    sounds.get("not-on-planet").play(sender);
+//                                    return;
+//                                }
+//
+//                                final PlanetData planetData = planet.getPlanetData();
+//
+//                                // pre-load it here so that the calculations are done async
+//                                // this is because the gui initialization uses synchronized
+//                                // so it can technically block the thread
+//                                final CompletableFuture<Void> guiInitFuture = new CompletableFuture<>();
+//                                final PlanetBankGUI gui = new PlanetBankGUI(planetData, guiInitFuture);
+//                                guiInitFuture.thenAccept(unused ->
+//                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+//                                            gui.show(sender);
+//                                            sounds.get("planet-bank-gui-open").play(sender);
+//                                        }))
+//                                );
+                                    }));
+                                })
                 );
+
     }
 
     public static void notifyMembersAboutHomeSet(
@@ -1319,9 +1384,10 @@ public class PlanetCommand extends CommandAPICommand {
         // If the invite is not found, we cannot accept it
         if (!planetInvitesManager.removeValue(planetId, invite)) {
             final Player recipientPlayer = Bukkit.getPlayer(recipientId);
-            if (recipientPlayer != null)
-                recipientPlayer.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
-            INSTANCE.getLogger().severe("Failed to remove invite for planet: " + planetId + " for player: " + recipientId);
+            ErrorLog.unexpectedError(
+                    recipientPlayer,
+                    "Failed to remove invite for planet: " + planetId + " for player: " + recipientId
+            );
             return false;
         }
 
@@ -1513,6 +1579,8 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull UUID planetId
     ) {
         player.getMemberPlanets().remove(planetId);
+        // need to remove planet homes as well
+        player.getHomes().clear();
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         playerManager.saveValue(player);

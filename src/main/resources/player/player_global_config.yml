@@ -1,0 +1,9 @@
+home:
+  gui:
+    title: "<blue>Your Homes"
+    home-button:
+      material: RED_BED
+      display: "<green><home_name>"
+      lore:
+        - "<gray>Click to teleport to this home"
+        - "<gray>Shift-Click to manage this home"

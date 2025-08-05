@@ -1,0 +1,81 @@
+package gg.mylittleplanet.skyblock.player.home.cmd;
+
+import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.player.home.PlayerHome;
+import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPCommand
+public class HomeCommand extends CommandAPICommand {
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPSounds sounds = INSTANCE.getSounds();
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
+
+    public HomeCommand() {
+        super("home");
+
+        this.withOptionalArguments(new PlayerHomeArgument())
+                .executesPlayer((sender, args) -> {
+                    final UUID playerId = sender.getUniqueId();
+                    final Optional<PlayerHome> optionalHome = args.getOptionalUnchecked(0);
+
+                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                        final MLPPlayer player = playerManager.get(playerId);
+                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                        if (cooldownManager.handleActionCooldown(sender, "planet-not-created-player-home"))
+                            return;
+
+                        if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-player-home", 1000))
+                            return;
+
+                        if (optionalHome.isEmpty()) {
+                            // FIXME open gui
+                            return;
+                        }
+
+                        final PlayerHome home = optionalHome.get();
+
+                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                        if (targetServer != null) {
+                            // FIXME finish
+                            return;
+                        }
+
+                        planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                            if (planet == null) {
+                                cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000);
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                sounds.get("planet-not-created").play(sender);
+                                return;
+                            }
+
+                            planet.joinPlayer(sender, home.getLocationData().toBukkitLocation());
+                        }).exceptionally(throwable -> {
+                            ErrorLog.unexpectedError(sender, "Failed to join home planet from player home", throwable);
+                            return null;
+                        });
+                    }));
+                });
+    }
+}

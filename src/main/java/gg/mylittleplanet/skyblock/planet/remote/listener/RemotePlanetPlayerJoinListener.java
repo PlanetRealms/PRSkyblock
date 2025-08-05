@@ -6,6 +6,7 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -63,6 +64,9 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
             if (planet == null) return;
 
             planet.joinPlayer(player);
+        }).exceptionally(e -> {
+            ErrorLog.unexpectedError(player, "Failed to join planet for player " + player.getName() + " (UUID: " + player.getUniqueId() + ")", e);
+            return null;
         });
     }
 }
