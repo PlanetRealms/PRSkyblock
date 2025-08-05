@@ -58,7 +58,7 @@ public class HomeCommand extends CommandAPICommand {
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                         if (targetServer != null) {
-                            // FIXME finish
+                            remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData());
                             return;
                         }
 

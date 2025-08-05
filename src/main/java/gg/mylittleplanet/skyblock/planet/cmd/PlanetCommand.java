@@ -110,7 +110,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.getValue()));
                                     sounds.get("planet-creation-success").play(sender);
 
-                                    planet.joinPlayer(sender);
+                                    planet.joinPlayer(sender, null);
                                 }).exceptionally(throwable -> {
                                     ErrorLog.unexpectedError(sender, "Error while creating new planet instance", throwable);
                                     return null;
@@ -129,6 +129,8 @@ public class PlanetCommand extends CommandAPICommand {
                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-home", 1000))
                                 return;
 
+                            System.out.println("1");
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
@@ -136,15 +138,20 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
+                                System.out.println("2");
+
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer != null) {
-                                    remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId);
+                                    remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, null);
                                     return;
                                 }
+
+                                System.out.println("3");
 
                                 // if the planet is not loaded on a remote server we get it from here if it's present
                                 // or we just load it from the database here
                                 planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                                    System.out.println("4");
                                     if (planet == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-home", 3000);
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
@@ -152,7 +159,8 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
-                                    planet.joinPlayer(sender);
+                                    System.out.println("5");
+                                    planet.joinPlayer(sender, null);
                                 }).exceptionally(throwable -> {
                                     ErrorLog.unexpectedError(sender, "Error while joining planet home", throwable);
                                     return null;

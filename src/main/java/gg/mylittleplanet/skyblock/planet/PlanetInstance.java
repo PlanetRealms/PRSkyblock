@@ -36,7 +36,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -76,27 +75,19 @@ public class PlanetInstance {
      * Joins the player to the planet, teleporting them to their saved location
      * or the planet's home if no saved location exists.
      *
-     * @param player the player to join the planet
+     * @param player      the player to join the planet
+     * @param teleportLoc the location to teleport the player to, can be null
      */
-    public void joinPlayer(@NotNull Player player) {
+    public void joinPlayer(@NotNull Player player, @Nullable Location teleportLoc) {
         final UUID playerId = player.getUniqueId();
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
-        final Location tpLoc = Objects.requireNonNullElseGet(
+        final Location tpLoc = teleportLoc != null
+                ? teleportLoc
+                : Objects.requireNonNullElseGet(
                 savedLocation,
                 () -> this.getPlanetData().getPlanetHomeLocation().toBukkitLocation()
         );
-        this.joinPlayer(player, tpLoc);
-    }
-
-    /**
-     * Joins the player to the planet, teleporting them to their saved location
-     * or the planet's home if no saved location exists.
-     *
-     * @param player the player to join the planet
-     * @param location the location to teleport the player to
-     */
-    public void joinPlayer(@NotNull Player player, @NotNull Location location) {
-        player.teleportAsync(location);
+        player.teleportAsync(tpLoc);
         INSTANCE.getSounds().get("planet-home").play(player);
     }
 

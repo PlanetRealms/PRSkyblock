@@ -32,8 +32,6 @@ public class ListHomesCommand extends CommandAPICommand {
             final UUID playerId = sender.getUniqueId();
             final MLPPlayer player = playerManager.get(playerId);
 
-            System.out.println("HOMES = " + player.getHomes());
-
             final List<PlayerHome> homes = player.getHomes();
 
             if (homes.isEmpty()) {

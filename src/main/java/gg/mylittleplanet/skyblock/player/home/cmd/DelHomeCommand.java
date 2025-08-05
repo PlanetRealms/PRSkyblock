@@ -39,12 +39,10 @@ public class DelHomeCommand extends CommandAPICommand {
 
                     final MLPPlayer player = playerManager.get(playerId);
 
-                    System.out.println("BEFORE = " + player.getHomes());
                     if (!player.getHomes().remove(planetHome)) {
                         ErrorLog.unexpectedError(sender, "Failed to remove home: " + planetHome.getName() + " for player: " + sender.getName());
                         return;
                     }
-                    System.out.println("AFTER = " + player.getHomes());
 
                     sender.sendMessage(ColorUtils.color(
                             MLPMessages.PLAYER_HOME_DELETED.getValue(),

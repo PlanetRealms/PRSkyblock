@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -110,12 +111,15 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     /**
      * Sends an event to all remote servers while specifying the remote server to which should handle the player join.
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player joining.
+     * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
      */
-    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
+        System.out.println("SEND TO SERVER = " + remoteServer);
         messenger.sendToServer(player, remoteServer);
 
+        System.out.println("3.5");
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId()), remoteServer);
+        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId(), teleportLocation), remoteServer);
     }
 
     /**
