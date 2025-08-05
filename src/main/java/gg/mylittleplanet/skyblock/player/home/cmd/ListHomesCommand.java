@@ -4,13 +4,10 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -27,34 +24,29 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPCommand
 public class ListHomesCommand extends CommandAPICommand {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     public ListHomesCommand() {
         super("listhomes");
 
         this.executesPlayer((sender, args) -> {
-                    final UUID playerId = sender.getUniqueId();
+            final UUID playerId = sender.getUniqueId();
+            final MLPPlayer player = playerManager.get(playerId);
 
-                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                        final MLPPlayer player = playerManager.get(playerId);
+            System.out.println("HOMES = " + player.getHomes());
 
-                        System.out.println("HOMES = " + player.getHomes());
+            final List<PlayerHome> homes = player.getHomes();
 
-                        final List<PlayerHome> homes = player.getHomes();
+            if (homes.isEmpty()) {
+                sender.sendMessage(ColorUtils.color(
+                        MLPMessages.PLAYER_NO_HOMES.getValue()
+                ));
+                return;
+            }
 
-                        if (homes.isEmpty()) {
-                            sender.sendMessage(ColorUtils.color(
-                                    MLPMessages.PLAYER_NO_HOMES.getValue()
-                            ));
-                            return;
-                        }
-
-                        sounds.get("player-home-list").play(sender);
-                        listHomes(sender, homes);
-                    }));
-                });
+            sounds.get("player-home-list").play(sender);
+            listHomes(sender, homes);
+        });
     }
 
     public static void listHomes(@NotNull Player player, @NotNull List<@NotNull PlayerHome> homes) {

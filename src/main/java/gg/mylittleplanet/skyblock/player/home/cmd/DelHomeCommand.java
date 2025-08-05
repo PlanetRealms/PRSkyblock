@@ -2,17 +2,16 @@ package gg.mylittleplanet.skyblock.player.home.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import java.util.UUID;
 
@@ -20,13 +19,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class DelHomeCommand extends CommandAPICommand {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public DelHomeCommand() {
         super("delhome");
@@ -42,15 +37,17 @@ public class DelHomeCommand extends CommandAPICommand {
                     if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-del-player-home", 1500))
                         return;
 
-                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                        // the player is definitely on this server. It's safe to call this since it should
-                        final MLPPlayer player = playerManager.get(playerId);
+                    final MLPPlayer player = playerManager.get(playerId);
+                    if (!player.getHomes().remove(planetHome)) {
+                        ErrorLog.unexpectedError(sender, "Failed to remove home: " + planetHome.getName() + " for player: " + sender.getName());
+                        return;
+                    }
 
-                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
-
-                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                        // FIXME either delete from local planet data or remote planet data and update ALL servers
-                    }));
+                    sender.sendMessage(ColorUtils.color(
+                            MLPMessages.PLAYER_HOME_DELETED.getValue(),
+                            Placeholder.parsed("home_name", planetHome.getName())
+                    ));
+                    sounds.get("player-home-deleted").play(sender);
                 });
     }
 }
