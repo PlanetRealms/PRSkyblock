@@ -12,7 +12,6 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -45,11 +44,14 @@ public class ListHomesCommand extends CommandAPICommand {
             }
 
             sounds.get("player-home-list").play(sender);
-            listHomes(sender, homes);
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLAYER_HOME_LIST.getValue(),
+                    Placeholder.component("homes_list", getHomeListEntries(homes))
+            ));
         });
     }
 
-    public static void listHomes(@NotNull Player player, @NotNull List<@NotNull PlayerHome> homes) {
+    public static Component getHomeListEntries(@NotNull List<@NotNull PlayerHome> homes) {
         final List<Component> homesComponents = new ArrayList<>();
         final String codeEntry = MLPMessages.PLAYER_HOME_LIST_ENTRY.getValue();
 
@@ -64,12 +66,6 @@ public class ListHomesCommand extends CommandAPICommand {
             ));
         }
 
-        final Component joinedCodeEntries = Component.join(JoinConfiguration.newlines(), homesComponents);
-
-        final Component finalMsg = ColorUtils.color(
-                MLPMessages.PLAYER_HOME_LIST.getValue(),
-                Placeholder.component("homes_list", joinedCodeEntries)
-        );
-        player.sendMessage(finalMsg);
+        return Component.join(JoinConfiguration.newlines(), homesComponents);
     }
 }

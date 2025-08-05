@@ -75,21 +75,25 @@ public class MLPPlayerListener implements Listener {
             playerManager.removeFromCache(playerId);
             remoteEventBus.post(new RemotePlayerQuitEvent(playerId));
 
+            // if we don't save the player data now but instead with the delayed task
+            // it might cause issues if the player is able to join before the task is executed
+            playerManager.saveValue(mlpPlayer);
+
             // check if player left the network. For that we need to have a delayed task and check later if
             // he's still online anywhere
             taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40, ctx2 -> {
                 if (playerManager.getOnlinePlayers(true).values().stream()
                         .noneMatch(biMap -> biMap.containsKey(playerId))) {
 
+                    // we need to save the player data again to update the last seen timestamp
                     mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());
+                    playerManager.saveValue(mlpPlayer);
 
                     // notify local members
                     notifyPlanetMembers(playerId, player.getName(), mlpPlayer.getMemberPlanets());
                     // notify remote members
                     remoteEventBus.post(new RemotePlayerNetworkQuitEvent(playerId, player.getName(), mlpPlayer.getMemberPlanets()));
                 }
-
-                playerManager.saveValue(mlpPlayer);
             }));
         }));
     }

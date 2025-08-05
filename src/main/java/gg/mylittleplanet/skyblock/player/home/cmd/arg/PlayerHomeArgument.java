@@ -52,13 +52,13 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
 
             if (playerHome == null) {
                 cooldownManager.addActionCooldown(bukkitPlayer, "no-player-homes", 1000);
+
                 INSTANCE.getSounds().get("player-home-not-found").play(bukkitPlayer);
-                final CustomArgumentException exception = CustomArgumentException.fromAdventureComponent(ColorUtils.color(
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLAYER_HOME_NOT_FOUND.getValue(),
-                        Placeholder.parsed("home", homeName)
+                        Placeholder.parsed("home", homeName),
+                        Placeholder.component("homes_list", ListHomesCommand.getHomeListEntries(homes))
                 ));
-                ListHomesCommand.listHomes(bukkitPlayer, homes);
-                throw exception;
             }
 
             return playerHome;
