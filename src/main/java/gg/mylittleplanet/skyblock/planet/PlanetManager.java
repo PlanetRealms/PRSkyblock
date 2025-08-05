@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
+import gg.mylittleplanet.skyblock.planet.member.home.PlanetMemberHome;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -86,11 +86,20 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         return Set.copyOf(planetMembers);
     }
 
+    /**
+     * Returns the homes of a player on a specific planet.
+     * If the planet is managed remotely, it retrieves the homes from the remote data.
+     * If the planet is not managed remotely, it retrieves the homes from the local cache or loads it from the database.
+     *
+     * @param planetId  the UUID of the planet
+     * @param playerId  the UUID of the player
+     * @return a list of PlanetMemberHome objects representing the player's homes on the planet, or null if no homes exist
+     */
     @Unmodifiable
-    public @Nullable List<@NotNull PlayerPlanetHome> getPlayerPlanetHomes(@NotNull UUID planetId, @NotNull UUID playerId) {
+    public @Nullable List<@NotNull PlanetMemberHome> getPlayerPlanetHomes(@NotNull UUID planetId, @NotNull UUID playerId) {
         final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
         final String remoteServer = INSTANCE.getRemotePlanetManager().getServerByPlanetId(planetId);
-        List<PlayerPlanetHome> homes;
+        List<PlanetMemberHome> homes;
         if (remoteServer != null) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
             homes = remotePlanetData.getPlayerHomes().get(planetId);
@@ -99,7 +108,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             if (planetData == null)
                 return null;
 
-            homes = planetData.getPlayerHomes().get(playerId);
+            homes = planetData.getMemberHomes().get(playerId);
         }
 
         return List.copyOf(homes);

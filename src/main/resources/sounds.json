@@ -334,7 +334,6 @@
     "volume": 1.0,
     "pitch": 1.2
   },
-  // FIXME don't forget to use this sound in the /listhomes command
   "player-home-list": {
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,

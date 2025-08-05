@@ -1,12 +1,12 @@
-package gg.mylittleplanet.skyblock.planet.home.cmd;
+package gg.mylittleplanet.skyblock.planet.member.home.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
-import gg.mylittleplanet.skyblock.planet.home.cmd.arg.PlayerPlanetHomeArgument;
+import gg.mylittleplanet.skyblock.planet.member.home.PlanetMemberHome;
+import gg.mylittleplanet.skyblock.planet.member.home.cmd.arg.PlanetMemberHomeArgument;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -31,10 +31,10 @@ public class DelHomeCommand extends CommandAPICommand {
     public DelHomeCommand() {
         super("delhome");
 
-        this.withArguments(new PlayerPlanetHomeArgument())
+        this.withArguments(new PlanetMemberHomeArgument())
                 .executesPlayer((sender, args) -> {
                     final UUID playerId = sender.getUniqueId();
-                    final PlayerPlanetHome planetHome = args.getUnchecked(0);
+                    final PlanetMemberHome planetHome = args.getUnchecked(0);
 
                     if (cooldownManager.handleActionCooldown(sender, "planet-not-created-set-home"))
                         return;
@@ -49,7 +49,6 @@ public class DelHomeCommand extends CommandAPICommand {
                         final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-
                         // FIXME either delete from local planet data or remote planet data and update ALL servers
                     }));
                 });

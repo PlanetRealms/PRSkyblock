@@ -1,11 +1,12 @@
-package gg.mylittleplanet.skyblock.planet.home.cmd.arg;
+package gg.mylittleplanet.skyblock.planet.member.home.cmd.arg;
 
 import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
+import gg.mylittleplanet.skyblock.planet.member.home.PlanetMemberHome;
+import gg.mylittleplanet.skyblock.planet.member.home.cmd.ListHomesCommand;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -17,9 +18,9 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, String> {
+public class PlanetMemberHomeArgument extends CustomArgument<PlanetMemberHome, String> {
 
-    public PlayerPlanetHomeArgument() {
+    public PlanetMemberHomeArgument() {
         super(new StringArgument("home"), info -> {
             if (!(info.sender() instanceof Player bukkitPlayer))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
@@ -36,7 +37,7 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
             final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
 
             final PlanetManager planetManager = INSTANCE.getPlanetManager();
-            final List<PlayerPlanetHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
+            final List<PlanetMemberHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
 
             // either no homes created or planet is not created
             if (homes == null) {
@@ -47,7 +48,7 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
                 ));
             }
 
-            final PlayerPlanetHome planetMemberHome = homes.stream()
+            final PlanetMemberHome planetMemberHome = homes.stream()
                     .filter(home -> home.getName().equalsIgnoreCase(homeName))
                     .findFirst()
                     .orElse(null);
@@ -55,11 +56,12 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
             if (planetMemberHome == null) {
                 cooldownManager.addActionCooldown(bukkitPlayer, "no-player-homes", 1000);
                 INSTANCE.getSounds().get("player-home-not-found").play(bukkitPlayer);
-                // FIXME list the available homes
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
+                final CustomArgumentException exception = CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLAYER_HOME_NOT_FOUND.getValue(),
                         Placeholder.parsed("home", homeName)
                 ));
+                ListHomesCommand.listHomes(bukkitPlayer, homes);
+                throw exception;
             }
 
             return planetMemberHome;
@@ -75,12 +77,12 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
                 final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
 
                 final PlanetManager planetManager = INSTANCE.getPlanetManager();
-                final List<PlayerPlanetHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
+                final List<PlanetMemberHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
                 if (homes == null || homes.isEmpty())
                     return Collections.emptyList();
 
                 return homes.stream()
-                        .map(PlayerPlanetHome::getName)
+                        .map(PlanetMemberHome::getName)
                         .toList();
             });
         }));

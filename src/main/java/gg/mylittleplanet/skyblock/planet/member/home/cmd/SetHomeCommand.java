@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.home.cmd;
+package gg.mylittleplanet.skyblock.planet.member.home.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
+import gg.mylittleplanet.skyblock.planet.member.home.PlanetMemberHome;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -83,7 +83,7 @@ public class SetHomeCommand extends CommandAPICommand {
                             planetHomeLoc.setZ(NumberUtils.roundBy(planetHomeLoc.getZ(), 1));
 
                             final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
-                            planetData.addPlayerPlanetHome(playerId, new PlayerPlanetHome(
+                            planetData.addPlayerPlanetHome(playerId, new PlanetMemberHome(
                                     homeName,
                                     planetHome,
                                     Material.RED_BED // FIXME make configurable

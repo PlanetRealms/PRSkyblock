@@ -1,14 +1,16 @@
-package gg.mylittleplanet.skyblock.planet.home.cmd;
+package gg.mylittleplanet.skyblock.planet.member.home.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
+import gg.mylittleplanet.skyblock.planet.member.home.PlanetMemberHome;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -20,10 +22,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPCommand
 public class ListHomesCommand extends CommandAPICommand {
-    private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
-    private final PlanetManager planetManager = MLPSkyblock.INSTANCE.getPlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     public ListHomesCommand() {
         super("listhomes");
@@ -31,20 +37,30 @@ public class ListHomesCommand extends CommandAPICommand {
         this.executesPlayer((sender, args) -> {
                     final UUID playerId = sender.getUniqueId();
 
-                    // FIXME do async
-                    final MLPPlayer player = playerManager.get(playerId);
-                    final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                        final MLPPlayer player = playerManager.get(playerId);
+                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
-                    final List<PlayerPlanetHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
-                    listHomes(sender, homes);
+                        final List<PlanetMemberHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
+
+                        if (homes == null || homes.isEmpty()) {
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_NO_HOMES.getValue()
+                            ));
+                            return;
+                        }
+
+                        sounds.get("player-home-list").play(sender);
+                        listHomes(sender, homes);
+                    }));
                 });
     }
 
-    public static void listHomes(@NotNull Player player, @NotNull List<@NotNull PlayerPlanetHome> homes) {
+    public static void listHomes(@NotNull Player player, @NotNull List<@NotNull PlanetMemberHome> homes) {
         final List<Component> homesComponents = new ArrayList<>();
         final String codeEntry = MLPMessages.PLAYER_HOME_LIST_ENTRY.getValue();
 
-        for (PlayerPlanetHome home : homes) {
+        for (PlanetMemberHome home : homes) {
             final LocationData locData = home.getLocationData();
             homesComponents.add(ColorUtils.color(
                     codeEntry,

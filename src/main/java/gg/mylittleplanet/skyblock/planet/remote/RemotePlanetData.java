@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
+import gg.mylittleplanet.skyblock.planet.member.home.PlanetMemberHome;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
@@ -28,7 +28,7 @@ public final class RemotePlanetData {
     private final boolean publicHome;
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
     private final @NotNull Set<@NotNull UUID> invitedMembers;
-    private final @NotNull Map<@NotNull UUID, @NotNull List<@NotNull PlayerPlanetHome>> playerHomes;
+    private final @NotNull Map<@NotNull UUID, @NotNull List<@NotNull PlanetMemberHome>> playerHomes;
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
         return of(planetInstance.getPlanetData());
@@ -54,7 +54,7 @@ public final class RemotePlanetData {
                 invitesManager.get(planetId).stream()
                         .map(PlanetInvite::getRecipientId)
                         .collect(Collectors.toUnmodifiableSet()),
-                Map.copyOf(planetData.getPlayerHomes())
+                Map.copyOf(planetData.getMemberHomes())
         );
     }
 
