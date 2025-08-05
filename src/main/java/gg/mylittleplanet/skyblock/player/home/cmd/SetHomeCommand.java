@@ -48,6 +48,7 @@ public class SetHomeCommand extends CommandAPICommand {
                     // the player is definitely on this server. It's safe to call this since it should
                     final MLPPlayer player = playerManager.get(playerId);
 
+                    System.out.println("MEMBER PLANETS = " + player.getMemberPlanets());
                     final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
                     final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);

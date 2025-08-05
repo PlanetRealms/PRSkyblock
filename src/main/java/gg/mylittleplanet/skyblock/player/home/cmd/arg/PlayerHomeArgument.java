@@ -45,10 +45,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
                 ));
             }
 
-            final PlayerHome playerHome = homes.stream()
-                    .filter(home -> home.getName().equalsIgnoreCase(homeName))
-                    .findFirst()
-                    .orElse(null);
+            final PlayerHome playerHome = player.getHome(homeName);
 
             if (playerHome == null) {
                 cooldownManager.addActionCooldown(bukkitPlayer, "no-player-homes", 1000);

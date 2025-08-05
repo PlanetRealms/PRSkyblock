@@ -78,6 +78,7 @@ public class MLPPlayerListener implements Listener {
 
             // if we don't save the player data now but instead with the delayed task
             // it might cause issues if the player is able to join before the task is executed
+            // FIXME the player data is getting saved too late as it's already being loaded by the next server
             playerManager.saveValue(mlpPlayer);
 
             // check if player left the network. For that we need to have a delayed task and check later if
