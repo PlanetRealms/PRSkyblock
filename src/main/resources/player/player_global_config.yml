@@ -5,5 +5,39 @@ home:
       material: RED_BED
       display: "<green><home_name>"
       lore:
-        - "<gray>Click to teleport to this home"
-        - "<gray>Shift-Click to manage this home"
+        - "<gray>Left-Click to teleport to this home"
+        - "<gray>Right-Click to manage this home"
+    unlocked-slot-button:
+      material: LIGHT_GRAY_STAINED_GLASS_PANE
+      display: "<white>Empty slot"
+      lore:
+        - "<gray>run /sethome <home_name> to create a new home"
+    locked-slot-button:
+      material: GRAY_STAINED_GLASS_PANE$
+      display: "<gray>Purchase rank to unlock more homes"
+  manage-gui:
+    title: "<blue>Manage Home <home_name>"
+    delete-button:
+      slot: 2
+      material: RED_BED
+      display: "<red>Delete Home"
+      lore:
+        - "<gray>Left-Click to delete this home"
+        - "<red>This action cannot be undone!"
+    rename-button:
+      slot: 4
+      material: NAME_TAG
+      display: "<yellow>Rename Home"
+      lore:
+        - "<gray>Left-Click to rename this home"
+    pick-icon-button:
+        slot: 6
+        material: BARRIER
+        display: "<red>Pick Icon"
+        lore:
+            - "<gray>Left-Click to change the icon of this home"
+    back-button:
+      material: ARROW
+      display: "<gray>Back"
+      lore:
+        - "<gray>Return to the home list"

@@ -24,8 +24,21 @@ public class PlayerConfig {
 
     public static class Home {
         public static class GUI {
-            public static final ConfigProperty<String> GUI_TITLE = new ConfigProperty<>(CONFIG_FILE, "home.gui.title");
+            public static final ConfigProperty<String> TITLE = new ConfigProperty<>(CONFIG_FILE, "home.gui.title");
             public static final ConfigItemBuilder HOME_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("home.gui.home-button"));
+            public static final ConfigItemBuilder UNLOCKED_SLOT_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("home.gui.unlocked-slot-button"));
+            public static final ConfigItemBuilder LOCKED_SLOT_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("home.gui.locked-slot-button"));
+        }
+
+        public static class ManageGUI {
+            public static final ConfigProperty<String> TITLE = new ConfigProperty<>(CONFIG_FILE, "home.manage-gui.title");
+            public static final ConfigItemBuilder DELETE_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("home.manage-gui.delete-button"));
+            public static final ConfigProperty<Integer> DELETE_BUTTON_SLOT = new ConfigProperty<>(CONFIG_FILE, "home.manage-gui.delete-button.slot");
+            public static final ConfigItemBuilder RENAME_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("home.manage-gui.rename-button"));
+            public static final ConfigProperty<Integer> RENAME_BUTTON_SLOT = new ConfigProperty<>(CONFIG_FILE, "home.manage-gui.rename-button.slot");
+            public static final ConfigItemBuilder PICK_ICON_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("home.manage-gui.pick-icon-button"));
+            public static final ConfigProperty<Integer> PICK_ICON_BUTTON_SLOT = new ConfigProperty<>(CONFIG_FILE, "home.manage-gui.pick-icon-button.slot");
+            public static final ConfigItemBuilder BACK_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("home.manage-gui.back-button"));
         }
     }
 }

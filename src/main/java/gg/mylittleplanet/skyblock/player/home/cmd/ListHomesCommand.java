@@ -38,6 +38,7 @@ public class ListHomesCommand extends CommandAPICommand {
                 sender.sendMessage(ColorUtils.color(
                         MLPMessages.PLAYER_NO_HOMES.getValue()
                 ));
+                sounds.get("player-no-homes").play(sender);
                 return;
             }
 

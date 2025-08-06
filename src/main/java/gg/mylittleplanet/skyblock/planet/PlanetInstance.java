@@ -51,10 +51,7 @@ public class PlanetInstance {
     private final @NotNull UUID planetId;
 
     public @NotNull PlanetData getPlanetData() {
-        return INSTANCE.getPlanetDataManager().getOrThrow(
-                planetId,
-                () -> new IllegalStateException("Planet data not found for planet ID: " + planetId)
-        );
+        return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
 
     /**
