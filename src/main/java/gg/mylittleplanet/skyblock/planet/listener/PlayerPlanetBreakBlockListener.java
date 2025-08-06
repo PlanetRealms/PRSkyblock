@@ -4,7 +4,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.member.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.World;

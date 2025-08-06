@@ -48,17 +48,20 @@ planet-bin-notify: "<yellow><item_count>x <item> has fallen into the void and ha
 
 planet-setting-changed: "<green>Changed <setting> setting to <value> for <planet_owner>'s planet!"
 planet-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value>!"
+# FIXME parse placeholder
 planet-member-setting-changed: "<green>Changed <setting> setting to <value> for <player>!"
+# FIXME add notify the target message
 planet-member-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value> for <planet_member>!"
 planet-member-no-permission: "<red>You do not have permission for this. Ask the planet owner to change the setting for you."
 planet-member-self-manage: "<green>You can't change your own settings! You can only change settings for other members of the planet."
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
-player-no-homes: "<red>You do not have any homes set! Please create a home first using the /home set <home_name> command."
-player-home-not-found: "<red>Home <home_name> not found! Here are your available homes: <yellow><homes_list>"
-player-home-list: "<green>Your homes: <yellow><homes_list>"
+player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
+player-home-not-found: "<red>Home <home_name> not found! Here are your available homes: <newline><yellow><homes_list>"
+player-home-list: "<green>Your homes: <newline><yellow><homes_list>"
 player-home-list-entry: "<yellow>- <home_name> at <x> <y> <z>"
 player-home-deleted: "<green>Successfully deleted home <home_name>!"
+player-home-already-exists: "<red>Home <home_name> already exists! Please choose a different name."
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"

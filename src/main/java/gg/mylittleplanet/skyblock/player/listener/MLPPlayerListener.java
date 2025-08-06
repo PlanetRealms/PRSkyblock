@@ -9,6 +9,8 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
+import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkJoinListener;
+import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -21,7 +23,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener.notifyPlanetMembers;
 
 /**
  * Handles player login and logout events to manage player data.
@@ -56,7 +57,7 @@ public class MLPPlayerListener implements Listener {
                 .noneMatch(biMap -> biMap.containsKey(playerId))
         ) {
             // notify local members
-            notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
+            RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
             // notify remote members
             remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanets()));
         }
@@ -75,21 +76,27 @@ public class MLPPlayerListener implements Listener {
             playerManager.removeFromCache(playerId);
             remoteEventBus.post(new RemotePlayerQuitEvent(playerId));
 
+            // if we don't save the player data now but instead with the delayed task
+            // it might cause issues if the player is able to join before the task is executed
+            // FIXME the player data is getting saved too late as it's already being loaded by the next server
+            //   what if I save it on the joinRemoteServer switch?
+            playerManager.saveValue(mlpPlayer);
+
             // check if player left the network. For that we need to have a delayed task and check later if
             // he's still online anywhere
             taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40, ctx2 -> {
                 if (playerManager.getOnlinePlayers(true).values().stream()
                         .noneMatch(biMap -> biMap.containsKey(playerId))) {
 
+                    // we need to save the player data again to update the last seen timestamp
                     mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());
+                    playerManager.saveValue(mlpPlayer);
 
                     // notify local members
-                    notifyPlanetMembers(playerId, player.getName(), mlpPlayer.getMemberPlanets());
+                    RemotePlayerNetworkQuitListener.notifyPlanetMembers(playerId, player.getName(), mlpPlayer.getMemberPlanets());
                     // notify remote members
                     remoteEventBus.post(new RemotePlayerNetworkQuitEvent(playerId, player.getName(), mlpPlayer.getMemberPlanets()));
                 }
-
-                playerManager.saveValue(mlpPlayer);
             }));
         }));
     }

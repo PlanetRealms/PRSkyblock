@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.planet.home.cmd.arg;
+package gg.mylittleplanet.skyblock.player.home.cmd.arg;
 
 import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
+import gg.mylittleplanet.skyblock.player.home.PlayerHome;
+import gg.mylittleplanet.skyblock.player.home.cmd.ListHomesCommand;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -17,9 +17,9 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, String> {
+public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
 
-    public PlayerPlanetHomeArgument() {
+    public PlayerHomeArgument() {
         super(new StringArgument("home"), info -> {
             if (!(info.sender() instanceof Player bukkitPlayer))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
@@ -33,13 +33,11 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
             final String homeName = info.input();
             final UUID playerId = bukkitPlayer.getUniqueId();
             final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
-            final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
 
-            final PlanetManager planetManager = INSTANCE.getPlanetManager();
-            final List<PlayerPlanetHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
+            final List<PlayerHome> homes = player.getHomes();
 
             // either no homes created or planet is not created
-            if (homes == null) {
+            if (homes.isEmpty()) {
                 cooldownManager.addActionCooldown(bukkitPlayer, "no-player-homes", 3000);
                 INSTANCE.getSounds().get("player-no-homes").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
@@ -47,22 +45,20 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
                 ));
             }
 
-            final PlayerPlanetHome planetMemberHome = homes.stream()
-                    .filter(home -> home.getName().equalsIgnoreCase(homeName))
-                    .findFirst()
-                    .orElse(null);
+            final PlayerHome playerHome = player.getHome(homeName);
 
-            if (planetMemberHome == null) {
+            if (playerHome == null) {
                 cooldownManager.addActionCooldown(bukkitPlayer, "no-player-homes", 1000);
+
                 INSTANCE.getSounds().get("player-home-not-found").play(bukkitPlayer);
-                // FIXME list the available homes
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLAYER_HOME_NOT_FOUND.getValue(),
-                        Placeholder.parsed("home", homeName)
+                        Placeholder.parsed("home", homeName),
+                        Placeholder.component("homes_list", ListHomesCommand.getHomeListEntries(homes))
                 ));
             }
 
-            return planetMemberHome;
+            return playerHome;
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollectionAsync(info -> {
@@ -72,15 +68,13 @@ public class PlayerPlanetHomeArgument extends CustomArgument<PlayerPlanetHome, S
             return CompletableFuture.supplyAsync(() -> {
                 final UUID playerId = player.getUniqueId();
                 final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(playerId);
-                final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
 
-                final PlanetManager planetManager = INSTANCE.getPlanetManager();
-                final List<PlayerPlanetHome> homes = planetManager.getPlayerPlanetHomes(planetId, playerId);
-                if (homes == null || homes.isEmpty())
+                final List<PlayerHome> homes = mlpPlayer.getHomes();
+                if (homes.isEmpty())
                     return Collections.emptyList();
 
                 return homes.stream()
-                        .map(PlayerPlanetHome::getName)
+                        .map(PlayerHome::getName)
                         .toList();
             });
         }));

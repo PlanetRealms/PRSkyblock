@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -82,6 +83,9 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             if (targetName == null) return;
 
             handlePlayerWarp(player, planet, targetName);
+        }).exceptionally(throwable -> {
+            ErrorLog.unexpectedError(Bukkit.getPlayer(playerId), "Failed to warp player to planet", throwable);
+            return null;
         });
     }
 }

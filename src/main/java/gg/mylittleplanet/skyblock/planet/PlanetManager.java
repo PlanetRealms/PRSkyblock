@@ -6,10 +6,10 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
-import gg.mylittleplanet.skyblock.planet.home.PlayerPlanetHome;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -17,11 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -86,25 +84,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         return Set.copyOf(planetMembers);
     }
 
-    @Unmodifiable
-    public @Nullable List<@NotNull PlayerPlanetHome> getPlayerPlanetHomes(@NotNull UUID planetId, @NotNull UUID playerId) {
-        final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-        final String remoteServer = INSTANCE.getRemotePlanetManager().getServerByPlanetId(planetId);
-        List<PlayerPlanetHome> homes;
-        if (remoteServer != null) {
-            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
-            homes = remotePlanetData.getPlayerHomes().get(planetId);
-        } else {
-            final PlanetData planetData = this.planetDataManager.get(planetId);
-            if (planetData == null)
-                return null;
-
-            homes = planetData.getPlayerHomes().get(playerId);
-        }
-
-        return List.copyOf(homes);
-    }
-
     /**
      * Returns the instance from the world name. This is done by trying to parse the world name as a UUID.
      * and then checking the local cache for the planet instance.
@@ -151,10 +130,13 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                 new PlanetLoadEvent(planetInstance).callEvent();
 
                                 return CompletableFuture.completedFuture(planetInstance);
+                            }).exceptionally(throwable -> {
+                                ErrorLog.unexpectedError(null, "Failed to load planet world for ID: " + planetId, throwable);
+                                return null;
                             });
                 })
                 .exceptionally(ex -> {
-                    logger.log(Level.SEVERE, "Failed to resolve planet with ID: " + planetId, ex);
+                    ErrorLog.unexpectedError(null, "Failed to resolve planet instance for ID: " + planetId, ex);
                     return null;
                 });
     }
@@ -191,7 +173,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     return CompletableFuture.completedFuture(planetInstance);
                 })
                 .exceptionally(ex -> {
-                    logger.log(Level.SEVERE, "Failed to create new planet for ID: " + planetId, ex);
+                    ErrorLog.unexpectedError(null, "Failed to create new planet instance for ID: " + planetId, ex);
                     return null;
                 });
     }
@@ -220,12 +202,19 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     planetDataManager.saveValue(planetData);
                     planetDataManager.removeFromCache(playerId);
 
-                    planetWorldManager.saveWorldAsync(planetId, true);
+                    planetWorldManager.saveWorldAsync(planetId, true)
+                            .exceptionally(throwable -> {
+                                ErrorLog.unexpectedError(null, "Failed to save planet world for ID: " + planetId, throwable);
+                                return false;
+                            });
 
                     this.remove(playerId);
 
                     logger.info("Shut down planet with ID: " + planetId);
                 }
+            }).exceptionally(ex -> {
+                ErrorLog.unexpectedError(null, "Failed to shutdown planet for ID: " + planetId, ex);
+                return null;
             });
         }
     }

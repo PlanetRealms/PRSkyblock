@@ -31,6 +31,7 @@ public class RemoteServerMessenger {
         out.writeUTF("Connect");
         out.writeUTF(serverName);
         player.sendPluginMessage(plugin, "BungeeCord", out.toByteArray());
+        System.out.println("SENT MESSAGE TO CHANGE SERVER: " + serverName + " FOR PLAYER: " + player.getName());
     }
 
     /**

@@ -1,0 +1,87 @@
+package gg.mylittleplanet.skyblock.player.home.cmd;
+
+import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.skyblock.player.home.PlayerHome;
+import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
+import gg.mylittleplanet.skyblock.player.home.gui.PlayerHomesGUI;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPCommand
+public class HomeCommand extends CommandAPICommand {
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPSounds sounds = INSTANCE.getSounds();
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
+
+    public HomeCommand() {
+        super("home");
+
+        this.withOptionalArguments(new PlayerHomeArgument())
+                .executesPlayer((sender, args) -> {
+                    final UUID playerId = sender.getUniqueId();
+                    final Optional<PlayerHome> optionalHome = args.getOptionalUnchecked(0);
+
+                    final MLPPlayer player = playerManager.get(playerId);
+                    final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                    if (cooldownManager.handleActionCooldown(sender, "planet-not-created-player-home"))
+                        return;
+
+                    if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-player-home", 250))
+                        return;
+
+                    if (optionalHome.isEmpty()) {
+                        if (player.getHomes().isEmpty()) {
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_NO_HOMES.getValue()
+                            ));
+                            sounds.get("player-no-homes").play(sender);
+                            return;
+                        }
+                        new PlayerHomesGUI(player).show(sender);
+                        sounds.get("player-homes-gui-open").play(sender);
+                        return;
+                    }
+
+                    final PlayerHome home = optionalHome.get();
+
+                    final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                    if (targetServer != null) {
+                        remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData());
+                        return;
+                    }
+
+                    planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                        if (planet == null) {
+                            cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000);
+                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                            sounds.get("planet-not-created").play(sender);
+                            return;
+                        }
+
+                        planet.joinPlayer(sender, home.getLocationData().toBukkitLocation());
+                    }).exceptionally(throwable -> {
+                        ErrorLog.unexpectedError(sender, "Failed to join home planet from player home", throwable);
+                        return null;
+                    });
+                });
+    }
+}

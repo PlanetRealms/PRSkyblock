@@ -30,6 +30,8 @@ repositories {
     maven("https://mvn.lumine.io/repository/maven-public/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://repo.dmulloy2.net/repository/public/")
+    // vault unlocked
+    maven("https://repo.codemc.org/repository/maven-public")
 }
 
 dependencies {
@@ -49,11 +51,10 @@ dependencies {
 
     implementation("org.reflections:reflections:0.10.2")
 
-    // don't update cuz 1.7.2 imports spigot API as well
-    compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
     compileOnly("com.comphenix.protocol:ProtocolLib:5.3.0")
+    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.15")
 }
 
 tasks {

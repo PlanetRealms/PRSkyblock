@@ -19,6 +19,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -35,7 +36,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -51,10 +51,7 @@ public class PlanetInstance {
     private final @NotNull UUID planetId;
 
     public @NotNull PlanetData getPlanetData() {
-        return INSTANCE.getPlanetDataManager().getOrThrow(
-                planetId,
-                () -> new IllegalStateException("Planet data not found for planet ID: " + planetId)
-        );
+        return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
 
     /**
@@ -75,16 +72,19 @@ public class PlanetInstance {
      * Joins the player to the planet, teleporting them to their saved location
      * or the planet's home if no saved location exists.
      *
-     * @param player the player to join the planet
+     * @param player      the player to join the planet
+     * @param teleportLoc the location to teleport the player to, can be null
      */
-    public void joinPlayer(@NotNull Player player) {
+    public void joinPlayer(@NotNull Player player, @Nullable Location teleportLoc) {
         final UUID playerId = player.getUniqueId();
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
-
-        player.teleportAsync(Objects.requireNonNullElseGet(
+        final Location tpLoc = teleportLoc != null
+                ? teleportLoc
+                : Objects.requireNonNullElseGet(
                 savedLocation,
                 () -> this.getPlanetData().getPlanetHomeLocation().toBukkitLocation()
-        ));
+        );
+        player.teleportAsync(tpLoc);
         INSTANCE.getSounds().get("planet-home").play(player);
     }
 
@@ -152,7 +152,7 @@ public class PlanetInstance {
                 try {
                     Operations.complete(operation);
                 } catch (WorldEditException e) {
-                    INSTANCE.getLogger().log(Level.SEVERE, "Failed to paste upgrade schematic for planet: " + this.planetId, e);
+                    ErrorLog.unexpectedError(initiator.getOnlinePlayer(), "Failed to paste upgrade schematic for planet: " + this.planetId, e);
                     future.complete(Result.FAILED_UNEXPECTED);
                 }
             }

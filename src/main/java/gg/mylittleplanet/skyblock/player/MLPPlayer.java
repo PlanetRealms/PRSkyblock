@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
+import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -10,7 +11,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.UUID;
 
 /**
  * Represents a player in the MLP Skyblock system.
@@ -28,11 +30,14 @@ public class MLPPlayer {
     @Indexed
     private String playerName;
     // A set of planets this player is a member of
-    private @NotNull List<@NotNull UUID> memberPlanets;
-    private int stars;
+    private @NotNull ArrayList<@NotNull UUID> memberPlanets;
+    private long money;
+    private long exp;
+    private long stars;
     private long firstLoginTimestamp;
     // is saved on player quit
     private long lastSeenTimestamp;
+    private @NotNull ArrayList<@NotNull PlayerHome> homes;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -40,6 +45,10 @@ public class MLPPlayer {
         this.memberPlanets = new ArrayList<>();
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
+        this.money = 0;
+        this.exp = 0;
+        this.stars = 0;
+        this.homes = new ArrayList<>();
     }
 
     public @Nullable Player getOnlinePlayer() {
@@ -48,6 +57,31 @@ public class MLPPlayer {
 
     public @NotNull OfflinePlayer getOfflinePlayer() {
         return Bukkit.getOfflinePlayer(this.playerId);
+    }
+
+    /**
+     * Gets the player's home by name.
+     * @param homeName The name of the home to retrieve.
+     * @return The PlayerHome object if found, null otherwise.
+     */
+    public @Nullable PlayerHome getHome(@NotNull String homeName) {
+        return this.homes.stream()
+                .filter(home -> home.getName().equalsIgnoreCase(homeName))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Adds a new home for the player.
+     * @param home The home to add.
+     * @return true if the home was added successfully, false if a home with the same name already exists.
+     */
+    public boolean addHome(@NotNull PlayerHome home) {
+        if (this.homes.stream()
+                .anyMatch(existingHome -> existingHome.getName().equalsIgnoreCase(home.getName())))
+            return false; // Home with the same name already exists
+
+        return this.homes.add(home);
     }
 
     @Override

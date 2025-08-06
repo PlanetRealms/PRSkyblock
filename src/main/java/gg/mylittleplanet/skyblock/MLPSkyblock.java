@@ -18,7 +18,7 @@ import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.economy.StarEconomy;
+import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
@@ -40,6 +40,7 @@ import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -49,7 +50,7 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
-import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault2.economy.Economy;
 import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bukkit.Bukkit;
@@ -87,7 +88,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
 
-    private final StarEconomy starEconomy = new StarEconomy();
+    private final MLPEconomy economy = new MLPEconomy();
 
     private RabbitManager rabbitManager;
     private EventBus<RemoteEvent> localEventBus;
@@ -119,7 +120,7 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onEnable() {
         this.gson = GsonHandler.withAnnotations().create();
 
-        Bukkit.getServicesManager().register(Economy.class, starEconomy, this, ServicePriority.High);
+        Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
         this.initializeConfigClasses();
         this.serverId = MLPConfig.SERVER_ID.getValue();
@@ -140,6 +141,9 @@ public final class MLPSkyblock extends JavaPlugin {
             CustomBlockData.registerListener(this);
 
             remoteEventBus.post(new RemoteServerStartEvent());
+        }).exceptionally(throwable -> {
+            ErrorLog.unexpectedError(null,"Failed to initialize message queue", throwable);
+            return null;
         });
 
         // FIXME remove (just for testing)
@@ -150,7 +154,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        Bukkit.getServicesManager().unregister(Economy.class, starEconomy);
+        Bukkit.getServicesManager().unregister(Economy.class, economy);
 
         this.saveData();
 
@@ -243,7 +247,7 @@ public final class MLPSkyblock extends JavaPlugin {
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    getLogger().log(Level.SEVERE, "Error dispatching event: " + e, throwable);
+                    ErrorLog.unexpectedError(null, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
@@ -256,9 +260,8 @@ public final class MLPSkyblock extends JavaPlugin {
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {
-                this.getLogger().log(Level.SEVERE, "Failed to initialize RabbitMQ listener", e);
+                ErrorLog.unexpectedError(null, "Failed to initialize RabbitMQ listener", e);
                 future.completeExceptionally(e);
-                throw new RuntimeException(e);
             }
         }));
 
