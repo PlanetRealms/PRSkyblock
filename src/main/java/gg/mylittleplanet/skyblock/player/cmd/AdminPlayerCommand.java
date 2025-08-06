@@ -5,6 +5,7 @@ import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -43,7 +44,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
     public AdminPlayerCommand() {
         super("adminplayer");
 
-        this.withPermission("mlp.admin.command.player")
+        CommandAPICommand command = this.withPermission("mlp.admin.command.player")
                 .withSubcommand(new CommandAPICommand("purge")
                         .withArguments(new KnownPlayerNameArgument("player"))
                         .executes((sender, args) -> {
@@ -111,95 +112,98 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 }));
                             }));
                         })
-                )
-                .withSubcommand(new CommandAPICommand("stars")
-                        .withSubcommand(new CommandAPICommand("add")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new LongArgument("stars"))
-                                .executes((sender, args) -> {
-                                    final String targetName = args.getUnchecked(0);
-                                    final long starsToAdd = args.getUnchecked(1);
-                                    assert targetName != null;
-
-                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-
-                                    if (mlpPlayer == null) {
-                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                        return;
-                                    }
-
-                                    mlpPlayer.setStars(mlpPlayer.getStars() + starsToAdd);
-                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                            playerManager.saveAction()
-                                    ));
-
-                                    sender.sendMessage(ColorUtils.color("<green>Added " + starsToAdd + " stars to " + targetName + "!"));
-                                })
-                        )
-                        .withSubcommand(new CommandAPICommand("remove")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new LongArgument("stars"))
-                                .executes((sender, args) -> {
-                                    final String targetName = args.getUnchecked(0);
-                                    long starsToRemove = args.getUnchecked(1);
-                                    assert targetName != null;
-
-                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-
-                                    if (mlpPlayer == null) {
-                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                        return;
-                                    }
-
-                                    starsToRemove = Math.max(0, mlpPlayer.getStars() - starsToRemove);
-                                    mlpPlayer.setStars(starsToRemove);
-                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                            playerManager.saveAction()
-                                    ));
-
-                                    sender.sendMessage(ColorUtils.color("<green>Removed " + starsToRemove + " stars from " + targetName + "!"));
-                                })
-                        )
-                        .withSubcommand(new CommandAPICommand("set")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .withArguments(new LongArgument("stars", 0))
-                                .executes((sender, args) -> {
-                                    final String targetName = args.getUnchecked(0);
-                                    final long starsToSet = args.getUnchecked(1);
-                                    assert targetName != null;
-
-                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-
-                                    if (mlpPlayer == null) {
-                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                        return;
-                                    }
-
-                                    mlpPlayer.setStars(starsToSet);
-                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                            playerManager.saveAction()
-                                    ));
-
-                                    sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s stars to " + starsToSet + "!"));
-                                })
-                        )
-                        .withSubcommand(new CommandAPICommand("get")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .executes((sender, args) -> {
-                                    final String targetName = args.getUnchecked(0);
-                                    assert targetName != null;
-
-                                    final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-
-                                    if (mlpPlayer == null) {
-                                        sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                        return;
-                                    }
-
-                                    sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + mlpPlayer.getStars() + " stars."));
-                                })
-                        )
                 );
+
+        for (MLPEconomyType economyType : MLPEconomyType.values()) { // register all economy commands
+              command.withSubcommand(new CommandAPICommand(economyType.name().toLowerCase())
+                    .withSubcommand(new CommandAPICommand("add")
+                            .withArguments(new KnownPlayerNameArgument("player"))
+                            .withArguments(new LongArgument("amount"))
+                            .executes((sender, args) -> {
+                                final String targetName = args.getUnchecked(0);
+                                final long balanceToAdd = args.getUnchecked(1);
+                                assert targetName != null;
+
+                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+                                if (mlpPlayer == null) {
+                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                    return;
+                                }
+
+                                economyType.setBalance(mlpPlayer, economyType.getBalance(mlpPlayer) + balanceToAdd);
+                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                                        playerManager.saveAction()
+                                ));
+
+                                sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
+                            })
+                    )
+                    .withSubcommand(new CommandAPICommand("remove")
+                            .withArguments(new KnownPlayerNameArgument("player"))
+                            .withArguments(new LongArgument("amount"))
+                            .executes((sender, args) -> {
+                                final String targetName = args.getUnchecked(0);
+                                long balanceToRemove = args.getUnchecked(1);
+                                assert targetName != null;
+
+                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+
+                                if (mlpPlayer == null) {
+                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                    return;
+                                }
+
+                                balanceToRemove = Math.max(0, mlpPlayer.getStars() - balanceToRemove);
+                                economyType.setBalance(mlpPlayer, balanceToRemove);
+                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                                        playerManager.saveAction()
+                                ));
+
+                                sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " stars from " + targetName + "!"));
+                            })
+                    )
+                    .withSubcommand(new CommandAPICommand("set")
+                            .withArguments(new KnownPlayerNameArgument("player"))
+                            .withArguments(new LongArgument("amount", 0))
+                            .executes((sender, args) -> {
+                                final String targetName = args.getUnchecked(0);
+                                final long balanceToSet = args.getUnchecked(1);
+                                assert targetName != null;
+
+                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+
+                                if (mlpPlayer == null) {
+                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                    return;
+                                }
+
+                                economyType.setBalance(mlpPlayer, balanceToSet);
+                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                                        playerManager.saveAction()
+                                ));
+
+                                sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
+                            })
+                    )
+                    .withSubcommand(new CommandAPICommand("get")
+                            .withArguments(new KnownPlayerNameArgument("player"))
+                            .executes((sender, args) -> {
+                                final String targetName = args.getUnchecked(0);
+                                assert targetName != null;
+
+                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
+
+                                if (mlpPlayer == null) {
+                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                    return;
+                                }
+
+                                sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + economyType.getBalance(mlpPlayer) + " " + economyType.name().toLowerCase() + "."));
+                            })
+                    )
+            );
+        }
+
     }
 
     private void kickPlayer(CommandSender sender, UUID targetId, String targetName) {

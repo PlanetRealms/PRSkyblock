@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import net.milkbowl.vault2.economy.AccountPermission;
 import net.milkbowl.vault2.economy.Economy;
 import net.milkbowl.vault2.economy.EconomyResponse;
+import org.apache.commons.lang3.EnumUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
@@ -158,15 +159,7 @@ public class MLPEconomy implements Economy {
 
     @Override
     public @NotNull BigDecimal getBalance(@NotNull String pluginName, @NotNull UUID accountID) {
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-
-        if (playerManager.getPlayerNameById(accountID) == null)
-            return BigDecimal.ZERO;
-
-        final MLPPlayer player = playerManager.get(accountID);
-        final long money = player.getMoney();
-
-        return BigDecimal.valueOf(money);
+        return BigDecimal.valueOf(MLPEconomyType.MONEY.getBalance(accountID));
     }
 
     @Override
@@ -176,35 +169,16 @@ public class MLPEconomy implements Economy {
 
     @Override
     public @NotNull BigDecimal getBalance(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String world, @NotNull String currency) {
-        switch (currency) {
-            case "money" -> {
-                return this.getBalance(pluginName, accountID, world);
-            }
-            case "exp" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long exp = player.getExp();
-                return BigDecimal.valueOf(exp);
-            }
-            case "stars" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long stars = player.getStars();
-                return BigDecimal.valueOf(stars);
-            }
-            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
-        }
+        if (!EnumUtils.isValidEnum(MLPEconomyType.class, currency)) throw new IllegalArgumentException("Unsupported currency: " + currency);
+
+        final MLPEconomyType economyType = MLPEconomyType.valueOf(currency);
+        return BigDecimal.valueOf(economyType.getBalance(accountID));
     }
 
     @Override
     public boolean has(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        if (playerManager.getPlayerNameById(accountID) == null)
-            return false;
-
-        final MLPPlayer player = playerManager.get(accountID);
-        final long money = player.getMoney();
-        return money >= amount.longValue();
+        final long balance = MLPEconomyType.MONEY.getBalance(accountID);
+        return balance >= amount.longValue();
     }
 
     @Override
@@ -214,40 +188,16 @@ public class MLPEconomy implements Economy {
 
     @Override
     public boolean has(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull String currency, @NotNull BigDecimal amount) {
-        switch (currency) {
-            case "money" -> {
-                return this.has(pluginName, accountID, amount);
-            }
-            case "exp" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long exp = player.getExp();
-                return exp >= amount.longValue();
-            }
-            case "stars" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long stars = player.getStars();
-                return stars >= amount.longValue();
-            }
-            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
-        }
+        if (!EnumUtils.isValidEnum(MLPEconomyType.class, currency)) throw new IllegalArgumentException("Unsupported currency: " + currency);
+
+        final MLPEconomyType economyType = MLPEconomyType.valueOf(currency);
+        final long balance = economyType.getBalance(accountID);
+        return balance >= amount.longValue();
     }
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        if (playerManager.getPlayerNameById(accountID) == null)
-            return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
-
-        final MLPPlayer player = playerManager.get(accountID);
-        final long money = player.getMoney();
-
-        if (money < amount.longValue())
-            return new EconomyResponse(amount, BigDecimal.valueOf(money), EconomyResponse.ResponseType.FAILURE, "Insufficient funds");
-
-        player.setMoney(money - amount.longValue());
-        return new EconomyResponse(amount, BigDecimal.valueOf(money - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Withdrawal successful");
+        return MLPEconomyType.MONEY.withdraw(accountID, amount);
     }
 
     @Override
@@ -257,47 +207,15 @@ public class MLPEconomy implements Economy {
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull String currency, @NotNull BigDecimal amount) {
-        switch (currency) {
-            case "money" -> {
-                return this.withdraw(pluginName, accountID, amount);
-            }
-            case "exp" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long exp = player.getExp();
+        if (!EnumUtils.isValidEnum(MLPEconomyType.class, currency)) throw new IllegalArgumentException("Unsupported currency: " + currency);
 
-                if (exp < amount.longValue())
-                    return new EconomyResponse(amount, BigDecimal.valueOf(exp), EconomyResponse.ResponseType.FAILURE, "Insufficient experience");
-
-                player.setExp(exp - amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(exp - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Experience withdrawal successful");
-            }
-            case "stars" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long stars = player.getStars();
-
-                if (stars < amount.longValue())
-                    return new EconomyResponse(amount, BigDecimal.valueOf(stars), EconomyResponse.ResponseType.FAILURE, "Insufficient stars");
-
-                player.setStars(stars - amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(stars - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Stars withdrawal successful");
-            }
-            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
-        }
+        final MLPEconomyType economyType = MLPEconomyType.valueOf(currency);
+        return economyType.withdraw(accountID, amount);
     }
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        if (playerManager.getPlayerNameById(accountID) == null)
-            return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
-
-        final MLPPlayer player = playerManager.get(accountID);
-        final long money = player.getMoney();
-
-        player.setMoney(money + amount.longValue());
-        return new EconomyResponse(amount, BigDecimal.valueOf(money + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Deposit successful");
+        return MLPEconomyType.MONEY.deposit(accountID, amount);
     }
 
     @Override
@@ -307,28 +225,10 @@ public class MLPEconomy implements Economy {
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull String pluginName, @NotNull UUID accountID, @NotNull String worldName, @NotNull String currency, @NotNull BigDecimal amount) {
-        switch (currency) {
-            case "money" -> {
-                return this.deposit(pluginName, accountID, amount);
-            }
-            case "exp" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long exp = player.getExp();
+        if (!EnumUtils.isValidEnum(MLPEconomyType.class, currency)) throw new IllegalArgumentException("Unsupported currency: " + currency);
 
-                player.setExp(exp + amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(exp + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Experience deposit successful");
-            }
-            case "stars" -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                final MLPPlayer player = playerManager.get(accountID);
-                final long stars = player.getStars();
-
-                player.setStars(stars + amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(stars + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Stars deposit successful");
-            }
-            default -> throw new IllegalArgumentException("Unsupported currency: " + currency);
-        }
+        final MLPEconomyType economyType = MLPEconomyType.valueOf(currency);
+        return economyType.deposit(accountID, amount);
     }
 
     @Override
