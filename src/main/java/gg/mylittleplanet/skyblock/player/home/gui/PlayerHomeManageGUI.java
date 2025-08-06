@@ -82,43 +82,46 @@ public class PlayerHomeManageGUI extends ChestGui {
                 event -> {
                     event.setCancelled(true);
                     final Player clicker = (Player) event.getWhoClicked();
-                    clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                    clicker.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_HOME_RENAME_PROMPT.getValue(),
-                            Placeholder.parsed("home_name", home.getName())
-                    ));
-                    sounds.get("player-home-rename-prompt").play(clicker);
-                    new ChatCallback<>(clicker, ChatCallback.Parser.STRING)
-                            .onCondition(str -> {
-                                        boolean nameAlreadyUsed = player.getHomes().stream()
-                                                .anyMatch(home -> home.getName().equals(str));
-                                        if (nameAlreadyUsed) {
-                                            sounds.get("player-home-already-exists").play(clicker);
-                                            clicker.sendMessage(ColorUtils.color(
-                                                    MLPMessages.PLAYER_HOME_ALREADY_EXISTS.getValue(),
-                                                    Placeholder.parsed("home_name", str)
-                                            ));
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        clicker.sendMessage(ColorUtils.color(
+                                MLPMessages.PLAYER_HOME_RENAME_PROMPT.getValue(),
+                                Placeholder.parsed("home_name", home.getName())
+                        ));
+                        sounds.get("player-home-rename-prompt").play(clicker);
+                        new ChatCallback<>(clicker, ChatCallback.Parser.STRING)
+                                .onCondition(str -> {
+                                            boolean nameAlreadyUsed = player.getHomes().stream()
+                                                    .anyMatch(home -> home.getName().equals(str));
+                                            if (nameAlreadyUsed) {
+                                                sounds.get("player-home-already-exists").play(clicker);
+                                                clicker.sendMessage(ColorUtils.color(
+                                                        MLPMessages.PLAYER_HOME_ALREADY_EXISTS.getValue(),
+                                                        Placeholder.parsed("home_name", str)
+                                                ));
+                                            }
+                                            return !nameAlreadyUsed;
                                         }
-                                        return !nameAlreadyUsed;
-                                    }
-                            )
-                            .onCancel(ignored -> {
-                                sounds.get("player-home-rename-cancel").play(clicker);
-                                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HOME_RENAME_CANCEL.getValue()));
-                            })
-                            .onSuccess(str -> {
-                                sounds.get("player-home-rename-success").play(clicker);
-                                clicker.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLAYER_HOME_RENAME_SUCCESS.getValue(),
-                                        Placeholder.parsed("new_name", str),
-                                        Placeholder.parsed("old_name", home.getName())
-                                ));
-                                home.setName(str);
-                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                        new PlayerHomesGUI(player, clicker).show(clicker)
-                                ));
-                            });
+                                )
+                                .onCancel(ignored -> {
+                                    sounds.get("player-home-rename-cancel").play(clicker);
+                                    clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HOME_RENAME_CANCEL.getValue()));
+                                })
+                                .onSuccess(str -> {
+                                    sounds.get("player-home-rename-success").play(clicker);
+                                    clicker.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLAYER_HOME_RENAME_SUCCESS.getValue(),
+                                            Placeholder.parsed("new_name", str),
+                                            Placeholder.parsed("old_name", home.getName())
+                                    ));
+                                    home.setName(str);
+                                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                            new PlayerHomesGUI(player, clicker).show(clicker)
+                                    ));
+                                });
+                    }));
                 }
         );
     }

@@ -9,6 +9,8 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.GUI;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -17,10 +19,14 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 public class PlayerHomesGUI extends ChestGui {
     private final OutlinePane homesPane;
     private final OutlinePane unlockedPane;
     private final StaticPane lockedPane;
+
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     private final @NotNull MLPPlayer player;
     private final int unlockedSlots;
@@ -101,8 +107,11 @@ public class PlayerHomesGUI extends ChestGui {
                         new PlayerHomeManageGUI(player, home).show(clicker);
                         return;
                     }
-                    clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-                    Bukkit.getServer().dispatchCommand(event.getWhoClicked(), "home " + home.getName());
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                        Bukkit.getServer().dispatchCommand(event.getWhoClicked(), "home " + home.getName());
+                    }));
                 }
         );
     }
