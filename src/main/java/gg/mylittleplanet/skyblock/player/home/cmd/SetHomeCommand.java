@@ -9,13 +9,14 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
+import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.NumberUtils;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 
@@ -48,7 +49,16 @@ public class SetHomeCommand extends CommandAPICommand {
                     // the player is definitely on this server. It's safe to call this since it should
                     final MLPPlayer player = playerManager.get(playerId);
 
-                    System.out.println("MEMBER PLANETS = " + player.getMemberPlanets());
+                    int unlockedSlots = PermissionUtils.getAmount(sender, "mlp.player.homes", 0);
+                    if (unlockedSlots <= player.getHomes().size()) {
+                        sender.sendMessage(ColorUtils.color(
+                                MLPMessages.PLAYER_HOMES_LIMIT_REACHED.getValue(),
+                                Placeholder.parsed("limit", String.valueOf(unlockedSlots))
+                        ));
+                        sounds.get("player-homes-limit-reached").play(sender);
+                        return;
+                    }
+
                     final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
                     final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
@@ -88,7 +98,7 @@ public class SetHomeCommand extends CommandAPICommand {
                         final PlayerHome home = new PlayerHome(
                                 homeName,
                                 planetHome,
-                                PlayerConfig.Home.GUI.HOME_BUTTON.builder().getMaterial()
+                                PlayerHomeConfig.GUI.HOME_BUTTON.builder().getMaterial()
                         );
 
                         player.addHome(home);
