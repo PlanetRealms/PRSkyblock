@@ -69,12 +69,4 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                 .filter(planet -> planet.getMembersUUIDs(true).contains(playerId))
                 .collect(Collectors.toUnmodifiableSet());
     }
-
-    @Override
-    public @NotNull PlanetData getOrThrow(@NotNull UUID key) {
-        final PlanetData data = this.get(key);
-        if (data == null)
-            throw new NoSuchElementException("PlanetData not found for key: " + key);
-        return data;
-    }
 }
