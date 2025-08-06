@@ -82,6 +82,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_HOMES_LIMIT_REACHED = new ConfigProperty<>(CONFIG_FILE, "player-homes-limit-reached");
     public static final ConfigProperty<String> PLAYER_HOME_RENAME_CANCEL = new ConfigProperty<>(CONFIG_FILE, "player-home-rename-cancel");
     public static final ConfigProperty<String> PLAYER_HOME_RENAME_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-home-rename-success");
+    public static final ConfigProperty<String> PLAYER_HOME_RENAME_PROMPT = new ConfigProperty<>(CONFIG_FILE, "player-home-rename-prompt");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");

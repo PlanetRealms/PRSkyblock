@@ -19,26 +19,27 @@ manage-gui:
   title: "<blue>Manage Home <home_name>"
   rows: 3
   delete-button:
-    slot: 2
-    material: RED_BED
+    slot: 11
+    material: BARRIER
     display: "<red>Delete Home"
     lore:
       - "<gray>Left-Click to delete this home"
       - "<red>This action cannot be undone!"
   rename-button:
-    slot: 4
+    slot: 13
     material: NAME_TAG
     display: "<yellow>Rename Home"
     lore:
       - "<gray>Left-Click to rename this home"
   pick-icon-button:
-    slot: 6
-    material: BARRIER
+    slot: 15
+    # no material because the current icon will be used
+#    material: RED_BED
     display: "<red>Pick Icon"
     lore:
       - "<gray>Left-Click to change the icon of this home"
   back-button:
-    slot: 13
+    slot: 22
     material: ARROW
     display: "<gray>Back"
     lore:

@@ -5,23 +5,28 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.ManageGUI;
 import gg.mylittleplanet.toolkit.chat.ChatCallback;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerHomeManageGUI extends ChestGui {
     private final StaticPane pane = new StaticPane(0, 0, 9, ManageGUI.ROWS.getValue());
 
-    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+    private final MLPSounds sounds = INSTANCE.getSounds();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     private final @NotNull MLPPlayer player;
     private final @NotNull PlayerHome home;
@@ -77,7 +82,13 @@ public class PlayerHomeManageGUI extends ChestGui {
                 event -> {
                     event.setCancelled(true);
                     final Player clicker = (Player) event.getWhoClicked();
+                    clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
+                    clicker.sendMessage(ColorUtils.color(
+                            MLPMessages.PLAYER_HOME_RENAME_PROMPT.getValue(),
+                            Placeholder.parsed("home_name", home.getName())
+                    ));
+                    sounds.get("player-home-rename-prompt").play(clicker);
                     new ChatCallback<>(clicker, ChatCallback.Parser.STRING)
                             .onCondition(str -> {
                                         boolean nameAlreadyUsed = player.getHomes().stream()
@@ -89,7 +100,7 @@ public class PlayerHomeManageGUI extends ChestGui {
                                                     Placeholder.parsed("home_name", str)
                                             ));
                                         }
-                                        return nameAlreadyUsed;
+                                        return !nameAlreadyUsed;
                                     }
                             )
                             .onCancel(ignored -> {
@@ -104,7 +115,9 @@ public class PlayerHomeManageGUI extends ChestGui {
                                         Placeholder.parsed("old_name", home.getName())
                                 ));
                                 home.setName(str);
-                                new PlayerHomesGUI(player, clicker).show(clicker);
+                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                        new PlayerHomesGUI(player, clicker).show(clicker)
+                                ));
                             });
                 }
         );
@@ -113,6 +126,7 @@ public class PlayerHomeManageGUI extends ChestGui {
     private GuiItem getPickIconButton() {
         return new GuiItem(
                 ManageGUI.PICK_ICON_BUTTON.clone()
+                        .setMaterial(home.getIconMaterial().name())
                         .builder()
                         .hideFlags()
                         .build(),

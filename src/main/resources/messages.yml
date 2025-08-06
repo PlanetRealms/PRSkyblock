@@ -64,6 +64,7 @@ player-home-already-exists: "<red>Home <home_name> already exists! Please choose
 player-homes-limit-reached: "<red>You have reached the maximum number of homes allowed! Please delete an existing home before creating a new one or purchase a rank to increase your home limit."
 player-home-rename-cancel: "<red>Home renaming cancelled!"
 player-home-rename-success: "<green>Successfully renamed home <old_name> to <new_name>!"
+player-home-rename-prompt: "<yellow>Enter the new name for home <old_name>: <newline><gray>(Type 'cancel' to cancel the renaming process.)"
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"
