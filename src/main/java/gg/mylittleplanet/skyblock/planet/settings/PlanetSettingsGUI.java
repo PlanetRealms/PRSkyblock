@@ -73,7 +73,10 @@ public class PlanetSettingsGUI extends ChestGui {
 
             final PlanetSettingState state = stateMap.get(itemState);
 
-            settingsPane.addItem(new GuiItem(state.builder().build(), event -> {
+            settingsPane.addItem(new GuiItem(state.builder().clone()
+                    .builder()
+                    .hideFlags()
+                    .build(), event -> {
                 event.setCancelled(true);
 
                 final Player clicker = (Player) event.getWhoClicked();

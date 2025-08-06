@@ -348,5 +348,20 @@
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "player-homes-limit-reached": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-home-rename-cancel": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "player-home-rename-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

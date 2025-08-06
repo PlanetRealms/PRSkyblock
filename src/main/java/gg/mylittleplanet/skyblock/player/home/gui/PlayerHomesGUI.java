@@ -7,9 +7,10 @@ import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.config.PlayerConfig.Home.GUI;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
+import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.GUI;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
@@ -18,19 +19,25 @@ import org.jetbrains.annotations.NotNull;
 
 public class PlayerHomesGUI extends ChestGui {
     private final OutlinePane homesPane;
-    private final StaticPane fillerPane;
+    private final OutlinePane unlockedPane;
+    private final StaticPane lockedPane;
 
     private final @NotNull MLPPlayer player;
+    private final int unlockedSlots;
 
-    public PlayerHomesGUI(@NotNull MLPPlayer player) {
+    public PlayerHomesGUI(@NotNull MLPPlayer player, @NotNull HumanEntity bukkitPlayer) {
         super(
                 getRows(player.getHomes().size()),
                 ComponentHolder.of(ColorUtils.color(
                         GUI.TITLE.getValue()
                 ))
         );
+
+        this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "mlp.player.homes", 0);
+
         this.homesPane = new OutlinePane(0, 0, 9, getRows(player.getHomes().size()), Pane.Priority.HIGH);
-        this.fillerPane = new StaticPane(0, 0, 9, getRows(player.getHomes().size()), Pane.Priority.LOW);
+        this.unlockedPane = new OutlinePane(0, 0, 9, getRows(player.getHomes().size()), Pane.Priority.NORMAL);
+        this.lockedPane = new StaticPane(0, 0, 9, getRows(player.getHomes().size()), Pane.Priority.LOW);
 
         this.player = player;
 
@@ -49,14 +56,32 @@ public class PlayerHomesGUI extends ChestGui {
                 .map(this::getHomeButton)
                 .forEach(homesPane::addItem);
 
+        // fill only unlocked slots
         if (GUI.UNLOCKED_SLOT_BUTTON.getMaterial() != null && !GUI.UNLOCKED_SLOT_BUTTON.getMaterial().equals("AIR"))
-            this.fillerPane.fillWith(GUI.UNLOCKED_SLOT_BUTTON.clone().build(), event -> event.setCancelled(true));
+            for (int i = 0; i < unlockedSlots; i++) {
+                unlockedPane.addItem(new GuiItem(
+                        GUI.UNLOCKED_SLOT_BUTTON.clone()
+                                .setTagResolvers(
+                                        Placeholder.parsed("slot", String.valueOf(i + 1))
+                                )
+                                .builder()
+                                .hideFlags()
+                                .build(),
+                        event -> event.setCancelled(true)
+                ));
+            }
 
         if (GUI.LOCKED_SLOT_BUTTON.getMaterial() != null && !GUI.LOCKED_SLOT_BUTTON.getMaterial().equals("AIR"))
-            this.fillerPane.fillWith(GUI.LOCKED_SLOT_BUTTON.clone().build(), event -> event.setCancelled(true));
+            this.lockedPane.fillWith(GUI.LOCKED_SLOT_BUTTON.clone()
+                    .builder()
+                    .hideFlags()
+                    .build(),
+                    event -> event.setCancelled(true)
+            );
 
         this.addPane(homesPane);
-        this.addPane(fillerPane);
+        this.addPane(unlockedPane);
+        this.addPane(lockedPane);
     }
 
     private GuiItem getHomeButton(@NotNull PlayerHome home) {
@@ -65,13 +90,14 @@ public class PlayerHomesGUI extends ChestGui {
                 .setTagResolvers(
                         Placeholder.parsed("home_name", home.getName())
                 )
+                .builder()
+                .hideFlags()
                 .build(),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();
 
                     if (event.isRightClick()) {
-                        // FIXME open manage gui
                         new PlayerHomeManageGUI(player, home).show(clicker);
                         return;
                     }

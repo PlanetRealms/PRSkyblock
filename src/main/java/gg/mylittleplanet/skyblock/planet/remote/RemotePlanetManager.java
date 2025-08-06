@@ -114,10 +114,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
      */
     public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
-        System.out.println("SEND TO SERVER = " + remoteServer);
         messenger.sendToServer(player, remoteServer);
 
-        System.out.println("3.5");
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId(), teleportLocation), remoteServer);
     }

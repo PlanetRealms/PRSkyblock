@@ -51,7 +51,7 @@ public class PlanetMembersGUI extends ChestGui {
 
         final int rows = getRows(members.size());
 
-        this.membersPane = new OutlinePane(0, 2, 9, rows - 2);
+        this.membersPane = new OutlinePane(0, 2, 9, Math.max(1, rows - 2));
 
         this.initialize();
     }

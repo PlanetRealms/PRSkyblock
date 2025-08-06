@@ -4,7 +4,6 @@ import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -13,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSett
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -23,10 +23,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
 public class PlanetMemberSettingsGUI extends ChestGui {
-    private final PlanetMemberSettingsConfigManager settingsConfigManager = MLPSkyblock.INSTANCE.getPlanetMemberSettingsConfigManager();
+    private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
     private final OutlinePane settingsPane = new OutlinePane(1, 1, 7, getSettingsHeight());
 
     private final PlanetData planetData;
@@ -75,16 +78,21 @@ public class PlanetMemberSettingsGUI extends ChestGui {
 
             final PlanetSettingState state = stateMap.get(itemState);
 
-            settingsPane.addItem(new GuiItem(state.builder().build(), event -> {
+            settingsPane.addItem(new GuiItem(state.builder().clone()
+                    .builder()
+                    .hideFlags()
+                    .build(), event -> {
                 event.setCancelled(true);
 
                 final Player clicker = (Player) event.getWhoClicked();
                 setting.setNextValue();
 
+                final String memberName = playerManager.getPlayerNameById(planetMemberId);
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_MEMBER_SETTING_CHANGED.getValue(),
                         Placeholder.parsed("setting", settingImpl.name()),
-                        Placeholder.parsed("value", setting.getStringRepresentation())
+                        Placeholder.parsed("value", setting.getStringRepresentation()),
+                        Placeholder.parsed("player", memberName)
                 ));
                 final ConfigSound sound = state.clickSound();
                 sound.play(clicker);
@@ -100,7 +108,7 @@ public class PlanetMemberSettingsGUI extends ChestGui {
                         setting.getStringRepresentation()
                 );
 
-                final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                 remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
                         planetData.getPlanetId(),
                         clickerId,

@@ -34,26 +34,22 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerJoinEvent event) {
-        System.out.println("JOIN EVENT RECEIVED");
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
         if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
             // Player is not online, we will warp them when they join
-            System.out.println("PUT TO CACHE");
             playerJoinCache.put(playerId, event);
             return;
         }
 
         // Player is online, warp them immediately
-        System.out.println("JOIN IMMEDIATELY");
         this.joinPlayer(bukkitPlayer, planetId, event.getTeleportLocation());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(PlayerJoinEvent event) {
-        System.out.println("JOIN EVENT");
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
 

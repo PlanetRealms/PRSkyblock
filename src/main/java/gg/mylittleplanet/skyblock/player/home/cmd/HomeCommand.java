@@ -55,7 +55,7 @@ public class HomeCommand extends CommandAPICommand {
                             sounds.get("player-no-homes").play(sender);
                             return;
                         }
-                        new PlayerHomesGUI(player).show(sender);
+                        new PlayerHomesGUI(player, sender).show(sender);
                         sounds.get("player-homes-gui-open").play(sender);
                         return;
                     }

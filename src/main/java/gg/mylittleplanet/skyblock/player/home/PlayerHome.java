@@ -6,7 +6,7 @@ import lombok.*;
 import org.bukkit.Material;
 
 @Entity
-@Getter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class PlayerHome {

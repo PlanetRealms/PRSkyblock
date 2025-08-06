@@ -1,0 +1,69 @@
+gui:
+  title: "<blue>Your Homes"
+  home-button:
+    material: RED_BED
+    display: "<green><home_name>"
+    lore:
+      - "<gray>Left-Click to teleport to this home"
+      - "<gray>Right-Click to manage this home"
+  unlocked-slot-button:
+    material: BLUE_STAINED_GLASS_PANE
+    display: "<white>Empty slot"
+    lore:
+      - "<gray>run /sethome <home_name>"
+      - "<gray>to create a new home"
+  locked-slot-button:
+    material: GRAY_STAINED_GLASS_PANE
+    display: "<gray>Purchase rank to unlock more homes"
+manage-gui:
+  title: "<blue>Manage Home <home_name>"
+  rows: 3
+  delete-button:
+    slot: 2
+    material: RED_BED
+    display: "<red>Delete Home"
+    lore:
+      - "<gray>Left-Click to delete this home"
+      - "<red>This action cannot be undone!"
+  rename-button:
+    slot: 4
+    material: NAME_TAG
+    display: "<yellow>Rename Home"
+    lore:
+      - "<gray>Left-Click to rename this home"
+  pick-icon-button:
+    slot: 6
+    material: BARRIER
+    display: "<red>Pick Icon"
+    lore:
+      - "<gray>Left-Click to change the icon of this home"
+  back-button:
+    slot: 13
+    material: ARROW
+    display: "<gray>Back"
+    lore:
+      - "<gray>Return to the home list"
+pick-icon-gui:
+  title: "<blue>Pick Icon for Home <home_name>"
+  icons:
+    1:
+      material: RED_BED
+      display: "<red>Red Bed"
+      lore:
+        - "<gray>Click to select this icon"
+    2:
+      material: GREEN_BED
+      display: "<green>Green Bed"
+      lore:
+        - "<gray>Click to select this icon"
+    3:
+      material: BLUE_BED
+      display: "<blue>Blue Bed"
+      lore:
+        - "<gray>Click to select this icon"
+    4:
+      material: YELLOW_BED
+      display: "<yellow>Yellow Bed"
+      lore:
+        - "<gray>Click to select this icon"
+
