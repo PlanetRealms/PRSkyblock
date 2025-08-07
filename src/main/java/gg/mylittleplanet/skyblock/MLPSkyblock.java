@@ -14,6 +14,8 @@ import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItemCodec;
+import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
@@ -109,6 +111,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemoteServerMessenger remoteServerMessenger;
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
+    private AuctionHouseManager auctionHouseManager;
 
     @Override
     public void onLoad() {
@@ -198,7 +201,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.codecRegistry = MongoHandler.getCodecRegistry(codecs ->
                 CodecRegistries.fromCodecs(
                         new PlanetPointsSourceCodec<>(codecs),
-                        new AbstractSettingCodec(codecs)
+                        new AbstractSettingCodec(codecs),
+                        new AuctionHouseItemCodec(codecs)
                 )
         );
 
@@ -229,6 +233,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.remoteServerMessenger = new RemoteServerMessenger(this);
         this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
+        this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -291,6 +296,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private void loadData() {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
+        this.auctionHouseManager.loadAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);

@@ -1,5 +1,30 @@
 server-id: GI1 # Game Instance 1 - every server should have a unique ID
 
+auction:
+  expire-time: 86400000
+  gui-items:
+    return:
+      material: CHEST
+      display: "<yellow><bold>Return to Auction House"
+      lore:
+        - "<gray>Click here to return to the"
+        - "<gray>auction house main menu."
+    my-auctions:
+      material: DIAMOND
+      display: "<yellow><bold>Your Auctions"
+      lore:
+        - "<gray>Click here to view all of the items you"
+        - "<gray>are currently selling on the auction."
+    accept-purchase:
+      material: LIME_STAINED_GLASS_PANE
+      display: "<green><bold>Confirm Purchase"
+      lore:
+        - "<gray>Click here to accept this purchase."
+    cancel-purchase:
+      material: RED_STAINED_GLASS_PANE
+      display: "<red><bold>Cancel Purchase"
+      lore:
+        - "<gray>Click here to cancel this purchase."
 mongodb:
   host: 127.0.0.1
   port: 27017

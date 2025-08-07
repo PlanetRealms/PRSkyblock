@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
+import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import lombok.*;
@@ -40,6 +41,7 @@ public class MLPPlayer {
     // is saved on player quit
     private long lastSeenTimestamp;
     private @NotNull ArrayList<@NotNull PlayerHome> homes;
+    private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
     private @NotNull PlayerVault vault;
 
     public MLPPlayer(@NotNull UUID playerId) {
@@ -52,6 +54,7 @@ public class MLPPlayer {
         this.exp = 0;
         this.stars = 0;
         this.homes = new ArrayList<>();
+        this.expiredItems = new ArrayList<>();
         this.vault = new PlayerVault(new HashMap<>());
     }
 
