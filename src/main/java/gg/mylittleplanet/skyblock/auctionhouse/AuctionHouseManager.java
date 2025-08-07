@@ -1,0 +1,74 @@
+package gg.mylittleplanet.skyblock.auctionhouse;
+
+import com.google.common.cache.CacheBuilder;
+import com.mongodb.client.result.DeleteResult;
+import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.morphia.query.filters.Filters;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.auctionhouse.remote.events.RemoteAuctionListingEvent;
+import gg.mylittleplanet.skyblock.auctionhouse.tasks.ExpiringCheckTask;
+import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+/**
+ * MongoDB-backed manager for PlanetData entities using Morphia.
+ */
+public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseItem> {
+
+    public AuctionHouseManager(
+            @NotNull MLPSkyblock plugin,
+            @NotNull Datastore datastore) {
+        super(CacheBuilder.newBuilder().build(),
+                plugin,
+                datastore,
+                AuctionHouseItem.class,
+                uuid -> uuid
+        );
+        plugin.getTaskScheduler().schedule(new ExpiringCheckTask());
+    }
+
+    @Override
+    public void scheduleSaving(@NotNull Runnable saveAction) {
+
+    }
+
+    @Override
+    public boolean saveAction() {
+        return true;
+    }
+
+    public void addToCache(@NotNull AuctionHouseItem item) {
+        this.add(item.getAuctionId(), item);
+        this.getModifiedKeys().remove(item.getAuctionId());
+    }
+
+    public void addItem(@NotNull AuctionHouseItem item) {
+        this.addToCache(item);
+
+        INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingEvent(item));
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(item)));
+    }
+
+    public void removeItem(@NotNull AuctionHouseItem item, @NotNull Consumer<Boolean> callback) {
+        super.removeFromCache(item.getAuctionId());
+        final Object id = this.getKeyToId().apply(item.getAuctionId());
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+            final DeleteResult result = this.getDatastore().find(this.getEntityClass())
+                    .filter(Filters.eq("_id", id))
+                    .delete();
+            callback.accept(result.getDeletedCount() == 1);
+        }));
+    }
+
+
+    @Override
+    protected @NotNull UUID extractKeyFromValue(@NotNull AuctionHouseItem value) {
+        return value.getAuctionId();
+    }
+}

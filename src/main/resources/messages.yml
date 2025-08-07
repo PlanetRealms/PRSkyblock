@@ -65,3 +65,23 @@ player-home-already-exists: "<red>Home <home_name> already exists! Please choose
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"
+
+auction-no-item: "<red>Please hold an item to auction."
+auction-item-purchased: "<green>Bought an item from <seller> for $<price>!"
+auction-purchase-failed: "<red>Unable to purchase the item. Someone might have already bought it."
+auction-not-enough-money: "<red>Not enough money to purchase this item."
+auction-item-sold: "<green>Item sold to <player> for $<price>!"
+auction-buy-lore:
+  - "<gray>------------------"
+  - "<yellow><bold>Click item to buy!"
+  - ""
+  - "<gold>Price: <yellow>$<price>"
+  - "<gold>Seller: <yellow><seller>"
+  - "<gray>------------------"
+auction-cancel-lore:
+  - "<gray>------------------"
+  - "<red><bold>Click item to cancel auction."
+  - ""
+  - "<gold>Price: <yellow><price>"
+  - "<gold>Expire: <yellow><expiry>"
+  - "<gray>------------------"
