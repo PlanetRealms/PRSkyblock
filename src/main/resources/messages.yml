@@ -68,3 +68,30 @@ player-home-rename-prompt: "<yellow>Enter the new name for home <old_name>: <new
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"
+
+auction-inventory-full: "<red>Your inventory is full!"
+auction-no-item: "<red>Please hold an item to auction."
+auction-item-purchased: "<green>Bought an item from <seller> for $<price>!"
+auction-purchase-failed: "<red>Unable to purchase the item. Someone might have already bought it."
+auction-not-enough-money: "<red>Not enough money to purchase this item."
+auction-item-sold: "<green>Item sold to <player> for $<price>!"
+auction-item-claimed: "<green>You have claimed this item!"
+auction-claim-failed: "<red>Unable to claim the item. Someone might have already purchased it."
+auction-buy-lore:
+  - "<gray>------------------"
+  - "<yellow><bold>Click item to buy!"
+  - ""
+  - "<gold>Price: <yellow>$<price>"
+  - "<gold>Seller: <yellow><seller>"
+  - "<gray>------------------"
+auction-cancel-lore:
+  - "<gray>------------------"
+  - "<red><bold>Click item to cancel auction."
+  - ""
+  - "<gold>Price: <yellow><price>"
+  - "<gold>Expire: <yellow><expiry>"
+  - "<gray>------------------"
+auction-claim-lore:
+  - "<gray>------------------"
+  - "<yellow><bold>Click item to claim!"
+  - "<gray>------------------"

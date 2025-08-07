@@ -7,6 +7,7 @@ import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.util.List;
 
 @ConfigPropertyClass
 public class MLPMessages {
@@ -86,4 +87,16 @@ public class MLPMessages {
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
+
+    public static final ConfigProperty<String> AUCTION_INVENTORY_FULL = new ConfigProperty<>(CONFIG_FILE, "auction-inventory-full");
+    public static final ConfigProperty<String> AUCTION_NO_ITEM = new ConfigProperty<>(CONFIG_FILE, "auction-no-item");
+    public static final ConfigProperty<String> AUCTION_ITEM_PURCHASED = new ConfigProperty<>(CONFIG_FILE, "auction-item-purchased");
+    public static final ConfigProperty<String> AUCTION_PURCHASE_FAILED = new ConfigProperty<>(CONFIG_FILE, "auction-purchase-failed");
+    public static final ConfigProperty<String> AUCTION_NOT_ENOUGH_MONEY = new ConfigProperty<>(CONFIG_FILE, "auction-not-enough-money");
+    public static final ConfigProperty<String> AUCTION_ITEM_SOLD = new ConfigProperty<>(CONFIG_FILE, "auction-item-sold");
+    public static final ConfigProperty<String> AUCTION_ITEM_CLAIMED = new ConfigProperty<>(CONFIG_FILE, "auction-item-claimed");
+    public static final ConfigProperty<String> AUCTION_CLAIM_FAILED = new ConfigProperty<>(CONFIG_FILE, "auction-claim-failed");
+    public static final ConfigProperty<List<String>> AUCTION_BUY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-buy-lore");
+    public static final ConfigProperty<List<String>> AUCTION_CANCEL_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-cancel-lore");
+    public static final ConfigProperty<List<String>> AUCTION_CLAIM_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-claim-lore");
 }

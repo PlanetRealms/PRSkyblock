@@ -378,5 +378,15 @@
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "auction-item-purchased": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "auction-item-sold": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 0.5,
+    "pitch": 1.0
   }
 }
