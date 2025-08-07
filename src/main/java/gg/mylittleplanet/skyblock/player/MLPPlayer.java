@@ -42,7 +42,7 @@ public class MLPPlayer {
     private long lastSeenTimestamp;
     private @NotNull ArrayList<@NotNull PlayerHome> homes;
     private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
-    private @NotNull PlayerVault vault;
+    //private @NotNull PlayerVault vault;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -55,7 +55,7 @@ public class MLPPlayer {
         this.stars = 0;
         this.homes = new ArrayList<>();
         this.expiredItems = new ArrayList<>();
-        this.vault = new PlayerVault(new HashMap<>());
+        //this.vault = new PlayerVault(new HashMap<>());
     }
 
     public @Nullable Player getOnlinePlayer() {

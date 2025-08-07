@@ -132,7 +132,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
 
                                 economyType.setBalance(mlpPlayer, economyType.getBalance(mlpPlayer) + balanceToAdd);
                                 taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                        playerManager.saveAction()
+                                        playerManager.saveValue(mlpPlayer)
                                 ));
 
                                 sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
@@ -156,7 +156,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 balanceToRemove = Math.max(0, mlpPlayer.getStars() - balanceToRemove);
                                 economyType.setBalance(mlpPlayer, balanceToRemove);
                                 taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                        playerManager.saveAction()
+                                        playerManager.saveValue(mlpPlayer)
                                 ));
 
                                 sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " stars from " + targetName + "!"));
@@ -179,7 +179,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
 
                                 economyType.setBalance(mlpPlayer, balanceToSet);
                                 taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                        playerManager.saveAction()
+                                        playerManager.saveValue(mlpPlayer)
                                 ));
 
                                 sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
