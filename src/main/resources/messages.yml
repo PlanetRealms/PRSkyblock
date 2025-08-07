@@ -65,6 +65,7 @@ player-homes-limit-reached: "<red>You have reached the maximum number of homes a
 player-home-rename-cancel: "<red>Home renaming cancelled!"
 player-home-rename-success: "<green>Successfully renamed home <old_name> to <new_name>!"
 player-home-rename-prompt: "<yellow>Enter the new name for home <old_name>: <newline><gray>(Type 'cancel' to cancel the renaming process.)"
+player-home-teleport: "<green>Teleported to home <home_name> at <x> <y> <z>!"
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"
