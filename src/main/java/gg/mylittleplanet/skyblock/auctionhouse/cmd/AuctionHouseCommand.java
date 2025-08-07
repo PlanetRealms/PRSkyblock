@@ -10,8 +10,8 @@ import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auctionhouse.gui.AuctionHouseGUI;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -33,12 +33,13 @@ public class AuctionHouseCommand extends CommandAPICommand {
     }
 
     private void onMenu(Player player, CommandArguments args) {
-        new AuctionHouseGUI().show(player);
+        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(player.getUniqueId());
+        new AuctionHouseGUI(mlpPlayer).show(player);
     }
 
     private void onSell(Player player, CommandArguments args) {
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType() == Material.AIR) {
+        if (itemStack.getType().isAir()) {
             player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEM.getValue()));
             return;
         }
@@ -58,8 +59,9 @@ public class AuctionHouseCommand extends CommandAPICommand {
     }
 
     private @NotNull UUID getRandomId() {
-        final UUID uuid = UUID.randomUUID();
-        if (this.auctionHouseManager.has(uuid)) return this.getRandomId();
+        UUID uuid = UUID.randomUUID();
+        while (this.auctionHouseManager.has(uuid))
+            uuid = UUID.randomUUID();
 
         return uuid;
     }

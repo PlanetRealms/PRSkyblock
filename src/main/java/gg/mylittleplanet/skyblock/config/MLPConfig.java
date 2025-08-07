@@ -22,12 +22,14 @@ public class MLPConfig {
 
     public static class Auctions {
         public static final ConfigProperty<Integer> EXPIRE_TIME = new ConfigProperty<>(CONFIG_FILE, "auction.expire-time");
+        public static final ConfigProperty<String> DECIMAL_FORMAT = new ConfigProperty<>(CONFIG_FILE, "auction.decimal-format");
 
         public static final ConfigItemBuilder RETURN_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.return"));
         public static final ConfigItemBuilder MY_AUCTIONS_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.my-auctions"));
+        public static final ConfigItemBuilder COLLECTION_BIN_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.collection-bin"));
 
         public static final ConfigItemBuilder ACCEPT_PURCHASE = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.accept-purchase"));
-        public static  final ConfigItemBuilder CANCEL_PURCHASE = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.cancel-purchase"));
+        public static final ConfigItemBuilder CANCEL_PURCHASE = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.cancel-purchase"));
 
     }
 

@@ -11,7 +11,9 @@ import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.TimeUtils;
@@ -25,12 +27,13 @@ import java.util.List;
 
 public class MyAuctionItemsGUI extends ChestGui {
 
+    private final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
     private final AuctionHouseManager auctionHouseManager = MLPSkyblock.INSTANCE.getAuctionHouseManager();
     private final PaginatedPane itemsPane = new PaginatedPane(0, 0, 9, 5, Pane.Priority.LOW);
     private final StaticPane optionsPane = new StaticPane(0, 5, 9, 1);
 
-    private final @NotNull Player player;
-    public MyAuctionItemsGUI(@NotNull Player player) {
+    private final @NotNull MLPPlayer player;
+    public MyAuctionItemsGUI(@NotNull MLPPlayer player) {
         super(6, ComponentHolder.of(ColorUtils.color("My Items")));
         this.player = player;
         this.initialize();
@@ -40,14 +43,14 @@ public class MyAuctionItemsGUI extends ChestGui {
         this.setOnGlobalClick(event -> event.setCancelled(true));
         final List<GuiItem> items = new ArrayList<>();
         for (AuctionHouseItem item : this.auctionHouseManager.getValues())
-            if (item.getSeller().equals(player.getUniqueId()))
+            if (item.getSellerId().equals(player.getPlayerId()))
                 items.add(this.getItemButton(item));
 
         this.itemsPane.populateWithGuiItems(items);
         this.addPane(this.itemsPane);
 
         this.optionsPane.addItem(new GuiItem(MLPConfig.Auctions.RETURN_ITEM.build(), event ->
-                MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI().show(player)))), 0, 0);
+                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player).show(event.getWhoClicked())))), 0, 0);
         this.addPane(this.optionsPane);
     }
 
@@ -61,8 +64,14 @@ public class MyAuctionItemsGUI extends ChestGui {
             final Player player = (Player) event.getWhoClicked();
 
             this.auctionHouseManager.removeItem(item, result -> {
-                MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new MyAuctionItemsGUI(this.player).show(player)));
-                return;
+                if (result) {
+                    this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
+                    player.getInventory().addItem(item.getItemStack());
+                    player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.getValue()));
+                    return;
+                }
+
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CLAIM_FAILED.getValue()));
             });
         });
     }

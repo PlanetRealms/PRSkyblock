@@ -15,7 +15,7 @@ public class AuctionHouseItemAdapter implements JsonSerializer<AuctionHouseItem>
     public JsonElement serialize(AuctionHouseItem value, Type type, JsonSerializationContext context) {
         final JsonObject json = new JsonObject();
         json.add("auction-id", context.serialize(value.getAuctionId(), UUID.class));
-        json.add("seller", context.serialize(value.getSeller(), UUID.class));
+        json.add("seller", context.serialize(value.getSellerId(), UUID.class));
         json.addProperty("price", value.getPrice());
         json.add("item", context.serialize(value.getItemStack(), ItemStack.class));
         json.addProperty("expire-timestamp", value.getExpireTimestamp());

@@ -16,6 +16,7 @@ import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessage
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bson.types.ObjectId;
@@ -52,6 +53,11 @@ public class ConfirmPurchaseGUI extends ChestGui {
             final Player player = (Player) event.getWhoClicked();
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
 
+            if (player.getInventory().firstEmpty() == -1) {
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                return;
+            }
+
             final MLPEconomyType economyType = MLPEconomyType.MONEY;
             if (!economyType.withdraw(player.getUniqueId(), BigDecimal.valueOf(this.item.getPrice())).transactionSuccess()) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NOT_ENOUGH_MONEY.getValue()));
@@ -63,21 +69,21 @@ public class ConfirmPurchaseGUI extends ChestGui {
                     player.getInventory().addItem(this.item.getItemStack());
                     player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
                             Placeholder.parsed("price", this.item.getFormattedPrice()),
-                            Placeholder.parsed("seller", this.item.getSellerName())));
+                            Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : this.item.getSellerName())));
                     this.sound.get("auction-item-purchased").play(player);
 
-                    economyType.deposit(this.item.getSeller(), BigDecimal.valueOf(this.item.getPrice()));
+                    economyType.deposit(this.item.getSellerId(), BigDecimal.valueOf(this.item.getPrice()));
 
-                    final String message = MiniMessage.miniMessage().serialize(ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
+                    final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
                             Placeholder.parsed("player", player.getName()),
-                            Placeholder.parsed("price", this.item.getFormattedPrice())));
+                            Placeholder.parsed("price", this.item.getFormattedPrice()));
                     final String sound = "auction-item-sold";
-                    final Player seller = Bukkit.getPlayer(this.item.getSeller());
+                    final Player seller = Bukkit.getPlayer(this.item.getSellerId());
 
                     if (seller == null) {
-                        final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), this.item.getSeller(), message, sound, -1, "auction_item_sold", Map.of());
+                        final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), this.item.getSellerId(), MiniMessage.miniMessage().serialize(message), sound, -1, "auction_item_sold", Map.of());
                         final PlayerDeferredMessagesManager messagesManager = MLPSkyblock.INSTANCE.getPlayerDeferredMessagesManager();
-                        messagesManager.addValue(this.item.getSeller(), deferredMessage);
+                        messagesManager.addValue(this.item.getSellerId(), deferredMessage);
                         messagesManager.saveAction();
                     }else{
                         seller.sendMessage(message);

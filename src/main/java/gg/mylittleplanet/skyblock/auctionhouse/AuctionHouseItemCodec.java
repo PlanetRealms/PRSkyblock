@@ -25,7 +25,7 @@ public class AuctionHouseItemCodec implements Codec<AuctionHouseItem> {
         writer.writeStartDocument();
 
         writer.writeName("seller");
-        this.uuidCodec.encode(writer, value.getSeller(), encoderContext);
+        this.uuidCodec.encode(writer, value.getSellerId(), encoderContext);
 
         writer.writeInt64("price", value.getPrice());
         writer.writeString("item", ItemStackUtils.toNBTString(value.getItemStack()));

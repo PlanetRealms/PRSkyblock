@@ -12,6 +12,6 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 @RequiredArgsConstructor
-public class RemoteAuctionListingEvent extends RemoteEvent {
+public class RemoteAuctionListingAddEvent extends RemoteEvent {
     private final @NotNull AuctionHouseItem item;
 }
