@@ -4,6 +4,7 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -19,5 +20,7 @@ public class RemotePlayerQuitListener implements EventSubscriber<RemotePlayerQui
         final UUID playerId = event.getPlayerId();
 
         playerManager.removeOnlinePlayer(event.getInstanceId(), playerId);
+        if (Bukkit.getPlayer(playerId) != null)
+            playerManager.add(playerId, event.getRemoteData()); // override data
     }
 }

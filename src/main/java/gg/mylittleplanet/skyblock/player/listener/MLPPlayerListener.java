@@ -74,7 +74,7 @@ public class MLPPlayerListener implements Listener {
             final MLPPlayer mlpPlayer = playerManager.get(playerId);
 
             playerManager.removeFromCache(playerId);
-            remoteEventBus.post(new RemotePlayerQuitEvent(playerId));
+            remoteEventBus.post(new RemotePlayerQuitEvent(playerId, mlpPlayer));
 
             // if we don't save the player data now but instead with the delayed task
             // it might cause issues if the player is able to join before the task is executed
