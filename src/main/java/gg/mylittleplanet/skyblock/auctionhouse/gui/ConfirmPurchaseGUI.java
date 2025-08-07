@@ -1,0 +1,109 @@
+package gg.mylittleplanet.skyblock.auctionhouse.gui;
+
+import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
+import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.IF.gui.type.ChestGui;
+import gg.mylittleplanet.IF.pane.PatternPane;
+import gg.mylittleplanet.IF.pane.util.Pattern;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
+import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bson.types.ObjectId;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+import java.math.BigDecimal;
+import java.util.Map;
+
+public class ConfirmPurchaseGUI extends ChestGui {
+
+    private final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
+    private final MLPSounds sound = MLPSkyblock.INSTANCE.getSounds();
+    private final @NotNull AuctionHouseItem item;
+    private final Pattern pattern = new Pattern(
+            "111102222"
+    );
+
+    private final PatternPane pane = new PatternPane(0, 0, 9, 1, this.pattern);
+
+    public ConfirmPurchaseGUI(@NotNull AuctionHouseItem item) {
+        super(1, ComponentHolder.of(ColorUtils.color("Confirm Purchase?")));
+        this.item = item;
+        this.initialize();
+    }
+
+    private void initialize() {
+        this.setOnGlobalClick(event -> event.setCancelled(true));
+
+        this.pane.bindItem('1', new GuiItem(MLPConfig.Auctions.ACCEPT_PURCHASE.setTagResolvers(
+                Placeholder.parsed("price", this.item.getFormattedPrice())
+        ).build(), event -> {
+            final Player player = (Player) event.getWhoClicked();
+            this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
+
+            if (player.getInventory().firstEmpty() == -1) {
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                return;
+            }
+
+            final MLPEconomyType economyType = MLPEconomyType.MONEY;
+            if (!economyType.withdraw(player.getUniqueId(), BigDecimal.valueOf(this.item.getPrice())).transactionSuccess()) {
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NOT_ENOUGH_MONEY.getValue()));
+                return;
+            }
+
+            MLPSkyblock.INSTANCE.getAuctionHouseManager().removeItem(this.item, result -> {
+                if (result) {
+                    player.getInventory().addItem(this.item.getItemStack());
+                    player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
+                            Placeholder.parsed("price", this.item.getFormattedPrice()),
+                            Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : this.item.getSellerName())));
+                    this.sound.get("auction-item-purchased").play(player);
+
+                    economyType.deposit(this.item.getSellerId(), BigDecimal.valueOf(this.item.getPrice()));
+
+                    final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
+                            Placeholder.parsed("player", player.getName()),
+                            Placeholder.parsed("price", this.item.getFormattedPrice()));
+                    final String sound = "auction-item-sold";
+                    final Player seller = Bukkit.getPlayer(this.item.getSellerId());
+
+                    if (seller == null) {
+                        final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), this.item.getSellerId(), MiniMessage.miniMessage().serialize(message), sound, -1, "auction_item_sold", Map.of());
+                        final PlayerDeferredMessagesManager messagesManager = MLPSkyblock.INSTANCE.getPlayerDeferredMessagesManager();
+                        messagesManager.addValue(this.item.getSellerId(), deferredMessage);
+                        messagesManager.saveAction();
+                    }else{
+                        seller.sendMessage(message);
+                        this.sound.get(sound).play(seller);
+                    }
+
+                    return;
+                }
+
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_PURCHASE_FAILED.getValue()));
+            });
+        }));
+
+        this.pane.bindItem('2', new GuiItem(MLPConfig.Auctions.CANCEL_PURCHASE.build(), event -> {
+            final Player player = (Player) event.getWhoClicked();
+            this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
+        }));
+
+        this.pane.bindItem('0', new GuiItem(this.item.getItemStack()));
+
+        this.addPane(this.pane);
+    }
+}

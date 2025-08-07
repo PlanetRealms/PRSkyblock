@@ -17,7 +17,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.UUID;
@@ -35,34 +35,37 @@ public class MLPPlayerListener implements Listener {
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
-    private void onPlayerLogin(AsyncPlayerPreLoginEvent event) {
-        final UUID playerId = event.getUniqueId();
-        // this will also preload the player data
-        MLPPlayer mlpPlayer = playerManager.get(playerId);
+    @EventHandler(priority = EventPriority.LOW)
+    private void onPlayerJoin(PlayerJoinEvent event) {
+        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final Player player = event.getPlayer();
+            final UUID playerId = player.getUniqueId();
+            // this will also preload the player data
+            MLPPlayer mlpPlayer = playerManager.get(playerId);
 
-        // if the player is not in the database, create a new MLPPlayer instance
-        if (mlpPlayer == null) {
-            mlpPlayer = new MLPPlayer(playerId);
-            playerManager.add(playerId, mlpPlayer);
-        }
+            // if the player is not in the database, create a new MLPPlayer instance
+            if (mlpPlayer == null) {
+                mlpPlayer = new MLPPlayer(playerId);
+                playerManager.add(playerId, mlpPlayer);
+            }
 
-        final String playerName = event.getName();
-        final String oldPlayerName = mlpPlayer.getPlayerName();
+            final String playerName = player.getName();
+            final String oldPlayerName = mlpPlayer.getPlayerName();
 
-        playerManager.setPlayerName(mlpPlayer, playerName);
+            playerManager.setPlayerName(mlpPlayer, playerName);
 
-        // check if player joined the network now or if he just switched servers
-        if (playerManager.getOnlinePlayers(true).values().stream()
-                .noneMatch(biMap -> biMap.containsKey(playerId))
-        ) {
-            // notify local members
-            RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
-            // notify remote members
-            remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanets()));
-        }
+            // check if player joined the network now or if he just switched servers
+            if (playerManager.getOnlinePlayers(true).values().stream()
+                    .noneMatch(biMap -> biMap.containsKey(playerId))
+            ) {
+                // notify local members
+                RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
+                // notify remote members
+                remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanets()));
+            }
 
-        remoteEventBus.post(new RemotePlayerJoinEvent(playerId, playerName, oldPlayerName));
+            remoteEventBus.post(new RemotePlayerJoinEvent(playerId, playerName, oldPlayerName));
+        }));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -74,7 +77,7 @@ public class MLPPlayerListener implements Listener {
             final MLPPlayer mlpPlayer = playerManager.get(playerId);
 
             playerManager.removeFromCache(playerId);
-            remoteEventBus.post(new RemotePlayerQuitEvent(playerId));
+            remoteEventBus.post(new RemotePlayerQuitEvent(playerId, mlpPlayer));
 
             // if we don't save the player data now but instead with the delayed task
             // it might cause issues if the player is able to join before the task is executed
