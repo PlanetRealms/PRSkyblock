@@ -1,8 +1,8 @@
-package gg.mylittleplanet.skyblock.auctionhouse.tasks;
+package gg.mylittleplanet.skyblock.auction_house.tasks;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseManager;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;

@@ -14,8 +14,7 @@ import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItemCodec;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseManager;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
@@ -48,6 +47,7 @@ import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.mongo.MongoHandler;
+import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InitializeStatic;
@@ -145,7 +145,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
             remoteEventBus.post(new RemoteServerStartEvent());
         }).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(null,"Failed to initialize message queue", throwable);
+            ErrorLog.unexpectedError(null, "Failed to initialize message queue", throwable);
             return null;
         });
 
@@ -198,13 +198,12 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void initializeMongoDatastore() {
-        this.codecRegistry = MongoHandler.getCodecRegistry(codecs ->
-                CodecRegistries.fromCodecs(
-                        new PlanetPointsSourceCodec<>(codecs),
-                        new AbstractSettingCodec(codecs)
-                        //new AuctionHouseItemCodec(codecs)
-                )
-        );
+        this.codecRegistry = MongoHandler.getCodecRegistry(codecs -> CodecRegistries.fromCodecs(
+                new ItemStackCodec(),
+                new PlanetPointsSourceCodec<>(codecs),
+                new AbstractSettingCodec(codecs)
+                //new AuctionHouseItemCodec(codecs) // FIXME shouldn't be needed so I've unregistered it
+        ));
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
                 MongoDB.URI.getValue(),

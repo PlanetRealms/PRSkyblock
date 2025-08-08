@@ -1,8 +1,8 @@
-package gg.mylittleplanet.skyblock.auctionhouse.remote.adapters;
+package gg.mylittleplanet.skyblock.auction_house.remote.adapters;
 
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Type;

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.auctionhouse.gui;
+package gg.mylittleplanet.skyblock.auction_house.gui;
 
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
@@ -6,7 +6,7 @@ import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;

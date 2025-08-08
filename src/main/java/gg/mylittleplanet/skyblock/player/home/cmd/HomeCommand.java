@@ -15,6 +15,8 @@ import gg.mylittleplanet.skyblock.player.home.gui.PlayerHomesGUI;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.Player;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -65,6 +67,8 @@ public class HomeCommand extends CommandAPICommand {
                     final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                     if (targetServer != null) {
+                        // FIXME see if this actually plays or if it cancels because player is sent to a different server
+                        this.playTeleportStuff(sender, home);
                         remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData());
                         return;
                     }
@@ -78,10 +82,20 @@ public class HomeCommand extends CommandAPICommand {
                         }
 
                         planet.joinPlayer(sender, home.getLocationData().toBukkitLocation());
+                        this.playTeleportStuff(sender, home);
                     }).exceptionally(throwable -> {
                         ErrorLog.unexpectedError(sender, "Failed to join home planet from player home", throwable);
                         return null;
                     });
                 });
+    }
+
+
+    private void playTeleportStuff(Player sender, PlayerHome home) {
+        sounds.get("player-home-teleport").play(sender);
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_HOME_TELEPORT.getValue(),
+                Placeholder.parsed("home", home.getName())
+        ));
     }
 }

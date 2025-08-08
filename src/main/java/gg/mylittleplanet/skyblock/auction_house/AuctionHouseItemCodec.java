@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.auctionhouse;
+package gg.mylittleplanet.skyblock.auction_house;
 
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import org.bson.BsonReader;

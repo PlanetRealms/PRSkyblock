@@ -8,6 +8,7 @@ import org.bukkit.Material;
 @Entity
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class PlayerHome {
     private String name;
     private LocationData locationData;
