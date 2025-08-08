@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.bank.config.PlanetBankGUIConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.toolkit.chat.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -31,6 +32,7 @@ public class PlanetBankGUI extends ChestGui {
 
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     public PlanetBankGUI(@NotNull PlanetData planetData) {
         super(
@@ -112,6 +114,9 @@ public class PlanetBankGUI extends ChestGui {
                                     ));
                                     sounds.get("planet-bank-deposit-success").play(player);
 
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx2 ->
+                                            planetDataManager.saveValue(planetData)
+                                    ));
                                     new PlanetBankGUI(planetData).show(player);
                                 });
                     }));
@@ -176,6 +181,10 @@ public class PlanetBankGUI extends ChestGui {
                                             Placeholder.parsed("planet_balance", String.valueOf(newBalance))
                                     ));
                                     sounds.get("planet-bank-withdraw-success").play(player);
+
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx2 ->
+                                            planetDataManager.saveValue(planetData)
+                                    ));
 
                                     new PlanetBankGUI(planetData).show(player);
                                 });
