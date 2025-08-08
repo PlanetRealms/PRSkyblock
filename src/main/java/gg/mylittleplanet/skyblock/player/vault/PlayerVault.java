@@ -12,6 +12,6 @@ import java.util.HashMap;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PlayerVaults {
-    private HashMap<Integer, HashMap<Integer, ItemStack>> vaultsContents;
+public class PlayerVault {
+    private HashMap<Integer, ItemStack> contents;
 }

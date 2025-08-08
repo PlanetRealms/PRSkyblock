@@ -5,7 +5,7 @@ import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
-import gg.mylittleplanet.skyblock.player.vault.PlayerVaults;
+import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -42,7 +42,7 @@ public class MLPPlayer {
     private long lastSeenTimestamp;
     private @NotNull ArrayList<@NotNull PlayerHome> homes;
     private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
-    private @NotNull PlayerVaults vaults;
+    private @NotNull HashMap<@NotNull Integer, @NotNull PlayerVault> vaults;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -55,7 +55,7 @@ public class MLPPlayer {
         this.stars = 0;
         this.homes = new ArrayList<>();
         this.expiredItems = new ArrayList<>();
-        this.vaults = new PlayerVaults(new HashMap<>());
+        this.vaults = new HashMap<>();
     }
 
     public @Nullable Player getOnlinePlayer() {
