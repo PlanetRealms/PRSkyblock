@@ -61,6 +61,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -886,8 +887,17 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer != null) {
-                                    // FIXME add gui support for remote planets
-                                    return;
+                                    System.out.println("REMOTE SERVER BANK GUI OPEN");
+                                    final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                    final PlanetBankGUI gui = new PlanetBankGUI(
+                                            remotePlanetData.getTemplateName(),
+                                            remotePlanetData.getPlanetBankBalance()
+                                    );
+                                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                        System.out.println("SHOW GUI");
+                                        gui.show(sender);
+                                        sounds.get("planet-bank-gui-open").play(sender);
+                                    }));
                                 }
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
@@ -898,7 +908,10 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                final PlanetBankGUI gui = new PlanetBankGUI(planetData);
+                                final PlanetBankGUI gui = new PlanetBankGUI(
+                                        planetData.getTemplateName(),
+                                        planetData.getPlanetBankBalance()
+                                );
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                     gui.show(sender);
                                     sounds.get("planet-bank-gui-open").play(sender);
@@ -937,6 +950,11 @@ public class PlanetCommand extends CommandAPICommand {
                                                     targetServer,
                                                     planetId,
                                                     amount
+                                            );
+
+                                            MLPEconomyType.MONEY.deposit(
+                                                    playerId,
+                                                    BigDecimal.valueOf(amount)
                                             );
 
                                             notifyMembersAboutPlanetBankWithdraw(
@@ -998,6 +1016,8 @@ public class PlanetCommand extends CommandAPICommand {
                                                     planetId,
                                                     amount
                                             );
+
+                                            MLPEconomyType.MONEY.withdraw(playerId, BigDecimal.valueOf(amount));
 
                                             notifyMembersAboutPlanetBankDeposit(
                                                     planetId,
@@ -1892,6 +1912,8 @@ public class PlanetCommand extends CommandAPICommand {
         final UUID planetId = planetData.getPlanetId();
         final UUID playerId = sender.getUniqueId();
 
+        MLPEconomyType.MONEY.deposit(playerId, BigDecimal.valueOf(amount));
+
         notifyMembersAboutPlanetBankWithdraw(
                 planetId,
                 planetData.getMembersUUIDs(true),
@@ -1904,19 +1926,6 @@ public class PlanetCommand extends CommandAPICommand {
                 planetData.getPlanetBankBalance(),
                 amount
         );
-    }
-
-    public static void successfulDepositToBank(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
-        final MLPSounds sounds = INSTANCE.getSounds();
-        final long planetBankBalance = planetData.getPlanetBankBalance();
-
-        sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.getValue(),
-                Placeholder.parsed("amount", String.valueOf(amount)),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance + amount))
-        ));
-
-        sounds.get("planet-bank-deposit-success").play(sender);
     }
 
     public static void notifyMembersAboutPlanetBankDeposit(
@@ -1969,7 +1978,7 @@ public class PlanetCommand extends CommandAPICommand {
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.getValue(),
                 Placeholder.parsed("amount", String.valueOf(amount)),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance + amount))
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
         ));
 
         sounds.get("planet-bank-deposit-success").play(sender);
@@ -1980,6 +1989,7 @@ public class PlanetCommand extends CommandAPICommand {
             notEnoughFundsToDepositToBank(sender, amount);
             return;
         }
+        MLPEconomyType.MONEY.withdraw(sender.getUniqueId(), BigDecimal.valueOf(amount));
 
         final UUID planetId = planetData.getPlanetId();
         final UUID playerId = sender.getUniqueId();
@@ -1991,6 +2001,6 @@ public class PlanetCommand extends CommandAPICommand {
                 amount
         );
 
-        successfulDepositToBank(sender, planetData, amount);
+        notifySenderAboutPlanetBankDeposit(sender, planetData.getPlanetBankBalance(), amount);
     }
 }

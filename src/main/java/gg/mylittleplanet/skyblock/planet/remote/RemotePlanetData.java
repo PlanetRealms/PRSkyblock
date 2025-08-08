@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Unmodifiable
 public final class RemotePlanetData {
+    private final @NotNull String templateName;
     private final @NotNull UUID planetId;
     private final boolean publicHome;
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
@@ -38,6 +39,7 @@ public final class RemotePlanetData {
         final UUID planetId = planetData.getPlanetId();
 
         return new RemotePlanetData(
+                planetData.getTemplateName(),
                 planetId,
                 Boolean.TRUE.equals(planetData.getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue()),
                 planetData.getMembers().entrySet().stream()

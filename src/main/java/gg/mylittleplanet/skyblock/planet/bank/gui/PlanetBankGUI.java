@@ -9,8 +9,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.bank.config.PlanetBankGUIConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.toolkit.chat.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -20,32 +19,35 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.math.BigDecimal;
-
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetBankGUI extends ChestGui {
     private final StaticPane pane = new StaticPane(0, 0, 9, 3);
 
-    private final PlanetData planetData;
     private final PlanetBankGUIConfig bankGUIConfig;
+    private final String templateName;
+    private final long planetBalance;
 
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-    public PlanetBankGUI(@NotNull PlanetData planetData) {
+    public PlanetBankGUI(@NotNull String templateName, long planetBalance) {
         super(
                 3,
                 ComponentHolder.of(ColorUtils.color(
-                        planetData.getPlanetConfig().bankGUI().title()
+                        getPlanetConfig(templateName).bankGUI().title()
                 ))
         );
 
-        this.planetData = planetData;
-        this.bankGUIConfig = planetData.getPlanetConfig().bankGUI();
+        this.bankGUIConfig = getPlanetConfig(templateName).bankGUI();
+        this.templateName = templateName;
+        this.planetBalance = planetBalance;
 
         this.initialize();
+    }
+
+    private static PlanetConfig getPlanetConfig(@NotNull String templateName) {
+        return INSTANCE.getPlanetConfigManager().get(templateName);
     }
 
     private void initialize() {
@@ -102,23 +104,14 @@ public class PlanetBankGUI extends ChestGui {
                                     player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_DEPOSIT_CANCELLED.getValue()));
                                     sounds.get("planet-deposit-cancelled").play(player1);
                                 })
-                                .onSuccess(amount -> {
-                                    long newBalance = planetData.getPlanetBankBalance() + amount;
-                                    planetData.setPlanetBankBalance(newBalance);
-                                    MLPEconomyType.MONEY.withdraw(player.getUniqueId(), BigDecimal.valueOf(amount));
-
-                                    player.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.getValue(),
-                                            Placeholder.parsed("amount", String.valueOf(amount)),
-                                            Placeholder.parsed("bank_balance", String.valueOf(newBalance))
-                                    ));
-                                    sounds.get("planet-bank-deposit-success").play(player);
-
-                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx2 ->
-                                            planetDataManager.saveValue(planetData)
-                                    ));
-                                    new PlanetBankGUI(planetData).show(player);
-                                });
+                                .onSuccess(amount ->
+                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                            player.performCommand("planet bank deposit " + amount);
+                                            taskScheduler.schedule(Tasks.later(INSTANCE, 8, ctx3 ->
+                                                    player.performCommand("planet bank")
+                                            ));
+                                        }))
+                                );
                     }));
                 }
         );
@@ -131,7 +124,6 @@ public class PlanetBankGUI extends ChestGui {
                     event.setCancelled(true);
 
                     final Player player = ((Player) event.getWhoClicked());
-                    final long planetBalance = planetData.getPlanetBankBalance();
 
                     player.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.getValue(),
@@ -148,14 +140,6 @@ public class PlanetBankGUI extends ChestGui {
                                         sounds.get("positive-number").play(player);
                                         return false;
                                     }
-                                    if (amount > planetBalance) {
-                                        player.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.getValue(),
-                                                Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
-                                        ));
-                                        sounds.get("planet-bank-withdraw-not-enough").play(player);
-                                        return false;
-                                    }
 
                                     return true;
                                 })
@@ -170,24 +154,14 @@ public class PlanetBankGUI extends ChestGui {
                                     player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_WITHDRAW_CANCELLED.getValue()));
                                     sounds.get("planet-withdraw-cancelled").play(player1);
                                 })
-                                .onSuccess(amount -> {
-                                    long newBalance = planetBalance - amount;
-                                    planetData.setPlanetBankBalance(newBalance);
-                                    MLPEconomyType.MONEY.deposit(player.getUniqueId(), BigDecimal.valueOf(amount));
-
-                                    player.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.getValue(),
-                                            Placeholder.parsed("amount", String.valueOf(amount)),
-                                            Placeholder.parsed("bank_balance", String.valueOf(newBalance))
-                                    ));
-                                    sounds.get("planet-bank-withdraw-success").play(player);
-
-                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx2 ->
-                                            planetDataManager.saveValue(planetData)
-                                    ));
-
-                                    new PlanetBankGUI(planetData).show(player);
-                                });
+                                .onSuccess(amount ->
+                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                            player.performCommand("planet bank withdraw " + amount);
+                                            taskScheduler.schedule(Tasks.later(INSTANCE, 8, ctx3 ->
+                                                    player.performCommand("planet bank")
+                                            ));
+                                        }))
+                                );
                     }));
                 }
         );
@@ -197,7 +171,7 @@ public class PlanetBankGUI extends ChestGui {
         return new GuiItem(
                 bankGUIConfig.infoButton()
                         .setTagResolvers(
-                                Placeholder.parsed("bank_balance", String.valueOf(planetData.getPlanetBankBalance()))
+                                Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
                         )
                         .build(),
                 event -> event.setCancelled(true)
