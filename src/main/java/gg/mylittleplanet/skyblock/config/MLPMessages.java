@@ -89,6 +89,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
 
+    public static final ConfigProperty<String> PLAYER_VAULT_LOCKED = new ConfigProperty<>(CONFIG_FILE, "player-vault-locked");
+
     public static final ConfigProperty<String> AUCTION_INVENTORY_FULL = new ConfigProperty<>(CONFIG_FILE, "auction-inventory-full");
     public static final ConfigProperty<String> AUCTION_NO_ITEM = new ConfigProperty<>(CONFIG_FILE, "auction-no-item");
     public static final ConfigProperty<String> AUCTION_ITEM_PURCHASED = new ConfigProperty<>(CONFIG_FILE, "auction-item-purchased");

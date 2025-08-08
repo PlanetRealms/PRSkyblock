@@ -4,10 +4,12 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.skyblock.player.vault.gui.PlayerVaultGUI;
+import gg.mylittleplanet.skyblock.player.vault.gui.PlayerVaultListGUI;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 
 import java.util.HashMap;
@@ -24,25 +26,25 @@ public class PvCommand extends CommandAPICommand {
                 .executesPlayer((sender, args) -> {
                     final Optional<Integer> number = args.getOptionalUnchecked(0);
 
+                    final MLPPlayer player = playerManager.get(sender.getUniqueId());
+                    final int unlockedVaults = PermissionUtils.getAmount(sender, "mlp.player.vaults", 0);
+
                     if (number.isEmpty()) {
-                        // FIXME open list of vaults GUI
+                        new PlayerVaultListGUI(player, unlockedVaults).show(sender);
                         return;
                     }
 
                     final int vaultNumber = number.get();
 
-                    final int unlockedVaults = PermissionUtils.getAmount(sender, "mlp.player.vaults", 0);
-
                     if (vaultNumber > unlockedVaults) {
-                        sender.sendMessage("You do not have access to this vault."); // FIXME make configurable
+                        sender.sendMessage(MLPMessages.PLAYER_VAULT_LOCKED.getValue());
                         return;
                     }
 
-                    final MLPPlayer player = playerManager.get(sender.getUniqueId());
                     final PlayerVault vault = player.getVaults()
                             .computeIfAbsent(vaultNumber, k -> new PlayerVault(new HashMap<>()));
 
-                    new PlayerVaultGUI(vault, sender);
+                    new PlayerVaultGUI(vault, vaultNumber, sender);
                 });
     }
 }

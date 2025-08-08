@@ -1,0 +1,12 @@
+list-gui:
+  title: "<blue>Your Vaults"
+  vault-button:
+    material: CHEST
+    display: "<green>#<vault_num> Vault"
+    lore:
+      - "<gray>Left-Click to open this vault"
+  locked-slot-button:
+    material: GRAY_STAINED_GLASS_PANE
+    display: "<gray>Purchase rank to unlock more vaults"
+gui:
+  title: "<blue>Vault #<vault_num>"
