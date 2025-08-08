@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 
 @Entity
@@ -14,5 +13,5 @@ import java.util.HashMap;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PlayerVaults {
-    private HashMap<Integer, ArrayList<ItemStack>> vaultsContents;
+    private HashMap<Integer, HashMap<Integer, ItemStack>> vaultsContents;
 }

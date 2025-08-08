@@ -16,8 +16,8 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -49,21 +49,31 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
         System.out.println("VAULT NUM = " + vaultNum);
         System.out.println("VAULT CONTENTS FOR VAULT " + vaultNum + " = " + playerVaults.getVaultsContents().get(vaultNum));
 
-        final ItemStack[] vaultContents = playerVaults.getVaultsContents()
-                .computeIfAbsent(vaultNum, k -> new ArrayList<>(54))
-                .toArray(new ItemStack[54]);
+        final HashMap<Integer, ItemStack> vaultsContents = playerVaults.getVaultsContents()
+                .computeIfAbsent(vaultNum, k -> new HashMap<>());
+        final ItemStack[] vaultContents = new ItemStack[54];
+
+        for (int i = 0; i < 54; i++)
+            vaultContents[i] = vaultsContents.getOrDefault(i, null);
+
         super.getInv().setContents(vaultContents);
     }
 
     private void saveNewItems(ItemStack[] newVaultItems) {
-        ItemStack[] modItems = Arrays.stream(newVaultItems)
+        final ItemStack[] modItems = Arrays.stream(newVaultItems)
                 .map(item -> {
                     if (item == null) return null;
                     if (item.getType() == Material.AIR) return null;
                     return item;
                 })
                 .toArray(ItemStack[]::new);
-        playerVaults.getVaultsContents().put(vaultNum, new ArrayList<>(Arrays.asList(modItems)));
+
+        final HashMap<Integer, ItemStack> vaultsContents = new HashMap<>();
+        for (int i = 0; i < modItems.length; i++)
+            if (modItems[i] != null && !modItems[i].getType().isEmpty())
+                vaultsContents.put(i, modItems[i]);
+
+        playerVaults.getVaultsContents().put(vaultNum, vaultsContents);
     }
 
     @Override

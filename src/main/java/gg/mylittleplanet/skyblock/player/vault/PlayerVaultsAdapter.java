@@ -2,13 +2,10 @@ package gg.mylittleplanet.skyblock.player.vault;
 
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Type;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @MLPJsonAdapter(PlayerVaults.class)
@@ -16,35 +13,51 @@ public class PlayerVaultsAdapter implements JsonSerializer<PlayerVaults>, JsonDe
 
     @Override
     public JsonElement serialize(PlayerVaults playerVaults, Type typeOfSrc, JsonSerializationContext context) {
-        final JsonObject jsonObject = new JsonObject();
-
         final JsonObject vaultsContents = new JsonObject();
 
-        for (Map.Entry<Integer, ArrayList<ItemStack>> entry : playerVaults.getVaultsContents().entrySet()) {
-            final String itemsNbt = ItemStackUtils.toNBTStringArray(entry.getValue().toArray(ItemStack[]::new));
-            vaultsContents.addProperty(entry.getKey().toString(), itemsNbt);
+        for (Map.Entry<Integer, HashMap<Integer, ItemStack>> entry : playerVaults.getVaultsContents().entrySet()) {
+            final Integer vaultId = entry.getKey();
+            final HashMap<Integer, ItemStack> items = entry.getValue();
+
+            final JsonObject vaultJson = new JsonObject();
+
+            for (Map.Entry<Integer, ItemStack> itemEntry : items.entrySet()) {
+                final Integer slot = itemEntry.getKey();
+                final ItemStack itemStack = itemEntry.getValue();
+
+                // Serialize the ItemStack to JSON
+                final JsonElement itemJson = context.serialize(itemStack, ItemStack.class);
+                vaultJson.add(String.valueOf(slot), itemJson);
+            }
+
+            vaultsContents.add(String.valueOf(vaultId), vaultJson);
         }
 
-        jsonObject.add("vaultsContents", vaultsContents);
-
-        return jsonObject;
+        return vaultsContents;
     }
 
     @Override
     public PlayerVaults deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-        final JsonObject jsonObject = json.getAsJsonObject();
+        if (!json.isJsonObject())
+            throw new JsonParseException("Expected a JSON object for PlayerVaults");
 
-        final HashMap<Integer, ArrayList<ItemStack>> vaultsContents = new HashMap<>();
+        final JsonObject vaultsContents = json.getAsJsonObject();
+        final HashMap<Integer, HashMap<Integer, ItemStack>> vaults = new HashMap<>();
 
-        final JsonObject vaultsJson = jsonObject.getAsJsonObject("vaultsContents");
+        for (Map.Entry<String, JsonElement> entry : vaultsContents.entrySet()) {
+            final Integer vaultId = Integer.valueOf(entry.getKey());
+            final JsonObject vaultJson = entry.getValue().getAsJsonObject();
 
-        for (Map.Entry<String, JsonElement> entry : vaultsJson.entrySet()) {
-            final Integer vaultIndex = Integer.parseInt(entry.getKey());
-            final String itemsNbtString = entry.getValue().getAsString();
-            final ItemStack[] items = ItemStackUtils.fromNBTStringArray(itemsNbtString);
-            vaultsContents.put(vaultIndex, new ArrayList<>(List.of(items)));
+            final HashMap<Integer, ItemStack> items = new HashMap<>();
+            for (Map.Entry<String, JsonElement> itemEntry : vaultJson.entrySet()) {
+                final Integer slot = Integer.valueOf(itemEntry.getKey());
+                final ItemStack itemStack = context.deserialize(itemEntry.getValue(), ItemStack.class);
+                items.put(slot, itemStack);
+            }
+
+            vaults.put(vaultId, items);
         }
 
-        return new PlayerVaults(vaultsContents);
+        return new PlayerVaults(vaults);
     }
 }
