@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.vault.gui;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
+import gg.mylittleplanet.skyblock.player.vault.PlayerVaults;
 import gg.mylittleplanet.toolkit.gui.impl.StorageGUI;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -16,6 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -23,10 +24,10 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerVaultGUI extends StorageGUI implements Listener {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
-    private final PlayerVault playerVault;
+    private final PlayerVaults playerVaults;
     private final int vaultNum;
 
-    public PlayerVaultGUI(@NotNull PlayerVault playerVault, int vaultNum, @NotNull HumanEntity entity) {
+    public PlayerVaultGUI(@NotNull PlayerVaults playerVaults, int vaultNum, @NotNull HumanEntity entity) {
         super(
                 INSTANCE,
                 INSTANCE.getTaskScheduler(),
@@ -36,7 +37,7 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                 entity
         );
 
-        this.playerVault = playerVault;
+        this.playerVaults = playerVaults;
         this.vaultNum = vaultNum;
 
         sounds.get("player-vault-open").play(entity);
@@ -44,10 +45,13 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
     }
 
     private void initialize() {
-        final ItemStack[] vaultContents = Arrays.copyOf(
-                playerVault.getVaultsContents().computeIfAbsent(vaultNum, k -> new ItemStack[54]),
-                54
-        );
+        System.out.println("VAULT CONTENTS = " + playerVaults.getVaultsContents());
+        System.out.println("VAULT NUM = " + vaultNum);
+        System.out.println("VAULT CONTENTS FOR VAULT " + vaultNum + " = " + playerVaults.getVaultsContents().get(vaultNum));
+
+        final ItemStack[] vaultContents = playerVaults.getVaultsContents()
+                .computeIfAbsent(vaultNum, k -> new ArrayList<>(54))
+                .toArray(new ItemStack[54]);
         super.getInv().setContents(vaultContents);
     }
 
@@ -59,7 +63,7 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                     return item;
                 })
                 .toArray(ItemStack[]::new);
-        playerVault.getVaultsContents().put(vaultNum, modItems);
+        playerVaults.getVaultsContents().put(vaultNum, new ArrayList<>(Arrays.asList(modItems)));
     }
 
     @Override

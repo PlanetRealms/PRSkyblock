@@ -1,9 +1,9 @@
-package gg.mylittleplanet.skyblock.auctionhouse.remote.listeners;
+package gg.mylittleplanet.skyblock.auction_house.remote.listeners;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.auctionhouse.remote.events.RemoteAuctionListingAddEvent;
+import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListingAddEvent;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(eventType = RemoteAuctionListingAddEvent.class)

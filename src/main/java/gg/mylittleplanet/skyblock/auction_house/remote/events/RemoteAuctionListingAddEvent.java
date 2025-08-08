@@ -1,6 +1,6 @@
-package gg.mylittleplanet.skyblock.auctionhouse.remote.events;
+package gg.mylittleplanet.skyblock.auction_house.remote.events;
 
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

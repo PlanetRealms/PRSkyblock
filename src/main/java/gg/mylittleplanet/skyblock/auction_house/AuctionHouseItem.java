@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.auctionhouse;
+package gg.mylittleplanet.skyblock.auction_house;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;

@@ -36,6 +36,7 @@ public class GsonHandler {
                 .registerTypeHierarchyAdapter(Block.class, new BlockAdapter())
                 .registerTypeHierarchyAdapter(World.class, new WorldAdapter())
                 .registerTypeAdapter(ItemStack.class, new ItemStackAdapter())
+                .registerTypeAdapter(ItemStack[].class, new ItemStackArrayAdapter())
                 .registerTypeAdapter(BoundingBox.class, new BoundingBoxAdapter())
                 .registerTypeHierarchyAdapter(Component.class, new ComponentAdapter())
                 .registerTypeAdapter(ConfigItemBuilder.class, new ConfigItemBuilderAdapter())

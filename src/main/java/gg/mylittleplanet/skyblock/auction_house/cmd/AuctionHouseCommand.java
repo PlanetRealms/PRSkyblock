@@ -1,13 +1,13 @@
-package gg.mylittleplanet.skyblock.auctionhouse.cmd;
+package gg.mylittleplanet.skyblock.auction_house.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseManager;
-import gg.mylittleplanet.skyblock.auctionhouse.gui.AuctionHouseGUI;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
+import gg.mylittleplanet.skyblock.auction_house.gui.AuctionHouseGUI;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;

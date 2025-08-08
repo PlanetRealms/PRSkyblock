@@ -1,12 +1,12 @@
-package gg.mylittleplanet.skyblock.auctionhouse;
+package gg.mylittleplanet.skyblock.auction_house;
 
 import com.google.common.cache.CacheBuilder;
 import com.mongodb.client.result.DeleteResult;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.auctionhouse.remote.events.RemoteAuctionListingAddEvent;
-import gg.mylittleplanet.skyblock.auctionhouse.tasks.ExpiringCheckTask;
+import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListingAddEvent;
+import gg.mylittleplanet.skyblock.auction_house.tasks.ExpiringCheckTask;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
