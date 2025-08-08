@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedMemberSettingEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.remote.listener.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
 public class PlanetMemberSettingsGUI extends ChestGui {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();

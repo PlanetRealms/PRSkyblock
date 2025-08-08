@@ -110,7 +110,7 @@ public class PlanetBankGUI extends ChestGui {
                                     player.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.getValue(),
                                             Placeholder.parsed("amount", String.valueOf(amount)),
-                                            Placeholder.parsed("planet_balance", String.valueOf(newBalance))
+                                            Placeholder.parsed("bank_balance", String.valueOf(newBalance))
                                     ));
                                     sounds.get("planet-bank-deposit-success").play(player);
 
@@ -135,7 +135,7 @@ public class PlanetBankGUI extends ChestGui {
 
                     player.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.getValue(),
-                            Placeholder.parsed("planet_balance", String.valueOf(planetBalance))
+                            Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
                     ));
                     sounds.get("planet-bank-withdraw-prompt").play(player);
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
@@ -151,7 +151,7 @@ public class PlanetBankGUI extends ChestGui {
                                     if (amount > planetBalance) {
                                         player.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.getValue(),
-                                                Placeholder.parsed("planet_balance", String.valueOf(planetBalance))
+                                                Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
                                         ));
                                         sounds.get("planet-bank-withdraw-not-enough").play(player);
                                         return false;
@@ -178,7 +178,7 @@ public class PlanetBankGUI extends ChestGui {
                                     player.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.getValue(),
                                             Placeholder.parsed("amount", String.valueOf(amount)),
-                                            Placeholder.parsed("planet_balance", String.valueOf(newBalance))
+                                            Placeholder.parsed("bank_balance", String.valueOf(newBalance))
                                     ));
                                     sounds.get("planet-bank-withdraw-success").play(player);
 

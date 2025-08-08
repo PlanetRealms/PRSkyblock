@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener;
+package gg.mylittleplanet.skyblock.planet.remote.listener.member;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.jetbrains.annotations.NotNull;

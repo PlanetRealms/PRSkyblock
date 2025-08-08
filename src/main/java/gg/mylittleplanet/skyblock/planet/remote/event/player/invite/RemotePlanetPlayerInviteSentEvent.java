@@ -1,6 +1,7 @@
-package gg.mylittleplanet.skyblock.planet.remote.event.player;
+package gg.mylittleplanet.skyblock.planet.remote.event.player.invite;
 
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,15 +13,15 @@ import java.util.UUID;
  * This event is used to notify the remote server that a player has sent an invite to another player.
  */
 @Getter
-public class RemotePlanetPlayerInviteRemoveEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerInviteSentEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetInvite invite;
     // The server the planet is currently loaded on
     private final @NotNull String remoteServer;
 
-    public RemotePlanetPlayerInviteRemoveEvent(@NotNull UUID planetId,
-                                               @NotNull UUID playerId,
-                                               @NotNull PlanetInvite invite,
-                                               @NotNull String remoteServer) {
+    public RemotePlanetPlayerInviteSentEvent(@NotNull UUID planetId,
+                                             @NotNull UUID playerId,
+                                             @NotNull PlanetInvite invite,
+                                             @NotNull String remoteServer) {
         super(planetId, playerId);
         this.invite = invite;
         this.remoteServer = remoteServer;

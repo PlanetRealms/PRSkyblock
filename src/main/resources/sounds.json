@@ -324,11 +324,6 @@
     "volume": 1.0,
     "pitch": 1.2
   },
-  "planet-bank-empty": {
-    "sound": "minecraft:entity.villager.no",
-    "volume": 0.6,
-    "pitch": 1.0
-  },
   "planet-bank-withdraw-not-enough": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,

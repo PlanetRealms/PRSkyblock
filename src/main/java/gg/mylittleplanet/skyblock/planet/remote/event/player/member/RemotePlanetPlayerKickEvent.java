@@ -1,5 +1,6 @@
-package gg.mylittleplanet.skyblock.planet.remote.event.player;
+package gg.mylittleplanet.skyblock.planet.remote.event.player.member;
 
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 

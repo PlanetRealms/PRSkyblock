@@ -76,15 +76,16 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_MEMBER_NO_PERMISSION = new ConfigProperty<>(CONFIG_FILE, "planet-member-no-permission");
     public static final ConfigProperty<String> PLANET_MEMBER_SELF_MANAGE = new ConfigProperty<>(CONFIG_FILE, "planet-member-self-manage");
 
-    public static final ConfigProperty<String> PLANET_BANK_EMPTY = new ConfigProperty<>(CONFIG_FILE, "planet-bank-empty");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOT_ENOUGH = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-not-enough");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_PROMPT = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-prompt");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-success");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-cancelled");
+    public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-notify-members");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOT_ENOUGH = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-not-enough");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_PROMPT = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-prompt");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-success");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-cancelled");
+    public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-notify-members");
 
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");
