@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -55,7 +56,9 @@ public class AuctionHouseCommand extends CommandAPICommand {
         );
 
         player.getInventory().setItemInMainHand(null);
-        MLPSkyblock.INSTANCE.getAuctionHouseManager().addItem(item);
+        this.auctionHouseManager.addItem(item);
+        player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CREATED.getValue(),
+                Placeholder.parsed("price", item.getFormattedPrice())));
     }
 
     private @NotNull UUID getRandomId() {

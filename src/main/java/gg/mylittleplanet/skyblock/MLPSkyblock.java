@@ -14,7 +14,6 @@ import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
-import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItemCodec;
 import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;

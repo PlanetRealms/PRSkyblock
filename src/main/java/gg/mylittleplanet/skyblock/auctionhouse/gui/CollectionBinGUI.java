@@ -6,6 +6,8 @@ import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.PaginatedPane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.component.PagingButtons;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
@@ -17,6 +19,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -46,7 +49,16 @@ public class CollectionBinGUI extends ChestGui {
 
         this.optionsPane.addItem(new GuiItem(MLPConfig.Auctions.RETURN_ITEM.build(), event ->
                 this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player).show(event.getWhoClicked())))), 0, 0);
+        this.optionsPane.addItem(this.getClaimAllButton(), 4, 0);
         this.addPane(this.optionsPane);
+
+
+        final PagingButtons pagingButtons = new PagingButtons(Slot.fromXY(3, 5), 3, this.itemsPane);
+        pagingButtons.setBackwardButton(new GuiItem(MLPConfig.Auctions.PREVIOUS_PAGE.build()));
+        pagingButtons.setForwardButton(new GuiItem(MLPConfig.Auctions.NEXT_PAGE.build()));
+        pagingButtons.setPriority(Pane.Priority.HIGH);
+
+        this.addPane(pagingButtons);
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
@@ -61,9 +73,43 @@ public class CollectionBinGUI extends ChestGui {
             }
 
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
-            this.player.getExpiredItems().remove(item);
+            this.player.removeExpiredItem(item);
             player.getInventory().addItem(item.getItemStack());
             player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.getValue()));
         });
+    }
+
+    private GuiItem getClaimAllButton() {
+        return new GuiItem(MLPConfig.Auctions.CLAIM_ALL_ITEM.build(), event -> {
+            final Player player = (Player) event.getWhoClicked();
+
+            this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
+            final List<AuctionHouseItem> items = this.player.getExpiredItems();
+            if (items.isEmpty()) {
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEMS_TO_CLAIM.getValue()));
+                return;
+            }
+
+            if (items.size() > this.getEmptySlots(player)) {
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                return;
+            }
+
+            for (AuctionHouseItem item : items)
+                player.getInventory().addItem(item.getItemStack());
+
+            this.player.clearExpiredItems();
+        });
+    }
+
+    private int getEmptySlots(Player player) {
+        int contents = 0;
+        final PlayerInventory inventory = player.getInventory();
+
+        for (int i = 0; i <= inventory.getSize(); i++)
+            if (inventory.getItem(i) == null)
+                contents++;
+
+        return contents;
     }
 }

@@ -27,6 +27,11 @@ public class MLPConfig {
         public static final ConfigItemBuilder RETURN_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.return"));
         public static final ConfigItemBuilder MY_AUCTIONS_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.my-auctions"));
         public static final ConfigItemBuilder COLLECTION_BIN_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.collection-bin"));
+        public static final ConfigItemBuilder CLAIM_ALL_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.claim-all"));
+        public static final ConfigItemBuilder REFRESH_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.refresh"));
+
+        public static final ConfigItemBuilder NEXT_PAGE = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.next-page"));
+        public static final ConfigItemBuilder PREVIOUS_PAGE = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.previous-page"));
 
         public static final ConfigItemBuilder ACCEPT_PURCHASE = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.accept-purchase"));
         public static final ConfigItemBuilder CANCEL_PURCHASE = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("auction.gui-items.cancel-purchase"));

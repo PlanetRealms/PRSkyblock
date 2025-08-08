@@ -7,6 +7,7 @@ import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auctionhouse.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.auctionhouse.remote.events.RemoteAuctionListingPurchaseEvent;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -26,6 +27,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.util.Map;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class ConfirmPurchaseGUI extends ChestGui {
 
@@ -64,8 +67,9 @@ public class ConfirmPurchaseGUI extends ChestGui {
                 return;
             }
 
-            MLPSkyblock.INSTANCE.getAuctionHouseManager().removeItem(this.item, result -> {
+            INSTANCE.getAuctionHouseManager().removeItem(this.item, result -> {
                 if (result) {
+                    INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingPurchaseEvent(item, player.getUniqueId()));
                     player.getInventory().addItem(this.item.getItemStack());
                     player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
                             Placeholder.parsed("price", this.item.getFormattedPrice()),
