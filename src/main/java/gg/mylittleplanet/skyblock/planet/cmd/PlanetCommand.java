@@ -1,13 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
-import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
+import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.bank.gui.PlanetBankGUI;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInviteArgument;
@@ -864,6 +865,8 @@ public class PlanetCommand extends CommandAPICommand {
                                 .executesPlayer((sender, args) -> {
                                     final UUID playerId = sender.getUniqueId();
 
+                                    if (cooldownManager.handleActionCooldown(sender, "planet-not-created-bank"))
+                                        return;
                                     if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-gui-open", 1500))
                                         return;
 
@@ -874,18 +877,32 @@ public class PlanetCommand extends CommandAPICommand {
 
                                         final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
-                                        sender.sendMessage("MONEY = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "money"));
-                                        sender.sendMessage("EXP = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "exp"));
-                                        sender.sendMessage("STARS = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "stars"));
+                                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                        if (targetServer != null) {
+                                            // FIXME handle on remote server
+                                            return;
+                                        }
 
+                                        final PlanetData planetData = planetDataManager.get(planetId);
+                                        if (planetData == null) {
+                                            cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                            sounds.get("planet-not-created").play(sender);
+                                            return;
+                                        }
 
+                                        final PlanetBankGUI gui = new PlanetBankGUI(planetData);
+                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                            gui.show(sender);
+                                            sounds.get("planet-bank-gui-open").play(sender);
+                                        }));
                                     }));
                                 })
                                 .withSubcommand(new CommandAPICommand("withdraw")
-                                        .withArguments(new IntegerArgument("amount", 1))
+                                        .withArguments(new LongArgument("amount", 1))
                                         .executesPlayer((sender, args) -> {
                                             final UUID playerId = sender.getUniqueId();
-                                            final int amount = args.getUnchecked(0);
+                                            final long amount = args.getUnchecked(0);
 
                                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-withdraw", 1500))
                                                 return;
@@ -907,10 +924,10 @@ public class PlanetCommand extends CommandAPICommand {
                                                 final PlanetInstance planet = planetManager.get(planetId);
                                                 final PlanetData planetData = planet.getPlanetData();
 
-                                                final int planetBankBalance = planetData.getPlanetBankBalance();
+                                                final long planetBankBalance = planetData.getPlanetBankBalance();
                                                 if (planetBankBalance <= 0) {
                                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_EMPTY.getValue()));
-                                                    INSTANCE.getSounds().get("planet-bank-empty").play(sender);
+                                                    sounds.get("planet-bank-empty").play(sender);
                                                     return;
                                                 }
 
@@ -919,7 +936,7 @@ public class PlanetCommand extends CommandAPICommand {
                                                             MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.getValue(),
                                                             Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
                                                     ));
-                                                    INSTANCE.getSounds().get("planet-bank-withdraw-not-enough").play(sender);
+                                                    sounds.get("planet-bank-withdraw-not-enough").play(sender);
                                                     return;
                                                 }
 
@@ -928,10 +945,10 @@ public class PlanetCommand extends CommandAPICommand {
                                         })
                                 )
                                 .withSubcommand(new CommandAPICommand("deposit")
-                                        .withArguments(new IntegerArgument("amount", 1))
+                                        .withArguments(new LongArgument("amount", 1))
                                         .executesPlayer((sender, args) -> {
                                             final UUID playerId = sender.getUniqueId();
-                                            final int amount = args.getUnchecked(0);
+                                            final long amount = args.getUnchecked(0);
 
                                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-deposit", 1500))
                                                 return;

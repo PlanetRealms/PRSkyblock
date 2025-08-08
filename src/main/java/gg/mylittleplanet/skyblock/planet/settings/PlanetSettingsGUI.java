@@ -36,7 +36,7 @@ public class PlanetSettingsGUI extends ChestGui {
 
     public PlanetSettingsGUI(@NotNull PlanetInstance planetInstance) {
         super(getSettingsHeight() + 2, ComponentHolder.of(ColorUtils.color(
-                planetInstance.getPlanetData().getPlanetConfig().settingsGUI().title()
+                planetInstance.getPlanetData().getPlanetConfig().planetSettingsGUI().title()
         )));
         this.planetInstance = planetInstance;
         this.planetData = planetInstance.getPlanetData();

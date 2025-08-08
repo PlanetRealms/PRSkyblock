@@ -1,5 +1,8 @@
 action-rate-limit: "<red>You are performing actions too quickly! Please wait a moment before trying again."
 unexpected-error: "<red>An unexpected error occurred! Please try again later or contact an administrator if the problem persists."
+positive-number: "<red>Please enter a positive number!"
+not-valid-number: "<red><input> is not a valid number! Please enter a valid number."
+
 unknown-planet: "<red>Unknown planet! Please make sure to check the correct planet name."
 planet-not-created: "<red>You do not have a planet created yet! Make sure to create one first."
 planet-creation-success: "<green>Your planet has been successfully created! You can now start building and exploring."
@@ -55,7 +58,14 @@ planet-member-no-permission: "<red>You do not have permission for this. Ask the 
 planet-member-self-manage: "<green>You can't change your own settings! You can only change settings for other members of the planet."
 
 planet-bank-empty: "<red>Your planet's bank is empty! Please deposit some money to use the bank features."
-planet-withdraw-not-enough: "<red>Not enough money in the planet's bank! Your bank only has $<bank_balance>."
+planet-bank-withdraw-not-enough: "<red>Not enough money in the planet's bank! Your bank only has $<bank_balance>."
+planet-bank-withdraw-prompt: "<yellow>Enter the amount you want to withdraw from the planet's bank: <newline><gray>(Type 'cancel' to cancel the withdrawal process.)"
+planet-bank-withdraw-success: "<green>You have successfully withdrawn $<amount> from the planet's bank! The planet's bank now has $<planet_balance>."
+planet-bank-withdraw-cancelled: "<red>Withdrawal cancelled!"
+planet-bank-deposit-prompt: "<yellow>Enter the amount you want to deposit into the planet's bank: <newline><gray>(Type 'cancel' to cancel the deposit process.)"
+planet-bank-deposit-success: "<green>You have successfully deposited $<amount> into the planet's bank! The planet's bank now has $<planet_balance>."
+planet-bank-deposit-not-enough: "<red>Not enough money in your account! You only have $<player_balance>."
+planet-bank-deposit-cancelled: "<red>Deposit cancelled!"
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."

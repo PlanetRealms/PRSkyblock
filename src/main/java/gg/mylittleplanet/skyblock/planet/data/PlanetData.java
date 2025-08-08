@@ -53,7 +53,7 @@ public class PlanetData {
     // used to determine next upgrade
     private int planetLevel;
     private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
-    private int planetBankBalance;
+    private long planetBankBalance;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
