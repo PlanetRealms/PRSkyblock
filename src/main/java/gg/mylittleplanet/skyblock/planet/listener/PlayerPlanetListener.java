@@ -95,7 +95,7 @@ public class PlayerPlanetListener implements Listener {
         if (planet != null) {
             if (event.getTo().getY() > planet.getPlanetData().getPlanetConfig().voidYLevel()) return;
 
-            player.setMetadata("planet-ignore-location-save", new FixedMetadataValue(INSTANCE, true));
+            player.setMetadata("planet-saved-location-reset", new FixedMetadataValue(INSTANCE, true));
             player.setFallDistance(0);
             this.teleportToSpawn(player);
 

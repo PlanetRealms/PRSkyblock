@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -187,15 +188,15 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
                             }
 
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
-                                if (planet == null) {
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final PlanetData planetData = planetDataManager.get(planetId);
+
+                                if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
-
-                                final PlanetData planetData = planet.getPlanetData();
 
                                 if (!PlanetMemberPermissionCheck.passPermissionCheck(
                                         sender,
@@ -233,10 +234,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         playerId,
                                         planetHome
                                 ));
-                            }).exceptionally(throwable -> {
-                                ErrorLog.unexpectedError(sender, "Error while setting planet home", throwable);
-                                return null;
-                            });
+                            }));
                         })
                 )
                 .withSubcommand(new CommandAPICommand("warp")
@@ -880,39 +878,86 @@ public class PlanetCommand extends CommandAPICommand {
                                         sender.sendMessage("EXP = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "exp"));
                                         sender.sendMessage("STARS = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "stars"));
 
-//                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-//
-//                                if (targetServer != null) {
-//                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
-//                                    sounds.get("not-on-planet").play(sender);
-//                                    return;
-//                                }
-//
-//                                final PlanetInstance planet = planetManager.get(planetId);
-//                                // planet is not created or loaded or the player is not on the planet world
-//                                if (planet == null || !sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
-//                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
-//                                    sounds.get("not-on-planet").play(sender);
-//                                    return;
-//                                }
-//
-//                                final PlanetData planetData = planet.getPlanetData();
-//
-//                                // pre-load it here so that the calculations are done async
-//                                // this is because the gui initialization uses synchronized
-//                                // so it can technically block the thread
-//                                final CompletableFuture<Void> guiInitFuture = new CompletableFuture<>();
-//                                final PlanetBankGUI gui = new PlanetBankGUI(planetData, guiInitFuture);
-//                                guiInitFuture.thenAccept(unused ->
-//                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-//                                            gui.show(sender);
-//                                            sounds.get("planet-bank-gui-open").play(sender);
-//                                        }))
-//                                );
+
                                     }));
                                 })
-                );
+                                .withSubcommand(new CommandAPICommand("withdraw")
+                                        .withArguments(new IntegerArgument("amount", 1))
+                                        .executesPlayer((sender, args) -> {
+                                            final UUID playerId = sender.getUniqueId();
+                                            final int amount = args.getUnchecked(0);
 
+                                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-withdraw", 1500))
+                                                return;
+
+                                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                                // the player is definitely on this server. It's safe to call this since it should
+                                                // already be cached anyway
+                                                final MLPPlayer player = playerManager.get(playerId);
+
+                                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                                                if (targetServer != null) {
+                                                    // FIXME do remote stuff
+                                                    return;
+                                                }
+
+                                                final PlanetInstance planet = planetManager.get(planetId);
+                                                final PlanetData planetData = planet.getPlanetData();
+
+                                                final int planetBankBalance = planetData.getPlanetBankBalance();
+                                                if (planetBankBalance <= 0) {
+                                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_EMPTY.getValue()));
+                                                    INSTANCE.getSounds().get("planet-bank-empty").play(sender);
+                                                    return;
+                                                }
+
+                                                if (planetBankBalance < amount) {
+                                                    sender.sendMessage(ColorUtils.color(
+                                                            MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.getValue(),
+                                                            Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+                                                    ));
+                                                    INSTANCE.getSounds().get("planet-bank-withdraw-not-enough").play(sender);
+                                                    return;
+                                                }
+
+                                                // FIXME implement actual withdraw logic
+                                            }));
+                                        })
+                                )
+                                .withSubcommand(new CommandAPICommand("deposit")
+                                        .withArguments(new IntegerArgument("amount", 1))
+                                        .executesPlayer((sender, args) -> {
+                                            final UUID playerId = sender.getUniqueId();
+                                            final int amount = args.getUnchecked(0);
+
+                                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-deposit", 1500))
+                                                return;
+
+                                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                                // the player is definitely on this server. It's safe to call this since it should
+                                                // already be cached anyway
+                                                final MLPPlayer player = playerManager.get(playerId);
+
+                                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                                                if (targetServer != null) {
+                                                    // FIXME do remote stuff
+                                                    return;
+                                                }
+
+                                                final PlanetInstance planet = planetManager.get(planetId);
+                                                final PlanetData planetData = planet.getPlanetData();
+
+                                                // FIXME implement actual deposit logic
+                                            }));
+                                        })
+                                )
+                );
     }
 
     public static void notifyMembersAboutHomeSet(

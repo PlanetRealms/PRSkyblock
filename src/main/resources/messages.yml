@@ -54,6 +54,9 @@ planet-member-setting-changed-notify-members: "<green><player> has changed the <
 planet-member-no-permission: "<red>You do not have permission for this. Ask the planet owner to change the setting for you."
 planet-member-self-manage: "<green>You can't change your own settings! You can only change settings for other members of the planet."
 
+planet-bank-empty: "<red>Your planet's bank is empty! Please deposit some money to use the bank features."
+planet-withdraw-not-enough: "<red>Not enough money in the planet's bank! Your bank only has $<bank_balance>."
+
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
 player-home-not-found: "<red>Home <home_name> not found! Here are your available homes: <newline><yellow><homes_list>"

@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -16,7 +15,6 @@ import java.util.List;
 public final class PlanetBinConfig {
     private final float yLevel;
     private final int itemExpiryMillis;
-    private final @NotNull DateTimeFormatter expirationFormatter;
     private final @NotNull GUI gui;
 
     public record GUI(

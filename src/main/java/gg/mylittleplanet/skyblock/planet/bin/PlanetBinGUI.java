@@ -16,13 +16,12 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
+import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -56,6 +55,18 @@ public class PlanetBinGUI extends ChestGui {
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             this.initialize();
             guiInit.complete(null);
+        }));
+
+        this.runUpdateTask();
+    }
+
+    private void runUpdateTask() {
+        TASK_SCHEDULER.schedule(Tasks.timerAsync(INSTANCE, 20L, 20L, ctx -> {
+            if (this.getViewerCount() == 0) {
+                ctx.cancel();
+                return;
+            }
+            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 -> this.reloadGui()));
         }));
     }
 
@@ -128,9 +139,8 @@ public class PlanetBinGUI extends ChestGui {
     private GuiItem getItemGuiButton(BinnedItem binnedItem) {
         final TagResolver.Single expiryPlaceholder = Placeholder.parsed(
                 "expiry_time",
-                planetBinConfig.getExpirationFormatter().format(Instant.ofEpochMilli(binnedItem.expiration())
-                        .atZone(ZoneId.systemDefault())
-                ));
+                TimeUtils.formatTime((binnedItem.expiration() - System.currentTimeMillis()) / 1000)
+        );
         return new GuiItem(new ItemBuilder(binnedItem.itemStack())
                 .appendLore(
                         guiConfig.binItemAppendLore().stream()
