@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -41,8 +42,8 @@ public class MLPPlayer {
     // is saved on player quit
     private long lastSeenTimestamp;
     private @NotNull ArrayList<@NotNull PlayerHome> homes;
-    private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
     private @NotNull HashMap<@NotNull Integer, @NotNull PlayerVault> vaults;
+    @Getter(value = AccessLevel.NONE) private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -56,6 +57,24 @@ public class MLPPlayer {
         this.homes = new ArrayList<>();
         this.expiredItems = new ArrayList<>();
         this.vaults = new HashMap<>();
+    }
+
+    public void addExpiredItem(@NotNull AuctionHouseItem item) {
+        if (this.expiredItems.contains(item)) return;
+
+        this.expiredItems.add(item);
+    }
+
+    public void removeExpiredItem(@NotNull AuctionHouseItem item) {
+        this.expiredItems.remove(item);
+    }
+
+    public @NotNull List<AuctionHouseItem> getExpiredItems() {
+        return new ArrayList<>(this.expiredItems);
+    }
+
+    public void clearExpiredItems() {
+        this.expiredItems.clear();
     }
 
     public @Nullable Player getOnlinePlayer() {

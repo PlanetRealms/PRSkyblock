@@ -32,6 +32,21 @@ auction:
       lore:
         - "<gray>Click here to view and collect all of"
         - "<gray>the items that have expired."
+    claim-all:
+      material: ENDER_CHEST
+      display: "<yellow><bold>Claim All"
+      lore:
+        - "<gray>Click here to claim all"
+        - "<gray>your Collection Bin items."
+    next-page:
+      material: PAPER
+      display: "<yellow><bold>Next Page"
+    previous-page:
+      material: PAPER
+      display: "<yellow><bold>Previous Page"
+    refresh:
+      material: CHEST
+      display: "<yellow><bold>Refresh Auction House"
 
 mongodb:
   host: 127.0.0.1

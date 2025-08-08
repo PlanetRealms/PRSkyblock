@@ -72,6 +72,7 @@ player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
 
+auction-no-items-to-claim: "<red>No items available to claim!"
 auction-inventory-full: "<red>Your inventory is full!"
 auction-no-item: "<red>Please hold an item to auction."
 auction-item-purchased: "<green>Bought an item from <seller> for $<price>!"
@@ -80,12 +81,14 @@ auction-not-enough-money: "<red>Not enough money to purchase this item."
 auction-item-sold: "<green>Item sold to <player> for $<price>!"
 auction-item-claimed: "<green>You have claimed this item!"
 auction-claim-failed: "<red>Unable to claim the item. Someone might have already purchased it."
+auction-created: "<green>Auction created for $<price>"
 auction-buy-lore:
   - "<gray>------------------"
   - "<yellow><bold>Click item to buy!"
   - ""
   - "<gold>Price: <yellow>$<price>"
   - "<gold>Seller: <yellow><seller>"
+  - "<gold>Expire: <yellow><expiry>"
   - "<gray>------------------"
 auction-cancel-lore:
   - "<gray>------------------"
