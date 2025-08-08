@@ -6,6 +6,8 @@ import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.PaginatedPane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.component.PagingButtons;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
@@ -16,7 +18,6 @@ import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -52,12 +53,19 @@ public class MyAuctionItemsGUI extends ChestGui {
         this.optionsPane.addItem(new GuiItem(MLPConfig.Auctions.RETURN_ITEM.build(), event ->
                 this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player).show(event.getWhoClicked())))), 0, 0);
         this.addPane(this.optionsPane);
+
+        final PagingButtons pagingButtons = new PagingButtons(Slot.fromXY(3, 5), 3, this.itemsPane);
+        pagingButtons.setBackwardButton(new GuiItem(MLPConfig.Auctions.PREVIOUS_PAGE.build()));
+        pagingButtons.setForwardButton(new GuiItem(MLPConfig.Auctions.NEXT_PAGE.build()));
+        pagingButtons.setPriority(Pane.Priority.HIGH);
+
+        this.addPane(pagingButtons);
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
         final List<Component> lore = ColorUtils.color(MLPMessages.AUCTION_CANCEL_LORE.getValue(),
                 Placeholder.parsed("price", item.getFormattedPrice()),
-                Placeholder.parsed("expiry", TimeUtils.formatTime(item.getExpireTimestamp() - System.currentTimeMillis())));
+                Placeholder.parsed("expiry", item.getFormattedTimeRemaining()));
 
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {

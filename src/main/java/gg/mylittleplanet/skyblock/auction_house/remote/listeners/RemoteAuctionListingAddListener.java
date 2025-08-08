@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListi
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(eventType = RemoteAuctionListingAddEvent.class)
-public class RemoteAuctionListingListener implements EventSubscriber<RemoteAuctionListingAddEvent> {
+public class RemoteAuctionListingAddListener implements EventSubscriber<RemoteAuctionListingAddEvent> {
 
     @Override
     public void onEvent(@NotNull RemoteAuctionListingAddEvent event) throws Throwable {

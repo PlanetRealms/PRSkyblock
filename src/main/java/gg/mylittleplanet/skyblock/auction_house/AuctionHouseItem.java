@@ -4,6 +4,7 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import lombok.*;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +21,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class AuctionHouseItem {
 
-    private final DecimalFormat BALANCE_FORMAT = new DecimalFormat(MLPConfig.Auctions.DECIMAL_FORMAT.getValue());
+    private transient final DecimalFormat BALANCE_FORMAT = new DecimalFormat(MLPConfig.Auctions.DECIMAL_FORMAT.getValue());
 
     @Id
     private @NotNull UUID auctionId;
@@ -35,6 +36,10 @@ public class AuctionHouseItem {
 
     public @NotNull String getFormattedPrice() {
         return BALANCE_FORMAT.format(this.price);
+    }
+
+    public @NotNull String getFormattedTimeRemaining() {
+        return TimeUtils.formatTime((this.getExpireTimestamp() - System.currentTimeMillis()) / 1000L);
     }
 
     public @Nullable String getSellerName() {

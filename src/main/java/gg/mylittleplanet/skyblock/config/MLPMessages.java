@@ -91,6 +91,7 @@ public class MLPMessages {
 
     public static final ConfigProperty<String> PLAYER_VAULT_LOCKED = new ConfigProperty<>(CONFIG_FILE, "player-vault-locked");
 
+    public static final ConfigProperty<String> AUCTION_NO_ITEMS_TO_CLAIM = new ConfigProperty<>(CONFIG_FILE, "auction-no-items-to-claim");
     public static final ConfigProperty<String> AUCTION_INVENTORY_FULL = new ConfigProperty<>(CONFIG_FILE, "auction-inventory-full");
     public static final ConfigProperty<String> AUCTION_NO_ITEM = new ConfigProperty<>(CONFIG_FILE, "auction-no-item");
     public static final ConfigProperty<String> AUCTION_ITEM_PURCHASED = new ConfigProperty<>(CONFIG_FILE, "auction-item-purchased");
@@ -99,6 +100,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> AUCTION_ITEM_SOLD = new ConfigProperty<>(CONFIG_FILE, "auction-item-sold");
     public static final ConfigProperty<String> AUCTION_ITEM_CLAIMED = new ConfigProperty<>(CONFIG_FILE, "auction-item-claimed");
     public static final ConfigProperty<String> AUCTION_CLAIM_FAILED = new ConfigProperty<>(CONFIG_FILE, "auction-claim-failed");
+    public static final ConfigProperty<String> AUCTION_CREATED = new ConfigProperty<>(CONFIG_FILE, "auction-created");
     public static final ConfigProperty<List<String>> AUCTION_BUY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-buy-lore");
     public static final ConfigProperty<List<String>> AUCTION_CANCEL_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-cancel-lore");
     public static final ConfigProperty<List<String>> AUCTION_CLAIM_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-claim-lore");

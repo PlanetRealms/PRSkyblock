@@ -33,13 +33,15 @@ public class ExpiringCheckTask extends AbstractTask {
         final AuctionHouseManager auctionHouseManager = MLPSkyblock.INSTANCE.getAuctionHouseManager();
         auctionHouseManager.getValues().stream()
                 .filter(AuctionHouseItem::isExpired)
-                .forEach(item -> auctionHouseManager.removeItem(item, success -> {
-                    if (success) {
-                        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
-                            final MLPPlayer player = INSTANCE.getPlayerManager().get(item.getAuctionId());
-                            player.getExpiredItems().add(item);
-                        }));
-                    }
-                }));
+                .forEach(item -> {
+                    auctionHouseManager.removeItem(item, success -> {
+                        if (success) {
+                            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+                                final MLPPlayer player = INSTANCE.getPlayerManager().get(item.getSellerId());
+                                player.addExpiredItem(item);
+                            }));
+                        }
+                    });
+                });
     }
 }
