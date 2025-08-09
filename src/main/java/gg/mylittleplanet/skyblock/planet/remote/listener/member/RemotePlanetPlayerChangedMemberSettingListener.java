@@ -4,6 +4,7 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
@@ -14,6 +15,7 @@ import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
@@ -69,7 +71,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         members.stream()
-                .filter(member -> !member.equals(playerId))
+                .filter(member -> !member.equals(playerId) && !member.equals(memberId))
                 .map(Bukkit::getPlayer)
                 .filter(player -> player != null && player.isOnline())
                 .forEach(member -> {
@@ -82,5 +84,19 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
                     ));
                     sound.play(member);
                 });
+
+
+        final Player memberPlayer = Bukkit.getPlayer(memberId);
+        if (memberPlayer != null && memberPlayer.isOnline()) {
+            memberPlayer.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_TARGET.getValue(),
+                    Placeholder.parsed("player", playerName),
+                    Placeholder.parsed("setting", setting.name()),
+                    Placeholder.parsed("value", value)
+            ));
+
+            final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+            sounds.get("planet-member-setting-changed-notify-target").play(memberPlayer);
+        }
     }
 }
