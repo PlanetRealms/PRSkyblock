@@ -61,7 +61,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -955,7 +954,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                             MLPEconomyType.MONEY.deposit(
                                                     playerId,
-                                                    BigDecimal.valueOf(amount)
+                                                    amount
                                             );
 
                                             notifyMembersAboutPlanetBankWithdraw(
@@ -1019,7 +1018,7 @@ public class PlanetCommand extends CommandAPICommand {
                                                     amount
                                             );
 
-                                            MLPEconomyType.MONEY.withdraw(playerId, BigDecimal.valueOf(amount));
+                                            MLPEconomyType.MONEY.withdraw(playerId, amount);
 
                                             notifyMembersAboutPlanetBankDeposit(
                                                     planetId,
@@ -1911,7 +1910,7 @@ public class PlanetCommand extends CommandAPICommand {
     public static void handlePlayerPlanetBankWithdraw(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
         final UUID playerId = sender.getUniqueId();
 
-        if (!MLPEconomyType.MONEY.deposit(playerId, BigDecimal.valueOf(amount)).transactionSuccess())
+        if (!MLPEconomyType.MONEY.deposit(playerId, amount))
             return;
 
         if (!planetData.withdrawFromPlanetBank(amount)) {
@@ -1997,7 +1996,7 @@ public class PlanetCommand extends CommandAPICommand {
     public static void handlePlayerPlanetBankDeposit(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
         final UUID playerId = sender.getUniqueId();
 
-        if (!MLPEconomyType.MONEY.withdraw(playerId, BigDecimal.valueOf(amount)).transactionSuccess())
+        if (!MLPEconomyType.MONEY.withdraw(playerId, amount))
             return;
         if (!planetData.depositToPlanetBank(amount)) {
             notEnoughFundsToDepositToBank(sender, amount);
