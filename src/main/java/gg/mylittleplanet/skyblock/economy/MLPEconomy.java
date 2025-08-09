@@ -26,7 +26,7 @@ public class MLPEconomy implements Economy {
 
     @Override
     public boolean hasSharedAccountSupport() {
-        return true;
+        return false;
     }
 
     @Override
@@ -88,7 +88,6 @@ public class MLPEconomy implements Economy {
         );
     }
 
-    // FIXME continue here
     @Override
     public boolean createAccount(@NotNull UUID accountID, @NotNull String name) {
         return false;
@@ -148,12 +147,15 @@ public class MLPEconomy implements Economy {
 
     @Override
     public boolean accountSupportsCurrency(@NotNull String plugin, @NotNull UUID accountID, @NotNull String currency) {
-        return false;
+        if (!EnumUtils.isValidEnum(MLPEconomyType.class, currency))
+            throw new IllegalArgumentException("Unsupported currency: " + currency);
+
+        return true;
     }
 
     @Override
     public boolean accountSupportsCurrency(@NotNull String plugin, @NotNull UUID accountID, @NotNull String currency, @NotNull String world) {
-        return false;
+        return this.accountSupportsCurrency(plugin, accountID, currency);
     }
 
     @Override
@@ -250,7 +252,7 @@ public class MLPEconomy implements Economy {
 
     @Override
     public boolean isAccountOwner(@NotNull String pluginName, @NotNull UUID accountID, @NotNull UUID uuid) {
-        return false;
+        return accountID.equals(uuid);
     }
 
     @Override

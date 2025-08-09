@@ -2,7 +2,15 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -186,5 +194,15 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void kickRemotePlanetPlayer(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, senderId, targetPlayerId, remoteServer));
+    }
+
+    public void withdrawRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerBankWithdrawEvent(planetId, player.getUniqueId(), amount, remoteServer));
+    }
+
+    public void depositRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerBankDepositEvent(planetId, player.getUniqueId(), amount, remoteServer));
     }
 }

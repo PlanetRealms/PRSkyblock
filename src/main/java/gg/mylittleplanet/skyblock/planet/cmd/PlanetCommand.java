@@ -1,12 +1,15 @@
 package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.bank.gui.PlanetBankGUI;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInviteArgument;
@@ -25,7 +28,13 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.*;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -52,6 +61,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -187,15 +197,15 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
                             }
 
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
-                                if (planet == null) {
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final PlanetData planetData = planetDataManager.get(planetId);
+
+                                if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
-
-                                final PlanetData planetData = planet.getPlanetData();
 
                                 if (!PlanetMemberPermissionCheck.passPermissionCheck(
                                         sender,
@@ -233,10 +243,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         playerId,
                                         planetHome
                                 ));
-                            }).exceptionally(throwable -> {
-                                ErrorLog.unexpectedError(sender, "Error while setting planet home", throwable);
-                                return null;
-                            });
+                            }));
                         })
                 )
                 .withSubcommand(new CommandAPICommand("warp")
@@ -863,10 +870,67 @@ public class PlanetCommand extends CommandAPICommand {
                         })
                 )
                 .withSubcommand(new CommandAPICommand("bank")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-bank"))
+                                return;
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-gui-open", 1500))
+                                return;
+
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                // the player is definitely on this server. It's safe to call this since it should
+                                // already be cached anyway
+                                final MLPPlayer player = playerManager.get(playerId);
+
+                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                if (targetServer != null) {
+                                    System.out.println("REMOTE MAP = " + remotePlanetManager.getMap());
+
+                                    System.out.println("REMOTE SERVER BANK GUI OPEN");
+                                    final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                    System.out.println("REMOTE GUI OPEN PLANET BALANCE = " + remotePlanetData.getPlanetBankBalance());
+
+                                    final PlanetBankGUI gui = new PlanetBankGUI(
+                                            remotePlanetData.getTemplateName(),
+                                            remotePlanetData.getPlanetBankBalance()
+                                    );
+                                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                        System.out.println("SHOW GUI");
+                                        gui.show(sender);
+                                        sounds.get("planet-bank-gui-open").play(sender);
+                                    }));
+
+                                    return;
+                                }
+
+                                final PlanetData planetData = planetDataManager.get(planetId);
+                                if (planetData == null) {
+                                    cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
+
+                                final PlanetBankGUI gui = new PlanetBankGUI(
+                                        planetData.getTemplateName(),
+                                        planetData.getPlanetBankBalance()
+                                );
+                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                    gui.show(sender);
+                                    sounds.get("planet-bank-gui-open").play(sender);
+                                }));
+                            }));
+                        })
+                        .withSubcommand(new CommandAPICommand("withdraw")
+                                .withArguments(new LongArgument("amount", 1))
                                 .executesPlayer((sender, args) -> {
                                     final UUID playerId = sender.getUniqueId();
+                                    final long amount = args.getUnchecked(0);
 
-                                    if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-gui-open", 1500))
+                                    if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-withdraw", 1500))
                                         return;
 
                                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
@@ -876,43 +940,125 @@ public class PlanetCommand extends CommandAPICommand {
 
                                         final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
-                                        sender.sendMessage("MONEY = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "money"));
-                                        sender.sendMessage("EXP = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "exp"));
-                                        sender.sendMessage("STARS = " + INSTANCE.getEconomy().getBalance(INSTANCE.getName(), sender.getUniqueId(), sender.getWorld().getName(), "stars"));
+                                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-//                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-//
-//                                if (targetServer != null) {
-//                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
-//                                    sounds.get("not-on-planet").play(sender);
-//                                    return;
-//                                }
-//
-//                                final PlanetInstance planet = planetManager.get(planetId);
-//                                // planet is not created or loaded or the player is not on the planet world
-//                                if (planet == null || !sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
-//                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
-//                                    sounds.get("not-on-planet").play(sender);
-//                                    return;
-//                                }
-//
-//                                final PlanetData planetData = planet.getPlanetData();
-//
-//                                // pre-load it here so that the calculations are done async
-//                                // this is because the gui initialization uses synchronized
-//                                // so it can technically block the thread
-//                                final CompletableFuture<Void> guiInitFuture = new CompletableFuture<>();
-//                                final PlanetBankGUI gui = new PlanetBankGUI(planetData, guiInitFuture);
-//                                guiInitFuture.thenAccept(unused ->
-//                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-//                                            gui.show(sender);
-//                                            sounds.get("planet-bank-gui-open").play(sender);
-//                                        }))
-//                                );
+                                        if (targetServer != null) {
+                                            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                            final long planetBankBalance = remotePlanetData.getPlanetBankBalance();
+
+                                            if (planetBankBalance < amount) {
+                                                notEnoughFundsToWithdrawFromBank(sender, amount);
+                                                return;
+                                            }
+
+                                            remotePlanetManager.withdrawRemotePlanetBank(
+                                                    sender,
+                                                    targetServer,
+                                                    planetId,
+                                                    amount
+                                            );
+
+                                            MLPEconomyType.MONEY.deposit(
+                                                    playerId,
+                                                    BigDecimal.valueOf(amount)
+                                            );
+
+                                            notifyMembersAboutPlanetBankWithdraw(
+                                                    planetId,
+                                                    remotePlanetData.getMemberUUIDs(true),
+                                                    playerId,
+                                                    amount,
+                                                    planetBankBalance - amount
+                                            );
+
+                                            notifySenderAboutPlanetBankWithdraw(
+                                                    sender,
+                                                    planetBankBalance - amount,
+                                                    amount
+                                            );
+
+                                            return;
+                                        }
+
+                                        final PlanetData planetData = planetDataManager.get(planetId);
+
+                                        handlePlayerPlanetBankWithdraw(
+                                                sender,
+                                                planetData,
+                                                amount
+                                        );
                                     }));
                                 })
-                );
+                        )
+                        .withSubcommand(new CommandAPICommand("deposit")
+                                .withArguments(new LongArgument("amount", 1))
+                                .executesPlayer((sender, args) -> {
+                                    final UUID playerId = sender.getUniqueId();
+                                    final long amount = args.getUnchecked(0);
 
+                                    if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-bank-deposit", 1500))
+                                        return;
+
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                        // the player is definitely on this server. It's safe to call this since it should
+                                        // already be cached anyway
+                                        final MLPPlayer player = playerManager.get(playerId);
+                                        final long playerBalance = MLPEconomyType.MONEY.getBalance(playerId);
+
+                                        if (playerBalance < amount) {
+                                            notEnoughFundsToDepositToBank(sender, amount);
+                                            return;
+                                        }
+
+                                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                                        if (targetServer != null) {
+                                            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+
+                                            remotePlanetManager.depositRemotePlanetBank(
+                                                    sender,
+                                                    targetServer,
+                                                    planetId,
+                                                    amount
+                                            );
+
+                                            MLPEconomyType.MONEY.withdraw(playerId, BigDecimal.valueOf(amount));
+
+                                            notifyMembersAboutPlanetBankDeposit(
+                                                    planetId,
+                                                    remotePlanetData.getMemberUUIDs(true),
+                                                    playerId,
+                                                    amount,
+                                                    remotePlanetData.getPlanetBankBalance() + amount
+                                            );
+
+                                            notifySenderAboutPlanetBankDeposit(
+                                                    sender,
+                                                    remotePlanetData.getPlanetBankBalance() + amount,
+                                                    amount
+                                            );
+                                            return;
+                                        }
+
+                                        final PlanetData planetData = planetDataManager.get(planetId);
+                                        if (planetData == null) {
+                                            cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                            sounds.get("planet-not-created").play(sender);
+                                            return;
+                                        }
+
+                                        handlePlayerPlanetBankDeposit(
+                                                sender,
+                                                planetData,
+                                                amount
+                                        );
+                                    }));
+                                })
+                        )
+                );
     }
 
     public static void notifyMembersAboutHomeSet(
@@ -1685,5 +1831,194 @@ public class PlanetCommand extends CommandAPICommand {
         }
 
         deferredMessagesManager.saveAction();
+    }
+
+    public static void notEnoughFundsToWithdrawFromBank(@NotNull Player sender, long planetBankBalance) {
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.getValue(),
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+        ));
+
+        sounds.get("planet-bank-withdraw-not-enough").play(sender);
+    }
+
+    public static void notifyMembersAboutPlanetBankWithdraw(
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull UUID playerId,
+            long amount,
+            long planetBankBalance
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String playerName = playerManager.getPlayerNameById(playerId);
+
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        final Component msg = ColorUtils.color(
+                MLPMessages.PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS.getValue(),
+                Placeholder.parsed("player", playerName),
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+        );
+        final String sound = "planet-bank-withdraw-notify-members";
+
+        members.stream()
+                .filter(uuid -> !uuid.equals(playerId))
+                .map(Bukkit::getPlayer)
+                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
+                .forEach(onlineMember -> {
+                    onlineMember.sendMessage(msg);
+                    sounds.get(sound).play(onlineMember);
+                });
+
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_bank_withdraw",
+                Map.of(
+                        "amount", String.valueOf(amount),
+                        "planetId", planetId.toString()
+                )
+        );
+    }
+
+    public static void notifySenderAboutPlanetBankWithdraw(
+            @NotNull Player sender,
+            long planetBankBalance,
+            long amount
+    ) {
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.getValue(),
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+        ));
+
+        sounds.get("planet-bank-withdraw-success").play(sender);
+    }
+
+    public static void notEnoughFundsToDepositToBank(@NotNull Player sender, long amount) {
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.getValue(),
+                Placeholder.parsed("amount", String.valueOf(amount))
+        ));
+
+        sounds.get("planet-bank-deposit-not-enough").play(sender);
+    }
+
+    public static void handlePlayerPlanetBankWithdraw(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
+        final UUID playerId = sender.getUniqueId();
+
+        if (!MLPEconomyType.MONEY.deposit(playerId, BigDecimal.valueOf(amount)).transactionSuccess())
+            return;
+
+        if (!planetData.withdrawFromPlanetBank(amount)) {
+            notEnoughFundsToWithdrawFromBank(sender, planetData.getPlanetBankBalance());
+            return;
+        }
+
+        final UUID planetId = planetData.getPlanetId();
+
+        notifyMembersAboutPlanetBankWithdraw(
+                planetId,
+                planetData.getMembersUUIDs(true),
+                playerId,
+                amount,
+                planetData.getPlanetBankBalance()
+        );
+
+        notifySenderAboutPlanetBankWithdraw(
+                sender,
+                planetData.getPlanetBankBalance(),
+                amount
+        );
+    }
+
+    public static void notifyMembersAboutPlanetBankDeposit(
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull UUID playerId,
+            long amount,
+            long planetBankBalance
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String playerName = playerManager.getPlayerNameById(playerId);
+
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        final Component msg = ColorUtils.color(
+                MLPMessages.PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS.getValue(),
+                Placeholder.parsed("player", playerName),
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+        );
+        final String sound = "planet-bank-deposit-notify-members";
+
+        members.stream()
+                .filter(uuid -> !uuid.equals(playerId))
+                .map(Bukkit::getPlayer)
+                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
+                .forEach(onlineMember -> {
+                    onlineMember.sendMessage(msg);
+                    sounds.get(sound).play(onlineMember);
+                });
+
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_bank_deposit",
+                Map.of(
+                        "amount", String.valueOf(amount),
+                        "planetId", planetId.toString()
+                )
+        );
+    }
+
+    public static void notifySenderAboutPlanetBankDeposit(
+            @NotNull Player sender,
+            long planetBankBalance,
+            long amount
+    ) {
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.getValue(),
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+        ));
+
+        sounds.get("planet-bank-deposit-success").play(sender);
+    }
+
+    public static void handlePlayerPlanetBankDeposit(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
+        final UUID playerId = sender.getUniqueId();
+
+        if (!MLPEconomyType.MONEY.withdraw(playerId, BigDecimal.valueOf(amount)).transactionSuccess())
+            return;
+        if (!planetData.depositToPlanetBank(amount)) {
+            notEnoughFundsToDepositToBank(sender, amount);
+            return;
+        }
+
+        final UUID planetId = planetData.getPlanetId();
+
+        notifyMembersAboutPlanetBankDeposit(
+                planetId,
+                planetData.getMembersUUIDs(true),
+                playerId,
+                amount,
+                planetData.getPlanetBankBalance()
+        );
+
+        notifySenderAboutPlanetBankDeposit(sender, planetData.getPlanetBankBalance(), amount);
     }
 }

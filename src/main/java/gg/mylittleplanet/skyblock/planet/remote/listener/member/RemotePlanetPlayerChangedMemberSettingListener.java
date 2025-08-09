@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener;
+package gg.mylittleplanet.skyblock.planet.remote.listener.member;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedMemberSettingEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;

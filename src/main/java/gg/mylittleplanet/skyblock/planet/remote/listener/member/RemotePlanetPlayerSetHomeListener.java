@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener;
+package gg.mylittleplanet.skyblock.planet.remote.listener.member;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerSetHomeEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;

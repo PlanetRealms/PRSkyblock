@@ -3,12 +3,11 @@
   "bin": {
     "yLevel": -30,
     "itemExpiryMillis": 60000,
-    "expiryTimeFormat": "yyyy-MM-dd HH:mm:ss",
     "gui": {
       "title": "<red>Planet's Bin",
       "binItemAppendLore": [
         "",
-        "<white>Expires at: <red><expiry_time>",
+        "<white>Expires in: <red><expiry_time>",
         "",
         "<gray>Left-Click to take the item",
         "<gray>Right-Click to delete it"
@@ -102,5 +101,32 @@
   },
   "planetSettingsGUI": {
     "title": "<blue>Planet Settings"
+  },
+  "bankGUI": {
+    "title": "<blue>Planet Bank",
+    "depositButton": {
+      "material": "EMERALD",
+      "display": "<green>Deposit",
+      "lore": [
+        "<gray>Click to deposit money into the bank"
+      ]
+    },
+    "depositButtonSlot": 11,
+    "withdrawButton": {
+      "material": "GOLD_INGOT",
+      "display": "<yellow>Withdraw",
+      "lore": [
+        "<gray>Click to withdraw money from the bank"
+      ]
+    },
+    "withdrawButtonSlot": 15,
+    "infoButton": {
+      "material": "BOOK",
+      "display": "<gray>Bank Info",
+      "lore": [
+        "<gray>Balance: <green><bank_balance>"
+      ]
+    },
+    "infoButtonSlot": 22
   }
 }

@@ -20,6 +20,9 @@ public class MLPMessages {
 
     public static final ConfigProperty<String> ACTION_RATE_LIMIT = new ConfigProperty<>(CONFIG_FILE, "action-rate-limit");
     public static final ConfigProperty<String> UNEXPECTED_ERROR = new ConfigProperty<>(CONFIG_FILE, "unexpected-error");
+    public static final ConfigProperty<String> POSITIVE_NUMBER = new ConfigProperty<>(CONFIG_FILE, "positive-number");
+    public static final ConfigProperty<String> NOT_VALID_NUMBER = new ConfigProperty<>(CONFIG_FILE, "not-valid-number");
+
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>(CONFIG_FILE, "unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>(CONFIG_FILE, "planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-creation-success");
@@ -72,6 +75,17 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-member-setting-changed-notify-members");
     public static final ConfigProperty<String> PLANET_MEMBER_NO_PERMISSION = new ConfigProperty<>(CONFIG_FILE, "planet-member-no-permission");
     public static final ConfigProperty<String> PLANET_MEMBER_SELF_MANAGE = new ConfigProperty<>(CONFIG_FILE, "planet-member-self-manage");
+
+    public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOT_ENOUGH = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-not-enough");
+    public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_PROMPT = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-prompt");
+    public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-success");
+    public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-cancelled");
+    public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-notify-members");
+    public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOT_ENOUGH = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-not-enough");
+    public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_PROMPT = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-prompt");
+    public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-success");
+    public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-cancelled");
+    public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-notify-members");
 
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");

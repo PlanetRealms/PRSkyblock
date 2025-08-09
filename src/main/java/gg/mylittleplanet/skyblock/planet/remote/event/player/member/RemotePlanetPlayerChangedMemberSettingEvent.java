@@ -1,7 +1,8 @@
-package gg.mylittleplanet.skyblock.planet.remote.event.player;
+package gg.mylittleplanet.skyblock.planet.remote.event.player.member;
 
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import lombok.Getter;

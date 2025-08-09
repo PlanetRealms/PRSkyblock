@@ -53,6 +53,7 @@ public class PlanetData {
     // used to determine next upgrade
     private int planetLevel;
     private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
+    private long planetBankBalance;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -140,7 +141,8 @@ public class PlanetData {
     public @NotNull PlanetConfig getPlanetConfig() {
         final PlanetConfigManager planetConfigManager = MLPSkyblock.INSTANCE.getPlanetConfigManager();
 
-        return planetConfigManager.getOrThrow(templateName,
+        return planetConfigManager.getOrThrow(
+                templateName,
                 () -> new IllegalStateException("Planet config not found for template world: " + templateName)
         );
     }
@@ -169,6 +171,34 @@ public class PlanetData {
                 binnedItems.add(item);
             }
         }));
+    }
+
+    public boolean withdrawFromPlanetBank(long amount) {
+        if (amount <= 0 || planetBankBalance < amount) return false;
+
+        planetBankBalance -= amount;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+
+        System.out.println("ON EVENT SEND WITHDRAW FROM PLANET BANK: " + amount);
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+
+        return true;
+    }
+
+    public boolean depositToPlanetBank(long amount) {
+        if (amount <= 0) return false;
+
+        planetBankBalance += amount;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+
+        System.out.println("ON EVENT SEND DEPOSIT TO PLANET BANK: " + amount);
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+
+        return true;
     }
 
     @Override

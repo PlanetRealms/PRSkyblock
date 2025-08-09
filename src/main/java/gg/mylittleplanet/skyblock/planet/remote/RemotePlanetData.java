@@ -23,10 +23,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Unmodifiable
 public final class RemotePlanetData {
+    private final @NotNull String templateName;
     private final @NotNull UUID planetId;
     private final boolean publicHome;
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
     private final @NotNull Set<@NotNull UUID> invitedMembers;
+    private final long planetBankBalance;
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
         return of(planetInstance.getPlanetData());
@@ -37,6 +39,7 @@ public final class RemotePlanetData {
         final UUID planetId = planetData.getPlanetId();
 
         return new RemotePlanetData(
+                planetData.getTemplateName(),
                 planetId,
                 Boolean.TRUE.equals(planetData.getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue()),
                 planetData.getMembers().entrySet().stream()
@@ -51,7 +54,8 @@ public final class RemotePlanetData {
                 ,
                 invitesManager.getOrDefault(planetId, ArrayList::new).stream()
                         .map(PlanetInvite::getRecipientId)
-                        .collect(Collectors.toUnmodifiableSet())
+                        .collect(Collectors.toUnmodifiableSet()),
+                planetData.getPlanetBankBalance()
         );
     }
 

@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
+import gg.mylittleplanet.skyblock.planet.bank.config.PlanetBankGUIConfig;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsGUIConfig;
@@ -16,6 +17,7 @@ public record PlanetConfig(
         @NotNull PlanetSizeUpgradeConfig sizeUpgrades,
         @NotNull PlanetMembersGUIConfig membersGUI,
         @NotNull PlanetMemberSettingsGUIConfig memberSettingsGUI,
-        @NotNull PlanetSettingsGUIConfig settingsGUI
+        @NotNull PlanetSettingsGUIConfig planetSettingsGUI,
+        @NotNull PlanetBankGUIConfig bankGUI
 ) {
 }
