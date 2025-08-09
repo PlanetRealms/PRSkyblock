@@ -6,6 +6,7 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -40,6 +41,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final RemoteServerMessenger remoteServerMessenger = INSTANCE.getRemoteServerMessenger();
     private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
+    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
     public AdminPlayerCommand() {
         super("adminplayer");
@@ -124,18 +126,16 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 final long balanceToAdd = args.getUnchecked(1);
                                 assert targetName != null;
 
-                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-                                if (mlpPlayer == null) {
+                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                if (uuid == null) {
                                     sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
                                     return;
                                 }
 
-                                economyType.setBalance(mlpPlayer, economyType.getBalance(mlpPlayer) + balanceToAdd);
-                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                        playerManager.saveValue(mlpPlayer)
-                                ));
-
-                                sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
+                                if (economyType.setBalance(uuid, economyType.getBalance(uuid) + balanceToAdd))
+                                    sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
+                                else
+                                    sender.sendMessage(ColorUtils.color("<red>An error has occurred while trying to set the balance."));
                             })
                     )
                     .withSubcommand(new CommandAPICommand("remove")
@@ -143,23 +143,20 @@ public class AdminPlayerCommand extends CommandAPICommand {
                             .withArguments(new LongArgument("amount"))
                             .executes((sender, args) -> {
                                 final String targetName = args.getUnchecked(0);
-                                long balanceToRemove = args.getUnchecked(1);
+                                final long balanceToRemove = args.getUnchecked(1);
                                 assert targetName != null;
 
-                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-
-                                if (mlpPlayer == null) {
+                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                if (uuid == null) {
                                     sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
                                     return;
                                 }
 
-                                balanceToRemove = Math.max(0, mlpPlayer.getStars() - balanceToRemove);
-                                economyType.setBalance(mlpPlayer, balanceToRemove);
-                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                        playerManager.saveValue(mlpPlayer)
-                                ));
-
-                                sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " stars from " + targetName + "!"));
+                                final long balanceToSet = Math.max(0, economyType.getBalance(uuid) - balanceToRemove);
+                                if (economyType.setBalance(uuid, balanceToSet))
+                                    sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
+                                else
+                                    sender.sendMessage(ColorUtils.color("<red>An error has occurred while trying to set the balance."));
                             })
                     )
                     .withSubcommand(new CommandAPICommand("set")
@@ -170,19 +167,16 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 final long balanceToSet = args.getUnchecked(1);
                                 assert targetName != null;
 
-                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-
-                                if (mlpPlayer == null) {
+                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                if (uuid == null) {
                                     sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
                                     return;
                                 }
 
-                                economyType.setBalance(mlpPlayer, balanceToSet);
-                                taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                        playerManager.saveValue(mlpPlayer)
-                                ));
-
-                                sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
+                                if (economyType.setBalance(uuid, balanceToSet))
+                                    sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
+                                else
+                                    sender.sendMessage(ColorUtils.color("<red>An error has occurred while trying to set the balance."));
                             })
                     )
                     .withSubcommand(new CommandAPICommand("get")
@@ -191,14 +185,13 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 final String targetName = args.getUnchecked(0);
                                 assert targetName != null;
 
-                                final MLPPlayer mlpPlayer = playerManager.getPlayerByName(targetName);
-
-                                if (mlpPlayer == null) {
+                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                if (uuid == null) {
                                     sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
                                     return;
                                 }
 
-                                sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + economyType.getBalance(mlpPlayer) + " " + economyType.name().toLowerCase() + "."));
+                                sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + economyType.getBalance(uuid) + " " + economyType.name().toLowerCase() + "."));
                             })
                     )
             );

@@ -17,10 +17,9 @@ public class RemotePlayerJoinListener implements EventSubscriber<RemotePlayerJoi
     @Override
     public void onEvent(@NotNull RemotePlayerJoinEvent event) {
         final UUID playerId = event.getPlayerId();
-        final String playerName = event.getPlayerName();
 
         playerManager.updateCachedDatabasePlayerName(playerId, event.getPlayerName(), event.getOldPlayerName());
-        playerManager.addOnlinePlayer(event.getInstanceId(), playerId, playerName);
+        playerManager.addOnlinePlayer(event.getInstanceId(), event.getRemotePlayerData());
         // remove from local cache if it exists
         // could be for example because we needed to load the data for the player here for some reason,
         // and he was offline but from now on we can use the remote player data

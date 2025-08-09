@@ -25,8 +25,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.math.BigDecimal;
 import java.util.Map;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -61,8 +61,9 @@ public class ConfirmPurchaseGUI extends ChestGui {
                 return;
             }
 
+            final UUID sellerId = this.item.getSellerId();
             final MLPEconomyType economyType = MLPEconomyType.MONEY;
-            if (!economyType.withdraw(player.getUniqueId(), BigDecimal.valueOf(this.item.getPrice())).transactionSuccess()) {
+            if (economyType.getBalance(sellerId) < this.item.getPrice()) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NOT_ENOUGH_MONEY.getValue()));
                 return;
             }
@@ -76,7 +77,9 @@ public class ConfirmPurchaseGUI extends ChestGui {
                             Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : this.item.getSellerName())));
                     this.sound.get("auction-item-purchased").play(player);
 
-                    economyType.deposit(this.item.getSellerId(), BigDecimal.valueOf(this.item.getPrice()));
+
+                    final long balance = economyType.getBalance(sellerId);
+                    economyType.setBalance(sellerId, balance + this.item.getPrice());
 
                     final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
                             Placeholder.parsed("player", player.getName()),

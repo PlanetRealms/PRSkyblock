@@ -196,7 +196,7 @@ public class MLPEconomy implements Economy {
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        return MLPEconomyType.MONEY.withdraw(accountID, amount);
+        return this.withdraw(pluginName, accountID, "", "MONEY", amount);
     }
 
     @Override
@@ -209,12 +209,20 @@ public class MLPEconomy implements Economy {
         if (!EnumUtils.isValidEnum(MLPEconomyType.class, currency)) throw new IllegalArgumentException("Unsupported currency: " + currency);
 
         final MLPEconomyType economyType = MLPEconomyType.valueOf(currency);
-        return economyType.withdraw(accountID, amount);
+        final long balance = economyType.getBalance(accountID);
+
+        if (balance < amount.longValue())
+            return new EconomyResponse(amount, BigDecimal.valueOf(balance), EconomyResponse.ResponseType.FAILURE, "Insufficient funds");
+
+        if (economyType.setBalance(accountID, balance - amount.longValue()))
+            return new EconomyResponse(amount, BigDecimal.valueOf(balance - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Withdrawal successful");
+        else
+            return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
     }
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull String pluginName, @NotNull UUID accountID, @NotNull BigDecimal amount) {
-        return MLPEconomyType.MONEY.deposit(accountID, amount);
+        return this.deposit(pluginName, accountID, "", "MONEY", amount);
     }
 
     @Override
@@ -227,7 +235,12 @@ public class MLPEconomy implements Economy {
         if (!EnumUtils.isValidEnum(MLPEconomyType.class, currency)) throw new IllegalArgumentException("Unsupported currency: " + currency);
 
         final MLPEconomyType economyType = MLPEconomyType.valueOf(currency);
-        return economyType.deposit(accountID, amount);
+        final long balance = economyType.getBalance(accountID);
+
+        if (economyType.setBalance(accountID, balance + amount.longValue()))
+            return new EconomyResponse(amount, BigDecimal.valueOf(balance + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Deposit successful");
+        else
+            return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
     }
 
     @Override

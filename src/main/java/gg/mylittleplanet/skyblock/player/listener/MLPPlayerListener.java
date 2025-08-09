@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
@@ -64,7 +65,7 @@ public class MLPPlayerListener implements Listener {
                 remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanets()));
             }
 
-            remoteEventBus.post(new RemotePlayerJoinEvent(playerId, playerName, oldPlayerName));
+            remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, oldPlayerName));
         }));
     }
 

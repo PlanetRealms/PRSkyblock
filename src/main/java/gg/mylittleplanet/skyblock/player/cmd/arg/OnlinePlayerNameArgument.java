@@ -5,6 +5,7 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -46,6 +47,7 @@ public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
                         INSTANCE.getPlayerManager().getOnlinePlayers(includeLocal).values().stream()
                                 .map(BiMap::values)
                                 .flatMap(Set::stream)
+                                .map(RemotePlayerData::getPlayerName)
                                 .toList()
                 )
         ));
