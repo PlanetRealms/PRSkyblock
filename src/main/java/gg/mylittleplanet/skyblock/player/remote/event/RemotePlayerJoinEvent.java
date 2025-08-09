@@ -1,10 +1,9 @@
 package gg.mylittleplanet.skyblock.player.remote.event;
 
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.UUID;
 
 /**
  * Represents an event that is triggered when a remote player joins the server.
@@ -13,11 +12,13 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlayerJoinEvent extends RemotePlayerEvent {
+    private final @NotNull RemotePlayerData remotePlayerData;
     private final @NotNull String playerName;
     private final @Nullable String oldPlayerName;
 
-    public RemotePlayerJoinEvent(@NotNull UUID playerId, @NotNull String playerName, @Nullable String oldPlayerName) {
-        super(playerId);
+    public RemotePlayerJoinEvent(@NotNull RemotePlayerData remotePlayerData, @NotNull String playerName, @Nullable String oldPlayerName) {
+        super(remotePlayerData.getPlayerId());
+        this.remotePlayerData = remotePlayerData;
         this.playerName = playerName;
         this.oldPlayerName = oldPlayerName;
     }

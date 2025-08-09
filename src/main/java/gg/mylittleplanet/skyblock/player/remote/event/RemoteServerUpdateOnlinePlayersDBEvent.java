@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.remote.event;
 
 import com.google.common.collect.BiMap;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -17,5 +18,5 @@ import java.util.UUID;
 @Getter
 @RequiredArgsConstructor
 public class RemoteServerUpdateOnlinePlayersDBEvent extends RemoteServerEvent {
-    private final @NotNull BiMap<UUID, String> playerIdToNameMap;
+    private final @NotNull BiMap<UUID, RemotePlayerData> playerIdToDataMap;
 }

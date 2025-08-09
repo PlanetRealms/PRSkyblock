@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -25,8 +26,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.math.BigDecimal;
 import java.util.Map;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -61,22 +62,25 @@ public class ConfirmPurchaseGUI extends ChestGui {
                 return;
             }
 
+            final UUID sellerId = this.item.getSellerId();
             final MLPEconomyType economyType = MLPEconomyType.MONEY;
-            if (!economyType.withdraw(player.getUniqueId(), BigDecimal.valueOf(this.item.getPrice())).transactionSuccess()) {
+            if (economyType.getBalance(sellerId) < this.item.getPrice()) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NOT_ENOUGH_MONEY.getValue()));
                 return;
             }
 
             INSTANCE.getAuctionHouseManager().removeItem(this.item, result -> {
                 if (result) {
-                    INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingPurchaseEvent(item, player.getUniqueId()));
+                    INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingPurchaseEvent(item, player.getUniqueId(), player.getName()));
                     player.getInventory().addItem(this.item.getItemStack());
                     player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
                             Placeholder.parsed("price", this.item.getFormattedPrice()),
                             Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : this.item.getSellerName())));
                     this.sound.get("auction-item-purchased").play(player);
 
-                    economyType.deposit(this.item.getSellerId(), BigDecimal.valueOf(this.item.getPrice()));
+
+                    final long balance = economyType.getBalance(sellerId);
+                    economyType.setBalance(sellerId, balance + this.item.getPrice());
 
                     final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
                             Placeholder.parsed("player", player.getName()),
@@ -84,14 +88,18 @@ public class ConfirmPurchaseGUI extends ChestGui {
                     final String sound = "auction-item-sold";
                     final Player seller = Bukkit.getPlayer(this.item.getSellerId());
 
-                    if (seller == null) {
+                    if (seller != null) {
+                        seller.sendMessage(message);
+                        this.sound.get(sound).play(seller);
+                        return;
+                    }
+
+                    final RemotePlayerData data = INSTANCE.getPlayerManager().getRemotePlayerData(sellerId);
+                    if (data == null) {
                         final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), this.item.getSellerId(), MiniMessage.miniMessage().serialize(message), sound, -1, "auction_item_sold", Map.of());
                         final PlayerDeferredMessagesManager messagesManager = MLPSkyblock.INSTANCE.getPlayerDeferredMessagesManager();
                         messagesManager.addValue(this.item.getSellerId(), deferredMessage);
                         messagesManager.saveAction();
-                    }else{
-                        seller.sendMessage(message);
-                        this.sound.get(sound).play(seller);
                     }
 
                     return;

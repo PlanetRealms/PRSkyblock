@@ -1,14 +1,14 @@
 package gg.mylittleplanet.skyblock.economy;
 
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;
-import net.milkbowl.vault2.economy.EconomyResponse;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
-import java.math.BigDecimal;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -21,35 +21,36 @@ public enum MLPEconomyType {
         if (playerManager.getPlayerNameById(uuid) == null)
             return 0L;
 
+        if (Bukkit.getPlayer(uuid) == null) {
+            final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
+            if (data != null) return data.getMoney();
+        }
+
         final MLPPlayer player = playerManager.get(uuid);
+        if (player == null) return 0L;
         return player.getMoney();
     },
-            MLPPlayer::getMoney,
-            MLPPlayer::setMoney,
             (uuid, amount) -> {
                 final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
                 if (playerManager.getPlayerNameById(uuid) == null)
-                    return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
+                    return false;
+
+                boolean offline = Bukkit.getPlayer(uuid) == null;
+                if (offline) {
+                    final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
+                    if (data != null) {
+                        data.setMoney(amount);
+                        return true;
+                    }
+                }
 
                 final MLPPlayer player = playerManager.get(uuid);
-                final long money = player.getMoney();
+                if (player == null) return false;
 
-                if (money < amount.longValue())
-                    return new EconomyResponse(amount, BigDecimal.valueOf(money), EconomyResponse.ResponseType.FAILURE, "Insufficient funds");
-
-                player.setMoney(money - amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(money - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Withdrawal successful");
-            },
-            (uuid, amount) -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                if (playerManager.getPlayerNameById(uuid) == null)
-                    return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
-
-                final MLPPlayer player = playerManager.get(uuid);
-                final long money = player.getMoney();
-
-                player.setMoney(money + amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(money + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Deposit successful");
+                player.setMoney(amount);
+                if (offline)
+                    INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> playerManager.saveValue(player)));
+                return true;
             }),
 
     EXP(uuid -> {
@@ -57,35 +58,36 @@ public enum MLPEconomyType {
         if (playerManager.getPlayerNameById(uuid) == null)
             return 0L;
 
+        if (Bukkit.getPlayer(uuid) == null) {
+            final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
+            if (data != null) return data.getExp();
+        }
+
         final MLPPlayer player = playerManager.get(uuid);
+        if (player == null) return 0L;
         return player.getExp();
     },
-            MLPPlayer::getExp,
-            MLPPlayer::setExp,
             (uuid, amount) -> {
                 final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
                 if (playerManager.getPlayerNameById(uuid) == null)
-                    return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
+                    return false;
+
+                boolean offline = Bukkit.getPlayer(uuid) == null;
+                if (offline) {
+                    final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
+                    if (data != null) {
+                        data.setExp(amount);
+                        return true;
+                    }
+                }
 
                 final MLPPlayer player = playerManager.get(uuid);
-                final long exp = player.getExp();
+                if (player == null) return false;
 
-                if (exp < amount.longValue())
-                    return new EconomyResponse(amount, BigDecimal.valueOf(exp), EconomyResponse.ResponseType.FAILURE, "Insufficient funds");
-
-                player.setExp(exp - amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(exp - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Withdrawal successful");
-            },
-            (uuid, amount) -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                if (playerManager.getPlayerNameById(uuid) == null)
-                    return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
-
-                final MLPPlayer player = playerManager.get(uuid);
-                final long exp = player.getExp();
-
-                player.setExp(exp + amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(exp + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Deposit successful");
+                player.setExp(amount);
+                if (offline)
+                    INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> playerManager.saveValue(player)));
+                return true;
             }),
 
     STARS(uuid -> {
@@ -93,61 +95,46 @@ public enum MLPEconomyType {
         if (playerManager.getPlayerNameById(uuid) == null)
             return 0L;
 
+        if (Bukkit.getPlayer(uuid) == null) {
+            final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
+            if (data != null) return data.getStars();
+        }
+
         final MLPPlayer player = playerManager.get(uuid);
+        if (player == null) return 0L;
         return player.getStars();
     },
-            MLPPlayer::getStars,
-            MLPPlayer::setStars,
             (uuid, amount) -> {
                 final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
                 if (playerManager.getPlayerNameById(uuid) == null)
-                    return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
+                    return false;
+
+                boolean offline = Bukkit.getPlayer(uuid) == null;
+                if (offline) {
+                    final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
+                    if (data != null) {
+                        data.setStars(amount);
+                        return true;
+                    }
+                }
 
                 final MLPPlayer player = playerManager.get(uuid);
-                final long stars = player.getStars();
+                if (player == null) return false;
 
-                if (stars < amount.longValue())
-                    return new EconomyResponse(amount, BigDecimal.valueOf(stars), EconomyResponse.ResponseType.FAILURE, "Insufficient funds");
-
-                player.setStars(stars - amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(stars - amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Withdrawal successful");
-            },
-            (uuid, amount) -> {
-                final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-                if (playerManager.getPlayerNameById(uuid) == null)
-                    return new EconomyResponse(amount, BigDecimal.ZERO, EconomyResponse.ResponseType.FAILURE, "Account does not exist");
-
-                final MLPPlayer player = playerManager.get(uuid);
-                final long stars = player.getStars();
-
-                player.setStars(stars + amount.longValue());
-                return new EconomyResponse(amount, BigDecimal.valueOf(stars + amount.longValue()), EconomyResponse.ResponseType.SUCCESS, "Deposit successful");
+                player.setStars(amount);
+                if (offline)
+                    INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> playerManager.saveValue(player)));
+                return true;
             });
 
     private final @NotNull Function<@NotNull UUID, @NotNull Long> getFunction;
-    private final @NotNull Function<@NotNull MLPPlayer, @NotNull Long> getPlayerFunction;
-    private final @NotNull BiConsumer<@NotNull MLPPlayer, @NotNull Long> setConsumer;
-    private final @NotNull BiFunction<@NotNull UUID, @NotNull BigDecimal, @NotNull EconomyResponse> withdrawFunction;
-    private final @NotNull BiFunction<@NotNull UUID, @NotNull BigDecimal, @NotNull EconomyResponse> depositFunction;
-
+    private final @NotNull BiFunction<@NotNull UUID, @NotNull Long, @NotNull Boolean> setFunction;
 
     public long getBalance(@NotNull UUID uuid) {
         return this.getFunction.apply(uuid);
     }
 
-    public long getBalance(@NotNull MLPPlayer player) {
-        return this.getPlayerFunction.apply(player);
-    }
-
-    public void setBalance(@NotNull MLPPlayer player, long amount) {
-        this.setConsumer.accept(player, amount);
-    }
-
-    public @NotNull EconomyResponse withdraw(@NotNull UUID uuid, @NotNull BigDecimal amount) {
-        return this.withdrawFunction.apply(uuid, amount);
-    }
-
-    public @NotNull EconomyResponse deposit(@NotNull UUID uuid, @NotNull BigDecimal amount) {
-        return this.depositFunction.apply(uuid, amount);
+    public boolean setBalance(@NotNull UUID uuid, long value) {
+        return this.setFunction.apply(uuid, value);
     }
 }

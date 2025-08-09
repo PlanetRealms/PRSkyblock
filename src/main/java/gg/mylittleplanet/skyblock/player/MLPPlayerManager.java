@@ -5,6 +5,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -29,7 +30,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
-    private final Map<String, BiMap<UUID, String>> onlinePlayers = new HashMap<>();
+    private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();
 
     public MLPPlayerManager(
             @NotNull MLPSkyblock plugin,
@@ -125,8 +126,8 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * Sets the player's name and updates the cached database player name.
      * This method is used to update the player's name in both the MLPPlayer object and the BiMap.
      *
-     * @param player    The MLPPlayer object to update.
-     * @param newName   The new name to set for the player.
+     * @param player  The MLPPlayer object to update.
+     * @param newName The new name to set for the player.
      */
     public void setPlayerName(@NotNull MLPPlayer player, @NotNull String newName) {
         final String oldName = player.getPlayerName();
@@ -141,9 +142,9 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * Updates the cached database player name in the BiMap.
      * This method is used to ensure that the BiMap remains consistent with the player's name changes.
      *
-     * @param uuid      The UUID of the player.
-     * @param newName   The new name to set for the player.
-     * @param oldName   The old name of the player, can be null if not known.
+     * @param uuid    The UUID of the player.
+     * @param newName The new name to set for the player.
+     * @param oldName The old name of the player, can be null if not known.
      */
     public void updateCachedDatabasePlayerName(@NotNull UUID uuid, @NotNull String newName, @Nullable String oldName) {
         // Update BiMap
@@ -157,13 +158,12 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * This method is used to track players currently online on different servers.
      *
      * @param serverName The name of the server where the player is online.
-     * @param playerId   The UUID of the player.
-     * @param playerName The name of the player.
+     * @param data       Remote player data.
      */
-    public void addOnlinePlayer(@NotNull String serverName, @NotNull UUID playerId, @NotNull String playerName) {
+    public void addOnlinePlayer(@NotNull String serverName, @NotNull RemotePlayerData data) {
         // Ensure the server name exists in the map
         this.onlinePlayers.computeIfAbsent(serverName, k -> HashBiMap.create())
-                .forcePut(playerId, playerName);
+                .forcePut(data.getPlayerId(), data);
     }
 
     /**
@@ -174,7 +174,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param playerId   The UUID of the player to remove.
      */
     public void removeOnlinePlayer(@NotNull String serverName, @NotNull UUID playerId) {
-        final BiMap<UUID, String> serverPlayers = this.onlinePlayers.get(serverName);
+        final BiMap<UUID, RemotePlayerData> serverPlayers = this.onlinePlayers.get(serverName);
         if (serverPlayers == null) return;
 
         serverPlayers.remove(playerId);
@@ -213,6 +213,20 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
+     * Retrieves the remote player data from the cache.
+     *
+     * @param playerId The UUID of the player.
+     * @return Remote player data, if found
+     */
+    public @Nullable RemotePlayerData getRemotePlayerData(@NotNull UUID playerId) {
+        return this.onlinePlayers.values().stream()
+                .filter(map -> map.containsKey(playerId))
+                .map(map -> map.get(playerId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
      * Retrieves a map of online players across all servers.
      * <p>
      * If includeLocal is true, the local server's online players are included.
@@ -222,10 +236,10 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @return A map of server names to BiMaps of player UUIDs and names.
      */
     @Unmodifiable
-    public @NotNull Map<@NotNull String, @NotNull BiMap<@NotNull UUID, @NotNull String>> getOnlinePlayers(boolean includeLocal) {
+    public @NotNull Map<@NotNull String, @NotNull BiMap<@NotNull UUID, @NotNull RemotePlayerData>> getOnlinePlayers(boolean includeLocal) {
         final String serverId = INSTANCE.getServerId();
 
-        Map<String, BiMap<UUID, String>> onlinePlayers = new HashMap<>(this.onlinePlayers);
+        Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>(this.onlinePlayers);
         if (!includeLocal) {
             onlinePlayers = onlinePlayers.entrySet().stream()
                     .filter(entry -> !entry.getKey().equals(serverId))
@@ -239,11 +253,16 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
         // If includeLocal is true, add the local server's online players
         if (includeLocal) {
-            final BiMap<UUID, String> localPlayers = HashBiMap.create();
-            for (Player player : Bukkit.getOnlinePlayers())
-                localPlayers.put(player.getUniqueId(), player.getName());
+            final BiMap<UUID, RemotePlayerData> localPlayers = HashBiMap.create();
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                final MLPPlayer mlpPlayer = this.getFromCache(player.getUniqueId());
+                if (mlpPlayer == null) continue;
+
+                localPlayers.put(player.getUniqueId(), RemotePlayerData.of(mlpPlayer));
+            }
             onlinePlayers.put(serverId, localPlayers);
         }
+
         return Collections.unmodifiableMap(onlinePlayers);
     }
 
