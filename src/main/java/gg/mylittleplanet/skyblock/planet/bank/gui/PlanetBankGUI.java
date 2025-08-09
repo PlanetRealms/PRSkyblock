@@ -39,7 +39,6 @@ public class PlanetBankGUI extends ChestGui {
         );
 
         this.bankGUIConfig = getPlanetConfig(templateName).bankGUI();
-        System.out.println("CONSTRUCTOR PLANET BALANCE = " + planetBalance);
         this.planetBalance = planetBalance;
 
         this.initialize();
@@ -167,7 +166,6 @@ public class PlanetBankGUI extends ChestGui {
     }
 
     private GuiItem getInfoButton() {
-        System.out.println("INFO BUTTON PLANET BALANCE = " + planetBalance);
         return new GuiItem(
                 bankGUIConfig.infoButton()
                         .setTagResolvers(
