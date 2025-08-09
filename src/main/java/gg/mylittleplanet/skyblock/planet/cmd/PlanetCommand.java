@@ -887,18 +887,13 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer != null) {
-                                    System.out.println("REMOTE MAP = " + remotePlanetManager.getMap());
-
-                                    System.out.println("REMOTE SERVER BANK GUI OPEN");
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-                                    System.out.println("REMOTE GUI OPEN PLANET BALANCE = " + remotePlanetData.getPlanetBankBalance());
 
                                     final PlanetBankGUI gui = new PlanetBankGUI(
                                             remotePlanetData.getTemplateName(),
                                             remotePlanetData.getPlanetBankBalance()
                                     );
                                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                        System.out.println("SHOW GUI");
                                         gui.show(sender);
                                         sounds.get("planet-bank-gui-open").play(sender);
                                     }));

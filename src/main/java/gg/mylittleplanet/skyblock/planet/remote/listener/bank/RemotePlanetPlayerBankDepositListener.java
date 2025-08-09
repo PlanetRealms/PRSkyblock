@@ -25,8 +25,6 @@ public class RemotePlanetPlayerBankDepositListener implements EventSubscriber<Re
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();
 
-        System.out.println("REMOTE PLANET PLAYER BANK DEPOSIT: " + event.getPlanetId() + " | " + playerId + " | " + amount);
-
         // if the event it is not meant for this server, we just notify the members of the remote planet
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
@@ -38,12 +36,9 @@ public class RemotePlanetPlayerBankDepositListener implements EventSubscriber<Re
                     planetData.getPlanetBankBalance()
             );
 
-            System.out.println("JUST NOTIFYING MEMBERS ABOUT REMOTE PLANET BANK DEPOSIT: " + planetId + " | " + playerId + " | " + amount);
             return;
         }
 
-
-        System.out.println("HANDLING REMOTE PLANET PLAYER BANK DEPOSIT: " + planetId + " | " + playerId + " | " + amount);
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         planetData.depositToPlanetBank(amount);
 
