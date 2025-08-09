@@ -137,4 +137,16 @@ public enum MLPEconomyType {
     public boolean setBalance(@NotNull UUID uuid, long value) {
         return this.setFunction.apply(uuid, value);
     }
+
+    public boolean withdraw(@NotNull UUID uuid, long value) {
+        final long balance = this.getBalance(uuid);
+        if (value > balance) return false;
+
+        return this.setFunction.apply(uuid, balance - value);
+    }
+
+    public boolean deposit(@NotNull UUID uuid, long value) {
+        final long balance = this.getBalance(uuid);
+        return this.setFunction.apply(uuid, balance + value);
+    }
 }
