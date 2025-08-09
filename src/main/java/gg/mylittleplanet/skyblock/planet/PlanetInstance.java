@@ -14,11 +14,12 @@ import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
+import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirementContext;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -119,8 +120,10 @@ public class PlanetInstance {
 
         // check requirements
         boolean anyNotMet = false;
-        for (final PlanetRequirement requirement : upgrade.requirements()) {
-            if (!requirement.isMet(this)) {
+
+        final PlanetRequirementContext requirementContext = new PlanetRequirementContext(initiator, this);
+        for (final ActionRequirement requirement : upgrade.requirements()) {
+            if (!requirement.isMet(requirementContext)) {
                 anyNotMet = true;
                 actionManager.runAction(
                         new PlanetActionContext(initiator, this),

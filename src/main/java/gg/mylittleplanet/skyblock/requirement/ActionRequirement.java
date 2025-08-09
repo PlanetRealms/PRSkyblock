@@ -10,7 +10,7 @@ import java.util.List;
  *
  * @param <T> the type of object this requirement checks
  */
-public interface ActionRequirement<T> extends Requirement<T> {
+public interface ActionRequirement<T extends RequirementContext> extends Requirement<T> {
 
     /**
      * Returns the actions that should be run when the requirement is not met but

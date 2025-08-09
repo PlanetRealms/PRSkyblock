@@ -41,6 +41,7 @@ import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
+import gg.mylittleplanet.skyblock.shop.config.ShopConfigManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -112,6 +113,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
+    private ShopConfigManager shopConfigManager;
 
     @Override
     public void onLoad() {
@@ -232,6 +234,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
+        this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -295,6 +298,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
+        this.shopConfigManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);

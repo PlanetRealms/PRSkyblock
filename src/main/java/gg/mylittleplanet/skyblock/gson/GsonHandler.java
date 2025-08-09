@@ -6,6 +6,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.json.adapter.*;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
@@ -45,8 +46,8 @@ public class GsonHandler {
                 .registerTypeAdapter(ProtectedRegion.class, new WGRegionAdapter())
                 .registerTypeHierarchyAdapter(World.class, new WorldAdapter())
                 .registerTypeAdapter(
-                        TypeToken.getParameterized(BiMap.class, UUID.class, String.class).getType(),
-                        new BiMapAdapter<>(HashBiMap::create, UUID.class, String.class)
+                        TypeToken.getParameterized(BiMap.class, UUID.class, RemotePlayerData.class).getType(),
+                        new BiMapAdapter<>(HashBiMap::create, UUID.class, RemotePlayerData.class)
                 );
     }
 

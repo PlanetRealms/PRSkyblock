@@ -7,8 +7,8 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
-import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirementFactory;
+import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
+import gg.mylittleplanet.skyblock.requirement.RequirementFactory;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -48,13 +48,16 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
                 continue;
             }
 
-            final List<PlanetRequirement> requirements = new ArrayList<>();
+            final List<ActionRequirement<?>> requirements = new ArrayList<>();
             final JsonArray requirementsJson = upgradeJson.getAsJsonArray("requirements");
             if (requirementsJson != null) {
                 for (JsonElement requirementElement : requirementsJson) {
                     final JsonObject requirementEntry = requirementElement.getAsJsonObject();
                     final String requirementType = requirementEntry.get("type").getAsString();
-                    final PlanetRequirement requirement = PlanetRequirementFactory.createRequirement(requirementType, requirementEntry);
+                    final ActionRequirement<?> requirement = (ActionRequirement<?>) RequirementFactory.createRequirement(
+                            requirementType,
+                            requirementEntry
+                    );
 
                     if (requirement == null) {
                         MLPSkyblock.INSTANCE.getLogger().log(Level.WARNING, "Unknown requirement type: " + requirementType);

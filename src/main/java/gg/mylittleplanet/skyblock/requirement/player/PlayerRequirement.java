@@ -1,6 +1,5 @@
-package gg.mylittleplanet.skyblock.planet.requirement;
+package gg.mylittleplanet.skyblock.requirement.player;
 
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +9,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class PlanetRequirement implements ActionRequirement<PlanetInstance> {
+public abstract class PlayerRequirement implements ActionRequirement<PlayerRequirementContext> {
     private final @NotNull String metDescription;
     private final @NotNull String notMetDescription;
     private final @NotNull List<@NotNull String> notMetActions;

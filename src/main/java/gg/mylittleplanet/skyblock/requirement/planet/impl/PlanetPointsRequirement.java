@@ -1,8 +1,8 @@
-package gg.mylittleplanet.skyblock.planet.requirement.impl;
+package gg.mylittleplanet.skyblock.requirement.planet.impl;
 
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirementContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -22,8 +22,8 @@ public class PlanetPointsRequirement extends PlanetRequirement {
     }
 
     @Override
-    public boolean isMet(@NotNull PlanetInstance object) {
-        final int currentPoints = object.getPlanetData().getPointsForSource(source);
+    public boolean isMet(@NotNull PlanetRequirementContext context) {
+        final int currentPoints = context.getPlanetInstance().getPlanetData().getPointsForSource(source);
         return currentPoints >= points;
     }
 }

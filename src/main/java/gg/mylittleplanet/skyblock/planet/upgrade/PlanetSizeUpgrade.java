@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import gg.mylittleplanet.skyblock.planet.requirement.PlanetRequirement;
+import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.List;
  * Each upgrade is a step in the progression of a planet with a schematic being pasted
  */
 public record PlanetSizeUpgrade(@NotNull Clipboard schematic,
-                                @NotNull List<@NotNull PlanetRequirement> requirements,
+                                @NotNull List<@NotNull ActionRequirement<?>> requirements,
                                 @NotNull List<@NotNull String> actionsForInitiator,
                                 @NotNull List<@NotNull String> actionsForMembers
 ) {
