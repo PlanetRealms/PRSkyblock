@@ -25,6 +25,8 @@ public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<R
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();
 
+        System.out.println("REMOTE PLANET PLAYER BANK WITHDRAW: " + event.getPlanetId() + " | " + playerId + " | " + amount);
+
         // if the event it is not meant for this server, we just notify the members of the remote planet
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
@@ -32,11 +34,15 @@ public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<R
                     planetId,
                     planetData.getMemberUUIDs(true),
                     playerId,
-                    amount
+                    amount,
+                    planetData.getPlanetBankBalance()
             );
+            System.out.println("JUST NOTIFYING MEMBERS ABOUT REMOTE PLANET BANK WITHDRAW: " + planetId + " | " + playerId + " | " + amount);
             return;
         }
 
+
+        System.out.println("HANDLING REMOTE PLANET PLAYER BANK WITHDRAW: " + planetId + " | " + playerId + " | " + amount);
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         planetData.withdrawFromPlanetBank(amount);
 
@@ -44,7 +50,8 @@ public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<R
                 planetId,
                 planetData.getMembersUUIDs(true),
                 playerId,
-                amount
+                amount,
+                planetData.getPlanetBankBalance()
         );
     }
 }

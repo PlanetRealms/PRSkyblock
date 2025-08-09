@@ -180,6 +180,8 @@ public class PlanetData {
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+
+        System.out.println("ON EVENT SEND WITHDRAW FROM PLANET BANK: " + amount);
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
 
         return true;
@@ -192,6 +194,8 @@ public class PlanetData {
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+
+        System.out.println("ON EVENT SEND DEPOSIT TO PLANET BANK: " + amount);
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
 
         return true;

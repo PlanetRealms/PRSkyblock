@@ -25,7 +25,6 @@ public class PlanetBankGUI extends ChestGui {
     private final StaticPane pane = new StaticPane(0, 0, 9, 3);
 
     private final PlanetBankGUIConfig bankGUIConfig;
-    private final String templateName;
     private final long planetBalance;
 
     private final MLPSounds sounds = INSTANCE.getSounds();
@@ -40,7 +39,7 @@ public class PlanetBankGUI extends ChestGui {
         );
 
         this.bankGUIConfig = getPlanetConfig(templateName).bankGUI();
-        this.templateName = templateName;
+        System.out.println("CONSTRUCTOR PLANET BALANCE = " + planetBalance);
         this.planetBalance = planetBalance;
 
         this.initialize();
@@ -168,6 +167,7 @@ public class PlanetBankGUI extends ChestGui {
     }
 
     private GuiItem getInfoButton() {
+        System.out.println("INFO BUTTON PLANET BALANCE = " + planetBalance);
         return new GuiItem(
                 bankGUIConfig.infoButton()
                         .setTagResolvers(

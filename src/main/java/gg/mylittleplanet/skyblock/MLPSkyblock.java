@@ -202,7 +202,6 @@ public final class MLPSkyblock extends JavaPlugin {
                 new ItemStackCodec(),
                 new PlanetPointsSourceCodec<>(codecs),
                 new AbstractSettingCodec(codecs)
-                //new AuctionHouseItemCodec(codecs) // FIXME shouldn't be needed so I've unregistered it
         ));
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(

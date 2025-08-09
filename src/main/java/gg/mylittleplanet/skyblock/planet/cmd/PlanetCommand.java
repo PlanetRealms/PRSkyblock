@@ -887,8 +887,12 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer != null) {
+                                    System.out.println("REMOTE MAP = " + remotePlanetManager.getMap());
+
                                     System.out.println("REMOTE SERVER BANK GUI OPEN");
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                    System.out.println("REMOTE GUI OPEN PLANET BALANCE = " + remotePlanetData.getPlanetBankBalance());
+
                                     final PlanetBankGUI gui = new PlanetBankGUI(
                                             remotePlanetData.getTemplateName(),
                                             remotePlanetData.getPlanetBankBalance()
@@ -898,6 +902,8 @@ public class PlanetCommand extends CommandAPICommand {
                                         gui.show(sender);
                                         sounds.get("planet-bank-gui-open").play(sender);
                                     }));
+
+                                    return;
                                 }
 
                                 final PlanetData planetData = planetDataManager.get(planetId);
@@ -961,12 +967,13 @@ public class PlanetCommand extends CommandAPICommand {
                                                     planetId,
                                                     remotePlanetData.getMemberUUIDs(true),
                                                     playerId,
-                                                    amount
+                                                    amount,
+                                                    planetBankBalance - amount
                                             );
 
                                             notifySenderAboutPlanetBankWithdraw(
                                                     sender,
-                                                    remotePlanetData.getPlanetBankBalance() - amount,
+                                                    planetBankBalance - amount,
                                                     amount
                                             );
 
@@ -1023,7 +1030,8 @@ public class PlanetCommand extends CommandAPICommand {
                                                     planetId,
                                                     remotePlanetData.getMemberUUIDs(true),
                                                     playerId,
-                                                    amount
+                                                    amount,
+                                                    remotePlanetData.getPlanetBankBalance() + amount
                                             );
 
                                             notifySenderAboutPlanetBankDeposit(
@@ -1840,7 +1848,8 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull UUID playerId,
-            long amount
+            long amount,
+            long planetBankBalance
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final String playerName = playerManager.getPlayerNameById(playerId);
@@ -1850,7 +1859,8 @@ public class PlanetCommand extends CommandAPICommand {
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS.getValue(),
                 Placeholder.parsed("player", playerName),
-                Placeholder.parsed("amount", String.valueOf(amount))
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
         );
         final String sound = "planet-bank-withdraw-notify-members";
 
@@ -1886,7 +1896,7 @@ public class PlanetCommand extends CommandAPICommand {
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.getValue(),
                 Placeholder.parsed("amount", String.valueOf(amount)),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance - amount))
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
         ));
 
         sounds.get("planet-bank-withdraw-success").play(sender);
@@ -1904,21 +1914,24 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static void handlePlayerPlanetBankWithdraw(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
+        final UUID playerId = sender.getUniqueId();
+
+        if (!MLPEconomyType.MONEY.deposit(playerId, BigDecimal.valueOf(amount)).transactionSuccess())
+            return;
+
         if (!planetData.withdrawFromPlanetBank(amount)) {
             notEnoughFundsToWithdrawFromBank(sender, planetData.getPlanetBankBalance());
             return;
         }
 
         final UUID planetId = planetData.getPlanetId();
-        final UUID playerId = sender.getUniqueId();
-
-        MLPEconomyType.MONEY.deposit(playerId, BigDecimal.valueOf(amount));
 
         notifyMembersAboutPlanetBankWithdraw(
                 planetId,
                 planetData.getMembersUUIDs(true),
                 playerId,
-                amount
+                amount,
+                planetData.getPlanetBankBalance()
         );
 
         notifySenderAboutPlanetBankWithdraw(
@@ -1932,7 +1945,8 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull UUID playerId,
-            long amount
+            long amount,
+            long planetBankBalance
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final String playerName = playerManager.getPlayerNameById(playerId);
@@ -1942,7 +1956,8 @@ public class PlanetCommand extends CommandAPICommand {
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS.getValue(),
                 Placeholder.parsed("player", playerName),
-                Placeholder.parsed("amount", String.valueOf(amount))
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
         );
         final String sound = "planet-bank-deposit-notify-members";
 
@@ -1985,20 +2000,23 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static void handlePlayerPlanetBankDeposit(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
+        final UUID playerId = sender.getUniqueId();
+
+        if (!MLPEconomyType.MONEY.withdraw(playerId, BigDecimal.valueOf(amount)).transactionSuccess())
+            return;
         if (!planetData.depositToPlanetBank(amount)) {
             notEnoughFundsToDepositToBank(sender, amount);
             return;
         }
-        MLPEconomyType.MONEY.withdraw(sender.getUniqueId(), BigDecimal.valueOf(amount));
 
         final UUID planetId = planetData.getPlanetId();
-        final UUID playerId = sender.getUniqueId();
 
         notifyMembersAboutPlanetBankDeposit(
                 planetId,
                 planetData.getMembersUUIDs(true),
                 playerId,
-                amount
+                amount,
+                planetData.getPlanetBankBalance()
         );
 
         notifySenderAboutPlanetBankDeposit(sender, planetData.getPlanetBankBalance(), amount);
