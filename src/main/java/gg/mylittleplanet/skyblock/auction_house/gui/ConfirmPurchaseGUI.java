@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -70,7 +71,7 @@ public class ConfirmPurchaseGUI extends ChestGui {
 
             INSTANCE.getAuctionHouseManager().removeItem(this.item, result -> {
                 if (result) {
-                    INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingPurchaseEvent(item, player.getUniqueId()));
+                    INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingPurchaseEvent(item, player.getUniqueId(), player.getName()));
                     player.getInventory().addItem(this.item.getItemStack());
                     player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
                             Placeholder.parsed("price", this.item.getFormattedPrice()),
@@ -87,14 +88,18 @@ public class ConfirmPurchaseGUI extends ChestGui {
                     final String sound = "auction-item-sold";
                     final Player seller = Bukkit.getPlayer(this.item.getSellerId());
 
-                    if (seller == null) {
+                    if (seller != null) {
+                        seller.sendMessage(message);
+                        this.sound.get(sound).play(seller);
+                        return;
+                    }
+
+                    final RemotePlayerData data = INSTANCE.getPlayerManager().getRemotePlayerData(sellerId);
+                    if (data == null) {
                         final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), this.item.getSellerId(), MiniMessage.miniMessage().serialize(message), sound, -1, "auction_item_sold", Map.of());
                         final PlayerDeferredMessagesManager messagesManager = MLPSkyblock.INSTANCE.getPlayerDeferredMessagesManager();
                         messagesManager.addValue(this.item.getSellerId(), deferredMessage);
                         messagesManager.saveAction();
-                    }else{
-                        seller.sendMessage(message);
-                        this.sound.get(sound).play(seller);
                     }
 
                     return;

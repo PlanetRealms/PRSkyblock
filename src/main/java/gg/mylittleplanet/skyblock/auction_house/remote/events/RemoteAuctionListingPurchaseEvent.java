@@ -17,4 +17,5 @@ import java.util.UUID;
 public class RemoteAuctionListingPurchaseEvent extends RemoteEvent {
     private final @NotNull AuctionHouseItem item;
     private final @NotNull UUID buyerId;
+    private final @NotNull String buyerName;
 }

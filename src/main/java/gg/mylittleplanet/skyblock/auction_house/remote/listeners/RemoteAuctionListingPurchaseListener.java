@@ -4,6 +4,12 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListingPurchaseEvent;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(eventType = RemoteAuctionListingPurchaseEvent.class)
@@ -12,5 +18,16 @@ public class RemoteAuctionListingPurchaseListener implements EventSubscriber<Rem
     @Override
     public void onEvent(@NotNull RemoteAuctionListingPurchaseEvent event) throws Throwable {
         MLPSkyblock.INSTANCE.getAuctionHouseManager().removeFromCache(event.getItem().getAuctionId());
+        final Player seller = Bukkit.getPlayer(event.getItem().getSellerId());
+
+        if (seller != null) {
+            final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
+                    Placeholder.parsed("player", event.getBuyerName()),
+                    Placeholder.parsed("price", event.getItem().getFormattedPrice()));
+
+            seller.sendMessage(message);
+
+            MLPSkyblock.INSTANCE.getSounds().get("auction-item-sold").play(seller);
+        }
     }
 }
