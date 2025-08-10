@@ -15,6 +15,7 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
+import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
@@ -37,6 +38,7 @@ import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigMan
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -112,6 +114,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
+    private RemotePlayerManager remotePlayerManager;
+    private AuctionHistoryManager auctionHistoryManager;
 
     @Override
     public void onLoad() {
@@ -227,11 +231,13 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
         this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
+        this.remotePlayerManager = new RemotePlayerManager();
         this.planetManager = new PlanetManager(this);
         this.remoteServerMessenger = new RemoteServerMessenger(this);
         this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
+        this.auctionHistoryManager = new AuctionHistoryManager(this, mongoDatastore);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -294,8 +300,9 @@ public final class MLPSkyblock extends JavaPlugin {
     private void loadData() {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
-        this.auctionHouseManager.loadAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
+            this.auctionHouseManager.loadAction();
+            this.auctionHistoryManager.loadAction();
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
             this.playerManager.loadAllPlayerNames();

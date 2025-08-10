@@ -5,9 +5,9 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Represents an event that is triggered when a remote player joins the server.
- * The old player name will be null if the player is joining for the first time.
- * It might also be same as the new player name if the player has not changed their name.
+ * Represents an event that is triggered when MLPPlayer is updated on a remote server.
+ * This is triggered from the server that modifies the player and currently holds the data,
+ * and sends it out to other servers to update their remote player data.
  */
 @Getter
 public class RemotePlayerDataModifyEvent extends RemotePlayerEvent {

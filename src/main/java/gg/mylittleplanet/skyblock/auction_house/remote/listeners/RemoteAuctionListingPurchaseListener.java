@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.auction_house.remote.listeners;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryItem;
 import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListingPurchaseEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -17,12 +18,14 @@ public class RemoteAuctionListingPurchaseListener implements EventSubscriber<Rem
 
     @Override
     public void onEvent(@NotNull RemoteAuctionListingPurchaseEvent event) throws Throwable {
-        MLPSkyblock.INSTANCE.getAuctionHouseManager().removeFromCache(event.getItem().getAuctionId());
-        final Player seller = Bukkit.getPlayer(event.getItem().getSellerId());
+        final AuctionHistoryItem item = event.getItem();
+        MLPSkyblock.INSTANCE.getAuctionHouseManager().removeFromCache(item.getAuctionId());
+        MLPSkyblock.INSTANCE.getAuctionHistoryManager().addToCache(item);
+        final Player seller = Bukkit.getPlayer(item.getSellerId());
 
         if (seller != null) {
             final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
-                    Placeholder.parsed("player", event.getBuyerName()),
+                    Placeholder.parsed("player", item.getBuyerName() == null ? "N/A" : item.getBuyerName()),
                     Placeholder.parsed("price", event.getItem().getFormattedPrice()));
 
             seller.sendMessage(message);

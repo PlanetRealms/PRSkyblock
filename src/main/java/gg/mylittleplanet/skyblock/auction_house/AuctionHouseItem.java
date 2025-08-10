@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.auction_house;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import lombok.*;
 import org.bukkit.inventory.ItemStack;
@@ -21,7 +21,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class AuctionHouseItem {
 
-    private transient final DecimalFormat BALANCE_FORMAT = new DecimalFormat(MLPConfig.Auctions.DECIMAL_FORMAT.getValue());
+    private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.getValue());
 
     @Id
     private @NotNull UUID auctionId;
