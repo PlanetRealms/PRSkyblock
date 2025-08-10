@@ -25,14 +25,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CollectionBinGUI extends ChestGui {
+public class AuctionCollectionBinGUI extends ChestGui {
 
     private final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
     private final PaginatedPane itemsPane = new PaginatedPane(0, 0, 9, 5, Pane.Priority.LOW);
     private final StaticPane optionsPane = new StaticPane(0, 5, 9, 1);
 
     private final @NotNull MLPPlayer player;
-    public CollectionBinGUI(@NotNull MLPPlayer player) {
+    public AuctionCollectionBinGUI(@NotNull MLPPlayer player) {
         super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.COLLECTION_BIN_GUI_TITLE.getValue())));
         this.player = player;
         this.initialize();

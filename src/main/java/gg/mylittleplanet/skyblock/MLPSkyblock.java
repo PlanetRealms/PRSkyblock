@@ -45,6 +45,8 @@ import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
 import gg.mylittleplanet.skyblock.shop.config.ShopConfigManager;
+import gg.mylittleplanet.skyblock.trade.TradeManager;
+import gg.mylittleplanet.skyblock.trade.requests.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -120,6 +122,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private CommandForwardsManager commandForwardsManager;
     private RemotePlayerManager remotePlayerManager;
     private AuctionHistoryManager auctionHistoryManager;
+    private TradeManager tradeManager;
+    private TradeRequestManager tradeRequestManager;
 
     @Override
     public void onLoad() {
@@ -247,6 +251,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);
         this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
         this.auctionHistoryManager = new AuctionHistoryManager(this, mongoDatastore);
+        this.tradeManager = new TradeManager();
+        this.tradeRequestManager = new TradeRequestManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

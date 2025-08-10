@@ -7,10 +7,10 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
+import gg.mylittleplanet.skyblock.auction_house.gui.AuctionCollectionBinGUI;
+import gg.mylittleplanet.skyblock.auction_house.gui.AuctionConfirmListingGUI;
 import gg.mylittleplanet.skyblock.auction_house.gui.AuctionHistoryGUI;
 import gg.mylittleplanet.skyblock.auction_house.gui.AuctionHouseGUI;
-import gg.mylittleplanet.skyblock.auction_house.gui.CollectionBinGUI;
-import gg.mylittleplanet.skyblock.auction_house.gui.ConfirmListingGUI;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -63,7 +63,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
 
     private void onBin(Player player, CommandArguments args) {
         final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
-        new CollectionBinGUI(mlpPlayer).show(player);
+        new AuctionCollectionBinGUI(mlpPlayer).show(player);
     }
 
     private void onMenu(Player player, CommandArguments args) {
@@ -91,7 +91,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
             return;
         }
 
-        new ConfirmListingGUI(itemStack, money).show(player);
+        new AuctionConfirmListingGUI(itemStack, money).show(player);
     }
 
     private int getMaxAuctionSlots(@NotNull Player player) {

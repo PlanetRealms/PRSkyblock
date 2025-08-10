@@ -30,7 +30,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class ConfirmPurchaseGUI extends ChestGui {
+public class AuctionConfirmPurchaseGUI extends ChestGui {
 
     private final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
     private final MLPSounds sound = MLPSkyblock.INSTANCE.getSounds();
@@ -41,7 +41,7 @@ public class ConfirmPurchaseGUI extends ChestGui {
 
     private final PatternPane pane = new PatternPane(0, 0, 9, 1, this.pattern);
 
-    public ConfirmPurchaseGUI(@NotNull AuctionHouseItem item) {
+    public AuctionConfirmPurchaseGUI(@NotNull AuctionHouseItem item) {
         super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_PURCHASE_GUI_TITLE.getValue())));
         this.item = item;
         this.initialize();

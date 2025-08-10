@@ -70,7 +70,7 @@ public class AuctionHouseGUI extends ChestGui {
                         new MyAuctionItemsGUI(this.player).show(event.getWhoClicked())))), 0, 0);
         this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.COLLECTION_BIN_ITEM.build(), event ->
                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new CollectionBinGUI(this.player).show(event.getWhoClicked())))), 1, 0);
+                        new AuctionCollectionBinGUI(this.player).show(event.getWhoClicked())))), 1, 0);
         this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.REFRESH_ITEM.build(), event ->
                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                         new AuctionHouseGUI(this.player, this.searchTerm).show(event.getWhoClicked())))), 4, 0);
@@ -104,7 +104,7 @@ public class AuctionHouseGUI extends ChestGui {
 
         return new GuiItem(new ItemBuilder(item.getItemStack()).appendLore(lore).build(), event -> {
             final Player player = (Player) event.getWhoClicked();
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new ConfirmPurchaseGUI(item).show(player)));
+            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new AuctionConfirmPurchaseGUI(item).show(player)));
         });
     }
 }
