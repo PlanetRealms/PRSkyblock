@@ -24,6 +24,8 @@ public class BlocksBrokenSource extends PlanetPointsSource<BlocksBrokenContext> 
 
     @Override
     public int getTotalPoints() {
+        // FIXME right not all the blocks just give one point, we should change this
+        //   with a config values
         return blocksBroken.values().stream()
                 .mapToInt(Integer::intValue)
                 .sum();
