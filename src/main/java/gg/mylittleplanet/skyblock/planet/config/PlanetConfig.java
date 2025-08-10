@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsGUIConfig;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsGUIConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.config.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeConfig;
 import org.jetbrains.annotations.NotNull;
 
 /**

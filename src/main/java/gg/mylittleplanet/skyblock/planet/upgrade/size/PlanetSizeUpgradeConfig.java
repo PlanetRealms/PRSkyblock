@@ -1,6 +1,5 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.config;
+package gg.mylittleplanet.skyblock.planet.upgrade.size;
 
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +19,7 @@ public final class PlanetSizeUpgradeConfig {
      *
      * @return the maximum size of the planet
      */
-    public int getMaxSize() {
+    public int getMaxUpgrade() {
         return upgrades.size();
     }
 }

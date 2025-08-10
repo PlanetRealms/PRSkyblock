@@ -6,8 +6,11 @@ import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirementContext;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -22,7 +25,7 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetSizeUpgradeGUI extends ChestGui {
+public class PlanetUpgradeGUI extends ChestGui {
     private final StaticPane staticPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -31,7 +34,7 @@ public class PlanetSizeUpgradeGUI extends ChestGui {
     private final PlanetInstance planetInstance;
     private final PlanetSizeUpgrade nextUpgrade;
 
-    public PlanetSizeUpgradeGUI(@NotNull MLPPlayer player, @NotNull PlanetInstance planetInstance, @NotNull PlanetSizeUpgrade nextUpgrade) {
+    public PlanetUpgradeGUI(@NotNull MLPPlayer player, @NotNull PlanetInstance planetInstance) {
         super(
                 3,
                 ComponentHolder.of(ColorUtils.color(
@@ -41,7 +44,10 @@ public class PlanetSizeUpgradeGUI extends ChestGui {
 
         this.player = player;
         this.planetInstance = planetInstance;
-        this.nextUpgrade = nextUpgrade;
+
+        final PlanetData planetData = planetInstance.getPlanetData();
+        final PlanetConfig config = planetData.getPlanetConfig();
+        this.nextUpgrade = config.sizeUpgrades().getUpgrades().get(planetData.getPlanetUpgrade() + 1);
 
         this.staticPane = new StaticPane(4, 1, 1, 1, Pane.Priority.NORMAL);
 
@@ -51,18 +57,23 @@ public class PlanetSizeUpgradeGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        staticPane.addItem(this.getUpgradeButton(), 0, 0);
+        staticPane.addItem(this.getSizeUpgradeButton(), 0, 0);
 
         this.addPane(staticPane);
     }
 
 
-    private GuiItem getUpgradeButton() {
+    private GuiItem getSizeUpgradeButton() {
         final PlanetRequirementContext context = new PlanetRequirementContext(player, planetInstance);
 
         return new GuiItem(
                 nextUpgrade.itemBuilder().clone()
-                        .setTagResolvers(this.parseRequirementPlaceholders(context).toArray(TagResolver[]::new))
+                        .setTagResolvers(this.parseRequirementPlaceholders(
+                                                context,
+                                                nextUpgrade.requirements()
+                                        )
+                                        .toArray(TagResolver[]::new)
+                        )
                         .build(),
                 event -> {
                     event.setCancelled(true);
@@ -76,15 +87,25 @@ public class PlanetSizeUpgradeGUI extends ChestGui {
         );
     }
 
-    private List<TagResolver> parseRequirementPlaceholders(PlanetRequirementContext context) {
+    private GuiItem getMemberSizeUpgradeButton() {
+        // FIXME finish
+        return null;
+    }
+
+    private GuiItem getBankSizeUpgradeButton() {
+        // FIXME finish
+        return null;
+    }
+
+    private List<TagResolver> parseRequirementPlaceholders(PlanetRequirementContext context, List<ActionRequirement> requirements) {
         final List<TagResolver> resolvers = new ArrayList<>();
 
-        for (int i = 0; i < nextUpgrade.requirements().size(); i++) {
+        for (int i = 0; i < requirements.size(); i++) {
             resolvers.add(Placeholder.component(
                     "requirement_" + (i + 1),
-                    nextUpgrade.requirements().get(i).isMet(context)
-                            ? ColorUtils.color(nextUpgrade.requirements().get(i).getMetDescription())
-                            : ColorUtils.color(nextUpgrade.requirements().get(i).getNotMetDescription())
+                    requirements.get(i).isMet(context)
+                            ? ColorUtils.color(requirements.get(i).getMetDescription())
+                            : ColorUtils.color(requirements.get(i).getNotMetDescription())
             ));
         }
 

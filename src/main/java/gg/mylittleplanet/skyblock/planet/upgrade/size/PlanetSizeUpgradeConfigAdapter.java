@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.config;
+package gg.mylittleplanet.skyblock.planet.upgrade.size;
 
 import com.google.gson.*;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
@@ -7,7 +7,6 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementFactory;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;

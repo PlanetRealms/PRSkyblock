@@ -15,9 +15,9 @@ import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
-import gg.mylittleplanet.skyblock.planet.upgrade.config.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade.Result;
+import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirementContext;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -111,7 +111,7 @@ public class PlanetInstance {
         final PlanetSizeUpgradeConfig upgradeConfig = config.sizeUpgrades();
         final int nextUpgrade = planetData.getPlanetUpgrade() + 1;
 
-        if (nextUpgrade > upgradeConfig.getMaxSize())
+        if (nextUpgrade > upgradeConfig.getMaxUpgrade())
             return CompletableFuture.completedFuture(Result.MAX_SIZE_REACHED);
 
         final PlanetSizeUpgrade upgrade = upgradeConfig.getUpgrades().get(nextUpgrade);
