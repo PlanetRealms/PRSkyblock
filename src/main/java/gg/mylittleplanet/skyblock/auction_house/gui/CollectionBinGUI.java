@@ -10,7 +10,7 @@ import gg.mylittleplanet.IF.pane.component.PagingButtons;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
@@ -47,15 +47,16 @@ public class CollectionBinGUI extends ChestGui {
         this.itemsPane.populateWithGuiItems(items);
         this.addPane(this.itemsPane);
 
-        this.optionsPane.addItem(new GuiItem(MLPConfig.Auctions.RETURN_ITEM.build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player).show(event.getWhoClicked())))), 0, 0);
+        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.RETURN_ITEM.build(), event ->
+                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player, null).show(event.getWhoClicked())))), 0, 0);
         this.optionsPane.addItem(this.getClaimAllButton(), 4, 0);
+        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.INFO_ITEM.build()), 8, 0);
         this.addPane(this.optionsPane);
 
 
         final PagingButtons pagingButtons = new PagingButtons(Slot.fromXY(3, 5), 3, this.itemsPane);
-        pagingButtons.setBackwardButton(new GuiItem(MLPConfig.Auctions.PREVIOUS_PAGE.build()));
-        pagingButtons.setForwardButton(new GuiItem(MLPConfig.Auctions.NEXT_PAGE.build()));
+        pagingButtons.setBackwardButton(new GuiItem(AuctionHouseConfig.PREVIOUS_PAGE.build()));
+        pagingButtons.setForwardButton(new GuiItem(AuctionHouseConfig.NEXT_PAGE.build()));
         pagingButtons.setPriority(Pane.Priority.HIGH);
 
         this.addPane(pagingButtons);
@@ -80,7 +81,7 @@ public class CollectionBinGUI extends ChestGui {
     }
 
     private GuiItem getClaimAllButton() {
-        return new GuiItem(MLPConfig.Auctions.CLAIM_ALL_ITEM.build(), event -> {
+        return new GuiItem(AuctionHouseConfig.CLAIM_ALL_ITEM.build(), event -> {
             final Player player = (Player) event.getWhoClicked();
 
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));

@@ -7,6 +7,7 @@ import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListingAddEvent;
 import gg.mylittleplanet.skyblock.auction_house.tasks.ExpiringCheckTask;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -18,7 +19,7 @@ import java.util.function.Consumer;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
- * MongoDB-backed manager for PlanetData entities using Morphia.
+ * MongoDB-backed manager for AuctionHouseItem entities using Morphia.
  */
 public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseItem> {
 
@@ -50,14 +51,14 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         this.getModifiedKeys().remove(item.getAuctionId());
     }
 
-    public void addItem(@NotNull AuctionHouseItem item) {
+    public void addItemAsync(@NotNull AuctionHouseItem item) {
         this.addToCache(item);
 
         INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingAddEvent(item));
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(item)));
     }
 
-    public void removeItem(@NotNull AuctionHouseItem item, @NotNull Consumer<Boolean> callback) {
+    public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<Boolean> callback) {
         super.removeFromCache(item.getAuctionId());
         final Object id = this.getKeyToId().apply(item.getAuctionId());
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
@@ -66,6 +67,12 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
                     .delete();
             callback.accept(result.getDeletedCount() == 1);
         }));
+    }
+
+    public int getCurrentAuctions(@NotNull MLPPlayer player) {
+        return Math.toIntExact(player.getExpiredItems().size() + this.getValues().stream()
+                .filter(auction -> auction.getSellerId().equals(player.getPlayerId()))
+                .count());
     }
 
 
