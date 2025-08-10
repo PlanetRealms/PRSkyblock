@@ -42,7 +42,7 @@ public class ExpiringCheckTask extends AbstractTask {
         final AuctionHouseManager auctionHouseManager = MLPSkyblock.INSTANCE.getAuctionHouseManager();
         auctionHouseManager.getValues().stream()
                 .filter(AuctionHouseItem::isExpired)
-                .forEach(item -> auctionHouseManager.removeItem(item, success -> {
+                .forEach(item -> auctionHouseManager.removeItemAsync(item, success -> {
                     if (success) {
                         final UUID sellerId = item.getSellerId();
                         final Player player = Bukkit.getPlayer(sellerId);

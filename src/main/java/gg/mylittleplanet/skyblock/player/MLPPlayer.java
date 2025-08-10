@@ -72,20 +72,20 @@ public class MLPPlayer {
 
     public void setMoney(long money) {
         this.money = money;
-        this.postChange();
+        this.postRemoteChange();
     }
 
     public void setStars(long stars) {
         this.stars = stars;
-        this.postChange();
+        this.postRemoteChange();
     }
 
     public void setExp(long exp) {
         this.exp = exp;
-        this.postChange();
+        this.postRemoteChange();
     }
 
-    public void postChange() {
+    public void postRemoteChange() {
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));

@@ -74,7 +74,7 @@ public class ConfirmPurchaseGUI extends ChestGui {
                 return;
             }
 
-            INSTANCE.getAuctionHouseManager().removeItem(this.item, result -> {
+            INSTANCE.getAuctionHouseManager().removeItemAsync(this.item, result -> {
                 if (result) {
                     economyType.withdraw(player.getUniqueId(), price);
                     player.getInventory().addItem(this.item.getItemStack());
@@ -84,7 +84,7 @@ public class ConfirmPurchaseGUI extends ChestGui {
                     this.sound.get("auction-item-purchased").play(player);
 
                     economyType.deposit(sellerId, price);
-                    INSTANCE.getAuctionHistoryManager().createHistory(item, player.getUniqueId());
+                    INSTANCE.getAuctionHistoryManager().createHistoryAsync(item, player.getUniqueId());
 
                     final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
                             Placeholder.parsed("player", player.getName()),

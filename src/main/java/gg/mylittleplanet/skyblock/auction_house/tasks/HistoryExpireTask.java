@@ -29,6 +29,6 @@ public class HistoryExpireTask extends AbstractTask {
         final AuctionHistoryManager auctionHistoryManager = MLPSkyblock.INSTANCE.getAuctionHistoryManager();
         auctionHistoryManager.getValues().stream()
                 .filter(AuctionHistoryItem::isExpired)
-                .forEach(auctionHistoryManager::removeItem);
+                .forEach(auctionHistoryManager::removeItemAsync);
     }
 }

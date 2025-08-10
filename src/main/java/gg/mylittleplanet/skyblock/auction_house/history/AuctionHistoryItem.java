@@ -19,8 +19,8 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class AuctionHistoryItem {
 
-    @Getter(value = AccessLevel.NONE) private transient final int EXPIRE_TIME = AuctionHouseConfig.KEEP_HISTORY_TIME.getValue();
-    @Getter(value = AccessLevel.NONE) private transient final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.getValue());
+    private static final int EXPIRE_TIME = AuctionHouseConfig.KEEP_HISTORY_TIME.getValue();
+    private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.getValue());
 
     @Id
     private @NotNull UUID auctionId;

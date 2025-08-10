@@ -51,14 +51,14 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         this.getModifiedKeys().remove(item.getAuctionId());
     }
 
-    public void addItem(@NotNull AuctionHouseItem item) {
+    public void addItemAsync(@NotNull AuctionHouseItem item) {
         this.addToCache(item);
 
         INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingAddEvent(item));
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(item)));
     }
 
-    public void removeItem(@NotNull AuctionHouseItem item, @NotNull Consumer<Boolean> callback) {
+    public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<Boolean> callback) {
         super.removeFromCache(item.getAuctionId());
         final Object id = this.getKeyToId().apply(item.getAuctionId());
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {

@@ -49,7 +49,7 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
         this.getModifiedKeys().remove(item.getAuctionId());
     }
 
-    public void createHistory(@NotNull AuctionHouseItem item, @NotNull UUID buyerId) {
+    public void createHistoryAsync(@NotNull AuctionHouseItem item, @NotNull UUID buyerId) {
         final AuctionHistoryItem historyItem = new AuctionHistoryItem(
                 item.getAuctionId(),
                 item.getSellerId(),
@@ -65,7 +65,7 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(historyItem)));
     }
 
-    public void removeItem(@NotNull AuctionHistoryItem item) {
+    public void removeItemAsync(@NotNull AuctionHistoryItem item) {
         super.removeFromCache(item.getAuctionId());
         final Object id = this.getKeyToId().apply(item.getAuctionId());
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->

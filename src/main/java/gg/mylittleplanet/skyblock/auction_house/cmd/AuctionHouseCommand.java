@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.auction_house.gui.CollectionBinGUI;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -34,7 +35,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
         this.executesPlayer(this::onMenu)
                 .withSubcommand(new CommandAPICommand("sell")
                         .withArguments(
-                                new StringArgument("price")
+                                new FormattedLongArgument("price")
                         ).executesPlayer(this::onSell))
                 .withSubcommand(new CommandAPICommand("bin")
                         .executesPlayer(this::onBin))
@@ -86,7 +87,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
             return;
         }
 
-        final long money = this.parseMoney(args.getUnchecked(0));
+        final long money = args.getUnchecked(0);
         if (money <= 0) {
             player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVALID_PRICE.getValue()));
             return;
@@ -101,7 +102,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
         );
 
         player.getInventory().setItemInMainHand(null);
-        this.auctionHouseManager.addItem(item);
+        this.auctionHouseManager.addItemAsync(item);
         player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CREATED.getValue(),
                 Placeholder.parsed("price", item.getFormattedPrice())));
     }
@@ -116,30 +117,5 @@ public class AuctionHouseCommand extends CommandAPICommand {
 
     private int getMaxAuctionSlots(@NotNull Player player) {
         return PermissionUtils.getAmount(player, "mlp.player.auctions", AuctionHouseConfig.DEFAULT_AUCTION_LIMIT.getValue());
-    }
-
-    private long parseMoney(@NotNull String value) {
-        // try parsing it as a long first
-        long amount;
-        try {
-            amount = Long.parseLong(value);
-        } catch (Exception exception) {
-            try {
-                long multiplier = 1L;
-                String lowerCaseValue = value.toLowerCase();
-
-                if (lowerCaseValue.endsWith("k")) multiplier = 1000L;
-                if (lowerCaseValue.endsWith("m")) multiplier = 1000000L;
-                if (lowerCaseValue.endsWith("b")) multiplier = 1000000000L;
-                if (lowerCaseValue.endsWith("t")) multiplier = 1000000000000L;
-                if (lowerCaseValue.endsWith("q")) multiplier = 1000000000000000L;
-
-                amount = (long)Double.parseDouble(value.substring(0, value.length() - 1)) * multiplier;
-            }catch (Exception e) {
-                return 0L;
-            }
-        }
-
-        return amount;
     }
 }

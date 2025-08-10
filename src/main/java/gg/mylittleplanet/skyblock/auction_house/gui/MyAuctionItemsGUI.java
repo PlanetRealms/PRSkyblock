@@ -84,7 +84,7 @@ public class MyAuctionItemsGUI extends ChestGui {
                 .appendLore(lore).build(), event -> {
             final Player player = (Player) event.getWhoClicked();
 
-            this.auctionHouseManager.removeItem(item, result -> {
+            this.auctionHouseManager.removeItemAsync(item, result -> {
                 if (result) {
                     this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
                     player.getInventory().addItem(item.getItemStack());
