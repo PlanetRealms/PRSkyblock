@@ -15,7 +15,8 @@ import java.util.logging.Level;
 
 public class ShopConfigManager extends SavingDataMapManager<String, ShopConfig> {
     private static final List<String> DEFAULT_FILES = List.of(
-            "star_shop.json"
+            "star_shop.json",
+            "xp_shop.json"
     );
     
     public ShopConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

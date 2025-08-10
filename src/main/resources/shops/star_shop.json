@@ -31,9 +31,7 @@
           "<color:#ab5641>Test item lore line 1</color>",
           "<color:#ab5641>Test item lore line 2</color>",
           "",
-          "<requirement_1>",
-          "<requirement_2>",
-          "<requirement_3>"
+          "<requirement_1>"
         ]
       },
       "requirements": [
@@ -49,7 +47,8 @@
         }
       ],
       "actions": [
-        "COMMAND:give <player> diamond 1"
+        "COMMAND:give <player> diamond 1",
+        "COMMAND:adminplayer <player> stars remove 1000"
       ]
     }
   ]

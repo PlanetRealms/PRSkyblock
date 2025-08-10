@@ -1,0 +1,55 @@
+{
+  "title": "<bold><light_purple>Star Shop</light_purple></bold>",
+  "pattern": [
+    "232323232",
+    "111111111",
+    "100000001",
+    "111111111",
+    "232323232"
+  ],
+  "buttonMappings": {
+    "3": {
+      "material": "PURPLE_STAINED_GLASS_PANE",
+      "display": ""
+    },
+    "2": {
+      "material": "PINK_STAINED_GLASS_PANE",
+      "display": ""
+    },
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": [
+    {
+      "slot": 12,
+      "itemBuilder": {
+        "material": "DIAMOND",
+        "display": "<color:#ab5641>Test item</color>",
+        "lore": [
+          "<color:#ab5641>Test item lore line 1</color>",
+          "<color:#ab5641>Test item lore line 2</color>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "requirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "STARS",
+          "amount": 1000,
+          "metDescription": "<green>✔ 1000 Stars",
+          "notMetDescription": "<red>✘ 1000 Stars",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need 1000 Stars to buy this item."
+          ]
+        }
+      ],
+      "actions": [
+        "COMMAND:give <player> diamond 1",
+        "COMMAND:adminplayer <player> stars remove 1000"
+      ]
+    }
+  ]
+}

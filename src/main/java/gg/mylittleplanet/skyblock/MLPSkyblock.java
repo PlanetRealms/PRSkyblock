@@ -15,6 +15,7 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
+import gg.mylittleplanet.skyblock.cmd.CommandForwardsManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
@@ -114,6 +115,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
     private ShopConfigManager shopConfigManager;
+    private CommandForwardsManager commandForwardsManager;
 
     @Override
     public void onLoad() {
@@ -139,6 +141,9 @@ public final class MLPSkyblock extends JavaPlugin {
         // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
         this.initializeMessageQueue().thenAccept(unused -> {
             this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
+
+            this.commandForwardsManager.loadAction(true);
+
             // automatically puts the bukkit listeners into the listeners set
             // and the remote listeners into the local event registry
             MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
@@ -235,6 +240,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
         this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);
+        this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

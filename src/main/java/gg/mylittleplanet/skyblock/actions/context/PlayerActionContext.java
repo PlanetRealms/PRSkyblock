@@ -23,6 +23,6 @@ public class PlayerActionContext extends ActionContext {
         final Player player = this.player.getOnlinePlayer();
         // technically "<entity_name>" is already a placeholder but this is clearer for the user since it's consistent
         // with other placeholders
-        runtimePlaceholders.put("player", player.getName());
+        runtimePlaceholders.put("<player>", player.getName());
     }
 }
