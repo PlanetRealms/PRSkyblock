@@ -47,7 +47,7 @@ public class PlanetUpgradeGUI extends ChestGui {
 
         final PlanetData planetData = planetInstance.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
-        this.nextUpgrade = config.sizeUpgrades().getUpgrades().get(planetData.getPlanetUpgrade() + 1);
+        this.nextUpgrade = config.sizeUpgrades().get(planetData.getPlanetSizeUpgrade() + 1);
 
         this.staticPane = new StaticPane(4, 1, 1, 1, Pane.Priority.NORMAL);
 

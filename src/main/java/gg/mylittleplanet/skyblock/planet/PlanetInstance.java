@@ -109,12 +109,12 @@ public class PlanetInstance {
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetSizeUpgradeConfig upgradeConfig = config.sizeUpgrades();
-        final int nextUpgrade = planetData.getPlanetUpgrade() + 1;
+        final int nextUpgrade = planetData.getPlanetSizeUpgrade() + 1;
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade())
             return CompletableFuture.completedFuture(PlanetUpgradeResult.MAX_SIZE_REACHED);
 
-        final PlanetSizeUpgrade upgrade = upgradeConfig. getUpgrades().get(nextUpgrade);
+        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
 
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
 
@@ -160,7 +160,7 @@ public class PlanetInstance {
                 }
             }
 
-            planetData.setPlanetUpgrade(planetData.getPlanetUpgrade() + 1);
+            planetData.setPlanetSizeUpgrade(planetData.getPlanetSizeUpgrade() + 1);
             future.complete(PlanetUpgradeResult.SUCCESS);
         }));
 

@@ -4,14 +4,13 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
+import java.util.HashMap;
 
 @Getter
 @RequiredArgsConstructor
-public abstract class PlanetUpgradeConfig<T> {
-    private final @NotNull Map<@NotNull Integer, @NotNull T> upgrades;
+public abstract class PlanetUpgradeConfig<T> extends HashMap<@NotNull Integer, @NotNull T> {
 
     public int getMaxUpgrade() {
-        return upgrades.size();
+        return this.size();
     }
 }

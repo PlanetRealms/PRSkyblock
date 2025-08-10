@@ -29,8 +29,10 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
     public PlanetSizeUpgradeConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
 
+        final JsonObject mapObject = jsonObject.getAsJsonObject("map");
+
         final Map<Integer, PlanetSizeUpgrade> upgrades = new HashMap<>();
-        for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet()) {
+        for (Map.Entry<String, JsonElement> entry : mapObject.entrySet()) {
             final int level = Integer.parseInt(entry.getKey());
             final JsonObject upgradeJson = entry.getValue().getAsJsonObject();
             final String schematicFile = upgradeJson.get("schematicFile").getAsString();
@@ -69,6 +71,9 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
             upgrades.put(level, new PlanetSizeUpgrade(clipboard, itemBuilder, requirements, actionsForInitiator, actionsForMembers));
         }
 
-        return new PlanetSizeUpgradeConfig(upgrades);
+        final PlanetSizeUpgradeConfig config = new PlanetSizeUpgradeConfig();
+        config.putAll(upgrades);
+
+        return config;
     }
 }
