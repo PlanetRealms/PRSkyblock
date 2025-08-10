@@ -17,12 +17,4 @@ public record PlanetSizeUpgrade(@NotNull Clipboard schematic,
                                 @NotNull List<@NotNull String> actionsForInitiator,
                                 @NotNull List<@NotNull String> actionsForMembers
 ) {
-
-    public enum Result {
-        SUCCESS,
-        REQUIREMENTS_NOT_MET,
-        MAX_SIZE_REACHED,
-        FAILED_UNEXPECTED
-    }
-
 }

@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.upgrade.size;
 
+import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
@@ -8,14 +9,13 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
-import gg.mylittleplanet.skyblock.requirement.RequirementFactory;
+import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,25 +54,10 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
                     ConfigItemBuilder.class
             );
 
-            final List<ActionRequirement> requirements = new ArrayList<>();
-            final JsonArray requirementsJson = upgradeJson.getAsJsonArray("requirements");
-            if (requirementsJson != null) {
-                for (JsonElement requirementElement : requirementsJson) {
-                    final JsonObject requirementEntry = requirementElement.getAsJsonObject();
-                    final String requirementType = requirementEntry.get("type").getAsString();
-                    final ActionRequirement<?> requirement = (ActionRequirement<?>) RequirementFactory.createRequirement(
-                            requirementType,
-                            requirementEntry
-                    );
-
-                    if (requirement == null) {
-                        MLPSkyblock.INSTANCE.getLogger().log(Level.WARNING, "Unknown requirement type: " + requirementType);
-                        continue;
-                    }
-
-                    requirements.add(requirement);
-                }
-            }
+            final List<ActionRequirement> requirements = ctx.deserialize(
+                    upgradeJson.getAsJsonArray("requirements"),
+                    new TypeToken<List<Requirement<?>>>() {}.getType()
+            );
 
             final List<String> actionsForInitiator = upgradeJson.getAsJsonArray("actionsForInitiator").asList().stream()
                     .map(JsonElement::getAsString)

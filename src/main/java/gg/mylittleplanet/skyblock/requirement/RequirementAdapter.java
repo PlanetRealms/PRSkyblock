@@ -1,0 +1,66 @@
+package gg.mylittleplanet.skyblock.requirement;
+
+import com.google.gson.*;
+import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.PlanetPointsRequirement;
+import gg.mylittleplanet.skyblock.requirement.player.impl.PlayerEconomyRequirement;
+
+import java.lang.reflect.Type;
+import java.util.List;
+
+@MLPJsonAdapter(value = Requirement.class, hierarchy = true)
+public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonDeserializer<Requirement<?>> {
+    @Override
+    public JsonElement serialize(Requirement<?> src, Type typeOfSrc, JsonSerializationContext ctx) {
+        final JsonObject jsonObject = new JsonObject();
+
+        jsonObject.addProperty("metDescription", src.getMetDescription());
+        jsonObject.addProperty("notMetDescription", src.getNotMetDescription());
+        if (src instanceof ActionRequirement<?> actionRequirement) {
+            jsonObject.add("notMetActions", ctx.serialize(actionRequirement.getNotMetActions()));
+        }
+
+        if (src instanceof PlanetPointsRequirement planetPointsRequirement) {
+            jsonObject.addProperty("type", "PLANET_POINTS");
+            jsonObject.addProperty("source", planetPointsRequirement.getSource().name());
+            jsonObject.addProperty("amount", planetPointsRequirement.getPoints());
+        } else if (src instanceof PlayerEconomyRequirement playerEconomyRequirement) {
+            jsonObject.addProperty("type", "PLAYER_ECONOMY");
+            jsonObject.addProperty("economyType", playerEconomyRequirement.getEconomyType().name());
+            jsonObject.addProperty("amount", playerEconomyRequirement.getAmount());
+        }
+
+        return jsonObject;
+    }
+
+    @Override
+    public Requirement<?> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+        final JsonObject jsonObject = json.getAsJsonObject();
+
+        final String type = jsonObject.get("type").getAsString();
+        final String metDescription = jsonObject.get("metDescription").getAsString();
+        final String notMetDescription = jsonObject.get("notMetDescription").getAsString();
+        final List<String> notMetActions = jsonObject.has("notMetActions")
+                ? jsonObject.getAsJsonArray("notMetActions").asList().stream()
+                .map(JsonElement::getAsString)
+                .toList()
+                : List.of();
+
+        return switch (type.toUpperCase()) {
+            case "PLANET_POINTS": {
+                final PlanetPointsSourceType source = PlanetPointsSourceType.valueOf(jsonObject.get("source").getAsString().toUpperCase());
+                final int points = jsonObject.get("amount").getAsInt();
+                yield new PlanetPointsRequirement(metDescription, notMetDescription, notMetActions, source, points);
+            }
+            case "PLAYER_ECONOMY": {
+                final MLPEconomyType economyType = MLPEconomyType.valueOf(jsonObject.get("economyType").getAsString().toUpperCase());
+                final long amount = jsonObject.get("amount").getAsLong();
+                yield new PlayerEconomyRequirement(metDescription, notMetDescription, notMetActions, economyType, amount);
+            }
+            default:
+                yield null;
+        };
+    }
+}
