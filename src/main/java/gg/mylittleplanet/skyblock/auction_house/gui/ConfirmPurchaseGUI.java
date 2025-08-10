@@ -42,7 +42,7 @@ public class ConfirmPurchaseGUI extends ChestGui {
     private final PatternPane pane = new PatternPane(0, 0, 9, 1, this.pattern);
 
     public ConfirmPurchaseGUI(@NotNull AuctionHouseItem item) {
-        super(1, ComponentHolder.of(ColorUtils.color("Confirm Purchase?")));
+        super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_PURCHASE_GUI_TITLE.getValue())));
         this.item = item;
         this.initialize();
     }

@@ -5,12 +5,12 @@ import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.auction_house.gui.AuctionHistoryGUI;
 import gg.mylittleplanet.skyblock.auction_house.gui.AuctionHouseGUI;
 import gg.mylittleplanet.skyblock.auction_house.gui.CollectionBinGUI;
+import gg.mylittleplanet.skyblock.auction_house.gui.ConfirmListingGUI;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -21,8 +21,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.UUID;
 
 @MLPCommand
 public class AuctionHouseCommand extends CommandAPICommand {
@@ -93,26 +91,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
             return;
         }
 
-        final AuctionHouseItem item = new AuctionHouseItem(
-                this.getRandomId(),
-                player.getUniqueId(),
-                money,
-                itemStack,
-                System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.getValue()
-        );
-
-        player.getInventory().setItemInMainHand(null);
-        this.auctionHouseManager.addItemAsync(item);
-        player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CREATED.getValue(),
-                Placeholder.parsed("price", item.getFormattedPrice())));
-    }
-
-    private @NotNull UUID getRandomId() {
-        UUID uuid = UUID.randomUUID();
-        while (this.auctionHouseManager.has(uuid))
-            uuid = UUID.randomUUID();
-
-        return uuid;
+        new ConfirmListingGUI(itemStack, money).show(player);
     }
 
     private int getMaxAuctionSlots(@NotNull Player player) {

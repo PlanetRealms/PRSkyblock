@@ -40,7 +40,7 @@ public class MyAuctionItemsGUI extends ChestGui {
 
     private final @NotNull MLPPlayer player;
     public MyAuctionItemsGUI(@NotNull MLPPlayer player) {
-        super(6, ComponentHolder.of(ColorUtils.color("My Items")));
+        super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.MY_AUCTION_ITEMS_GUI_TITLE.getValue())));
         this.player = player;
         this.initialize();
     }

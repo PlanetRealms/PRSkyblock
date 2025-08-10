@@ -3,6 +3,14 @@ decimal-format: "###,###.##"
 keep-history-time: 604800000
 default-auction-limit: 3
 
+gui-titles:
+  auction-history: "Auction History"
+  auction-house: "Auction House"
+  collection-bin: "Expired Items"
+  confirm-listing: "Confirm Listing?"
+  confirm-purchase: "Confirm Purchase?"
+  my-auction-items: "My Items"
+
 gui-items:
   return:
     material: CHEST
@@ -20,7 +28,7 @@ gui-items:
     material: LIME_STAINED_GLASS_PANE
     display: "<green><bold>Confirm Purchase"
     lore:
-      - "<gray>Click here to accept this purchase."
+      - "<gray>Click here to accept this purchase for $<price>."
   cancel-purchase:
     material: RED_STAINED_GLASS_PANE
     display: "<red><bold>Cancel Purchase"
@@ -62,3 +70,13 @@ gui-items:
     display: "<yellow><bold>Auction Info"
     lore:
       - "<gray>Sell items with /ah sell <Price>!"
+  accept-listing:
+    material: LIME_STAINED_GLASS_PANE
+    display: "<green><bold>Confirm Listing"
+    lore:
+      - "<gray>Click here to list this item for $<price>."
+  cancel-listing:
+    material: RED_STAINED_GLASS_PANE
+    display: "<red><bold>Cancel Listing"
+    lore:
+      - "<gray>Click here to cancel this listing."

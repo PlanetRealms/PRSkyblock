@@ -33,7 +33,7 @@ public class CollectionBinGUI extends ChestGui {
 
     private final @NotNull MLPPlayer player;
     public CollectionBinGUI(@NotNull MLPPlayer player) {
-        super(6, ComponentHolder.of(ColorUtils.color("Expired Items")));
+        super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.COLLECTION_BIN_GUI_TITLE.getValue())));
         this.player = player;
         this.initialize();
     }
