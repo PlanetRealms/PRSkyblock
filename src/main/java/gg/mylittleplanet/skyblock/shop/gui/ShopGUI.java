@@ -50,7 +50,6 @@ public class ShopGUI extends ChestGui {
         this.config = config;
 
         final int rows = config.pattern().length;
-        System.out.println("ROWS = " + rows);
 
         this.patternPane = new PatternPane(0, 0, 9, rows, Pane.Priority.LOW, new Pattern(config.pattern()));
         this.staticPane = new StaticPane(0, 0, 9, rows, Pane.Priority.NORMAL);
@@ -59,16 +58,15 @@ public class ShopGUI extends ChestGui {
     }
 
     private void initialize() {
-        config.buttonMappings().forEach((key, value) -> {
-            System.out.println("CONFIG BUILDER = " + value);
-            patternPane.bindItem(
-                    key,
-                    new GuiItem(
-                            value.build(),
-                            event -> event.setCancelled(true)
-                    )
-            );
-        });
+        config.buttonMappings().forEach((key, value) ->
+                patternPane.bindItem(
+                        key,
+                        new GuiItem(
+                                value.build(),
+                                event -> event.setCancelled(true)
+                        )
+                )
+        );
 
         config.items().forEach(item -> {
             final int slot = item.slot();
@@ -104,7 +102,6 @@ public class ShopGUI extends ChestGui {
 
                     final PlayerActionContext actionContext = new PlayerActionContext(player);
 
-                    System.out.println("FAILED REQUIREMENT = " + failedRequirement);
                     if (!failedRequirement.isEmpty()) {
                         failedRequirement.forEach(actionRequirement ->
                                 actionManager.runAction(
