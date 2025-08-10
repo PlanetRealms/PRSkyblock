@@ -58,6 +58,8 @@ public class ShopGUI extends ChestGui {
     }
 
     private void initialize() {
+        this.setOnGlobalClick(event -> event.setCancelled(true));
+
         config.buttonMappings().forEach((key, value) ->
                 patternPane.bindItem(
                         key,
@@ -86,7 +88,7 @@ public class ShopGUI extends ChestGui {
         final PlayerRequirementContext context = new PlayerRequirementContext(player);
 
         return new GuiItem(
-                item.itemBuilder()
+                item.itemBuilder().clone()
                         .setTagResolvers(this.parseRequirementPlaceholders(item, context).toArray(TagResolver[]::new))
                         .build(),
                 event -> {

@@ -17,7 +17,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade.Result;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.config.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirementContext;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -104,7 +104,7 @@ public class PlanetInstance {
         return this.getPlanetData().getOnlineMembers(includeOwner);
     }
 
-    public @NotNull CompletableFuture<@NotNull Result> upgradeIslandSize(@NotNull MLPPlayer initiator) {
+    public @NotNull CompletableFuture<@NotNull Result> upgradeIslandSizeAsync(@NotNull MLPPlayer initiator) {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();

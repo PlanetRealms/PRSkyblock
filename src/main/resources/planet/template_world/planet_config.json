@@ -39,6 +39,16 @@
   "sizeUpgrades": {
     "1": {
       "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem",
+      "itemBuilder": {
+        "material": "EMERALD_BLOCK",
+        "display": "<color:#ab5641>Upgrade island size</color>",
+        "lore": [
+          "",
+          "<requirement_1>",
+          "",
+          "<gray>Click to purchase this upgrade"
+        ]
+      },
       "requirements": [
         {
           "type": "PLANET_POINTS",
