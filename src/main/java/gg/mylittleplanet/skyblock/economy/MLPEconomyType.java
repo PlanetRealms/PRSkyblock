@@ -37,9 +37,9 @@ public enum MLPEconomyType {
 
                 boolean offline = Bukkit.getPlayer(uuid) == null;
                 if (offline) {
-                    final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
-                    if (data != null) {
-                        data.setMoney(amount);
+                    final String targetServer = playerManager.getServerByPlayerId(uuid);
+                    if (targetServer != null) {
+                        INSTANCE.getRemotePlayerManager().setMoney(targetServer, uuid, "MONEY", amount);
                         return true;
                     }
                 }
@@ -74,9 +74,9 @@ public enum MLPEconomyType {
 
                 boolean offline = Bukkit.getPlayer(uuid) == null;
                 if (offline) {
-                    final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
-                    if (data != null) {
-                        data.setExp(amount);
+                    final String targetServer = playerManager.getServerByPlayerId(uuid);
+                    if (targetServer != null) {
+                        INSTANCE.getRemotePlayerManager().setMoney(targetServer, uuid, "EXP", amount);
                         return true;
                     }
                 }
@@ -111,9 +111,9 @@ public enum MLPEconomyType {
 
                 boolean offline = Bukkit.getPlayer(uuid) == null;
                 if (offline) {
-                    final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
-                    if (data != null) {
-                        data.setStars(amount);
+                    final String targetServer = playerManager.getServerByPlayerId(uuid);
+                    if (targetServer != null) {
+                        INSTANCE.getRemotePlayerManager().setMoney(targetServer, uuid, "STARS", amount);
                         return true;
                     }
                 }

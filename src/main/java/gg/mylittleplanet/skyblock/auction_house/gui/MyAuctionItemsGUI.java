@@ -11,7 +11,8 @@ import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
+import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListingRemoveEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
@@ -24,7 +25,11 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class MyAuctionItemsGUI extends ChestGui {
 
@@ -43,20 +48,28 @@ public class MyAuctionItemsGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
         final List<GuiItem> items = new ArrayList<>();
-        for (AuctionHouseItem item : this.auctionHouseManager.getValues())
+
+        final List<AuctionHouseItem> auctionItems = this.auctionHouseManager.getValues();
+        auctionItems.sort(Collections.reverseOrder(Comparator.comparingLong(AuctionHouseItem::getExpireTimestamp)));
+
+        for (AuctionHouseItem item : auctionItems)
             if (item.getSellerId().equals(player.getPlayerId()))
                 items.add(this.getItemButton(item));
 
         this.itemsPane.populateWithGuiItems(items);
         this.addPane(this.itemsPane);
 
-        this.optionsPane.addItem(new GuiItem(MLPConfig.Auctions.RETURN_ITEM.build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player).show(event.getWhoClicked())))), 0, 0);
+        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.RETURN_ITEM.build(), event ->
+                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player, null).show(event.getWhoClicked())))), 0, 0);
+        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.INFO_ITEM.build()), 8, 0);
+        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.REFRESH_ITEM.build(), event ->
+                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new MyAuctionItemsGUI(this.player).show(event.getWhoClicked())))), 4, 0);
         this.addPane(this.optionsPane);
 
         final PagingButtons pagingButtons = new PagingButtons(Slot.fromXY(3, 5), 3, this.itemsPane);
-        pagingButtons.setBackwardButton(new GuiItem(MLPConfig.Auctions.PREVIOUS_PAGE.build()));
-        pagingButtons.setForwardButton(new GuiItem(MLPConfig.Auctions.NEXT_PAGE.build()));
+        pagingButtons.setBackwardButton(new GuiItem(AuctionHouseConfig.PREVIOUS_PAGE.build()));
+        pagingButtons.setForwardButton(new GuiItem(AuctionHouseConfig.NEXT_PAGE.build()));
         pagingButtons.setPriority(Pane.Priority.HIGH);
 
         this.addPane(pagingButtons);
@@ -76,6 +89,7 @@ public class MyAuctionItemsGUI extends ChestGui {
                     this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
                     player.getInventory().addItem(item.getItemStack());
                     player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.getValue()));
+                    MLPSkyblock.INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingRemoveEvent(item));
                     return;
                 }
 

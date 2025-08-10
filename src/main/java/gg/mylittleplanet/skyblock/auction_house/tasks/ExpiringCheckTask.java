@@ -63,7 +63,6 @@ public class ExpiringCheckTask extends AbstractTask {
                             return;
                         }
 
-                        System.out.println("Sending event");
                         INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingExpireEvent(item));
                     }
                 }));

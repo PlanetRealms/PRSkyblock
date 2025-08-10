@@ -86,6 +86,7 @@ player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
 
+auction-type-filter: "<yellow>Type to filter items."
 auction-no-items-to-claim: "<red>No items available to claim!"
 auction-inventory-full: "<red>Your inventory is full!"
 auction-no-item: "<red>Please hold an item to auction."
@@ -96,6 +97,9 @@ auction-item-sold: "<green>Item sold to <player> for $<price>!"
 auction-item-claimed: "<green>You have claimed this item!"
 auction-claim-failed: "<red>Unable to claim the item. Someone might have already purchased it."
 auction-created: "<green>Auction created for $<price>"
+auction-cannot-buy-own: "<red>Cannot buy from your own auction"
+auction-max-reached: "<red>You have reached the amount of maximum auctions allowed (<max>)"
+auction-invalid-price: "<red>Invalid price!"
 auction-buy-lore:
   - "<gray>------------------"
   - "<yellow><bold>Click item to buy!"
@@ -114,4 +118,11 @@ auction-cancel-lore:
 auction-claim-lore:
   - "<gray>------------------"
   - "<yellow><bold>Click item to claim!"
+  - "<gray>------------------"
+auction-history-lore:
+  - "<gray>------------------"
+  - "<gold>Seller: <yellow><seller>"
+  - "<gold>Buyer: <yellow><buyer>"
+  - "<gold>Price: <yellow><price>"
+  - "<gold>Item sold <time> ago!"
   - "<gray>------------------"

@@ -3,8 +3,12 @@ package gg.mylittleplanet.skyblock.player;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import lombok.*;
 import org.bukkit.Bukkit;
@@ -43,7 +47,8 @@ public class MLPPlayer {
     private long lastSeenTimestamp;
     private @NotNull ArrayList<@NotNull PlayerHome> homes;
     private @NotNull HashMap<@NotNull Integer, @NotNull PlayerVault> vaults;
-    @Getter(value = AccessLevel.NONE) private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
+    @Getter(value = AccessLevel.NONE)
+    private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -63,6 +68,27 @@ public class MLPPlayer {
         if (this.expiredItems.contains(item)) return;
 
         this.expiredItems.add(item);
+    }
+
+    public void setMoney(long money) {
+        this.money = money;
+        this.postChange();
+    }
+
+    public void setStars(long stars) {
+        this.stars = stars;
+        this.postChange();
+    }
+
+    public void setExp(long exp) {
+        this.exp = exp;
+        this.postChange();
+    }
+
+    public void postChange() {
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }
 
     public void removeExpiredItem(@NotNull AuctionHouseItem item) {

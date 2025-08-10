@@ -7,8 +7,7 @@ import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
-import gg.mylittleplanet.skyblock.auction_house.remote.events.RemoteAuctionListingPurchaseEvent;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
@@ -51,7 +50,7 @@ public class ConfirmPurchaseGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        this.pane.bindItem('1', new GuiItem(MLPConfig.Auctions.ACCEPT_PURCHASE.setTagResolvers(
+        this.pane.bindItem('1', new GuiItem(AuctionHouseConfig.ACCEPT_PURCHASE.setTagResolvers(
                 Placeholder.parsed("price", this.item.getFormattedPrice())
         ).build(), event -> {
             final Player player = (Player) event.getWhoClicked();
@@ -63,24 +62,29 @@ public class ConfirmPurchaseGUI extends ChestGui {
             }
 
             final UUID sellerId = this.item.getSellerId();
+            if (sellerId.equals(player.getUniqueId())) {
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CANNOT_BUY_OWN.getValue()));
+                return;
+            }
+
             final MLPEconomyType economyType = MLPEconomyType.MONEY;
-            if (economyType.getBalance(sellerId) < this.item.getPrice()) {
+            final long price = this.item.getPrice();
+            if (economyType.getBalance(player.getUniqueId()) < price) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NOT_ENOUGH_MONEY.getValue()));
                 return;
             }
 
             INSTANCE.getAuctionHouseManager().removeItem(this.item, result -> {
                 if (result) {
-                    INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingPurchaseEvent(item, player.getUniqueId(), player.getName()));
+                    economyType.withdraw(player.getUniqueId(), price);
                     player.getInventory().addItem(this.item.getItemStack());
                     player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
                             Placeholder.parsed("price", this.item.getFormattedPrice()),
                             Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : this.item.getSellerName())));
                     this.sound.get("auction-item-purchased").play(player);
 
-
-                    final long balance = economyType.getBalance(sellerId);
-                    economyType.setBalance(sellerId, balance + this.item.getPrice());
+                    economyType.deposit(sellerId, price);
+                    INSTANCE.getAuctionHistoryManager().createHistory(item, player.getUniqueId());
 
                     final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
                             Placeholder.parsed("player", player.getName()),
@@ -109,7 +113,7 @@ public class ConfirmPurchaseGUI extends ChestGui {
             });
         }));
 
-        this.pane.bindItem('2', new GuiItem(MLPConfig.Auctions.CANCEL_PURCHASE.build(), event -> {
+        this.pane.bindItem('2', new GuiItem(AuctionHouseConfig.CANCEL_PURCHASE.build(), event -> {
             final Player player = (Player) event.getWhoClicked();
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
         }));
