@@ -15,6 +15,7 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
+import gg.mylittleplanet.skyblock.cmd.CommandForwardsManager;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
@@ -43,6 +44,7 @@ import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
+import gg.mylittleplanet.skyblock.shop.config.ShopConfigManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -114,6 +116,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
+    private ShopConfigManager shopConfigManager;
+    private CommandForwardsManager commandForwardsManager;
     private RemotePlayerManager remotePlayerManager;
     private AuctionHistoryManager auctionHistoryManager;
 
@@ -141,6 +145,9 @@ public final class MLPSkyblock extends JavaPlugin {
         // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
         this.initializeMessageQueue().thenAccept(unused -> {
             this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
+
+            this.commandForwardsManager.loadAction(true);
+
             // automatically puts the bukkit listeners into the listeners set
             // and the remote listeners into the local event registry
             MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
@@ -237,6 +244,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
+        this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);
+        this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
         this.auctionHistoryManager = new AuctionHistoryManager(this, mongoDatastore);
     }
 
@@ -300,6 +309,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private void loadData() {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
+        this.auctionHouseManager.loadAction();
+        this.shopConfigManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

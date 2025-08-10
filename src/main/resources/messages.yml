@@ -52,10 +52,10 @@ planet-bin-notify: "<yellow><item_count>x <item> has fallen into the void and ha
 planet-setting-changed: "<green>Changed <setting> setting to <value> for <planet_owner>'s planet!"
 planet-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value>!"
 planet-member-setting-changed: "<green>Changed <setting> setting to <value> for <player>!"
-# FIXME for the player who's setting was changed, the message should be different
 planet-member-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value> for <planet_member>!"
 planet-member-no-permission: "<red>You do not have permission for this. Ask the planet owner to change the setting for you."
 planet-member-self-manage: "<green>You can't change your own settings! You can only change settings for other members of the planet."
+planet-member-setting-changed-notify-target: "<green><player> has changed your <setting> setting to <value>!"
 
 planet-bank-withdraw-not-enough: "<red>Not enough money in the planet's bank! Your bank only has $<bank_balance>."
 planet-bank-withdraw-prompt: "<yellow>Enter the amount you want to withdraw from the planet's bank: <newline><gray>(Type 'cancel' to cancel the withdrawal process.)"
@@ -67,6 +67,8 @@ planet-bank-deposit-success: "<green>You have successfully deposited $<amount> i
 planet-bank-deposit-not-enough: "<red>Not enough money in your account! You only have $<player_balance>."
 planet-bank-deposit-cancelled: "<red>Deposit cancelled!"
 planet-bank-deposit-notify-members: "<green><player> has deposited $<amount> into the planet's bank! The planet's bank now has $<bank_balance>."
+
+planet-upgrade-max-size-reached: "<red>You have reached the maximum size for your planet! You cannot upgrade it further."
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
@@ -85,6 +87,8 @@ unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
+
+invalid-shop-name: "<red><shop_name> not found!"
 
 auction-type-filter: "<yellow>Type to filter items."
 auction-no-items-to-claim: "<red>No items available to claim!"

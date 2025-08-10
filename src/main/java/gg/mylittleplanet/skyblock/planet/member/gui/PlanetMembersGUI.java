@@ -141,7 +141,7 @@ public class PlanetMembersGUI extends ChestGui {
                     )) return;
 
                     new PlanetMemberSettingsGUI(planetData, memberId, member).show(player);
-                    SOUNDS.get("member-settings-open").play(player);
+                    SOUNDS.get("planet-member-settings-open").play(player);
                 }
         );
     }

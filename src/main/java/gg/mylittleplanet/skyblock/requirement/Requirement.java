@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * @param <T> the type of object that the requirement will be checked against
  */
-public interface Requirement<T> {
+public interface Requirement<T extends RequirementContext> {
 
     /**
      * Checks if the requirement is met for the given object.

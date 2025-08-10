@@ -49,6 +49,8 @@ public class PlanetBankGUI extends ChestGui {
     }
 
     private void initialize() {
+        this.setOnGlobalClick(event -> event.setCancelled(true));
+
         pane.addItem(this.getDepositButton(), Slot.fromIndex(bankGUIConfig.depositButtonSlot()));
         pane.addItem(this.getWithdrawButton(), Slot.fromIndex(bankGUIConfig.withdrawButtonSlot()));
         pane.addItem(this.getInfoButton(), Slot.fromIndex(bankGUIConfig.infoButtonSlot()));

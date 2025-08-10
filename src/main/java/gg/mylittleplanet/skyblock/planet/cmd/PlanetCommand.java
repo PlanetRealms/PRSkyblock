@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInviteArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetSentInviteArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -36,6 +37,9 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.config.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetSizeUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -1052,6 +1056,52 @@ public class PlanetCommand extends CommandAPICommand {
                                     }));
                                 })
                         )
+                )
+                .withSubcommand(new CommandAPICommand("upgrade")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-upgrade-gui-open", 1500))
+                                return;
+
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                // the player is definitely on this server. It's safe to call this since it should
+                                // already be cached anyway
+                                final MLPPlayer player = playerManager.get(playerId);
+
+                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                                final PlanetInstance planetInstance = planetManager.get(planetId);
+
+                                // The planet needs to be loaded and the player needs to be on the planet world
+                                // to upgrade the planet
+                                if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString()) || planetInstance == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                    sounds.get("not-on-planet").play(sender);
+                                    return;
+                                }
+
+                                final PlanetData planetData = planetInstance.getPlanetData();
+                                final PlanetConfig planetConfig = planetData.getPlanetConfig();
+                                final int nextLevel = planetData.getPlanetUpgrade() + 1;
+                                final PlanetSizeUpgradeConfig upgradeConfig = planetConfig.sizeUpgrades();
+
+                                if (upgradeConfig.getMaxSize() <= nextLevel) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_UPGRADE_MAX_SIZE_REACHED.getValue()));
+                                    sounds.get("planet-upgrade-max-size-reached").play(sender);
+                                    return;
+                                }
+
+                                final PlanetSizeUpgrade nextUpgrade = upgradeConfig.getUpgrades().get(nextLevel);
+                                final PlanetSizeUpgradeGUI gui = new PlanetSizeUpgradeGUI(player, planetInstance, nextUpgrade);
+                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                    gui.show(sender);
+                                    sounds.get("planet-upgrade-gui-open").play(sender);
+                                }));
+                            }));
+                        })
                 );
     }
 

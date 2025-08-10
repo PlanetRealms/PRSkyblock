@@ -106,6 +106,8 @@ public class PlanetBinGUI extends ChestGui {
     }
 
     private void initialize() {
+        this.setOnGlobalClick(event -> event.setCancelled(true));
+
         this.getPanes().clear();
 
         this.binnedItems = List.copyOf(planetData.getBinnedItems());

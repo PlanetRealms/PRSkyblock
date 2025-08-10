@@ -309,10 +309,15 @@
     "volume": 0.6,
     "pitch": 1.0
   },
-  "member-settings-open": {
+  "planet-member-settings-open": {
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "planet-member-setting-changed-notify-target": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   },
   "planet-member-no-permission": {
     "sound": "minecraft:entity.villager.no",
@@ -456,6 +461,21 @@
   },
   "auction-item-sold": {
     "sound": "minecraft:entity.player.levelup",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "invalid-shop-name": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-upgrade-max-size-reached": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-upgrade-gui-open": {
+    "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
   }

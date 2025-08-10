@@ -51,7 +51,7 @@ public class PlanetData {
     private LocationData planetHomeLocation;
     private @NotNull PlanetPoints planetPoints;
     // used to determine next upgrade
-    private int planetLevel;
+    private int planetUpgrade;
     private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
     private long planetBankBalance;
 
@@ -63,7 +63,7 @@ public class PlanetData {
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
         this.planetPoints = new PlanetPoints();
-        this.planetLevel = 0;
+        this.planetUpgrade = 0;
         this.settings = new HashMap<>();
     }
 
@@ -94,8 +94,8 @@ public class PlanetData {
         return planetPoints.getTotalPoints();
     }
 
-    public void setPlanetLevel(int planetLevel) {
-        this.planetLevel = planetLevel;
+    public void setPlanetUpgrade(int planetUpgrade) {
+        this.planetUpgrade = planetUpgrade;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
