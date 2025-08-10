@@ -86,6 +86,8 @@ player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
 
+invalid-shop-name: "<red><shop_name> not found!"
+
 auction-no-items-to-claim: "<red>No items available to claim!"
 auction-inventory-full: "<red>Your inventory is full!"
 auction-no-item: "<red>Please hold an item to auction."
