@@ -43,7 +43,7 @@ public class AuctionHouseGUI extends ChestGui {
     private final @NotNull MLPPlayer player;
     private final @Nullable String searchTerm;
     public AuctionHouseGUI(@NotNull MLPPlayer player, @Nullable String searchTerm) {
-        super(6, ComponentHolder.of(ColorUtils.color("Auction House")));
+        super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.AUCTION_HOUSE_GUI_TITLE.getValue())));
         this.player = player;
         this.searchTerm = searchTerm;
         this.initialize();
