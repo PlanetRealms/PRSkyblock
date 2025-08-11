@@ -204,7 +204,7 @@ public class PlanetData {
 
     public int getMemberLimit() {
         final PlanetConfig planetConfig = getPlanetConfig();
-        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.memberSizeUpgrades();
+        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberSizeUpgrades();
 
         if (planetMemberLimitUpgrade == 0)
             // If no upgrades have been applied, return the default member size limit
@@ -215,7 +215,7 @@ public class PlanetData {
 
     public long getPlanetBankLimit() {
         final PlanetConfig planetConfig = getPlanetConfig();
-        final PlanetBankLimitUpgradeConfig upgradeConfig = planetConfig.bankLimitUpgrades();
+        final PlanetBankLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().bankLimitUpgrades();
 
         if (planetBankLimitUpgrade == 0)
             // If no upgrades have been applied, return the default bank limit

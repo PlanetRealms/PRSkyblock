@@ -108,7 +108,7 @@ public class PlanetInstance {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSizeUpgradeConfig upgradeConfig = config.sizeUpgrades();
+        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
         final int nextUpgrade = planetData.getPlanetSizeUpgrade() + 1;
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade())

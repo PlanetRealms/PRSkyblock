@@ -38,7 +38,7 @@ public class PlanetUpgradeGUI extends ChestGui {
         super(
                 3,
                 ComponentHolder.of(ColorUtils.color(
-                        "<green>Planet Upgrade" // FIXME make configurable
+                        planetInstance.getPlanetData().getPlanetConfig().upgrades().guiTitle()
                 ))
         );
 
@@ -47,7 +47,7 @@ public class PlanetUpgradeGUI extends ChestGui {
 
         final PlanetData planetData = planetInstance.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
-        this.nextUpgrade = config.sizeUpgrades().get(planetData.getPlanetSizeUpgrade() + 1);
+        this.nextUpgrade = config.upgrades().sizeUpgrades().get(planetData.getPlanetSizeUpgrade() + 1);
 
         this.staticPane = new StaticPane(4, 1, 1, 1, Pane.Priority.NORMAL);
 
