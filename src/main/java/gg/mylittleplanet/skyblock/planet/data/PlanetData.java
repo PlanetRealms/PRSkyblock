@@ -204,13 +204,21 @@ public class PlanetData {
 
     public int getMemberLimit() {
         final PlanetConfig planetConfig = getPlanetConfig();
-        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberSizeUpgrades();
+        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
 
         if (planetMemberLimitUpgrade == 0)
             // If no upgrades have been applied, return the default member size limit
             return upgradeConfig.getDefaultMemberSize();
 
         return upgradeConfig.get(planetMemberLimitUpgrade).maxMembers();
+    }
+
+    public void setPlanetMemberLimitUpgrade(int planetMemberLimitUpgrade) {
+        this.planetMemberLimitUpgrade = planetMemberLimitUpgrade;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     public long getPlanetBankLimit() {
@@ -222,6 +230,14 @@ public class PlanetData {
             return upgradeConfig.getDefaultBankLimit();
 
         return upgradeConfig.get(planetBankLimitUpgrade).bankLimit();
+    }
+
+    public void setPlanetBankLimitUpgrade(int planetBankLimitUpgrade) {
+        this.planetBankLimitUpgrade = planetBankLimitUpgrade;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     @Override

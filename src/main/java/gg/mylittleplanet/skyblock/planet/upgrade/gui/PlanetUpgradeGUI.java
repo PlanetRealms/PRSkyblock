@@ -8,6 +8,9 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
@@ -25,6 +28,7 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME make this configurable
 public class PlanetUpgradeGUI extends ChestGui {
     private final StaticPane staticPane;
 
@@ -32,7 +36,9 @@ public class PlanetUpgradeGUI extends ChestGui {
 
     private final MLPPlayer player;
     private final PlanetInstance planetInstance;
-    private final PlanetSizeUpgrade nextUpgrade;
+    private final PlanetSizeUpgrade nextSizeUpgrade;
+    private final PlanetBankLimitUpgrade nextBankUpgrade;
+    private final PlanetMemberLimitUpgrade nextMemberUpgrade;
 
     public PlanetUpgradeGUI(@NotNull MLPPlayer player, @NotNull PlanetInstance planetInstance) {
         super(
@@ -47,7 +53,10 @@ public class PlanetUpgradeGUI extends ChestGui {
 
         final PlanetData planetData = planetInstance.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
-        this.nextUpgrade = config.upgrades().sizeUpgrades().get(planetData.getPlanetSizeUpgrade() + 1);
+        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
+        this.nextSizeUpgrade = upgradesConfig.sizeUpgrades().get(planetData.getPlanetSizeUpgrade() + 1);
+        this.nextBankUpgrade = upgradesConfig.bankLimitUpgrades().get(planetData.getPlanetBankLimitUpgrade() + 1);
+        this.nextMemberUpgrade = upgradesConfig.memberLimitUpgrades().get(planetData.getPlanetMemberLimitUpgrade() + 1);
 
         this.staticPane = new StaticPane(4, 1, 1, 1, Pane.Priority.NORMAL);
 
@@ -57,20 +66,23 @@ public class PlanetUpgradeGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        staticPane.addItem(this.getSizeUpgradeButton(), 0, 0);
+        final PlanetRequirementContext context = new PlanetRequirementContext(player, planetInstance);
+
+        // FIXME show different item when level is maxed
+        staticPane.addItem(this.getSizeUpgradeButton(context), 0, 0);
+        staticPane.addItem(this.getMemberSizeUpgradeButton(context), 1, 0);
+        staticPane.addItem(this.getBankSizeUpgradeButton(context), 2, 0);
 
         this.addPane(staticPane);
     }
 
 
-    private GuiItem getSizeUpgradeButton() {
-        final PlanetRequirementContext context = new PlanetRequirementContext(player, planetInstance);
-
+    private GuiItem getSizeUpgradeButton(PlanetRequirementContext context) {
         return new GuiItem(
-                nextUpgrade.itemBuilder().clone()
+                nextSizeUpgrade.itemBuilder().clone()
                         .setTagResolvers(this.parseRequirementPlaceholders(
                                                 context,
-                                                nextUpgrade.requirements()
+                                                nextSizeUpgrade.requirements()
                                         )
                                         .toArray(TagResolver[]::new)
                         )
@@ -87,14 +99,50 @@ public class PlanetUpgradeGUI extends ChestGui {
         );
     }
 
-    private GuiItem getMemberSizeUpgradeButton() {
-        // FIXME finish
-        return null;
+    private GuiItem getMemberSizeUpgradeButton(PlanetRequirementContext context) {
+        return new GuiItem(
+                nextMemberUpgrade.itemBuilder().clone()
+                        .setTagResolvers(this.parseRequirementPlaceholders(
+                                                context,
+                                        nextMemberUpgrade.requirements()
+                                        )
+                                        .toArray(TagResolver[]::new)
+                        )
+                        .build(),
+                event -> {
+                    event.setCancelled(true);
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        final PlanetData planetData = planetInstance.getPlanetData();
+                        planetData.setPlanetMemberLimitUpgrade(planetData.getPlanetMemberLimitUpgrade() + 1);
+                    }));
+                }
+        );
     }
 
-    private GuiItem getBankSizeUpgradeButton() {
-        // FIXME finish
-        return null;
+    private GuiItem getBankSizeUpgradeButton(PlanetRequirementContext context) {
+        return new GuiItem(
+                nextBankUpgrade.itemBuilder().clone()
+                        .setTagResolvers(this.parseRequirementPlaceholders(
+                                                context,
+                                                nextBankUpgrade.requirements()
+                                        )
+                                        .toArray(TagResolver[]::new)
+                        )
+                        .build(),
+                event -> {
+                    event.setCancelled(true);
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        final PlanetData planetData = planetInstance.getPlanetData();
+                        planetData.setPlanetBankLimitUpgrade(planetData.getPlanetBankLimitUpgrade() + 1);
+                    }));
+                }
+        );
     }
 
     private List<TagResolver> parseRequirementPlaceholders(PlanetRequirementContext context, List<ActionRequirement> requirements) {

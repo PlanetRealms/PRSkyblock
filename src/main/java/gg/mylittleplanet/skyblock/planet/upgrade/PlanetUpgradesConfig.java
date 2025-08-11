@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 public record PlanetUpgradesConfig(
         @NotNull String guiTitle,
         @NotNull PlanetSizeUpgradeConfig sizeUpgrades,
-        @NotNull PlanetMemberLimitUpgradeConfig memberSizeUpgrades,
+        @NotNull PlanetMemberLimitUpgradeConfig memberLimitUpgrades,
         @NotNull PlanetBankLimitUpgradeConfig bankLimitUpgrades
 ) {
 }
