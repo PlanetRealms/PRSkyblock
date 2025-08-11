@@ -203,7 +203,7 @@ public class PlanetData {
     }
 
     public int getMemberLimit() {
-        final PlanetConfig planetConfig = getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
 
         if (planetMemberLimitUpgrade == 0)
@@ -222,7 +222,7 @@ public class PlanetData {
     }
 
     public long getPlanetBankLimit() {
-        final PlanetConfig planetConfig = getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetBankLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().bankLimitUpgrades();
 
         if (planetBankLimitUpgrade == 0)

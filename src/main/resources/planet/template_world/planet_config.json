@@ -158,7 +158,7 @@
         }
       }
     },
-    "memberSizeUpgrades": {
+    "memberLimitUpgrades": {
       "defaultMemberSize": 3,
       "map": {
         "1": {

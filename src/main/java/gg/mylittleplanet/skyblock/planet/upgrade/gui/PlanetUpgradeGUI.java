@@ -58,7 +58,7 @@ public class PlanetUpgradeGUI extends ChestGui {
         this.nextBankUpgrade = upgradesConfig.bankLimitUpgrades().get(planetData.getPlanetBankLimitUpgrade() + 1);
         this.nextMemberUpgrade = upgradesConfig.memberLimitUpgrades().get(planetData.getPlanetMemberLimitUpgrade() + 1);
 
-        this.staticPane = new StaticPane(4, 1, 1, 1, Pane.Priority.NORMAL);
+        this.staticPane = new StaticPane(0, 1, 9, 1, Pane.Priority.NORMAL);
 
         this.initialize();
     }
@@ -69,9 +69,9 @@ public class PlanetUpgradeGUI extends ChestGui {
         final PlanetRequirementContext context = new PlanetRequirementContext(player, planetInstance);
 
         // FIXME show different item when level is maxed
-        staticPane.addItem(this.getSizeUpgradeButton(context), 0, 0);
-        staticPane.addItem(this.getMemberSizeUpgradeButton(context), 1, 0);
-        staticPane.addItem(this.getBankSizeUpgradeButton(context), 2, 0);
+        staticPane.addItem(this.getSizeUpgradeButton(context), 2, 0);
+        staticPane.addItem(this.getMemberSizeUpgradeButton(context), 4, 0);
+        staticPane.addItem(this.getBankSizeUpgradeButton(context), 6, 0);
 
         this.addPane(staticPane);
     }
