@@ -24,7 +24,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class ConfirmListingGUI extends ChestGui {
+public class AuctionConfirmListingGUI extends ChestGui {
 
     private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.getValue());
 
@@ -41,7 +41,7 @@ public class ConfirmListingGUI extends ChestGui {
 
     private final PatternPane pane = new PatternPane(0, 0, 9, 1, this.pattern);
 
-    public ConfirmListingGUI(@NotNull ItemStack item, long price) {
+    public AuctionConfirmListingGUI(@NotNull ItemStack item, long price) {
         super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_LISTING_GUI_TITLE.getValue())));
         this.item = item;
         this.price = price;
