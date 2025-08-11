@@ -75,13 +75,25 @@
         },
         "2": {
           "schematicFile": "/planet/template_world/upgrade_schems/planet3.schem",
-          "requirements": [],
-          "actionsForInitiator": [],
-          "actionsForMembers": []
-        },
-        "3": {
-          "schematicFile": "/planet/template_world/upgrade_schems/planet4.schem",
-          "requirements": [],
+          "itemBuilder": {
+            "material": "EMERALD_BLOCK",
+            "display": "<color:#ab5641>Upgrade island size</color>",
+            "lore": [
+              "",
+              "<white><bold>MAXED OUT"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "CONSTANT",
+              "result": "false",
+              "metDescription": "",
+              "notMetDescription": "",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>Planet Size Upgrade is already maxed out!<reset>"
+              ]
+            }
+          ],
           "actionsForInitiator": [],
           "actionsForMembers": []
         }
@@ -124,37 +136,28 @@
           ]
         },
         "2": {
-          "bankLimit": 5000000,
+          "bankLimit": 10000000,
           "itemBuilder": {
             "material": "GOLD_BLOCK",
             "display": "<color:#ab5641>Upgrade bank balance limit</color>",
             "lore": [
               "",
-              "<requirement_1>",
-              "",
-              "<gray>Click to purchase this upgrade"
+              "<white><bold>MAXED OUT"
             ]
           },
           "requirements": [
             {
-              "type": "PLANET_POINTS",
-              "source": "BLOCKS_BROKEN",
-              "amount": 5000,
-              "metDescription": "<green>✔ 5000 Planet Points",
-              "notMetDescription": "<red>✘ 5000 Planet Points",
+              "type": "CONSTANT",
+              "result": "false",
+              "metDescription": "",
+              "notMetDescription": "",
               "notMetActions": [
-                "MESSAGE:<player>:<red>You need 5000 Planet Points to purchase this upgrade!<reset>"
+                "MESSAGE:<player>:<red>Planet Bank Upgrade is already maxed out!<reset>"
               ]
             }
           ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Bank Upgrade 2 purchased!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Bank Upgrade 2 purchased!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
-          ]
+          "actionsForInitiator": [],
+          "actionsForMembers": []
         }
       }
     },
@@ -201,31 +204,22 @@
             "display": "<color:#ab5641>Upgrade member limit</color>",
             "lore": [
               "",
-              "<requirement_1>",
-              "",
-              "<gray>Click to purchase this upgrade"
+              "<white><bold>MAXED OUT"
             ]
           },
           "requirements": [
             {
-              "type": "PLANET_POINTS",
-              "source": "BLOCKS_BROKEN",
-              "amount": 5000,
-              "metDescription": "<green>✔ 5000 Planet Points",
-              "notMetDescription": "<red>✘ 5000 Planet Points",
+              "type": "CONSTANT",
+              "result": "false",
+              "metDescription": "",
+              "notMetDescription": "",
               "notMetActions": [
-                "MESSAGE:<player>:<red>You need 5000 Planet Points to purchase this upgrade!<reset>"
+                "MESSAGE:<player>:<red>Planet Member Upgrade is already maxed out!<reset>"
               ]
             }
           ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Member Upgrade 2 purchased!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Member Upgrade 2 purchased!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
-          ]
+          "actionsForInitiator": [],
+          "actionsForMembers": []
         }
       }
     }
