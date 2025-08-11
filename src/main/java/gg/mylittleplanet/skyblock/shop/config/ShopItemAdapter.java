@@ -4,7 +4,7 @@ import com.google.gson.*;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
-import gg.mylittleplanet.skyblock.requirement.RequirementFactory;
+import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 
 import java.lang.reflect.Type;
@@ -27,10 +27,7 @@ public class ShopItemAdapter implements JsonDeserializer<ShopConfig.ShopItem> {
             for (JsonElement requirementElement : requirementsJson) {
                 final JsonObject requirementEntry = requirementElement.getAsJsonObject();
                 final String requirementType = requirementEntry.get("type").getAsString();
-                final ActionRequirement<?> requirement = (ActionRequirement<?>) RequirementFactory.createRequirement(
-                        requirementType,
-                        requirementEntry
-                );
+                final ActionRequirement<?> requirement = ctx.deserialize(requirementEntry, Requirement.class);
 
                 if (requirement == null) {
                     MLPSkyblock.INSTANCE.getLogger().log(Level.WARNING, "Unknown requirement type: " + requirementType);

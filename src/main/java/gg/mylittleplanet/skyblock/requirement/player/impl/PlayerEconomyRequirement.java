@@ -3,10 +3,12 @@ package gg.mylittleplanet.skyblock.requirement.player.impl;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+@Getter
 public class PlayerEconomyRequirement extends PlayerRequirement {
     private final @NotNull MLPEconomyType economyType;
     private final long amount;

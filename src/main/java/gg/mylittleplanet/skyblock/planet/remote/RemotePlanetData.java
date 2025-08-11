@@ -29,6 +29,8 @@ public final class RemotePlanetData {
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
     private final @NotNull Set<@NotNull UUID> invitedMembers;
     private final long planetBankBalance;
+    private final long planetBankLimit;
+    private final int planetMemberLimit;
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
         return of(planetInstance.getPlanetData());
@@ -55,7 +57,9 @@ public final class RemotePlanetData {
                 invitesManager.getOrDefault(planetId, ArrayList::new).stream()
                         .map(PlanetInvite::getRecipientId)
                         .collect(Collectors.toUnmodifiableSet()),
-                planetData.getPlanetBankBalance()
+                planetData.getPlanetBankBalance(),
+                planetData.getPlanetBankLimit(),
+                planetData.getMemberLimit()
         );
     }
 
