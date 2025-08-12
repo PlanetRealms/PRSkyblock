@@ -469,11 +469,6 @@
     "volume": 0.6,
     "pitch": 1.0
   },
-  "planet-upgrade-max-size-reached": {
-    "sound": "minecraft:entity.villager.no",
-    "volume": 0.6,
-    "pitch": 1.0
-  },
   "planet-upgrade-gui-open": {
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,

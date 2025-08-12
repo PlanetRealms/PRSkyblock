@@ -3,10 +3,12 @@ package gg.mylittleplanet.skyblock.requirement.planet.impl;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirementContext;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+@Getter
 public class PlanetPointsRequirement extends PlanetRequirement {
     private final @NotNull PlanetPointsSourceType source;
     private final int points;

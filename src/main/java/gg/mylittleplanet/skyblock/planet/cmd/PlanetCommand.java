@@ -15,7 +15,6 @@ import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInviteArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetSentInviteArgument;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
-import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -37,9 +36,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetSizeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.config.PlanetSizeUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetSizeUpgradeGUI;
+import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -1083,19 +1080,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                final PlanetData planetData = planetInstance.getPlanetData();
-                                final PlanetConfig planetConfig = planetData.getPlanetConfig();
-                                final int nextLevel = planetData.getPlanetUpgrade() + 1;
-                                final PlanetSizeUpgradeConfig upgradeConfig = planetConfig.sizeUpgrades();
-
-                                if (upgradeConfig.getMaxSize() <= nextLevel) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_UPGRADE_MAX_SIZE_REACHED.getValue()));
-                                    sounds.get("planet-upgrade-max-size-reached").play(sender);
-                                    return;
-                                }
-
-                                final PlanetSizeUpgrade nextUpgrade = upgradeConfig.getUpgrades().get(nextLevel);
-                                final PlanetSizeUpgradeGUI gui = new PlanetSizeUpgradeGUI(player, planetInstance, nextUpgrade);
+                                final PlanetUpgradeGUI gui = new PlanetUpgradeGUI(player, planetInstance);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                     gui.show(sender);
                                     sounds.get("planet-upgrade-gui-open").play(sender);

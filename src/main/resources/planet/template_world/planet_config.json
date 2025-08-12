@@ -36,50 +36,192 @@
       }
     }
   },
-  "sizeUpgrades": {
-    "1": {
-      "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem",
-      "itemBuilder": {
-        "material": "EMERALD_BLOCK",
-        "display": "<color:#ab5641>Upgrade island size</color>",
-        "lore": [
-          "",
-          "<requirement_1>",
-          "",
-          "<gray>Click to purchase this upgrade"
-        ]
-      },
-      "requirements": [
-        {
-          "type": "PLANET_POINTS",
-          "source": "BLOCKS_BROKEN",
-          "amount": 1000,
-          "metDescription": "<green>✔ 1000 Planet Points",
-          "notMetDescription": "<red>✘ 1000 Planet Points",
-          "notMetActions": [
-            "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+  "upgrades": {
+    "guiTitle": "<blue>Planet Upgrades",
+    "sizeUpgrades": {
+      "map": {
+        "1": {
+          "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem",
+          "itemBuilder": {
+            "material": "EMERALD_BLOCK",
+            "display": "<color:#ab5641>Upgrade island size</color>",
+            "lore": [
+              "",
+              "<requirement_1>",
+              "",
+              "<gray>Click to purchase this upgrade"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "PLANET_POINTS",
+              "source": "BLOCKS_BROKEN",
+              "amount": 1000,
+              "metDescription": "<green>✔ 1000 Planet Points",
+              "notMetDescription": "<red>✘ 1000 Planet Points",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [
+            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+          ],
+          "actionsForMembers": [
+            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
+        },
+        "2": {
+          "schematicFile": "/planet/template_world/upgrade_schems/planet3.schem",
+          "itemBuilder": {
+            "material": "EMERALD_BLOCK",
+            "display": "<color:#ab5641>Upgrade island size</color>",
+            "lore": [
+              "",
+              "<white><bold>MAXED OUT"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "CONSTANT",
+              "result": "false",
+              "metDescription": "",
+              "notMetDescription": "",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>Planet Size Upgrade is already maxed out!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [],
+          "actionsForMembers": []
         }
-      ],
-      "actionsForInitiator": [
-        "COMMAND:give <player> dirt 22"
-      ],
-      "actionsForMembers": [
-        "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
-        "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
-      ]
+      }
     },
-    "2": {
-      "schematicFile": "/planet/template_world/upgrade_schems/planet3.schem",
-      "requirements": [],
-      "actionsForInitiator": [],
-      "actionsForMembers": []
+    "bankLimitUpgrades": {
+      "defaultBankLimit": 5000,
+      "map": {
+        "1": {
+          "bankLimit": 1000000,
+          "itemBuilder": {
+            "material": "GOLD_BLOCK",
+            "display": "<color:#ab5641>Upgrade bank balance limit</color>",
+            "lore": [
+              "",
+              "<requirement_1>",
+              "",
+              "<gray>Click to purchase this upgrade"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "PLANET_POINTS",
+              "source": "BLOCKS_BROKEN",
+              "amount": 1000,
+              "metDescription": "<green>✔ 1000 Planet Points",
+              "notMetDescription": "<red>✘ 1000 Planet Points",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [
+            "MESSAGE:<player>:<green>Planet Bank Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+          ],
+          "actionsForMembers": [
+            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+          ]
+        },
+        "2": {
+          "bankLimit": 10000000,
+          "itemBuilder": {
+            "material": "GOLD_BLOCK",
+            "display": "<color:#ab5641>Upgrade bank balance limit</color>",
+            "lore": [
+              "",
+              "<white><bold>MAXED OUT"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "CONSTANT",
+              "result": "false",
+              "metDescription": "",
+              "notMetDescription": "",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>Planet Bank Upgrade is already maxed out!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [],
+          "actionsForMembers": []
+        }
+      }
     },
-    "3": {
-      "schematicFile": "/planet/template_world/upgrade_schems/planet4.schem",
-      "requirements": [],
-      "actionsForInitiator": [],
-      "actionsForMembers": []
+    "memberLimitUpgrades": {
+      "defaultMemberSize": 3,
+      "map": {
+        "1": {
+          "maxMembers": 5,
+          "itemBuilder": {
+            "material": "DIAMOND_BLOCK",
+            "display": "<color:#ab5641>Upgrade member limit</color>",
+            "lore": [
+              "",
+              "<requirement_1>",
+              "",
+              "<gray>Click to purchase this upgrade"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "PLANET_POINTS",
+              "source": "BLOCKS_BROKEN",
+              "amount": 1000,
+              "metDescription": "<green>✔ 1000 Planet Points",
+              "notMetDescription": "<red>✘ 1000 Planet Points",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [
+            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+          ],
+          "actionsForMembers": [
+            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+          ]
+        },
+        "2": {
+          "maxMembers": 10,
+          "itemBuilder": {
+            "material": "DIAMOND_BLOCK",
+            "display": "<color:#ab5641>Upgrade member limit</color>",
+            "lore": [
+              "",
+              "<white><bold>MAXED OUT"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "CONSTANT",
+              "result": "false",
+              "metDescription": "",
+              "notMetDescription": "",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>Planet Member Upgrade is already maxed out!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [],
+          "actionsForMembers": []
+        }
+      }
     }
   },
   "membersGUI": {

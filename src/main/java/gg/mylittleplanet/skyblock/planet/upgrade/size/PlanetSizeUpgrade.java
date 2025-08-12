@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade;
+package gg.mylittleplanet.skyblock.planet.upgrade.size;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
@@ -17,12 +17,4 @@ public record PlanetSizeUpgrade(@NotNull Clipboard schematic,
                                 @NotNull List<@NotNull String> actionsForInitiator,
                                 @NotNull List<@NotNull String> actionsForMembers
 ) {
-
-    public enum Result {
-        SUCCESS,
-        REQUIREMENTS_NOT_MET,
-        MAX_SIZE_REACHED,
-        FAILED_UNEXPECTED
-    }
-
 }
