@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.trade.remote.events;
 
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
-import gg.mylittleplanet.skyblock.trade.PlayerTrade;
+import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -16,5 +16,5 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RemotePlayerTradeRequestAcceptEvent extends RemoteEvent {
     private final @NotNull UUID sourceId;
-    private final @NotNull PlayerTrade trade;
+    private final @NotNull PlayerTradeInfo tradeInfo;
 }

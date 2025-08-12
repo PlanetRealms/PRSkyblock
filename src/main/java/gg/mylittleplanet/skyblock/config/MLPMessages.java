@@ -128,4 +128,10 @@ public class MLPMessages {
     public static final ConfigProperty<List<String>> AUCTION_CANCEL_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-cancel-lore");
     public static final ConfigProperty<List<String>> AUCTION_CLAIM_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-claim-lore");
     public static final ConfigProperty<List<String>> AUCTION_HISTORY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-history-lore");
+
+    public static final ConfigProperty<String> TRADE_REQUEST_SENT = new ConfigProperty<>(CONFIG_FILE, "trade-request-sent");
+    public static final ConfigProperty<String> TRADE_REQUEST_RECEIVED = new ConfigProperty<>(CONFIG_FILE, "trade-request-received");
+    public static final ConfigProperty<String> TRADE_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "trade-cancelled");
+    public static final ConfigProperty<String> TRADE_SUCCESSFUL = new ConfigProperty<>(CONFIG_FILE, "trade-successful");
+    public static final ConfigProperty<String> ALREADY_TRADING = new ConfigProperty<>(CONFIG_FILE, "already-trading");
 }

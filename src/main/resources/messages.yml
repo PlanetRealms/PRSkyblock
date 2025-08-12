@@ -130,3 +130,9 @@ auction-history-lore:
   - "<gold>Price: <yellow><price>"
   - "<gold>Item sold <time> ago!"
   - "<gray>------------------"
+
+trade-request-sent: "<green>Trade request sent to <player>."
+trade-request-received: "<yellow>Trade request received from <player>. To accept it, please type /trade accept <player>."
+trade-cancelled: "<red>The trade has been cancelled."
+trade-successful: "<green>Trade successful!"
+already-trading: "<red>Already trading!"

@@ -175,6 +175,7 @@ public final class MLPSkyblock extends JavaPlugin {
         Bukkit.getServicesManager().unregister(Economy.class, economy);
 
         this.saveData();
+        this.tradeManager.shutdown();
 
         remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
                 .map(Entity::getUniqueId)

@@ -4,11 +4,14 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.requests.TradeRequestManager;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -37,10 +40,15 @@ public class TradeCommand extends CommandAPICommand {
         final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
         if (uuid == null) return;
 
+        if (this.tradeManager.has(player.getUniqueId())) {
+            player.sendMessage(ColorUtils.color(MLPMessages.ALREADY_TRADING.getValue()));
+            return;
+        }
+
         final PlayerTradeInfo info = this.tradeRequestManager.getRequest(player, uuid);
         if (info == null) return;
 
-        this.tradeManager.acceptTradeRequest(player, info);
+        this.tradeRequestManager.acceptTradeRequest(player, info);
     }
 
     private void onTrade(Player player, CommandArguments args) {
@@ -48,6 +56,7 @@ public class TradeCommand extends CommandAPICommand {
         final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
         if (uuid == null) return;
 
-        this.tradeManager.createTradeRequest(player, uuid);
+        player.sendMessage(ColorUtils.color(MLPMessages.TRADE_REQUEST_SENT.getValue(), Placeholder.parsed("player", targetName)));
+        this.tradeRequestManager.createTradeRequest(player, uuid);
     }
 }

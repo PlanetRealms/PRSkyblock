@@ -1,11 +1,9 @@
 package gg.mylittleplanet.skyblock.trade.remote.events;
 
-import com.google.gson.annotations.JsonAdapter;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
-import gg.mylittleplanet.toolkit.json.adapter.ItemStackAdapter;
+import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -18,7 +16,5 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RemotePlayerTradeItemAddEvent extends RemoteEvent {
     private final @NotNull UUID targetId;
-
-    @JsonAdapter(ItemStackAdapter.class)
-    private final @NotNull ItemStack itemStack;
+    private final @NotNull RemoteItemStack itemStack;
 }
