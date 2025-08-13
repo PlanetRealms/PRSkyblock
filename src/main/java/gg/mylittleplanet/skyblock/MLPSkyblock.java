@@ -15,6 +15,7 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
+import gg.mylittleplanet.skyblock.chat.ChatManager;
 import gg.mylittleplanet.skyblock.cmd.CommandForwardsManager;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
@@ -124,6 +125,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private AuctionHistoryManager auctionHistoryManager;
     private TradeManager tradeManager;
     private TradeRequestManager tradeRequestManager;
+    private ChatManager chatManager;
 
     @Override
     public void onLoad() {
@@ -254,6 +256,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.auctionHistoryManager = new AuctionHistoryManager(this, mongoDatastore);
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
+        this.chatManager = new ChatManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

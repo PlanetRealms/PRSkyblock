@@ -134,4 +134,16 @@ public class MLPMessages {
     public static final ConfigProperty<String> TRADE_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "trade-cancelled");
     public static final ConfigProperty<String> TRADE_SUCCESSFUL = new ConfigProperty<>(CONFIG_FILE, "trade-successful");
     public static final ConfigProperty<String> ALREADY_TRADING = new ConfigProperty<>(CONFIG_FILE, "already-trading");
+
+    public static final ConfigProperty<String> NO_PLAYER_TO_REPLY = new ConfigProperty<>(CONFIG_FILE, "no-player-to-reply");
+    public static final ConfigProperty<String> PLAYER_OFFLINE = new ConfigProperty<>(CONFIG_FILE, "player-offline");
+    public static final ConfigProperty<String> MESSAGE_FILTERED = new ConfigProperty<>(CONFIG_FILE, "message-filtered");
+    public static final ConfigProperty<String> PLAYER_ALREADY_BLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-already-blocked");
+    public static final ConfigProperty<String> PLAYER_BLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-blocked");
+    public static final ConfigProperty<String> PLAYER_NOT_BLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-not-blocked");
+    public static final ConfigProperty<String> PLAYER_UNBLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-unblocked");
+    public static final ConfigProperty<String> PLAYER_BLOCK_LIST = new ConfigProperty<>(CONFIG_FILE, "player-block-list");
+    public static final ConfigProperty<String> PLAYER_BLOCK_LIST_CLEARED = new ConfigProperty<>(CONFIG_FILE, "player-block-list-cleared");
+    public static final ConfigProperty<String> NO_ITEM_IN_HAND_CHAT = new ConfigProperty<>(CONFIG_FILE, "no-item-in-hand-chat");
+    public static final ConfigProperty<String> TYPE_ANOTHER_PLAYER = new ConfigProperty<>(CONFIG_FILE, "type-another-player");
 }

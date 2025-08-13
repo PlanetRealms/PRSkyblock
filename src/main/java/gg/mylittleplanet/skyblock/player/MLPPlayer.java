@@ -49,6 +49,7 @@ public class MLPPlayer {
     private @NotNull HashMap<@NotNull Integer, @NotNull PlayerVault> vaults;
     @Getter(value = AccessLevel.NONE)
     private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
+    private @NotNull ArrayList<@NotNull UUID> blockedPlayers;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -62,6 +63,7 @@ public class MLPPlayer {
         this.homes = new ArrayList<>();
         this.expiredItems = new ArrayList<>();
         this.vaults = new HashMap<>();
+        this.blockedPlayers = new ArrayList<>();
     }
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {

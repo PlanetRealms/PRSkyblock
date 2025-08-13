@@ -56,6 +56,11 @@ public class TradeCommand extends CommandAPICommand {
         final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
         if (uuid == null) return;
 
+        if (uuid.equals(player.getUniqueId())) {
+            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.getValue()));
+            return;
+        }
+
         player.sendMessage(ColorUtils.color(MLPMessages.TRADE_REQUEST_SENT.getValue(), Placeholder.parsed("player", targetName)));
         this.tradeRequestManager.createTradeRequest(player, uuid);
     }
