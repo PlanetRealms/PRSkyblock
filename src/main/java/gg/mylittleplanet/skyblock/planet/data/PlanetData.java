@@ -16,6 +16,8 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -50,10 +52,13 @@ public class PlanetData {
     // will be set later when the planet world is created
     private LocationData planetHomeLocation;
     private @NotNull PlanetPoints planetPoints;
-    // used to determine next upgrade
-    private int planetUpgrade;
     private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
     private long planetBankBalance;
+    private int planetSizeUpgrade;
+    // FIXME implement this limit actually
+    private int planetBankLimitUpgrade;
+    // FIXME implement this limit actually
+    private int planetMemberLimitUpgrade;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -63,7 +68,7 @@ public class PlanetData {
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
         this.planetPoints = new PlanetPoints();
-        this.planetUpgrade = 0;
+        this.planetSizeUpgrade = 0;
         this.settings = new HashMap<>();
     }
 
@@ -94,8 +99,8 @@ public class PlanetData {
         return planetPoints.getTotalPoints();
     }
 
-    public void setPlanetUpgrade(int planetUpgrade) {
-        this.planetUpgrade = planetUpgrade;
+    public void setPlanetSizeUpgrade(int planetSizeUpgrade) {
+        this.planetSizeUpgrade = planetSizeUpgrade;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
@@ -195,6 +200,44 @@ public class PlanetData {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
 
         return true;
+    }
+
+    public int getMemberLimit() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
+
+        if (planetMemberLimitUpgrade == 0)
+            // If no upgrades have been applied, return the default member size limit
+            return upgradeConfig.getDefaultMemberSize();
+
+        return upgradeConfig.get(planetMemberLimitUpgrade).maxMembers();
+    }
+
+    public void setPlanetMemberLimitUpgrade(int planetMemberLimitUpgrade) {
+        this.planetMemberLimitUpgrade = planetMemberLimitUpgrade;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    public long getPlanetBankLimit() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final PlanetBankLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().bankLimitUpgrades();
+
+        if (planetBankLimitUpgrade == 0)
+            // If no upgrades have been applied, return the default bank limit
+            return upgradeConfig.getDefaultBankLimit();
+
+        return upgradeConfig.get(planetBankLimitUpgrade).bankLimit();
+    }
+
+    public void setPlanetBankLimitUpgrade(int planetBankLimitUpgrade) {
+        this.planetBankLimitUpgrade = planetBankLimitUpgrade;
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     @Override
