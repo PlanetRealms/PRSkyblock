@@ -3,11 +3,17 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
+import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
+import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -40,5 +46,18 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         }
 
         // FIXME run custom event
+        final Material material = event.getBlock().getType();
+        final PlanetGlobalConfig.Skills.SkillConfig config = PlanetGlobalConfig.Skills.BLOCKS_BROKEN_CONFIG.get(material);
+        if (config != null)
+            planetData.addPoints(PlanetPointsSourceType.BLOCKS_BROKEN, new BlocksBrokenContext(config.points(), material));
+
+        if (event.getBlock().getBlockData() instanceof Ageable ageable) {
+            if (ageable.getAge() != ageable.getMaximumAge()) return;
+
+            final PlanetGlobalConfig.Skills.SkillConfig cropConfig = PlanetGlobalConfig.Skills.CROPS_FARMED_CONFIG.get(material);
+            if (cropConfig == null) return;
+
+            planetData.addPoints(PlanetPointsSourceType.CROPS_FARMED, new CropsFarmedContext(cropConfig.points(), material));
+        }
     }
 }

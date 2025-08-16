@@ -478,5 +478,10 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "planet-skill-level-up": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
   }
 }

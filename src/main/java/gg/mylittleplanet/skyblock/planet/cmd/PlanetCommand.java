@@ -36,6 +36,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetSkillsGUI;
 import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -1087,7 +1088,30 @@ public class PlanetCommand extends CommandAPICommand {
                                 }));
                             }));
                         })
-                );
+                ).withSubcommand(new CommandAPICommand("skills")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                // the player is definitely on this server. It's safe to call this since it should
+                                // already be cached anyway
+                                final MLPPlayer player = playerManager.get(playerId);
+
+                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+
+                                // This needs to be loaded locally.
+                                final PlanetData planetData = planetDataManager.get(planetId);
+                                if (planetData == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
+                                }
+
+                                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                        new PlanetSkillsGUI(planetData).show(sender)
+                                ));
+                            }));
+                        }));
     }
 
     public static void notifyMembersAboutHomeSet(
@@ -1936,7 +1960,7 @@ public class PlanetCommand extends CommandAPICommand {
 
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.getValue(),
-                Placeholder.parsed("amount", String.valueOf(amount))
+                Placeholder.parsed("player_balance", String.valueOf(amount))
         ));
 
         sounds.get("planet-bank-deposit-not-enough").play(sender);
