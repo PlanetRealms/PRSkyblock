@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.utils;
 
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.experimental.UtilityClass;
@@ -15,6 +16,28 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
 public class ErrorLog {
+
+    public static void unexpectedError(@Nullable MLPPlayer sender, @NotNull String message, @NotNull Throwable throwable) {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            if (sender != null && sender.getOnlinePlayer().isOnline()) {
+                final Player player = sender.getOnlinePlayer();
+                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                INSTANCE.getSounds().get("unexpected-error").play(player);
+            }
+            INSTANCE.getLogger().log(Level.SEVERE, message, throwable);
+        }));
+    }
+
+    public static void unexpectedError(@Nullable MLPPlayer sender, @NotNull String message) {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            if (sender != null && sender.getOnlinePlayer().isOnline()) {
+                final Player player = sender.getOnlinePlayer();
+                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                INSTANCE.getSounds().get("unexpected-error").play(player);
+            }
+            INSTANCE.getLogger().log(Level.SEVERE, message);
+        }));
+    }
 
     public static void unexpectedError(@Nullable CommandSender sender, @NotNull String message, @NotNull Throwable throwable) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {

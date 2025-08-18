@@ -5,8 +5,11 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgrade;
@@ -24,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -32,8 +36,11 @@ public class PlanetUpgradeGUI extends ChestGui {
     private final StaticPane staticPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     private final MLPPlayer player;
+    private final UUID planetId;
     private final RemotePlanetData remotePlanetData;
     private final PlanetSizeUpgrade nextSizeUpgrade;
     private final PlanetBankLimitUpgrade nextBankUpgrade;
@@ -45,11 +52,12 @@ public class PlanetUpgradeGUI extends ChestGui {
         super(
                 3,
                 ComponentHolder.of(ColorUtils.color(
-                       remotePlanetData.getPlanetConfig().upgrades().guiTitle()
+                        remotePlanetData.getPlanetConfig().upgrades().guiTitle()
                 ))
         );
 
         this.player = player;
+        this.planetId = remotePlanetData.getPlanetId();
         this.remotePlanetData = remotePlanetData;
 
         final PlanetConfig config = remotePlanetData.getPlanetConfig();
@@ -71,7 +79,7 @@ public class PlanetUpgradeGUI extends ChestGui {
         // FIXME show different item when level is maxed
         staticPane.addItem(this.getSizeUpgradeButton(context), 2, 0);
         staticPane.addItem(this.getMemberSizeUpgradeButton(context), 4, 0);
-        staticPane.addItem(this.getBankSizeUpgradeButton(context), 6, 0);
+        staticPane.addItem(this.getBankLimitUpgradeButton(context), 6, 0);
 
         this.addPane(staticPane);
     }
@@ -93,8 +101,19 @@ public class PlanetUpgradeGUI extends ChestGui {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
+                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                        // planet is loaded here, so we can normally handle it
+                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                                    .thenAccept(planetInstance ->
+                                            planetInstance.upgradeIslandSizeAsync(player)
+                                    );
+                            return;
+                        }
+
                         // FIXME dispatch msg or handle locally
-                        planetInstance.upgradeIslandSizeAsync(player);
+
                     }));
                 }
         );
@@ -116,14 +135,25 @@ public class PlanetUpgradeGUI extends ChestGui {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
+                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                        // planet is loaded here, so we can normally handle it
+                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                                    .thenAccept(planetInstance -> {
+                                        final PlanetData planetData = planetInstance.getPlanetData();
+                                        planetData.upgradeMemberLimit(player);
+                                    });
+                            return;
+                        }
+
                         // FIXME dispatch msg or handle locally
-                        planetData.setMemberLimitUpgrade(planetData.getMemberLimitUpgrade() + 1);
                     }));
                 }
         );
     }
 
-    private GuiItem getBankSizeUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getBankLimitUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
                 nextBankUpgrade.itemBuilder().clone()
                         .setTagResolvers(this.parseRequirementPlaceholders(
@@ -139,8 +169,19 @@ public class PlanetUpgradeGUI extends ChestGui {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
+                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                        // planet is loaded here, so we can normally handle it
+                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                                    .thenAccept(planetInstance -> {
+                                        final PlanetData planetData = planetInstance.getPlanetData();
+                                        planetData.upgradeBankLimitAsync(player);
+                                    });
+                            return;
+                        }
+
                         // FIXME dispatch msg or handle locally
-                        planetData.setBankLimitUpgrade(planetData.getBankLimitUpgrade() + 1);
                     }));
                 }
         );

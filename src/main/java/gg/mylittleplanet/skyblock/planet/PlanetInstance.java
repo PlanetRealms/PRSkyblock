@@ -16,10 +16,11 @@ import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradeResult;
-import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
+import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -182,5 +183,23 @@ public class PlanetInstance {
         });
 
         return future;
+    }
+
+    public void upgradeMemberLimit(@NotNull MLPPlayer initiator) {
+        final PlanetData planetData = this.getPlanetData();
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final int nextUpgrade = planetData.getMemberLimitUpgrade() + 1;
+
+        if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
+            ErrorLog.unexpectedError(initiator, "Player tried to upgrade member limit but reached the maximum upgrade level.");
+            return;
+        }
+
+        final PlanetMemberLimitUpgradeConfig memberConfig = memberConfig.upgrades().memberLimitUpgrades()
+                .get(nextUpgrade);
+
+        if (result == PlanetUpgradeResult.SUCCESS) {
+            planetData.setMemberLimitUpgrade(nextUpgrade);
+        }
     }
 }
