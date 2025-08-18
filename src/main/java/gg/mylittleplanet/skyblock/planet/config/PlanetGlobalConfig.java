@@ -35,6 +35,11 @@ public class PlanetGlobalConfig {
         public static final ConfigProperty<Integer> EXPIRE_TIME = new ConfigProperty<>(CONFIG_FILE, "planet-invite.expire-time");
     }
 
+    public static class Leaderboard {
+        public static final ConfigProperty<Integer> REFRESH_TIME = new ConfigProperty<>(CONFIG_FILE, "leaderboard.refresh-time");
+        public static final ConfigItemBuilder PLANET_ENTRY = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("leaderboard.planet-entry"));
+    }
+
     public static class Skills {
         public static final Map<EntityType, SkillConfig> ENTITY_KILLS_CONFIG = new EnumMap<>(EntityType.class);
         public static final Map<Material, SkillConfig> BLOCKS_BROKEN_CONFIG = new EnumMap<>(Material.class);

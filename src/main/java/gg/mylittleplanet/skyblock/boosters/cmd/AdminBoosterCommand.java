@@ -1,0 +1,232 @@
+package gg.mylittleplanet.skyblock.boosters.cmd;
+
+import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.FloatArgument;
+import gg.mylittleplanet.commandapi.arguments.TimeArgument;
+import gg.mylittleplanet.commandapi.arguments.UUIDArgument;
+import gg.mylittleplanet.commandapi.executors.CommandArguments;
+import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.boosters.Booster;
+import gg.mylittleplanet.skyblock.boosters.BoosterManager;
+import gg.mylittleplanet.skyblock.boosters.BoosterType;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import gg.mylittleplanet.toolkit.command.arg.EnumArgument;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.TimeUtils;
+import org.bukkit.command.CommandSender;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPCommand
+public class AdminBoosterCommand extends CommandAPICommand {
+
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+
+    public AdminBoosterCommand() {
+        super("adminbooster");
+
+        this.withPermission("mlp.admin.command.adminbooster")
+                .withSubcommand(new CommandAPICommand("list")
+                        .withSubcommand(new CommandAPICommand("player")
+                                .withArguments(new KnownPlayerNameArgument("player"))
+                                .executes(this::listPlayer)
+                        )
+                        .withSubcommand(new CommandAPICommand("global")
+                                .executes(this::list))
+                        .withSubcommand(new CommandAPICommand("planet")
+                                .withArguments(new KnownPlayerNameArgument("player"))
+                                .executes(this::listPlanet))
+                )
+                .withSubcommand(new CommandAPICommand("add")
+                        .withSubcommand(new CommandAPICommand("global")
+                                .withArguments(
+                                        new EnumArgument<>(BoosterType.class),
+                                        new FloatArgument("multiplier"),
+                                        new TimeArgument("duration")
+                                )
+                                .executes(this::addGlobal)
+                        )
+                        .withSubcommand(new CommandAPICommand("player")
+                                .withArguments(
+                                        new KnownPlayerNameArgument("player"),
+                                        new EnumArgument<>(BoosterType.class),
+                                        new FloatArgument("multiplier"),
+                                        new TimeArgument("duration")
+                                )
+                                .executes(this::addPlayer)
+                        )
+                        .withSubcommand(new CommandAPICommand("planet")
+                                .withArguments(
+                                        new KnownPlayerNameArgument("player"),
+                                        new EnumArgument<>(BoosterType.class),
+                                        new FloatArgument("multiplier"),
+                                        new TimeArgument("duration")
+                                )
+                                .executes(this::addPlanet)
+                        )
+                )
+                .withSubcommand(new CommandAPICommand("remove")
+                        .withSubcommand(new CommandAPICommand("global")
+                                .withArguments(new UUIDArgument("uuid"))
+                                .executes(this::removeGlobal)
+                        )
+                        .withSubcommand(new CommandAPICommand("player")
+                                .withArguments(
+                                        new KnownPlayerNameArgument("player"),
+                                        new UUIDArgument("uuid")
+                                )
+                                .executes(this::removePlayer)
+                        )
+                        .withSubcommand(new CommandAPICommand("planet")
+                                .withArguments(
+                                        new KnownPlayerNameArgument("player"),
+                                        new UUIDArgument("uuid")
+                                )
+                                .executes(this::removePlanet)
+                        )
+                );
+    }
+
+    private void addGlobal(CommandSender sender, CommandArguments args) {
+        final BoosterType boosterType = args.getUnchecked(0);
+        final float multiplier = args.getUnchecked(1);
+        final int ticks = args.getUnchecked(2);
+        final long duration = ticks == -1
+                ? -1
+                : System.currentTimeMillis() + (ticks * 50L);
+
+        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, duration);
+        this.boosterManager.addGlobalBooster(booster);
+
+        sender.sendMessage(ColorUtils.color("<green>Booster " + boosterType.name() + " added globally with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks)) + "."));
+    }
+
+    private void addPlayer(CommandSender sender, CommandArguments args) {
+        final String targetName = args.getUnchecked(0);
+        final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
+        if (uuid == null) return;
+
+        final BoosterType boosterType = args.getUnchecked(1);
+        final float multiplier = args.getUnchecked(2);
+        final int ticks = args.getUnchecked(3);
+        final long durationTicks = ticks == -1
+                ? -1
+                : System.currentTimeMillis() + (ticks * 50L);
+
+        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, durationTicks);
+        this.boosterManager.addBooster(uuid, booster);
+
+        sender.sendMessage(ColorUtils.color("<green>Personal booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
+    }
+
+    private void addPlanet(CommandSender sender, CommandArguments args) {
+        final String targetName = args.getUnchecked(0);
+        final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
+        if (uuid == null) return;
+
+        final BoosterType boosterType = args.getUnchecked(1);
+        final float multiplier = args.getUnchecked(2);
+        final int ticks = args.getUnchecked(3);
+        final long durationTicks = ticks == -1
+                ? -1
+                : System.currentTimeMillis() + (ticks * 50L);
+        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, durationTicks);
+
+        this.boosterManager.addPlanetBooster(uuid, booster);
+        sender.sendMessage(ColorUtils.color("<green>Planet booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
+    }
+
+    private void removeGlobal(CommandSender sender, CommandArguments args) {
+        final UUID uuid = args.getUnchecked(0);
+        final boolean success = this.boosterManager.getSet().removeIf(booster -> booster.getUuid().equals(uuid));
+        if (!success) {
+            sender.sendMessage(ColorUtils.color("<red>Booster not found"));
+            return;
+        }
+
+        sender.sendMessage(ColorUtils.color("<green>Booster removed"));
+        this.boosterManager.saveAction();
+    }
+
+    private void removePlayer(CommandSender sender, CommandArguments args) {
+        final String targetName = args.getUnchecked(0);
+        final UUID playerId = this.playerManager.getPlayerIdByName(targetName);
+        if (playerId == null) return;
+
+        final UUID boosterId = args.getUnchecked(1);
+        this.boosterManager.removePlayerBooster(playerId, boosterId);
+
+        sender.sendMessage(ColorUtils.color("<green>Booster removed"));
+    }
+
+    private void removePlanet(CommandSender sender, CommandArguments args) {
+        final String targetName = args.getUnchecked(0);
+        final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
+        if (uuid == null) return;
+
+        final UUID boosterId = args.getUnchecked(1);
+        this.boosterManager.removePlanetBooster(uuid, boosterId);
+
+        sender.sendMessage(ColorUtils.color("<green>Booster removed"));
+    }
+
+    private void list(CommandSender sender, CommandArguments args) {
+        this.boosterManager.removeExpiredGlobalBoosters();
+
+        sender.sendMessage(ColorUtils.color("<green>----------- Global boosters -----------"));
+        this.boosterManager.getSet().forEach(booster -> this.listBooster(sender, booster));
+        sender.sendMessage(ColorUtils.color("<green>-------------------------------------"));
+    }
+
+    private void listPlayer(CommandSender sender, CommandArguments args) {
+        final String targetName = args.getUnchecked(0);
+        final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
+        if (uuid == null) return;
+
+        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final MLPPlayer mlpPlayer = this.playerManager.get(uuid);
+            this.boosterManager.removeExpiredBoosters(mlpPlayer.getBoosters());
+
+            sender.sendMessage(ColorUtils.color("<green>----------- Player boosters -----------"));
+            mlpPlayer.getBoosters().forEach(booster -> this.listBooster(sender, booster));
+            sender.sendMessage(ColorUtils.color("<green>-------------------------------------"));
+        }));
+    }
+
+    private void listPlanet(CommandSender sender, CommandArguments args) {
+        final String targetName = args.getUnchecked(0);
+        final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
+        if (uuid == null) return;
+
+        this.boosterManager.getPlanetBoosters(uuid, boosters -> {
+            sender.sendMessage(ColorUtils.color("<green>----------- Planet boosters -----------"));
+            boosters.forEach(booster -> this.listBooster(sender, booster));
+            sender.sendMessage(ColorUtils.color("<green>-------------------------------------"));
+        });
+    }
+
+    private void listBooster(CommandSender sender, Booster booster) {
+        sender.sendMessage(ColorUtils.color("<blue>UUID: " + booster.getUuid()));
+        sender.sendMessage(ColorUtils.color("  <aqua>Type: " + booster.getType().name()));
+        sender.sendMessage(ColorUtils.color("  <aqua>Multiplier: " + booster.getMultiplier()));
+        final String timeString = booster.isPermanent()
+                ? "Never"
+                : DateTimeFormatter.ofPattern("MMM d, yyyy 'at' HH:mm")
+                .format(Instant.ofEpochMilli(booster.getExpireTime())
+                        .atZone(ZoneId.systemDefault())
+                );
+        sender.sendMessage(ColorUtils.color("  <aqua>Expire time: " + timeString));
+        sender.sendMessage("");
+    }
+}

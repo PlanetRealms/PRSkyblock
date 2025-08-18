@@ -4,7 +4,10 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.morphia.query.FindOptions;
+import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -16,10 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.time.Duration;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -294,5 +294,15 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         this.allDatabasePlayers.putAll(uuidToName);
 
         this.getPlugin().getLogger().info("Loaded " + uuidToName.size() + " player names from the database.");
+    }
+
+    public @NotNull List<MLPPlayer> getPlayerLeaderboard(@NotNull MLPEconomyType economyType) {
+        final String name = economyType.name().toLowerCase();
+        return this.getDatastore().find(MLPPlayer.class, new FindOptions()
+                        .projection()
+                        .include(name)
+                        .sort(Sort.descending(name))
+                        .limit(10))
+                .stream().toList();
     }
 }

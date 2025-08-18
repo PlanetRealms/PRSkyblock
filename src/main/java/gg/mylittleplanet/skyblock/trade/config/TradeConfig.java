@@ -18,7 +18,7 @@ public class TradeConfig {
     public static final YamlConfiguration CONFIG_FILE;
 
     static {
-        final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "trade.yml"));
+        final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_trade.yml"));
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 

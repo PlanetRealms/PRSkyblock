@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.guis.PlayerTradeGUI;
 import gg.mylittleplanet.skyblock.trade.remote.events.RemotePlayerTradeSuccessEvent;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Bukkit;
@@ -18,10 +19,11 @@ import org.jetbrains.annotations.NotNull;
 public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemotePlayerTradeSuccessEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
+    private final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
 
     @Override
     public void onEvent(@NotNull RemotePlayerTradeSuccessEvent event) throws Throwable {
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE,  ctx -> {
+        this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE,  ctx -> {
             final Player player = Bukkit.getPlayer(event.getTargetPlayerId());
             if (player == null) return;
 
@@ -38,7 +40,7 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
 
             inventory.setCloseable(true);
             player.closeInventory();
-            MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.later(MLPSkyblock.INSTANCE, 10L, ctx2 -> {
+            this.taskScheduler.schedule(Tasks.later(MLPSkyblock.INSTANCE, 10L, ctx2 -> {
                 if (!trade.hasMutualAccept()) {
                     inventory.resetCountdown();
                     inventory.setCloseable(false);

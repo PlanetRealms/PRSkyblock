@@ -2,6 +2,8 @@ package gg.mylittleplanet.skyblock.planet.data;
 
 import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.morphia.query.FindOptions;
+import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -68,5 +70,14 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         return this.getValues().stream()
                 .filter(planet -> planet.getMembersUUIDs(true).contains(playerId))
                 .collect(Collectors.toUnmodifiableSet());
+    }
+
+    public @NotNull List<PlanetData> getPlanetLeaderboard() {
+        return this.getDatastore().find(PlanetData.class, new FindOptions()
+                .projection()
+                .include("planetPoints")
+                .sort(Sort.descending("planetPoints.totalPoints"))
+                .limit(10))
+                .stream().toList();
     }
 }

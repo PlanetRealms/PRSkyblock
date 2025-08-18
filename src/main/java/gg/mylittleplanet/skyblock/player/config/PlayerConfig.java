@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.player.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -18,5 +20,12 @@ public class PlayerConfig {
     static {
         final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_global_config.yml"));
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
+    }
+
+    public static class Leaderboard {
+        public static final ConfigProperty<Integer> REFRESH_TIME = new ConfigProperty<>(CONFIG_FILE, "leaderboard.refresh-time");
+        public static final ConfigItemBuilder PLAYER_ENTRY = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("leaderboard.player-entry"));
+
+        public static final ConfigItemBuilder CHANGE_CURRENCY_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("leaderboard.change-currency"));
     }
 }

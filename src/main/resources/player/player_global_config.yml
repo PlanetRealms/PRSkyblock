@@ -1,0 +1,10 @@
+leaderboard:
+  refresh-time: 5 # in minutes
+  player-entry:
+    material: PLAYER_HEAD
+    display: "<yellow>#<place>. <player>"
+    lore:
+      - "<gray>Balance: <points>"
+  change-currency:
+    material: EMERALD
+    display: "<yellow>Currency: <currency>"
