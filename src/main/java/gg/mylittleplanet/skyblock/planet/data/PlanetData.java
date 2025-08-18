@@ -81,7 +81,7 @@ public class PlanetData {
     }
 
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
-        planetPoints.addPoints(source, context);
+        planetPoints.addPoints(this, source, context);
 
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));

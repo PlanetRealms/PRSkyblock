@@ -19,11 +19,11 @@ public class RemotePlayerTradeRequestAcceptListener implements EventSubscriber<R
 
     @Override
     public void onEvent(@NotNull RemotePlayerTradeRequestAcceptEvent event) throws Throwable {
-        final PlayerTrade trade = event.getTrade();
-
         MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
             final Player player = Bukkit.getPlayer(event.getSourceId());
             if (player == null) return;
+
+            final PlayerTrade trade = new PlayerTrade(player, event.getTradeInfo());
 
             final PlayerTradeGUI inventory = new PlayerTradeGUI(player, trade);
             trade.setInventory(inventory);

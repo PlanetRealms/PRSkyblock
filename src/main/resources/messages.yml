@@ -68,6 +68,8 @@ planet-bank-deposit-not-enough: "<red>Not enough money in your account! You only
 planet-bank-deposit-cancelled: "<red>Deposit cancelled!"
 planet-bank-deposit-notify-members: "<green><player> has deposited $<amount> into the planet's bank! The planet's bank now has $<bank_balance>."
 
+planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
+
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
 player-home-not-found: "<red>Home <home_name> not found! Here are your available homes: <newline><yellow><homes_list>"
@@ -128,3 +130,21 @@ auction-history-lore:
   - "<gold>Price: <yellow><price>"
   - "<gold>Item sold <time> ago!"
   - "<gray>------------------"
+
+trade-request-sent: "<green>Trade request sent to <player>."
+trade-request-received: "<yellow>Trade request received from <player>. To accept it, please type /trade accept <player>."
+trade-cancelled: "<red>The trade has been cancelled."
+trade-successful: "<green>Trade successful!"
+already-trading: "<red>Already trading!"
+
+no-player-to-reply: "<red>No player to reply to!"
+player-offline: "<red>That player is offline."
+message-filtered: "<red>Your message got filtered by our system."
+player-already-blocked: "<red>This player is already blocked."
+player-blocked: "<green><player> has been blocked."
+player-not-blocked: "<red>This player is not blocked."
+player-unblocked: "<green><player> has been unblocked."
+player-block-list: "<green>Players blocked: <yellow><players>"
+player-block-list-cleared: "<green>Block list cleared."
+no-item-in-hand-chat: "<red>To use [item], please hold an item."
+type-another-player: "<red>Type another player that is not you."

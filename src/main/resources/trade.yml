@@ -1,0 +1,27 @@
+trade-request-time: 60 #in seconds
+
+gui-items:
+  local-accepted:
+    material: LIME_STAINED_GLASS_PANE
+    display: "<green>Accepted"
+    lore:
+      - "<gray>When you accept, you cannot modify items."
+      - "<gray>You can cancel by clicking this."
+  local-waiting:
+    material: RED_STAINED_GLASS_PANE
+    display: "<red>Waiting"
+    lore:
+      - "<gray>When you accept, you cannot modify items."
+      - "<gray>You can accept the trade by clicking this."
+  remote-accepted:
+    material: LIME_STAINED_GLASS_PANE
+    display: "<green><player> has accepted"
+  remote-waiting:
+    material: RED_STAINED_GLASS_PANE
+    display: "<red><player> has not accepted yet"
+  countdown:
+    material: CLOCK
+    display: "<yellow><time>"
+  cancel:
+    material: BARRIER
+    display: "<red>Cancel Trade"

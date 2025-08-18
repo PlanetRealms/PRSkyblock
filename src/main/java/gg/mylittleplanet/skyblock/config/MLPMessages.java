@@ -88,6 +88,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-cancelled");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-notify-members");
 
+    public static final ConfigProperty<String> PLANET_SKILL_LEVEL_UP = new ConfigProperty<>(CONFIG_FILE, "planet-skill-level-up");
+
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");
     public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-home-not-found");
@@ -126,4 +128,22 @@ public class MLPMessages {
     public static final ConfigProperty<List<String>> AUCTION_CANCEL_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-cancel-lore");
     public static final ConfigProperty<List<String>> AUCTION_CLAIM_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-claim-lore");
     public static final ConfigProperty<List<String>> AUCTION_HISTORY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-history-lore");
+
+    public static final ConfigProperty<String> TRADE_REQUEST_SENT = new ConfigProperty<>(CONFIG_FILE, "trade-request-sent");
+    public static final ConfigProperty<String> TRADE_REQUEST_RECEIVED = new ConfigProperty<>(CONFIG_FILE, "trade-request-received");
+    public static final ConfigProperty<String> TRADE_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "trade-cancelled");
+    public static final ConfigProperty<String> TRADE_SUCCESSFUL = new ConfigProperty<>(CONFIG_FILE, "trade-successful");
+    public static final ConfigProperty<String> ALREADY_TRADING = new ConfigProperty<>(CONFIG_FILE, "already-trading");
+
+    public static final ConfigProperty<String> NO_PLAYER_TO_REPLY = new ConfigProperty<>(CONFIG_FILE, "no-player-to-reply");
+    public static final ConfigProperty<String> PLAYER_OFFLINE = new ConfigProperty<>(CONFIG_FILE, "player-offline");
+    public static final ConfigProperty<String> MESSAGE_FILTERED = new ConfigProperty<>(CONFIG_FILE, "message-filtered");
+    public static final ConfigProperty<String> PLAYER_ALREADY_BLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-already-blocked");
+    public static final ConfigProperty<String> PLAYER_BLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-blocked");
+    public static final ConfigProperty<String> PLAYER_NOT_BLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-not-blocked");
+    public static final ConfigProperty<String> PLAYER_UNBLOCKED = new ConfigProperty<>(CONFIG_FILE, "player-unblocked");
+    public static final ConfigProperty<String> PLAYER_BLOCK_LIST = new ConfigProperty<>(CONFIG_FILE, "player-block-list");
+    public static final ConfigProperty<String> PLAYER_BLOCK_LIST_CLEARED = new ConfigProperty<>(CONFIG_FILE, "player-block-list-cleared");
+    public static final ConfigProperty<String> NO_ITEM_IN_HAND_CHAT = new ConfigProperty<>(CONFIG_FILE, "no-item-in-hand-chat");
+    public static final ConfigProperty<String> TYPE_ANOTHER_PLAYER = new ConfigProperty<>(CONFIG_FILE, "type-another-player");
 }

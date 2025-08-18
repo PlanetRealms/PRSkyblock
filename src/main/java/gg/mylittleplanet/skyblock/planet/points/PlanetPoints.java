@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.points;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
@@ -21,7 +22,7 @@ public class PlanetPoints {
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType sourceType, @NotNull T context) {
+    public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetData data, @NotNull PlanetPointsSourceType sourceType, @NotNull T context) {
         // Get or create the source instance
         final PlanetPointsSource<T> sourceInstance = (PlanetPointsSource<T>) sources.computeIfAbsent(
                 sourceType,
@@ -29,7 +30,7 @@ public class PlanetPoints {
         );
 
         // Delegate to the specific source to handle the context
-        sourceInstance.addPoints(context);
+        sourceInstance.addPoints(data, context);
     }
 
     public int getTotalPoints() {

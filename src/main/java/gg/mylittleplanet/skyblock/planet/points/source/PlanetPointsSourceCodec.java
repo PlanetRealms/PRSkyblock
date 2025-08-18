@@ -2,6 +2,8 @@ package gg.mylittleplanet.skyblock.planet.points.source;
 
 import com.google.common.reflect.TypeToken;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenSource;
+import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedSource;
+import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsSource;
 import org.bson.BsonReader;
 import org.bson.BsonWriter;
 import org.bson.codecs.Codec;
@@ -30,6 +32,16 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
             registry.get(Map.class).encode(writer, blocksBrokenSource.getBlocksBroken(), encoderContext);
         }
 
+        if (value instanceof EntityKillsSource entityKillsSource) {
+            writer.writeName("entityKills");
+            registry.get(Map.class).encode(writer, entityKillsSource.getEntityKills(), encoderContext);
+        }
+
+        if (value instanceof CropsFarmedSource cropsFarmedSource) {
+            writer.writeName("cropsFarmed");
+            registry.get(Map.class).encode(writer, cropsFarmedSource.getCropsFarmed(), encoderContext);
+        }
+
         writer.writeEndDocument();
     }
 
@@ -43,6 +55,14 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
             case BLOCKS_BROKEN -> {
                 final Map<String, Integer> blocksBroken = registry.get(Map.class).decode(reader, decoderContext);
                 yield new BlocksBrokenSource(blocksBroken);
+            }
+            case ENTITY_KILLS -> {
+                final Map<String, Integer> entityKills = registry.get(Map.class).decode(reader, decoderContext);
+                yield new EntityKillsSource(entityKills);
+            }
+            case CROPS_FARMED -> {
+                final Map<String, Integer> cropsFarmed = registry.get(Map.class).decode(reader, decoderContext);
+                yield new CropsFarmedSource(cropsFarmed);
             }
         };
 
