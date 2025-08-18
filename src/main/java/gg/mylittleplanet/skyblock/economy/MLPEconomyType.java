@@ -157,4 +157,10 @@ public enum MLPEconomyType {
         final long balance = this.getBalance(uuid);
         return this.setFunction.apply(uuid, balance + value);
     }
+
+    private static final MLPEconomyType[] vals = values();
+
+    public @NotNull MLPEconomyType next() {
+        return vals[(this.ordinal() + 1) % vals.length];
+    }
 }

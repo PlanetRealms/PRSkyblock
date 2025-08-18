@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.boosters.Booster;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -31,6 +32,7 @@ public final class RemotePlanetData {
     private final long planetBankBalance;
     private final long planetBankLimit;
     private final int planetMemberLimit;
+    private final @NotNull Set<@NotNull Booster> boosters;
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
         return of(planetInstance.getPlanetData());
@@ -59,7 +61,8 @@ public final class RemotePlanetData {
                         .collect(Collectors.toUnmodifiableSet()),
                 planetData.getPlanetBankBalance(),
                 planetData.getPlanetBankLimit(),
-                planetData.getMemberLimit()
+                planetData.getMemberLimit(),
+                planetData.getBoosters()
         );
     }
 

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.data;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.boosters.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
@@ -59,6 +60,7 @@ public class PlanetData {
     private int planetBankLimitUpgrade;
     // FIXME implement this limit actually
     private int planetMemberLimitUpgrade;
+    private @NotNull HashSet<@NotNull Booster> boosters;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -70,6 +72,7 @@ public class PlanetData {
         this.planetPoints = new PlanetPoints();
         this.planetSizeUpgrade = 0;
         this.settings = new HashMap<>();
+        this.boosters = new HashSet<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
@@ -78,6 +81,21 @@ public class PlanetData {
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    public void addBooster(@NotNull Booster booster) {
+        this.boosters.add(booster);
+
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    public void removeBooster(@NotNull UUID boosterId) {
+        final boolean result = this.boosters.removeIf(booster -> booster.getUuid().equals(boosterId));
+        if (result) {
+            final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+            remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        }
     }
 
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {

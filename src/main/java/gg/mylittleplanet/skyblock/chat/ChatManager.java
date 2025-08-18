@@ -51,9 +51,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         if (!player.hasPermission("mlp.chat.bypass") && !this.cooldownManager.addAndHandleActionCooldown(player, "chat-message", this.cooldown))
             return;
 
-        final Component name = itemStack.displayName();
-
-        final Component messageComponent = Component.text(message).replaceText(text -> text.matchLiteral("[item]").replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent())));
+        final Component messageComponent = this.getItemHover(itemStack, message);
 
         final Component format = ColorUtils.color(ChatConfig.CHAT_FORMAT.getValue(),
                 Placeholder.component("message", messageComponent),
@@ -99,8 +97,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
             return;
         }
 
-        final Component name = itemStack.displayName();
-        final Component messageComponent = Component.text(message).replaceText(text -> text.matchLiteral("[item]").replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent())));
+        final Component messageComponent = this.getItemHover(itemStack, message);
 
         final Component format = ColorUtils.color(ChatConfig.MSG_SOURCE_FORMAT.getValue(),
                 Placeholder.component("message", messageComponent),
@@ -166,6 +163,12 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
             // Finally, return the tag instance to insert the placeholder!
             return Tag.selfClosingInserting(componentPlaceholder);
         });
+    }
+
+    private @NotNull Component getItemHover(@NotNull ItemStack itemStack, @NotNull String source) {
+        final Component name = itemStack.displayName();
+
+        return Component.text(source).replaceText(text -> text.matchLiteral("[item]").replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent())));
     }
 }
 

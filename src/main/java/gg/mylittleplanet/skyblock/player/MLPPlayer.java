@@ -5,6 +5,9 @@ import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.boosters.Booster;
+import gg.mylittleplanet.skyblock.boosters.BoosterManager;
+import gg.mylittleplanet.skyblock.boosters.BoosterType;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -17,10 +20,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Represents a player in the MLP Skyblock system.
@@ -50,6 +50,10 @@ public class MLPPlayer {
     @Getter(value = AccessLevel.NONE)
     private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
     private @NotNull ArrayList<@NotNull UUID> blockedPlayers;
+    /**
+     * Stores all the boosters for the player, excluding global ones. Note that this should not be used externally.
+     */
+    private @NotNull HashSet<@NotNull Booster> boosters;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -64,6 +68,7 @@ public class MLPPlayer {
         this.expiredItems = new ArrayList<>();
         this.vaults = new HashMap<>();
         this.blockedPlayers = new ArrayList<>();
+        this.boosters = new HashSet<>();
     }
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
@@ -111,6 +116,28 @@ public class MLPPlayer {
 
     public @NotNull OfflinePlayer getOfflinePlayer() {
         return Bukkit.getOfflinePlayer(this.playerId);
+    }
+
+    /**
+     * Returns the booster multiplier for the given type.
+     * This method will also remove expired boosters from the player's booster set.
+     *
+     * @param type The type of booster to get the multiplier for.
+     * @return The total multiplier for the specified booster type, including global and planet boosters.
+     * If no boosters of the specified type are found, it returns 1.0 (no boost).
+     */
+    public float getBooster(final @NotNull BoosterType type) {
+        final BoosterManager boosterManager = MLPSkyblock.INSTANCE.getBoosterManager();
+
+        boosterManager.removeExpiredBoosters(boosters);
+        float globalMultiplier = boosterManager.getGlobalBooster(type);
+        float planetMultiplier = boosterManager.getPlanetBooster(this.playerId, type);
+
+        double multiplier = boosters.stream()
+                .filter(booster -> booster.getType() == type)
+                .mapToDouble(Booster::getMultiplier)
+                .sum();
+        return (float) multiplier + globalMultiplier + planetMultiplier + 1;
     }
 
     /**
