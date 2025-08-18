@@ -9,7 +9,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class PlanetRequirement implements ActionRequirement<PlanetRequirementContext> {
+public abstract class RemotePlanetRequirement implements ActionRequirement<RemotePlanetRequirementContext> {
     private final @NotNull String metDescription;
     private final @NotNull String notMetDescription;
     private final @NotNull List<@NotNull String> notMetActions;

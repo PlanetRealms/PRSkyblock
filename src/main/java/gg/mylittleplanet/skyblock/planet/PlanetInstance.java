@@ -14,12 +14,13 @@ import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradeResult;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.requirement.planet.PlanetRequirementContext;
+import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -109,7 +110,7 @@ public class PlanetInstance {
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
-        final int nextUpgrade = planetData.getPlanetSizeUpgrade() + 1;
+        final int nextUpgrade = planetData.getSizeUpgrade() + 1;
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade())
             return CompletableFuture.completedFuture(PlanetUpgradeResult.MAX_SIZE_REACHED);
@@ -121,7 +122,7 @@ public class PlanetInstance {
         // check requirements
         boolean anyNotMet = false;
 
-        final PlanetRequirementContext requirementContext = new PlanetRequirementContext(initiator, this);
+        final RemotePlanetRequirementContext requirementContext = new RemotePlanetRequirementContext(initiator, RemotePlanetData.of(this));
         for (final ActionRequirement requirement : upgrade.requirements()) {
             if (!requirement.isMet(requirementContext)) {
                 anyNotMet = true;
@@ -160,7 +161,7 @@ public class PlanetInstance {
                 }
             }
 
-            planetData.setPlanetSizeUpgrade(planetData.getPlanetSizeUpgrade() + 1);
+            planetData.setSizeUpgrade(planetData.getSizeUpgrade() + 1);
             future.complete(PlanetUpgradeResult.SUCCESS);
         }));
 

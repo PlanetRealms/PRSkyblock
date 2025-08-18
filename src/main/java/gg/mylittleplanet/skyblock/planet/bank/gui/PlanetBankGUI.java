@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.bank.config.PlanetBankGUIConfig;
-import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.toolkit.chat.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -30,22 +30,18 @@ public class PlanetBankGUI extends ChestGui {
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    public PlanetBankGUI(@NotNull String templateName, long planetBalance) {
+    public PlanetBankGUI(@NotNull RemotePlanetData remotePlanetData) {
         super(
                 3,
                 ComponentHolder.of(ColorUtils.color(
-                        getPlanetConfig(templateName).bankGUI().title()
+                        remotePlanetData.getPlanetConfig().bankGUI().title()
                 ))
         );
 
-        this.bankGUIConfig = getPlanetConfig(templateName).bankGUI();
-        this.planetBalance = planetBalance;
+        this.bankGUIConfig = remotePlanetData.getPlanetConfig().bankGUI();
+        this.planetBalance = remotePlanetData.getBankBalance();
 
         this.initialize();
-    }
-
-    private static PlanetConfig getPlanetConfig(@NotNull String templateName) {
-        return INSTANCE.getPlanetConfigManager().get(templateName);
     }
 
     private void initialize() {

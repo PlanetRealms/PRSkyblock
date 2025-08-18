@@ -27,19 +27,21 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
         writer.writeStartDocument();
         writer.writeString("type", value.getType().name());
 
-        if (value instanceof BlocksBrokenSource blocksBrokenSource) {
-            writer.writeName("blocksBroken");
-            registry.get(Map.class).encode(writer, blocksBrokenSource.getBlocksBroken(), encoderContext);
-        }
-
-        if (value instanceof EntityKillsSource entityKillsSource) {
-            writer.writeName("entityKills");
-            registry.get(Map.class).encode(writer, entityKillsSource.getEntityKills(), encoderContext);
-        }
-
-        if (value instanceof CropsFarmedSource cropsFarmedSource) {
-            writer.writeName("cropsFarmed");
-            registry.get(Map.class).encode(writer, cropsFarmedSource.getCropsFarmed(), encoderContext);
+        switch (value) {
+            case BlocksBrokenSource blocksBrokenSource -> {
+                writer.writeName("blocksBroken");
+                registry.get(Map.class).encode(writer, blocksBrokenSource.getBlocksBroken(), encoderContext);
+            }
+            case EntityKillsSource entityKillsSource -> {
+                writer.writeName("entityKills");
+                registry.get(Map.class).encode(writer, entityKillsSource.getEntityKills(), encoderContext);
+            }
+            case CropsFarmedSource cropsFarmedSource -> {
+                writer.writeName("cropsFarmed");
+                registry.get(Map.class).encode(writer, cropsFarmedSource.getCropsFarmed(), encoderContext);
+            }
+            default -> {
+            }
         }
 
         writer.writeEndDocument();
@@ -73,6 +75,7 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
 
     @Override
     public Class<PlanetPointsSource<T>> getEncoderClass() {
-        return (Class<PlanetPointsSource<T>>) new TypeToken<PlanetPointsSource<T>>() {}.getRawType();
+        return (Class<PlanetPointsSource<T>>) new TypeToken<PlanetPointsSource<T>>() {
+        }.getRawType();
     }
 }

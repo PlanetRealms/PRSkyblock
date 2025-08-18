@@ -33,21 +33,21 @@ public class RemotePlanetPlayerBankDepositListener implements EventSubscriber<Re
                     planetData.getMemberUUIDs(true),
                     playerId,
                     amount,
-                    planetData.getPlanetBankBalance()
+                    planetData.getBankBalance()
             );
 
             return;
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        planetData.depositToPlanetBank(amount);
+        planetData.depositToBank(amount);
 
         notifyMembersAboutPlanetBankDeposit(
                 planetId,
                 planetData.getMembersUUIDs(true),
                 playerId,
                 amount,
-                planetData.getPlanetBankBalance()
+                planetData.getBankBalance()
         );
     }
 }

@@ -24,7 +24,7 @@ public class PlanetLeaderboardManager extends DataManager<PlanetLeaderboardEntry
         final Set<PlanetLeaderboardEntry> entries = new HashSet<>();
         for (PlanetData entry : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
             final UUID planetId = entry.getPlanetId();
-            final PlanetPoints points = entry.getPlanetPoints();
+            final PlanetPoints points = entry.getPoints();
 
             final String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
             if (owner == null) continue;

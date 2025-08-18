@@ -888,33 +888,23 @@ public class PlanetCommand extends CommandAPICommand {
                                 final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                                RemotePlanetData remotePlanetData;
                                 if (targetServer != null) {
-                                    final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                    remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                } else {
+                                    final PlanetData planetData = planetDataManager.get(planetId);
+                                    if (planetData == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
 
-                                    final PlanetBankGUI gui = new PlanetBankGUI(
-                                            remotePlanetData.getTemplateName(),
-                                            remotePlanetData.getPlanetBankBalance()
-                                    );
-                                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                        gui.show(sender);
-                                        sounds.get("planet-bank-gui-open").play(sender);
-                                    }));
-
-                                    return;
+                                    remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
-                                final PlanetData planetData = planetDataManager.get(planetId);
-                                if (planetData == null) {
-                                    cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
-                                    sounds.get("planet-not-created").play(sender);
-                                    return;
-                                }
-
-                                final PlanetBankGUI gui = new PlanetBankGUI(
-                                        planetData.getTemplateName(),
-                                        planetData.getPlanetBankBalance()
-                                );
+                                final PlanetBankGUI gui = new PlanetBankGUI(remotePlanetData);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                     gui.show(sender);
                                     sounds.get("planet-bank-gui-open").play(sender);
@@ -941,7 +931,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                         if (targetServer != null) {
                                             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-                                            final long planetBankBalance = remotePlanetData.getPlanetBankBalance();
+                                            final long planetBankBalance = remotePlanetData.getBankBalance();
 
                                             if (planetBankBalance < amount) {
                                                 notEnoughFundsToWithdrawFromBank(sender, amount);
@@ -1028,12 +1018,12 @@ public class PlanetCommand extends CommandAPICommand {
                                                     remotePlanetData.getMemberUUIDs(true),
                                                     playerId,
                                                     amount,
-                                                    remotePlanetData.getPlanetBankBalance() + amount
+                                                    remotePlanetData.getBankBalance() + amount
                                             );
 
                                             notifySenderAboutPlanetBankDeposit(
                                                     sender,
-                                                    remotePlanetData.getPlanetBankBalance() + amount,
+                                                    remotePlanetData.getBankBalance() + amount,
                                                     amount
                                             );
                                             return;
@@ -1060,6 +1050,9 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-upgrade"))
+                                return;
+
                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-upgrade-gui-open", 1500))
                                 return;
 
@@ -1072,17 +1065,23 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                                final PlanetInstance planetInstance = planetManager.get(planetId);
 
-                                // The planet needs to be loaded and the player needs to be on the planet world
-                                // to upgrade the planet
-                                if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString()) || planetInstance == null) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
-                                    sounds.get("not-on-planet").play(sender);
-                                    return;
+                                RemotePlanetData remotePlanetData;
+                                if (targetServer != null) {
+                                    remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                } else {
+                                    final PlanetData planetData = planetDataManager.get(planetId);
+                                    if (planetData == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-upgrade", 3000);
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
+
+                                    remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
-                                final PlanetUpgradeGUI gui = new PlanetUpgradeGUI(player, planetInstance);
+                                final PlanetUpgradeGUI gui = new PlanetUpgradeGUI(player, remotePlanetData);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                     gui.show(sender);
                                     sounds.get("planet-upgrade-gui-open").play(sender);
@@ -1101,6 +1100,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
                                 // This needs to be loaded locally.
+                                // FIXME ALWAYS BEING LOADED!!!
                                 final PlanetData planetData = planetDataManager.get(planetId);
                                 if (planetData == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
@@ -1977,8 +1977,8 @@ public class PlanetCommand extends CommandAPICommand {
         if (!MLPEconomyType.MONEY.deposit(playerId, amount))
             return;
 
-        if (!planetData.withdrawFromPlanetBank(amount)) {
-            notEnoughFundsToWithdrawFromBank(sender, planetData.getPlanetBankBalance());
+        if (!planetData.withdrawFromBank(amount)) {
+            notEnoughFundsToWithdrawFromBank(sender, planetData.getBankBalance());
             return;
         }
 
@@ -1989,12 +1989,12 @@ public class PlanetCommand extends CommandAPICommand {
                 planetData.getMembersUUIDs(true),
                 playerId,
                 amount,
-                planetData.getPlanetBankBalance()
+                planetData.getBankBalance()
         );
 
         notifySenderAboutPlanetBankWithdraw(
                 sender,
-                planetData.getPlanetBankBalance(),
+                planetData.getBankBalance(),
                 amount
         );
     }
@@ -2062,7 +2062,7 @@ public class PlanetCommand extends CommandAPICommand {
 
         if (!MLPEconomyType.MONEY.withdraw(playerId, amount))
             return;
-        if (!planetData.depositToPlanetBank(amount)) {
+        if (!planetData.depositToBank(amount)) {
             notEnoughFundsToDepositToBank(sender, amount);
             return;
         }
@@ -2074,9 +2074,9 @@ public class PlanetCommand extends CommandAPICommand {
                 planetData.getMembersUUIDs(true),
                 playerId,
                 amount,
-                planetData.getPlanetBankBalance()
+                planetData.getBankBalance()
         );
 
-        notifySenderAboutPlanetBankDeposit(sender, planetData.getPlanetBankBalance(), amount);
+        notifySenderAboutPlanetBankDeposit(sender, planetData.getBankBalance(), amount);
     }
 }

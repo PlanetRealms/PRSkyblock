@@ -3,9 +3,11 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.boosters.Booster;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -15,6 +17,8 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Represents a limited view of {@link PlanetData}, primarily used for sending data about the planet
@@ -29,10 +33,18 @@ public final class RemotePlanetData {
     private final boolean publicHome;
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
     private final @NotNull Set<@NotNull UUID> invitedMembers;
-    private final long planetBankBalance;
-    private final long planetBankLimit;
-    private final int planetMemberLimit;
+    private final long bankBalance;
+    private final long bankLimit;
+    private final int memberLimit;
+    private final int sizeUpgrade;
+    private final int bankLimitUpgrade;
+    private final int memberLimitUpgrade;
+    private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
+
+    public @NotNull PlanetConfig getPlanetConfig() {
+        return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
+    }
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetInstance planetInstance) {
         return of(planetInstance.getPlanetData());
@@ -59,9 +71,13 @@ public final class RemotePlanetData {
                 invitesManager.getOrDefault(planetId, ArrayList::new).stream()
                         .map(PlanetInvite::getRecipientId)
                         .collect(Collectors.toUnmodifiableSet()),
-                planetData.getPlanetBankBalance(),
-                planetData.getPlanetBankLimit(),
+                planetData.getBankBalance(),
+                planetData.getBankLimit(),
                 planetData.getMemberLimit(),
+                planetData.getSizeUpgrade(),
+                planetData.getBankLimitUpgrade(),
+                planetData.getMemberLimitUpgrade(),
+                planetData.getPoints(),
                 planetData.getBoosters()
         );
     }

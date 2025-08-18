@@ -34,6 +34,8 @@ public class PlanetSkillsGUI extends ChestGui {
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 5, this.pattern);
 
     private final @NotNull PlanetData planetData;
+
+    // FIXME SHOULD SUPPORT REMOTE PLANETS AS WELL
     public PlanetSkillsGUI(@NotNull PlanetData planetData) {
         super(5, ComponentHolder.of(ColorUtils.color("Skills")));
         this.planetData = planetData;

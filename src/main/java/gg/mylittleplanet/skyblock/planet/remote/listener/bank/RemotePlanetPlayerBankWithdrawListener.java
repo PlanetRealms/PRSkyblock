@@ -33,20 +33,20 @@ public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<R
                     planetData.getMemberUUIDs(true),
                     playerId,
                     amount,
-                    planetData.getPlanetBankBalance()
+                    planetData.getBankBalance()
             );
             return;
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        planetData.withdrawFromPlanetBank(amount);
+        planetData.withdrawFromBank(amount);
 
         notifyMembersAboutPlanetBankWithdraw(
                 planetId,
                 planetData.getMembersUUIDs(true),
                 playerId,
                 amount,
-                planetData.getPlanetBankBalance()
+                planetData.getBankBalance()
         );
     }
 }
