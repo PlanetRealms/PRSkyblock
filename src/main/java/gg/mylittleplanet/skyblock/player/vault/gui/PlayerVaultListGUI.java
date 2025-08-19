@@ -18,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
 public class PlayerVaultListGUI extends ChestGui {
     private final OutlinePane vaultsPane;
     private final StaticPane lockedPane;

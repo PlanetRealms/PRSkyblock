@@ -19,7 +19,6 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEven
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgradeConfig;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -260,24 +259,24 @@ public class PlanetData {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public void upgradeMemberLimit(@NotNull MLPPlayer initiator) {
+    public void upgradeMemberLimit() {
         final PlanetConfig config = this.getPlanetConfig();
         final int nextUpgrade = this.getMemberLimitUpgrade() + 1;
 
         if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError(initiator, "Player tried to upgrade member limit but reached the maximum upgrade level. It should be checked before calling this method.");
+            ErrorLog.unexpectedError("Player tried to upgrade member limit but reached the maximum upgrade level. It should be checked before calling this method.");
             return;
         }
 
         this.setMemberLimitUpgrade(nextUpgrade);
     }
 
-    public void upgradeBankLimit(@NotNull MLPPlayer initiator) {
+    public void upgradeBankLimit() {
         final PlanetConfig config = this.getPlanetConfig();
         final int nextUpgrade = this.getBankLimitUpgrade() + 1;
 
         if (nextUpgrade > config.upgrades().bankLimitUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError(initiator, "Player tried to upgrade bank limit but reached the maximum upgrade level. It should be checked before calling this method.");
+            ErrorLog.unexpectedError("Player tried to upgrade bank limit but reached the maximum upgrade level. It should be checked before calling this method.");
             return;
         }
 
