@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener.member;
+package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;

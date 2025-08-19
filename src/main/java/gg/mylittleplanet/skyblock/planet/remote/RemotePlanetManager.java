@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.size.RemotePlanetPlayerUpgradeSizeEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -204,5 +205,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void depositRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerBankDepositEvent(planetId, player.getUniqueId(), amount, remoteServer));
+    }
+
+    public void upgradeRemotePlanetSize(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerUpgradeSizeEvent(planetId, player.getUniqueId(), remoteServer));
     }
 }

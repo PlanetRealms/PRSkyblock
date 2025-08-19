@@ -1,9 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.points;
 
-import gg.mylittleplanet.morphia.annotations.Entity;
-import gg.mylittleplanet.morphia.annotations.Field;
-import gg.mylittleplanet.morphia.annotations.Index;
-import gg.mylittleplanet.morphia.annotations.Indexes;
+import gg.mylittleplanet.morphia.annotations.*;
+import gg.mylittleplanet.morphia.utils.IndexDirection;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
@@ -14,16 +12,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 
-import static gg.mylittleplanet.morphia.utils.IndexType.DESC;
-
 @Entity
 @Getter
 @AllArgsConstructor
-@Indexes({
-        @Index(fields = @Field(value = "totalPoints", type = DESC)),
-})
 public class PlanetPoints {
     private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
+    @Indexed(value = IndexDirection.DESC)
     private int totalPoints;
 
     public PlanetPoints() {

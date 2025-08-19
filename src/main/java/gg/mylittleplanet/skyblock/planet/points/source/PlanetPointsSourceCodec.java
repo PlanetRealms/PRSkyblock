@@ -12,6 +12,7 @@ import org.bson.codecs.EncoderContext;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 
 @SuppressWarnings("unchecked")
@@ -27,19 +28,9 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
         writer.writeStartDocument();
         writer.writeString("type", value.getType().name());
 
-        if (value instanceof BlocksBrokenSource blocksBrokenSource) {
-            writer.writeName("blocksBroken");
-            registry.get(Map.class).encode(writer, blocksBrokenSource.getBlocksBroken(), encoderContext);
-        }
-
-        if (value instanceof EntityKillsSource entityKillsSource) {
-            writer.writeName("entityKills");
-            registry.get(Map.class).encode(writer, entityKillsSource.getEntityKills(), encoderContext);
-        }
-
-        if (value instanceof CropsFarmedSource cropsFarmedSource) {
-            writer.writeName("cropsFarmed");
-            registry.get(Map.class).encode(writer, cropsFarmedSource.getCropsFarmed(), encoderContext);
+        if (value instanceof AbstractPlanetPointsSource<?, ?, ?> abstractPlanetPointsSource) {
+            writer.writeName("statsMap");
+            registry.get(Map.class).encode(writer, abstractPlanetPointsSource.getStatsMap(), encoderContext);
         }
 
         writer.writeEndDocument();
@@ -51,18 +42,24 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
 
         final String typeStr = reader.readString("type");
         final PlanetPointsSourceType type = PlanetPointsSourceType.valueOf(typeStr);
+
         final PlanetPointsSource<T> source = (PlanetPointsSource<T>) switch (type) {
-            case BLOCKS_BROKEN -> {
-                final Map<String, Integer> blocksBroken = registry.get(Map.class).decode(reader, decoderContext);
-                yield new BlocksBrokenSource(blocksBroken);
-            }
-            case ENTITY_KILLS -> {
-                final Map<String, Integer> entityKills = registry.get(Map.class).decode(reader, decoderContext);
-                yield new EntityKillsSource(entityKills);
-            }
-            case CROPS_FARMED -> {
-                final Map<String, Integer> cropsFarmed = registry.get(Map.class).decode(reader, decoderContext);
-                yield new CropsFarmedSource(cropsFarmed);
+            case BLOCKS_BROKEN, ENTITY_KILLS, CROPS_FARMED -> {
+                final Map<String, PointStats> statsMap = registry.get(
+                        Map.class,
+                        List.of(
+                                new TypeToken<String>() {
+                                }.getType(),
+                                new TypeToken<PointStats>() {
+                                }.getType()
+                        )
+                ).decode(reader, decoderContext);
+
+                if (type == PlanetPointsSourceType.ENTITY_KILLS)
+                    yield new EntityKillsSource(statsMap);
+                else if (type == PlanetPointsSourceType.CROPS_FARMED)
+                    yield new CropsFarmedSource(statsMap);
+                else yield new BlocksBrokenSource(statsMap);
             }
         };
 
@@ -73,6 +70,7 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
 
     @Override
     public Class<PlanetPointsSource<T>> getEncoderClass() {
-        return (Class<PlanetPointsSource<T>>) new TypeToken<PlanetPointsSource<T>>() {}.getRawType();
+        return (Class<PlanetPointsSource<T>>) new TypeToken<PlanetPointsSource<T>>() {
+        }.getRawType();
     }
 }

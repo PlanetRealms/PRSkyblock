@@ -34,7 +34,7 @@ public class PlayerPlanetEntityKillListener implements Listener {
         if (config == null) return;
 
         final PlanetData planetData = planet.getPlanetData();
-        planetData.addPoints(PlanetPointsSourceType.ENTITY_KILLS, new EntityKillsContext(config.points(), entityType));
+        planetData.addPoints(PlanetPointsSourceType.ENTITY_KILLS, new EntityKillsContext(config.points(), 1, entityType));
 
     }
 }

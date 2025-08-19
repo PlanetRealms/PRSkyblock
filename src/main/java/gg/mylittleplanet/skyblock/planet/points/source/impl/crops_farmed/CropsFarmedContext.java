@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 public class CropsFarmedContext extends PlanetPointsContext {
     private final @NotNull Material material;
 
-    public CropsFarmedContext(int points, @NotNull Material material) {
-        super(points);
+    public CropsFarmedContext(int points, int count, @NotNull Material material) {
+        super(points, count);
         this.material = material;
     }
 }

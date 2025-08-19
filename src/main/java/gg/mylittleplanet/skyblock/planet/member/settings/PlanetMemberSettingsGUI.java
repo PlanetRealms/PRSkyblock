@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.remote.listener.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
 public class PlanetMemberSettingsGUI extends ChestGui {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();

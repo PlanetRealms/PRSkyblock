@@ -52,14 +52,14 @@ public class PlanetData {
     private transient final Object binnedItemsLock = new Object();
     // will be set later when the planet world is created
     private LocationData planetHomeLocation;
-    private @NotNull PlanetPoints planetPoints;
+    private @NotNull PlanetPoints points;
     private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
-    private long planetBankBalance;
-    private int planetSizeUpgrade;
+    private long bankBalance;
+    private int sizeUpgrade;
     // FIXME implement this limit actually
-    private int planetBankLimitUpgrade;
+    private int bankLimitUpgrade;
     // FIXME implement this limit actually
-    private int planetMemberLimitUpgrade;
+    private int memberLimitUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
@@ -69,8 +69,8 @@ public class PlanetData {
         this.members = new HashMap<>();
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
-        this.planetPoints = new PlanetPoints();
-        this.planetSizeUpgrade = 0;
+        this.points = new PlanetPoints();
+        this.sizeUpgrade = 0;
         this.settings = new HashMap<>();
         this.boosters = new HashSet<>();
     }
@@ -99,26 +99,26 @@ public class PlanetData {
     }
 
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
-        planetPoints.addPoints(this, source, context);
+        points.addPoints(this, source, context);
 
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     public int getPointsForSource(@NotNull PlanetPointsSourceType source) {
-        return planetPoints.getPointsForSource(source);
+        return points.getPointsForSource(source);
     }
 
     public @Nullable PlanetPointsSource<?> getPointsSource(@NotNull PlanetPointsSourceType source) {
-        return planetPoints.getSources().get(source);
+        return points.getSources().get(source);
     }
 
     public int getTotalPoints() {
-        return planetPoints.getTotalPoints();
+        return points.getTotalPoints();
     }
 
-    public void setPlanetSizeUpgrade(int planetSizeUpgrade) {
-        this.planetSizeUpgrade = planetSizeUpgrade;
+    public void setSizeUpgrade(int sizeUpgrade) {
+        this.sizeUpgrade = sizeUpgrade;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
@@ -196,10 +196,10 @@ public class PlanetData {
         }));
     }
 
-    public boolean withdrawFromPlanetBank(long amount) {
-        if (amount <= 0 || planetBankBalance < amount) return false;
+    public boolean withdrawFromBank(long amount) {
+        if (amount <= 0 || bankBalance < amount) return false;
 
-        planetBankBalance -= amount;
+        bankBalance -= amount;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
@@ -208,10 +208,10 @@ public class PlanetData {
         return true;
     }
 
-    public boolean depositToPlanetBank(long amount) {
+    public boolean depositToBank(long amount) {
         if (amount <= 0) return false;
 
-        planetBankBalance += amount;
+        bankBalance += amount;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
@@ -224,34 +224,34 @@ public class PlanetData {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
 
-        if (planetMemberLimitUpgrade == 0)
+        if (memberLimitUpgrade == 0)
             // If no upgrades have been applied, return the default member size limit
             return upgradeConfig.getDefaultMemberSize();
 
-        return upgradeConfig.get(planetMemberLimitUpgrade).maxMembers();
+        return upgradeConfig.get(memberLimitUpgrade).maxMembers();
     }
 
-    public void setPlanetMemberLimitUpgrade(int planetMemberLimitUpgrade) {
-        this.planetMemberLimitUpgrade = planetMemberLimitUpgrade;
+    public void setMemberLimitUpgrade(int memberLimitUpgrade) {
+        this.memberLimitUpgrade = memberLimitUpgrade;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public long getPlanetBankLimit() {
+    public long getBankLimit() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetBankLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().bankLimitUpgrades();
 
-        if (planetBankLimitUpgrade == 0)
+        if (bankLimitUpgrade == 0)
             // If no upgrades have been applied, return the default bank limit
             return upgradeConfig.getDefaultBankLimit();
 
-        return upgradeConfig.get(planetBankLimitUpgrade).bankLimit();
+        return upgradeConfig.get(bankLimitUpgrade).bankLimit();
     }
 
-    public void setPlanetBankLimitUpgrade(int planetBankLimitUpgrade) {
-        this.planetBankLimitUpgrade = planetBankLimitUpgrade;
+    public void setBankLimitUpgrade(int bankLimitUpgrade) {
+        this.bankLimitUpgrade = bankLimitUpgrade;
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();

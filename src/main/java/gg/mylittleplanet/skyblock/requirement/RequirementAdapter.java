@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.requirement.defaults.impl.ConstantRequirement;
-import gg.mylittleplanet.skyblock.requirement.planet.impl.PlanetPointsRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.RemotePlanetPointsRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.impl.PlayerEconomyRequirement;
 
 import java.lang.reflect.Type;
@@ -26,7 +26,7 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
         if (src instanceof ConstantRequirement constantRequirement) {
             jsonObject.addProperty("type", "CONSTANT");
             jsonObject.addProperty("result", constantRequirement.isResult());
-        } else if (src instanceof PlanetPointsRequirement planetPointsRequirement) {
+        } else if (src instanceof RemotePlanetPointsRequirement planetPointsRequirement) {
             jsonObject.addProperty("type", "PLANET_POINTS");
             jsonObject.addProperty("source", planetPointsRequirement.getSource().name());
             jsonObject.addProperty("amount", planetPointsRequirement.getPoints());
@@ -53,22 +53,21 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 : List.of();
 
         return switch (type.toUpperCase()) {
-            case "CONSTANT": {
+            case "CONSTANT" -> {
                 final boolean result = jsonObject.get("result").getAsBoolean();
                 yield new ConstantRequirement(metDescription, notMetDescription, notMetActions, result);
             }
-            case "PLANET_POINTS": {
+            case "PLANET_POINTS" -> {
                 final PlanetPointsSourceType source = PlanetPointsSourceType.valueOf(jsonObject.get("source").getAsString().toUpperCase());
                 final int points = jsonObject.get("amount").getAsInt();
-                yield new PlanetPointsRequirement(metDescription, notMetDescription, notMetActions, source, points);
+                yield new RemotePlanetPointsRequirement(metDescription, notMetDescription, notMetActions, source, points);
             }
-            case "PLAYER_ECONOMY": {
+            case "PLAYER_ECONOMY" -> {
                 final MLPEconomyType economyType = MLPEconomyType.valueOf(jsonObject.get("economyType").getAsString().toUpperCase());
                 final long amount = jsonObject.get("amount").getAsLong();
                 yield new PlayerEconomyRequirement(metDescription, notMetDescription, notMetActions, economyType, amount);
             }
-            default:
-                yield null;
+            default -> null;
         };
     }
 }

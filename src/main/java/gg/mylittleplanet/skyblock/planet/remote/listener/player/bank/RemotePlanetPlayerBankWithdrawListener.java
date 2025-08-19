@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener.bank;
+package gg.mylittleplanet.skyblock.planet.remote.listener.player.bank;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
@@ -33,20 +33,20 @@ public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<R
                     planetData.getMemberUUIDs(true),
                     playerId,
                     amount,
-                    planetData.getPlanetBankBalance()
+                    planetData.getBankBalance()
             );
             return;
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        planetData.withdrawFromPlanetBank(amount);
+        planetData.withdrawFromBank(amount);
 
         notifyMembersAboutPlanetBankWithdraw(
                 planetId,
                 planetData.getMembersUUIDs(true),
                 playerId,
                 amount,
-                planetData.getPlanetBankBalance()
+                planetData.getBankBalance()
         );
     }
 }
