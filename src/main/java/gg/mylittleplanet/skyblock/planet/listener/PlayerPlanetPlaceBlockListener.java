@@ -39,6 +39,6 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return;
         }
 
-        // FIXME run custom event
+        // FIXME run custom block place event once it becomes useful
     }
 }

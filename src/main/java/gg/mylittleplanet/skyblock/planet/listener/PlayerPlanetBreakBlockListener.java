@@ -43,7 +43,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
-        // FIXME run custom event
+        // FIXME run custom block break event once it becomes useful
         final Material material = event.getBlock().getType();
         final PlanetGlobalConfig.Skills.SkillConfig config = PlanetGlobalConfig.Skills.BLOCKS_BROKEN_CONFIG.get(material);
         if (config != null)
