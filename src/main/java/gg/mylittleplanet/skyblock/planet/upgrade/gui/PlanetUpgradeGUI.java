@@ -22,6 +22,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,6 +31,9 @@ import java.util.List;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade.size.RemotePlanetPlayerUpgradeSizeHandledListener.runInitiatorActionsAfterUpgradeSize;
+import static gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeChecks.handleFailedRequirements;
+import static gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeChecks.handleMaxSizeReached;
 
 // FIXME make this configurable
 public class PlanetUpgradeGUI extends ChestGui {
@@ -99,7 +103,10 @@ public class PlanetUpgradeGUI extends ChestGui {
                     event.setCancelled(true);
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                        final Player clicker = ((Player) event.getWhoClicked());
+                        clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        if (!this.passSizeUpgradeChecks()) return;
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -107,16 +114,30 @@ public class PlanetUpgradeGUI extends ChestGui {
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
                             planetManager.resolveLocalPlanetInstanceAsync(planetId)
                                     .thenAccept(planetInstance ->
-                                            planetInstance.upgradeIslandSizeAsync(player)
+                                            planetInstance.upgradeIslandSizeAsync(player.getPlayerId())
+                                                    .thenAccept(upgradeResult ->
+                                                            runInitiatorActionsAfterUpgradeSize(player, remotePlanetData)
+                                                    )
                                     );
                             return;
                         }
 
-                        // FIXME dispatch msg or handle locally
+                        remotePlanetManager.upgradeRemotePlanetSize(clicker, targetServer, planetId);
 
+                        // if it's on remote we need to wait for a callback event
                     }));
                 }
         );
+    }
+
+    private boolean passSizeUpgradeChecks() {
+        if (handleMaxSizeReached(player.getOnlinePlayer(), remotePlanetData))
+            return false;
+
+        if (handleFailedRequirements(player, remotePlanetData))
+            return false;
+
+        return true;
     }
 
     private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
@@ -142,7 +163,8 @@ public class PlanetUpgradeGUI extends ChestGui {
                             planetManager.resolveLocalPlanetInstanceAsync(planetId)
                                     .thenAccept(planetInstance -> {
                                         final PlanetData planetData = planetInstance.getPlanetData();
-                                        planetData.upgradeMemberLimit(player);
+                                        // FIXME finish
+//                                        planetData.upgradeMemberLimit(player);
                                     });
                             return;
                         }
@@ -176,7 +198,8 @@ public class PlanetUpgradeGUI extends ChestGui {
                             planetManager.resolveLocalPlanetInstanceAsync(planetId)
                                     .thenAccept(planetInstance -> {
                                         final PlanetData planetData = planetInstance.getPlanetData();
-                                        planetData.upgradeBankLimitAsync(player);
+                                        // FIXME finish
+                                        // planetData.upgradeBankLimitAsync(player);
                                     });
                             return;
                         }

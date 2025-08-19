@@ -168,7 +168,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
             remoteEventBus.post(new RemoteServerStartEvent());
         }).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(null, "Failed to initialize message queue", throwable);
+            ErrorLog.unexpectedError("Failed to initialize message queue", throwable);
             return null;
         });
 
@@ -284,7 +284,7 @@ public final class MLPSkyblock extends JavaPlugin {
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    ErrorLog.unexpectedError(null, "Error dispatching event: " + e, throwable);
+                    ErrorLog.unexpectedError("Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
@@ -297,7 +297,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {
-                ErrorLog.unexpectedError(null, "Failed to initialize RabbitMQ listener", e);
+                ErrorLog.unexpectedError("Failed to initialize RabbitMQ listener", e);
                 future.completeExceptionally(e);
             }
         }));

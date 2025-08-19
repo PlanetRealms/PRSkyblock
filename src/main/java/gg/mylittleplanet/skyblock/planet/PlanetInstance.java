@@ -10,18 +10,10 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
-import gg.mylittleplanet.skyblock.actions.CustomActionManager;
-import gg.mylittleplanet.skyblock.actions.context.PlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradeResult;
-import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeConfig;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
-import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -34,7 +26,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -106,38 +97,16 @@ public class PlanetInstance {
         return this.getPlanetData().getOnlineMembers(includeOwner);
     }
 
-    public @NotNull CompletableFuture<@NotNull PlanetUpgradeResult> upgradeIslandSizeAsync(@NotNull MLPPlayer initiator) {
+    public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
         final int nextUpgrade = planetData.getSizeUpgrade() + 1;
 
-        if (nextUpgrade > upgradeConfig.getMaxUpgrade())
-            return CompletableFuture.completedFuture(PlanetUpgradeResult.MAX_SIZE_REACHED);
-
         final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
 
-        final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
-
-        // check requirements
-        boolean anyNotMet = false;
-
-        final RemotePlanetRequirementContext requirementContext = new RemotePlanetRequirementContext(initiator, RemotePlanetData.of(this));
-        for (final ActionRequirement requirement : upgrade.requirements()) {
-            if (!requirement.isMet(requirementContext)) {
-                anyNotMet = true;
-                actionManager.runAction(
-                        new PlanetActionContext(initiator, this),
-                        requirement.getNotMetActions(),
-                        new HashMap<>()
-                );
-            }
-        }
-        if (anyNotMet)
-            return CompletableFuture.completedFuture(PlanetUpgradeResult.REQUIREMENTS_NOT_MET);
-
-        final CompletableFuture<PlanetUpgradeResult> future = new CompletableFuture<>();
+        final CompletableFuture<Boolean> future = new CompletableFuture<>();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final Clipboard clipboard = upgrade.schematic();
             final World bukkitWorld = worldInstance.getBukkitWorld();
@@ -157,49 +126,33 @@ public class PlanetInstance {
                 try {
                     Operations.complete(operation);
                 } catch (WorldEditException e) {
-                    ErrorLog.unexpectedError(initiator.getOnlinePlayer(), "Failed to paste upgrade schematic for planet: " + this.planetId, e);
-                    future.complete(PlanetUpgradeResult.FAILED_UNEXPECTED);
+                    ErrorLog.unexpectedError("Failed to paste upgrade schematic for planet: " + this.planetId, e);
+                    future.complete(false);
                 }
             }
 
             planetData.setSizeUpgrade(planetData.getSizeUpgrade() + 1);
-            future.complete(PlanetUpgradeResult.SUCCESS);
+            future.complete(true);
         }));
-
-        // run the actions
-        actionManager.runAction(
-                new PlanetActionContext(initiator, this),
-                upgrade.actionsForInitiator(),
-                new HashMap<>()
-        );
-        this.getOnlineMembers(true).forEach(member -> {
-            // FIXME this needs to be synced cross server
-            final MLPPlayer mlpMember = INSTANCE.getPlayerManager().get(member.getUniqueId());
-            actionManager.runAction(
-                    new PlanetActionContext(mlpMember, this),
-                    upgrade.actionsForMembers(),
-                    new HashMap<>()
-            );
-        });
 
         return future;
     }
 
-    public void upgradeMemberLimit(@NotNull MLPPlayer initiator) {
-        final PlanetData planetData = this.getPlanetData();
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final int nextUpgrade = planetData.getMemberLimitUpgrade() + 1;
-
-        if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError(initiator, "Player tried to upgrade member limit but reached the maximum upgrade level.");
-            return;
-        }
-
-        final PlanetMemberLimitUpgradeConfig memberConfig = memberConfig.upgrades().memberLimitUpgrades()
-                .get(nextUpgrade);
-
-        if (result == PlanetUpgradeResult.SUCCESS) {
-            planetData.setMemberLimitUpgrade(nextUpgrade);
-        }
-    }
+//    public void upgradeMemberLimit(@NotNull MLPPlayer initiator) {
+//        final PlanetData planetData = this.getPlanetData();
+//        final PlanetConfig config = planetData.getPlanetConfig();
+//        final int nextUpgrade = planetData.getMemberLimitUpgrade() + 1;
+//
+//        if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
+//            ErrorLog.unexpectedError(initiator, "Player tried to upgrade member limit but reached the maximum upgrade level.");
+//            return;
+//        }
+//
+//        final PlanetMemberLimitUpgradeConfig memberConfig = memberConfig.upgrades().memberLimitUpgrades()
+//                .get(nextUpgrade);
+//
+//        if (result == PlanetUpgradeResult.SUCCESS) {
+//            planetData.setMemberLimitUpgrade(nextUpgrade);
+//        }
+//    }
 }

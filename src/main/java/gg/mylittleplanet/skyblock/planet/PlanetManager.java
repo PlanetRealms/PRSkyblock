@@ -131,12 +131,12 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                                 return CompletableFuture.completedFuture(planetInstance);
                             }).exceptionally(throwable -> {
-                                ErrorLog.unexpectedError(null, "Failed to load planet world for ID: " + planetId, throwable);
+                                ErrorLog.unexpectedError("Failed to load planet world for ID: " + planetId, throwable);
                                 return null;
                             });
                 })
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError(null, "Failed to resolve planet instance for ID: " + planetId, ex);
+                    ErrorLog.unexpectedError("Failed to resolve planet instance for ID: " + planetId, ex);
                     return null;
                 });
     }
@@ -173,7 +173,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     return CompletableFuture.completedFuture(planetInstance);
                 })
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError(null, "Failed to create new planet instance for ID: " + planetId, ex);
+                    ErrorLog.unexpectedError("Failed to create new planet instance for ID: " + planetId, ex);
                     return null;
                 });
     }
@@ -204,7 +204,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     planetWorldManager.saveWorldAsync(planetId, true)
                             .exceptionally(throwable -> {
-                                ErrorLog.unexpectedError(null, "Failed to save planet world for ID: " + planetId, throwable);
+                                ErrorLog.unexpectedError("Failed to save planet world for ID: " + planetId, throwable);
                                 return false;
                             });
 
@@ -213,7 +213,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     logger.info("Shut down planet with ID: " + planetId);
                 }
             }).exceptionally(ex -> {
-                ErrorLog.unexpectedError(null, "Failed to shutdown planet for ID: " + planetId, ex);
+                ErrorLog.unexpectedError("Failed to shutdown planet for ID: " + planetId, ex);
                 return null;
             });
         }

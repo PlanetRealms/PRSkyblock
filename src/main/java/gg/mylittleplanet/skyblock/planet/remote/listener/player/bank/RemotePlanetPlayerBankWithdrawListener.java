@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener.bank;
+package gg.mylittleplanet.skyblock.planet.remote.listener.player.bank;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
@@ -6,21 +6,21 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutPlanetBankDeposit;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerBankDepositEvent.class)
-public class RemotePlanetPlayerBankDepositListener implements EventSubscriber<RemotePlanetPlayerBankDepositEvent> {
+@MLPRemoteListener(eventType = RemotePlanetPlayerBankWithdrawEvent.class)
+public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<RemotePlanetPlayerBankWithdrawEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerBankDepositEvent event) {
+    public void onEvent(@NotNull RemotePlanetPlayerBankWithdrawEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();
@@ -28,21 +28,20 @@ public class RemotePlanetPlayerBankDepositListener implements EventSubscriber<Re
         // if the event it is not meant for this server, we just notify the members of the remote planet
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-            notifyMembersAboutPlanetBankDeposit(
+            notifyMembersAboutPlanetBankWithdraw(
                     planetId,
                     planetData.getMemberUUIDs(true),
                     playerId,
                     amount,
                     planetData.getBankBalance()
             );
-
             return;
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        planetData.depositToBank(amount);
+        planetData.withdrawFromBank(amount);
 
-        notifyMembersAboutPlanetBankDeposit(
+        notifyMembersAboutPlanetBankWithdraw(
                 planetId,
                 planetData.getMembersUUIDs(true),
                 playerId,
