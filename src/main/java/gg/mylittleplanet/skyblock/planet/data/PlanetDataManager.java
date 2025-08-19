@@ -75,11 +75,13 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     }
 
     public @NotNull List<PlanetData> getPlanetLeaderboard() {
-        return this.getDatastore().find(PlanetData.class, new FindOptions()
-                        .projection()
-                        .include("points")
-                        .sort(Sort.descending("points.totalPoints"))
-                        .limit(10)
+        return this.getDatastore().find(
+                        PlanetData.class,
+                        new FindOptions()
+                                .projection()
+                                .include("points")
+                                .sort(Sort.descending("points.totalPoints"))
+                                .limit(10)
                 )
                 .stream()
                 .toList();

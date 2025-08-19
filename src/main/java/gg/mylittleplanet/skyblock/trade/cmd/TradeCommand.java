@@ -28,11 +28,15 @@ public class TradeCommand extends CommandAPICommand {
         this.withSubcommand(new CommandAPICommand("start")
                         .withArguments(
                                 new OnlinePlayerNameArgument("player", true)
-                        ).executesPlayer(this::onTrade))
+                        )
+                        .executesPlayer(this::onTrade)
+                )
                 .withSubcommand(new CommandAPICommand("accept")
                         .withArguments(
                                 new OnlinePlayerNameArgument("player", true)
-                        ).executesPlayer(this::onAccept));
+                        )
+                        .executesPlayer(this::onAccept)
+                );
     }
 
     private void onAccept(Player player, CommandArguments args) {

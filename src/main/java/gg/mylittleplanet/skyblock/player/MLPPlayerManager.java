@@ -298,11 +298,15 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard(@NotNull MLPEconomyType economyType) {
         final String name = economyType.name().toLowerCase();
-        return this.getDatastore().find(MLPPlayer.class, new FindOptions()
-                        .projection()
-                        .include(name)
-                        .sort(Sort.descending(name))
-                        .limit(10))
-                .stream().toList();
+        return this.getDatastore().find(
+                        MLPPlayer.class,
+                        new FindOptions()
+                                .projection()
+                                .include(name)
+                                .sort(Sort.descending(name))
+                                .limit(10)
+                )
+                .stream()
+                .toList();
     }
 }
