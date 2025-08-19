@@ -104,6 +104,11 @@ public class PlanetInstance {
         final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
         final int nextUpgrade = planetData.getSizeUpgrade() + 1;
 
+        if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
+            ErrorLog.unexpectedError(initiatorId, "Player tried to upgrade island size but reached the maximum upgrade level. It should be checked before calling this method.");
+            return CompletableFuture.completedFuture(false);
+        }
+
         final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
 
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
@@ -137,22 +142,4 @@ public class PlanetInstance {
 
         return future;
     }
-
-//    public void upgradeMemberLimit(@NotNull MLPPlayer initiator) {
-//        final PlanetData planetData = this.getPlanetData();
-//        final PlanetConfig config = planetData.getPlanetConfig();
-//        final int nextUpgrade = planetData.getMemberLimitUpgrade() + 1;
-//
-//        if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
-//            ErrorLog.unexpectedError(initiator, "Player tried to upgrade member limit but reached the maximum upgrade level.");
-//            return;
-//        }
-//
-//        final PlanetMemberLimitUpgradeConfig memberConfig = memberConfig.upgrades().memberLimitUpgrades()
-//                .get(nextUpgrade);
-//
-//        if (result == PlanetUpgradeResult.SUCCESS) {
-//            planetData.setMemberLimitUpgrade(nextUpgrade);
-//        }
-//    }
 }

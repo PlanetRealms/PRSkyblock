@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.size;
+package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.RemotePlanetActionContext;
@@ -12,11 +12,12 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
-public class PlanetSizeUpgradeChecks {
+public class PlanetUpgradesChecks {
 
     /**
      * Checks if the maximum size upgrade has been reached for the given planet.
@@ -27,11 +28,36 @@ public class PlanetSizeUpgradeChecks {
      * @return true if the maximum size upgrade has been reached, false otherwise
      */
     public static boolean handleMaxSizeReached(@NotNull Player player, @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getSizeUpgrade() + 1;
         final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
+        final int maxSize = config.upgrades().sizeUpgrades().getMaxUpgrade();
 
-        if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
+        if (planetData.getSizeUpgrade() >= maxSize) {
+            // FIXME send msg
+            // FIXME send sound
+            return true;
+        }
+
+        return false;
+    }
+
+    public static boolean handleMaxMemberLimitReached(@NotNull Player player, @NotNull RemotePlanetData planetData) {
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final int maxMembers = config.upgrades().memberLimitUpgrades().getMaxUpgrade();
+
+        if (planetData.getMemberUUIDs(true).size() >= maxMembers) {
+            // FIXME send msg
+            // FIXME send sound
+            return true;
+        }
+
+        return false;
+    }
+
+    public static boolean handleMaxBankLimitReached(@NotNull Player player, @NotNull RemotePlanetData planetData) {
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final int maxBankSize = config.upgrades().bankLimitUpgrades().getMaxUpgrade();
+
+        if (planetData.getBankLimitUpgrade() >= maxBankSize) {
             // FIXME send msg
             // FIXME send sound
             return true;
@@ -48,19 +74,14 @@ public class PlanetSizeUpgradeChecks {
      * @param planetData  the remote planet data
      * @return true if any requirement was not met, false otherwise
      */
-    public static boolean handleFailedRequirements(@NotNull MLPPlayer player, @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getSizeUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
-        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
+    public static boolean handleFailedRequirements(@NotNull MLPPlayer player, @NotNull List<@NotNull ActionRequirement> requirements, @NotNull RemotePlanetData planetData) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
 
         // check requirements
         boolean anyNotMet = false;
 
         final RemotePlanetRequirementContext requirementContext = new RemotePlanetRequirementContext(player, planetData);
-        for (final ActionRequirement requirement : upgrade.requirements()) {
+        for (final ActionRequirement requirement : requirements) {
             if (!requirement.isMet(requirementContext)) {
                 anyNotMet = true;
                 actionManager.runAction(

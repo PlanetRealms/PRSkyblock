@@ -7,13 +7,13 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
@@ -33,8 +33,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade.size.RemotePlanetPlayerUpgradeSizeHandledListener.runInitiatorActionsAfterUpgradeSize;
-import static gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeChecks.handleFailedRequirements;
-import static gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeChecks.handleMaxSizeReached;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.*;
 
 // FIXME make this configurable
 public class PlanetUpgradeGUI extends ChestGui {
@@ -143,7 +142,12 @@ public class PlanetUpgradeGUI extends ChestGui {
         if (handleMaxSizeReached(player.getOnlinePlayer(), remotePlanetData))
             return false;
 
-        if (handleFailedRequirements(player, remotePlanetData))
+        final int nextUpgrade = remotePlanetData.getSizeUpgrade() + 1;
+        final PlanetConfig config = remotePlanetData.getPlanetConfig();
+        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
+        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+
+        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
             return false;
 
         return true;
@@ -165,23 +169,40 @@ public class PlanetUpgradeGUI extends ChestGui {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
+                        if (!this.passMemberUpgradeChecks()) return;
+
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
                             planetManager.resolveLocalPlanetInstanceAsync(planetId)
-                                    .thenAccept(planetInstance -> {
-                                        final PlanetData planetData = planetInstance.getPlanetData();
-                                        // FIXME finish
-//                                        planetData.upgradeMemberLimit(player);
-                                    });
+                                    .thenAccept(planetInstance ->
+                                            planetInstance.getPlanetData().upgradeMemberLimit(player)
+                                    );
                             return;
                         }
 
-                        // FIXME dispatch msg or handle locally
+                        remotePlanetManager.upgradeRemotePlanetMemberLimit(player, targetServer, planetId);
+                        // if it's on remote we need to wait for a callback event and that's handled in the
+                        // RemotePlanetPlayerUpgradeMemberLimitHandledListener
                     }));
                 }
         );
+    }
+
+    private boolean passMemberUpgradeChecks() {
+        if (handleMaxMemberLimitReached(player.getOnlinePlayer(), remotePlanetData))
+            return false;
+
+        final int nextUpgrade = remotePlanetData.getMemberLimitUpgrade() + 1;
+        final PlanetConfig config = remotePlanetData.getPlanetConfig();
+        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
+        final PlanetMemberLimitUpgrade upgrade = upgradesConfig.memberLimitUpgrades().get(nextUpgrade);
+
+        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
+            return false;
+
+        return true;
     }
 
     private GuiItem getBankLimitUpgradeButton(RemotePlanetRequirementContext context) {
@@ -200,23 +221,40 @@ public class PlanetUpgradeGUI extends ChestGui {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
+                        if (!this.passBankUpgradeChecks()) return;
+
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
                             planetManager.resolveLocalPlanetInstanceAsync(planetId)
-                                    .thenAccept(planetInstance -> {
-                                        final PlanetData planetData = planetInstance.getPlanetData();
-                                        // FIXME finish
-                                        // planetData.upgradeBankLimitAsync(player);
-                                    });
+                                    .thenAccept(planetInstance ->
+                                            planetInstance.getPlanetData().upgradeBankLimit(player)
+                                    );
                             return;
                         }
 
-                        // FIXME dispatch msg or handle locally
+                        remotePlanetManager.upgradeRemotePlanetBankLimit(player, targetServer, planetId);
+                        // if it's on remote we need to wait for a callback event and that's handled in the
+                        // RemotePlanetPlayerUpgradeBankLimitHandledListener
                     }));
                 }
         );
+    }
+
+    private boolean passBankUpgradeChecks() {
+        if (handleMaxBankLimitReached(player.getOnlinePlayer(), remotePlanetData))
+            return false;
+
+        final int nextUpgrade = remotePlanetData.getBankLimitUpgrade() + 1;
+        final PlanetConfig config = remotePlanetData.getPlanetConfig();
+        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
+        final PlanetBankLimitUpgrade upgrade = upgradesConfig.bankLimitUpgrades().get(nextUpgrade);
+
+        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
+            return false;
+
+        return true;
     }
 
     private List<TagResolver> parseRequirementPlaceholders(RemotePlanetRequirementContext context, List<ActionRequirement> requirements) {
