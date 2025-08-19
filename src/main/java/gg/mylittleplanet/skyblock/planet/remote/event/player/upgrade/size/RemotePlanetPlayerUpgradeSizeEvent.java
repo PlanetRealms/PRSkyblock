@@ -13,13 +13,9 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerUpgradeSizeEvent extends RemotePlanetPlayerEvent {
-    // The server the planet is currently loaded on
-    private final @NotNull String remoteServer;
 
     public RemotePlanetPlayerUpgradeSizeEvent(@NotNull UUID planetId,
-                                              @NotNull UUID playerId,
-                                              @NotNull String remoteServer) {
+                                              @NotNull UUID playerId) {
         super(planetId, playerId);
-        this.remoteServer = remoteServer;
     }
 }

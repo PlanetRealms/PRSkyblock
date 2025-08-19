@@ -28,6 +28,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
 public class PlanetMembersGUI extends ChestGui {
     private final StaticPane ownerPane = new StaticPane(4, 0, 9, 1);
     private final OutlinePane membersPane;

@@ -11,6 +11,8 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.bank.RemotePlanetPlayerUpgradeBankLimitEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.member.RemotePlanetPlayerUpgradeMemberLimitEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.size.RemotePlanetPlayerUpgradeSizeEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
@@ -209,6 +211,16 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
     public void upgradeRemotePlanetSize(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerUpgradeSizeEvent(planetId, player.getUniqueId(), remoteServer));
+        remoteEventBus.postToServer(new RemotePlanetPlayerUpgradeSizeEvent(planetId, player.getUniqueId()), remoteServer);
+    }
+
+    public void upgradeRemotePlanetMemberLimit(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerUpgradeMemberLimitEvent(planetId, player.getUniqueId(), remoteServer));
+    }
+
+    public void upgradeRemotePlanetBankLimit(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerUpgradeBankLimitEvent(planetId, player.getUniqueId(), remoteServer));
     }
 }

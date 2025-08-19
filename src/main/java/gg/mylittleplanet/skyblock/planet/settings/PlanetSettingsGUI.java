@@ -27,6 +27,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
+// FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
 public class PlanetSettingsGUI extends ChestGui {
     private final PlanetSettingsConfigManager settingsConfigManager = MLPSkyblock.INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane = new OutlinePane(1, 1, 7, getSettingsHeight());
