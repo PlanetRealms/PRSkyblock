@@ -11,7 +11,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.time.Duration;
-import java.util.*;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -74,10 +76,12 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
 
     public @NotNull List<PlanetData> getPlanetLeaderboard() {
         return this.getDatastore().find(PlanetData.class, new FindOptions()
-                .projection()
-                .include("planetPoints")
-                .sort(Sort.descending("planetPoints.totalPoints"))
-                .limit(10))
-                .stream().toList();
+                        .projection()
+                        .include("points")
+                        .sort(Sort.descending("points.totalPoints"))
+                        .limit(10)
+                )
+                .stream()
+                .toList();
     }
 }
