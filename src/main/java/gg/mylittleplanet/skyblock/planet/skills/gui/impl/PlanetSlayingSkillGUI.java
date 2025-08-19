@@ -8,14 +8,13 @@ import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityK
 import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetBaseSkillGUI;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
 public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
-
     private final @NotNull EntityKillsSource source;
+
     public PlanetSlayingSkillGUI(@NotNull PlanetData planetData) {
         super("Slaying Skill");
         this.source = (EntityKillsSource) planetData.getPointsSource(PlanetPointsSourceType.ENTITY_KILLS);
@@ -23,8 +22,8 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
 
     @Override
     protected void fill() {
-        for (Map.Entry<EntityType, PlanetGlobalConfig.Skills.SkillConfig> entry : PlanetGlobalConfig.Skills.ENTITY_KILLS_CONFIG.entrySet()) {
-            final int kills = this.source.getEntityKills().getOrDefault(entry.getKey().name(), 0);
+        for (Map.Entry<String, PlanetGlobalConfig.Skills.SkillConfig> entry : PlanetGlobalConfig.Skills.ENTITY_KILLS_CONFIG.entrySet()) {
+            final int kills = this.source.getStatForKey(entry.getKey()).count();
             final SkillLevelManager levelManager = entry.getValue().levelManager();
             final SkillLevelManager.LevelInfo level = levelManager.getLevel(kills);
             final int nextXp = levelManager.has(level.level()) ? levelManager.get(level.level() + 1).xp() : level.data().xp();

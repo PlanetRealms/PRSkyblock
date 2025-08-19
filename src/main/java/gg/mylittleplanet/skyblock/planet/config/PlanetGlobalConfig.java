@@ -7,14 +7,12 @@ import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
-import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,39 +39,37 @@ public class PlanetGlobalConfig {
     }
 
     public static class Skills {
-        public static final Map<EntityType, SkillConfig> ENTITY_KILLS_CONFIG = new EnumMap<>(EntityType.class);
-        public static final Map<Material, SkillConfig> BLOCKS_BROKEN_CONFIG = new EnumMap<>(Material.class);
-        public static final Map<Material, SkillConfig> CROPS_FARMED_CONFIG = new EnumMap<>(Material.class);
+        public static final Map<String, SkillConfig> ENTITY_KILLS_CONFIG = new HashMap<>();
+        public static final Map<String, SkillConfig> BLOCKS_BROKEN_CONFIG = new HashMap<>();
+        public static final Map<String, SkillConfig> CROPS_FARMED_CONFIG = new HashMap<>();
+
         static {
             for (String key : CONFIG_FILE.getConfigurationSection("skills.slaying").getKeys(false)) {
-                final EntityType entityType = EntityType.valueOf(key);
                 final ConfigurationSection section = CONFIG_FILE.getConfigurationSection("skills.slaying." + key);
 
                 final int points = section.getInt("points");
                 final ConfigItemBuilder builder = new ConfigItemBuilder(section.getConfigurationSection("item"));
 
-                ENTITY_KILLS_CONFIG.put(entityType, new SkillConfig(points, builder,getSkillLevelManager(section)));
+                ENTITY_KILLS_CONFIG.put(key, new SkillConfig(points, builder,getSkillLevelManager(section)));
             }
 
 
             for (String key : CONFIG_FILE.getConfigurationSection("skills.mining").getKeys(false)) {
-                final Material material = Material.getMaterial(key);
                 final ConfigurationSection section = CONFIG_FILE.getConfigurationSection("skills.mining." + key);
 
                 final int points = section.getInt("points");
                 final ConfigItemBuilder builder = new ConfigItemBuilder(section.getConfigurationSection("item"));
 
-                BLOCKS_BROKEN_CONFIG.put(material, new SkillConfig(points, builder, getSkillLevelManager(section)));
+                BLOCKS_BROKEN_CONFIG.put(key, new SkillConfig(points, builder, getSkillLevelManager(section)));
             }
 
             for (String key : CONFIG_FILE.getConfigurationSection("skills.farming").getKeys(false)) {
-                final Material material = Material.getMaterial(key);
                 final ConfigurationSection section = CONFIG_FILE.getConfigurationSection("skills.farming." + key);
 
                 final int points = section.getInt("points");
                 final ConfigItemBuilder builder = new ConfigItemBuilder(section.getConfigurationSection("item"));
 
-                CROPS_FARMED_CONFIG.put(material, new SkillConfig(points, builder, getSkillLevelManager(section)));
+                CROPS_FARMED_CONFIG.put(key, new SkillConfig(points, builder, getSkillLevelManager(section)));
             }
         }
 

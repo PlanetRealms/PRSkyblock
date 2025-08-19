@@ -17,6 +17,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -115,16 +116,24 @@ public class PlanetUpgradeGUI extends ChestGui {
                             planetManager.resolveLocalPlanetInstanceAsync(planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.upgradeIslandSizeAsync(player.getPlayerId())
-                                                    .thenAccept(upgradeResult ->
-                                                            runInitiatorActionsAfterUpgradeSize(player, remotePlanetData)
-                                                    )
+                                                    .thenAccept(upgradeResult -> {
+                                                        if (!upgradeResult) {
+                                                            ErrorLog.unexpectedError(
+                                                                    player,
+                                                                    "Unexpectedly failed to upgrade island size on a remote server"
+                                                            );
+                                                            return;
+                                                        }
+
+                                                        runInitiatorActionsAfterUpgradeSize(player, remotePlanetData);
+                                                    })
                                     );
                             return;
                         }
 
                         remotePlanetManager.upgradeRemotePlanetSize(clicker, targetServer, planetId);
-
-                        // if it's on remote we need to wait for a callback event
+                        // if it's on remote we need to wait for a callback event and that's handled in the event listener
+                        // RemotePlanetPlayerUpgradeSizeHandledListener
                     }));
                 }
         );

@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.points.source;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsSource;
@@ -23,11 +22,11 @@ public class PlanetPointsSourceAdapter<T extends PlanetPointsContext> implements
 
         switch (src) {
             case BlocksBrokenSource blocksBrokenSource ->
-                    jsonObject.add("blocksBroken", context.serialize(blocksBrokenSource.getBlocksBroken()));
+                    jsonObject.add("blocksBroken", context.serialize(blocksBrokenSource.getStats(), mapType));
             case EntityKillsSource entityKillsSource ->
-                    jsonObject.add("entityKills", context.serialize(entityKillsSource.getEntityKills()));
+                    jsonObject.add("entityKills", context.serialize(entityKillsSource.getStats(), mapType));
             case CropsFarmedSource cropsFarmedSource ->
-                    jsonObject.add("cropsFarmed", context.serialize(cropsFarmedSource.getCropsFarmed()));
+                    jsonObject.add("cropsFarmed", context.serialize(cropsFarmedSource.getStats(), mapType));
             default -> {
             }
         }
@@ -45,15 +44,15 @@ public class PlanetPointsSourceAdapter<T extends PlanetPointsContext> implements
 
         switch (type) {
             case BLOCKS_BROKEN -> {
-                final Map<String, Integer> dataMap = context.deserialize(jsonObject.get("blocksBroken"), mapType);
+                final Map<String, PointStats> dataMap = context.deserialize(jsonObject.get("blocksBroken"), mapType);
                 return (PlanetPointsSource<T>) new BlocksBrokenSource(dataMap);
             }
             case ENTITY_KILLS -> {
-                final Map<String, Integer> dataMap = context.deserialize(jsonObject.get("entityKills"), mapType);
+                final Map<String, PointStats> dataMap = context.deserialize(jsonObject.get("entityKills"), mapType);
                 return (PlanetPointsSource<T>) new EntityKillsSource(dataMap);
             }
             case CROPS_FARMED -> {
-                final Map<String, Integer> dataMap = context.deserialize(jsonObject.get("cropsFarmed"), mapType);
+                final Map<String, PointStats> dataMap = context.deserialize(jsonObject.get("cropsFarmed"), mapType);
                 return (PlanetPointsSource<T>) new CropsFarmedSource(dataMap);
             }
             default -> throw new JsonParseException("Unknown PlanetPointsSourceType: " + type);

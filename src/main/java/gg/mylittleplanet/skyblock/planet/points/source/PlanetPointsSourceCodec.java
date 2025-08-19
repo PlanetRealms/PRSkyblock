@@ -30,15 +30,15 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
         switch (value) {
             case BlocksBrokenSource blocksBrokenSource -> {
                 writer.writeName("blocksBroken");
-                registry.get(Map.class).encode(writer, blocksBrokenSource.getBlocksBroken(), encoderContext);
+                registry.get(Map.class).encode(writer, blocksBrokenSource.getStats(), encoderContext);
             }
             case EntityKillsSource entityKillsSource -> {
                 writer.writeName("entityKills");
-                registry.get(Map.class).encode(writer, entityKillsSource.getEntityKills(), encoderContext);
+                registry.get(Map.class).encode(writer, entityKillsSource.getStats(), encoderContext);
             }
             case CropsFarmedSource cropsFarmedSource -> {
                 writer.writeName("cropsFarmed");
-                registry.get(Map.class).encode(writer, cropsFarmedSource.getCropsFarmed(), encoderContext);
+                registry.get(Map.class).encode(writer, cropsFarmedSource.getStats(), encoderContext);
             }
             default -> {
             }
@@ -55,15 +55,15 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
         final PlanetPointsSourceType type = PlanetPointsSourceType.valueOf(typeStr);
         final PlanetPointsSource<T> source = (PlanetPointsSource<T>) switch (type) {
             case BLOCKS_BROKEN -> {
-                final Map<String, Integer> blocksBroken = registry.get(Map.class).decode(reader, decoderContext);
+                final Map<String, PointStats> blocksBroken = registry.get(Map.class).decode(reader, decoderContext);
                 yield new BlocksBrokenSource(blocksBroken);
             }
             case ENTITY_KILLS -> {
-                final Map<String, Integer> entityKills = registry.get(Map.class).decode(reader, decoderContext);
+                final Map<String, PointStats> entityKills = registry.get(Map.class).decode(reader, decoderContext);
                 yield new EntityKillsSource(entityKills);
             }
             case CROPS_FARMED -> {
-                final Map<String, Integer> cropsFarmed = registry.get(Map.class).decode(reader, decoderContext);
+                final Map<String, PointStats> cropsFarmed = registry.get(Map.class).decode(reader, decoderContext);
                 yield new CropsFarmedSource(cropsFarmed);
             }
         };

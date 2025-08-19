@@ -24,7 +24,11 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
     public abstract int getTotalPoints();
     public abstract void addPoints(@NotNull PlanetData data, @NotNull T context);
 
-    protected void tryLevelUp(@NotNull PlanetData data, int previousLevel, int newLevel, @NotNull PlanetSkillLevelUpEvent.SkillType skillType, @NotNull String subtype) {
+    protected void tryLevelUp(@NotNull PlanetData data,
+                              int previousLevel,
+                              int newLevel,
+                              @NotNull PlanetSkillLevelUpEvent.SkillType skillType,
+                              @NotNull String subtype) {
         if (newLevel > previousLevel) {
             final Set<Player> players = data.getOnlineMembers(true);
             for (int i = previousLevel + 1; i <= newLevel; i++) {

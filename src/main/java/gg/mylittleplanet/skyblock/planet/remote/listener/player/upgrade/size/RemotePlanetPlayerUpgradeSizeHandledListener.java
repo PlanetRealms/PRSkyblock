@@ -4,8 +4,6 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.RemotePlanetActionContext;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -27,10 +25,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(eventType = RemotePlanetPlayerUpgradeSizeHandledEvent.class)
 public class RemotePlanetPlayerUpgradeSizeHandledListener implements EventSubscriber<RemotePlanetPlayerUpgradeSizeHandledEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerUpgradeSizeHandledEvent event) {
