@@ -10,16 +10,11 @@ import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.Map;
 
 public abstract class PlanetSkillPointsSource<K, C extends PlanetPointsContext>
         extends PlanetPointsPointStatsSource<K, C> {
     private final @NotNull SkillType skillType;
-
-    public PlanetSkillPointsSource(@NotNull PlanetPointsSourceType type, @NotNull SkillType skillType) {
-        this(type, skillType, new HashMap<>());
-    }
 
     public PlanetSkillPointsSource(@NotNull PlanetPointsSourceType type,
                                    @NotNull SkillType skillType,
@@ -31,13 +26,17 @@ public abstract class PlanetSkillPointsSource<K, C extends PlanetPointsContext>
     @Override
     public void addPoints(@NotNull PlanetData data, @NotNull C context) {
         super.addPoints(data, context);
+        this.handleLevelUp(data, context);
+    }
 
+    protected void handleLevelUp(@NotNull PlanetData data, @NotNull C context) {
         final K key = this.getKeyFromContext(context);
         final int points = context.getPoints();
 
         final SkillLevelManager levelManager = this.getSkillLevelManager(key);
+        if (levelManager == null) return;
 
-        final PointStats stats = this.stats.getOrDefault(key, PointStats.EMPTY);
+        final PointStats stats = this.statsMap.getOrDefault(key, PointStats.EMPTY);
         final int previous = stats.points();
         final int previousLevel = levelManager.getLevel(previous).level();
 

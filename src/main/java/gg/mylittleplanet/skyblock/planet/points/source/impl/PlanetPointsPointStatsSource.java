@@ -6,15 +6,10 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.Map;
 
 public abstract class PlanetPointsPointStatsSource<K, C extends PlanetPointsContext>
         extends AbstractPlanetPointsSource<K, PointStats, C> {
-
-    public PlanetPointsPointStatsSource(@NotNull PlanetPointsSourceType type) {
-        this(type, new HashMap<>());
-    }
 
     public PlanetPointsPointStatsSource(@NotNull PlanetPointsSourceType type, @NotNull Map<K, PointStats> stats) {
         super(type, stats);

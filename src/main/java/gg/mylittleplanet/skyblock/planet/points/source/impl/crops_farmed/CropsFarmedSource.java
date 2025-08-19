@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
 import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
 import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
-import lombok.Getter;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +14,6 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig.Skills.CROPS_FARMED_CONFIG;
 
-@Getter
 public class CropsFarmedSource extends PlanetSkillPointsSource<String, CropsFarmedContext> {
 
     public CropsFarmedSource() {
@@ -33,6 +31,8 @@ public class CropsFarmedSource extends PlanetSkillPointsSource<String, CropsFarm
 
     @Override
     public @Nullable SkillLevelManager getSkillLevelManager(@NotNull String key) {
+        if (!CROPS_FARMED_CONFIG.containsKey(key))
+            return null;
         return CROPS_FARMED_CONFIG.get(key).levelManager();
     }
 

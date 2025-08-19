@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
 import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
 import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
-import lombok.Getter;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +14,6 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig.Skills.ENTITY_KILLS_CONFIG;
 
-@Getter
 public class EntityKillsSource extends PlanetSkillPointsSource<String, EntityKillsContext> {
 
     public EntityKillsSource() {
@@ -33,6 +31,8 @@ public class EntityKillsSource extends PlanetSkillPointsSource<String, EntityKil
 
     @Override
     public @Nullable SkillLevelManager getSkillLevelManager(@NotNull String key) {
+        if (!ENTITY_KILLS_CONFIG.containsKey(key))
+            return null;
         return ENTITY_KILLS_CONFIG.get(key).levelManager();
     }
 

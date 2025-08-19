@@ -9,15 +9,15 @@ import java.util.Map;
 
 @Getter
 public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsContext> extends PlanetPointsSource<C> {
-    protected final @NotNull Map<K, V> stats;
+    protected final @NotNull Map<K, V> statsMap;
 
     public AbstractPlanetPointsSource(@NotNull PlanetPointsSourceType type) {
         this(type, new HashMap<>());
     }
 
-    public AbstractPlanetPointsSource(@NotNull PlanetPointsSourceType type, @NotNull Map<K, V> stats) {
+    public AbstractPlanetPointsSource(@NotNull PlanetPointsSourceType type, @NotNull Map<K, V> statsMap) {
         super(type);
-        this.stats = stats;
+        this.statsMap = statsMap;
     }
 
     protected abstract @NotNull K getKeyFromContext(@NotNull C context);
@@ -26,26 +26,26 @@ public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsCon
 
     @Override
     public int getTotalPoints() {
-        return stats.values().stream().mapToInt(this::extractPoints).sum();
+        return statsMap.values().stream().mapToInt(this::extractPoints).sum();
     }
 
     public int getTotalCount() {
-        return stats.values().stream().mapToInt(this::extractCount).sum();
+        return statsMap.values().stream().mapToInt(this::extractCount).sum();
     }
 
     protected abstract int extractPoints(@NotNull V value);
     protected abstract int extractCount(@NotNull V value);
 
     public @NotNull V getStatForKey(@NotNull K key) {
-        return stats.getOrDefault(key, getEmptyValue());
+        return statsMap.getOrDefault(key, getEmptyValue());
     }
 
     @Override
     public void addPoints(@NotNull PlanetData data, @NotNull C context) {
         final K key = this.getKeyFromContext(context);
-        final V current = stats.getOrDefault(key, this.getEmptyValue());
+        final V current = statsMap.getOrDefault(key, this.getEmptyValue());
         final V updated = this.updateValue(current, context);
-        stats.put(key, updated);
+        statsMap.put(key, updated);
         // Level up logic can also be abstracted into a hook
     }
 }

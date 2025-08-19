@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
 import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
 import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
-import lombok.Getter;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +14,6 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig.Skills.BLOCKS_BROKEN_CONFIG;
 
-@Getter
 public class BlocksBrokenSource extends PlanetSkillPointsSource<String, BlocksBrokenContext> {
 
     public BlocksBrokenSource() {
@@ -33,6 +31,8 @@ public class BlocksBrokenSource extends PlanetSkillPointsSource<String, BlocksBr
 
     @Override
     public @Nullable SkillLevelManager getSkillLevelManager(@NotNull String key) {
+        if (!BLOCKS_BROKEN_CONFIG.containsKey(key))
+            return null;
         return BLOCKS_BROKEN_CONFIG.get(key).levelManager();
     }
 
