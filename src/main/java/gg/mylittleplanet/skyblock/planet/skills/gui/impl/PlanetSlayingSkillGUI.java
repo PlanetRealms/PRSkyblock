@@ -1,11 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.skills.gui.impl;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsSource;
-import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
+import gg.mylittleplanet.skyblock.planet.skills.SkillConfig;
+import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetBaseSkillGUI;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
@@ -15,14 +18,15 @@ import java.util.Map;
 public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
     private final @NotNull EntityKillsSource source;
 
-    public PlanetSlayingSkillGUI(@NotNull PlanetData planetData) {
+    public PlanetSlayingSkillGUI(@NotNull PlanetPoints points) {
         super("Slaying Skill");
-        this.source = (EntityKillsSource) planetData.getPointsSource(PlanetPointsSourceType.ENTITY_KILLS);
+        this.source = (EntityKillsSource) points.getSources().get(PlanetPointsSourceType.ENTITY_KILLS);
     }
 
     @Override
     protected void fill() {
-        for (Map.Entry<String, PlanetGlobalConfig.Skills.SkillConfig> entry : PlanetGlobalConfig.Skills.ENTITY_KILLS_CONFIG.entrySet()) {
+        final SkillConfig skillConfig = MLPSkyblock.INSTANCE.getSkillManager().get(SkillType.SLAYING);
+        for (Map.Entry<String, SkillSubtypeConfig> entry : skillConfig.subtypeConfigs().entrySet()) {
             final int kills = this.source.getStatForKey(entry.getKey()).count();
             final SkillLevelManager levelManager = entry.getValue().levelManager();
             final SkillLevelManager.LevelInfo level = levelManager.getLevel(kills);

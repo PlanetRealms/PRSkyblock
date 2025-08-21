@@ -1,18 +1,18 @@
 package gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
-import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
-import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
+import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-
-import static gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig.Skills.ENTITY_KILLS_CONFIG;
 
 public class EntityKillsSource extends PlanetSkillPointsSource<String, EntityKillsContext> {
 
@@ -21,7 +21,7 @@ public class EntityKillsSource extends PlanetSkillPointsSource<String, EntityKil
     }
 
     public EntityKillsSource(@NotNull Map<String, PointStats> stats) {
-        super(PlanetPointsSourceType.ENTITY_KILLS, PlanetSkillLevelUpEvent.SkillType.SLAYING, stats);
+        super(PlanetPointsSourceType.ENTITY_KILLS, SkillType.SLAYING, stats);
     }
 
     @Override
@@ -31,9 +31,10 @@ public class EntityKillsSource extends PlanetSkillPointsSource<String, EntityKil
 
     @Override
     public @Nullable SkillLevelManager getSkillLevelManager(@NotNull String key) {
-        if (!ENTITY_KILLS_CONFIG.containsKey(key))
+        final SkillSubtypeConfig config = MLPSkyblock.INSTANCE.getSkillManager().get(SkillType.SLAYING).subtypeConfigs().get(key);
+        if (config == null)
             return null;
-        return ENTITY_KILLS_CONFIG.get(key).levelManager();
+        return config.levelManager();
     }
 
     @Override

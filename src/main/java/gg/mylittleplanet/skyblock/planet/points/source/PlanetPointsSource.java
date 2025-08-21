@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -27,7 +28,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
     protected void tryLevelUp(@NotNull PlanetData data,
                               int previousLevel,
                               int newLevel,
-                              @NotNull PlanetSkillLevelUpEvent.SkillType skillType,
+                              @NotNull SkillType skillType,
                               @NotNull String subtype) {
         if (newLevel > previousLevel) {
             final Set<Player> players = data.getOnlineMembers(true);

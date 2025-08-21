@@ -1,0 +1,57 @@
+{
+  "title": "Manage Home <home_name>",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111101111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "delete": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Delete Home",
+        "lore": [
+          "<gray>Left-Click to delete this home",
+          "<red>This action cannot be undone!"
+        ]
+      }
+    },
+    "rename": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "NAME_TAG",
+        "display": "<yellow>Rename Home",
+        "lore": [
+          "<gray>Left-Click to rename this home"
+        ]
+      }
+    },
+    "pick-icon": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "RED_BED",
+        "display": "<red>Pick Icon",
+        "lore": [
+          "<gray>Left-Click to change the icon of this home"
+        ]
+      }
+    },
+    "back": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "RED_BED",
+        "display": "<red>Back",
+        "lore": [
+          "<gray>Return to the home list"
+        ]
+      }
+    }
+  }
+}
