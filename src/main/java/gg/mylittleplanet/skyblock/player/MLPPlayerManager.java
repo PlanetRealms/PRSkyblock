@@ -304,7 +304,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                                 .projection()
                                 .include(name)
                                 .sort(Sort.descending(name))
-                                .limit(10)
                 )
                 .stream()
                 .toList();
