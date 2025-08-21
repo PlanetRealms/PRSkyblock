@@ -1,13 +1,11 @@
 package gg.mylittleplanet.skyblock.planet.skills.gui.impl;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
+import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedSource;
-import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
-import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
+import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetBaseSkillGUI;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
@@ -17,14 +15,14 @@ import java.util.Map;
 public class PlanetFarmingSkillGUI extends PlanetBaseSkillGUI {
     private final @NotNull CropsFarmedSource source;
 
-    public PlanetFarmingSkillGUI(@NotNull PlanetPoints points) {
+    public PlanetFarmingSkillGUI(@NotNull PlanetData planetData) {
         super("Farming Skill");
-        this.source = (CropsFarmedSource) points.getSources().get(PlanetPointsSourceType.CROPS_FARMED);
+        this.source = (CropsFarmedSource) planetData.getPointsSource(PlanetPointsSourceType.CROPS_FARMED);
     }
 
     @Override
     protected void fill() {
-        for (Map.Entry<String, SkillSubtypeConfig> entry : MLPSkyblock.INSTANCE.getSkillManager().get(SkillType.FARMING).subtypeConfigs().entrySet()) {
+        for (Map.Entry<String, PlanetGlobalConfig.Skills.SkillConfig> entry : PlanetGlobalConfig.Skills.CROPS_FARMED_CONFIG.entrySet()) {
             final int blocks = this.source.getStatForKey(entry.getKey()).count();
             final SkillLevelManager levelManager = entry.getValue().levelManager();
             final SkillLevelManager.LevelInfo level = levelManager.getLevel(blocks);

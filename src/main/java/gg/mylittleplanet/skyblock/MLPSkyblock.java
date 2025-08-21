@@ -25,7 +25,6 @@ import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
-import gg.mylittleplanet.skyblock.gui.InventoryConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -40,7 +39,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSett
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
-import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -134,8 +132,6 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetLeaderboardManager planetLeaderboardManager;
     private PlayerLeaderboardManager playerLeaderboardManager;
     private BoosterManager boosterManager;
-    private InventoryConfigManager inventoryConfigManager;
-    private SkillManager skillManager;
 
     @Override
     public void onLoad() {
@@ -270,8 +266,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetLeaderboardManager = new PlanetLeaderboardManager();
         this.playerLeaderboardManager = new PlayerLeaderboardManager();
         this.boosterManager = new BoosterManager(this, mongoDatastore);
-        this.inventoryConfigManager = new InventoryConfigManager(this, dataSavingManager, gson);
-        this.skillManager = new SkillManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -336,8 +330,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
         this.shopConfigManager.loadAction(true);
-        this.inventoryConfigManager.loadAction(true);
-        this.skillManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

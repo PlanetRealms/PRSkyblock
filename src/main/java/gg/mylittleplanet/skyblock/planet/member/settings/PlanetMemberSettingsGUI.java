@@ -1,19 +1,20 @@
 package gg.mylittleplanet.skyblock.planet.member.settings;
 
+import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.gui.CustomChestInventory;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
-import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -25,11 +26,12 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
-public class PlanetMemberSettingsGUI extends CustomChestInventory {
+// FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
+public class PlanetMemberSettingsGUI extends ChestGui {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    private final OutlinePane settingsPane;
+    private final OutlinePane settingsPane = new OutlinePane(1, 1, 7, getSettingsHeight());
 
     private final PlanetData planetData;
     private final UUID planetMemberId;
@@ -38,19 +40,32 @@ public class PlanetMemberSettingsGUI extends CustomChestInventory {
     public PlanetMemberSettingsGUI(@NotNull PlanetData planetData,
                                    @NotNull UUID planetMemberId,
                                    @NotNull PlanetMember planetMember) {
-        super("planet_member_settings", Placeholder.parsed("title", planetData.getPlanetConfig().memberSettingsGUI().title()
-                .replace("<player>", INSTANCE.getPlayerManager().getPlayerNameById(planetMemberId))));
-
-        this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());
-        this.settingsPane.applyMask(this.mask);
-
+        super(getSettingsHeight() + 2, ComponentHolder.of(ColorUtils.color(
+                planetData.getPlanetConfig().memberSettingsGUI().title()
+        )));
         this.planetData = planetData;
         this.planetMemberId = planetMemberId;
         this.planetMember = planetMember;
+        this.initialize();
     }
 
-    @Override
-    protected void fill() {
+    private static int getSettingsHeight() {
+        final int settings = PlanetSettingImpl.values().length;
+        final int result = (int) Math.ceil((double) settings / 9);
+        if (result >= 4)
+            throw new IllegalStateException("Too many settings to displayItem! Contact the developer.");
+        return result;
+    }
+
+    private void repopulate() {
+        settingsPane.clear();
+        this.initialize();
+        this.update();
+    }
+
+    private void initialize() {
+        this.setOnGlobalClick(event -> event.setCancelled(true));
+
         this.setSettingButtons();
         this.addPane(settingsPane);
     }
@@ -106,9 +121,7 @@ public class PlanetMemberSettingsGUI extends CustomChestInventory {
                         sound
                 ));
 
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlanetMemberSettingsGUI(this.planetData, this.planetMemberId, this.planetMember)
-                                .show(event.getWhoClicked())));
+                this.repopulate();
             }));
         });
     }

@@ -1095,56 +1095,27 @@ public class PlanetCommand extends CommandAPICommand {
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
-                                final MLPPlayer player = this.playerManager.get(playerId);
+                                final MLPPlayer player = playerManager.get(playerId);
 
-                                final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
-                                final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
+                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
 
-                                RemotePlanetData remotePlanetData;
-                                if (targetServer != null) {
-                                    remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-                                } else {
-                                    final PlanetData planetData = this.planetDataManager.get(planetId);
-                                    if (planetData == null) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
-                                        sounds.get("planet-not-created").play(sender);
-                                        return;
-                                    }
-
-                                    remotePlanetData = RemotePlanetData.of(planetData);
+                                // This needs to be loaded locally.
+                                // FIXME ALWAYS BEING LOADED!!!
+                                final PlanetData planetData = planetDataManager.get(planetId);
+                                if (planetData == null) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sounds.get("planet-not-created").play(sender);
+                                    return;
                                 }
 
                                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
-                                        new PlanetSkillsGUI(remotePlanetData).show(sender)
+                                        new PlanetSkillsGUI(planetData).show(sender)
                                 ));
                             }));
                         }))
                 .withSubcommand(new CommandAPICommand("top")
                         .executesPlayer((sender, args) -> {
-                            this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = this.playerManager.get(sender.getUniqueId());
-
-                                final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
-                                final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-
-                                RemotePlanetData remotePlanetData;
-                                if (targetServer != null) {
-                                    remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-                                } else {
-                                    final PlanetData planetData = this.planetDataManager.get(planetId);
-                                    if (planetData != null) {
-                                        remotePlanetData = RemotePlanetData.of(planetData);
-                                    } else {
-                                        remotePlanetData = null;
-                                    }
-                                }
-
-                                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
-                                        new PlanetLeaderboardGUI(remotePlanetData).show(sender)
-                                ));
-                            }));
+                            new PlanetLeaderboardGUI().show(sender);
                         }));
     }
 

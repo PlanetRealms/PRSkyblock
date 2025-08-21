@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.skills.event;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.PlanetEvent;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,5 +18,9 @@ public class PlanetSkillLevelUpEvent extends PlanetEvent {
         super(planetInstance);
         this.skillType = skillType;
         this.subtype = subtype;
+    }
+
+    public enum SkillType {
+        FARMING, MINING, SLAYING
     }
 }

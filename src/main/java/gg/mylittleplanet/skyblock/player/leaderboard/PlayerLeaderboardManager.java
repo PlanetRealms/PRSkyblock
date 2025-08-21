@@ -25,7 +25,11 @@ public class PlayerLeaderboardManager {
         for (MLPEconomyType economyType : MLPEconomyType.values()) {
             final Set<PlayerLeaderboardEntry> entries = new HashSet<>();
             for (MLPPlayer player : MLPSkyblock.INSTANCE.getPlayerManager().getPlayerLeaderboard(economyType)) {
-                final PlayerLeaderboardEntry entry = PlayerLeaderboardEntry.from(player, economyType);
+                final PlayerLeaderboardEntry entry = new PlayerLeaderboardEntry(
+                        player.getPlayerId(),
+                        player.getPlayerName(),
+                        economyType.getBalance(player.getPlayerId()));
+
                 entries.add(entry);
             }
 

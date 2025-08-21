@@ -3,11 +3,10 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
-import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -31,7 +30,7 @@ public class PlayerPlanetEntityKillListener implements Listener {
         if (planet == null) return;
 
         final EntityType entityType = entity.getType();
-        final SkillSubtypeConfig config = INSTANCE.getSkillManager().get(SkillType.SLAYING).subtypeConfigs().get(entityType.name());
+        final PlanetGlobalConfig.Skills.SkillConfig config = PlanetGlobalConfig.Skills.ENTITY_KILLS_CONFIG.get(entityType);
         if (config == null) return;
 
         final PlanetData planetData = planet.getPlanetData();

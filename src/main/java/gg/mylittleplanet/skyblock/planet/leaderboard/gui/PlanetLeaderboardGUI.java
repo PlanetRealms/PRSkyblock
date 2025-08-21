@@ -10,16 +10,11 @@ import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardEntry;
-import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -31,16 +26,13 @@ public class PlanetLeaderboardGUI extends ChestGui {
             "111111111",
             "100000001",
             "100000001",
-            "111121111"
+            "111111111"
     );
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 4, this.pattern);
     protected final OutlinePane outlinePane = new OutlinePane(2, 1, 5, 2, Pane.Priority.LOW);
-    private final PlanetLeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getPlanetLeaderboardManager();
 
-    private final @Nullable RemotePlanetData data;
-    public PlanetLeaderboardGUI(@Nullable RemotePlanetData data) {
+    public PlanetLeaderboardGUI() {
         super(4, ComponentHolder.of(ColorUtils.color("Planet Leaderboard")));
-        this.data = data;
         this.initialize();
     }
 
@@ -50,32 +42,19 @@ public class PlanetLeaderboardGUI extends ChestGui {
         this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
 
         int place = 1;
-        final List<PlanetLeaderboardEntry> entries = this.leaderboardManager.getSet();
+        final List<PlanetLeaderboardEntry> entries = MLPSkyblock.INSTANCE.getPlanetLeaderboardManager().getSet();
         entries.sort(Collections.reverseOrder(Comparator.comparingInt(PlanetLeaderboardEntry::planetPoints)));
 
         for (PlanetLeaderboardEntry entry : entries) {
-            if (this.outlinePane.getItems().size() == 10) break;
-
-            this.outlinePane.addItem(new GuiItem(this.getEntry(entry, place)));
+            this.outlinePane.addItem(new GuiItem(PlanetGlobalConfig.Leaderboard.PLANET_ENTRY.setTagResolvers(
+                    Placeholder.parsed("owner", entry.owner()),
+                    Placeholder.parsed("points", entry.planetPoints() + ""),
+                    Placeholder.parsed("place", place + "")
+            ).builder().buildToSkull(entry.planetId())));
             place++;
-        }
-
-        if (this.data != null) {
-            final PlanetLeaderboardEntry entry = PlanetLeaderboardEntry.from(this.data);
-            place = entries.indexOf(entry) + 1;
-
-            this.patternPane.bindItem('2', new GuiItem(this.getEntry(entry, place)));
         }
 
         this.addPane(this.patternPane);
         this.addPane(this.outlinePane);
-    }
-
-    private @NotNull ItemStack getEntry(@NotNull PlanetLeaderboardEntry entry, int place) {
-        return PlanetGlobalConfig.Leaderboard.PLANET_ENTRY.setTagResolvers(
-                Placeholder.parsed("owner", entry.owner()),
-                Placeholder.parsed("points", entry.planetPoints() + ""),
-                Placeholder.parsed("place", place + "")
-        ).builder().buildToSkull(entry.planetId());
     }
 }

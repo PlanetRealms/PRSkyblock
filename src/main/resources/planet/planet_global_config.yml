@@ -8,3 +8,107 @@ leaderboard:
     display: "<yellow>#<place>. <owner>"
     lore:
       - "<gray>Points: <points>"
+
+skills:
+  slaying:
+    CHICKEN:
+      points: 1
+      item:
+        material: FEATHER
+        display: "<yellow><bold>Chicken"
+        lore:
+          - "<gray>Points: <points>/<next_points>"
+          - "<gray>Level: <level>"
+          - ""
+          - "<gray><bar>"
+      levels:
+        '0':
+          xp: 0
+          actions: []
+        '1':
+          xp: 125
+          actions: [ ]
+        '2':
+          xp: 150
+          actions: []
+        '3':
+          xp: 200
+          actions: []
+        '4':
+          xp: 225
+          actions: []
+        '5':
+          xp: 250
+          actions: []
+  mining:
+    COBBLESTONE:
+      points: 1
+      item:
+        material: COBBLESTONE
+        display: "<yellow><bold>Cobblestone"
+        lore:
+          - "<gray>Points: <points>/<next_points>"
+          - "<gray>Level: <level>"
+          - ""
+          - "<gray><bar>"
+      levels:
+        '0':
+          xp: 0
+          actions: []
+        '1':
+          xp: 125
+          actions: [ ]
+        '2':
+          xp: 150
+          actions: []
+        '3':
+          xp: 200
+          actions: []
+        '4':
+          xp: 225
+          actions: []
+        '5':
+          xp: 250
+          actions: []
+  farming:
+    WHEAT:
+      points: 1
+      item:
+        material: WHEAT
+        display: "<yellow><bold>Wheat"
+        lore:
+          - "<gray>Points: <points>/<next_points>"
+          - "<gray>Level: <level>"
+          - ""
+          - "<gray><bar>"
+      levels:
+        '0':
+          xp: 0
+          actions: []
+        '1':
+          xp: 125
+          actions: [ ]
+        '2':
+          xp: 150
+          actions: []
+        '3':
+          xp: 200
+          actions: []
+        '4':
+          xp: 225
+          actions: []
+        '5':
+          xp: 250
+          actions: []
+
+gui-items:
+  skills:
+    slaying:
+      material: DIAMOND_SWORD
+      display: "<yellow><bold>Slaying"
+    mining:
+      material: DIAMOND_PICKAXE
+      display: "<yellow><bold>Mining"
+    farming:
+      material: DIAMOND_HOE
+      display: "<yellow><bold>Farming"

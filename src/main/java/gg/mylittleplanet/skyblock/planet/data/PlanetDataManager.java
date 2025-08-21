@@ -81,6 +81,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                                 .projection()
                                 .include("points")
                                 .sort(Sort.descending("points.totalPoints"))
+                                .limit(10)
                 )
                 .stream()
                 .toList();
