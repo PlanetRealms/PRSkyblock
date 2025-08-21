@@ -1,18 +1,18 @@
 package gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
-import gg.mylittleplanet.skyblock.planet.skills.SkillLevelManager;
-import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
+import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-
-import static gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig.Skills.BLOCKS_BROKEN_CONFIG;
 
 public class BlocksBrokenSource extends PlanetSkillPointsSource<String, BlocksBrokenContext> {
 
@@ -21,7 +21,7 @@ public class BlocksBrokenSource extends PlanetSkillPointsSource<String, BlocksBr
     }
 
     public BlocksBrokenSource(@NotNull Map<String, PointStats> stats) {
-        super(PlanetPointsSourceType.BLOCKS_BROKEN, PlanetSkillLevelUpEvent.SkillType.MINING, stats);
+        super(PlanetPointsSourceType.BLOCKS_BROKEN, SkillType.MINING, stats);
     }
 
     @Override
@@ -31,9 +31,10 @@ public class BlocksBrokenSource extends PlanetSkillPointsSource<String, BlocksBr
 
     @Override
     public @Nullable SkillLevelManager getSkillLevelManager(@NotNull String key) {
-        if (!BLOCKS_BROKEN_CONFIG.containsKey(key))
+        final SkillSubtypeConfig config = MLPSkyblock.INSTANCE.getSkillManager().get(SkillType.MINING).subtypeConfigs().get(key);
+        if (config == null)
             return null;
-        return BLOCKS_BROKEN_CONFIG.get(key).levelManager();
+        return config.levelManager();
     }
 
     @Override

@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.leaderboard;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.leaderboard.tasks.PlanetLeaderboardRefreshTask;
-import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.toolkit.data.DataManager;
 
 import java.util.*;
@@ -22,15 +21,8 @@ public class PlanetLeaderboardManager extends DataManager<PlanetLeaderboardEntry
         this.clear();
 
         final Set<PlanetLeaderboardEntry> entries = new HashSet<>();
-        for (PlanetData entry : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
-            final UUID planetId = entry.getPlanetId();
-            final PlanetPoints points = entry.getPoints();
-
-            final String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
-            if (owner == null) continue;
-
-            entries.add(new PlanetLeaderboardEntry(planetId, owner, points.getTotalPoints()));
-        }
+        for (PlanetData entry : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard())
+            entries.add(PlanetLeaderboardEntry.from(entry));
 
         this.addAll(entries);
     }

@@ -3,13 +3,15 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedContext;
+import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
+import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.data.Ageable;
@@ -44,15 +46,17 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         }
 
         // FIXME run custom event
+        final SkillManager skillManager = INSTANCE.getSkillManager();
+
         final Material material = event.getBlock().getType();
-        final PlanetGlobalConfig.Skills.SkillConfig config = PlanetGlobalConfig.Skills.BLOCKS_BROKEN_CONFIG.get(material);
+        final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());
         if (config != null)
             planetData.addPoints(PlanetPointsSourceType.BLOCKS_BROKEN, new BlocksBrokenContext(config.points(), 1, material));
 
         if (event.getBlock().getBlockData() instanceof Ageable ageable) {
             if (ageable.getAge() != ageable.getMaximumAge()) return;
 
-            final PlanetGlobalConfig.Skills.SkillConfig cropConfig = PlanetGlobalConfig.Skills.CROPS_FARMED_CONFIG.get(material);
+            final SkillSubtypeConfig cropConfig = skillManager.get(SkillType.FARMING).subtypeConfigs().get(material.name());
             if (cropConfig == null) return;
 
             planetData.addPoints(PlanetPointsSourceType.CROPS_FARMED, new CropsFarmedContext(cropConfig.points(), 1, material));
