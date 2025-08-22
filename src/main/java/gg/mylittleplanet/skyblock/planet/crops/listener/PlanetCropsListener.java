@@ -20,7 +20,6 @@ public class PlanetCropsListener implements Listener {
 
         final PlanetInstance planetInstance = event.getPlanetInstance();
 
-        // FIXME not 100% sure whether this will equal the same location as stored
         planetInstance.getPlanetData().getCrops().remove(LocationData.fromBukkitLocation(block.getLocation()));
     }
 
