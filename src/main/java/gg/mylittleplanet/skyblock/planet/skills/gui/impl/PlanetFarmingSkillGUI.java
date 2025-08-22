@@ -19,7 +19,7 @@ public class PlanetFarmingSkillGUI extends PlanetBaseSkillGUI {
 
     public PlanetFarmingSkillGUI(@NotNull PlanetPoints points) {
         super("Farming Skill");
-        this.source = (CropsFarmedSource) points.getSources().get(PlanetPointsSourceType.CROPS_FARMED);
+        this.source = (CropsFarmedSource) points.getSource(PlanetPointsSourceType.CROPS_FARMED);
     }
 
     @Override

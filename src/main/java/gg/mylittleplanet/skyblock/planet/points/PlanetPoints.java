@@ -44,7 +44,7 @@ public class PlanetPoints {
                 .sum();
     }
 
-    public @NotNull PlanetPointsSource<?> getPointsSource(@NotNull PlanetPointsSourceType source) {
+    public @NotNull PlanetPointsSource<?> getSource(@NotNull PlanetPointsSourceType source) {
         return sources.computeIfAbsent(
                 source,
                 k -> source.getNewSourceSupplier().get()

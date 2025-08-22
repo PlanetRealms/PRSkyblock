@@ -35,7 +35,7 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
         final PlanetSkillPointsSource<String, ?> sourceInstance = (PlanetSkillPointsSource<String, ?>)
-                context.getRemotePlanetData().getPoints().getPointsSource(source);
+                context.getRemotePlanetData().getPoints().getSource(source);
 
         int totalCount = 0;
         for (String subType : subTypes) {

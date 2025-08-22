@@ -30,7 +30,7 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement 
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
         final PlanetSkillPointsSource<String, ?> sourceInstance = (PlanetSkillPointsSource<String, ?>)
-                context.getRemotePlanetData().getPoints().getPointsSource(source);
+                context.getRemotePlanetData().getPoints().getSource(source);
 
         final int statCount = switch (dataType) {
             case POINTS -> sourceInstance.getTotalPoints();
