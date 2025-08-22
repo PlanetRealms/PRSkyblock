@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.crops;
+package gg.mylittleplanet.skyblock.planet.crops.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.toolkit.utils.UUIDUtils;

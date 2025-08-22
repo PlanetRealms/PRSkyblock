@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.task;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.crops.PlanetCropsGrowthTask;
-import gg.mylittleplanet.skyblock.planet.crops.PlanetCropsValidityTask;
+import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsGrowthTask;
+import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsValidityTask;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
