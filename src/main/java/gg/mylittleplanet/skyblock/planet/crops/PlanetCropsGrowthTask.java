@@ -63,11 +63,4 @@ public class PlanetCropsGrowthTask extends AbstractTask {
             }
         }
     }
-
-    // FIXME this will need to be done somewhere
-//    private void removeInvalidCrops(PlanetData planetData) {
-//        planetData.getCrops().removeIf(
-//                locationData -> !(locationData.toBukkitLocation().getBlock() instanceof Ageable ageable)
-//        );
-//    }
 }
