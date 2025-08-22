@@ -87,6 +87,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-success");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_CANCELLED = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-cancelled");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-bank-deposit-notify-members");
+    public static final ConfigProperty<String> PLANET_BANK_LIMIT_EXCEEDED = new ConfigProperty<>(CONFIG_FILE, "planet-bank-limit-exceeded");
 
     public static final ConfigProperty<String> PLANET_SKILL_LEVEL_UP = new ConfigProperty<>(CONFIG_FILE, "planet-skill-level-up");
 

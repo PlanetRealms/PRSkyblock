@@ -67,6 +67,7 @@ planet-bank-deposit-success: "<green>You have successfully deposited $<amount> i
 planet-bank-deposit-not-enough: "<red>Not enough money in your account! You only have $<player_balance>."
 planet-bank-deposit-cancelled: "<red>Deposit cancelled!"
 planet-bank-deposit-notify-members: "<green><player> has deposited $<amount> into the planet's bank! The planet's bank now has $<bank_balance>."
+planet-bank-limit-exceeded: "<red>Deposit failed! The planet's bank cannot exceed the limit of $<bank_limit>."
 
 planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
 

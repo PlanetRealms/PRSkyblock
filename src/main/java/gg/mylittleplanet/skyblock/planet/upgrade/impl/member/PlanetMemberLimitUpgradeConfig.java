@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.member;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.member;
 
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradeConfig;
 import lombok.Getter;

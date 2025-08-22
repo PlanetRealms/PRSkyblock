@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.member;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.crops;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.JsonDeserializationContext;
@@ -15,22 +15,24 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@MLPJsonAdapter(PlanetMemberLimitUpgradeConfig.class)
-public class PlanetMemberLimitUpgradeConfigAdapter implements JsonDeserializer<PlanetMemberLimitUpgradeConfig> {
+@MLPJsonAdapter(PlanetCropsGrowthSpeedUpgradeConfig.class)
+public class PlanetCropsGrowthSpeedUpgradeConfigAdapter implements JsonDeserializer<PlanetCropsGrowthSpeedUpgradeConfig> {
 
     @Override
-    public PlanetMemberLimitUpgradeConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+    public PlanetCropsGrowthSpeedUpgradeConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
 
-        final int defaultMemberSize = jsonObject.get("defaultMemberSize").getAsInt();
+        final int defaultTickSpeed = jsonObject.get("defaultTickSpeed").getAsInt();
+        final float defaultGrowthChance = jsonObject.get("defaultGrowthChance").getAsFloat();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final Map<Integer, PlanetMemberLimitUpgrade> upgrades = new HashMap<>();
+        final Map<Integer, PlanetCropsGrowthSpeedUpgrade> upgrades = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : mapObject.entrySet()) {
             final int level = Integer.parseInt(entry.getKey());
             final JsonObject upgradeJson = entry.getValue().getAsJsonObject();
 
-            final int maxMembers = upgradeJson.get("maxMembers").getAsInt();
+            final int tickSpeed = upgradeJson.get("tickSpeed").getAsInt();
+            final float growthChance = upgradeJson.get("growthChance").getAsFloat();
 
             final ConfigItemBuilder itemBuilder = ctx.deserialize(
                     upgradeJson.get("itemBuilder"),
@@ -49,10 +51,10 @@ public class PlanetMemberLimitUpgradeConfigAdapter implements JsonDeserializer<P
                     .map(JsonElement::getAsString)
                     .toList();
 
-            upgrades.put(level, new PlanetMemberLimitUpgrade(maxMembers, itemBuilder, requirements, actionsForInitiator, actionsForMembers));
+            upgrades.put(level, new PlanetCropsGrowthSpeedUpgrade(tickSpeed, growthChance, itemBuilder, requirements, actionsForInitiator, actionsForMembers));
         }
 
-        final PlanetMemberLimitUpgradeConfig config = new PlanetMemberLimitUpgradeConfig(defaultMemberSize);
+        final PlanetCropsGrowthSpeedUpgradeConfig config = new PlanetCropsGrowthSpeedUpgradeConfig(defaultTickSpeed, defaultGrowthChance);
         config.putAll(upgrades);
 
         return config;

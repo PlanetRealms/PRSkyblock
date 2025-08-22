@@ -1004,6 +1004,9 @@ public class PlanetCommand extends CommandAPICommand {
                                         if (targetServer != null) {
                                             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
+                                            if (handleBankLimitExceeded(sender, remotePlanetData.getBankLimit(), amount))
+                                                return;
+
                                             remotePlanetManager.depositRemotePlanetBank(
                                                     sender,
                                                     targetServer,
@@ -1036,6 +1039,9 @@ public class PlanetCommand extends CommandAPICommand {
                                             sounds.get("planet-not-created").play(sender);
                                             return;
                                         }
+
+                                        if (handleBankLimitExceeded(sender, planetData.getBankLimit(), amount))
+                                            return;
 
                                         handlePlayerPlanetBankDeposit(
                                                 sender,
@@ -1092,6 +1098,8 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
+                            // FIXME no cooldown used
+
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
@@ -1121,6 +1129,8 @@ public class PlanetCommand extends CommandAPICommand {
                         }))
                 .withSubcommand(new CommandAPICommand("top")
                         .executesPlayer((sender, args) -> {
+                            // FIXME no cooldown used
+
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
@@ -2107,5 +2117,20 @@ public class PlanetCommand extends CommandAPICommand {
         );
 
         notifySenderAboutPlanetBankDeposit(sender, planetData.getBankBalance(), amount);
+    }
+
+    public static boolean handleBankLimitExceeded(@NotNull Player player, long bankLimit, long amountToDeposit) {
+        if (bankLimit < amountToDeposit) {
+            final MLPSounds sounds = INSTANCE.getSounds();
+
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_BANK_LIMIT_EXCEEDED.getValue(),
+                    Placeholder.parsed("bank_limit", String.valueOf(bankLimit))
+            ));
+            sounds.get("planet-bank-limit-exceeded").play(player);
+
+            return true;
+        }
+        return false;
     }
 }

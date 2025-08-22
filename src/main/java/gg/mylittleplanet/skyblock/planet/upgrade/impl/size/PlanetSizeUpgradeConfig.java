@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.size;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.size;
 
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradeConfig;
 

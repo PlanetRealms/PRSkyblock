@@ -222,6 +222,71 @@
           "actionsForMembers": []
         }
       }
+    },
+    "cropsGrowthSpeedUpgrades": {
+      "defaultTickSpeed": 20,
+      "defaultGrowthChance": 100,
+      "map": {
+        "1": {
+          "tickSpeed": 15,
+          "growthChance": 150,
+          "itemBuilder": {
+            "material": "WHEAT",
+            "display": "<color:#ab5641>Upgrade crop growth speed</color>",
+            "lore": [
+              "",
+              "<requirement_1>",
+              "",
+              "<gray>Click to purchase this upgrade"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "PLANET_POINTS",
+              "source": "BLOCKS_BROKEN",
+              "amount": 1000,
+              "metDescription": "<green>✔ 1000 Planet Points",
+              "notMetDescription": "<red>✘ 1000 Planet Points",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [
+            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+          ],
+          "actionsForMembers": [
+            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased!<reset>",
+            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+          ]
+        },
+        "2": {
+          "tickSpeed": 10,
+          "growthChance": 200,
+          "itemBuilder": {
+            "material": "WHEAT",
+            "display": "<color:#ab5641>Upgrade crop growth speed</color>",
+            "lore": [
+              "",
+              "<white><bold>MAXED OUT"
+            ]
+          },
+          "requirements": [
+            {
+              "type": "CONSTANT",
+              "result": "false",
+              "metDescription": "",
+              "notMetDescription": "",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>Planet Crop Growth Speed Upgrade is already maxed out!<reset>"
+              ]
+            }
+          ],
+          "actionsForInitiator": [],
+          "actionsForMembers": []
+        }
+      }
     }
   },
   "membersGUI": {
