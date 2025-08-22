@@ -26,6 +26,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPListener
 public class PlayerPlanetBreakBlockListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final SkillManager skillManager = INSTANCE.getSkillManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onBreakBlock(BlockBreakEvent event) {
@@ -45,8 +46,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
-        // FIXME run custom event
-        final SkillManager skillManager = INSTANCE.getSkillManager();
+        // FIXME run custom block break event once it becomes useful
 
         final Material material = event.getBlock().getType();
         final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());
