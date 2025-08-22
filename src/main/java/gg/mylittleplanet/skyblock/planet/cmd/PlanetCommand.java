@@ -586,7 +586,11 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (targetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
-                                    // FIXME add check for member limit
+                                    if (remotePlanetData.getMemberLimit() >= remotePlanetData.getMembers().size()) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue()));
+                                        sounds.get("planet-member-limit-reached").play(sender);
+                                        return;
+                                    }
 
                                     remotePlanetManager.acceptRemotePlanetInvite(planetInvite, targetServer);
                                     planetInvitesManager.removeFromCache(planetId, planetInvite);
@@ -608,8 +612,11 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                // FIXME add check for member limit
-
+                                if (planetData.getMemberLimit() >= planetData.getMembers().size()) {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue()));
+                                    sounds.get("planet-member-limit-reached").play(sender);
+                                    return;
+                                }
 
                                 // player is not invited to the planet
                                 if (!handleInviteAccept(planetData, planetInvite)) {

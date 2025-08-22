@@ -76,6 +76,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_MEMBER_NO_PERMISSION = new ConfigProperty<>(CONFIG_FILE, "planet-member-no-permission");
     public static final ConfigProperty<String> PLANET_MEMBER_SELF_MANAGE = new ConfigProperty<>(CONFIG_FILE, "planet-member-self-manage");
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_TARGET = new ConfigProperty<>(CONFIG_FILE, "planet-member-setting-changed-notify-target");
+    public static final ConfigProperty<String> PLANET_MEMBER_LIMIT_REACHED = new ConfigProperty<>(CONFIG_FILE, "planet-member-limit-reached");
 
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOT_ENOUGH = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-not-enough");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_PROMPT = new ConfigProperty<>(CONFIG_FILE, "planet-bank-withdraw-prompt");
