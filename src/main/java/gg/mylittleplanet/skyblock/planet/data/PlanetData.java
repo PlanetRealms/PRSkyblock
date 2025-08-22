@@ -61,7 +61,6 @@ public class PlanetData {
     private int memberLimitUpgrade;
     private int cropsGrowthSpeedUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
-    // FIXME this is never filled with values
     private @NotNull ArrayList<@NotNull LocationData> crops;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
