@@ -22,7 +22,7 @@ public class PlanetCropsValidityTask extends AbstractTask {
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
                 .async(true)
-                .interval(1L)
+                .interval(40L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
     }
@@ -31,8 +31,10 @@ public class PlanetCropsValidityTask extends AbstractTask {
     public void execute(@NotNull TaskContext taskContext) {
         final PlanetData planetData = planetInstance.getPlanetData();
 
-        planetData.getCrops().removeIf(
-                locationData -> !(locationData.toBukkitLocation().getBlock() instanceof Ageable)
+        System.out.println("ANY REMOVED = " +
+                planetData.getCrops().removeIf(
+                        locationData -> !(locationData.toBukkitLocation().getBlock().getBlockData() instanceof Ageable)
+                )
         );
     }
 }

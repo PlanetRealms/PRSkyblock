@@ -94,7 +94,7 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 yield new RemotePlanetSkillSubTypePointsRequirement(metDescription, notMetDescription, notMetActions, source, amount, dataType, subTypes);
             }
             case "PLANET_BANK_BALANCE" -> {
-                final long balance = jsonObject.get("amount").getAsLong();
+                final long balance = jsonObject.get("balance").getAsLong();
                 yield new RemotePlanetBankBalanceRequirement(metDescription, notMetDescription, notMetActions, balance);
             }
             case "PLAYER_ECONOMY" -> {

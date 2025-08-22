@@ -71,9 +71,14 @@ public class PlanetData {
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
         this.points = new PlanetPoints();
-        this.sizeUpgrade = 0;
         this.settings = new HashMap<>();
+        this.bankBalance = 0;
+        this.sizeUpgrade = 0;
+        this.bankLimitUpgrade = 0;
+        this.memberLimitUpgrade = 0;
+        this.cropsGrowthSpeedUpgrade = 0;
         this.boosters = new HashSet<>();
+        this.crops = new ArrayList<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

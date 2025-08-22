@@ -160,12 +160,12 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             LocationData.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation())
                     );
 
-                    final PlanetInstance planetInstance = new PlanetInstance(world, planetId);
-                    this.add(planetId, planetInstance);
-
                     // Save the planet data to the cache and database
                     planetDataManager.add(planetId, planetData);
                     planetDataManager.saveValue(planetData);
+
+                    final PlanetInstance planetInstance = new PlanetInstance(world, planetId);
+                    this.add(planetId, planetInstance);
 
                     // Fire the event
                     new PlanetCreateEvent(planetInstance).callEvent();

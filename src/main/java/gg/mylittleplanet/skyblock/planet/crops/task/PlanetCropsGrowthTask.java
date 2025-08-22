@@ -57,7 +57,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
             final Block block = entry.getKey();
             final Ageable ageable = entry.getValue();
 
-            if (Math.random() <= growthChance) {
+            if (Math.random() <= (growthChance / 100)) {
                 ageable.setAge(ageable.getAge() + 1);
                 block.setBlockData(ageable);
             }
