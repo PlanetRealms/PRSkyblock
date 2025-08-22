@@ -602,7 +602,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (targetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
-                                    if (remotePlanetData.getMemberLimit() >= remotePlanetData.getMembers().size()) {
+                                    if (remotePlanetData.getMemberLimit() <= remotePlanetData.getMembers().size()) {
                                         sender.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
                                                 Placeholder.parsed("limit", String.valueOf(remotePlanetData.getMemberLimit()))
@@ -631,7 +631,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                if (planetData.getMemberLimit() >= planetData.getMembers().size()) {
+                                if (planetData.getMemberLimit() <= planetData.getMembers().size()) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
                                             Placeholder.parsed("limit", String.valueOf(planetData.getMemberLimit()))
@@ -1063,7 +1063,8 @@ public class PlanetCommand extends CommandAPICommand {
                                                     PlanetMemberSettingImpl.ACCESS_PLANET_BANK
                                             )) return;
 
-                                            if (handleBankLimitExceeded(sender, remotePlanetData.getBankLimit(), amount))
+                                            final long newBankBalance = remotePlanetData.getBankBalance() + amount;
+                                            if (handleBankLimitExceeded(sender, remotePlanetData.getBankLimit(), newBankBalance))
                                                 return;
 
                                             remotePlanetManager.depositRemotePlanetBank(
@@ -1080,7 +1081,7 @@ public class PlanetCommand extends CommandAPICommand {
                                                     remotePlanetData.getMemberUUIDs(true),
                                                     playerId,
                                                     amount,
-                                                    remotePlanetData.getBankBalance() + amount
+                                                    newBankBalance
                                             );
 
                                             notifySenderAboutPlanetBankDeposit(
@@ -1105,7 +1106,8 @@ public class PlanetCommand extends CommandAPICommand {
                                                 PlanetMemberSettingImpl.ACCESS_PLANET_BANK
                                         )) return;
 
-                                        if (handleBankLimitExceeded(sender, planetData.getBankLimit(), amount))
+                                        final long newBankBalance = planetData.getBankBalance() + amount;
+                                        if (handleBankLimitExceeded(sender, planetData.getBankLimit(), newBankBalance))
                                             return;
 
                                         handlePlayerPlanetBankDeposit(
@@ -2190,8 +2192,8 @@ public class PlanetCommand extends CommandAPICommand {
         notifySenderAboutPlanetBankDeposit(sender, planetData.getBankBalance(), amount);
     }
 
-    public static boolean handleBankLimitExceeded(@NotNull Player player, long bankLimit, long amountToDeposit) {
-        if (bankLimit < amountToDeposit) {
+    public static boolean handleBankLimitExceeded(@NotNull Player player, long bankLimit, long newBankBalance) {
+        if (bankLimit < newBankBalance) {
             final MLPSounds sounds = INSTANCE.getSounds();
 
             player.sendMessage(ColorUtils.color(
