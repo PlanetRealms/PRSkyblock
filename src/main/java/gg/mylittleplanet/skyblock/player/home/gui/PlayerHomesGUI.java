@@ -1,17 +1,15 @@
 package gg.mylittleplanet.skyblock.player.home.gui;
 
-import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.skyblock.gui.CustomChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
-import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.GUI;
+import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -21,8 +19,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
-public class PlayerHomesGUI extends ChestGui {
+public class PlayerHomesGUI extends CustomChestInventory {
     private final OutlinePane homesPane;
     private final OutlinePane unlockedPane;
     private final StaticPane lockedPane;
@@ -33,41 +30,32 @@ public class PlayerHomesGUI extends ChestGui {
     private final int unlockedSlots;
 
     public PlayerHomesGUI(@NotNull MLPPlayer player, @NotNull HumanEntity bukkitPlayer) {
-        super(
-                getRows(player.getHomes().size()),
-                ComponentHolder.of(ColorUtils.color(
-                        GUI.TITLE.getValue()
-                ))
-        );
+        super("player_homes");
 
         this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "mlp.player.homes", 0);
 
-        this.homesPane = new OutlinePane(0, 0, 9, getRows(player.getHomes().size()), Pane.Priority.HIGH);
-        this.unlockedPane = new OutlinePane(0, 0, 9, getRows(player.getHomes().size()), Pane.Priority.NORMAL);
-        this.lockedPane = new StaticPane(0, 0, 9, getRows(player.getHomes().size()), Pane.Priority.LOW);
+        this.homesPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
+        this.unlockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
+        this.lockedPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
+
+        this.homesPane.applyMask(this.mask);
+        this.unlockedPane.applyMask(this.mask);
 
         this.player = player;
-
-        this.initialize();
     }
 
-    private static int getRows(int homeCount) {
-        int calculatedRows = (int) Math.ceil(homeCount / 9f) + 1; // +1 for the navigation row
-        return Math.max(2, Math.min(calculatedRows, 6)); // Cap at maximum of 6 rows
-    }
-
-    private void initialize() {
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
+    @Override
+    protected void fill() {
         player.getHomes().stream()
                 .map(this::getHomeButton)
                 .forEach(homesPane::addItem);
 
         // fill only unlocked slots
-        if (GUI.UNLOCKED_SLOT_BUTTON.getMaterial() != null && !GUI.UNLOCKED_SLOT_BUTTON.getMaterial().equals("AIR"))
+        final ConfigItemBuilder unlocked = this.config.items().get("unlocked").itemBuilder();
+        if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
             for (int i = 0; i < unlockedSlots; i++) {
                 unlockedPane.addItem(new GuiItem(
-                        GUI.UNLOCKED_SLOT_BUTTON.clone()
+                        unlocked.clone()
                                 .setTagResolvers(
                                         Placeholder.parsed("slot", String.valueOf(i + 1))
                                 )
@@ -78,13 +66,15 @@ public class PlayerHomesGUI extends ChestGui {
                 ));
             }
 
-        if (GUI.LOCKED_SLOT_BUTTON.getMaterial() != null && !GUI.LOCKED_SLOT_BUTTON.getMaterial().equals("AIR"))
-            this.lockedPane.fillWith(GUI.LOCKED_SLOT_BUTTON.clone()
-                    .builder()
-                    .hideFlags()
-                    .build(),
+        final ConfigItemBuilder locked = this.config.items().get("locked").itemBuilder();
+        if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
+            this.lockedPane.fillWith(locked.clone()
+                            .builder()
+                            .hideFlags()
+                            .build(),
                     event -> event.setCancelled(true)
             );
+        }
 
         this.addPane(homesPane);
         this.addPane(unlockedPane);
@@ -92,7 +82,7 @@ public class PlayerHomesGUI extends ChestGui {
     }
 
     private GuiItem getHomeButton(@NotNull PlayerHome home) {
-        return new GuiItem(GUI.HOME_BUTTON.clone()
+        return new GuiItem(this.config.items().get("home").itemBuilder().clone()
                 .setMaterial(home.getIconMaterial().name())
                 .setTagResolvers(
                         Placeholder.parsed("home_name", home.getName())

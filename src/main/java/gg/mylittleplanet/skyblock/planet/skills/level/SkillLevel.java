@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.skills;
+package gg.mylittleplanet.skyblock.planet.skills.level;
 
 import org.jetbrains.annotations.NotNull;
 
