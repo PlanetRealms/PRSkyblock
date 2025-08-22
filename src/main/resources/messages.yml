@@ -24,6 +24,7 @@ planet-received-invite-not-found: "<red><player> has not invited you to their pl
 planet-sent-invite-not-found: "<red>You have not invited <player> to your planet! Please make sure to check the correct player name."
 planet-invite-owner: "<red>The owner of the planet cannot be invited as a member of their own planet!"
 planet-invite-notify-members: "<green><player> has invited <invited_player> to the planet!"
+planet-invite-member-limit: "<red>Warning: The planet is full! The invited player will not be able to join the planet unless you upgrade the planet member limit."
 planet-deinvite-success: "<green>You have successfully removed the invitation for <player> to join your planet! They can no longer accept the invitation."
 planet-deinvite-notify-members: "<green><player> has removed the invitation for <invited_player> to join the planet!"
 planet-join-kick-own-members: "<red>You cannot join the other planet until you kick all your own members! Please make sure to remove all members from your planet before joining another one."
