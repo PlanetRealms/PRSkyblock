@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.bank;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.bank;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.JsonDeserializationContext;

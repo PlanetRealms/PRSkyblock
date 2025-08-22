@@ -20,7 +20,7 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
 
     public PlanetSlayingSkillGUI(@NotNull PlanetPoints points) {
         super("Slaying Skill");
-        this.source = (EntityKillsSource) points.getSources().get(PlanetPointsSourceType.ENTITY_KILLS);
+        this.source = (EntityKillsSource) points.getSource(PlanetPointsSourceType.ENTITY_KILLS);
     }
 
     @Override

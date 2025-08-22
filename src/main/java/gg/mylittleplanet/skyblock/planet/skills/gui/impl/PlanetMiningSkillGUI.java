@@ -19,7 +19,7 @@ public class PlanetMiningSkillGUI extends PlanetBaseSkillGUI {
 
     public PlanetMiningSkillGUI(@NotNull PlanetPoints points) {
         super("Mining Skill");
-        this.source = (BlocksBrokenSource) points.getSources().get(PlanetPointsSourceType.BLOCKS_BROKEN);
+        this.source = (BlocksBrokenSource) points.getSource(PlanetPointsSourceType.BLOCKS_BROKEN);
     }
 
     @Override

@@ -451,6 +451,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         PlanetMemberSettingImpl.INVITE_MEMBERS
                                 )) return;
 
+
                                 handleInviteSend(planetData, invite);
 
                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -585,6 +586,16 @@ public class PlanetCommand extends CommandAPICommand {
                                 // If the planet is loaded on a remote server, accept the invite there
                                 if (targetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+
+                                    if (remotePlanetData.getMemberLimit() >= remotePlanetData.getMembers().size()) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
+                                                Placeholder.parsed("limit", String.valueOf(remotePlanetData.getMemberLimit()))
+                                        ));
+                                        sounds.get("planet-member-limit-reached").play(sender);
+                                        return;
+                                    }
+
                                     remotePlanetManager.acceptRemotePlanetInvite(planetInvite, targetServer);
                                     planetInvitesManager.removeFromCache(planetId, planetInvite);
 
@@ -602,6 +613,15 @@ public class PlanetCommand extends CommandAPICommand {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-join", 3000);
                                     sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
                                     sounds.get("unknown-planet").play(sender);
+                                    return;
+                                }
+
+                                if (planetData.getMemberLimit() >= planetData.getMembers().size()) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
+                                            Placeholder.parsed("limit", String.valueOf(planetData.getMemberLimit()))
+                                    ));
+                                    sounds.get("planet-member-limit-reached").play(sender);
                                     return;
                                 }
 
@@ -904,6 +924,12 @@ public class PlanetCommand extends CommandAPICommand {
                                     remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
+                                if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                        sender,
+                                        remotePlanetData,
+                                        PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                )) return;
+
                                 final PlanetBankGUI gui = new PlanetBankGUI(remotePlanetData);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                     gui.show(sender);
@@ -938,6 +964,12 @@ public class PlanetCommand extends CommandAPICommand {
                                                 return;
                                             }
 
+                                            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                    sender,
+                                                    remotePlanetData,
+                                                    PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                            )) return;
+
                                             remotePlanetManager.withdrawRemotePlanetBank(
                                                     sender,
                                                     targetServer,
@@ -968,6 +1000,12 @@ public class PlanetCommand extends CommandAPICommand {
                                         }
 
                                         final PlanetData planetData = planetDataManager.get(planetId);
+
+                                        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                sender,
+                                                planetData,
+                                                PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                        )) return;
 
                                         handlePlayerPlanetBankWithdraw(
                                                 sender,
@@ -1004,6 +1042,15 @@ public class PlanetCommand extends CommandAPICommand {
                                         if (targetServer != null) {
                                             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
+                                            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                    sender,
+                                                    remotePlanetData,
+                                                    PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                            )) return;
+
+                                            if (handleBankLimitExceeded(sender, remotePlanetData.getBankLimit(), amount))
+                                                return;
+
                                             remotePlanetManager.depositRemotePlanetBank(
                                                     sender,
                                                     targetServer,
@@ -1036,6 +1083,15 @@ public class PlanetCommand extends CommandAPICommand {
                                             sounds.get("planet-not-created").play(sender);
                                             return;
                                         }
+
+                                        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                sender,
+                                                planetData,
+                                                PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                        )) return;
+
+                                        if (handleBankLimitExceeded(sender, planetData.getBankLimit(), amount))
+                                            return;
 
                                         handlePlayerPlanetBankDeposit(
                                                 sender,
@@ -2117,5 +2173,20 @@ public class PlanetCommand extends CommandAPICommand {
         );
 
         notifySenderAboutPlanetBankDeposit(sender, planetData.getBankBalance(), amount);
+    }
+
+    public static boolean handleBankLimitExceeded(@NotNull Player player, long bankLimit, long amountToDeposit) {
+        if (bankLimit < amountToDeposit) {
+            final MLPSounds sounds = INSTANCE.getSounds();
+
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_BANK_LIMIT_EXCEEDED.getValue(),
+                    Placeholder.parsed("bank_limit", String.valueOf(bankLimit))
+            ));
+            sounds.get("planet-bank-limit-exceeded").play(player);
+
+            return true;
+        }
+        return false;
     }
 }

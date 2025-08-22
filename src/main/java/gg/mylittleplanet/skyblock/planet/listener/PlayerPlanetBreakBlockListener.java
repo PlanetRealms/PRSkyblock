@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockBreakEvent;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
@@ -12,6 +13,8 @@ import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFa
 import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
 import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.data.Ageable;
@@ -26,6 +29,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPListener
 public class PlayerPlanetBreakBlockListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final SkillManager skillManager = INSTANCE.getSkillManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onBreakBlock(BlockBreakEvent event) {
@@ -45,8 +50,9 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
-        // FIXME run custom event
-        final SkillManager skillManager = INSTANCE.getSkillManager();
+        final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+
+        if (!new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, event.getBlock()).callEvent()) return;
 
         final Material material = event.getBlock().getType();
         final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());

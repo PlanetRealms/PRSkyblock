@@ -16,6 +16,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -135,7 +136,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 if (economyType.setBalance(uuid, economyType.getBalance(uuid) + balanceToAdd))
                                     sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
                                 else
-                                    sender.sendMessage(ColorUtils.color("<red>An error has occurred while trying to set the balance."));
+                                    ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
                             })
                     )
                     .withSubcommand(new CommandAPICommand("remove")
@@ -156,7 +157,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 if (economyType.setBalance(uuid, balanceToSet))
                                     sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
                                 else
-                                    sender.sendMessage(ColorUtils.color("<red>An error has occurred while trying to set the balance."));
+                                    ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
                             })
                     )
                     .withSubcommand(new CommandAPICommand("set")
@@ -176,7 +177,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 if (economyType.setBalance(uuid, balanceToSet))
                                     sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
                                 else
-                                    sender.sendMessage(ColorUtils.color("<red>An error has occurred while trying to set the balance."));
+                                    ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
                             })
                     )
                     .withSubcommand(new CommandAPICommand("get")

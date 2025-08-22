@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.size;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.size;
 
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;

@@ -12,13 +12,14 @@ import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
-import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
-import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -28,7 +29,6 @@ import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -57,11 +57,11 @@ public class PlanetData {
     private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
     private long bankBalance;
     private int sizeUpgrade;
-    // FIXME implement this limit actually
     private int bankLimitUpgrade;
-    // FIXME implement this limit actually
     private int memberLimitUpgrade;
+    private int cropsGrowthSpeedUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
+    private @NotNull ArrayList<@NotNull LocationData> crops;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -71,9 +71,14 @@ public class PlanetData {
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
         this.points = new PlanetPoints();
-        this.sizeUpgrade = 0;
         this.settings = new HashMap<>();
+        this.bankBalance = 0;
+        this.sizeUpgrade = 0;
+        this.bankLimitUpgrade = 0;
+        this.memberLimitUpgrade = 0;
+        this.cropsGrowthSpeedUpgrade = 0;
         this.boosters = new HashSet<>();
+        this.crops = new ArrayList<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
@@ -104,18 +109,6 @@ public class PlanetData {
 
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
-    }
-
-    public int getPointsForSource(@NotNull PlanetPointsSourceType source) {
-        return points.getPointsForSource(source);
-    }
-
-    public @Nullable PlanetPointsSource<?> getPointsSource(@NotNull PlanetPointsSourceType source) {
-        return points.getSources().get(source);
-    }
-
-    public int getTotalPoints() {
-        return points.getTotalPoints();
     }
 
     public void setSizeUpgrade(int sizeUpgrade) {
@@ -240,6 +233,18 @@ public class PlanetData {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
+    public void upgradeMemberLimit() {
+        final PlanetConfig config = this.getPlanetConfig();
+        final int nextUpgrade = this.getMemberLimitUpgrade() + 1;
+
+        if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
+            ErrorLog.unexpectedError("Player tried to upgrade member limit but reached the maximum upgrade level. It should be checked before calling this method.");
+            return;
+        }
+
+        this.setMemberLimitUpgrade(nextUpgrade);
+    }
+
     public long getBankLimit() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetBankLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().bankLimitUpgrades();
@@ -259,18 +264,6 @@ public class PlanetData {
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
-    public void upgradeMemberLimit() {
-        final PlanetConfig config = this.getPlanetConfig();
-        final int nextUpgrade = this.getMemberLimitUpgrade() + 1;
-
-        if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError("Player tried to upgrade member limit but reached the maximum upgrade level. It should be checked before calling this method.");
-            return;
-        }
-
-        this.setMemberLimitUpgrade(nextUpgrade);
-    }
-
     public void upgradeBankLimit() {
         final PlanetConfig config = this.getPlanetConfig();
         final int nextUpgrade = this.getBankLimitUpgrade() + 1;
@@ -281,6 +274,50 @@ public class PlanetData {
         }
 
         this.setBankLimitUpgrade(nextUpgrade);
+    }
+
+    public int getCropsGrowthTickSpeed() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthSpeedUpgrades();
+
+        if (cropsGrowthSpeedUpgrade == 0)
+            // If no upgrades have been applied, return the default tick speed
+            return upgradeConfig.getDefaultTickSpeed();
+
+        return upgradeConfig.get(cropsGrowthSpeedUpgrade).tickSpeed();
+    }
+
+    public float getCropsGrowthChance() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthSpeedUpgrades();
+
+        if (cropsGrowthSpeedUpgrade == 0)
+            // If no upgrades have been applied, return the default growth chance
+            return upgradeConfig.getDefaultGrowthChance();
+
+        return upgradeConfig.get(cropsGrowthSpeedUpgrade).growthChance();
+    }
+
+    public void setCropsGrowthSpeedUpgrade(int cropsGrowthSpeedUpgrade) {
+        this.cropsGrowthSpeedUpgrade = cropsGrowthSpeedUpgrade;
+
+        new PlanetCropsGrowthSpeedUpdateEvent(this).callEvent();
+
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+    }
+
+    public void upgradeCropsGrowthSpeed() {
+        final PlanetConfig config = this.getPlanetConfig();
+        final int nextUpgrade = this.getCropsGrowthSpeedUpgrade() + 1;
+
+        if (nextUpgrade > config.upgrades().cropsGrowthSpeedUpgrades().getMaxUpgrade()) {
+            ErrorLog.unexpectedError("Player tried to upgrade crops growth speed but reached the maximum upgrade level. It should be checked before calling this method.");
+            return;
+        }
+
+        this.setCropsGrowthSpeedUpgrade(nextUpgrade);
     }
 
     @Override

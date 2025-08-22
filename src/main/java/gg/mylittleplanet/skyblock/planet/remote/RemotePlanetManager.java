@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.bank.RemotePlanetPlayerUpgradeBankLimitEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.crops.RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.member.RemotePlanetPlayerUpgradeMemberLimitEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.size.RemotePlanetPlayerUpgradeSizeEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
@@ -222,5 +223,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void upgradeRemotePlanetBankLimit(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerUpgradeBankLimitEvent(planetId, player.getUniqueId(), remoteServer));
+    }
+
+    public void upgradeRemotePlanetCropsGrowthSpeed(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent(planetId, player.getUniqueId(), remoteServer));
     }
 }

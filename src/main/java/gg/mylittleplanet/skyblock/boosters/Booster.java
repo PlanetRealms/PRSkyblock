@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @AllArgsConstructor
 @Data
-@Entity(useDiscriminator = false)
+@Entity(value = "boosters", useDiscriminator = false)
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Booster {
     @Id

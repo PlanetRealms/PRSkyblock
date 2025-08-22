@@ -5,7 +5,11 @@ import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.requirement.defaults.impl.ConstantRequirement;
-import gg.mylittleplanet.skyblock.requirement.planet.impl.RemotePlanetPointsRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.RemotePlanetBankBalanceRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetPointsRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillSubTypePointsRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.impl.PlayerEconomyRequirement;
 
 import java.lang.reflect.Type;
@@ -28,12 +32,27 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             jsonObject.addProperty("result", constantRequirement.isResult());
         } else if (src instanceof RemotePlanetPointsRequirement planetPointsRequirement) {
             jsonObject.addProperty("type", "PLANET_POINTS");
+            jsonObject.addProperty("amount", planetPointsRequirement.getAmount());
+        } else if (src instanceof RemotePlanetSkillPointsRequirement planetSkillPointsRequirement) {
+            jsonObject.addProperty("type", "PLANET_SKILL_POINTS");
+            jsonObject.addProperty("source", planetSkillPointsRequirement.getSource().name());
+            jsonObject.addProperty("amount", planetSkillPointsRequirement.getAmount());
+            jsonObject.addProperty("dataType", planetSkillPointsRequirement.getDataType().name());
+        } else if (src instanceof RemotePlanetSkillSubTypePointsRequirement planetPointsRequirement) {
+            jsonObject.addProperty("type", "PLANET_SKILL_SUBTYPE_POINTS");
             jsonObject.addProperty("source", planetPointsRequirement.getSource().name());
-            jsonObject.addProperty("amount", planetPointsRequirement.getPoints());
+            jsonObject.addProperty("amount", planetPointsRequirement.getAmount());
+            jsonObject.addProperty("dataType", planetPointsRequirement.getDataType().name());
+            jsonObject.add("subTypes", ctx.serialize(planetPointsRequirement.getSubTypes(), String[].class));
         } else if (src instanceof PlayerEconomyRequirement playerEconomyRequirement) {
             jsonObject.addProperty("type", "PLAYER_ECONOMY");
             jsonObject.addProperty("economyType", playerEconomyRequirement.getEconomyType().name());
             jsonObject.addProperty("amount", playerEconomyRequirement.getAmount());
+        } else if (src instanceof RemotePlanetBankBalanceRequirement bankBalanceRequirement) {
+            jsonObject.addProperty("type", "PLANET_BANK_BALANCE");
+            jsonObject.addProperty("amount", bankBalanceRequirement.getBalance());
+        } else {
+            throw new JsonParseException("Unknown Requirement type: " + src.getClass().getName());
         }
 
         return jsonObject;
@@ -58,9 +77,25 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 yield new ConstantRequirement(metDescription, notMetDescription, notMetActions, result);
             }
             case "PLANET_POINTS" -> {
+                final int amount = jsonObject.get("amount").getAsInt();
+                yield new RemotePlanetPointsRequirement(metDescription, notMetDescription, notMetActions, amount);
+            }
+            case "PLANET_SKILL_POINTS" -> {
                 final PlanetPointsSourceType source = PlanetPointsSourceType.valueOf(jsonObject.get("source").getAsString().toUpperCase());
-                final int points = jsonObject.get("amount").getAsInt();
-                yield new RemotePlanetPointsRequirement(metDescription, notMetDescription, notMetActions, source, points);
+                final int amount = jsonObject.get("amount").getAsInt();
+                final DataType dataType = DataType.valueOf(jsonObject.get("dataType").getAsString().toUpperCase());
+                yield new RemotePlanetSkillPointsRequirement(metDescription, notMetDescription, notMetActions, source, amount, dataType);
+            }
+            case "PLANET_SKILL_SUBTYPE_POINTS" -> {
+                final PlanetPointsSourceType source = PlanetPointsSourceType.valueOf(jsonObject.get("source").getAsString().toUpperCase());
+                final int amount = jsonObject.get("amount").getAsInt();
+                final DataType dataType = DataType.valueOf(jsonObject.get("dataType").getAsString().toUpperCase());
+                final String[] subTypes = ctx.deserialize(jsonObject.get("subTypes"), String[].class);
+                yield new RemotePlanetSkillSubTypePointsRequirement(metDescription, notMetDescription, notMetActions, source, amount, dataType, subTypes);
+            }
+            case "PLANET_BANK_BALANCE" -> {
+                final long balance = jsonObject.get("balance").getAsLong();
+                yield new RemotePlanetBankBalanceRequirement(metDescription, notMetDescription, notMetActions, balance);
             }
             case "PLAYER_ECONOMY" -> {
                 final MLPEconomyType economyType = MLPEconomyType.valueOf(jsonObject.get("economyType").getAsString().toUpperCase());

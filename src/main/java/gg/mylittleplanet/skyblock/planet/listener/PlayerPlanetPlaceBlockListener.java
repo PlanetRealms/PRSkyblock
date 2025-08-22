@@ -4,8 +4,10 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockPlaceEvent;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -39,6 +41,8 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return;
         }
 
-        // FIXME run custom event
+        final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+
+        if (!new PlayerPlanetBlockPlaceEvent(planet, mlpPlayer, event.getBlock()).callEvent()) return;
     }
 }
