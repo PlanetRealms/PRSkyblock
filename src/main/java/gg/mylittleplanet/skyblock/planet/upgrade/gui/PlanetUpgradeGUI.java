@@ -88,8 +88,9 @@ public class PlanetUpgradeGUI extends ChestGui {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(player, remotePlanetData);
 
         staticPane.addItem(this.getSizeUpgradeButton(context), 2, 0);
-        staticPane.addItem(this.getMemberSizeUpgradeButton(context), 4, 0);
-        staticPane.addItem(this.getBankLimitUpgradeButton(context), 6, 0);
+        staticPane.addItem(this.getMemberSizeUpgradeButton(context), 3, 0);
+        staticPane.addItem(this.getBankLimitUpgradeButton(context), 4, 0);
+        staticPane.addItem(this.getCropsGrowthSpeedUpgradeButton(context), 5, 0);
 
         this.addPane(staticPane);
     }

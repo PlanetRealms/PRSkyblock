@@ -225,11 +225,11 @@
     },
     "cropsGrowthSpeedUpgrades": {
       "defaultTickSpeed": 20,
-      "defaultGrowthChance": 100,
+      "defaultGrowthChance": 10,
       "map": {
         "1": {
           "tickSpeed": 15,
-          "growthChance": 150,
+          "growthChance": 60,
           "itemBuilder": {
             "material": "WHEAT",
             "display": "<color:#ab5641>Upgrade crop growth speed</color>",
@@ -262,8 +262,8 @@
           ]
         },
         "2": {
-          "tickSpeed": 10,
-          "growthChance": 200,
+          "tickSpeed": 15,
+          "growthChance": 60,
           "itemBuilder": {
             "material": "WHEAT",
             "display": "<color:#ab5641>Upgrade crop growth speed</color>",

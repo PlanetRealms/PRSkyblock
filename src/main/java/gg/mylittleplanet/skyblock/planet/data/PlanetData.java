@@ -63,6 +63,7 @@ public class PlanetData {
     private int memberLimitUpgrade;
     private int cropsGrowthSpeedUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
+    private @NotNull ArrayList<@NotNull LocationData> crops;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
