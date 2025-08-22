@@ -14,7 +14,6 @@ import java.util.function.Supplier;
 public enum PlanetMemberSettingImpl {
     KICK_MEMBERS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     INVITE_MEMBERS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
-    // FIXME actually implement the settings
     ACCESS_PLANET_BANK(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     PLANET_WARP_VISIBILITY_TOGGLE(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     PLANET_WARP_LOCATION_SET(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),

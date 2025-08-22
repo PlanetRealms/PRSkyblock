@@ -451,6 +451,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         PlanetMemberSettingImpl.INVITE_MEMBERS
                                 )) return;
 
+
                                 handleInviteSend(planetData, invite);
 
                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -587,7 +588,10 @@ public class PlanetCommand extends CommandAPICommand {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
                                     if (remotePlanetData.getMemberLimit() >= remotePlanetData.getMembers().size()) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
+                                                Placeholder.parsed("limit", String.valueOf(remotePlanetData.getMemberLimit()))
+                                        ));
                                         sounds.get("planet-member-limit-reached").play(sender);
                                         return;
                                     }
@@ -613,7 +617,10 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 if (planetData.getMemberLimit() >= planetData.getMembers().size()) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue()));
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
+                                            Placeholder.parsed("limit", String.valueOf(planetData.getMemberLimit()))
+                                    ));
                                     sounds.get("planet-member-limit-reached").play(sender);
                                     return;
                                 }
@@ -917,6 +924,12 @@ public class PlanetCommand extends CommandAPICommand {
                                     remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
+                                if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                        sender,
+                                        remotePlanetData,
+                                        PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                )) return;
+
                                 final PlanetBankGUI gui = new PlanetBankGUI(remotePlanetData);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                     gui.show(sender);
@@ -951,6 +964,12 @@ public class PlanetCommand extends CommandAPICommand {
                                                 return;
                                             }
 
+                                            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                    sender,
+                                                    remotePlanetData,
+                                                    PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                            )) return;
+
                                             remotePlanetManager.withdrawRemotePlanetBank(
                                                     sender,
                                                     targetServer,
@@ -981,6 +1000,12 @@ public class PlanetCommand extends CommandAPICommand {
                                         }
 
                                         final PlanetData planetData = planetDataManager.get(planetId);
+
+                                        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                sender,
+                                                planetData,
+                                                PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                        )) return;
 
                                         handlePlayerPlanetBankWithdraw(
                                                 sender,
@@ -1017,6 +1042,12 @@ public class PlanetCommand extends CommandAPICommand {
                                         if (targetServer != null) {
                                             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
+                                            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                    sender,
+                                                    remotePlanetData,
+                                                    PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                            )) return;
+
                                             if (handleBankLimitExceeded(sender, remotePlanetData.getBankLimit(), amount))
                                                 return;
 
@@ -1052,6 +1083,12 @@ public class PlanetCommand extends CommandAPICommand {
                                             sounds.get("planet-not-created").play(sender);
                                             return;
                                         }
+
+                                        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                                                sender,
+                                                planetData,
+                                                PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+                                        )) return;
 
                                         if (handleBankLimitExceeded(sender, planetData.getBankLimit(), amount))
                                             return;
