@@ -39,6 +39,7 @@ public final class RemotePlanetData {
     private final int sizeUpgrade;
     private final int bankLimitUpgrade;
     private final int memberLimitUpgrade;
+    private final int cropsGrowthSpeedUpgrade;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
 
@@ -77,6 +78,7 @@ public final class RemotePlanetData {
                 planetData.getSizeUpgrade(),
                 planetData.getBankLimitUpgrade(),
                 planetData.getMemberLimitUpgrade(),
+                planetData.getCropsGrowthSpeedUpgrade(),
                 planetData.getPoints(),
                 planetData.getBoosters()
         );

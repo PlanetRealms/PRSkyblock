@@ -1,0 +1,54 @@
+package gg.mylittleplanet.skyblock.requirement.planet.impl.points;
+
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
+import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
+import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
+import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
+import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
+import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
+@Getter
+public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequirement {
+    private final @NotNull PlanetPointsSourceType source;
+    private final int amount;
+    private final @NotNull DataType dataType;
+    private final @NotNull String @NotNull [] subTypes;
+
+    public RemotePlanetSkillSubTypePointsRequirement(@NotNull String metDescription,
+                                                     @NotNull String notMetDescription,
+                                                     @NotNull List<@NotNull String> notMetActions,
+                                                     @NotNull PlanetPointsSourceType source,
+                                                     int amount,
+                                                     @NotNull DataType dataType,
+                                                     @NotNull String @NotNull [] subTypes) {
+        super(metDescription, notMetDescription, notMetActions);
+        this.source = source;
+        this.amount = amount;
+        this.dataType = dataType;
+        this.subTypes = subTypes;
+    }
+
+    @Override
+    public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
+        final PlanetSkillPointsSource<String, ?> sourceInstance = (PlanetSkillPointsSource<String, ?>)
+                context.getRemotePlanetData().getPoints().getSource(source);
+
+        int totalCount = 0;
+        for (String subType : subTypes) {
+            final PointStats pointStats = sourceInstance.getStatForKey(subType);
+
+            final int statCount = switch (dataType) {
+                case POINTS -> pointStats.points();
+                case COUNT -> pointStats.count();
+            };
+
+            totalCount += statCount;
+        }
+
+        return totalCount >= amount;
+    }
+}

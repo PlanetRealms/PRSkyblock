@@ -56,6 +56,7 @@ planet-member-setting-changed-notify-members: "<green><player> has changed the <
 planet-member-no-permission: "<red>You do not have permission for this. Ask the planet owner to change the setting for you."
 planet-member-self-manage: "<green>You can't change your own settings! You can only change settings for other members of the planet."
 planet-member-setting-changed-notify-target: "<green><player> has changed your <setting> setting to <value>!"
+planet-member-limit-reached: "<red>The planet is full! The planet can only have <limit> members. Please ask the planet owner to upgrade the planet member limit."
 
 planet-bank-withdraw-not-enough: "<red>Not enough money in the planet's bank! Your bank only has $<bank_balance>."
 planet-bank-withdraw-prompt: "<yellow>Enter the amount you want to withdraw from the planet's bank: <newline><gray>(Type 'cancel' to cancel the withdrawal process.)"
@@ -67,6 +68,7 @@ planet-bank-deposit-success: "<green>You have successfully deposited $<amount> i
 planet-bank-deposit-not-enough: "<red>Not enough money in your account! You only have $<player_balance>."
 planet-bank-deposit-cancelled: "<red>Deposit cancelled!"
 planet-bank-deposit-notify-members: "<green><player> has deposited $<amount> into the planet's bank! The planet's bank now has $<bank_balance>."
+planet-bank-limit-exceeded: "<red>Deposit failed! The planet's bank cannot exceed the limit of $<bank_limit>."
 
 planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
 

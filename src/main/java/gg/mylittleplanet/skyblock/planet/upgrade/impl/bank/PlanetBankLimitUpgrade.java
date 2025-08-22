@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.bank;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.bank;
 
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;

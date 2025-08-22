@@ -4,12 +4,14 @@ import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.RemotePlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.bank.PlanetBankLimitUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.member.PlanetMemberLimitUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.size.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
@@ -39,7 +41,7 @@ public class PlanetUpgradesActions {
     }
 
     public static void runInitiatorActionsAfterMemberLimitUpgrade(@NotNull MLPPlayer player,
-                                                          @NotNull RemotePlanetData planetData) {
+                                                                  @NotNull RemotePlanetData planetData) {
         final int nextUpgrade = planetData.getSizeUpgrade() + 1;
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetMemberLimitUpgradeConfig upgradeConfig = config.upgrades().memberLimitUpgrades();
@@ -53,7 +55,7 @@ public class PlanetUpgradesActions {
     }
 
     public static void runInitiatorActionsAfterBankLimitUpgrade(@NotNull MLPPlayer player,
-                                                          @NotNull RemotePlanetData planetData) {
+                                                                @NotNull RemotePlanetData planetData) {
         final int nextUpgrade = planetData.getBankLimitUpgrade() + 1;
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetBankLimitUpgradeConfig upgradeConfig = config.upgrades().bankLimitUpgrades();
@@ -66,9 +68,23 @@ public class PlanetUpgradesActions {
         );
     }
 
+    public static void runInitiatorActionsAfterCropsGrowthSpeedUpgrade(@NotNull MLPPlayer player,
+                                                               @NotNull RemotePlanetData planetData) {
+        final int nextUpgrade = planetData.getCropsGrowthSpeedUpgrade() + 1;
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = config.upgrades().cropsGrowthSpeedUpgrades();
+        final PlanetCropsGrowthSpeedUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+
+        runInitiatorActions(
+                player,
+                upgrade.actionsForInitiator(),
+                planetData
+        );
+    }
+
     private static void runInitiatorActions(@NotNull MLPPlayer player,
-                                           @NotNull List<@NotNull String> actionsForInitiator,
-                                           @NotNull RemotePlanetData planetData) {
+                                            @NotNull List<@NotNull String> actionsForInitiator,
+                                            @NotNull RemotePlanetData planetData) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
         actionManager.runAction(
                 new RemotePlanetActionContext(player, planetData),
@@ -78,7 +94,7 @@ public class PlanetUpgradesActions {
     }
 
     public static void runMemberActionsAfterUpgradeSize(@NotNull UUID playerId,
-                                                          @NotNull RemotePlanetData planetData) {
+                                                        @NotNull RemotePlanetData planetData) {
         final int nextUpgrade = planetData.getSizeUpgrade() + 1;
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
@@ -92,7 +108,7 @@ public class PlanetUpgradesActions {
     }
 
     public static void runMemberActionsAfterMemberLimitUpgrade(@NotNull UUID playerId,
-                                                                @NotNull RemotePlanetData planetData) {
+                                                               @NotNull RemotePlanetData planetData) {
         final int nextUpgrade = planetData.getMemberLimitUpgrade() + 1;
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetMemberLimitUpgradeConfig upgradeConfig = config.upgrades().memberLimitUpgrades();
@@ -106,7 +122,7 @@ public class PlanetUpgradesActions {
     }
 
     public static void runMemberActionsAfterBankLimitUpgrade(@NotNull UUID playerId,
-                                                              @NotNull RemotePlanetData planetData) {
+                                                             @NotNull RemotePlanetData planetData) {
         final int nextUpgrade = planetData.getBankLimitUpgrade() + 1;
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetBankLimitUpgradeConfig upgradeConfig = config.upgrades().bankLimitUpgrades();
@@ -119,9 +135,23 @@ public class PlanetUpgradesActions {
         );
     }
 
+    public static void runMemberActionsAfterCropsGrowthSpeedUpgrade(@NotNull UUID playerId,
+                                                                    @NotNull RemotePlanetData planetData) {
+        final int nextUpgrade = planetData.getCropsGrowthSpeedUpgrade() + 1;
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = config.upgrades().cropsGrowthSpeedUpgrades();
+        final PlanetCropsGrowthSpeedUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+
+        runMemberActions(
+                playerId,
+                upgrade.actionsForMembers(),
+                planetData
+        );
+    }
+
     private static void runMemberActions(@NotNull UUID playerId,
-                                        @NotNull List<@NotNull String> actionsForMembers,
-                                        @NotNull RemotePlanetData planetData) {
+                                         @NotNull List<@NotNull String> actionsForMembers,
+                                         @NotNull RemotePlanetData planetData) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
         // the actions for the initiator will be run separately
         planetData.getMemberUUIDs(true).stream()

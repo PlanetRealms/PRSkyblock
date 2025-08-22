@@ -160,12 +160,12 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             LocationData.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation())
                     );
 
-                    final PlanetInstance planetInstance = new PlanetInstance(world, planetId);
-                    this.add(planetId, planetInstance);
-
                     // Save the planet data to the cache and database
                     planetDataManager.add(planetId, planetData);
                     planetDataManager.saveValue(planetData);
+
+                    final PlanetInstance planetInstance = new PlanetInstance(world, planetId);
+                    this.add(planetId, planetInstance);
 
                     // Fire the event
                     new PlanetCreateEvent(planetInstance).callEvent();
@@ -198,6 +198,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 // the planet can be unloaded if there are no online members except the leaving player
                 if (onlineMembers == 0) {
                     new PlanetShutdownEvent(planetInstance).callEvent();
+                    planetInstance.shutdown();
 
                     planetDataManager.saveValue(planetData);
                     planetDataManager.removeFromCache(playerId);

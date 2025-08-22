@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.size;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.size;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
