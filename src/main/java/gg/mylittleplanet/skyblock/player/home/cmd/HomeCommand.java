@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
 import gg.mylittleplanet.skyblock.player.home.gui.PlayerHomesGUI;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -67,9 +68,10 @@ public class HomeCommand extends CommandAPICommand {
                     final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                     if (targetServer != null) {
-                        // FIXME this cancels because player is sent to a different server
                         this.playTeleportStuff(sender, home);
-                        remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData());
+                        taskScheduler.schedule(Tasks.later(INSTANCE, 20L, ctx ->
+                                remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData())
+                        ));
                         return;
                     }
 
