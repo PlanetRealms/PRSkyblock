@@ -13,11 +13,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 
 @Entity
-@Getter
 @AllArgsConstructor
 public class PlanetPoints {
     private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
     @Indexed(value = IndexDirection.DESC)
+    @Getter
     private int totalPoints;
 
     public PlanetPoints() {
@@ -44,10 +44,10 @@ public class PlanetPoints {
                 .sum();
     }
 
-    public int getPointsForSource(@NotNull PlanetPointsSourceType sourceType) {
+    public @NotNull PlanetPointsSource<?> getPointsSource(@NotNull PlanetPointsSourceType source) {
         return sources.computeIfAbsent(
-                sourceType,
-                k -> sourceType.getNewSourceSupplier().get()
-        ).getTotalPoints();
+                source,
+                k -> source.getNewSourceSupplier().get()
+        );
     }
 }

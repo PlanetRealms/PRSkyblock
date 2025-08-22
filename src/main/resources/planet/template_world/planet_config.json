@@ -48,24 +48,65 @@
             "lore": [
               "",
               "<requirement_1>",
+              "<requirement_2>",
+              "<requirement_3>",
+              "",
+              "<gray>Cost: <requirement_4>",
               "",
               "<gray>Click to purchase this upgrade"
             ]
           },
           "requirements": [
             {
-              "type": "PLANET_POINTS",
-              "source": "BLOCKS_BROKEN",
-              "amount": 1000,
-              "metDescription": "<green>✔ 1000 Planet Points",
-              "notMetDescription": "<red>✘ 1000 Planet Points",
+              "type": "PLANET_SKILL_SUBTYPE_POINTS",
+              "source": "ENTITY_KILLS",
+              "subTypes": ["CHICKEN"],
+              "dataType": "COUNT",
+              "amount": 10,
+              "metDescription": "<green>✔ Kill 10 Cows",
+              "notMetDescription": "<red>✘ Kill 10 Cows",
               "notMetActions": [
-                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+                "MESSAGE:<player>:<red>You need to kill 10 Cows total to purchase this upgrade!<reset>"
+              ]
+            },
+            {
+              "type": "PLANET_SKILL_SUBTYPE_POINTS",
+              "source": "ENTITY_KILLS",
+              "subTypes": ["COW"],
+              "dataType": "COUNT",
+              "amount": 10,
+              "metDescription": "<green>✔ Kill 10 Chickens",
+              "notMetDescription": "<red>✘ Kill 10 Chickens",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need to kill 10 Chickens total to purchase this upgrade!<reset>"
+              ]
+            },
+            {
+              "type": "PLANET_SKILL_SUBTYPE_POINTS",
+              "source": "BLOCKS_BROKEN",
+              "subTypes": ["COBBLESTONE"],
+              "dataType": "COUNT",
+              "amount": 10,
+              "metDescription": "<green>✔ Mine 10 Cobblestone",
+              "notMetDescription": "<red>✘ Mine 10 Cobblestone",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need to mine 10 Cobblestone total to purchase this upgrade!<reset>"
+              ]
+            },
+            {
+              "type": "PLANET_BANK_BALANCE",
+              "balance": 25000,
+              "metDescription": "<green>✔ 25,000$ in Planet Bank",
+              "notMetDescription": "<red>✘ 25,000$ in Planet Bank",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need 25,000$ in your Planet Bank to purchase this upgrade!<reset>"
               ]
             }
           ],
           "actionsForInitiator": [
             "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "COMMAND:planet bank withdraw 25000",
+            "COMMAND:adminplayer money remove <player> 25000",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
@@ -117,7 +158,6 @@
           "requirements": [
             {
               "type": "PLANET_POINTS",
-              "source": "BLOCKS_BROKEN",
               "amount": 1000,
               "metDescription": "<green>✔ 1000 Planet Points",
               "notMetDescription": "<red>✘ 1000 Planet Points",
@@ -179,7 +219,6 @@
           "requirements": [
             {
               "type": "PLANET_POINTS",
-              "source": "BLOCKS_BROKEN",
               "amount": 1000,
               "metDescription": "<green>✔ 1000 Planet Points",
               "notMetDescription": "<red>✘ 1000 Planet Points",
@@ -243,7 +282,6 @@
           "requirements": [
             {
               "type": "PLANET_POINTS",
-              "source": "BLOCKS_BROKEN",
               "amount": 1000,
               "metDescription": "<green>✔ 1000 Planet Points",
               "notMetDescription": "<red>✘ 1000 Planet Points",

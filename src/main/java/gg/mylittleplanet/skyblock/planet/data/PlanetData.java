@@ -12,12 +12,12 @@ import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
-import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
@@ -29,7 +29,6 @@ import lombok.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -62,6 +61,7 @@ public class PlanetData {
     private int memberLimitUpgrade;
     private int cropsGrowthSpeedUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
+    // FIXME this is never filled with values
     private @NotNull ArrayList<@NotNull LocationData> crops;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
@@ -105,18 +105,6 @@ public class PlanetData {
 
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
-    }
-
-    public int getPointsForSource(@NotNull PlanetPointsSourceType source) {
-        return points.getPointsForSource(source);
-    }
-
-    public @Nullable PlanetPointsSource<?> getPointsSource(@NotNull PlanetPointsSourceType source) {
-        return points.getSources().get(source);
-    }
-
-    public int getTotalPoints() {
-        return points.getTotalPoints();
     }
 
     public void setSizeUpgrade(int sizeUpgrade) {
@@ -308,6 +296,8 @@ public class PlanetData {
 
     public void setCropsGrowthSpeedUpgrade(int cropsGrowthSpeedUpgrade) {
         this.cropsGrowthSpeedUpgrade = cropsGrowthSpeedUpgrade;
+
+        new PlanetCropsGrowthSpeedUpdateEvent(this).callEvent();
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();

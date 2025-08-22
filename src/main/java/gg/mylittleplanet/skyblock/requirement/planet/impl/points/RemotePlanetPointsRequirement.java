@@ -1,6 +1,5 @@
-package gg.mylittleplanet.skyblock.requirement.planet.impl;
+package gg.mylittleplanet.skyblock.requirement.planet.impl.points;
 
-import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import lombok.Getter;
@@ -10,22 +9,20 @@ import java.util.List;
 
 @Getter
 public class RemotePlanetPointsRequirement extends RemotePlanetRequirement {
-    private final @NotNull PlanetPointsSourceType source;
-    private final int points;
+    private final int amount;
 
     public RemotePlanetPointsRequirement(@NotNull String metDescription,
                                          @NotNull String notMetDescription,
                                          @NotNull List<@NotNull String> notMetActions,
-                                         @NotNull PlanetPointsSourceType source,
-                                         int points) {
+                                         int amount) {
         super(metDescription, notMetDescription, notMetActions);
-        this.source = source;
-        this.points = points;
+        this.amount = amount;
     }
 
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
-        final int currentPoints = context.getRemotePlanetData().getPoints().getPointsForSource(source);
-        return currentPoints >= points;
+        final int totalPoints = context.getRemotePlanetData().getPoints().getTotalPoints();
+
+        return totalPoints >= amount;
     }
 }
