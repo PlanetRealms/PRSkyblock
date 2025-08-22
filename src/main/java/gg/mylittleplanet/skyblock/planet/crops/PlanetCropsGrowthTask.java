@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.crops;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
@@ -14,14 +13,16 @@ import org.bukkit.block.data.Ageable;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// FIXME this needs to be scheduled somewhere
-public class PlanetCropsGrowthTasks extends AbstractTask {
+public class PlanetCropsGrowthTask extends AbstractTask {
+    public static final String TASK_ID = "crops_growth";
+
     private final @NotNull PlanetInstance planetInstance;
 
-    public PlanetCropsGrowthTasks(@NotNull JavaPlugin plugin, @NotNull PlanetInstance planetInstance) {
+    public PlanetCropsGrowthTask(@NotNull JavaPlugin plugin, @NotNull PlanetInstance planetInstance) {
         super(plugin);
         this.planetInstance = planetInstance;
     }
@@ -31,7 +32,6 @@ public class PlanetCropsGrowthTasks extends AbstractTask {
         return TaskConfiguration.builder()
                 .interval((long) planetInstance.getPlanetData().getCropsGrowthTickSpeed())
                 .timeUnit(CustomTimeUnit.TICKS)
-                .continueCondition(() -> MLPSkyblock.INSTANCE.getPlanetManager().has(planetInstance.getPlanetId()))
                 .build();
     }
 
@@ -40,7 +40,7 @@ public class PlanetCropsGrowthTasks extends AbstractTask {
         final PlanetData planetData = planetInstance.getPlanetData();
         final float growthChance = planetData.getCropsGrowthChance();
 
-        final Map<Block, Ageable> crops = planetData.getCrops().stream()
+        final Map<Block, Ageable> crops = List.copyOf(planetData.getCrops()).stream()
                 .map(LocationData::toBukkitLocation)
                 .map(Location::getBlock)
                 .filter(block -> block.getBlockData() instanceof Ageable)
@@ -64,6 +64,7 @@ public class PlanetCropsGrowthTasks extends AbstractTask {
         }
     }
 
+    // FIXME this will need to be done somewhere
 //    private void removeInvalidCrops(PlanetData planetData) {
 //        planetData.getCrops().removeIf(
 //                locationData -> !(locationData.toBukkitLocation().getBlock() instanceof Ageable ageable)

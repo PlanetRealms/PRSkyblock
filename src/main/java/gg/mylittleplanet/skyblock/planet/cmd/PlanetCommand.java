@@ -585,6 +585,9 @@ public class PlanetCommand extends CommandAPICommand {
                                 // If the planet is loaded on a remote server, accept the invite there
                                 if (targetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+
+                                    // FIXME add check for member limit
+
                                     remotePlanetManager.acceptRemotePlanetInvite(planetInvite, targetServer);
                                     planetInvitesManager.removeFromCache(planetId, planetInvite);
 
@@ -604,6 +607,9 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("unknown-planet").play(sender);
                                     return;
                                 }
+
+                                // FIXME add check for member limit
+
 
                                 // player is not invited to the planet
                                 if (!handleInviteAccept(planetData, planetInvite)) {

@@ -198,6 +198,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 // the planet can be unloaded if there are no online members except the leaving player
                 if (onlineMembers == 0) {
                     new PlanetShutdownEvent(planetInstance).callEvent();
+                    planetInstance.shutdown();
 
                     planetDataManager.saveValue(planetData);
                     planetDataManager.removeFromCache(playerId);

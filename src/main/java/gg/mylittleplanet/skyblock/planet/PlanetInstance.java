@@ -12,6 +12,8 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
+import gg.mylittleplanet.skyblock.planet.task.PlanetTasks;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -19,7 +21,6 @@ import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -36,13 +37,20 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * Represents a running instance of a planet.
  */
-@RequiredArgsConstructor
 @Getter
 public class PlanetInstance {
     private final @NotNull SlimeWorldInstance worldInstance;
     // is not the instance here because the instance can be invalided from the cache,
     // so we want to always get the planet data from the manager
     private final @NotNull UUID planetId;
+    private final @NotNull PlanetTaskScheduler planetScheduler;
+
+    public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
+        this.worldInstance = worldInstance;
+        this.planetId = planetId;
+        this.planetScheduler = new PlanetTaskScheduler();
+        PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
+    }
 
     public @NotNull PlanetData getPlanetData() {
         return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
@@ -141,5 +149,9 @@ public class PlanetInstance {
         }));
 
         return future;
+    }
+
+    public void shutdown() {
+        this.planetScheduler.cancelAllTasks();
     }
 }
