@@ -1,11 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.settings;
 
-import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.gui.CustomChestInventory;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -17,6 +16,7 @@ import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -25,42 +25,26 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
 // FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
-public class PlanetSettingsGUI extends ChestGui {
+public class PlanetSettingsGUI extends CustomChestInventory {
     private final PlanetSettingsConfigManager settingsConfigManager = MLPSkyblock.INSTANCE.getPlanetSettingsConfigManager();
-    private final OutlinePane settingsPane = new OutlinePane(1, 1, 7, getSettingsHeight());
+    private final OutlinePane settingsPane;
 
     private final PlanetInstance planetInstance;
     private final PlanetData planetData;
 
     public PlanetSettingsGUI(@NotNull PlanetInstance planetInstance) {
-        super(getSettingsHeight() + 2, ComponentHolder.of(ColorUtils.color(
-                planetInstance.getPlanetData().getPlanetConfig().planetSettingsGUI().title()
-        )));
+        super("planet_settings", Placeholder.parsed("title", planetInstance.getPlanetData().getPlanetConfig().planetSettingsGUI().title()));
         this.planetInstance = planetInstance;
         this.planetData = planetInstance.getPlanetData();
-        this.initialize();
+        this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());
     }
 
-    private static int getSettingsHeight() {
-        final int settings = PlanetSettingImpl.values().length;
-        final int result = (int) Math.ceil((double) settings / 9);
-        if (result >= 4)
-            throw new IllegalStateException("Too many settings to displayItem! Contact the developer.");
-        return result;
-    }
-
-    private void repopulate() {
-        settingsPane.clear();
-        this.initialize();
-        this.update();
-    }
-
-    private void initialize() {
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
+    @Override
+    protected void fill() {
         this.setSettingButtons();
         this.addPane(settingsPane);
     }
@@ -120,7 +104,9 @@ public class PlanetSettingsGUI extends ChestGui {
                         sound
                 ));
 
-                this.repopulate();
+                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                        new PlanetSettingsGUI(this.planetInstance)
+                                .show(event.getWhoClicked())));
             }));
         });
     }

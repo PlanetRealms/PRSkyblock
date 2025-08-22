@@ -1,0 +1,35 @@
+{
+  "title": "<blue>Your Vaults",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "vault": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "CHEST",
+        "display": "<green>#<vault_num> Vault",
+        "lore": [
+          "<gray>Left-Click to open this vault"
+        ]
+      }
+    },
+    "locked": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<gray>Purchase rank to unlock more vaults"
+      }
+    }
+  }
+}

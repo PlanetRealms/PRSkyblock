@@ -1,0 +1,47 @@
+{
+  "title": "Manage Home",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "home": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "RED_BED",
+        "display": "<green><home_name>",
+        "lore": [
+          "<gray>Left-Click to teleport to this home",
+          "<gray>Right-Click to manage this home"
+        ]
+      }
+    },
+    "locked": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<gray>Purchase rank to unlock more homes"
+      }
+    },
+    "unlocked": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "BLUE_STAINED_GLASS_PANE",
+        "display": "<white>Empty slot",
+        "lore": [
+          "<gray>Run /sethome <home_name>",
+          "<gray>to create a new home"
+        ]
+      }
+    }
+  }
+}

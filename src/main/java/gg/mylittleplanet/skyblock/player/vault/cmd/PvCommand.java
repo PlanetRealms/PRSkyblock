@@ -30,7 +30,7 @@ public class PvCommand extends CommandAPICommand {
                     final int unlockedVaults = PermissionUtils.getAmount(sender, "mlp.player.vaults", 0);
 
                     if (number.isEmpty()) {
-                        new PlayerVaultListGUI(player, unlockedVaults).show(sender);
+                        new PlayerVaultListGUI(player).show(sender);
                         return;
                     }
 

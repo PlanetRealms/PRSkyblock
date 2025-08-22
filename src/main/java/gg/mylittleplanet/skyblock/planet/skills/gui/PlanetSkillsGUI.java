@@ -6,9 +6,11 @@ import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.planet.skills.gui.impl.PlanetFarmingSkillGUI;
 import gg.mylittleplanet.skyblock.planet.skills.gui.impl.PlanetMiningSkillGUI;
 import gg.mylittleplanet.skyblock.planet.skills.gui.impl.PlanetSlayingSkillGUI;
@@ -33,10 +35,9 @@ public class PlanetSkillsGUI extends ChestGui {
     );
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 5, this.pattern);
 
-    private final @NotNull PlanetData planetData;
+    private final @NotNull RemotePlanetData planetData;
 
-    // FIXME SHOULD SUPPORT REMOTE PLANETS AS WELL
-    public PlanetSkillsGUI(@NotNull PlanetData planetData) {
+    public PlanetSkillsGUI(@NotNull RemotePlanetData planetData) {
         super(5, ComponentHolder.of(ColorUtils.color("Skills")));
         this.planetData = planetData;
         this.initialize();
@@ -47,18 +48,20 @@ public class PlanetSkillsGUI extends ChestGui {
 
         this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
 
-        this.patternPane.bindItem('2', new GuiItem(PlanetGlobalConfig.Skills.SLAYING_SKILL.setTagResolvers(
-                Placeholder.parsed("points", this.planetData.getPointsForSource(PlanetPointsSourceType.ENTITY_KILLS) + "")
+        final PlanetPoints points = this.planetData.getPoints();
+        final SkillManager skillManager = MLPSkyblock.INSTANCE.getSkillManager();
+        this.patternPane.bindItem('2', new GuiItem(skillManager.get(SkillType.SLAYING).item().setTagResolvers(
+                Placeholder.parsed("points", points.getPointsForSource(PlanetPointsSourceType.ENTITY_KILLS) + "")
         ).build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlanetSlayingSkillGUI(this.planetData).show(event.getWhoClicked())))));
-        this.patternPane.bindItem('3', new GuiItem(PlanetGlobalConfig.Skills.MINING_SKILL.setTagResolvers(
-                Placeholder.parsed("points", this.planetData.getPointsForSource(PlanetPointsSourceType.BLOCKS_BROKEN) + "")
+                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlanetSlayingSkillGUI(points).show(event.getWhoClicked())))));
+        this.patternPane.bindItem('3', new GuiItem(skillManager.get(SkillType.MINING).item().setTagResolvers(
+                Placeholder.parsed("points", points.getPointsForSource(PlanetPointsSourceType.BLOCKS_BROKEN) + "")
         ).build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlanetMiningSkillGUI(this.planetData).show(event.getWhoClicked())))));
-        this.patternPane.bindItem('4', new GuiItem(PlanetGlobalConfig.Skills.FARMING_SKILL.setTagResolvers(
-                Placeholder.parsed("points", this.planetData.getPointsForSource(PlanetPointsSourceType.CROPS_FARMED) + "")
+                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlanetMiningSkillGUI(points).show(event.getWhoClicked())))));
+        this.patternPane.bindItem('4', new GuiItem(skillManager.get(SkillType.FARMING).item().setTagResolvers(
+                Placeholder.parsed("points", points.getPointsForSource(PlanetPointsSourceType.CROPS_FARMED) + "")
         ).build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlanetFarmingSkillGUI(this.planetData).show(event.getWhoClicked())))));
+                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlanetFarmingSkillGUI(points).show(event.getWhoClicked())))));
 
 
         this.addPane(this.patternPane);
