@@ -59,7 +59,6 @@ public class PlanetData {
     private long bankBalance;
     private int sizeUpgrade;
     private int bankLimitUpgrade;
-    // FIXME implement this limit actually
     private int memberLimitUpgrade;
     private int cropsGrowthSpeedUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
