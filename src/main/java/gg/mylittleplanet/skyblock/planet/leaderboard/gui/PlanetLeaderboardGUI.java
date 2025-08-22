@@ -21,8 +21,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 public class PlanetLeaderboardGUI extends ChestGui {
@@ -51,8 +49,6 @@ public class PlanetLeaderboardGUI extends ChestGui {
 
         int place = 1;
         final List<PlanetLeaderboardEntry> entries = this.leaderboardManager.getSet();
-        entries.sort(Collections.reverseOrder(Comparator.comparingInt(PlanetLeaderboardEntry::planetPoints)));
-
         for (PlanetLeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == 10) break;
 

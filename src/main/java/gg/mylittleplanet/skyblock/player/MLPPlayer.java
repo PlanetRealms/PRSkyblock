@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.boosters.Booster;
 import gg.mylittleplanet.skyblock.boosters.BoosterManager;
 import gg.mylittleplanet.skyblock.boosters.BoosterType;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -21,6 +22,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Represents a player in the MLP Skyblock system.
@@ -80,16 +83,23 @@ public class MLPPlayer {
     public void setMoney(long money) {
         this.money = money;
         this.postRemoteChange();
+        this.updateCurrencyValue(MLPEconomyType.MONEY);
     }
 
     public void setStars(long stars) {
         this.stars = stars;
         this.postRemoteChange();
+        this.updateCurrencyValue(MLPEconomyType.STARS);
     }
 
     public void setExp(long exp) {
         this.exp = exp;
         this.postRemoteChange();
+        this.updateCurrencyValue(MLPEconomyType.EXP);
+    }
+
+    private void updateCurrencyValue(@NotNull MLPEconomyType economyType) {
+        INSTANCE.getPlayerLeaderboardManager().modifyEntry(economyType, RemotePlayerData.of(this));
     }
 
     public void postRemoteChange() {

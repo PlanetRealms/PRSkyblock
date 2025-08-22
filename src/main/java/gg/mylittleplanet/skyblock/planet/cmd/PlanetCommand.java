@@ -1148,7 +1148,11 @@ public class PlanetCommand extends CommandAPICommand {
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
-                            // FIXME no cooldown used
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-skills"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-skill-gui-open", 1500))
+                                return;
 
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
@@ -1164,6 +1168,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 } else {
                                     final PlanetData planetData = this.planetDataManager.get(planetId);
                                     if (planetData == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-skills", 3000);
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
@@ -1179,7 +1184,8 @@ public class PlanetCommand extends CommandAPICommand {
                         }))
                 .withSubcommand(new CommandAPICommand("top")
                         .executesPlayer((sender, args) -> {
-                            // FIXME no cooldown used
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-top-gui-open", 1500))
+                                return;
 
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should

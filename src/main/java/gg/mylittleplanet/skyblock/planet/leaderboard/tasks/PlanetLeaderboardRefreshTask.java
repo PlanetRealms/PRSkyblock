@@ -15,15 +15,16 @@ public class PlanetLeaderboardRefreshTask extends AbstractTask {
 
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
+        final long value = PlanetGlobalConfig.Leaderboard.REFRESH_TIME.getValue().longValue();
         return TaskConfiguration.builder()
-                .async(true)
-                .interval(PlanetGlobalConfig.Leaderboard.REFRESH_TIME.getValue().longValue())
-                .timeUnit(CustomTimeUnit.MINUTES)
+                .initialDelay(value)
+                .interval(value)
+                .timeUnit(CustomTimeUnit.SECONDS)
                 .build();
     }
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        MLPSkyblock.INSTANCE.getPlanetLeaderboardManager().processLeaderboard();
+        MLPSkyblock.INSTANCE.getPlanetLeaderboardHologramManager().updateHolograms();
     }
 }

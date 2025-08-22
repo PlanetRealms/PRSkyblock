@@ -6,7 +6,7 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.gui.CustomChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.gui.InventoryConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
@@ -31,7 +31,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetMembersGUI extends CustomChestInventory {
+public class PlanetMembersGUI extends ConfigChestInventory {
     private final StaticPane staticPane;
     private final OutlinePane membersPane;
 

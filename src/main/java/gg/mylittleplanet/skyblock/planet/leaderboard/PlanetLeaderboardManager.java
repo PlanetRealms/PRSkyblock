@@ -2,28 +2,32 @@ package gg.mylittleplanet.skyblock.planet.leaderboard;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.leaderboard.tasks.PlanetLeaderboardRefreshTask;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.toolkit.data.DataManager;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
 public class PlanetLeaderboardManager extends DataManager<PlanetLeaderboardEntry> {
 
-    public PlanetLeaderboardManager() {
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(new PlanetLeaderboardRefreshTask());
+    public void loadAction() {
+        final List<PlanetData> sorted = MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard();
+        this.addAll(sorted.stream().map(PlanetLeaderboardEntry::from).toList());
     }
 
-    /**
-     * Should be called async.
-     * This refreshes the leaderboard.
-     */
-    public void processLeaderboard() {
-        this.clear();
+    public void modifyEntry(@NotNull RemotePlanetData data) {
+        this.getSet().removeIf(entry -> entry.planetId().equals(data.getPlanetId()));
 
-        final Set<PlanetLeaderboardEntry> entries = new HashSet<>();
-        for (PlanetData entry : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard())
-            entries.add(PlanetLeaderboardEntry.from(entry));
+        final PlanetLeaderboardEntry newEntry = PlanetLeaderboardEntry.from(data);
+        int index = Collections.binarySearch(this.getSet(), newEntry, Comparator.reverseOrder());
+        if (index < 0)
+            index = -(index + 1); // Calculate insertion point
 
-        this.addAll(entries);
+
+        this.getSet().add(index, newEntry);
+    }
+
+    public int getIndex(@NotNull PlanetLeaderboardEntry entry) {
+        return Collections.binarySearch(this.getSet(), entry, Comparator.reverseOrder());
     }
 }

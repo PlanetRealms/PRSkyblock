@@ -22,9 +22,6 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 public class PlayerLeaderboardGUI extends ChestGui {
@@ -33,7 +30,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
             "111111111",
             "100000001",
             "100000001",
-            "111121111"
+            "111213111"
     );
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 4, this.pattern);
     protected final OutlinePane outlinePane = new OutlinePane(2, 1, 5, 2, Pane.Priority.LOW);
@@ -58,8 +55,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
                         new PlayerLeaderboardGUI(this.player, this.economyType.next()).show(event.getWhoClicked())))));
 
         int place = 1;
-        final List<PlayerLeaderboardEntry> entries = new ArrayList<>(MLPSkyblock.INSTANCE.getPlayerLeaderboardManager().getLeaderboard(this.economyType));
-        entries.sort(Collections.reverseOrder(Comparator.comparingLong(PlayerLeaderboardEntry::amount)));
+        final List<PlayerLeaderboardEntry> entries = MLPSkyblock.INSTANCE.getPlayerLeaderboardManager().getLeaderboard(this.economyType);
 
         for (PlayerLeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == 10) break;
@@ -71,7 +67,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
         final PlayerLeaderboardEntry entry = PlayerLeaderboardEntry.from(this.player, this.economyType);
         place = entries.indexOf(entry) + 1;
 
-        this.patternPane.bindItem('2', new GuiItem(this.getEntry(entry, place)));
+        this.patternPane.bindItem('3', new GuiItem(this.getEntry(entry, place)));
 
         this.addPane(this.patternPane);
         this.addPane(this.outlinePane);

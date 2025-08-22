@@ -15,15 +15,16 @@ public class PlayerLeaderboardRefreshTask extends AbstractTask {
 
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
+        long value = PlayerConfig.Leaderboard.REFRESH_TIME.getValue().longValue();
         return TaskConfiguration.builder()
-                .async(true)
-                .interval(PlayerConfig.Leaderboard.REFRESH_TIME.getValue().longValue())
-                .timeUnit(CustomTimeUnit.MINUTES)
+                .interval(value)
+                .initialDelay(value)
+                .timeUnit(CustomTimeUnit.SECONDS)
                 .build();
     }
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        MLPSkyblock.INSTANCE.getPlayerLeaderboardManager().processLeaderboards();
+        MLPSkyblock.INSTANCE.getPlayerLeaderboardHologramManager().updateHolograms();
     }
 }

@@ -13,23 +13,19 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
-
-public abstract class CustomChestInventory extends ChestGui {
+public abstract class ConfigChestInventory extends ChestGui {
 
     protected final @NotNull InventoryConfig config;
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
-    public CustomChestInventory(@NotNull InventoryConfig config, @NotNull TagResolver... resolvers) {
+    public ConfigChestInventory(@NotNull InventoryConfig config, @NotNull TagResolver... resolvers) {
         super(config.pattern().length, ComponentHolder.of(ColorUtils.color(config.title(), resolvers)));
         this.config = config;
         this.patternPane = new PatternPane(0, 0, 9, this.getRows(), Pane.Priority.LOW, new Pattern(config.pattern()));
-        String[] maskArray = new String[this.getRows()];
-
-        System.out.println(Arrays.toString(config.pattern()));
+        final String[] maskArray = new String[this.getRows()];
 
         for (int i = 0; i < this.getRows(); i++) {
-            StringBuilder builder = new StringBuilder();
+            final StringBuilder builder = new StringBuilder();
             for (int j = 0; j < 9; j++) {
                 builder.append(config.pattern()[i].charAt(j) != '0' ? "0" : "1");
             }
@@ -37,18 +33,14 @@ public abstract class CustomChestInventory extends ChestGui {
             maskArray[i] = builder.toString();
         }
 
-        for (int i = 0; i < maskArray.length; i++) {
-            System.out.println(Arrays.toString(maskArray));
-        }
-
         this.mask = new Mask(maskArray);
     }
 
-    public CustomChestInventory(@NotNull String configName) {
+    public ConfigChestInventory(@NotNull String configName) {
         this(MLPSkyblock.INSTANCE.getInventoryConfigManager().get(configName));
     }
 
-    public CustomChestInventory(@NotNull String configName, @NotNull TagResolver... resolver) {
+    public ConfigChestInventory(@NotNull String configName, @NotNull TagResolver... resolver) {
         this(MLPSkyblock.INSTANCE.getInventoryConfigManager().get(configName), resolver);
     }
 

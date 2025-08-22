@@ -8,6 +8,7 @@ import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * Global configuration for planets.
@@ -29,5 +30,9 @@ public class PlanetGlobalConfig {
     public static class Leaderboard {
         public static final ConfigProperty<Integer> REFRESH_TIME = new ConfigProperty<>(CONFIG_FILE, "leaderboard.refresh-time");
         public static final ConfigItemBuilder PLANET_ENTRY = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("leaderboard.planet-entry"));
+
+        public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.header");
+        public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.entry");
+        public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.no-entry");
     }
 }

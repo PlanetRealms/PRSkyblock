@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -23,6 +24,14 @@ public final class RemotePlayerData {
     private final long money;
     private final long exp;
     private final long stars;
+
+    public long getBalance(@NotNull MLPEconomyType economyType) {
+        return switch (economyType) {
+            case MONEY -> this.money;
+            case STARS -> this.stars;
+            case EXP -> this.exp;
+        };
+    }
 
     public static @NotNull RemotePlayerData of(@NotNull MLPPlayer player) {
         return new RemotePlayerData(
