@@ -31,10 +31,8 @@ public class PlanetCropsValidityTask extends AbstractTask {
     public void execute(@NotNull TaskContext taskContext) {
         final PlanetData planetData = planetInstance.getPlanetData();
 
-        System.out.println("ANY REMOVED = " +
-                planetData.getCrops().removeIf(
-                        locationData -> !(locationData.toBukkitLocation().getBlock().getBlockData() instanceof Ageable)
-                )
+        planetData.getCrops().removeIf(
+                locationData -> !(locationData.toBukkitLocation().getBlock().getBlockData() instanceof Ageable)
         );
     }
 }

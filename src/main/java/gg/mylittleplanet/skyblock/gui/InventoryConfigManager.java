@@ -27,7 +27,7 @@ public class InventoryConfigManager extends SavingDataMapManager<String, Invento
                 plugin,
                 dataSavingManager,
                 gson,
-                new File(plugin.getDataFolder(), "inventories"),
+                new File(plugin.getDataFolder(), "guis"),
                 InventoryConfig.class
         );
     }

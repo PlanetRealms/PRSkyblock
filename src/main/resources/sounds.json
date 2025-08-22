@@ -184,6 +184,11 @@
     "volume": 0.8,
     "pitch": 1.0
   },
+  "planet-invite-member-limit": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-received-invite-not-found": {
     "sound": "minecraft:block.anvil.land",
     "volume": 0.7,

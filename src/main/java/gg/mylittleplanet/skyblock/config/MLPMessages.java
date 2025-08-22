@@ -44,6 +44,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_SENT_INVITE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-sent-invite-not-found");
     public static final ConfigProperty<String> PLANET_INVITE_OWNER = new ConfigProperty<>(CONFIG_FILE, "planet-invite-owner");
     public static final ConfigProperty<String> PLANET_INVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-invite-notify-members");
+    public static final ConfigProperty<String> PLANET_INVITE_MEMBER_LIMIT = new ConfigProperty<>(CONFIG_FILE, "planet-invite-member-limit");
     public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-success");
     public static final ConfigProperty<String> PLANET_DEINVITE_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-deinvite-notify-members");
     public static final ConfigProperty<String> PLANET_JOIN_KICK_OWN_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-join-kick-own-members");

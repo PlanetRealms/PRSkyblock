@@ -409,6 +409,14 @@ public class PlanetCommand extends CommandAPICommand {
                                             true
                                     );
 
+                                    // warn the sender about member limit reached
+                                    if (remotePlanetData.getMembers().size() >= remotePlanetData.getMemberLimit()) {
+                                        sender.sendMessage(ColorUtils.color(
+                                                MLPMessages.PLANET_INVITE_MEMBER_LIMIT.getValue()
+                                        ));
+                                        sounds.get("planet-invite-member-limit").play(sender);
+                                    }
+
                                     return;
                                 }
 
@@ -451,8 +459,15 @@ public class PlanetCommand extends CommandAPICommand {
                                         PlanetMemberSettingImpl.INVITE_MEMBERS
                                 )) return;
 
-
                                 handleInviteSend(planetData, invite);
+
+                                // warn the sender about member limit reached
+                                if (planetData.getMembers().size() >= planetData.getMemberLimit()) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_INVITE_MEMBER_LIMIT.getValue()
+                                    ));
+                                    sounds.get("planet-invite-member-limit").play(sender);
+                                }
 
                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                                 remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
