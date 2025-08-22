@@ -35,15 +35,14 @@ public class InventoryConfigManager extends SavingDataMapManager<String, Invento
     @Override
     public boolean loadAction(boolean createDefault) {
         final File folder = this.getFile();
-        if (!folder.exists()) {
+        if (!folder.exists())
             folder.mkdirs();
-        }
 
-        if (createDefault) {
+        if (createDefault)
             DEFAULT_FILES.forEach(fileName ->
                     FileLoader.loadSingleFile(this.getPlugin(), new File(folder, fileName))
             );
-        }
+
 
 
         // only json files

@@ -4,7 +4,7 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.gui.CustomChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -29,7 +29,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
 // FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
-public class PlanetSettingsGUI extends CustomChestInventory {
+public class PlanetSettingsGUI extends ConfigChestInventory {
     private final PlanetSettingsConfigManager settingsConfigManager = MLPSkyblock.INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane;
 

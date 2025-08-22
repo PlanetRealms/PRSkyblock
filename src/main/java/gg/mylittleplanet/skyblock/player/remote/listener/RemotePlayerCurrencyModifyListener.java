@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -21,7 +22,8 @@ public class RemotePlayerCurrencyModifyListener implements EventSubscriber<Remot
         final MLPPlayer player = this.playerManager.get(playerId);
         if (player == null) return;
 
-        switch (event.getEconomyType()) {
+        final MLPEconomyType economyType = event.getEconomyType();
+        switch (economyType) {
             case MONEY -> player.setMoney(event.getValue());
             case EXP -> player.setExp(event.getValue());
             case STARS -> player.setStars(event.getValue());

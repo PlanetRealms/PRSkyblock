@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public record PlanetLeaderboardEntry(@NotNull UUID planetId,
                                      @NotNull String owner,
-                                     int planetPoints) {
+                                     int planetPoints) implements Comparable<PlanetLeaderboardEntry> {
 
     public static @NotNull PlanetLeaderboardEntry from(@NotNull PlanetData entry) {
         final UUID planetId = entry.getPlanetId();
@@ -30,5 +30,10 @@ public record PlanetLeaderboardEntry(@NotNull UUID planetId,
         if (owner == null) owner = "N/A";
 
         return new PlanetLeaderboardEntry(planetId, owner, points.getTotalPoints());
+    }
+
+    @Override
+    public int compareTo(@NotNull PlanetLeaderboardEntry o) {
+        return Integer.compare(this.planetPoints, o.planetPoints);
     }
 }

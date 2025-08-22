@@ -2,10 +2,12 @@ package gg.mylittleplanet.skyblock.planet.points;
 
 import gg.mylittleplanet.morphia.annotations.*;
 import gg.mylittleplanet.morphia.utils.IndexDirection;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -36,6 +38,8 @@ public class PlanetPoints {
         sourceInstance.addPoints(data, context);
 
         this.totalPoints = this.calculateTotalPoints();
+
+        MLPSkyblock.INSTANCE.getPlanetLeaderboardManager().modifyEntry(RemotePlanetData.of(data));
     }
 
     public int calculateTotalPoints() {

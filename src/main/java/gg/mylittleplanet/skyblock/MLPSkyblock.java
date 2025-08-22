@@ -36,6 +36,7 @@ import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardManager;
+import gg.mylittleplanet.skyblock.planet.leaderboard.hologram.PlanetLeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -45,6 +46,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.leaderboard.PlayerLeaderboardManager;
+import gg.mylittleplanet.skyblock.player.leaderboard.hologram.PlayerLeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
@@ -73,6 +75,7 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.holoeasy.HoloEasy;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
@@ -101,6 +104,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private Datastore mongoDatastore;
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
+    private HoloEasy holoEasy;
 
     private final MLPEconomy economy = new MLPEconomy();
 
@@ -136,6 +140,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private BoosterManager boosterManager;
     private InventoryConfigManager inventoryConfigManager;
     private SkillManager skillManager;
+    private PlanetLeaderboardHologramManager planetLeaderboardHologramManager;
+    private PlayerLeaderboardHologramManager playerLeaderboardHologramManager;
 
     @Override
     public void onLoad() {
@@ -151,6 +157,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.initializeConfigClasses();
         this.serverId = MLPConfig.SERVER_ID.getValue();
+        this.holoEasy = new HoloEasy(this);
 
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
@@ -272,6 +279,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.boosterManager = new BoosterManager(this, mongoDatastore);
         this.inventoryConfigManager = new InventoryConfigManager(this, dataSavingManager, gson);
         this.skillManager = new SkillManager(this, dataSavingManager, gson);
+        this.planetLeaderboardHologramManager = new PlanetLeaderboardHologramManager(this, dataSavingManager, gson);
+        this.playerLeaderboardHologramManager = new PlayerLeaderboardHologramManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -346,6 +355,10 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadAllPlayerNames();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
+            this.planetLeaderboardManager.loadAction();
+            this.playerLeaderboardManager.loadAction();
+            this.planetLeaderboardHologramManager.loadAction(false);
+            this.playerLeaderboardHologramManager.loadAction(false);
         }));
     }
 
@@ -354,5 +367,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetDataManager.saveAction();
         this.playerManager.saveAction();
         this.boosterManager.saveAction();
+        this.planetLeaderboardHologramManager.saveAction();
+        this.playerLeaderboardHologramManager.saveAction();
     }
 }

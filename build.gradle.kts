@@ -32,6 +32,7 @@ repositories {
     maven("https://repo.dmulloy2.net/repository/public/")
     // vault unlocked
     maven("https://repo.codemc.org/repository/maven-public")
+    maven("https://repo.codemc.org/repository/maven-releases")
 }
 
 dependencies {
@@ -50,11 +51,13 @@ dependencies {
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
     implementation("org.reflections:reflections:0.10.2")
+    implementation("com.github.unldenis.holoeasy:holoeasy-core:5.0.0-rc.1")
 
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
     compileOnly("com.comphenix.protocol:ProtocolLib:5.3.0")
     compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.15")
+    compileOnly("com.github.retrooper:packetevents-spigot:2.9.3")
 }
 
 tasks {

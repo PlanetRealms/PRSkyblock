@@ -1,27 +1,22 @@
 package gg.mylittleplanet.skyblock.player.leaderboard;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
+import com.google.common.collect.ListMultimap;
+import com.google.common.collect.MultimapBuilder;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.leaderboard.tasks.PlayerLeaderboardRefreshTask;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class PlayerLeaderboardManager {
 
-    private final Multimap<MLPEconomyType, PlayerLeaderboardEntry> leaderboards = HashMultimap.create();
-    public PlayerLeaderboardManager() {
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(new PlayerLeaderboardRefreshTask());
-    }
+    private final ListMultimap<MLPEconomyType, PlayerLeaderboardEntry> leaderboards = MultimapBuilder.enumKeys(MLPEconomyType.class)
+            .arrayListValues()
+            .build();
 
-    public void processLeaderboards() {
-        this.leaderboards.clear();
-
+    public void loadAction() {
         for (MLPEconomyType economyType : MLPEconomyType.values()) {
             final Set<PlayerLeaderboardEntry> entries = new HashSet<>();
             for (MLPPlayer player : MLPSkyblock.INSTANCE.getPlayerManager().getPlayerLeaderboard(economyType)) {
@@ -33,7 +28,25 @@ public class PlayerLeaderboardManager {
         }
     }
 
-    public @NotNull Collection<@NotNull PlayerLeaderboardEntry> getLeaderboard(@NotNull MLPEconomyType economyType) {
+    public void modifyEntry(@NotNull MLPEconomyType economyType, @NotNull RemotePlayerData player) {
+        final List<PlayerLeaderboardEntry> entries = this.leaderboards.get(economyType);
+        entries.removeIf(entry -> entry.playerId().equals(player.getPlayerId()));
+
+        final @NotNull PlayerLeaderboardEntry newEntry = PlayerLeaderboardEntry.from(player, economyType);
+        int index = Collections.binarySearch(entries, newEntry, Comparator.reverseOrder());
+        if (index < 0)
+            index = -(index + 1); // Calculate insertion point
+
+
+        entries.add(index, newEntry);
+    }
+
+    public int getIndex(@NotNull MLPEconomyType economyType, @NotNull PlayerLeaderboardEntry entry) {
+        final List<PlayerLeaderboardEntry> entries = this.leaderboards.get(economyType);
+        return Collections.binarySearch(entries, entry, Comparator.reverseOrder());
+    }
+
+    public @NotNull List<@NotNull PlayerLeaderboardEntry> getLeaderboard(@NotNull MLPEconomyType economyType) {
         return this.leaderboards.get(economyType);
     }
 }

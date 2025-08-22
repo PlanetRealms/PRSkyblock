@@ -27,9 +27,8 @@ public class SkillManager extends SavingDataMapManager<SkillType, SkillConfig> {
     @Override
     public boolean loadAction(boolean createDefault) {
         final File folder = this.getFile();
-        if (!folder.exists()) {
+        if (!folder.exists())
             folder.mkdirs();
-        }
 
         for (SkillType skillType : SkillType.values()) {
             final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(folder, skillType.name().toLowerCase() + ".json"));

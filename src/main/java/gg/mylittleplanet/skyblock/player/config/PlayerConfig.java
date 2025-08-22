@@ -8,6 +8,7 @@ import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * Global configuration for planets.
@@ -27,5 +28,9 @@ public class PlayerConfig {
         public static final ConfigItemBuilder PLAYER_ENTRY = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("leaderboard.player-entry"));
 
         public static final ConfigItemBuilder CHANGE_CURRENCY_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("leaderboard.change-currency"));
+
+        public static final ConfigProperty<List<String>> HOLOGRAM_HEADER = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.header");
+        public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.entry");
+        public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.no-entry");
     }
 }
