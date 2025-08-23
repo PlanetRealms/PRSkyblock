@@ -8,9 +8,12 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
 import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -20,22 +23,29 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class PlayerPlanetEntityKillListener implements Listener {
-
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onBreakBlock(EntityDeathEvent event) {
         final LivingEntity entity = event.getEntity();
-        final World playerWorld = entity.getWorld();
-        final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
+        final World entityWorld = entity.getWorld();
+        if (!(event.getDamageSource().getCausingEntity() instanceof Player killer)) return;
+
+        final PlanetInstance planet = planetManager.getInstanceFromWorld(entityWorld.getName());
         if (planet == null) return;
+
+        final MLPPlayer mlpPlayer = playerManager.get(killer.getUniqueId());
 
         final EntityType entityType = entity.getType();
         final SkillSubtypeConfig config = INSTANCE.getSkillManager().get(SkillType.SLAYING).subtypeConfigs().get(entityType.name());
         if (config == null) return;
 
         final PlanetData planetData = planet.getPlanetData();
-        planetData.addPoints(PlanetPointsSourceType.ENTITY_KILLS, new EntityKillsContext(config.points(), 1, entityType));
+        planetData.addPoints(
+                PlanetPointsSourceType.ENTITY_KILLS,
+                new EntityKillsContext(config.points(), 1, mlpPlayer, entityType)
+        );
 
     }
 }

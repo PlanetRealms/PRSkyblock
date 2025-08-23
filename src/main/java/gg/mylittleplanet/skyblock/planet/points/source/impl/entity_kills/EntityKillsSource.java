@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
-import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetPointsSkillSource;
 import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-public class EntityKillsSource extends PlanetSkillPointsSource<String, EntityKillsContext> {
+public class EntityKillsSource extends PlanetPointsSkillSource<String, EntityKillsContext> {
 
     public EntityKillsSource() {
         this(new HashMap<>());

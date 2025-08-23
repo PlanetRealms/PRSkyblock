@@ -57,7 +57,10 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         final Material material = event.getBlock().getType();
         final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());
         if (config != null)
-            planetData.addPoints(PlanetPointsSourceType.BLOCKS_BROKEN, new BlocksBrokenContext(config.points(), 1, material));
+            planetData.addPoints(
+                    PlanetPointsSourceType.BLOCKS_BROKEN,
+                    new BlocksBrokenContext(config.points(), 1, mlpPlayer, material)
+            );
 
         if (event.getBlock().getBlockData() instanceof Ageable ageable) {
             if (ageable.getAge() != ageable.getMaximumAge()) return;
@@ -65,7 +68,10 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             final SkillSubtypeConfig cropConfig = skillManager.get(SkillType.FARMING).subtypeConfigs().get(material.name());
             if (cropConfig == null) return;
 
-            planetData.addPoints(PlanetPointsSourceType.CROPS_FARMED, new CropsFarmedContext(cropConfig.points(), 1, material));
+            planetData.addPoints(
+                    PlanetPointsSourceType.CROPS_FARMED,
+                    new CropsFarmedContext(cropConfig.points(), 1, mlpPlayer, material)
+            );
         }
     }
 }

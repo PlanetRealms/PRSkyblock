@@ -12,11 +12,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-public abstract class PlanetSkillPointsSource<K, C extends PlanetPointsContext>
+public abstract class PlanetPointsSkillSource<K, C extends PlanetPointsContext>
         extends PlanetPointsPointStatsSource<K, C> {
     private final @NotNull SkillType skillType;
 
-    public PlanetSkillPointsSource(@NotNull PlanetPointsSourceType type,
+    public PlanetPointsSkillSource(@NotNull PlanetPointsSourceType type,
                                    @NotNull SkillType skillType,
                                    @NotNull Map<K, PointStats> stats) {
         super(type, stats);
