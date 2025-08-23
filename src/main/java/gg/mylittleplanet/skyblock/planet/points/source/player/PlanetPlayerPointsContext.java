@@ -7,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 @Getter
 public abstract class PlanetPlayerPointsContext extends PlanetPointsContext {
-    // FIXME this needs to be saved
     private final @NotNull MLPPlayer player;
 
     public PlanetPlayerPointsContext(int points, int count, @NotNull MLPPlayer player) {
