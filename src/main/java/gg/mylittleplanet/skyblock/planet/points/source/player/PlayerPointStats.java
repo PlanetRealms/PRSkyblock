@@ -11,11 +11,14 @@ import java.util.UUID;
 @Entity
 @Getter
 public class PlayerPointStats extends PointStats {
-    public static final PlayerPointStats EMPTY = new PlayerPointStats(0, new HashMap<>());
+    public static final PlayerPointStats EMPTY = new PlayerPointStats(new HashMap<>(), new HashMap<>());
+    private final @NotNull HashMap<@NotNull UUID, @NotNull Integer> pointsFromSources;
     private final @NotNull HashMap<@NotNull UUID, @NotNull Integer> countsFromSources;
 
-    public PlayerPointStats(int points, @NotNull HashMap<@NotNull UUID, @NotNull Integer> countsFromSources) {
-        super(points, getCountFromSource(countsFromSources));
+    public PlayerPointStats(@NotNull HashMap<@NotNull UUID, @NotNull Integer> pointsFromSources,
+                            @NotNull HashMap<@NotNull UUID, @NotNull Integer> countsFromSources) {
+        super(getPointsFromSource(pointsFromSources), getCountFromSource(countsFromSources));
+        this.pointsFromSources = pointsFromSources;
         this.countsFromSources = countsFromSources;
     }
 
@@ -25,8 +28,19 @@ public class PlayerPointStats extends PointStats {
                 .sum();
     }
 
+    private static int getPointsFromSource(HashMap<UUID, Integer> pointsFromSources) {
+        return pointsFromSources.values().stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+    }
+
     @Override
     public int getCount() {
         return getCountFromSource(this.countsFromSources);
+    }
+
+    @Override
+    public int getPoints() {
+        return getPointsFromSource(this.pointsFromSources);
     }
 }

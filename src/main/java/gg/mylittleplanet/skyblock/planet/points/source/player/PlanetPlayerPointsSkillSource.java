@@ -32,9 +32,14 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
     @Override
     protected @NotNull PlayerPointStats updateValue(@NotNull PlayerPointStats oldVal, @NotNull C context) {
         final UUID sourceId = context.getPlayer().getPlayerId();
+
         final HashMap<UUID, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
         counts.put(sourceId, counts.getOrDefault(sourceId, 0) + 1);
-        return new PlayerPointStats(oldVal.getPoints() + context.getPoints(), counts);
+
+        final HashMap<UUID, Integer> points = new HashMap<>(oldVal.getPointsFromSources());
+        points.put(sourceId, points.getOrDefault(sourceId, 0) + context.getPoints());
+
+        return new PlayerPointStats(points, counts);
     }
 
     @Override
