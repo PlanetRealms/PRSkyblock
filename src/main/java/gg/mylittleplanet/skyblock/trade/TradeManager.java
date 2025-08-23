@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.trade;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
-import gg.mylittleplanet.skyblock.trade.remote.events.*;
+import gg.mylittleplanet.skyblock.trade.remote.event.*;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;

@@ -25,7 +25,7 @@ public class PlanetFarmingSkillGUI extends PlanetBaseSkillGUI {
     @Override
     protected void fill() {
         for (Map.Entry<String, SkillSubtypeConfig> entry : MLPSkyblock.INSTANCE.getSkillManager().get(SkillType.FARMING).subtypeConfigs().entrySet()) {
-            final int blocks = this.source.getStatForKey(entry.getKey()).count();
+            final int blocks = this.source.getStatForKey(entry.getKey()).getCount();
             final SkillLevelManager levelManager = entry.getValue().levelManager();
             final SkillLevelManager.LevelInfo level = levelManager.getLevel(blocks);
             final int nextXp = levelManager.has(level.level()) ? levelManager.get(level.level() + 1).xp() : level.data().xp();

@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
 import gg.mylittleplanet.skyblock.player.home.gui.PlayerHomesGUI;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -67,9 +68,10 @@ public class HomeCommand extends CommandAPICommand {
                     final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                     if (targetServer != null) {
-                        // FIXME see if this actually plays or if it cancels because player is sent to a different server
                         this.playTeleportStuff(sender, home);
-                        remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData());
+                        taskScheduler.schedule(Tasks.later(INSTANCE, 20L, ctx ->
+                                remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData())
+                        ));
                         return;
                     }
 
@@ -95,7 +97,10 @@ public class HomeCommand extends CommandAPICommand {
         sounds.get("player-home-teleport").play(sender);
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLAYER_HOME_TELEPORT.getValue(),
-                Placeholder.parsed("home", home.getName())
+                Placeholder.parsed("home_name", home.getName()),
+                Placeholder.parsed("x", String.valueOf(home.getLocationData().x())),
+                Placeholder.parsed("y", String.valueOf(home.getLocationData().y())),
+                Placeholder.parsed("z", String.valueOf(home.getLocationData().z()))
         ));
     }
 }

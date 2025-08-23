@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.requirement.planet.impl.points;
 
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
-import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
@@ -34,7 +34,7 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
 
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
-        final PlanetSkillPointsSource<String, ?> sourceInstance = (PlanetSkillPointsSource<String, ?>)
+        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
                 context.getRemotePlanetData().getPoints().getSource(source);
 
         int totalCount = 0;
@@ -42,8 +42,8 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
             final PointStats pointStats = sourceInstance.getStatForKey(subType);
 
             final int statCount = switch (dataType) {
-                case POINTS -> pointStats.points();
-                case COUNT -> pointStats.count();
+                case POINTS -> pointStats.getPoints();
+                case COUNT -> pointStats.getCount();
             };
 
             totalCount += statCount;

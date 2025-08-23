@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.chat;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.chat.config.ChatConfig;
-import gg.mylittleplanet.skyblock.chat.remote.events.RemotePlayerChatMessageSendEvent;
-import gg.mylittleplanet.skyblock.chat.remote.events.RemotePlayerPrivateMessageEvent;
+import gg.mylittleplanet.skyblock.chat.remote.event.RemotePlayerChatMessageSendEvent;
+import gg.mylittleplanet.skyblock.chat.remote.event.RemotePlayerPrivateMessageEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;

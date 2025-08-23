@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.requirement.planet.impl.points;
 
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetSkillPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import lombok.Getter;
@@ -29,7 +29,7 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement 
 
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
-        final PlanetSkillPointsSource<String, ?> sourceInstance = (PlanetSkillPointsSource<String, ?>)
+        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
                 context.getRemotePlanetData().getPoints().getSource(source);
 
         final int statCount = switch (dataType) {

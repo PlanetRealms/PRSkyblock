@@ -1,0 +1,25 @@
+package gg.mylittleplanet.skyblock.planet.points.source;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
+
+public abstract class PlanetPointsPointStatsSource<K, V extends PointStats, C extends PlanetPointsContext>
+        extends AbstractPlanetPointsSource<K, V, C> {
+
+    public PlanetPointsPointStatsSource(@NotNull PlanetPointsSourceType type,
+                                        @NotNull Map<@NotNull K, @NotNull V> stats) {
+        super(type, stats);
+    }
+
+    @Override
+    protected int extractPoints(@NotNull PointStats value) {
+        return value.getPoints();
+    }
+
+    @Override
+    protected int extractCount(@NotNull PointStats value) {
+        return value.getCount();
+    }
+}
+

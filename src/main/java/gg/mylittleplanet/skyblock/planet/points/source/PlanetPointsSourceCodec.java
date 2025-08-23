@@ -4,6 +4,7 @@ import com.google.common.reflect.TypeToken;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
 import org.bson.BsonReader;
 import org.bson.BsonWriter;
 import org.bson.codecs.Codec;
@@ -45,12 +46,12 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
 
         final PlanetPointsSource<T> source = (PlanetPointsSource<T>) switch (type) {
             case BLOCKS_BROKEN, ENTITY_KILLS, CROPS_FARMED -> {
-                final Map<String, PointStats> statsMap = registry.get(
+                final Map<String, PlayerPointStats> statsMap = registry.get(
                         Map.class,
                         List.of(
                                 new TypeToken<String>() {
                                 }.getType(),
-                                new TypeToken<PointStats>() {
+                                new TypeToken<PlayerPointStats>() {
                                 }.getType()
                         )
                 ).decode(reader, decoderContext);
