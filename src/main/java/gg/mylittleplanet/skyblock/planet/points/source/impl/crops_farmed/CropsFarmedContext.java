@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed;
 
-import gg.mylittleplanet.skyblock.planet.points.source.PlanetPlayerPointsContext;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import org.bukkit.Material;

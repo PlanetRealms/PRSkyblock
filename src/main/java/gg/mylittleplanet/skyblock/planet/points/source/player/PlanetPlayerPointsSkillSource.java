@@ -1,26 +1,40 @@
-package gg.mylittleplanet.skyblock.planet.points.source.impl;
+package gg.mylittleplanet.skyblock.planet.points.source.player;
 
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsPointStatsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
-public abstract class PlanetPointsSkillSource<K, C extends PlanetPointsContext>
-        extends PlanetPointsPointStatsSource<K, C> {
+public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPointsContext>
+        extends PlanetPointsPointStatsSource<K, PlayerPointStats, C> {
     private final @NotNull SkillType skillType;
 
-    public PlanetPointsSkillSource(@NotNull PlanetPointsSourceType type,
-                                   @NotNull SkillType skillType,
-                                   @NotNull Map<K, PointStats> stats) {
+    public PlanetPlayerPointsSkillSource(@NotNull PlanetPointsSourceType type,
+                                         @NotNull SkillType skillType,
+                                         @NotNull Map<@NotNull K, @NotNull PlayerPointStats> stats) {
         super(type, stats);
         this.skillType = skillType;
+    }
+
+    @Override
+    protected @NotNull PlayerPointStats getEmptyValue() {
+        return PlayerPointStats.EMPTY;
+    }
+
+    @Override
+    protected @NotNull PlayerPointStats updateValue(@NotNull PlayerPointStats oldVal, @NotNull C context) {
+        final UUID sourceId = context.getPlayer().getPlayerId();
+        final HashMap<UUID, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
+        counts.put(sourceId, counts.getOrDefault(sourceId, 0) + 1);
+        return new PlayerPointStats(oldVal.getPoints() + context.getPoints(), counts);
     }
 
     @Override
@@ -36,8 +50,8 @@ public abstract class PlanetPointsSkillSource<K, C extends PlanetPointsContext>
         final SkillLevelManager levelManager = this.getSkillLevelManager(key);
         if (levelManager == null) return;
 
-        final PointStats stats = this.statsMap.getOrDefault(key, PointStats.EMPTY);
-        final int previous = stats.points();
+        final PlayerPointStats stats = this.statsMap.getOrDefault(key, PlayerPointStats.EMPTY);
+        final int previous = stats.getPoints();
         final int previousLevel = levelManager.getLevel(previous).level();
 
         final int newXp = previous + points;

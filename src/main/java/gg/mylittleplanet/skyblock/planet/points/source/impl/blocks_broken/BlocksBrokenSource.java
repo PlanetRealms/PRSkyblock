@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
-import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetPointsSkillSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
 import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
@@ -14,13 +14,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-public class BlocksBrokenSource extends PlanetPointsSkillSource<String, BlocksBrokenContext> {
+public class BlocksBrokenSource extends PlanetPlayerPointsSkillSource<String, BlocksBrokenContext> {
 
     public BlocksBrokenSource() {
         this(new HashMap<>());
     }
 
-    public BlocksBrokenSource(@NotNull Map<String, PointStats> stats) {
+    public BlocksBrokenSource(@NotNull Map<@NotNull String, @NotNull PlayerPointStats> stats) {
         super(PlanetPointsSourceType.BLOCKS_BROKEN, SkillType.MINING, stats);
     }
 

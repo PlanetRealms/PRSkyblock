@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
-import gg.mylittleplanet.skyblock.planet.points.source.impl.PlanetPointsSkillSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
 import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
@@ -14,13 +14,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-public class CropsFarmedSource extends PlanetPointsSkillSource<String, CropsFarmedContext> {
+public class CropsFarmedSource extends PlanetPlayerPointsSkillSource<String, CropsFarmedContext> {
 
     public CropsFarmedSource() {
         this(new HashMap<>());
     }
 
-    public CropsFarmedSource(@NotNull Map<String, PointStats> stats) {
+    public CropsFarmedSource(@NotNull Map<@NotNull String, @NotNull PlayerPointStats> stats) {
         super(PlanetPointsSourceType.CROPS_FARMED, SkillType.FARMING, stats);
     }
 

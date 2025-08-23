@@ -1,5 +1,6 @@
-package gg.mylittleplanet.skyblock.planet.points.source;
+package gg.mylittleplanet.skyblock.planet.points.source.player;
 
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;

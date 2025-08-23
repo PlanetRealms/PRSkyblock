@@ -6,13 +6,14 @@ import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
 
 import java.lang.reflect.Type;
 import java.util.Map;
 
 @MLPJsonAdapter(value = PlanetPointsSource.class, hierarchy = true)
 public class PlanetPointsSourceAdapter<T extends PlanetPointsContext> implements JsonSerializer<PlanetPointsSource<T>>, JsonDeserializer<PlanetPointsSource<T>> {
-    private final Type mapType = new TypeToken<Map<String, PointStats>>() {
+    private final Type mapType = new TypeToken<Map<String, PlayerPointStats>>() {
     }.getType();
 
     @Override
@@ -36,7 +37,7 @@ public class PlanetPointsSourceAdapter<T extends PlanetPointsContext> implements
 
         return switch (type) {
             case BLOCKS_BROKEN, ENTITY_KILLS, CROPS_FARMED -> {
-                final Map<String, PointStats> statsMap = context.deserialize(jsonObject.get("statsMap"), mapType);
+                final Map<String, PlayerPointStats> statsMap = context.deserialize(jsonObject.get("statsMap"), mapType);
 
                 if (type == PlanetPointsSourceType.ENTITY_KILLS)
                     yield (PlanetPointsSource<T>) new EntityKillsSource(statsMap);

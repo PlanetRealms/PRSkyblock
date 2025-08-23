@@ -27,7 +27,7 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
     protected void fill() {
         final SkillConfig skillConfig = MLPSkyblock.INSTANCE.getSkillManager().get(SkillType.SLAYING);
         for (Map.Entry<String, SkillSubtypeConfig> entry : skillConfig.subtypeConfigs().entrySet()) {
-            final int kills = this.source.getStatForKey(entry.getKey()).count();
+            final int kills = this.source.getStatForKey(entry.getKey()).getCount();
             final SkillLevelManager levelManager = entry.getValue().levelManager();
             final SkillLevelManager.LevelInfo level = levelManager.getLevel(kills);
             final int nextXp = levelManager.has(level.level()) ? levelManager.get(level.level() + 1).xp() : level.data().xp();
