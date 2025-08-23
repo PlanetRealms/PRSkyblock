@@ -3,12 +3,13 @@ package gg.mylittleplanet.skyblock.planet.data;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.boosters.Booster;
+import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
@@ -62,6 +63,7 @@ public class PlanetData {
     private int cropsGrowthSpeedUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
     private @NotNull ArrayList<@NotNull LocationData> crops;
+    private @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -79,6 +81,7 @@ public class PlanetData {
         this.cropsGrowthSpeedUpgrade = 0;
         this.boosters = new HashSet<>();
         this.crops = new ArrayList<>();
+        this.seasonalData = new HashMap<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

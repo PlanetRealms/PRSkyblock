@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet.leaderboard.hologram;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.planet.leaderboard.tasks.PlanetLeaderboardRefreshTask;
+import gg.mylittleplanet.skyblock.planet.leaderboard.task.PlanetLeaderboardRefreshTask;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.data.SavingDataMapManager;
 import gg.mylittleplanet.toolkit.file.FileLoader;

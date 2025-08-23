@@ -1,13 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.boosters.Booster;
+import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
+import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -42,6 +43,7 @@ public final class RemotePlanetData {
     private final int cropsGrowthSpeedUpgrade;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
+    private final @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -67,8 +69,7 @@ public final class RemotePlanetData {
                                                 .map(Enum::name)
                                                 .collect(Collectors.toUnmodifiableSet())
                                 )
-                        ))
-                ,
+                        )),
                 invitesManager.getOrDefault(planetId, ArrayList::new).stream()
                         .map(PlanetInvite::getRecipientId)
                         .collect(Collectors.toUnmodifiableSet()),
@@ -80,7 +81,8 @@ public final class RemotePlanetData {
                 planetData.getMemberLimitUpgrade(),
                 planetData.getCropsGrowthSpeedUpgrade(),
                 planetData.getPoints(),
-                planetData.getBoosters()
+                planetData.getBoosters(),
+                planetData.getSeasonalData()
         );
     }
 

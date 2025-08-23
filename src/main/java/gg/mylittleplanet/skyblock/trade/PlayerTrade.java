@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.trade;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.trade.guis.PlayerTradeGUI;
+import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeGUI;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
-import gg.mylittleplanet.skyblock.trade.tasks.PlayerTradeCountdownTask;
+import gg.mylittleplanet.skyblock.trade.task.PlayerTradeCountdownTask;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
