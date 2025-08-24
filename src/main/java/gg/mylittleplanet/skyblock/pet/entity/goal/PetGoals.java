@@ -15,22 +15,26 @@ public class PetGoals {
      * Registers all pet goals to the given mob with proper priorities
      * @param petInstance The pet instance containing the mob and owner
      */
-    public void registerPetGoals(@NotNull PlayerPetInstance petInstance) {
+    public static void registerPetGoals(@NotNull PlayerPetInstance petInstance) {
         final Mob mob = petInstance.getMob();
         final MobGoals mobGoals = Bukkit.getServer().getMobGoals();
-
-        mobGoals.removeAllGoals(mob);
         
         final PetFollowPlayerGoal followGoal = new PetFollowPlayerGoal(petInstance, 0.5, 1, 15.0f);
         final PetSleepGoal sleepGoal = new PetSleepGoal(petInstance);
-        final PetWaveGoal waveGoal = new PetWaveGoal(petInstance, 5.0, 60);
+      //  final PetWaveGoal waveGoal = new PetWaveGoal(petInstance, 5.0, 60);
         final PetLookAroundGoal lookGoal = new PetLookAroundGoal(petInstance);
         final PetIdleGoal idleGoal = new PetIdleGoal(petInstance);
 
         mobGoals.addGoal(mob, 0, followGoal);
         mobGoals.addGoal(mob, 1, sleepGoal);
-        mobGoals.addGoal(mob, 2, waveGoal);
+    //    mobGoals.addGoal(mob, 2, waveGoal);
         mobGoals.addGoal(mob, 3, lookGoal);
         mobGoals.addGoal(mob, 4, idleGoal);
+    }
+
+    public void removeAllGoals(@NotNull PlayerPetInstance petInstance) {
+        final Mob mob = petInstance.getMob();
+        final MobGoals mobGoals = Bukkit.getServer().getMobGoals();
+        mobGoals.removeAllGoals(mob);
     }
 }

@@ -11,14 +11,14 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.EnumSet;
+import java.util.*;
 
-// FIXME should wave on spawn as well
 public class PetWaveGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
     private final @NotNull AnimationHandler animationHandler;
     private final double waveDistance;
     private final int waveDurationTicks;
+    private boolean hasWavedOnSpawn = false;
 
     private int waveTimer = 0;
     private Player waveTarget = null;
@@ -36,12 +36,20 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
         // Don't wave if owner is not online or if pet is sleeping/moving
         if (owner == null) return false;
 
+        if (!hasWavedOnSpawn) {
+            hasWavedOnSpawn = true;
+            waveTarget = owner;
+            return true;
+        }
+
         final Mob mob = petInstance.getMob();
         // Find nearby players (excluding owner)
-        mob.getWorld().getNearbyEntitiesByType(Player.class, mob.getLocation(), waveDistance, waveDistance, waveDistance).stream()
+        waveTarget = mob.getWorld().getNearbyEntitiesByType(Player.class, mob.getLocation(), waveDistance, waveDistance, waveDistance).stream()
                 .filter(player -> !player.equals(owner))
                 .findFirst()
-                .ifPresent(player -> waveTarget = player);
+                // check that the player was not waved at recently
+                .filter(player -> !player.equals(waveTarget))
+                .orElse(null);
 
         return waveTarget != null;
     }

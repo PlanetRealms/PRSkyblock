@@ -3,12 +3,10 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
-import com.ticxo.modelengine.api.animation.AnimationPropertyRegistry;
 import com.ticxo.modelengine.api.animation.BlueprintAnimation;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -16,9 +14,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
-    private final @NotNull AnimationHandler animationHandler;
     private final double normalSpeed;
     private final double sprintSpeed;
     private final float teleportDistance;
@@ -29,7 +28,6 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
     public PetFollowPlayerGoal(@NotNull PlayerPetInstance petInstance, double normalSpeed, double sprintSpeed, float teleportDistance) {
         this.petInstance = petInstance;
-        this.animationHandler = petInstance.getActiveModel().getAnimationHandler();
         this.normalSpeed = normalSpeed;
         this.sprintSpeed = sprintSpeed;
         this.teleportDistance = teleportDistance;
@@ -48,6 +46,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
+        final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
         // Stop any current animations when starting to move
         animationHandler.stopAnimation("idle");
         animationHandler.playAnimation("looking_around", 0, 0, 1, false);
@@ -61,6 +60,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         final Mob mob = petInstance.getMob();
         final double distance = mob.getLocation().distance(owner.getLocation());
+
+        final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
 
         // Teleport if too far away
         if (distance > teleportDistance) {
@@ -76,14 +77,23 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // Handle walking vs sprinting animations
         if (speed != lastSpeed) {
             if (speed >= 0.3) {
-                animationHandler.stopAnimation("walking");
-                System.out.println("PLAY ANIMATION");
-                animationHandler.playAnimation("walking_sprint", 0, 0, 1, false);
-                     //   .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+                animationHandler.forceStopAllAnimations();
+                System.out.println("PLAY ANIMATION = " + animationHandler.getAnimations());
+                animationHandler.playAnimation("walking_sprint", 0, 0, 1, true)
+                        .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+                System.out.println("PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
+                INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 5, ctx -> {
+                    System.out.println("LATER PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
+                }));
             } else {
-                animationHandler.stopAnimation("walking_sprint");
-                animationHandler.playAnimation("walking", 0, 0, 1, false);
-                      //  .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+                System.out.println("PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
+                animationHandler.forceStopAllAnimations();
+                animationHandler.playAnimation("walking", 0, 0, 1, true)
+                        .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+                System.out.println("PLAY WALKING ANIMATION = " + animationHandler.getAnimations());
+                INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 5, ctx -> {
+                    System.out.println("LATER PLAY WALKING ANIMATION = " + animationHandler.getAnimations());
+                }));
             }
             lastSpeed = speed;
         }
@@ -94,6 +104,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void stop() {
+        final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
+
         // Stop movement animations when goal ends
         animationHandler.stopAnimation("walking");
         animationHandler.stopAnimation("walking_sprint");
@@ -113,7 +125,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
     @Override
     public @NotNull GoalKey<@NotNull Mob> getKey() {
-        return GoalKey.of(Mob.class, new NamespacedKey(MLPSkyblock.INSTANCE, "pet_follow_player"));
+        return GoalKey.of(Mob.class, new NamespacedKey(INSTANCE, "pet_follow_player"));
     }
 
     @Override
