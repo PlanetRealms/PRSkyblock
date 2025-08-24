@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
-import com.ticxo.modelengine.api.animation.BlueprintAnimation;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -79,8 +78,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             if (speed >= 0.3) {
                 animationHandler.forceStopAllAnimations();
                 System.out.println("PLAY ANIMATION = " + animationHandler.getAnimations());
-                animationHandler.playAnimation("walking_sprint", 0, 0, 1, true)
-                        .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+                animationHandler.playAnimation("walking_sprint", 0, 0, 1, true);
                 System.out.println("PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
                 INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 5, ctx -> {
                     System.out.println("LATER PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
@@ -88,8 +86,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             } else {
                 System.out.println("PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
                 animationHandler.forceStopAllAnimations();
-                animationHandler.playAnimation("walking", 0, 0, 1, true)
-                        .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+                animationHandler.playAnimation("walking", 0, 0, 1, true);
                 System.out.println("PLAY WALKING ANIMATION = " + animationHandler.getAnimations());
                 INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 5, ctx -> {
                     System.out.println("LATER PLAY WALKING ANIMATION = " + animationHandler.getAnimations());

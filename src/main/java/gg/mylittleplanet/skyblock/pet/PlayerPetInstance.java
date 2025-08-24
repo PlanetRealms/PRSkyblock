@@ -28,10 +28,6 @@ public class PlayerPetInstance {
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel("alien");
         modeledEntity.addModel(activeModel, true);
 
-       // activeModel.getAnimationHandler().setDefaultProperty(new AnimationHandler.DefaultProperty(ModelState.IDLE, null, 0, 0, 1));
-     //   activeModel.getAnimationHandler().setDefaultProperty(new AnimationHandler.DefaultProperty(ModelState.SPAWN, null, 0, 0, 1));
-     //   activeModel.getAnimationHandler().setDefaultProperty(new AnimationHandler.DefaultProperty(ModelState.WALK, null, 0, 0, 1));
-
         final PlayerPetInstance petInstance = new PlayerPetInstance(mob, player, activeModel);
 
         PetGoals.removeAllGoals(petInstance);
