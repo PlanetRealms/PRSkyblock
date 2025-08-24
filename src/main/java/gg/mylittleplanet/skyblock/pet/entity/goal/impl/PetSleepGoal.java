@@ -32,7 +32,8 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        animationHandler.playAnimation("sleeping", 0, 0, 1, false).setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+        animationHandler.playAnimation("sleeping", 0, 0, 1, false);
+                //.setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
         // Stop pathfinding when sleeping
         petInstance.getMob().getPathfinder().stopPathfinding();
     }

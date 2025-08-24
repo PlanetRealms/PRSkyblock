@@ -31,7 +31,8 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        animationHandler.playAnimation("idle", 0, 0, 1, false).setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
+        animationHandler.playAnimation("idle", 0, 0, 1, false);
+               // .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
     }
 
     @Override
@@ -56,6 +57,6 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
 
     @Override
     public @NotNull EnumSet<GoalType> getTypes() {
-        return EnumSet.noneOf(GoalType.class); // Doesn't interfere with any other goals
+        return EnumSet.of(GoalType.MOVE, GoalType.LOOK);
     }
 }

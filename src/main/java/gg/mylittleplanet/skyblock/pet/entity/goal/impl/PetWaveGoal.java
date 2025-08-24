@@ -12,7 +12,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
-import java.util.List;
 
 // FIXME should wave on spawn as well
 public class PetWaveGoal implements Goal<@NotNull Mob> {
@@ -39,22 +38,12 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
 
         final Mob mob = petInstance.getMob();
         // Find nearby players (excluding owner)
-        final List<Player> nearbyPlayers = mob.getWorld().getNearbyEntities(
-                        mob.getLocation(), waveDistance, waveDistance, waveDistance
-                )
-                .stream()
-                .filter(entity -> entity instanceof Player)
-                .map(entity -> (Player) entity)
+        mob.getWorld().getNearbyEntitiesByType(Player.class, mob.getLocation(), waveDistance, waveDistance, waveDistance).stream()
                 .filter(player -> !player.equals(owner))
-                .filter(Player::isOnline)
-                .toList();
+                .findFirst()
+                .ifPresent(player -> waveTarget = player);
 
-        if (!nearbyPlayers.isEmpty()) {
-            waveTarget = nearbyPlayers.getFirst(); // Wave at first nearby player
-            return true;
-        }
-
-        return false;
+        return waveTarget != null;
     }
 
     @Override

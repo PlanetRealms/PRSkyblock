@@ -3,7 +3,10 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
+import com.ticxo.modelengine.api.animation.AnimationPropertyRegistry;
+import com.ticxo.modelengine.api.animation.BlueprintAnimation;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
+import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
 import org.bukkit.NamespacedKey;
@@ -63,7 +66,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (distance > teleportDistance) {
             mob.teleport(owner.getLocation());
             animationHandler.stopAnimation("walking");
-            animationHandler.stopAnimation("walking_sprinting");
+            animationHandler.stopAnimation("walking_sprint");
             return;
         }
 
@@ -74,10 +77,13 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (speed != lastSpeed) {
             if (speed >= 0.3) {
                 animationHandler.stopAnimation("walking");
-                animationHandler.playAnimation("walking_sprinting", 0, 0, 1, true);
+                System.out.println("PLAY ANIMATION");
+                animationHandler.playAnimation("walking_sprint", 0, 0, 1, false);
+                     //   .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
             } else {
-                animationHandler.stopAnimation("walking_sprinting");
-                animationHandler.playAnimation("walking", 0, 0, 1, true);
+                animationHandler.stopAnimation("walking_sprint");
+                animationHandler.playAnimation("walking", 0, 0, 1, false);
+                      //  .setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
             }
             lastSpeed = speed;
         }
@@ -90,7 +96,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     public void stop() {
         // Stop movement animations when goal ends
         animationHandler.stopAnimation("walking");
-        animationHandler.stopAnimation("walking_sprinting");
+        animationHandler.stopAnimation("walking_sprint");
 
         wasMoving = false;
     }
