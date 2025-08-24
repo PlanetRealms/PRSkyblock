@@ -1,14 +1,16 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@RequiredArgsConstructor
+@AllArgsConstructor
+@NoArgsConstructor
 public class PointStats {
     public static final PointStats EMPTY = new PointStats(0, 0);
-    private final int points;
-    private final int count;
+    private int points;
+    private int count;
 }

@@ -33,6 +33,7 @@ repositories {
     // vault unlocked
     maven("https://repo.codemc.org/repository/maven-public")
     maven("https://repo.codemc.org/repository/maven-releases")
+    maven("https://mvn.lumine.io/repository/maven-public/")
 }
 
 dependencies {
@@ -58,6 +59,7 @@ dependencies {
     compileOnly("com.comphenix.protocol:ProtocolLib:5.3.0")
     compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.15")
     compileOnly("com.github.retrooper:packetevents-spigot:2.9.3")
+    compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.8")
 }
 
 tasks {
