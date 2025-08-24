@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
+import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
 import org.bukkit.Location;
@@ -16,6 +17,7 @@ import java.util.Random;
 
 public class PetLookAroundGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
+    private final @NotNull AnimationHandler animationHandler;
     private final Random random = new Random();
     
     private int lookTimer = 0;
@@ -24,6 +26,7 @@ public class PetLookAroundGoal implements Goal<@NotNull Mob> {
 
     public PetLookAroundGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
+        this.animationHandler = petInstance.getActiveModel().getAnimationHandler();
         this.nextLookTime = random.nextInt(1200) + 1200; // 60-120 seconds in ticks
     }
 
@@ -52,7 +55,7 @@ public class PetLookAroundGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        playAnimation("looking_around");
+        animationHandler.playAnimation("looking_around", 0, 0, 1, false);
         lookTimer = 60; // Look for 3 seconds (60 ticks)
     }
 
@@ -69,7 +72,7 @@ public class PetLookAroundGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void stop() {
-        stopAnimation("looking_around");
+        animationHandler.stopAnimation("looking_around");
         // Reset timer for next look around
         nextLookTime = random.nextInt(1200) + 1200; // 60-120 seconds
     }
@@ -87,13 +90,5 @@ public class PetLookAroundGoal implements Goal<@NotNull Mob> {
     @Override
     public @NotNull EnumSet<GoalType> getTypes() {
         return EnumSet.of(GoalType.LOOK);
-    }
-    
-    private void playAnimation(String animation) {
-        // FIXME implement
-    }
-    
-    private void stopAnimation(String animation) {
-        // FIXME implement
     }
 }

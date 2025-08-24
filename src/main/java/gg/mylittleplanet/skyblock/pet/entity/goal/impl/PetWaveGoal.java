@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
+import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
 import org.bukkit.NamespacedKey;
@@ -13,8 +14,10 @@ import org.jetbrains.annotations.NotNull;
 import java.util.EnumSet;
 import java.util.List;
 
+// FIXME should wave on spawn as well
 public class PetWaveGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
+    private final @NotNull AnimationHandler animationHandler;
     private final double waveDistance;
     private final int waveDurationTicks;
 
@@ -23,6 +26,7 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
 
     public PetWaveGoal(@NotNull PlayerPetInstance petInstance, double waveDistance, int waveDurationTicks) {
         this.petInstance = petInstance;
+        this.animationHandler = petInstance.getActiveModel().getAnimationHandler();
         this.waveDistance = waveDistance;
         this.waveDurationTicks = waveDurationTicks;
     }
@@ -55,7 +59,7 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        playAnimation("wave");
+        animationHandler.playAnimation("wave", 0, 0, 1, false);
         waveTimer = waveDurationTicks;
 
         // Make pet look at the player they're waving to
@@ -78,7 +82,7 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void stop() {
-        stopAnimation("wave");
+        animationHandler.stopAnimation("wave");
         waveTarget = null;
     }
 
@@ -96,13 +100,5 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
     @Override
     public @NotNull EnumSet<GoalType> getTypes() {
         return EnumSet.of(GoalType.LOOK);
-    }
-
-    private void playAnimation(String animation) {
-        // FIXME implement
-    }
-
-    private void stopAnimation(String animation) {
-        // FIXME implement
     }
 }

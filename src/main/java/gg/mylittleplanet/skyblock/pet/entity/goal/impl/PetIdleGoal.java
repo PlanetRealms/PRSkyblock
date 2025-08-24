@@ -3,6 +3,8 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
+import com.ticxo.modelengine.api.animation.BlueprintAnimation;
+import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
 import org.bukkit.NamespacedKey;
@@ -13,9 +15,11 @@ import java.util.EnumSet;
 
 public class PetIdleGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
+    private final @NotNull AnimationHandler animationHandler;
 
     public PetIdleGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
+        this.animationHandler = petInstance.getActiveModel().getAnimationHandler();
     }
 
     @Override
@@ -27,7 +31,7 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        playAnimation("idle");
+        animationHandler.playAnimation("idle", 0, 0, 1, false).setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
     }
 
     @Override
@@ -37,7 +41,7 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void stop() {
-        stopAnimation("idle");
+        animationHandler.stopAnimation("idle");
     }
 
     @Override
@@ -53,13 +57,5 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
     @Override
     public @NotNull EnumSet<GoalType> getTypes() {
         return EnumSet.noneOf(GoalType.class); // Doesn't interfere with any other goals
-    }
-    
-    private void playAnimation(String animation) {
-        // FIXME implement
-    }
-    
-    private void stopAnimation(String animation) {
-        // FIXME implement
     }
 }

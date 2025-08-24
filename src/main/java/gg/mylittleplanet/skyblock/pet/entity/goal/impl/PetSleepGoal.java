@@ -3,6 +3,8 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
+import com.ticxo.modelengine.api.animation.BlueprintAnimation;
+import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
 import org.bukkit.NamespacedKey;
@@ -14,9 +16,11 @@ import java.util.EnumSet;
 
 public class PetSleepGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
+    private final @NotNull AnimationHandler animationHandler;
 
     public PetSleepGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
+        this.animationHandler = petInstance.getActiveModel().getAnimationHandler();
     }
 
     @Override
@@ -28,7 +32,7 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        playAnimation("sleeping");
+        animationHandler.playAnimation("sleeping", 0, 0, 1, false).setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
         // Stop pathfinding when sleeping
         petInstance.getMob().getPathfinder().stopPathfinding();
     }
@@ -41,7 +45,7 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void stop() {
-        stopAnimation("sleeping");
+        animationHandler.stopAnimation("sleeping");
     }
 
     @Override
@@ -64,13 +68,5 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
         // FIXME implement
         // Example: Check last movement time, last command time, etc.
         return false;
-    }
-    
-    private void playAnimation(String animation) {
-        // FIXME implement
-    }
-    
-    private void stopAnimation(String animation) {
-        // FIXME implement
     }
 }

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
+import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
 import org.bukkit.NamespacedKey;
@@ -14,6 +15,7 @@ import java.util.EnumSet;
 
 public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
+    private final @NotNull AnimationHandler animationHandler;
     private final double normalSpeed;
     private final double sprintSpeed;
     private final float teleportDistance;
@@ -24,6 +26,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
     public PetFollowPlayerGoal(@NotNull PlayerPetInstance petInstance, double normalSpeed, double sprintSpeed, float teleportDistance) {
         this.petInstance = petInstance;
+        this.animationHandler = petInstance.getActiveModel().getAnimationHandler();
         this.normalSpeed = normalSpeed;
         this.sprintSpeed = sprintSpeed;
         this.teleportDistance = teleportDistance;
@@ -43,8 +46,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     @Override
     public void start() {
         // Stop any current animations when starting to move
-        stopAnimation("idle");
-        stopAnimation("looking_around");
+        animationHandler.stopAnimation("idle");
+        animationHandler.playAnimation("looking_around", 0, 0, 1, false);
         wasMoving = true;
     }
 
@@ -59,8 +62,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // Teleport if too far away
         if (distance > teleportDistance) {
             mob.teleport(owner.getLocation());
-            stopAnimation("walking");
-            stopAnimation("walking_sprinting");
+            animationHandler.stopAnimation("walking");
+            animationHandler.stopAnimation("walking_sprinting");
             return;
         }
 
@@ -70,11 +73,11 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // Handle walking vs sprinting animations
         if (speed != lastSpeed) {
             if (speed >= 0.3) {
-                stopAnimation("walking");
-                playAnimation("walking_sprinting");
+                animationHandler.stopAnimation("walking");
+                animationHandler.playAnimation("walking_sprinting", 0, 0, 1, true);
             } else {
-                stopAnimation("walking_sprinting");
-                playAnimation("walking");
+                animationHandler.stopAnimation("walking_sprinting");
+                animationHandler.playAnimation("walking", 0, 0, 1, true);
             }
             lastSpeed = speed;
         }
@@ -86,8 +89,9 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     @Override
     public void stop() {
         // Stop movement animations when goal ends
-        stopAnimation("walking");
-        stopAnimation("walking_sprinting");
+        animationHandler.stopAnimation("walking");
+        animationHandler.stopAnimation("walking_sprinting");
+
         wasMoving = false;
     }
 
@@ -109,13 +113,5 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     @Override
     public @NotNull EnumSet<GoalType> getTypes() {
         return EnumSet.of(GoalType.MOVE, GoalType.LOOK);
-    }
-
-    private void playAnimation(String animation) {
-        // FIXME implement
-    }
-
-    private void stopAnimation(String animation) {
-        // FIXME implement
     }
 }
