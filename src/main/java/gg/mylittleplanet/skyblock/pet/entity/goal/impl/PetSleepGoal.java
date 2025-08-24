@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.pet.goal.impl;
+package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;

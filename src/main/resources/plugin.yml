@@ -10,5 +10,6 @@ depend: [
   ProtocolLib,
   PlaceholderAPI,
   FastAsyncWorldEdit,
-  Vault
+  Vault,
+  packetevents
 ]

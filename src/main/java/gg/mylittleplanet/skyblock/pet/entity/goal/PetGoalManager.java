@@ -1,8 +1,8 @@
-package gg.mylittleplanet.skyblock.pet.goal;
+package gg.mylittleplanet.skyblock.pet.entity.goal;
 
 import com.destroystokyo.paper.entity.ai.MobGoals;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.pet.goal.impl.*;
+import gg.mylittleplanet.skyblock.pet.entity.goal.impl.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
