@@ -32,10 +32,12 @@ public class PetEntity {
         final Location targetLoc = playerLoc.clone();
 
         // Try to spawn 2 blocks in front of player
-        targetLoc.add(playerLoc.getDirection().multiply(2));
+        targetLoc.add(playerLoc.getDirection().normalize().multiply(2));
 
-        // Set yaw to face the player
-        targetLoc.setYaw(calculateYawToFaceLocation(targetLoc, playerLoc));
+        // Set the correct yaw to face the player (opposite of player's direction)
+        float yaw = playerLoc.getYaw() - 180;
+        if (yaw < 0) yaw += 360;
+        targetLoc.setYaw(yaw);
 
         // Check if the location in front is safe
         if (isSafeLocation(targetLoc))
@@ -76,17 +78,20 @@ public class PetEntity {
     }
 
     private static float calculateYawToFaceLocation(Location from, Location to) {
+        // Calculate direction vector components
         final double dx = to.getX() - from.getX();
         final double dz = to.getZ() - from.getZ();
 
-        double yaw = Math.atan2(dz, dx);
-        yaw = yaw * (180 / Math.PI);
-        yaw += 90;
+        // Calculate angle in radians and convert to degrees
+        double yaw = Math.toDegrees(Math.atan2(dz, dx));
 
+        // Adjust to Minecraft's yaw system (90 degrees off and inverted)
+        yaw = yaw + 90;
+
+        // Normalize to 0-360 range
         while (yaw < 0) yaw += 360;
         while (yaw > 360) yaw -= 360;
 
         return (float) yaw;
-
     }
 }
