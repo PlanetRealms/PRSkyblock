@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.leaderboard.gui;
+package gg.mylittleplanet.skyblock.leaderboard.gui;
 
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
@@ -9,9 +9,12 @@ import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
-import gg.mylittleplanet.skyblock.player.leaderboard.PlayerLeaderboardEntry;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -35,6 +38,8 @@ public class PlayerLeaderboardGUI extends ChestGui {
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 4, this.pattern);
     protected final OutlinePane outlinePane = new OutlinePane(2, 1, 5, 2, Pane.Priority.LOW);
 
+    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+
     private final @NotNull MLPPlayer player;
     private final @NotNull MLPEconomyType economyType;
     public PlayerLeaderboardGUI(@NotNull MLPPlayer player, @NotNull MLPEconomyType economyType) {
@@ -54,18 +59,19 @@ public class PlayerLeaderboardGUI extends ChestGui {
                 MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
                         new PlayerLeaderboardGUI(this.player, this.economyType.next()).show(event.getWhoClicked())))));
 
+        final @NotNull LeaderboardType leaderboard = PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(this.economyType);
         int place = 1;
-        final List<PlayerLeaderboardEntry> entries = MLPSkyblock.INSTANCE.getPlayerLeaderboardManager().getLeaderboard(this.economyType);
+        final List<LeaderboardEntry> entries = this.leaderboardManager.getLeaderboard(leaderboard);
 
-        for (PlayerLeaderboardEntry entry : entries) {
+        for (LeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == 10) break;
 
             this.outlinePane.addItem(new GuiItem(this.getEntry(entry, place)));
             place++;
         }
 
-        final PlayerLeaderboardEntry entry = PlayerLeaderboardEntry.from(this.player, this.economyType);
-        place = entries.indexOf(entry) + 1;
+        final LeaderboardEntry entry = LeaderboardEntry.fromPlayer(this.player, this.economyType);
+        place = this.leaderboardManager.getIndex(leaderboard, entry) + 1;
 
         this.patternPane.bindItem('3', new GuiItem(this.getEntry(entry, place)));
 
@@ -73,11 +79,11 @@ public class PlayerLeaderboardGUI extends ChestGui {
         this.addPane(this.outlinePane);
     }
 
-    private @NotNull ItemStack getEntry(@NotNull PlayerLeaderboardEntry entry, int place) {
+    private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
         return PlayerConfig.Leaderboard.PLAYER_ENTRY.setTagResolvers(
-                Placeholder.parsed("player", entry.playerName()),
-                Placeholder.parsed("points", entry.amount() + ""),
+                Placeholder.parsed("player", entry.name()),
+                Placeholder.parsed("points", entry.value() + ""),
                 Placeholder.parsed("place", place + "")
-        ).builder().buildToSkull(entry.playerId());
+        ).builder().buildToSkull(entry.uniqueId());
     }
 }

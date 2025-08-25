@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.data;
 import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
+import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
@@ -74,15 +75,14 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    public @NotNull List<PlanetData> getPlanetLeaderboard() {
-        return this.getDatastore().find(
-                        PlanetData.class,
-                        new FindOptions()
-                                .projection()
-                                .include("points")
-                                .sort(Sort.descending("points.totalPoints"))
-                )
-                .stream()
-                .toList();
+    public @NotNull List<@NotNull PlanetData> getPlanetLeaderboard() {
+        try (MorphiaCursor<PlanetData> iterator = this.getDatastore().find(
+                PlanetData.class,
+                new FindOptions()
+                        .projection()
+                        .include("points")
+                        .sort(Sort.descending("points.totalPoints"))).iterator()) {
+            return iterator.toList();
+        }
     }
 }
