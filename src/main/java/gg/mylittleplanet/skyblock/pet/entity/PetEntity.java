@@ -23,6 +23,7 @@ public class PetEntity {
         });
     }
 
+    // FIXME still needs to be improved
     // First tries to place the pet 3 blocks in front of the player based on horizontal direction
     // If that fails, searches in a spiral pattern for a safe location
     // If still no safe spot, checks for air above the player for flying
@@ -115,6 +116,7 @@ public class PetEntity {
         return !(Math.abs(location.getY() - owner.getLocation().getY()) > 5);
     }
 
+    // FIXME incorrect and needs to be fixed
     private static float calculateYawToFaceLocation(Location from, Location to) {
         // Calculate direction vector components
         final double dx = to.getX() - from.getX();
