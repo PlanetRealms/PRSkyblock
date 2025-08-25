@@ -76,19 +76,17 @@ public class PetEntity {
     }
 
     private static float calculateYawToFaceLocation(Location from, Location to) {
-        // Calculate direction vector
         final double dx = to.getX() - from.getX();
         final double dz = to.getZ() - from.getZ();
 
-        // Convert to yaw (in degrees)
         double yaw = Math.atan2(dz, dx);
         yaw = yaw * (180 / Math.PI);
-        yaw += 90; // Adjust to Minecraft's coordinate system
+        yaw += 90;
 
-        // Normalize yaw
         while (yaw < 0) yaw += 360;
         while (yaw > 360) yaw -= 360;
 
         return (float) yaw;
+
     }
 }

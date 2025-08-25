@@ -15,8 +15,6 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public class PlayerPetInstance {
-    public static PlayerPetInstance TEST;
-
     private final @NotNull Mob mob;
     private final @NotNull MLPPlayer player;
     private final @NotNull ActiveModel activeModel;
@@ -35,11 +33,6 @@ public class PlayerPetInstance {
 
         activeModel.getAnimationHandler().playAnimation("wave", 0, 0, 1, false);
 
-//        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.timer(MLPSkyblock.INSTANCE, 5, 5, ctx -> {
-//            System.out.println("RUNNING = " + Bukkit.getServer().getMobGoals().getRunningGoals(mob) + " | " + activeModel.getAnimationHandler().getAnimations());
-//        }));
-
-        TEST = petInstance;
         return petInstance;
     }
 }

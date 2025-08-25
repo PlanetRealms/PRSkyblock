@@ -10,6 +10,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
@@ -23,8 +24,13 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
     private boolean isMoving = false;
     private int movementCooldown = 0;
     private int movementDuration = 0;
+    private boolean animationStopped = false;
+    private Location currentTarget = null;
     private static final double MAX_WANDER_DISTANCE = 5.0;
     private static final double MOVEMENT_SPEED = 0.5;
+    private static final double PLAYER_AVOIDANCE_RADIUS = 2.5;
+    private static final int PATH_CHECK_INTERVAL = 5; // Check path validity every 5 ticks
+    private int pathCheckCounter = 0;
 
     public PetIdleGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
@@ -42,6 +48,7 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         animationHandler.playAnimation("idle", 0, 0, 1, false);
         // Initialize with a cooldown before first movement
         movementCooldown = random.nextInt(100) + 100; // 5-10 seconds before first movement
+        animationStopped = false;
     }
 
     @Override
@@ -51,15 +58,24 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         if (owner == null) return;
 
         if (isMoving) {
+            pathCheckCounter++;
+
+            // Check if we've reached the target or if the path is blocked by the player
+            if (pathCheckCounter >= PATH_CHECK_INTERVAL) {
+                pathCheckCounter = 0;
+
+                if (isPathBlockedByPlayer(mob, currentTarget, owner) ||
+                        (currentTarget != null && mob.getLocation().distanceSquared(currentTarget) < 0.5)) {
+                    // Stop movement if path is blocked by player or we've reached the target
+                    stopMoving(mob);
+                    return;
+                }
+            }
+
             // Handle ongoing movement
             movementDuration--;
             if (movementDuration <= 0) {
-                // Stop movement
-                mob.getPathfinder().stopPathfinding();
-                animationHandler.stopAnimation("walking");
-                animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
-                isMoving = false;
-                movementCooldown = random.nextInt(200) + 100; // 5-15 seconds until next movement
+                stopMoving(mob);
             }
         } else {
             // Check if we should start moving
@@ -70,12 +86,14 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
                 if (distanceToOwner < 10.0) {
                     // Find a random position to move to
                     final Location targetLocation = findRandomMovePosition(owner, mob);
-                    if (targetLocation != null) {
+                    if (targetLocation != null && !isPathBlockedByPlayer(mob, targetLocation, owner)) {
                         // Start moving
                         animationHandler.stopAnimation("idle");
                         animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
                         mob.getPathfinder().moveTo(targetLocation, MOVEMENT_SPEED);
                         isMoving = true;
+                        animationStopped = false;
+                        currentTarget = targetLocation;
                         movementDuration = random.nextInt(60) + 40; // Move for 2-5 seconds
                     } else {
                         // Couldn't find valid position, try again soon
@@ -89,15 +107,56 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         }
     }
 
+    private void stopMoving(Mob mob) {
+        // Stop movement
+        mob.getPathfinder().stopPathfinding();
+
+        // Ensure animation is stopped only once
+        if (!animationStopped) {
+            animationHandler.stopAnimation("walking");
+            animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+            animationStopped = true;
+        }
+
+        isMoving = false;
+        currentTarget = null;
+        movementCooldown = random.nextInt(200) + 100; // 5-15 seconds until next movement
+    }
+
+    private boolean isPathBlockedByPlayer(Mob mob, Location target, Player player) {
+        if (target == null) return false;
+
+        // Simple path intersection check with player position
+        Vector mobPos = mob.getLocation().toVector();
+        Vector targetPos = target.toVector();
+        Vector playerPos = player.getLocation().toVector();
+
+        // Calculate direction vector
+        Vector direction = targetPos.clone().subtract(mobPos).normalize();
+
+        // Distance from mob to target
+        double distanceToTarget = mob.getLocation().distance(target);
+
+        // Check if player is within avoidance radius of the path
+        for (double d = 0; d < distanceToTarget; d += 0.5) {
+            Vector pointOnPath = mobPos.clone().add(direction.clone().multiply(d));
+            if (pointOnPath.distance(playerPos) < PLAYER_AVOIDANCE_RADIUS) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private Location findRandomMovePosition(Player owner, Mob mob) {
         // Get base location (near owner)
         final Location ownerLoc = owner.getLocation();
 
-        // Try to find valid position (up to 5 attempts)
-        for (int i = 0; i < 5; i++) {
+        // Try to find valid position (up to 8 attempts)
+        for (int i = 0; i < 8; i++) {
             // Random angle and distance
             final double angle = random.nextDouble() * 2 * Math.PI;
-            final double distance = random.nextDouble() * MAX_WANDER_DISTANCE;
+            final double distance = 1.0 + (random.nextDouble() * (MAX_WANDER_DISTANCE - 1.0));
 
             // Calculate target position
             final double x = ownerLoc.getX() + Math.cos(angle) * distance;
@@ -106,8 +165,9 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
             // Use the same Y level as the owner to avoid height issues
             final Location targetLoc = new Location(ownerLoc.getWorld(), x, ownerLoc.getY(), z);
 
-            // Check if position is not too far from current position
-            if (targetLoc.distance(mob.getLocation()) < 7.0)
+            // Check if position is not too far from current position and not too close to player
+            if (targetLoc.distance(mob.getLocation()) < 7.0 &&
+                    targetLoc.distance(owner.getLocation()) > PLAYER_AVOIDANCE_RADIUS)
                 return targetLoc;
         }
 
@@ -117,6 +177,8 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
     @Override
     public void stop() {
         final Mob mob = petInstance.getMob();
+
+        // Ensure animations are properly stopped
         animationHandler.stopAnimation("idle");
         animationHandler.stopAnimation("walking");
 
@@ -125,6 +187,8 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
             mob.getPathfinder().stopPathfinding();
 
         isMoving = false;
+        animationStopped = true;
+        currentTarget = null;
     }
 
     @Override
