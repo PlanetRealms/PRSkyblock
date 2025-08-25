@@ -33,7 +33,7 @@ public class PetEntity {
         final Location targetLoc = playerLoc.clone();
 
         // Get the player's direction but ignore vertical component
-        Vector horizontalDirection = new Vector(
+        final Vector horizontalDirection = new Vector(
                 playerLoc.getDirection().getX(),
                 0,
                 playerLoc.getDirection().getZ()
@@ -92,8 +92,8 @@ public class PetEntity {
             return false;
 
         // Check if there's a solid block below to stand on within a reasonable distance
-        Location below = location.clone();
-        int maxDropDistance = 3; // Maximum blocks the pet can drop down
+        final Location below = location.clone();
+        final int maxDropDistance = 3; // Maximum blocks the pet can drop down
         boolean foundSolidGround = false;
 
         for (int i = 0; i <= maxDropDistance; i++) {
