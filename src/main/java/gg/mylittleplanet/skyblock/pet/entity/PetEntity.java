@@ -13,23 +13,82 @@ public class PetEntity {
 
     public static @NotNull Mob spawnNew(@NotNull Player owner) {
         final Location location = getLocation(owner);
-        final Pig pig = location.getWorld().spawn(location, Pig.class, CreatureSpawnEvent.SpawnReason.CUSTOM, entity -> {
+        return location.getWorld().spawn(location, Pig.class, CreatureSpawnEvent.SpawnReason.CUSTOM, entity -> {
             entity.setInvulnerable(true);
             entity.setSilent(true);
             entity.setBaby();
             entity.setInvisible(true);
             entity.setCollidable(false);
         });
-
-        return pig;
     }
 
-    // FIXME change
-    // spawn the pet in the direction the player is facing
+    // First tries to place the pet in front of the player
+    // If that fails, searches in a spiral pattern for a safe location
+    // If still no safe spot, checks for air above the player for flying
+    // Falls back to the player's location as a last resort
+    // Ensures the pet faces the player from any position
     private static Location getLocation(@NotNull Player owner) {
-        final Location loc = owner.getLocation().clone();
-//        loc.add(loc.getDirection().multiply(3));
-//        loc.setYaw(loc.getYaw() + 180);
-        return loc;
+        final Location playerLoc = owner.getLocation().clone();
+        final Location targetLoc = playerLoc.clone();
+
+        // Try to spawn 2 blocks in front of player
+        targetLoc.add(playerLoc.getDirection().multiply(2));
+
+        // Set yaw to face the player
+        targetLoc.setYaw(calculateYawToFaceLocation(targetLoc, playerLoc));
+
+        // Check if the location in front is safe
+        if (isSafeLocation(targetLoc))
+            return targetLoc;
+
+        // Try several positions in a spiral pattern around the player
+        for (int radius = 1; radius <= 3; radius++) {
+            for (int degrees = 0; degrees < 360; degrees += 45) {
+                final double radians = Math.toRadians(degrees);
+                final double x = Math.cos(radians) * radius;
+                final double z = Math.sin(radians) * radius;
+
+                final Location potential = playerLoc.clone().add(x, 0, z);
+                potential.setYaw(calculateYawToFaceLocation(potential, playerLoc));
+
+                if (isSafeLocation(potential))
+                    return potential;
+            }
+        }
+
+        // Check if there's air above/around the player - pet can fly
+        for (int y = 1; y <= 2; y++) {
+            final Location abovePlayer = playerLoc.clone().add(0, y, 0);
+            if (abovePlayer.getBlock().isPassable()) {
+                abovePlayer.setYaw(calculateYawToFaceLocation(abovePlayer, playerLoc));
+                return abovePlayer;
+            }
+        }
+
+        // Worst case: return player's location
+        return playerLoc.clone();
+    }
+
+    private static boolean isSafeLocation(Location location) {
+        // Check if the blocks at and above the location are passable
+        return location.getBlock().isPassable() &&
+                location.clone().add(0, 1, 0).getBlock().isPassable();
+    }
+
+    private static float calculateYawToFaceLocation(Location from, Location to) {
+        // Calculate direction vector
+        final double dx = to.getX() - from.getX();
+        final double dz = to.getZ() - from.getZ();
+
+        // Convert to yaw (in degrees)
+        double yaw = Math.atan2(dz, dx);
+        yaw = yaw * (180 / Math.PI);
+        yaw += 90; // Adjust to Minecraft's coordinate system
+
+        // Normalize yaw
+        while (yaw < 0) yaw += 360;
+        while (yaw > 360) yaw -= 360;
+
+        return (float) yaw;
     }
 }

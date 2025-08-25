@@ -5,6 +5,7 @@ import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -19,10 +20,14 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private final double normalSpeed;
     private final double sprintSpeed;
     private final float teleportDistance;
+    private static final double MIN_DISTANCE = 3.2; // Minimum distance to keep from player
+    private static final double MAX_DISTANCE = 4.3; // Distance at which to start following
 
     // Animation state tracking
     private boolean wasMoving = false;
     private double lastSpeed = 0.0;
+    private boolean isMoving = false;
+    private int pathUpdateCounter = 0;
 
     public PetFollowPlayerGoal(@NotNull PlayerPetInstance petInstance, double normalSpeed, double sprintSpeed, float teleportDistance) {
         this.petInstance = petInstance;
@@ -39,7 +44,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         final Mob mob = petInstance.getMob();
         final double distance = mob.getLocation().distance(owner.getLocation());
-        return distance > 2.5; // Start following if more than 2.5 blocks away
+        return distance > MAX_DISTANCE; // Start following if more than maxDistance blocks away
     }
 
     @Override
@@ -49,6 +54,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         animationHandler.stopAnimation("idle");
         animationHandler.playAnimation("looking_around", 0, 0, 1, false);
         wasMoving = true;
+        isMoving = true;
     }
 
     @Override
@@ -58,35 +64,103 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         final Mob mob = petInstance.getMob();
         final double distance = mob.getLocation().distance(owner.getLocation());
-
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
 
         // Teleport if too far away
         if (distance > teleportDistance) {
-            mob.teleport(owner.getLocation());
-            animationHandler.stopAnimation("walking");
-            animationHandler.stopAnimation("walking_sprint");
+            // Teleport to a position near the player, not directly on them
+            mob.teleport(this.calculatePositionNearPlayer(owner, MIN_DISTANCE + 0.5));
+            this.updateAnimationState(false, animationHandler);
             return;
         }
 
-        // Determine movement speed based on distance
-        final double speed = distance > 8.0 ? sprintSpeed : normalSpeed;
-        System.out.println("SPEED = " + speed);
+        // Update path more frequently to follow player's movement
+        pathUpdateCounter++;
+        if (pathUpdateCounter >= 5) { // Update path every 5 ticks (0.25 seconds)
+            pathUpdateCounter = 0;
 
-        // Handle walking vs sprinting animations
-        if (speed != lastSpeed) {
+            // Recalculate whether we should be moving
+            boolean shouldMove = distance > MIN_DISTANCE;
+
+            // If we need to switch movement state
+            if (shouldMove != isMoving) {
+                isMoving = shouldMove;
+                this.updateAnimationState(shouldMove, animationHandler);
+            }
+
+            if (shouldMove) {
+                final double speed = distance > 8.0 ? sprintSpeed : normalSpeed;
+                boolean correctAnimationPlaying = (speed == sprintSpeed)
+                        ? animationHandler.isPlayingAnimation("walking_sprint")
+                        : animationHandler.isPlayingAnimation("walking");
+
+                if (!correctAnimationPlaying || speed != lastSpeed) {
+                    animationHandler.stopAnimation("walking");
+                    animationHandler.stopAnimation("walking_sprint");
+                    if (speed == sprintSpeed) {
+                        animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
+                    } else {
+                        animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+                    }
+                    lastSpeed = speed;
+                }
+
+                mob.getPathfinder().moveTo(owner, speed);
+            } else {
+                mob.getPathfinder().stopPathfinding();
+                // Optionally, ensure idle animation also always plays when stopped
+            }
+        }
+    }
+
+    private void updateAnimationState(boolean moving, AnimationHandler animationHandler) {
+        if (moving && !wasMoving) {
+            // Start moving
+            animationHandler.stopAnimation("idle");
+            double speed = lastSpeed == sprintSpeed ? sprintSpeed : normalSpeed;
             if (speed == sprintSpeed) {
-                animationHandler.forceStopAllAnimations();
                 animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
             } else {
-                animationHandler.forceStopAllAnimations();
                 animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
             }
-            lastSpeed = speed;
+            wasMoving = true;
+        } else if (!moving && wasMoving) {
+            // Stop moving
+            animationHandler.stopAnimation("walking");
+            animationHandler.stopAnimation("walking_sprint");
+            animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+            wasMoving = false;
+        }
+    }
+
+    /**
+     * Calculates a position near the player at the specified distance
+     */
+    private Location calculatePositionNearPlayer(Player player, double targetDistance) {
+        final Location playerLoc = player.getLocation();
+        final Location petLoc = petInstance.getMob().getLocation();
+
+        // Calculate direction vector from player to pet
+        double dirX = petLoc.getX() - playerLoc.getX();
+        double dirZ = petLoc.getZ() - playerLoc.getZ();
+
+        // Normalize the direction vector
+        final double length = Math.sqrt(dirX * dirX + dirZ * dirZ);
+        if (length < 0.1) {
+            // If too close or same position, pick a random direction
+            double angle = Math.random() * 2 * Math.PI;
+            dirX = Math.cos(angle);
+            dirZ = Math.sin(angle);
+        } else {
+            dirX /= length;
+            dirZ /= length;
         }
 
-        // Move towards owner
-        mob.getPathfinder().moveTo(owner, speed);
+        // Calculate new position at the target distance
+        final double newX = playerLoc.getX() + dirX * targetDistance;
+        final double newZ = playerLoc.getZ() + dirZ * targetDistance;
+
+        return new Location(playerLoc.getWorld(), newX, playerLoc.getY(), newZ);
     }
 
     @Override
@@ -96,8 +170,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // Stop movement animations when goal ends
         animationHandler.stopAnimation("walking");
         animationHandler.stopAnimation("walking_sprint");
+        animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
 
         wasMoving = false;
+        isMoving = false;
     }
 
     @Override
@@ -107,7 +183,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         final Mob mob = petInstance.getMob();
         final double distance = mob.getLocation().distance(owner.getLocation());
-        return distance > 1.5; // Continue until very close
+        return distance > MIN_DISTANCE || isMoving; // Continue until reaching minimum distance
     }
 
     @Override
