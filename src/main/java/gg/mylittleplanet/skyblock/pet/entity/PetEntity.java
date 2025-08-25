@@ -6,6 +6,7 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 @UtilityClass
@@ -22,7 +23,7 @@ public class PetEntity {
         });
     }
 
-    // First tries to place the pet in front of the player
+    // First tries to place the pet 3 blocks in front of the player based on horizontal direction
     // If that fails, searches in a spiral pattern for a safe location
     // If still no safe spot, checks for air above the player for flying
     // Falls back to the player's location as a last resort
@@ -31,8 +32,18 @@ public class PetEntity {
         final Location playerLoc = owner.getLocation().clone();
         final Location targetLoc = playerLoc.clone();
 
-        // Try to spawn 2 blocks in front of player
-        targetLoc.add(playerLoc.getDirection().normalize().multiply(2));
+        // Get the player's direction but ignore vertical component
+        Vector horizontalDirection = new Vector(
+                playerLoc.getDirection().getX(),
+                0,
+                playerLoc.getDirection().getZ()
+        ).normalize();
+
+        // Try to spawn 3 blocks in front of player (horizontal direction only)
+        targetLoc.add(horizontalDirection.multiply(3));
+
+        // Make sure the location is at the same Y level as the player
+        targetLoc.setY(playerLoc.getY());
 
         // Set the correct yaw to face the player (opposite of player's direction)
         float yaw = playerLoc.getYaw() - 180;
@@ -40,7 +51,7 @@ public class PetEntity {
         targetLoc.setYaw(yaw);
 
         // Check if the location in front is safe
-        if (isSafeLocation(targetLoc))
+        if (isSafeLocation(owner, targetLoc))
             return targetLoc;
 
         // Try several positions in a spiral pattern around the player
@@ -53,7 +64,7 @@ public class PetEntity {
                 final Location potential = playerLoc.clone().add(x, 0, z);
                 potential.setYaw(calculateYawToFaceLocation(potential, playerLoc));
 
-                if (isSafeLocation(potential))
+                if (isSafeLocation(owner, potential))
                     return potential;
             }
         }
@@ -61,7 +72,7 @@ public class PetEntity {
         // Check if there's air above/around the player - pet can fly
         for (int y = 1; y <= 2; y++) {
             final Location abovePlayer = playerLoc.clone().add(0, y, 0);
-            if (abovePlayer.getBlock().isPassable()) {
+            if (isSafeLocation(owner, abovePlayer)) {
                 abovePlayer.setYaw(calculateYawToFaceLocation(abovePlayer, playerLoc));
                 return abovePlayer;
             }
@@ -71,10 +82,37 @@ public class PetEntity {
         return playerLoc.clone();
     }
 
-    private static boolean isSafeLocation(Location location) {
-        // Check if the blocks at and above the location are passable
-        return location.getBlock().isPassable() &&
-                location.clone().add(0, 1, 0).getBlock().isPassable();
+    private static boolean isSafeLocation(Player owner, Location location) {
+        // Check if the block at the location is passable
+        if (!location.getBlock().isPassable())
+            return false;
+
+        // Check if the block above is also passable (for entity height)
+        if (!location.clone().add(0, 1, 0).getBlock().isPassable())
+            return false;
+
+        // Check if there's a solid block below to stand on within a reasonable distance
+        Location below = location.clone();
+        int maxDropDistance = 3; // Maximum blocks the pet can drop down
+        boolean foundSolidGround = false;
+
+        for (int i = 0; i <= maxDropDistance; i++) {
+            below.subtract(0, 1, 0);
+            if (!below.getBlock().isPassable()) {
+                foundSolidGround = true;
+                break;
+            }
+        }
+
+        if (!foundSolidGround)
+            return false;
+
+        // Make sure location is not too far above the player (max 5 blocks)
+        if (location.getY() > location.getWorld().getHighestBlockYAt(location) + 5)
+            return false;
+
+        // Check that the Y difference from player isn't too extreme
+        return !(Math.abs(location.getY() - owner.getLocation().getY()) > 5);
     }
 
     private static float calculateYawToFaceLocation(Location from, Location to) {
