@@ -5,7 +5,6 @@ import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
-import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -72,25 +71,16 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         // Determine movement speed based on distance
         final double speed = distance > 8.0 ? sprintSpeed : normalSpeed;
+        System.out.println("SPEED = " + speed);
 
         // Handle walking vs sprinting animations
         if (speed != lastSpeed) {
-            if (speed >= 0.3) {
+            if (speed == sprintSpeed) {
                 animationHandler.forceStopAllAnimations();
-                System.out.println("PLAY ANIMATION = " + animationHandler.getAnimations());
-                animationHandler.playAnimation("walking_sprint", 0, 0, 1, true);
-                System.out.println("PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
-                INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 5, ctx -> {
-                    System.out.println("LATER PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
-                }));
+                animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
             } else {
-                System.out.println("PLAY SPRINTING ANIMATION = " + animationHandler.getAnimations());
                 animationHandler.forceStopAllAnimations();
-                animationHandler.playAnimation("walking", 0, 0, 1, true);
-                System.out.println("PLAY WALKING ANIMATION = " + animationHandler.getAnimations());
-                INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 5, ctx -> {
-                    System.out.println("LATER PLAY WALKING ANIMATION = " + animationHandler.getAnimations());
-                }));
+                animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
             }
             lastSpeed = speed;
         }
