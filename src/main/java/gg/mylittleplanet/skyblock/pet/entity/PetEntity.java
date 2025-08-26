@@ -34,7 +34,6 @@ public class PetEntity {
     // Ensures the pet faces the player from any position
     private static Location getLocation(@NotNull Player owner) {
         final Location playerLoc = owner.getLocation().clone();
-        final Location targetLoc = playerLoc.clone();
         System.out.println("[PetEntity] Player location: " + formatLocation(playerLoc));
 
         // Get the player's direction but ignore vertical component
@@ -45,42 +44,46 @@ public class PetEntity {
         ).normalize();
         System.out.println("[PetEntity] Player horizontal direction: " + horizontalDirection);
 
-        // Try to spawn 3 blocks in front of player (horizontal direction only)
-        targetLoc.add(horizontalDirection.multiply(3));
+        // Try different distances in front of the player (from 3 blocks down to 1)
+        for (int distance = 3; distance >= 1; distance--) {
+            Location targetLoc = playerLoc.clone();
+            Vector directionVector = horizontalDirection.clone().multiply(distance);
+            targetLoc.add(directionVector);
 
-        // Make sure the location is at the same Y level as the player
-        targetLoc.setY(playerLoc.getY());
+            // Make sure the location is at the same Y level as the player
+            targetLoc.setY(playerLoc.getY());
 
-        // Set the correct yaw to face the player (opposite of player's direction)
-        float yaw = playerLoc.getYaw() - 180;
-        if (yaw < 0) yaw += 360;
-        targetLoc.setYaw(yaw);
-        System.out.println("[PetEntity] Initial target location (3 blocks in front): " + formatLocation(targetLoc));
+            // Set the correct yaw to face the player (opposite of player's direction)
+            float yaw = playerLoc.getYaw() - 180;
+            if (yaw < 0) yaw += 360;
+            targetLoc.setYaw(yaw);
 
-        // Check if the location in front is safe
-        boolean isSafe = isSafeLocation(owner, targetLoc);
-        System.out.println("[PetEntity] Front location safe? " + isSafe);
-        if (isSafe)
-            return targetLoc;
+            System.out.println("[PetEntity] Checking " + distance + " blocks in front: " + formatLocation(targetLoc));
 
-        // Check one block up from initial position
-        final Location upPosition = targetLoc.clone().add(0, 1, 0);
-        System.out.println("[PetEntity] Checking one block up: " + formatLocation(upPosition));
-        if (isSafeLocation(owner, upPosition)) {
-            System.out.println("[PetEntity] Found safe location one block up!");
-            // Adjust the Y position to be directly above solid ground
-            adjustLocationToGround(upPosition);
-            return upPosition;
-        }
+            // Check if the location is safe
+            if (isSafeLocation(owner, targetLoc)) {
+                System.out.println("[PetEntity] Found safe location at distance " + distance);
+                adjustLocationToGround(targetLoc);
+                return targetLoc;
+            }
 
-        // Check one block down from initial position
-        final Location downPosition = targetLoc.clone().add(0, -1, 0);
-        System.out.println("[PetEntity] Checking one block down: " + formatLocation(downPosition));
-        if (isSafeLocation(owner, downPosition)) {
-            System.out.println("[PetEntity] Found safe location one block down!");
-            // Adjust the Y position to be directly above solid ground
-            adjustLocationToGround(downPosition);
-            return downPosition;
+            // Check one block up from this position
+            Location upPosition = targetLoc.clone().add(0, 1, 0);
+            System.out.println("[PetEntity] Checking one block up at distance " + distance + ": " + formatLocation(upPosition));
+            if (isSafeLocation(owner, upPosition)) {
+                System.out.println("[PetEntity] Found safe location one block up at distance " + distance);
+                adjustLocationToGround(upPosition);
+                return upPosition;
+            }
+
+            // Check one block down from this position
+            Location downPosition = targetLoc.clone().add(0, -1, 0);
+            System.out.println("[PetEntity] Checking one block down at distance " + distance + ": " + formatLocation(downPosition));
+            if (isSafeLocation(owner, downPosition)) {
+                System.out.println("[PetEntity] Found safe location one block down at distance " + distance);
+                adjustLocationToGround(downPosition);
+                return downPosition;
+            }
         }
 
         // Try several positions in a spiral pattern around the player
@@ -99,7 +102,6 @@ public class PetEntity {
 
                 if (isSafeLocation(owner, potential)) {
                     System.out.println("[PetEntity] Found safe spiral location!");
-                    // Adjust the Y position to be directly above solid ground
                     adjustLocationToGround(potential);
                     return potential;
                 }
