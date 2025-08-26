@@ -18,10 +18,13 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
     private final double normalSpeed;
-    private final double sprintSpeed;
+    private final double baseSprintSpeed;
     private final float teleportDistance;
     private static final double MIN_DISTANCE = 3.2; // Minimum distance to keep from player
     private static final double MAX_DISTANCE = 4.3; // Distance at which to start following
+    private static final double SPRINT_THRESHOLD = 8.0; // Distance at which to start sprinting
+    private static final double MAX_SPRINT_DISTANCE = 16.0; // Distance at which sprint reaches max speed
+    private static final double MAX_SPEED_MULTIPLIER = 1.5; // Maximum multiplier for sprint speed
 
     // Animation state tracking
     private boolean wasMoving = false;
@@ -32,7 +35,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     public PetFollowPlayerGoal(@NotNull PlayerPetInstance petInstance, double normalSpeed, double sprintSpeed, float teleportDistance) {
         this.petInstance = petInstance;
         this.normalSpeed = normalSpeed;
-        this.sprintSpeed = sprintSpeed;
+        this.baseSprintSpeed = sprintSpeed;
         this.teleportDistance = teleportDistance;
     }
 
@@ -89,15 +92,16 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             }
 
             if (shouldMove) {
-                final double speed = distance > 8.0 ? sprintSpeed : normalSpeed;
-                boolean correctAnimationPlaying = (speed == sprintSpeed)
+                // Calculate dynamic speed based on distance
+                final double speed = calculateDynamicSpeed(distance);
+                boolean correctAnimationPlaying = (speed > normalSpeed)
                         ? animationHandler.isPlayingAnimation("walking_sprint")
                         : animationHandler.isPlayingAnimation("walking");
 
-                if (!correctAnimationPlaying || speed != lastSpeed) {
+                if (!correctAnimationPlaying || Math.abs(speed - lastSpeed) > 0.1) {
                     animationHandler.stopAnimation("walking");
                     animationHandler.stopAnimation("walking_sprint");
-                    if (speed == sprintSpeed) {
+                    if (speed > normalSpeed) {
                         animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
                     } else {
                         animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
@@ -113,12 +117,26 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         }
     }
 
+    /**
+     * Calculates a dynamic speed based on distance from the player
+     */
+    private double calculateDynamicSpeed(double distance) {
+        if (distance <= SPRINT_THRESHOLD) {
+            return normalSpeed;
+        } else {
+            // Calculate a multiplier between 1.0 and MAX_SPEED_MULTIPLIER based on distance
+            double distanceFactor = Math.min(1.0, (distance - SPRINT_THRESHOLD) / (MAX_SPRINT_DISTANCE - SPRINT_THRESHOLD));
+            double multiplier = 1.0 + distanceFactor * (MAX_SPEED_MULTIPLIER - 1.0);
+            return baseSprintSpeed * multiplier;
+        }
+    }
+
     private void updateAnimationState(boolean moving, AnimationHandler animationHandler) {
         if (moving && !wasMoving) {
             // Start moving
             animationHandler.stopAnimation("idle");
-            double speed = lastSpeed == sprintSpeed ? sprintSpeed : normalSpeed;
-            if (speed == sprintSpeed) {
+            double speed = lastSpeed > normalSpeed ? baseSprintSpeed : normalSpeed;
+            if (speed > normalSpeed) {
                 animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
             } else {
                 animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
