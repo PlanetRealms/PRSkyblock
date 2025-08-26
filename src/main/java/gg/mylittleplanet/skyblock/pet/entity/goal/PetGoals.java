@@ -19,7 +19,7 @@ public class PetGoals {
         final Mob mob = petInstance.getMob();
         final MobGoals mobGoals = Bukkit.getServer().getMobGoals();
         
-        final PetFollowPlayerGoal followGoal = new PetFollowPlayerGoal(petInstance, 0.5, 1, 15.0f);
+        final PetFollowPlayerGoal followGoal = new PetFollowPlayerGoal(petInstance, 0.5, 1, 25.0f);
         final PetSleepGoal sleepGoal = new PetSleepGoal(petInstance);
         final PetWaveGoal waveGoal = new PetWaveGoal(petInstance, 5.0, 60);
         final PetLookAroundGoal lookGoal = new PetLookAroundGoal(petInstance);
