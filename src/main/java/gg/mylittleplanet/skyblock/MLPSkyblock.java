@@ -26,6 +26,8 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.gui.InventoryConfigManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -35,8 +37,6 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardManager;
-import gg.mylittleplanet.skyblock.planet.leaderboard.hologram.PlanetLeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -45,8 +45,6 @@ import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import gg.mylittleplanet.skyblock.player.leaderboard.PlayerLeaderboardManager;
-import gg.mylittleplanet.skyblock.player.leaderboard.hologram.PlayerLeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
@@ -135,13 +133,11 @@ public final class MLPSkyblock extends JavaPlugin {
     private TradeManager tradeManager;
     private TradeRequestManager tradeRequestManager;
     private ChatManager chatManager;
-    private PlanetLeaderboardManager planetLeaderboardManager;
-    private PlayerLeaderboardManager playerLeaderboardManager;
     private BoosterManager boosterManager;
     private InventoryConfigManager inventoryConfigManager;
     private SkillManager skillManager;
-    private PlanetLeaderboardHologramManager planetLeaderboardHologramManager;
-    private PlayerLeaderboardHologramManager playerLeaderboardHologramManager;
+    private LeaderboardManager leaderboardManager;
+    private LeaderboardHologramManager leaderboardHologramManager;
 
     @Override
     public void onLoad() {
@@ -274,13 +270,11 @@ public final class MLPSkyblock extends JavaPlugin {
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
         this.chatManager = new ChatManager();
-        this.planetLeaderboardManager = new PlanetLeaderboardManager();
-        this.playerLeaderboardManager = new PlayerLeaderboardManager();
         this.boosterManager = new BoosterManager(this, mongoDatastore);
         this.inventoryConfigManager = new InventoryConfigManager(this, dataSavingManager, gson);
         this.skillManager = new SkillManager(this, dataSavingManager, gson);
-        this.planetLeaderboardHologramManager = new PlanetLeaderboardHologramManager(this, dataSavingManager, gson);
-        this.playerLeaderboardHologramManager = new PlayerLeaderboardHologramManager(this, dataSavingManager, gson);
+        this.leaderboardManager = new LeaderboardManager();
+        this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -355,10 +349,8 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadAllPlayerNames();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-            this.planetLeaderboardManager.loadAction();
-            this.playerLeaderboardManager.loadAction();
-            this.planetLeaderboardHologramManager.loadAction(false);
-            this.playerLeaderboardHologramManager.loadAction(false);
+            this.leaderboardManager.loadAction();
+            this.leaderboardHologramManager.loadAction(false);
         }));
     }
 
@@ -367,7 +359,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetDataManager.saveAction();
         this.playerManager.saveAction();
         this.boosterManager.saveAction();
-        this.planetLeaderboardHologramManager.saveAction();
-        this.playerLeaderboardHologramManager.saveAction();
+        this.leaderboardHologramManager.saveAction();
     }
 }

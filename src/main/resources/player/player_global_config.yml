@@ -8,9 +8,3 @@ leaderboard:
   change-currency:
     material: EMERALD
     display: "<yellow>Currency: <currency>"
-  hologram:
-    header:
-      - "<gold><bold>Top Players</bold> <gray><italic>(<currency>)"
-      - ""
-    entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
-    no-entry: "<dark_gray>#<place>. ------"

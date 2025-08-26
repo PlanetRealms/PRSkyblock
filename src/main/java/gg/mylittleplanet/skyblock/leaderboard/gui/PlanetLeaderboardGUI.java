@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.leaderboard.gui;
+package gg.mylittleplanet.skyblock.leaderboard.gui;
 
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
@@ -8,9 +8,10 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
-import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardEntry;
-import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -33,7 +34,7 @@ public class PlanetLeaderboardGUI extends ChestGui {
     );
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 4, this.pattern);
     protected final OutlinePane outlinePane = new OutlinePane(2, 1, 5, 2, Pane.Priority.LOW);
-    private final PlanetLeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getPlanetLeaderboardManager();
+    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
 
     private final @Nullable RemotePlanetData data;
     public PlanetLeaderboardGUI(@Nullable RemotePlanetData data) {
@@ -48,8 +49,8 @@ public class PlanetLeaderboardGUI extends ChestGui {
         this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
 
         int place = 1;
-        final List<PlanetLeaderboardEntry> entries = this.leaderboardManager.getSet();
-        for (PlanetLeaderboardEntry entry : entries) {
+        final List<LeaderboardEntry> entries = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS);
+        for (LeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == 10) break;
 
             this.outlinePane.addItem(new GuiItem(this.getEntry(entry, place)));
@@ -57,8 +58,8 @@ public class PlanetLeaderboardGUI extends ChestGui {
         }
 
         if (this.data != null) {
-            final PlanetLeaderboardEntry entry = PlanetLeaderboardEntry.from(this.data);
-            place = entries.indexOf(entry) + 1;
+            final LeaderboardEntry entry = LeaderboardEntry.fromPlanet(this.data);
+            place = this.leaderboardManager.getIndex(LeaderboardType.PLANET_TOTAL_POINTS, entry) + 1;
 
             this.patternPane.bindItem('2', new GuiItem(this.getEntry(entry, place)));
         }
@@ -67,11 +68,11 @@ public class PlanetLeaderboardGUI extends ChestGui {
         this.addPane(this.outlinePane);
     }
 
-    private @NotNull ItemStack getEntry(@NotNull PlanetLeaderboardEntry entry, int place) {
+    private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
         return PlanetGlobalConfig.Leaderboard.PLANET_ENTRY.setTagResolvers(
-                Placeholder.parsed("owner", entry.owner()),
-                Placeholder.parsed("points", entry.planetPoints() + ""),
+                Placeholder.parsed("owner", entry.name()),
+                Placeholder.parsed("points", entry.value() + ""),
                 Placeholder.parsed("place", place + "")
-        ).builder().buildToSkull(entry.planetId());
+        ).builder().buildToSkull(entry.uniqueId());
     }
 }

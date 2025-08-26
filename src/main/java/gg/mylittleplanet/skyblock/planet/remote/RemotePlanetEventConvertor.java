@@ -2,6 +2,9 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
@@ -9,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -21,10 +25,21 @@ import static org.bukkit.event.EventPriority.*;
 @MLPListener
 public class RemotePlanetEventConvertor implements Listener {
     private final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetCreate(PlanetCreateEvent event) {
-        remoteEventBus.post(new RemotePlanetCreateEvent(RemotePlanetData.of(event.getPlanetInstance())));
+        final RemotePlanetData data = RemotePlanetData.of(event.getPlanetInstance());
+
+        this.leaderboardManager.addEntry(LeaderboardType.PLANET_TOTAL_POINTS, LeaderboardEntry.fromPlanet(data));
+        for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
+            final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
+            if (skillType == null) continue;
+
+            this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.fromPlanet(data, skillType));
+        }
+
+        remoteEventBus.post(new RemotePlanetCreateEvent(data));
     }
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)

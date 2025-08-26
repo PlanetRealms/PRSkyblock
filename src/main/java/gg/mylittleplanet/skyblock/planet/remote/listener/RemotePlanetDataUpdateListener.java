@@ -3,11 +3,14 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -16,7 +19,7 @@ import java.util.UUID;
 public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePlanetDataUpdateEvent> {
     private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
-    private final PlanetLeaderboardManager planetLeaderboardManager = MLPSkyblock.INSTANCE.getPlanetLeaderboardManager();
+    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetDataUpdateEvent event) {
@@ -25,8 +28,32 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
 
         final RemotePlanetData data = event.getPlanetData();
         final RemotePlanetData current = this.remotePlanetManager.getPlanetDataByPlanetId(planetId);
-        if (current != null && data.getPoints().getTotalPoints() != current.getPoints().getTotalPoints())
-            this.planetLeaderboardManager.modifyEntry(data);
+        if (current != null) {
+            final int previousPoints = current.getPoints().getTotalPoints();
+            final int newPoints = data.getPoints().getTotalPoints();
+            if (newPoints == previousPoints) return;
+
+            this.leaderboardManager.modifyEntry(
+                    LeaderboardType.PLANET_TOTAL_POINTS,
+                    LeaderboardEntry.fromPlanet(current),
+                    newPoints
+            );
+
+            for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
+                final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
+                if (skillType == null) continue;
+
+                final int previousSkillPoints = current.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
+                final int newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
+                if (previousSkillPoints == newSkillPoints) continue;
+
+                this.leaderboardManager.modifyEntry(
+                        leaderboardType,
+                        LeaderboardEntry.fromPlanet(data, skillType),
+                        newSkillPoints
+                );
+            }
+        }
 
         // update the remote planet data with the new changes
         remotePlanetManager.add(instanceId, event.getPlanetData());

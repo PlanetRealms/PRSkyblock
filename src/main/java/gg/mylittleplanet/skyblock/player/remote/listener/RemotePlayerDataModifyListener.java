@@ -3,7 +3,9 @@ package gg.mylittleplanet.skyblock.player.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
-import gg.mylittleplanet.skyblock.player.leaderboard.PlayerLeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -15,7 +17,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(eventType = RemotePlayerDataModifyEvent.class)
 public class RemotePlayerDataModifyListener implements EventSubscriber<RemotePlayerDataModifyEvent> {
-    private final PlayerLeaderboardManager leaderboardManager = INSTANCE.getPlayerLeaderboardManager();
+    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
@@ -26,9 +28,16 @@ public class RemotePlayerDataModifyListener implements EventSubscriber<RemotePla
         final RemotePlayerData data = event.getData();
 
         if (current != null)
-            for (MLPEconomyType economyType : MLPEconomyType.values())
-                if (current.getBalance(economyType) != data.getBalance(economyType))
-                    this.leaderboardManager.modifyEntry(economyType, data);
+            for (MLPEconomyType economyType : MLPEconomyType.values()) {
+                final long previousBalance = current.getBalance(economyType);
+                final long newBalance = data.getBalance(economyType);
+                if (previousBalance != newBalance)
+                    this.leaderboardManager.modifyEntry(
+                            PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType),
+                            LeaderboardEntry.fromPlayer(current, economyType),
+                            newBalance
+                    );
+            }
 
         this.playerManager.addOnlinePlayer(event.getInstanceId(), data);
     }

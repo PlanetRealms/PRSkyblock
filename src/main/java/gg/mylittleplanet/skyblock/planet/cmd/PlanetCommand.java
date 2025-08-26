@@ -20,7 +20,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.leaderboard.gui.PlanetLeaderboardGUI;
+import gg.mylittleplanet.skyblock.leaderboard.gui.PlanetLeaderboardGUI;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUI;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;

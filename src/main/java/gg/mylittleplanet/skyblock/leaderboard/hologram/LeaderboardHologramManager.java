@@ -1,15 +1,14 @@
-package gg.mylittleplanet.skyblock.player.leaderboard.hologram;
+package gg.mylittleplanet.skyblock.leaderboard.hologram;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.player.leaderboard.task.PlayerLeaderboardRefreshTask;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.data.SavingDataMapManager;
 import gg.mylittleplanet.toolkit.file.FileLoader;
 import lombok.Getter;
-import org.bukkit.Location;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -19,27 +18,37 @@ import java.io.IOException;
 import java.util.List;
 import java.util.logging.Level;
 
-public class PlayerLeaderboardHologramManager extends SavingDataMapManager<PlayerHologramData, PlayerLeaderboardHologram> {
+public class LeaderboardHologramManager extends SavingDataMapManager<LeaderboardHologramData, LeaderboardHologram> {
 
     @Getter
-    private final PlayerLeaderboardHologramLinesManager linesManager = new PlayerLeaderboardHologramLinesManager();
-    public PlayerLeaderboardHologramManager(@NotNull JavaPlugin plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
+    private final IHologramPool<LeaderboardHologram> pool = MLPSkyblock.INSTANCE.getHoloEasy().startPool(128, false);
+
+    public LeaderboardHologramManager(@NotNull JavaPlugin plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin,
                 dataSavingManager,
                 gson,
-                new File(plugin.getDataFolder(), "holograms/player.json"),
-                new TypeToken<List<Location>>() {}.getType()
+                new File(plugin.getDataFolder(), "leaderboards/hologram_locations.json"),
+                new TypeToken<List<LeaderboardHologramData>>() {}.getType()
         );
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(new PlayerLeaderboardRefreshTask());
     }
 
     public void updateHolograms() {
         this.linesManager.refresh();
+        this.pool.getHolograms().forEach(LeaderboardHologram::update);
+    }
+
+    @Override
+    public boolean add(@NotNull LeaderboardHologramData key, @NotNull LeaderboardHologram value) {
+        value.show(this.pool);
+        return super.add(key, value);
     }
 
     @Override
     public boolean loadAction(boolean createDefault) {
+        this.linesManager.refresh();
+
         final File file = this.getFile();
         final JavaPlugin plugin = this.getPlugin();
 
@@ -50,9 +59,9 @@ public class PlayerLeaderboardHologramManager extends SavingDataMapManager<Playe
         }
 
         try (FileReader reader = new FileReader(file)) {
-            List<PlayerHologramData> locations = this.getGson().fromJson(reader, this.getMapType());
+            List<LeaderboardHologramData> locations = this.getGson().fromJson(reader, this.getMapType());
             if (locations != null)
-                locations.stream().map(PlayerLeaderboardHologram::new)
+                locations.stream().map(LeaderboardHologram::new)
                         .forEach(hologram -> this.add(hologram.getHologramData(), hologram));
 
             return true;

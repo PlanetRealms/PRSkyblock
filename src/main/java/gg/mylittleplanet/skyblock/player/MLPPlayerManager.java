@@ -5,6 +5,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
+import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
@@ -298,14 +299,13 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard(@NotNull MLPEconomyType economyType) {
         final String name = economyType.name().toLowerCase();
-        return this.getDatastore().find(
-                        MLPPlayer.class,
-                        new FindOptions()
-                                .projection()
-                                .include(name)
-                                .sort(Sort.descending(name))
-                )
-                .stream()
-                .toList();
+        try (MorphiaCursor<MLPPlayer> iterator = this.getDatastore().find(
+                MLPPlayer.class,
+                new FindOptions()
+                        .projection()
+                        .include(name, "playerName")
+                        .sort(Sort.descending(name))).iterator()) {
+            return iterator.toList();
+        }
     }
 }

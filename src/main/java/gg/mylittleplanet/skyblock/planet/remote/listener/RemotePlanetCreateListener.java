@@ -3,19 +3,31 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.leaderboard.PlanetLeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(eventType = RemotePlanetCreateEvent.class)
 public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetCreateEvent> {
     private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
-    private final PlanetLeaderboardManager planetLeaderboardManager = MLPSkyblock.INSTANCE.getPlanetLeaderboardManager();
+    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetCreateEvent event) {
+        final RemotePlanetData data = event.getPlanetData();
+        this.leaderboardManager.addEntry(LeaderboardType.PLANET_TOTAL_POINTS, LeaderboardEntry.fromPlanet(data));
+        for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
+            final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
+            if (skillType == null) continue;
+
+            this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.fromPlanet(data, skillType));
+        }
+
         this.remotePlanetManager.add(event.getInstanceId(), event.getPlanetData());
-        this.planetLeaderboardManager.modifyEntry(event.getPlanetData());
     }
 }
