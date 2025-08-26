@@ -19,20 +19,18 @@ import java.util.UUID;
 public class PetWaveGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
     private final @NotNull AnimationHandler animationHandler;
-    private final double waveDistance;
-    private final int waveDurationTicks;
     private boolean hasWavedOnSpawn = false;
 
     private int waveTimer = 0;
     private Player waveTarget = null;
     private static final int WAVE_COOLDOWN_TICKS = 100;
+    private static final int WAVE_DISTANCE = 5;
+    private static final int WAVE_DURATION_TICKS = 24;
     private final Map<UUID, Long> lastWaveTimes = new HashMap<>();
 
-    public PetWaveGoal(@NotNull PlayerPetInstance petInstance, double waveDistance, int waveDurationTicks) {
+    public PetWaveGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
         this.animationHandler = petInstance.getActiveModel().getAnimationHandler();
-        this.waveDistance = waveDistance;
-        this.waveDurationTicks = waveDurationTicks;
     }
 
     @Override
@@ -50,7 +48,7 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
         final Mob mob = petInstance.getMob();
         // Find nearby players (excluding owner)
         final long currentTime = System.currentTimeMillis();
-        waveTarget = mob.getWorld().getNearbyEntitiesByType(Player.class, mob.getLocation(), waveDistance, waveDistance, waveDistance).stream()
+        waveTarget = mob.getWorld().getNearbyEntitiesByType(Player.class, mob.getLocation(), WAVE_DISTANCE, WAVE_DISTANCE, WAVE_DISTANCE).stream()
                 .filter(player -> !player.equals(owner))
                 .filter(player -> {
                     // Check if we've recently waved at this player
@@ -65,7 +63,7 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        waveTimer = waveDurationTicks;
+        waveTimer = WAVE_DURATION_TICKS;
 
         // Make pet look at the player they're waving to
         if (waveTarget != null) {

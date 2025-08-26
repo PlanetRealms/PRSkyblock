@@ -10,6 +10,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
@@ -18,15 +19,17 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
-    private final double normalSpeed;
-    private final double baseSprintSpeed;
-    private final float teleportDistance;
     private static final double MIN_DISTANCE = 3.2; // Minimum distance to keep from player
     private static final double MAX_DISTANCE = 4.3; // Distance at which to start following
     private static final double SPRINT_THRESHOLD = 8.0; // Distance at which to start sprinting
     private static final double MAX_SPRINT_DISTANCE = 16.0; // Distance at which sprint reaches max speed
     private static final double MAX_SPEED_MULTIPLIER = 1.5; // Maximum multiplier for sprint speed
-    private static final double SWIM_SPEED = 0.4; // Slightly slower in water
+    private static final double SWIM_SPEED = 2;
+    private static final double NORMAL_SPEED = 0.5; // Normal walking speed
+    private static final double SPRINT_SPEED = 1.0; // Base sprinting speed
+    private static final float TELEPORT_DISTANCE = 25.0f; // Distance at which to
+    private static final double VERTICAL_FOLLOW_THRESHOLD = 0.9; // Vertical distance to start swimming up
+    private static final double SWIM_UP_SPEED = 0.3; // Upward speed
 
     // Animation state tracking
     private boolean wasMoving = false;
@@ -38,11 +41,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private boolean isInWater = false;
     private boolean wasInWater = false;
 
-    public PetFollowPlayerGoal(@NotNull PlayerPetInstance petInstance, double normalSpeed, double sprintSpeed, float teleportDistance) {
+    public PetFollowPlayerGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
-        this.normalSpeed = normalSpeed;
-        this.baseSprintSpeed = sprintSpeed;
-        this.teleportDistance = teleportDistance;
     }
 
     @Override
@@ -91,7 +91,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         checkWaterState(mob, animationHandler);
 
         // Teleport if too far away
-        if (distance > teleportDistance) {
+        if (distance > TELEPORT_DISTANCE) {
             // Teleport to a position near the player, not directly on them
             mob.teleportAsync(this.calculatePositionNearPlayer(owner, MIN_DISTANCE + 0.5));
             this.updateAnimationState(false, animationHandler);
@@ -112,20 +112,21 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
                 this.updateAnimationState(shouldMove, animationHandler);
             }
 
+            // Inside the tick() method, replace the existing swimming section with:
             if (shouldMove) {
                 // Calculate dynamic speed based on distance
                 double speed = calculateDynamicSpeed(distance);
 
-                // Reduce speed in water
-                if (isInWater) {
-                    speed = Math.min(speed, SWIM_SPEED);
-                }
-
                 // Update movement animations
                 updateMovementAnimation(animationHandler, speed);
 
-                // Update pathfinding
-                mob.getPathfinder().moveTo(owner, speed);
+                // Handle movement differently in water vs land
+                if (isInWater) {
+                    handleWaterMovement(mob, owner, speed);
+                } else {
+                    // Update pathfinding on land
+                    mob.getPathfinder().moveTo(owner, speed);
+                }
             } else {
                 mob.getPathfinder().stopPathfinding();
             }
@@ -166,7 +167,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
                 // Start appropriate land animation based on movement state
                 if (isMoving) {
-                    if (lastSpeed > normalSpeed) {
+                    if (lastSpeed > NORMAL_SPEED) {
                         animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
                     } else {
                         animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
@@ -200,14 +201,14 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         }
 
         // If on land, use normal animations
-        final boolean correctAnimationPlaying = (speed > normalSpeed)
+        final boolean correctAnimationPlaying = (speed > NORMAL_SPEED)
                 ? animationHandler.isPlayingAnimation("walking_sprint")
                 : animationHandler.isPlayingAnimation("walking");
 
         if (!correctAnimationPlaying || Math.abs(speed - lastSpeed) > 0.1) {
             animationHandler.stopAnimation("walking");
             animationHandler.stopAnimation("walking_sprint");
-            if (speed > normalSpeed)
+            if (speed > NORMAL_SPEED)
                 animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
             else
                 animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
@@ -216,16 +217,79 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     }
 
     /**
+     * Handles pet movement in water, including vertical movement
+     */
+    private void handleWaterMovement(Mob mob, Player owner, double speed) {
+        Location petLoc = mob.getLocation();
+        Location ownerLoc = owner.getLocation();
+
+        // Calculate horizontal distance
+        Location petLocFlat = petLoc.clone();
+        Location ownerLocFlat = ownerLoc.clone();
+        petLocFlat.setY(0);
+        ownerLocFlat.setY(0);
+        double horizontalDistance = petLocFlat.distance(ownerLocFlat);
+
+        // Check if pet needs to swim up
+        boolean needsToSwimUp = ownerLoc.getY() > petLoc.getY() + VERTICAL_FOLLOW_THRESHOLD;
+
+        // Always try to stay afloat even when idle
+        mob.setJumping(needsToSwimUp || isInWater);
+
+        // Apply movement when needed
+        if (horizontalDistance > MIN_DISTANCE) {
+            // Speed multiplier
+            double swimSpeedMultiplier = 1.7;
+            mob.getPathfinder().moveTo(owner, speed * swimSpeedMultiplier);
+
+            // Add boost when swimming up
+            if (needsToSwimUp) {
+                Vector direction = ownerLoc.toVector().subtract(petLoc.toVector()).normalize();
+
+                // Horizontal boost
+                direction.setX(direction.getX() * 0.08);
+                direction.setZ(direction.getZ() * 0.08);
+
+                // Vertical boost
+                direction.setY(0.06);
+
+                // Apply the boost
+                mob.setVelocity(mob.getVelocity().add(direction));
+            }
+        } else {
+            // Even when we stop pathfinding, apply a small upward force to stay afloat
+            mob.getPathfinder().stopPathfinding();
+
+            if (isInWater) {
+                // Apply a gentle upward force to keep the pet from sinking
+                Vector currentVelocity = mob.getVelocity();
+                if (currentVelocity.getY() < 0.01) {
+                    // Only add upward force if not already moving upward
+                    currentVelocity.setY(0.02);
+                    mob.setVelocity(currentVelocity);
+                }
+            }
+        }
+
+        // If the pet is too high above the player, apply a downward force
+        if (petLoc.getY() > ownerLoc.getY() + 1.5) {
+            Vector currentVelocity = mob.getVelocity();
+            currentVelocity.setY(-0.07);
+            mob.setVelocity(currentVelocity);
+        }
+    }
+
+    /**
      * Calculates a dynamic speed based on distance from the player
      */
     private double calculateDynamicSpeed(double distance) {
         if (distance <= SPRINT_THRESHOLD) {
-            return normalSpeed;
+            return NORMAL_SPEED;
         } else {
             // Calculate a multiplier between 1.0 and MAX_SPEED_MULTIPLIER based on distance
             final double distanceFactor = Math.min(1.0, (distance - SPRINT_THRESHOLD) / (MAX_SPRINT_DISTANCE - SPRINT_THRESHOLD));
             final double multiplier = 1.0 + distanceFactor * (MAX_SPEED_MULTIPLIER - 1.0);
-            return baseSprintSpeed * multiplier;
+            return SPRINT_SPEED * multiplier;
         }
     }
 
@@ -250,8 +314,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (moving && !wasMoving) {
             // Start moving
             animationHandler.stopAnimation("idle");
-            final double speed = lastSpeed > normalSpeed ? baseSprintSpeed : normalSpeed;
-            if (speed > normalSpeed)
+            final double speed = lastSpeed > NORMAL_SPEED ? SPRINT_SPEED : NORMAL_SPEED;
+            if (speed > NORMAL_SPEED)
                 animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
             else
                 animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
