@@ -5,6 +5,7 @@ import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.pet.entity.goal.PetGoals;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
@@ -25,12 +26,17 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private static final double SPRINT_THRESHOLD = 8.0; // Distance at which to start sprinting
     private static final double MAX_SPRINT_DISTANCE = 16.0; // Distance at which sprint reaches max speed
     private static final double MAX_SPEED_MULTIPLIER = 1.5; // Maximum multiplier for sprint speed
+    private static final double SWIM_SPEED = 0.4; // Slightly slower in water
 
     // Animation state tracking
     private boolean wasMoving = false;
     private double lastSpeed = 0.0;
     private boolean isMoving = false;
     private int pathUpdateCounter = 0;
+
+    // Water state tracking
+    private boolean isInWater = false;
+    private boolean wasInWater = false;
 
     public PetFollowPlayerGoal(@NotNull PlayerPetInstance petInstance, double normalSpeed, double sprintSpeed, float teleportDistance) {
         this.petInstance = petInstance;
@@ -53,9 +59,21 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     @Override
     public void start() {
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
+        final Mob mob = petInstance.getMob();
+
+        // Check water state
+        isInWater = PetGoals.isEntityInWater(mob);
+        wasInWater = isInWater;
+
         // Stop any current animations when starting to move
-        animationHandler.stopAnimation("idle");
-        animationHandler.playAnimation("looking_around", 0, 0, 1.3, false);
+        if (isInWater) {
+            animationHandler.stopAnimation("swim_idle");
+            animationHandler.playAnimation("swim", 0, 0, 1, false);
+        } else {
+            animationHandler.stopAnimation("idle");
+            animationHandler.playAnimation("looking_around", 0, 0, 1.3, false);
+        }
+
         wasMoving = true;
         isMoving = true;
     }
@@ -68,6 +86,9 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         final Mob mob = petInstance.getMob();
         final double distance = mob.getLocation().distance(owner.getLocation());
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
+
+        // Check water state
+        checkWaterState(mob, animationHandler);
 
         // Teleport if too far away
         if (distance > teleportDistance) {
@@ -93,25 +114,104 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
             if (shouldMove) {
                 // Calculate dynamic speed based on distance
-                final double speed = calculateDynamicSpeed(distance);
-                final boolean correctAnimationPlaying = (speed > normalSpeed)
-                        ? animationHandler.isPlayingAnimation("walking_sprint")
-                        : animationHandler.isPlayingAnimation("walking");
+                double speed = calculateDynamicSpeed(distance);
 
-                if (!correctAnimationPlaying || Math.abs(speed - lastSpeed) > 0.1) {
-                    animationHandler.stopAnimation("walking");
-                    animationHandler.stopAnimation("walking_sprint");
-                    if (speed > normalSpeed)
-                        animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
-                    else
-                        animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
-                    lastSpeed = speed;
+                // Reduce speed in water
+                if (isInWater) {
+                    speed = Math.min(speed, SWIM_SPEED);
                 }
 
+                // Update movement animations
+                updateMovementAnimation(animationHandler, speed);
+
+                // Update pathfinding
                 mob.getPathfinder().moveTo(owner, speed);
             } else {
                 mob.getPathfinder().stopPathfinding();
             }
+        }
+    }
+
+    /**
+     * Check if the pet is in water and update animation state if needed
+     */
+    private void checkWaterState(Mob mob, AnimationHandler animationHandler) {
+        boolean currentlyInWater = PetGoals.isEntityInWater(mob);
+
+        // If water state changed
+        if (currentlyInWater != isInWater) {
+            isInWater = currentlyInWater;
+
+            // If we just entered water
+            if (isInWater && !wasInWater) {
+                wasInWater = true;
+                // Stop land animations
+                animationHandler.stopAnimation("idle");
+                animationHandler.stopAnimation("walking");
+                animationHandler.stopAnimation("walking_sprint");
+
+                // Start appropriate water animation based on movement state
+                if (isMoving) {
+                    animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+                } else {
+                    animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+                }
+            }
+            // If we just exited water
+            else if (!isInWater && wasInWater) {
+                wasInWater = false;
+                // Stop water animations
+                animationHandler.stopAnimation("swim");
+                animationHandler.stopAnimation("swim_idle");
+
+                // Start appropriate land animation based on movement state
+                if (isMoving) {
+                    if (lastSpeed > normalSpeed) {
+                        animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
+                    } else {
+                        animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+                    }
+                } else {
+                    animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+                }
+            }
+        }
+    }
+
+    /**
+     * Updates movement animation based on speed and water state
+     */
+    private void updateMovementAnimation(AnimationHandler animationHandler, double speed) {
+        // If in water, use swim animations
+        if (isInWater) {
+            if (isMoving) {
+                if (!animationHandler.isPlayingAnimation("swim")) {
+                    animationHandler.stopAnimation("swim_idle");
+                    animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+                }
+            } else {
+                if (!animationHandler.isPlayingAnimation("swim_idle")) {
+                    animationHandler.stopAnimation("swim");
+                    animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+                }
+            }
+            lastSpeed = speed;
+            return;
+        }
+
+        // If on land, use normal animations
+        final boolean correctAnimationPlaying = (speed > normalSpeed)
+                ? animationHandler.isPlayingAnimation("walking_sprint")
+                : animationHandler.isPlayingAnimation("walking");
+
+        if (!correctAnimationPlaying || Math.abs(speed - lastSpeed) > 0.1) {
+            animationHandler.stopAnimation("walking");
+            animationHandler.stopAnimation("walking_sprint");
+            if (speed > normalSpeed)
+                animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
+            else
+                animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+            lastSpeed = speed;
         }
     }
 
@@ -130,6 +230,23 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     }
 
     private void updateAnimationState(boolean moving, AnimationHandler animationHandler) {
+        // Update movement state
+        isMoving = moving;
+
+        // If in water, update water animations
+        if (isInWater) {
+            if (moving && !animationHandler.isPlayingAnimation("swim")) {
+                animationHandler.stopAnimation("swim_idle");
+                animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+            } else if (!moving && !animationHandler.isPlayingAnimation("swim_idle")) {
+                animationHandler.stopAnimation("swim");
+                animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+            }
+            wasMoving = moving;
+            return;
+        }
+
+        // If on land, update land animations
         if (moving && !wasMoving) {
             // Start moving
             animationHandler.stopAnimation("idle");
@@ -182,10 +299,18 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     public void stop() {
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
 
-        // Stop movement animations when goal ends
+        // Stop all movement animations when goal ends
         animationHandler.stopAnimation("walking");
         animationHandler.stopAnimation("walking_sprint");
-        animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+        animationHandler.stopAnimation("swim");
+        animationHandler.stopAnimation("swim_idle");
+
+        // Start idle animation based on water state
+        if (isInWater) {
+            animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+        } else {
+            animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+        }
 
         wasMoving = false;
         isMoving = false;

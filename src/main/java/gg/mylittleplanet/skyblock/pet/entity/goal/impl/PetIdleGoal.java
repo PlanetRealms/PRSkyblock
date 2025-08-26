@@ -6,6 +6,7 @@ import com.destroystokyo.paper.entity.ai.GoalType;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.pet.entity.goal.PetGoals;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
@@ -28,9 +29,14 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
     private Location currentTarget = null;
     private static final double MAX_WANDER_DISTANCE = 5.0;
     private static final double MOVEMENT_SPEED = 0.5;
+    private static final double WATER_MOVEMENT_SPEED = 0.4; // Slower in water
     private static final double PLAYER_AVOIDANCE_RADIUS = 2.5;
     private static final int PATH_CHECK_INTERVAL = 5; // Check path validity every 5 ticks
     private int pathCheckCounter = 0;
+
+    // Water state tracking
+    private boolean isInWater = false;
+    private boolean wasInWater = false;
 
     public PetIdleGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
@@ -45,10 +51,21 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
 
     @Override
     public void start() {
-        animationHandler.playAnimation("idle", 0, 0, 1, false);
+        // Check if in water when starting idle
+        final Mob mob = petInstance.getMob();
+        isInWater = PetGoals.isEntityInWater(mob);
+
+        // Play appropriate idle animation based on water state
+        if (isInWater) {
+            animationHandler.playAnimation("swim_idle", 0, 0, 1, false);
+        } else {
+            animationHandler.playAnimation("idle", 0, 0, 1, false);
+        }
+
         // Initialize with a cooldown before first movement
         movementCooldown = random.nextInt(100) + 100; // 5-10 seconds before first movement
         animationStopped = false;
+        wasInWater = isInWater;
     }
 
     @Override
@@ -57,16 +74,18 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         final Player owner = petInstance.getPlayer().getOnlinePlayer();
         if (owner == null) return;
 
+        // Check water state
+        checkWaterState(mob);
+
         if (isMoving) {
             pathCheckCounter++;
 
-            // Check if we've reached the target or if the path is blocked by the player
+            // Check if path is blocked or reached target
             if (pathCheckCounter >= PATH_CHECK_INTERVAL) {
                 pathCheckCounter = 0;
 
                 if (this.isPathBlockedByPlayer(mob, currentTarget, owner) ||
                         (currentTarget != null && mob.getLocation().distanceSquared(currentTarget) < 0.5)) {
-                    // Stop movement if path is blocked by player or we've reached the target
                     this.stopMoving(mob);
                     return;
                 }
@@ -80,17 +99,24 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         } else {
             // Check if we should start moving
             movementCooldown--;
-            if (movementCooldown <= 0) {
+            if (movementCooldown <= 0 && !isInWater) { // Optional: Don't wander if in water
                 // Don't move if too far from owner
                 final double distanceToOwner = mob.getLocation().distance(owner.getLocation());
                 if (distanceToOwner < 10.0) {
                     // Find a random position to move to
                     final Location targetLocation = this.findRandomMovePosition(owner, mob);
                     if (targetLocation != null && !this.isPathBlockedByPlayer(mob, targetLocation, owner)) {
-                        // Start moving
-                        animationHandler.stopAnimation("idle");
-                        animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
-                        mob.getPathfinder().moveTo(targetLocation, MOVEMENT_SPEED);
+                        // Start moving with appropriate animation based on water state
+                        if (isInWater) {
+                            animationHandler.stopAnimation("swim_idle");
+                            animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+                        } else {
+                            animationHandler.stopAnimation("idle");
+                            animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+                        }
+
+                        // Set movement parameters with speed based on water state
+                        mob.getPathfinder().moveTo(targetLocation, isInWater ? WATER_MOVEMENT_SPEED : MOVEMENT_SPEED);
                         isMoving = true;
                         animationStopped = false;
                         currentTarget = targetLocation;
@@ -107,14 +133,53 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         }
     }
 
+    /**
+     * Check if the entity is in water and update animation state if needed
+     */
+    private void checkWaterState(Mob mob) {
+        boolean currentlyInWater = PetGoals.isEntityInWater(mob);
+
+        if (currentlyInWater != isInWater) {
+            isInWater = currentlyInWater;
+
+            // Update animations based on water state change
+            if (isInWater && !wasInWater) {
+                // Entered water
+                wasInWater = true;
+                if (isMoving) {
+                    animationHandler.stopAnimation("walking");
+                    animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+                } else {
+                    animationHandler.stopAnimation("idle");
+                    animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+                }
+            } else if (!isInWater && wasInWater) {
+                // Exited water
+                wasInWater = false;
+                if (isMoving) {
+                    animationHandler.stopAnimation("swim");
+                    animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+                } else {
+                    animationHandler.stopAnimation("swim_idle");
+                    animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+                }
+            }
+        }
+    }
+
     private void stopMoving(Mob mob) {
         // Stop movement
         mob.getPathfinder().stopPathfinding();
 
         // Ensure animation is stopped only once
         if (!animationStopped) {
-            animationHandler.stopAnimation("walking");
-            animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+            if (isInWater) {
+                animationHandler.stopAnimation("swim");
+                animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+            } else {
+                animationHandler.stopAnimation("walking");
+                animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+            }
             animationStopped = true;
         }
 
@@ -177,9 +242,14 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
     public void stop() {
         final Mob mob = petInstance.getMob();
 
-        // Ensure animations are properly stopped
-        animationHandler.stopAnimation("idle");
-        animationHandler.stopAnimation("walking");
+        // Ensure animations are properly stopped based on water state
+        if (isInWater) {
+            animationHandler.stopAnimation("swim");
+            animationHandler.stopAnimation("swim_idle");
+        } else {
+            animationHandler.stopAnimation("idle");
+            animationHandler.stopAnimation("walking");
+        }
 
         // Ensure we stop pathfinding when this goal ends
         if (isMoving)
