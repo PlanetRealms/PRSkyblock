@@ -29,13 +29,6 @@ public class TestCommand extends CommandAPICommand {
                     //planetInstance.upgradeIslandSize(player).thenAccept(result -> System.out.println("Upgrade result: " + result));
 
                     final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
-                })
-                .withSubcommand(new CommandAPICommand("test2")
-                        .executesPlayer((sender, args) -> {
-                            System.out.println("CUSTOM ANIM PLAY BEFORE = " + PlayerPetInstance.TEST.getActiveModel().getAnimationHandler().getAnimations());
-                            PlayerPetInstance.TEST.getActiveModel().getAnimationHandler().playAnimation("walking", 0, 0, 1, true);
-                            System.out.println("AFTER = " + PlayerPetInstance.TEST.getActiveModel().getAnimationHandler().getAnimations());
-                        })
-                );
+                });
     }
 }
