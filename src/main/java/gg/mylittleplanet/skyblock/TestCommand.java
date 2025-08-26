@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.pet.egg.PetEggItem;
+import gg.mylittleplanet.skyblock.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 
 @MLPCommand
@@ -30,7 +30,7 @@ public class TestCommand extends CommandAPICommand {
 
 //                    final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
 
-            sender.getInventory().addItem(PetEggItem.getNew());
+            sender.getInventory().addItem(PetConfig.PET_EGG_ITEM.getItemStack());
         });
     }
 }

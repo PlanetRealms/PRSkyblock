@@ -1,12 +1,15 @@
 package gg.mylittleplanet.skyblock.pet.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.pet.egg.PetEggItem;
+import gg.mylittleplanet.skyblock.pet.egg.PetEggItemPDC;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
+import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItem;
+import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItemRegistry;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
 
 import java.io.File;
 
@@ -19,8 +22,20 @@ public class PetConfig {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
-    public static final ItemStack PET_EGG_ITEM = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("egg-item"))
-            .builder()
-            .pdcKey(PetEggItem.PDC.INSTANCE, true)
-            .build();
+    public static final BehaviourItem PET_EGG_ITEM = BehaviourItem.builder(
+                    "pet_egg",
+                    new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("egg-item"))
+                            .builder()
+                            .pdcKey(PetEggItemPDC.INSTANCE, true)
+                            .build()
+            )
+            // FIXME create separate methods to handle this
+            .onPlace(event -> {
+                event.setCancelled(true);
+
+                final Player player = event.getPlayer();
+                player.getInventory().removeItem(event.getItemInHand());
+                player.getWorld().spawnEntity(event.getBlock().getLocation(), EntityType.ARMOR_STAND);
+            })
+            .create(BehaviourItemRegistry.DEFAULT);
 }
