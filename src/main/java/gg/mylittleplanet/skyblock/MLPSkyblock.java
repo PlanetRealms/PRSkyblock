@@ -43,6 +43,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
@@ -138,6 +139,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private SkillManager skillManager;
     private LeaderboardManager leaderboardManager;
     private LeaderboardHologramManager leaderboardHologramManager;
+    private PlayerAFKManager playerAFKManager;
 
     @Override
     public void onLoad() {
@@ -275,6 +277,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.skillManager = new SkillManager(this, dataSavingManager, gson);
         this.leaderboardManager = new LeaderboardManager();
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
+        this.playerAFKManager = new PlayerAFKManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

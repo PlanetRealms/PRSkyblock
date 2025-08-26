@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
-import com.ticxo.modelengine.api.animation.BlueprintAnimation;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
@@ -17,6 +16,10 @@ import java.util.EnumSet;
 public class PetSleepGoal implements Goal<@NotNull Mob> {
     private final @NotNull PlayerPetInstance petInstance;
     private final @NotNull AnimationHandler animationHandler;
+    private boolean wasSleeping = false;
+    private int lookAroundTimer = 0;
+    private static final int LOOK_AROUND_DURATION = 60; // 3 seconds (60 ticks)
+    private boolean isLookingAround = false;
 
     public PetSleepGoal(@NotNull PlayerPetInstance petInstance) {
         this.petInstance = petInstance;
@@ -33,25 +36,47 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
     @Override
     public void start() {
         animationHandler.playAnimation("sleeping", 0, 0, 1, false);
-                //.setForceLoopMode(BlueprintAnimation.LoopMode.LOOP);
         // Stop pathfinding when sleeping
         petInstance.getMob().getPathfinder().stopPathfinding();
+        wasSleeping = true;
+        isLookingAround = false;
     }
 
     @Override
     public void tick() {
         // Just maintain sleeping state - no movement while sleeping
         // This goal blocks movement by having high priority
+
+        // When waking up phase is active, count down the look around timer
+        if (isLookingAround) {
+            lookAroundTimer--;
+            if (lookAroundTimer <= 0) {
+                // Transition to idle when look around finishes
+//                animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+                isLookingAround = false;
+            }
+        }
     }
 
     @Override
     public void stop() {
         animationHandler.stopAnimation("sleeping");
+        System.out.println("STOP SLEEPING");
+
+        // When we stop sleeping, play the looking around animation
+        // to create a more natural transition to being awake
+        if (wasSleeping) {
+            animationHandler.playAnimation("looking_around", 0, 0, 1.2, false);
+            lookAroundTimer = LOOK_AROUND_DURATION;
+            isLookingAround = true;
+            wasSleeping = false;
+        }
     }
 
     @Override
     public boolean shouldStayActive() {
-        return this.shouldActivate();
+        // Stay active during the normal sleeping condition OR during the looking around transition phase
+        return this.shouldActivate() || isLookingAround;
     }
 
     @Override
@@ -61,13 +86,10 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
 
     @Override
     public @NotNull EnumSet<GoalType> getTypes() {
-        return EnumSet.of(GoalType.MOVE); // Blocks movement
+        return EnumSet.of(GoalType.MOVE, GoalType.LOOK); // Blocks movement and controls look behavior
     }
-    
-    // Placeholder AFK detection method - implement based on your AFK tracking system
+
     private boolean isPlayerAFK(Player player) {
-        // FIXME implement
-        // Example: Check last movement time, last command time, etc.
-        return false;
+        return MLPSkyblock.INSTANCE.getPlayerAFKManager().isAFK(player.getUniqueId());
     }
 }

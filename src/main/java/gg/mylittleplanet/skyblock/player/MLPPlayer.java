@@ -59,6 +59,7 @@ public class MLPPlayer {
      * Stores all the boosters for the player, excluding global ones. Note that this should not be used externally.
      */
     private @NotNull HashSet<@NotNull Booster> boosters;
+    private transient boolean afk;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
