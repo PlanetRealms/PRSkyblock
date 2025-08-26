@@ -72,9 +72,11 @@ public class PlayerAFKManager extends DataMapManager<UUID, Long> implements List
 
                 final Player bPlayer = player.getOnlinePlayer();
                 if (bPlayer != null) {
+                    // FIXME configurable
                     bPlayer.sendMessage(ColorUtils.color(
                             "<gray>You have been AFK for <white>" + TimeUtils.formatTime(durationMillis / 1000) + "</white>. "
                     ));
+                    // FIXME add sound
                 }
                 // Player was AFK, but now they moved, so we remove them from AFK status
                 this.remove(uuid);

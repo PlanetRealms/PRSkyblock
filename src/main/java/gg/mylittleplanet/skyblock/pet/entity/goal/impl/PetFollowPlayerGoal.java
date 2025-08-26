@@ -55,7 +55,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
         // Stop any current animations when starting to move
         animationHandler.stopAnimation("idle");
-        animationHandler.playAnimation("looking_around", 0, 0, 1.2, false);
+        animationHandler.playAnimation("looking_around", 0, 0, 1.3, false);
         wasMoving = true;
         isMoving = true;
     }

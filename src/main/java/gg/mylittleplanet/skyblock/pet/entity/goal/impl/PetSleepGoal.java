@@ -67,7 +67,7 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
         // When we stop sleeping, play the looking around animation
         // to create a more natural transition to being awake
         if (wasSleeping) {
-            animationHandler.playAnimation("looking_around", 0, 0, 1.2, false);
+            animationHandler.playAnimation("looking_around", 0, 0, 1.3, false);
             lookAroundTimer = LOOK_AROUND_DURATION;
             isLookingAround = true;
             wasSleeping = false;
