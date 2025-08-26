@@ -22,6 +22,9 @@ public class PetEntity {
             entity.setBaby();
             entity.setInvisible(true);
             entity.setCollidable(false);
+            // important because otherwise the entity just wants to face south
+            // https://www.spigotmc.org/threads/direction-yaw-and-pitch-not-working.50972/
+            entity.setBodyYaw(location.getYaw());
             System.out.println("[PetEntity] Pet entity created with ID: " + entity.getEntityId());
         });
     }
@@ -54,9 +57,9 @@ public class PetEntity {
             targetLoc.setY(playerLoc.getY());
 
             // Set the correct yaw to face the player (opposite of player's direction)
-            float yaw = playerLoc.getYaw() - 180;
-            if (yaw < 0) yaw += 360;
-            targetLoc.setYaw(yaw);
+            targetLoc.setYaw(calculateYawToFaceLocation(targetLoc, playerLoc));
+
+            System.out.println("TEMP YAW = " + targetLoc.getYaw());
 
             System.out.println("[PetEntity] Checking " + distance + " blocks in front: " + formatLocation(targetLoc));
 
@@ -172,14 +175,12 @@ public class PetEntity {
         final double dz = to.getZ() - from.getZ();
 
         // Calculate angle in radians and convert to degrees
-        double yaw = Math.toDegrees(Math.atan2(dz, dx));
+        // Math.atan2 takes (y, x) but we want to compute based on (x, z) in Minecraft coords
+        double yaw = Math.toDegrees(Math.atan2(-dx, dz));
 
-        // Adjust to Minecraft's yaw system (90 degrees off and inverted)
-        yaw = yaw + 90;
-
-        // Normalize to 0-360 range
-        while (yaw < 0) yaw += 360;
-        while (yaw > 360) yaw -= 360;
+        // Normalize to Minecraft's -180 to 180 system
+        while (yaw > 180) yaw -= 360;
+        while (yaw <= -180) yaw += 360;
 
         System.out.println("[PetEntity] Calculated yaw: " + yaw + " (from: " +
                 formatLocation(from) + ", to: " + formatLocation(to) + ")");
