@@ -68,6 +68,8 @@ public class PetEntity {
         System.out.println("[PetEntity] Checking one block up: " + formatLocation(upPosition));
         if (isSafeLocation(owner, upPosition)) {
             System.out.println("[PetEntity] Found safe location one block up!");
+            // Adjust the Y position to be directly above solid ground
+            adjustLocationToGround(upPosition);
             return upPosition;
         }
 
@@ -76,6 +78,8 @@ public class PetEntity {
         System.out.println("[PetEntity] Checking one block down: " + formatLocation(downPosition));
         if (isSafeLocation(owner, downPosition)) {
             System.out.println("[PetEntity] Found safe location one block down!");
+            // Adjust the Y position to be directly above solid ground
+            adjustLocationToGround(downPosition);
             return downPosition;
         }
 
@@ -95,26 +99,33 @@ public class PetEntity {
 
                 if (isSafeLocation(owner, potential)) {
                     System.out.println("[PetEntity] Found safe spiral location!");
+                    // Adjust the Y position to be directly above solid ground
+                    adjustLocationToGround(potential);
                     return potential;
                 }
-            }
-        }
-
-        // Check if there's air above/around the player - pet can fly
-        System.out.println("[PetEntity] Checking locations above player...");
-        for (int y = 1; y <= 2; y++) {
-            final Location abovePlayer = playerLoc.clone().add(0, y, 0);
-            System.out.println("[PetEntity] Checking above player at y+" + y + ": " + formatLocation(abovePlayer));
-            if (isSafeLocation(owner, abovePlayer)) {
-                abovePlayer.setYaw(calculateYawToFaceLocation(abovePlayer, playerLoc));
-                System.out.println("[PetEntity] Found safe location above player!");
-                return abovePlayer;
             }
         }
 
         // Worst case: return player's location
         System.out.println("[PetEntity] No safe location found, using player location as fallback");
         return playerLoc.clone();
+    }
+
+    private static void adjustLocationToGround(Location location) {
+        // Find the first non-passable block below the location
+        Location below = location.clone();
+
+        // Check if there's a solid block directly below
+        below.subtract(0, 1, 0);
+        if (!below.getBlock().isPassable()) {
+            // Block directly below is solid, we're good
+            System.out.println("[PetEntity] Location is already on solid ground");
+            return;
+        }
+
+        // Not directly on ground, this isn't a safe location
+        System.out.println("[PetEntity] Location is not directly on solid ground, adjusting");
+        location.setY(below.getY() + 1);
     }
 
     private static boolean isSafeLocation(Player owner, Location location) {
@@ -130,31 +141,16 @@ public class PetEntity {
         if (!isAbovePassable)
             return false;
 
-        // Check if there's a solid block below to stand on within a reasonable distance
-        final Location below = location.clone();
-        final int maxDropDistance = 3; // Maximum blocks the pet can drop down
-        boolean foundSolidGround = false;
-        int dropDistance = 0;
-
-        for (int i = 0; i <= maxDropDistance; i++) {
-            below.subtract(0, 1, 0);
-            if (!below.getBlock().isPassable()) {
-                foundSolidGround = true;
-                dropDistance = i;
-                break;
-            }
-        }
-
-        System.out.println("[PetEntity] Found solid ground? " + foundSolidGround +
-                (foundSolidGround ? " (drop distance: " + dropDistance + ")" : ""));
-        if (!foundSolidGround)
+        // Check if there's a solid block DIRECTLY below to stand on (no fall distance)
+        Location below = location.clone().subtract(0, 1, 0);
+        boolean hasSolidGround = !below.getBlock().isPassable();
+        System.out.println("[PetEntity] Has solid ground directly below? " + hasSolidGround);
+        if (!hasSolidGround)
             return false;
 
-        // Make sure location is not too far above the player (max 5 blocks)
-        int highestBlock = location.getWorld().getHighestBlockYAt(location);
-        boolean notTooHigh = location.getY() <= highestBlock + 5;
+        // Make sure location is not too high above the player (max 1 block higher)
+        boolean notTooHigh = location.getY() <= owner.getLocation().getY() + 1;
         System.out.println("[PetEntity] Location Y: " + location.getY() +
-                ", Highest block Y: " + highestBlock +
                 ", Not too high? " + notTooHigh);
         if (!notTooHigh)
             return false;
