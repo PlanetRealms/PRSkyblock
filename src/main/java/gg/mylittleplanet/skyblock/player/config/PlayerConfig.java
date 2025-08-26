@@ -33,4 +33,6 @@ public class PlayerConfig {
         public static final ConfigProperty<String> HOLOGRAM_ENTRY = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.entry");
         public static final ConfigProperty<String> HOLOGRAM_NO_ENTRY = new ConfigProperty<>(CONFIG_FILE, "leaderboard.hologram.no-entry");
     }
+
+    public static final ConfigProperty<Integer> AFK_TIME_MILLIS = new ConfigProperty<>(CONFIG_FILE, "afk-time-millis");
 }

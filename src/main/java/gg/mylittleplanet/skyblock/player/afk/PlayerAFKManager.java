@@ -1,10 +1,13 @@
 package gg.mylittleplanet.skyblock.player.afk;
 
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -19,9 +22,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerAFKManager extends DataMapManager<UUID, Long> implements Listener {
-    // FIXME change to 15
-    // FIXME make configurable
-    public static final int MIN_AFK_TIME_MILLIS = (int) (0.3 * 60 * 1000); // 15 minutes
+    public static final int MIN_AFK_TIME_MILLIS = PlayerConfig.AFK_TIME_MILLIS.getValue();
 
     public PlayerAFKManager() {
         INSTANCE.registerListener(this);
@@ -72,11 +73,11 @@ public class PlayerAFKManager extends DataMapManager<UUID, Long> implements List
 
                 final Player bPlayer = player.getOnlinePlayer();
                 if (bPlayer != null) {
-                    // FIXME configurable
                     bPlayer.sendMessage(ColorUtils.color(
-                            "<gray>You have been AFK for <white>" + TimeUtils.formatTime(durationMillis / 1000) + "</white>. "
+                            MLPMessages.PLAYER_AFK_COMEBACK.getValue(),
+                            Placeholder.parsed("time", TimeUtils.formatTime(durationMillis / 1000))
                     ));
-                    // FIXME add sound
+                    INSTANCE.getSounds().get("player-afk-comeback").play(bPlayer);
                 }
                 // Player was AFK, but now they moved, so we remove them from AFK status
                 this.remove(uuid);

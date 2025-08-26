@@ -29,7 +29,6 @@ public class PetEntity {
         });
     }
 
-    // FIXME still needs to be improved
     // First tries to place the pet 3 blocks in front of the player based on horizontal direction
     // If that fails, searches in a spiral pattern for a safe location
     // If still no safe spot, checks for air above the player for flying

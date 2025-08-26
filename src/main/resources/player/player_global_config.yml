@@ -8,3 +8,4 @@ leaderboard:
   change-currency:
     material: EMERALD
     display: "<yellow>Currency: <currency>"
+afk-time-millis: 300000 # 5 minutes

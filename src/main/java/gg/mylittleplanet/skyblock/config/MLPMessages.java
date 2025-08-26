@@ -106,6 +106,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_HOME_RENAME_PROMPT = new ConfigProperty<>(CONFIG_FILE, "player-home-rename-prompt");
     public static final ConfigProperty<String> PLAYER_HOME_TELEPORT = new ConfigProperty<>(CONFIG_FILE, "player-home-teleport");
 
+    public static final ConfigProperty<String> PLAYER_AFK_COMEBACK = new ConfigProperty<>(CONFIG_FILE, "player-afk");
+
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
 
