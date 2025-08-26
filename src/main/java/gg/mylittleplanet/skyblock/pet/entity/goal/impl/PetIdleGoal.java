@@ -64,10 +64,10 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
             if (pathCheckCounter >= PATH_CHECK_INTERVAL) {
                 pathCheckCounter = 0;
 
-                if (isPathBlockedByPlayer(mob, currentTarget, owner) ||
+                if (this.isPathBlockedByPlayer(mob, currentTarget, owner) ||
                         (currentTarget != null && mob.getLocation().distanceSquared(currentTarget) < 0.5)) {
                     // Stop movement if path is blocked by player or we've reached the target
-                    stopMoving(mob);
+                    this.stopMoving(mob);
                     return;
                 }
             }
@@ -85,8 +85,8 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
                 final double distanceToOwner = mob.getLocation().distance(owner.getLocation());
                 if (distanceToOwner < 10.0) {
                     // Find a random position to move to
-                    final Location targetLocation = findRandomMovePosition(owner, mob);
-                    if (targetLocation != null && !isPathBlockedByPlayer(mob, targetLocation, owner)) {
+                    final Location targetLocation = this.findRandomMovePosition(owner, mob);
+                    if (targetLocation != null && !this.isPathBlockedByPlayer(mob, targetLocation, owner)) {
                         // Start moving
                         animationHandler.stopAnimation("idle");
                         animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
@@ -127,22 +127,21 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         if (target == null) return false;
 
         // Simple path intersection check with player position
-        Vector mobPos = mob.getLocation().toVector();
-        Vector targetPos = target.toVector();
-        Vector playerPos = player.getLocation().toVector();
+        final Vector mobPos = mob.getLocation().toVector();
+        final Vector targetPos = target.toVector();
+        final Vector playerPos = player.getLocation().toVector();
 
         // Calculate direction vector
-        Vector direction = targetPos.clone().subtract(mobPos).normalize();
+        final Vector direction = targetPos.clone().subtract(mobPos).normalize();
 
         // Distance from mob to target
-        double distanceToTarget = mob.getLocation().distance(target);
+        final double distanceToTarget = mob.getLocation().distance(target);
 
         // Check if player is within avoidance radius of the path
         for (double d = 0; d < distanceToTarget; d += 0.5) {
-            Vector pointOnPath = mobPos.clone().add(direction.clone().multiply(d));
-            if (pointOnPath.distance(playerPos) < PLAYER_AVOIDANCE_RADIUS) {
+            final Vector pointOnPath = mobPos.clone().add(direction.clone().multiply(d));
+            if (pointOnPath.distance(playerPos) < PLAYER_AVOIDANCE_RADIUS)
                 return true;
-            }
         }
 
         return false;

@@ -52,6 +52,7 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
             lookAroundTimer--;
             if (lookAroundTimer <= 0) {
                 // Transition to idle when look around finishes
+                // FIXME remove?
 //                animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
                 isLookingAround = false;
             }

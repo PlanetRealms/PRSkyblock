@@ -21,6 +21,7 @@ public class PetWaveGoal implements Goal<@NotNull Mob> {
     private boolean hasWavedOnSpawn = false;
 
     private int waveTimer = 0;
+    // FIXME won't it keep waving at players??
     private Player waveTarget = null;
 
     public PetWaveGoal(@NotNull PlayerPetInstance petInstance, double waveDistance, int waveDurationTicks) {

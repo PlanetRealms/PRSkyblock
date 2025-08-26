@@ -72,7 +72,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // Teleport if too far away
         if (distance > teleportDistance) {
             // Teleport to a position near the player, not directly on them
-            mob.teleport(this.calculatePositionNearPlayer(owner, MIN_DISTANCE + 0.5));
+            mob.teleportAsync(this.calculatePositionNearPlayer(owner, MIN_DISTANCE + 0.5));
             this.updateAnimationState(false, animationHandler);
             return;
         }
@@ -83,7 +83,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             pathUpdateCounter = 0;
 
             // Recalculate whether we should be moving
-            boolean shouldMove = distance > MIN_DISTANCE;
+            final boolean shouldMove = distance > MIN_DISTANCE;
 
             // If we need to switch movement state
             if (shouldMove != isMoving) {
@@ -94,25 +94,23 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             if (shouldMove) {
                 // Calculate dynamic speed based on distance
                 final double speed = calculateDynamicSpeed(distance);
-                boolean correctAnimationPlaying = (speed > normalSpeed)
+                final boolean correctAnimationPlaying = (speed > normalSpeed)
                         ? animationHandler.isPlayingAnimation("walking_sprint")
                         : animationHandler.isPlayingAnimation("walking");
 
                 if (!correctAnimationPlaying || Math.abs(speed - lastSpeed) > 0.1) {
                     animationHandler.stopAnimation("walking");
                     animationHandler.stopAnimation("walking_sprint");
-                    if (speed > normalSpeed) {
+                    if (speed > normalSpeed)
                         animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
-                    } else {
+                    else
                         animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
-                    }
                     lastSpeed = speed;
                 }
 
                 mob.getPathfinder().moveTo(owner, speed);
             } else {
                 mob.getPathfinder().stopPathfinding();
-                // Optionally, ensure idle animation also always plays when stopped
             }
         }
     }
@@ -125,8 +123,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             return normalSpeed;
         } else {
             // Calculate a multiplier between 1.0 and MAX_SPEED_MULTIPLIER based on distance
-            double distanceFactor = Math.min(1.0, (distance - SPRINT_THRESHOLD) / (MAX_SPRINT_DISTANCE - SPRINT_THRESHOLD));
-            double multiplier = 1.0 + distanceFactor * (MAX_SPEED_MULTIPLIER - 1.0);
+            final double distanceFactor = Math.min(1.0, (distance - SPRINT_THRESHOLD) / (MAX_SPRINT_DISTANCE - SPRINT_THRESHOLD));
+            final double multiplier = 1.0 + distanceFactor * (MAX_SPEED_MULTIPLIER - 1.0);
             return baseSprintSpeed * multiplier;
         }
     }
@@ -135,12 +133,11 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (moving && !wasMoving) {
             // Start moving
             animationHandler.stopAnimation("idle");
-            double speed = lastSpeed > normalSpeed ? baseSprintSpeed : normalSpeed;
-            if (speed > normalSpeed) {
+            final double speed = lastSpeed > normalSpeed ? baseSprintSpeed : normalSpeed;
+            if (speed > normalSpeed)
                 animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
-            } else {
+            else
                 animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
-            }
             wasMoving = true;
         } else if (!moving && wasMoving) {
             // Stop moving
@@ -166,7 +163,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         final double length = Math.sqrt(dirX * dirX + dirZ * dirZ);
         if (length < 0.1) {
             // If too close or same position, pick a random direction
-            double angle = Math.random() * 2 * Math.PI;
+            final double angle = Math.random() * 2 * Math.PI;
             dirX = Math.cos(angle);
             dirZ = Math.sin(angle);
         } else {
