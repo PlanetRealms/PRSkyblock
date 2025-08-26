@@ -168,7 +168,6 @@ public class PetEntity {
         return acceptableYDiff;
     }
 
-    // FIXME incorrect and needs to be fixed
     private static float calculateYawToFaceLocation(Location from, Location to) {
         // Calculate direction vector components
         final double dx = to.getX() - from.getX();
