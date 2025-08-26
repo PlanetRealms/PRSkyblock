@@ -77,6 +77,11 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
         // Check water state
         checkWaterState(mob);
 
+        // Apply buoyancy when in water (add this)
+        if (isInWater) {
+            applyBuoyancy(mob, owner);
+        }
+
         if (isMoving) {
             pathCheckCounter++;
 
@@ -131,6 +136,46 @@ public class PetIdleGoal implements Goal<@NotNull Mob> {
                 }
             }
         }
+    }
+
+    /**
+     * Applies buoyancy to keep the pet from sinking when in water
+     */
+    private void applyBuoyancy(Mob mob, Player owner) {
+        Vector currentVelocity = mob.getVelocity();
+        Location petLoc = mob.getLocation();
+
+        // Target Y position - keep pet partially submerged
+        // Use the water block's Y position (not the player's) as reference
+        double waterBlockY = petLoc.getBlock().getY();
+        double targetY = waterBlockY + 0.3; // Keep mostly submerged
+        double yDifference = targetY - petLoc.getY();
+
+        // Apply minimal vertical force based on position
+        if (yDifference > 0.3) {
+            // Need to rise but very gently
+            currentVelocity.setY(Math.min(0.01, yDifference * 0.02));
+        } else if (yDifference < -0.1) {
+            // Need to sink - very gentle downward force
+            currentVelocity.setY(Math.max(-0.01, yDifference * 0.02));
+        } else {
+            // Near ideal position - extremely subtle adjustment
+            // Just enough to prevent sinking but not enough to rise
+            currentVelocity.setY(0.002);
+        }
+
+        // If pet is above water surface, apply stronger downward force
+        if (petLoc.getY() > waterBlockY + 0.5) {
+            currentVelocity.setY(-0.02);
+        }
+
+        // Cancel horizontal movement when not actively moving
+        if (!isMoving) {
+            currentVelocity.setX(0);
+            currentVelocity.setZ(0);
+        }
+
+        mob.setVelocity(currentVelocity);
     }
 
     /**
