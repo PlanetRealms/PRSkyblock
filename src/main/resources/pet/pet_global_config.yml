@@ -1,0 +1,6 @@
+egg-item:
+  material: PLAYER_HEAD
+  display: "<white>Pet Egg"
+  lore:
+    - "<gray>Place this on your planet"
+    - "<gray>to hatch it!"

@@ -7,10 +7,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 
-/**
- * Global configuration for planets.
- * This configuration file contains settings that apply to all planets.
- */
 @ConfigPropertyClass
 public class PlayerConfig {
     public static final YamlConfiguration CONFIG_FILE;
@@ -19,4 +15,6 @@ public class PlayerConfig {
         final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_global_config.yml"));
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
+
+    public static final ConfigProperty<Integer> AFK_TIME_MILLIS = new ConfigProperty<>(CONFIG_FILE, "afk-time-millis");
 }

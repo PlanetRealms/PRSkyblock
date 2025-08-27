@@ -19,15 +19,16 @@ public class PetGoals {
         final Mob mob = petInstance.getMob();
         final MobGoals mobGoals = Bukkit.getServer().getMobGoals();
         
-        final PetFollowPlayerGoal followGoal = new PetFollowPlayerGoal(petInstance, 0.5, 1, 15.0f);
+        final PetFollowPlayerGoal followGoal = new PetFollowPlayerGoal(petInstance);
         final PetSleepGoal sleepGoal = new PetSleepGoal(petInstance);
-        final PetWaveGoal waveGoal = new PetWaveGoal(petInstance, 5.0, 60);
+        final PetWaveGoal waveGoal = new PetWaveGoal(petInstance);
         final PetLookAroundGoal lookGoal = new PetLookAroundGoal(petInstance);
         final PetIdleGoal idleGoal = new PetIdleGoal(petInstance);
 
         mobGoals.addGoal(mob, 0, followGoal);
         mobGoals.addGoal(mob, 1, sleepGoal);
-        mobGoals.addGoal(mob, 2, waveGoal);
+        // not used because it was not working correctly and being buggy
+       // mobGoals.addGoal(mob, 2, waveGoal);
         mobGoals.addGoal(mob, 3, lookGoal);
         mobGoals.addGoal(mob, 4, idleGoal);
     }
@@ -36,5 +37,16 @@ public class PetGoals {
         final Mob mob = petInstance.getMob();
         final MobGoals mobGoals = Bukkit.getServer().getMobGoals();
         mobGoals.removeAllGoals(mob);
+    }
+
+    /**
+     * Checks if the entity is in water
+     * @param mob The mob to check
+     * @return true if the mob is in water
+     */
+    public static boolean isEntityInWater(@NotNull Mob mob) {
+        return mob.isInWater() ||
+                (mob.getLocation().getBlock().isLiquid() &&
+                        mob.getLocation().getBlock().getType().name().contains("WATER"));
     }
 }
