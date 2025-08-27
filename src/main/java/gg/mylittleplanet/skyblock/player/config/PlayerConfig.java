@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
