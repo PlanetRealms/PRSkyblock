@@ -1,16 +1,2 @@
 planet-invite:
   expire-time: 60 # in seconds
-
-leaderboard:
-  refresh-time: 5 # in seconds for hologram
-  planet-entry:
-    material: PLAYER_HEAD
-    display: "<yellow>#<place>. <owner>"
-    lore:
-      - "<gray>Points: <points>"
-  hologram:
-    header:
-      - "<gold><bold>Top Planets"
-      - ""
-    entry: "<gray>#<place>. <yellow><entry>: <gold><points> Points"
-    no-entry: "<dark_gray>#<place>. ------"

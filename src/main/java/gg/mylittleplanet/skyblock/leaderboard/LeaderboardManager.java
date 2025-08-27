@@ -2,12 +2,13 @@ package gg.mylittleplanet.skyblock.leaderboard;
 
 import com.google.common.collect.ListMultimap;
 import com.google.common.collect.MultimapBuilder;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class LeaderboardManager {
 
@@ -27,11 +28,18 @@ public class LeaderboardManager {
         entries.addLast(entry);
     }
 
+    /**
+     * Modify the entry of an entry inside the leaderboard. This is done by getting the index,
+     * then performing a linear search starting from the index for a higher/lower value.
+     * @param type Leaderboard type
+     * @param currentEntry Current entry. Must be before the change.
+     * @param newValue New value.
+     */
     public void modifyEntry(@NotNull LeaderboardType type, @NotNull LeaderboardEntry currentEntry, long newValue) {
         final LeaderboardEntry newEntry = new LeaderboardEntry(currentEntry.uniqueId(), currentEntry.name(), newValue, currentEntry.extraData());
 
         final List<LeaderboardEntry> entries = this.leaderboards.get(type);
-        int index = this.getIndex(type, currentEntry);
+        final int index = this.getIndex(type, currentEntry);
         if (index == -1) { // not found
             entries.addLast(newEntry);
             return;
@@ -65,6 +73,14 @@ public class LeaderboardManager {
         this.updateHolograms();
     }
 
+    /**
+     * This tries to look up the index for a specific entry.
+     * It performs a binary search first, then finds the two boundaries with the same value.
+     * Finally, it iterates over those 2 boundaries and finds the entry with the correct ID.
+     * @param leaderboardType leaderboard type
+     * @param entry entry to search for
+     * @return Entry index, or -1 if not found
+     */
     public int getIndex(@NotNull LeaderboardType leaderboardType, @NotNull LeaderboardEntry entry) {
         final List<LeaderboardEntry> entries = this.getLeaderboard(leaderboardType);
         return this.findEntries(entries, entry);
@@ -127,8 +143,8 @@ public class LeaderboardManager {
     }
 
     private void updateHolograms() {
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
-                MLPSkyblock.INSTANCE.getLeaderboardHologramManager().updateHolograms()));
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                INSTANCE.getLeaderboardHologramManager().updateHolograms()));
     }
 
     private @Nullable LeaderboardEntry getEntry(@NotNull List<@NotNull LeaderboardEntry> entries, int index) {

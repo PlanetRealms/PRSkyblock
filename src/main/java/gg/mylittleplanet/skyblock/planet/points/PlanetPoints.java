@@ -47,12 +47,7 @@ public class PlanetPoints {
                 points
         );
 
-        final LeaderboardType leaderboardType = switch (sourceType) {
-            case CROPS_FARMED -> LeaderboardType.PLANET_FARMING;
-            case ENTITY_KILLS -> LeaderboardType.PLANET_SLAYING;
-            case BLOCKS_BROKEN -> LeaderboardType.PLANET_MINING;
-        };
-
+        final LeaderboardType leaderboardType = sourceType.getLeaderboardType();
         final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
 
         final int previousSkillPoints = sourceInstance.getTotalPoints();

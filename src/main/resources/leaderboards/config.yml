@@ -5,6 +5,15 @@ player:
       - ""
     entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
     no-entry: "<dark_gray>#<place>. ------"
+  gui:
+    entry:
+      material: PLAYER_HEAD
+      display: "<yellow>#<place>. <player>"
+      lore:
+        - "<gray>Balance: <points>"
+    change-currency:
+      material: EMERALD
+      display: "<yellow>Currency: <currency>"
 
 planet-global:
   hologram:
@@ -13,6 +22,15 @@ planet-global:
       - ""
     entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
     no-entry: "<dark_gray>#<place>. ------"
+  gui:
+    entry:
+      material: PLAYER_HEAD
+      display: "<yellow>#<place>. <owner>"
+      lore:
+        - "<gray>Points: <points>"
+    skill-leaderboard:
+      material: DIAMOND
+      display: "<yellow>Change to Skill Leaderboards"
 
 planet-skill:
   hologram:
@@ -21,3 +39,12 @@ planet-skill:
       - ""
     entry: "<gray>#<place>. <yellow><entry>: <gold><points>"
     no-entry: "<dark_gray>#<place>. ------"
+  gui:
+    entry:
+      material: PLAYER_HEAD
+      display: "<yellow>#<place>. <owner>"
+      lore:
+        - "<gray>Points: <points>"
+    change-skill:
+      material: DIAMOND
+      display: "<yellow>Current Skill: <skill>"
