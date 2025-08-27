@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.leaderboard.impl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -13,7 +12,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.utils.ComponentUtils;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -81,7 +79,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
-        return getFormattedText(LeaderboardConfig.PlanetSkill.HOLOGRAM_ENTRY.getValue()
+        return ColorUtils.toColoredLegacy(LeaderboardConfig.PlanetSkill.HOLOGRAM_ENTRY.getValue()
                 .replace("<place>", place + "")
                 .replace("<entry>", entry.name())
                 .replace("<points>", entry.value() + ""));
@@ -89,11 +87,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getNoHologramEntry(int place) {
-        return getFormattedText(LeaderboardConfig.PlanetSkill.HOLOGRAM_NO_ENTRY.getValue()
+        return ColorUtils.toColoredLegacy(LeaderboardConfig.PlanetSkill.HOLOGRAM_NO_ENTRY.getValue()
                 .replace("<place>", place + ""));
-    }
-
-    private static @NotNull String getFormattedText(@NotNull String text) {
-        return ComponentUtils.toColoredLegacy(ColorUtils.color(text));
     }
 }

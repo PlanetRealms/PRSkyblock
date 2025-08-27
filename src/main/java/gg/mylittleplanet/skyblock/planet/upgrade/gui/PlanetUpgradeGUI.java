@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.upgrade.gui;
 
-import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -37,7 +37,7 @@ import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.*;
 
 // FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
-public class PlanetUpgradeGUI extends ChestGui {
+public class PlanetUpgradeGUI extends ConfigChestInventory {
     private final StaticPane staticPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -57,12 +57,7 @@ public class PlanetUpgradeGUI extends ChestGui {
     public PlanetUpgradeGUI(@NotNull MLPPlayer player,
                             @NotNull RemotePlanetData remotePlanetData
     ) {
-        super(
-                3,
-                ComponentHolder.of(ColorUtils.color(
-                        remotePlanetData.getPlanetConfig().upgrades().guiTitle()
-                ))
-        );
+        super("planet_upgrades", Placeholder.parsed("title", remotePlanetData.getPlanetConfig().upgrades().guiTitle()));
 
         this.player = player;
         this.bukkitPlayer = player.getOnlinePlayer();
@@ -77,24 +72,24 @@ public class PlanetUpgradeGUI extends ChestGui {
         this.nextMemberUpgrade = upgradesConfig.memberLimitUpgrades().get(remotePlanetData.getMemberLimitUpgrade() + 1);
         this.nextCropsGrowthSpeedUpgrade = upgradesConfig.cropsGrowthSpeedUpgrades().get(remotePlanetData.getCropsGrowthSpeedUpgrade() + 1);
 
-        this.staticPane = new StaticPane(0, 1, 9, 1, Pane.Priority.NORMAL);
-
-        this.initialize();
+        this.staticPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
     }
 
-    private void initialize() {
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
+    @Override
+    protected void fill() {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(player, remotePlanetData);
 
-        staticPane.addItem(this.getSizeUpgradeButton(context), 2, 0);
-        staticPane.addItem(this.getMemberSizeUpgradeButton(context), 3, 0);
-        staticPane.addItem(this.getBankLimitUpgradeButton(context), 4, 0);
-        staticPane.addItem(this.getCropsGrowthSpeedUpgradeButton(context), 5, 0);
+        this.addItem(this.getSizeUpgradeButton(context), "size");
+        this.addItem(this.getMemberSizeUpgradeButton(context), "members");
+        this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
+        this.addItem(this.getCropsGrowthSpeedUpgradeButton(context), "crops");
 
         this.addPane(staticPane);
     }
 
+    private void addItem(@NotNull GuiItem item, @NotNull String slot) {
+        this.staticPane.addItem(item, Slot.fromIndex(this.config.items().get(slot).slot()));
+    }
 
     private GuiItem getSizeUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(

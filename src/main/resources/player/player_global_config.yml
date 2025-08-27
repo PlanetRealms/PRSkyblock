@@ -1,11 +1,1 @@
-leaderboard:
-  refresh-time: 5 # in seconds for hologram
-  player-entry:
-    material: PLAYER_HEAD
-    display: "<yellow>#<place>. <player>"
-    lore:
-      - "<gray>Balance: <points>"
-  change-currency:
-    material: EMERALD
-    display: "<yellow>Currency: <currency>"
 afk-time-millis: 300000 # 5 minutes

@@ -11,7 +11,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.utils.ComponentUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -69,7 +68,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
-        return getFormattedText(LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.getValue()
+        return ColorUtils.toColoredLegacy(LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.getValue()
                 .replace("<place>", place + "")
                 .replace("<entry>", entry.name())
                 .replace("<points>", entry.value() + ""));
@@ -77,11 +76,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getNoHologramEntry(int place) {
-        return getFormattedText(LeaderboardConfig.PlanetGlobal.HOLOGRAM_NO_ENTRY.getValue()
+        return ColorUtils.toColoredLegacy(LeaderboardConfig.PlanetGlobal.HOLOGRAM_NO_ENTRY.getValue()
                 .replace("<place>", place + ""));
-    }
-
-    private static @NotNull String getFormattedText(@NotNull String text) {
-        return ComponentUtils.toColoredLegacy(ColorUtils.color(text));
     }
 }

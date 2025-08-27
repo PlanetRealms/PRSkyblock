@@ -8,7 +8,6 @@ import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.utils.ComponentUtils;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -52,7 +51,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
-        return getFormattedText(LeaderboardConfig.Player.HOLOGRAM_ENTRY.getValue()
+        return ColorUtils.toColoredLegacy(LeaderboardConfig.Player.HOLOGRAM_ENTRY.getValue()
                 .replace("<place>", place + "")
                 .replace("<entry>", entry.name())
                 .replace("<points>", entry.value() + ""));
@@ -60,12 +59,8 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getNoHologramEntry(int place) {
-        return getFormattedText(LeaderboardConfig.Player.HOLOGRAM_NO_ENTRY.getValue()
+        return ColorUtils.toColoredLegacy(LeaderboardConfig.Player.HOLOGRAM_NO_ENTRY.getValue()
                 .replace("<place>", place + ""));
-    }
-
-    private static @NotNull String getFormattedText(@NotNull String text) {
-        return ComponentUtils.toColoredLegacy(ColorUtils.color(text));
     }
 
     public static @NotNull LeaderboardType getLeaderboardFromCurrency(@NotNull MLPEconomyType economyType) {
