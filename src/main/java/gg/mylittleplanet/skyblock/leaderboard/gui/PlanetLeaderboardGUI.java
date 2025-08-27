@@ -11,9 +11,11 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
-import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
+import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -30,7 +32,7 @@ public class PlanetLeaderboardGUI extends ChestGui {
             "111111111",
             "100000001",
             "100000001",
-            "111121111"
+            "111213111"
     );
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 4, this.pattern);
     protected final OutlinePane outlinePane = new OutlinePane(2, 1, 5, 2, Pane.Priority.LOW);
@@ -64,12 +66,16 @@ public class PlanetLeaderboardGUI extends ChestGui {
             this.patternPane.bindItem('2', new GuiItem(this.getEntry(entry, place)));
         }
 
+        this.patternPane.bindItem('3', new GuiItem(LeaderboardConfig.PlanetGlobal.SKILL_LEADERBOARD_ITEM.build(), event ->
+                MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
+                        new PlanetSkillLeaderboardGUI(this.data, SkillType.MINING).show(event.getWhoClicked())))));
+
         this.addPane(this.patternPane);
         this.addPane(this.outlinePane);
     }
 
     private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
-        return PlanetGlobalConfig.Leaderboard.PLANET_ENTRY.setTagResolvers(
+        return LeaderboardConfig.PlanetGlobal.GUI_ENTRY.setTagResolvers(
                 Placeholder.parsed("owner", entry.name()),
                 Placeholder.parsed("points", entry.value() + ""),
                 Placeholder.parsed("place", place + "")

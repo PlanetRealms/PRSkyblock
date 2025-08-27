@@ -12,9 +12,9 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -53,7 +53,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
-        this.patternPane.bindItem('2', new GuiItem(PlayerConfig.Leaderboard.CHANGE_CURRENCY_ITEM.setTagResolvers(
+        this.patternPane.bindItem('2', new GuiItem(LeaderboardConfig.Player.CHANGE_CURRENCY_ITEM.setTagResolvers(
                 Placeholder.parsed("currency", WordUtils.capitalizeFully(this.economyType.name()))
         ).build(), event ->
                 MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
@@ -80,7 +80,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
     }
 
     private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
-        return PlayerConfig.Leaderboard.PLAYER_ENTRY.setTagResolvers(
+        return LeaderboardConfig.Player.GUI_ENTRY.setTagResolvers(
                 Placeholder.parsed("player", entry.name()),
                 Placeholder.parsed("points", entry.value() + ""),
                 Placeholder.parsed("place", place + "")

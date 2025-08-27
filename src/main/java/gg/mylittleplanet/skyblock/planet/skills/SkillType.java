@@ -24,4 +24,11 @@ public enum SkillType {
             default -> null;
         };
     }
+
+
+    private static final SkillType[] vals = values();
+
+    public @NotNull SkillType next() {
+        return vals[(this.ordinal() + 1) % vals.length];
+    }
 }

@@ -1,0 +1,46 @@
+{
+  "title": "<title>",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "size": {
+      "slot": 20,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<gold>This will get overridden!"
+      }
+    },
+    "members": {
+      "slot": 21,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<gold>This will get overridden!"
+      }
+    },
+    "bank_limit": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<gold>This will get overridden!"
+      }
+    },
+    "crops": {
+      "slot": 24,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<gold>This will get overridden!"
+      }
+    }
+  }
+}
