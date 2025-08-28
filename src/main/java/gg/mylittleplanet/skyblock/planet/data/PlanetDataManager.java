@@ -12,9 +12,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -83,6 +82,29 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                         .include("points")
                         .sort(Sort.descending("points.totalPoints"))).iterator()) {
             return iterator.toList();
+        }
+    }
+
+    /**
+     * Loads all offline database values.
+     * @return true if load was successful, false otherwise
+     */
+    public boolean loadOffline() {
+        try (MorphiaCursor<PlanetData> loaded = this.getDatastore().find(PlanetData.class).iterator()) {
+            while (loaded.hasNext()) {
+                final PlanetData value = loaded.next();
+                final UUID key = extractKeyFromValue(value);
+
+                if (this.has(key) || INSTANCE.getRemotePlanetManager().getServerByPlanetId(key) != null) continue;
+
+                this.add(key, value);
+            }
+
+            return true;
+        } catch (Exception e) {
+            INSTANCE.getLogger().log(Level.SEVERE,
+                    "Failed to load map from Morphia for " + this.getEntityClass().getSimpleName(), e);
+            return false;
         }
     }
 }

@@ -11,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPointsContext>
         extends PlanetPointsPointStatsSource<K, PlayerPointStats, C> {
@@ -31,13 +30,13 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
 
     @Override
     protected @NotNull PlayerPointStats updateValue(@NotNull PlayerPointStats oldVal, @NotNull C context) {
-        final UUID sourceId = context.getPlayer().getPlayerId();
+        final String source = context.getPlayer().getPlayerId().toString();
 
-        final HashMap<UUID, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
-        counts.put(sourceId, counts.getOrDefault(sourceId, 0) + 1);
+        final HashMap<String, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
+        counts.put(source, counts.getOrDefault(source, 0) + 1);
 
-        final HashMap<UUID, Integer> points = new HashMap<>(oldVal.getPointsFromSources());
-        points.put(sourceId, points.getOrDefault(sourceId, 0) + context.getPoints());
+        final HashMap<String, Integer> points = new HashMap<>(oldVal.getPointsFromSources());
+        points.put(source, points.getOrDefault(source, 0) + context.getPoints());
 
         return new PlayerPointStats(points, counts);
     }
