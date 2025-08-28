@@ -26,7 +26,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
         final List<LeaderboardEntry> entries = new ArrayList<>();
         for (PlanetData planetData : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
-            final LeaderboardEntry entry = LeaderboardEntry.fromPlanet(planetData);
+            final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData);
             entries.add(entry);
         }
 
@@ -51,7 +51,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
 
         if (remotePlanetData == null) return null;
 
-        return LeaderboardEntry.fromPlanet(remotePlanetData);
+        return LeaderboardEntry.forPlanetPoints(remotePlanetData);
     }
 
     @Override

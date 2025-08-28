@@ -315,16 +315,18 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     public void loadPlayerToPlanetMap() {
         // Extract player IDs and their member planets from DB
-        final Map<UUID, ArrayList> playerMemberPlanets = this.extractValueFromDB("memberPlanets", ArrayList.class);
+        final Map<UUID, UUID> playerMemberPlanets = this.extractValueFromDB("memberPlanet", UUID.class);
 
         playerToPlanetId.clear();
 
         // Populate the BiMap with each player's first member planet
-        playerMemberPlanets.forEach((playerId, memberPlanets) -> {
-            if (memberPlanets != null && !memberPlanets.isEmpty())
-                playerToPlanetId.put(playerId, (UUID) memberPlanets.getFirst());
-            else
-                playerToPlanetId.put(playerId, playerId); // Fallback to player's own ID if no member planets
+        playerMemberPlanets.forEach((playerId, memberPlanet) -> {
+            playerToPlanetId.put(
+                    playerId,
+                    memberPlanet != null
+                            ? memberPlanet
+                            : playerId
+            );
         });
 
         this.getPlugin().getLogger().info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");

@@ -114,7 +114,7 @@ public class MLPPlayer {
     private void updateLeaderboardCurrencyValue(@NotNull MLPEconomyType economyType, long newValue) {
         INSTANCE.getLeaderboardManager().modifyEntry(
                 PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType),
-                LeaderboardEntry.fromPlayer(this, economyType),
+                LeaderboardEntry.forPlayerEconomy(this, economyType),
                 newValue
         );
     }

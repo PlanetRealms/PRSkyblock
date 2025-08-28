@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -43,7 +44,7 @@ public class PlanetPoints {
 
         leaderboardManager.modifyEntry(
                 LeaderboardType.PLANET_TOTAL_POINTS,
-                LeaderboardEntry.fromPlanet(data),
+                LeaderboardEntry.forPlanetPoints(data),
                 points
         );
 
@@ -55,7 +56,7 @@ public class PlanetPoints {
 
         leaderboardManager.modifyEntry(
                 leaderboardType,
-                LeaderboardEntry.fromPlanet(data, skillType),
+                LeaderboardEntry.forPlanetPoints(data, skillType),
                 newSkillPoints
         );
 
