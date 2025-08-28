@@ -3,14 +3,12 @@ package gg.mylittleplanet.skyblock.planet.points.source.player;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 
 @Entity
 @Getter
-@NoArgsConstructor
 public class PlayerPointStats extends PointStats {
     public static final PlayerPointStats EMPTY = new PlayerPointStats(new HashMap<>(), new HashMap<>());
     // needs to be String and not UUID for morphia
@@ -25,6 +23,10 @@ public class PlayerPointStats extends PointStats {
         super(getSumFromMap(pointsFromSources), getSumFromMap(countsFromSources));
         this.pointsFromSources = pointsFromSources;
         this.countsFromSources = countsFromSources;
+    }
+
+    public PlayerPointStats() {
+        this(new HashMap<>(), new HashMap<>());
     }
 
     private static int getSumFromMap(HashMap<String, Integer> map) {
