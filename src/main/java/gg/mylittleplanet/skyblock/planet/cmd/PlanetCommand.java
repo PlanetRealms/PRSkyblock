@@ -18,6 +18,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.history.PlanetHistoryGUI;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.leaderboard.gui.PlanetLeaderboardGUI;
@@ -1179,6 +1180,38 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         new PlanetLeaderboardGUI(remotePlanetData).show(sender)
+                                ));
+                            }));
+                        }))
+                .withSubcommand(new CommandAPICommand("history")
+                        .executesPlayer((sender, args) -> {
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-history-gui-open", 1500))
+                                return;
+
+                            this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                // the player is definitely on this server. It's safe to call this since it should
+                                // already be cached anyway
+                                final MLPPlayer player = this.playerManager.get(sender.getUniqueId());
+
+                                final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+                                final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
+
+                                RemotePlanetData remotePlanetData;
+                                if (targetServer != null) {
+                                    remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                } else {
+                                    final PlanetData planetData = this.planetDataManager.get(planetId);
+                                    if (planetData == null) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
+
+                                    remotePlanetData = RemotePlanetData.of(planetData);
+                                }
+
+                                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                        new PlanetHistoryGUI(remotePlanetData).show(sender)
                                 ));
                             }));
                         }));

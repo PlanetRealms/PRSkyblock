@@ -1,0 +1,89 @@
+package gg.mylittleplanet.skyblock.planet.history;
+
+import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.InventoryConfig;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
+import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.apache.commons.lang.WordUtils;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.*;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+public class PlanetHistorySkillGUI extends ConfigChestInventory {
+
+    private final int season;
+    private final @NotNull SeasonalPlanetData data;
+    private final @NotNull SkillType skillType;
+    private final @NotNull OutlinePane pane;
+    private final @NotNull StaticPane staticPane;
+    public PlanetHistorySkillGUI(int season, @NotNull SeasonalPlanetData data, @NotNull SkillType skillType) {
+        super("planet_history_skill", Placeholder.parsed("season", season + ""));
+        this.season = season;
+        this.data = data;
+        this.skillType = skillType;
+
+        this.pane = new OutlinePane(0, 0, 9, this.getRows());
+        this.pane.applyMask(this.mask);
+
+        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+    }
+
+    @Override
+    protected void fill() {
+        final PlanetPoints planetPoints = this.data.points();
+        final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
+                planetPoints.getSource(this.skillType.getSourceType());
+
+        final Map<UUID, Integer> points = new HashMap<>();
+        for (Map.Entry<String, PlayerPointStats> entry : sourceInstance.getStatsMap().entrySet()) {
+            for (Map.Entry<String, Integer> statsEntry : entry.getValue().getPointsFromSources().entrySet()) {
+                final UUID uuid = UUID.fromString(statsEntry.getKey());
+                points.put(uuid, points.getOrDefault(uuid, 0) + statsEntry.getValue());
+            }
+        }
+
+        for (Map.Entry<UUID, Integer> entry : points.entrySet()) {
+            final UUID uuid = entry.getKey();
+            final String name = INSTANCE.getPlayerManager().getPlayerNameById(uuid);
+            if (name == null) continue;
+
+            this.pane.addItem(this.getEntryButton(uuid, name, entry.getValue()));
+        }
+
+        final InventoryConfig.InventoryItem item = this.config.items().get("change-skill");
+        this.staticPane.addItem(new GuiItem(item.itemBuilder().setTagResolvers(
+                        Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())))
+                .build(), event ->
+                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())))), Slot.fromIndex(item.slot()));
+
+        final InventoryConfig.InventoryItem totalItem = this.config.items().get("total");
+        this.staticPane.addItem(new GuiItem(totalItem.itemBuilder().setTagResolvers(
+                Placeholder.parsed("points", planetPoints.getTotalPoints() + "")
+        ).build()), Slot.fromIndex(totalItem.slot()));
+
+        this.addPane(this.pane);
+        this.addPane(this.staticPane);
+    }
+
+    private GuiItem getEntryButton(@NotNull UUID uuid, @NotNull String name, int points) {
+        return new GuiItem(this.config.items().get("entry").itemBuilder().clone()
+                .setTagResolvers(
+                        Placeholder.parsed("member", name),
+                        Placeholder.parsed("points", points + "")
+                )
+                .builder()
+                .hideFlags()
+                .buildToSkull(uuid));
+    }
+}

@@ -25,10 +25,6 @@ public class PlayerPointStats extends PointStats {
         this.countsFromSources = countsFromSources;
     }
 
-    public PlayerPointStats() {
-        this(new HashMap<>(), new HashMap<>());
-    }
-
     private static int getSumFromMap(HashMap<String, Integer> map) {
         return map.values().stream()
                 .mapToInt(Integer::intValue)

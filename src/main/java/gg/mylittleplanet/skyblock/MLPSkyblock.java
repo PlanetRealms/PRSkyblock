@@ -47,6 +47,7 @@ import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
+import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -140,6 +141,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private LeaderboardManager leaderboardManager;
     private LeaderboardHologramManager leaderboardHologramManager;
     private PlayerAFKManager playerAFKManager;
+    private GlobalSeasonManager globalSeasonManager;
 
     @Override
     public void onLoad() {
@@ -278,6 +280,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.leaderboardManager = new LeaderboardManager();
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
+        this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -345,6 +348,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.shopConfigManager.loadAction(true);
         this.inventoryConfigManager.loadAction(true);
         this.skillManager.loadAction(true);
+        this.globalSeasonManager.loadAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();
