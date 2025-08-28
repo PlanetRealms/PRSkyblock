@@ -28,7 +28,6 @@ public class PetConfig {
                             .pdcKey(PetEggItemPDC.INSTANCE, true)
                             .build()
             )
-            // FIXME create separate methods to handle this
             .onPlace(new PetEggPlaceHandler())
             .create(BehaviourItemRegistry.DEFAULT);
 }

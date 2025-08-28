@@ -17,8 +17,7 @@ public class PetEggEntity {
             entity.setInvulnerable(true);
             entity.setSilent(true);
             entity.setBaby();
-            // FIXME uncomment
-         //   entity.setInvisible(true);
+            entity.setInvisible(true);
             entity.setCollidable(false);
         });
     }

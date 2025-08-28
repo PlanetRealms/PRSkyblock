@@ -53,6 +53,11 @@ public class PlanetInstance {
         this.worldInstance = worldInstance;
         this.planetId = planetId;
         this.planetScheduler = new PlanetTaskScheduler();
+        this.onLoad();
+    }
+
+    public void onLoad() {
+        this.getPlanetData().getPetEggs().forEach(this::spawnPetEgg);
         PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
     }
 
