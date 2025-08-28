@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
@@ -16,7 +17,7 @@ public class TestCommand extends CommandAPICommand {
 
         this.executesPlayer((sender, args) -> {
             final MLPPlayer player = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
-            // final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
+            final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
 
 //            new PlanetMemberSettingsGUI(
 //                    planetInstance.getPlanetData(),
