@@ -73,6 +73,8 @@ planet-bank-limit-exceeded: "<red>Deposit failed! The planet's bank cannot excee
 
 planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
 
+planet-pet-egg-place-on-planet: "<red>Pet eggs can only be placed on your planet!"
+
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
 player-home-not-found: "<red>Home <home_name> not found! Here are your available homes: <newline><yellow><homes_list>"
@@ -85,7 +87,7 @@ player-home-rename-cancel: "<red>Home renaming cancelled!"
 player-home-rename-success: "<green>Successfully renamed home <old_name> to <new_name>!"
 player-home-rename-prompt: "<yellow>Enter the new name for home <old_name>: <newline><gray>(Type 'cancel' to cancel the renaming process.)"
 player-home-teleport: "<green>Teleported to home <home_name> at <x> <y> <z>!"
-player-afk-comeback: "<green>Welcome back, <player>! You have been afk for <time>."
+player-afk-comeback: "<green>Welcome back! You have been afk for <time>."
 
 unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"

@@ -34,7 +34,7 @@ public class RemotePlayerDataModifyListener implements EventSubscriber<RemotePla
                 if (previousBalance != newBalance)
                     this.leaderboardManager.modifyEntry(
                             PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType),
-                            LeaderboardEntry.fromPlayer(current, economyType),
+                            LeaderboardEntry.forPlayerEconomy(current, economyType),
                             newBalance
                     );
             }

@@ -28,14 +28,14 @@ public class BlocklistCommand extends CommandAPICommand {
     }
 
     private void onClear(Player player, CommandArguments args) {
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         mlpPlayer.getBlockedPlayers().clear();
 
         player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BLOCK_LIST_CLEARED.getValue()));
     }
 
     private void onBlocklist(Player player, CommandArguments args) {
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BLOCK_LIST.getValue(),
                 Placeholder.parsed("players", mlpPlayer.getBlockedPlayers().stream().map(this::getName)
                         .collect(Collectors.joining(", ")))));

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -42,7 +43,7 @@ public class MLPPlayerListener implements Listener {
             final Player player = event.getPlayer();
             final UUID playerId = player.getUniqueId();
             // this will also preload the player data
-            MLPPlayer mlpPlayer = playerManager.get(playerId);
+            MLPPlayer mlpPlayer = playerManager.get(playerId, true);
 
             // if the player is not in the database, create a new MLPPlayer instance
             if (mlpPlayer == null) {
@@ -55,14 +56,16 @@ public class MLPPlayerListener implements Listener {
 
             playerManager.setPlayerName(mlpPlayer, playerName);
 
+            new MLPPlayerJoinEvent(mlpPlayer).callEvent();
+
             // check if player joined the network now or if he just switched servers
             if (playerManager.getOnlinePlayers(true).values().stream()
                     .noneMatch(biMap -> biMap.containsKey(playerId))
             ) {
                 // notify local members
-                RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanets());
+                RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanet());
                 // notify remote members
-                remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanets()));
+                remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanet()));
             }
 
             remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, oldPlayerName));
@@ -75,7 +78,7 @@ public class MLPPlayerListener implements Listener {
         final UUID playerId = player.getUniqueId();
 
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final MLPPlayer mlpPlayer = playerManager.get(playerId);
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
             playerManager.removeFromCache(playerId);
             remoteEventBus.post(new RemotePlayerQuitEvent(playerId, mlpPlayer));
@@ -95,9 +98,9 @@ public class MLPPlayerListener implements Listener {
                     playerManager.saveValue(mlpPlayer);
 
                     // notify local members
-                    RemotePlayerNetworkQuitListener.notifyPlanetMembers(playerId, player.getName(), mlpPlayer.getMemberPlanets());
+                    RemotePlayerNetworkQuitListener.notifyPlanetMembers(playerId, player.getName(), mlpPlayer.getMemberPlanet());
                     // notify remote members
-                    remoteEventBus.post(new RemotePlayerNetworkQuitEvent(playerId, player.getName(), mlpPlayer.getMemberPlanets()));
+                    remoteEventBus.post(new RemotePlayerNetworkQuitEvent(playerId, player.getName(), mlpPlayer.getMemberPlanet()));
                 }
             }));
         }));

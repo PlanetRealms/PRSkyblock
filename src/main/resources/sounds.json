@@ -503,5 +503,10 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-pet-egg-place-on-planet": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

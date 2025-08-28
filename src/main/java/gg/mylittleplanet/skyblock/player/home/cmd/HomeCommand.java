@@ -41,8 +41,8 @@ public class HomeCommand extends CommandAPICommand {
                     final UUID playerId = sender.getUniqueId();
                     final Optional<PlayerHome> optionalHome = args.getOptionalUnchecked(0);
 
-                    final MLPPlayer player = playerManager.get(playerId);
-                    final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                    final MLPPlayer player = playerManager.getFromCache(playerId);
+                    final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                     if (cooldownManager.handleActionCooldown(sender, "planet-not-created-player-home"))
                         return;

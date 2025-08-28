@@ -5,6 +5,7 @@ import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
@@ -62,8 +63,9 @@ public class PlanetData {
     private int memberLimitUpgrade;
     private int cropsGrowthSpeedUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
-    private @NotNull ArrayList<@NotNull LocationData> crops;
+    private @NotNull HashSet<@NotNull LocationData> crops;
     private @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
+    private @NotNull HashSet<@NotNull PetEgg> petEggs;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -80,8 +82,9 @@ public class PlanetData {
         this.memberLimitUpgrade = 0;
         this.cropsGrowthSpeedUpgrade = 0;
         this.boosters = new HashSet<>();
-        this.crops = new ArrayList<>();
+        this.crops = new HashSet<>();
         this.seasonalData = new HashMap<>();
+        this.petEggs = new HashSet<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

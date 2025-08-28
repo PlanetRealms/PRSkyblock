@@ -4,13 +4,11 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -27,8 +25,6 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 public class PlanetSkillLeaderboard extends AbstractLeaderboard {
-
-    private final PlanetManager planetManager = MLPSkyblock.INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
 
@@ -38,7 +34,8 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
         final List<LeaderboardEntry> entries = new ArrayList<>();
         for (PlanetData planetData : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
-            final LeaderboardEntry entry = LeaderboardEntry.fromPlanet(planetData, this.skillType);
+            System.out.println("PLANET DATA = " + planetData);
+            final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData, this.skillType);
             entries.add(entry);
         }
 
@@ -49,17 +46,14 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
-        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(player.getUniqueId());
-        if (mlpPlayer == null) return null;
-
-        final UUID planetId = this.planetManager.getPlanetIdForPlayer(mlpPlayer);
+        final UUID planetId = MLPSkyblock.INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
         RemotePlanetData remotePlanetData;
         if (targetServer != null)
             remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
         else {
-            final PlanetData planetData = this.planetDataManager.get(planetId);
+            final PlanetData planetData = this.planetDataManager.get(planetId, false);
             if (planetData != null)
                 remotePlanetData = RemotePlanetData.of(planetData);
             else
@@ -68,7 +62,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
 
         if (remotePlanetData == null) return null;
 
-        return LeaderboardEntry.fromPlanet(remotePlanetData, this.skillType);
+        return LeaderboardEntry.forPlanetPoints(remotePlanetData, this.skillType);
     }
 
     @Override

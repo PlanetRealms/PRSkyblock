@@ -17,7 +17,7 @@ public class  LeaderboardCommand extends CommandAPICommand {
     }
 
     private void onMenu(Player player, CommandArguments args) {
-        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         new PlayerLeaderboardGUI(mlpPlayer, MLPEconomyType.MONEY).show(player);
     }
 }

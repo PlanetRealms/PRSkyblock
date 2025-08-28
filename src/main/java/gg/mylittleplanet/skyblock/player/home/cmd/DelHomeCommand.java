@@ -37,7 +37,7 @@ public class DelHomeCommand extends CommandAPICommand {
                     if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-del-player-home", 1500))
                         return;
 
-                    final MLPPlayer player = playerManager.get(playerId);
+                    final MLPPlayer player = playerManager.getFromCache(playerId);
 
                     if (!player.getHomes().remove(planetHome)) {
                         ErrorLog.unexpectedError(sender, "Failed to remove home: " + planetHome.getName() + " for player: " + sender.getName());

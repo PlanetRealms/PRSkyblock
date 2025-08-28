@@ -35,7 +35,7 @@ public class PlayerPlanetEntityKillListener implements Listener {
         final PlanetInstance planet = planetManager.getInstanceFromWorld(entityWorld.getName());
         if (planet == null) return;
 
-        final MLPPlayer mlpPlayer = playerManager.get(killer.getUniqueId());
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(killer.getUniqueId());
 
         final EntityType entityType = entity.getType();
         final SkillSubtypeConfig config = INSTANCE.getSkillManager().get(SkillType.SLAYING).subtypeConfigs().get(entityType.name());

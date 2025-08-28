@@ -19,8 +19,8 @@ public class RemotePlayerCurrencyModifyListener implements EventSubscriber<Remot
     @Override
     public void onEvent(@NotNull RemotePlayerCurrencyModifyEvent event) {
         final UUID playerId = event.getPlayerId();
-        final MLPPlayer player = this.playerManager.get(playerId);
-        if (player == null) return;
+        // the player should be online here for this server to receive the event
+        final MLPPlayer player = this.playerManager.getFromCache(playerId);
 
         final MLPEconomyType economyType = event.getEconomyType();
         switch (economyType) {

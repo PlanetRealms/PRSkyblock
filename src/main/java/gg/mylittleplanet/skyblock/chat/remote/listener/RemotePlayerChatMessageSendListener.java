@@ -18,7 +18,7 @@ public class RemotePlayerChatMessageSendListener implements EventSubscriber<Remo
     public void onEvent(@NotNull RemotePlayerChatMessageSendEvent event) throws Throwable {
         MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(player.getUniqueId());
+                final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
                 if (mlpPlayer == null) continue;
 
                 if (mlpPlayer.getBlockedPlayers().contains(event.getSourcePlayerId())) continue;

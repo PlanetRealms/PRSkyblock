@@ -36,7 +36,7 @@ public class RemotePlanetPlayerUpgradeSizeHandledListener implements EventSubscr
 
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
         if (bukkitPlayer != null) {
-            final MLPPlayer mlpPlayer = playerManager.get(playerId);
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
             runInitiatorActionsAfterUpgradeSize(mlpPlayer, remotePlanetData);
         }

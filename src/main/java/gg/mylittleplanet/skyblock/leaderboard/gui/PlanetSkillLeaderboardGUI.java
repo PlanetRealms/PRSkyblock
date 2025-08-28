@@ -71,7 +71,7 @@ public class PlanetSkillLeaderboardGUI extends ChestGui {
         }
 
         if (this.data != null) {
-            final LeaderboardEntry entry = LeaderboardEntry.fromPlanet(this.data, this.skillType);
+            final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(this.data, this.skillType);
             place = this.leaderboardManager.getIndex(leaderboard, entry) + 1;
 
             this.patternPane.bindItem('3', new GuiItem(this.getEntry(entry, place)));

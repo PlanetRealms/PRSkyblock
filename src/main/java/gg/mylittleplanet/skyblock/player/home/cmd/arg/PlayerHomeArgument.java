@@ -32,7 +32,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
 
             final String homeName = info.input();
             final UUID playerId = bukkitPlayer.getUniqueId();
-            final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
+            final MLPPlayer player = INSTANCE.getPlayerManager().getFromCache(playerId);
 
             final List<PlayerHome> homes = player.getHomes();
 
@@ -67,7 +67,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
 
             return CompletableFuture.supplyAsync(() -> {
                 final UUID playerId = player.getUniqueId();
-                final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(playerId);
+                final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
 
                 final List<PlayerHome> homes = mlpPlayer.getHomes();
                 if (homes.isEmpty())

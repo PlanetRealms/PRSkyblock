@@ -20,12 +20,12 @@ public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetC
     @Override
     public void onEvent(@NotNull RemotePlanetCreateEvent event) {
         final RemotePlanetData data = event.getPlanetData();
-        this.leaderboardManager.addEntry(LeaderboardType.PLANET_TOTAL_POINTS, LeaderboardEntry.fromPlanet(data));
+        this.leaderboardManager.addEntry(LeaderboardType.PLANET_TOTAL_POINTS, LeaderboardEntry.forPlanetPoints(data));
         for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
             final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
             if (skillType == null) continue;
 
-            this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.fromPlanet(data, skillType));
+            this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.forPlanetPoints(data, skillType));
         }
 
         this.remotePlanetManager.add(event.getInstanceId(), event.getPlanetData());

@@ -72,22 +72,23 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                 }
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
-                                    final MLPPlayer mlpPlayer = playerManager.get(targetId);
+                                    final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
 
-                                    mlpPlayer.getMemberPlanets().forEach(planetId -> {
+                                    final UUID planetId = mlpPlayer.getMemberPlanet();
+                                    if (planetId != null) {
                                         final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                         // is on different server
                                         if (remotePlanetServer != null)
                                             remotePlanetManager.kickRemotePlanetPlayer(targetId, remotePlanetServer, planetId, targetId);
                                         else {
                                             // is either here or is not loaded anywhere so we can load it here
-                                            final PlanetData planetData = planetDataManager.get(planetId);
+                                            final PlanetData planetData = planetDataManager.get(planetId, false);
                                             removePlayerFromPlanetData(
                                                     targetId,
                                                     planetData
                                             );
                                         }
-                                    });
+                                    }
 
                                     mlpPlayer.getHomes().clear();
 

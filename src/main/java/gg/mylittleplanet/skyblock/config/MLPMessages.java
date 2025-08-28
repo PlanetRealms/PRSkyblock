@@ -93,6 +93,8 @@ public class MLPMessages {
 
     public static final ConfigProperty<String> PLANET_SKILL_LEVEL_UP = new ConfigProperty<>(CONFIG_FILE, "planet-skill-level-up");
 
+    public static final ConfigProperty<String> PLANET_PET_EGG_PLACE_ON_PLANET = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-place-on-planet");
+
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");
     public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "player-home-not-found");

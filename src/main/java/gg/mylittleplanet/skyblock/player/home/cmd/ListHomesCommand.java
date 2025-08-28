@@ -30,7 +30,7 @@ public class ListHomesCommand extends CommandAPICommand {
 
         this.executesPlayer((sender, args) -> {
             final UUID playerId = sender.getUniqueId();
-            final MLPPlayer player = playerManager.get(playerId);
+            final MLPPlayer player = playerManager.getFromCache(playerId);
 
             final List<PlayerHome> homes = player.getHomes();
 

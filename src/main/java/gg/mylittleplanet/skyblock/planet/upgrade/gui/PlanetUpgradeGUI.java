@@ -36,7 +36,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.*;
 
-// FIXME make GUI configurable with pattern pane and filler items + actual buttons slots
 public class PlanetUpgradeGUI extends ConfigChestInventory {
     private final StaticPane staticPane;
 
