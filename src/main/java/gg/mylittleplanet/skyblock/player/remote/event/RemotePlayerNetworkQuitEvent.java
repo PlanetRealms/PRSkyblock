@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.player.remote.event;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -13,13 +13,13 @@ import java.util.UUID;
 @Getter
 public class RemotePlayerNetworkQuitEvent extends RemotePlayerEvent {
     private final @NotNull String playerName;
-    private final @NotNull List<@NotNull UUID> memberPlanets;
+    private final @Nullable UUID memberPlanet;
 
     public RemotePlayerNetworkQuitEvent(@NotNull UUID playerId,
                                         @NotNull String playerName,
-                                        @NotNull List<@NotNull UUID> memberPlanets) {
+                                        @Nullable UUID memberPlanet) {
         super(playerId);
         this.playerName = playerName;
-        this.memberPlanets = memberPlanets;
+        this.memberPlanet = memberPlanet;
     }
 }

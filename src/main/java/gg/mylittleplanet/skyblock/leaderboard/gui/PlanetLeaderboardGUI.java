@@ -60,7 +60,7 @@ public class PlanetLeaderboardGUI extends ChestGui {
         }
 
         if (this.data != null) {
-            final LeaderboardEntry entry = LeaderboardEntry.fromPlanet(this.data);
+            final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(this.data);
             place = this.leaderboardManager.getIndex(LeaderboardType.PLANET_TOTAL_POINTS, entry) + 1;
 
             this.patternPane.bindItem('2', new GuiItem(this.getEntry(entry, place)));

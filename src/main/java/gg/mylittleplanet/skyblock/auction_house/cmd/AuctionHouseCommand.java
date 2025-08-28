@@ -48,26 +48,26 @@ public class AuctionHouseCommand extends CommandAPICommand {
     }
 
     private void onHistory(Player player, CommandArguments args) {
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final String filter = args.getOptionalByClass(0, String.class).orElse(null);
 
         new AuctionHistoryGUI(mlpPlayer, filter).show(player);
      }
 
     private void onFilter(Player player, CommandArguments args) {
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final String filter = args.getUnchecked(0);
 
         new AuctionHouseGUI(mlpPlayer, filter).show(player);
     }
 
     private void onBin(Player player, CommandArguments args) {
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         new AuctionCollectionBinGUI(mlpPlayer).show(player);
     }
 
     private void onMenu(Player player, CommandArguments args) {
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         new AuctionHouseGUI(mlpPlayer, null).show(player);
     }
 
@@ -79,7 +79,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
         }
 
         final int max = this.getMaxAuctionSlots(player);
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (this.auctionHouseManager.getCurrentAuctions(mlpPlayer) >= max) {
             player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_MAX_REACHED.getValue(), Placeholder.parsed("max", max + "")));
             return;

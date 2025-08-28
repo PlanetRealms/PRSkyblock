@@ -22,7 +22,7 @@ public class RemoteAuctionListingExpireListener implements EventSubscriber<Remot
         final Player player = Bukkit.getPlayer(sellerId);
 
         if (player != null) {
-            final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(sellerId);
+            final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(sellerId);
             mlpPlayer.addExpiredItem(item);
         }
     }

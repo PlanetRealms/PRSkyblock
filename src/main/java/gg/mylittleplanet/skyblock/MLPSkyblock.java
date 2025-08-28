@@ -309,6 +309,7 @@ public final class MLPSkyblock extends JavaPlugin {
             try {
                 final String queueName = serverId + ".events";
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
+                // FIXME will the localEventBus be posting async?? Might need to be?
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {
@@ -354,6 +355,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
             this.playerManager.loadAllPlayerNames();
+            this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
             this.leaderboardManager.loadAction();

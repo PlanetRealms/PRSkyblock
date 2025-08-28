@@ -8,15 +8,14 @@ import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
-import gg.mylittleplanet.toolkit.utils.UUIDUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -39,7 +38,7 @@ public class PlayerPlanetListener implements Listener {
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet != null) {
             // Player is leaving their planet
-            final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
             new PlayerPlanetLeaveEvent(planet, mlpPlayer, player.getLocation().clone()).callEvent();
         }
 
@@ -53,10 +52,10 @@ public class PlayerPlanetListener implements Listener {
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
 
-        final MLPPlayer mlpPlayer = playerManager.get(playerId);
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
         final World fromWorld = event.getFrom().getWorld();
-        final UUID planetId = planetManager.getPlanetIdForPlayer(mlpPlayer);
+        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         // Player is leaving their planet
         if (fromWorld.getName().equals(planetId.toString())) {
@@ -74,12 +73,12 @@ public class PlayerPlanetListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerJoin(PlayerJoinEvent event) {
-        final Player player = event.getPlayer();
+    private void onPlayerJoin(MLPPlayerJoinEvent event) {
+        final MLPPlayer mlpPlayer = event.getMlpPlayer();
+        final Player player = mlpPlayer.getOnlinePlayer();
         final World playerWorld = player.getWorld();
 
-        // all planet worlds are UUIDs, so we can check if the world name is a valid UUID
-        if (!UUIDUtils.isValidUUID(playerWorld.getName())) return;
+        if (!planetManager.isPlanetWorldOfPlayer(mlpPlayer.getPlayerId(), playerWorld.getName())) return;
 
         this.teleportToSpawn(player);
     }
@@ -99,7 +98,7 @@ public class PlayerPlanetListener implements Listener {
             player.setFallDistance(0);
             this.teleportToSpawn(player);
 
-            final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
             new PlayerPlanetDiedEvent(planet, mlpPlayer).callEvent();
         }
     }

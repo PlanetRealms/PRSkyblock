@@ -70,7 +70,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
             place++;
         }
 
-        final LeaderboardEntry entry = LeaderboardEntry.fromPlayer(this.player, this.economyType);
+        final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(this.player, this.economyType);
         place = this.leaderboardManager.getIndex(leaderboard, entry) + 1;
 
         this.patternPane.bindItem('3', new GuiItem(this.getEntry(entry, place)));

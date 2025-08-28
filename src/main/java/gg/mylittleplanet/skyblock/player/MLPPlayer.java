@@ -43,7 +43,7 @@ public class MLPPlayer {
     @Indexed
     private String playerName;
     // A set of planets this player is a member of
-    private @NotNull ArrayList<@NotNull UUID> memberPlanets;
+    private @Nullable UUID memberPlanet;
     private long money;
     private long exp;
     private long stars;
@@ -64,7 +64,6 @@ public class MLPPlayer {
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
         this.playerName = null; // Player name will be set on join
-        this.memberPlanets = new ArrayList<>();
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
         this.money = 0;
@@ -101,10 +100,21 @@ public class MLPPlayer {
         this.postRemoteChange();
     }
 
+    public void setMemberPlanet(@NotNull UUID planetId) {
+        INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, planetId);
+        this.postRemoteChange();
+    }
+
+    public void removeMemberPlanet() {
+        this.memberPlanet = null;
+        INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, playerId);
+        this.postRemoteChange();
+    }
+
     private void updateLeaderboardCurrencyValue(@NotNull MLPEconomyType economyType, long newValue) {
         INSTANCE.getLeaderboardManager().modifyEntry(
                 PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType),
-                LeaderboardEntry.fromPlayer(this, economyType),
+                LeaderboardEntry.forPlayerEconomy(this, economyType),
                 newValue
         );
     }
@@ -159,6 +169,7 @@ public class MLPPlayer {
 
     /**
      * Gets the player's home by name.
+     *
      * @param homeName The name of the home to retrieve.
      * @return The PlayerHome object if found, null otherwise.
      */
@@ -171,6 +182,7 @@ public class MLPPlayer {
 
     /**
      * Adds a new home for the player.
+     *
      * @param home The home to add.
      * @return true if the home was added successfully, false if a home with the same name already exists.
      */

@@ -159,7 +159,7 @@ public class PlanetUpgradesActions {
                 .filter(Objects::nonNull)
                 .filter(member -> !member.getUniqueId().equals(playerId)) // don't run actions for the initiator
                 .forEach(member -> {
-                    final MLPPlayer mlpMember = INSTANCE.getPlayerManager().get(member.getUniqueId());
+                    final MLPPlayer mlpMember = INSTANCE.getPlayerManager().getFromCache(member.getUniqueId());
                     actionManager.runAction(
                             new RemotePlanetActionContext(mlpMember, planetData),
                             actionsForMembers,

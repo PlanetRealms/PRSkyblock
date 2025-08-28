@@ -50,7 +50,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
-        final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
 
         if (!new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, event.getBlock()).callEvent()) return;
 

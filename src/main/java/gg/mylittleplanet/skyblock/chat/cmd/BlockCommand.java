@@ -36,7 +36,7 @@ public class BlockCommand extends CommandAPICommand {
             return;
         }
 
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer.getBlockedPlayers().contains(uuid)) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_ALREADY_BLOCKED.getValue()));
             return;

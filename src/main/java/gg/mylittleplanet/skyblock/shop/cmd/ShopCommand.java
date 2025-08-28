@@ -19,7 +19,7 @@ public class ShopCommand extends CommandAPICommand {
         this.withArguments(new ShopArgument())
                 .executesPlayer((sender, args) -> {
                    final ShopConfig shopConfig = (ShopConfig) args.get(0);
-                   final MLPPlayer player = playerManager.get(sender.getUniqueId());
+                   final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
 
                    new ShopGUI(player, shopConfig).show(sender);
                 });

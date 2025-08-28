@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.invite;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -43,8 +42,7 @@ public class PlanetInviteListener implements Listener {
         final UUID playerId = player.getUniqueId();
 
         taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 100, ctx -> {
-            final MLPPlayer mlpPlayer = playerManager.get(playerId);
-            final UUID planetId = planetManager.getPlanetIdForPlayer(mlpPlayer);
+            final UUID planetId = playerManager.getPlanetIdForPlayer(player.getUniqueId());
             // this is done in case the player has some invites loaded here but the planet is not loaded anymore
             // otherwise all planet invites will be uncached on planet shutdown
             if (!planetManager.has(planetId)) {

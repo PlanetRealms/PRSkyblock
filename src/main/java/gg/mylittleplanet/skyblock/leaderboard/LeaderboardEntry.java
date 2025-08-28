@@ -18,7 +18,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
                                long value,
                                @Nullable String extraData) {
 
-    public static @NotNull LeaderboardEntry fromPlayer(@NotNull MLPPlayer player, @NotNull MLPEconomyType economyType) {
+    public static @NotNull LeaderboardEntry forPlayerEconomy(@NotNull MLPPlayer player, @NotNull MLPEconomyType economyType) {
         return new LeaderboardEntry(
                 player.getPlayerId(),
                 player.getPlayerName(),
@@ -27,7 +27,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         );
     }
 
-    public static @NotNull LeaderboardEntry fromPlayer(@NotNull RemotePlayerData playerData, @NotNull MLPEconomyType economyType) {
+    public static @NotNull LeaderboardEntry forPlayerEconomy(@NotNull RemotePlayerData playerData, @NotNull MLPEconomyType economyType) {
         return new LeaderboardEntry(
                 playerData.getPlayerId(),
                 playerData.getPlayerName(),
@@ -36,7 +36,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         );
     }
 
-    public static @NotNull LeaderboardEntry fromPlanet(@NotNull PlanetData entry) {
+    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull PlanetData entry) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
@@ -46,7 +46,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         return new LeaderboardEntry(planetId, owner, points.getTotalPoints(), null);
     }
 
-    public static @NotNull LeaderboardEntry fromPlanet(@NotNull RemotePlanetData entry) {
+    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
@@ -56,7 +56,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         return new LeaderboardEntry(planetId, owner, points.getTotalPoints(), null);
     }
 
-    public static @NotNull LeaderboardEntry fromPlanet(@NotNull PlanetData entry, @NotNull SkillType skillType) {
+    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull PlanetData entry, @NotNull SkillType skillType) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
@@ -66,7 +66,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         return new LeaderboardEntry(planetId, owner, points.getSource(skillType.getSourceType()).getTotalPoints(), null);
     }
 
-    public static @NotNull LeaderboardEntry fromPlanet(@NotNull RemotePlanetData entry, @NotNull SkillType skillType) {
+    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry, @NotNull SkillType skillType) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 

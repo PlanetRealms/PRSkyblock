@@ -28,7 +28,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
         final List<LeaderboardEntry> entries = new ArrayList<>();
         for (MLPPlayer player : MLPSkyblock.INSTANCE.getPlayerManager().getPlayerLeaderboard(this.economyType)) {
-            final LeaderboardEntry entry = LeaderboardEntry.fromPlayer(player, this.economyType);
+            final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(player, this.economyType);
             entries.add(entry);
         }
 
@@ -37,10 +37,10 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
-        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return null;
 
-        return LeaderboardEntry.fromPlayer(mlpPlayer, this.economyType);
+        return LeaderboardEntry.forPlayerEconomy(mlpPlayer, this.economyType);
     }
 
     @Override

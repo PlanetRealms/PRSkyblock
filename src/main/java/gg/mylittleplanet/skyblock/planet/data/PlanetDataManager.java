@@ -14,6 +14,9 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.time.Duration;
 import java.util.*;
 import java.util.logging.Level;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -28,18 +31,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
             @NotNull Datastore datastore
     ) {
         super(
-                CacheBuilder.newBuilder()
-                        .expireAfterAccess(Duration.ofMinutes(5))
-                        .removalListener(listener -> {
-                            // When a planet is removed from the cache, save it to the database
-                            if (listener.wasEvicted() && listener.getValue() instanceof PlanetData data) {
-                                plugin.getTaskScheduler().schedule(Tasks.async(plugin, ctx -> {
-                                    final PlanetDataManager manager = plugin.getPlanetDataManager();
-                                    manager.saveValue(data);
-                                }));
-                            }
-                        })
-                        .build(),
+                CacheBuilder.newBuilder().build(),
                 plugin,
                 datastore,
                 PlanetData.class,

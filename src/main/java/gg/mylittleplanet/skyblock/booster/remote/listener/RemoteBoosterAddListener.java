@@ -22,18 +22,17 @@ public class RemoteBoosterAddListener implements EventSubscriber<RemoteBoosterAd
     @Override
     public void onEvent(@NotNull RemoteBoosterAddEvent event) throws Throwable {
         final Booster booster = event.getBooster();
+
+        // if it's planet or player type then this server holds the data
         switch (event.getBoosterTarget()) {
             case GLOBAL -> this.boosterManager.add(booster);
             case PLANET -> {
-                // if it's planet or player type then this server holds the data
-                final PlanetData planetData = this.planetDataManager.get(event.getTargetId()); // target is not null if it's a planet type
-                if (planetData == null) return;
-
+                final PlanetData planetData = this.planetDataManager.getFromCache(event.getTargetId()); // target is not null if it's a planet type
                 planetData.addBooster(booster);
                 this.planetDataManager.saveValue(planetData);
             }
             case PLAYER -> {
-                final MLPPlayer mlpPlayer = this.playerManager.get(event.getTargetId());
+                final MLPPlayer mlpPlayer = this.playerManager.getFromCache(event.getTargetId());
                 mlpPlayer.getBoosters().add(booster);
             }
         }

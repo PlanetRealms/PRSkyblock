@@ -47,7 +47,7 @@ public class SetHomeCommand extends CommandAPICommand {
                         return;
 
                     // the player is definitely on this server. It's safe to call this since it should
-                    final MLPPlayer player = playerManager.get(playerId);
+                    final MLPPlayer player = playerManager.getFromCache(playerId);
 
                     int unlockedSlots = PermissionUtils.getAmount(sender, "mlp.player.homes", 0);
                     if (unlockedSlots <= player.getHomes().size()) {
@@ -59,7 +59,7 @@ public class SetHomeCommand extends CommandAPICommand {
                         return;
                     }
 
-                    final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                    final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                     final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 

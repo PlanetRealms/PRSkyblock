@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.AccessLevel;
@@ -19,6 +20,7 @@ import java.util.*;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RemotePlayerData {
     private final @NotNull UUID playerId;
+    private final @NotNull UUID planetId;
     private final String playerName;
 
     private final long money;
@@ -34,8 +36,10 @@ public final class RemotePlayerData {
     }
 
     public static @NotNull RemotePlayerData of(@NotNull MLPPlayer player) {
+        final UUID playerId = player.getPlayerId();
         return new RemotePlayerData(
-                player.getPlayerId(),
+                playerId,
+                MLPSkyblock.INSTANCE.getPlayerManager().getPlanetIdForPlayer(playerId),
                 player.getPlayerName(),
                 player.getMoney(),
                 player.getExp(),

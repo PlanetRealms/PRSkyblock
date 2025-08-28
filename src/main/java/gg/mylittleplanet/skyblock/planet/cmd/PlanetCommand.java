@@ -143,11 +143,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
-
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer != null) {
@@ -183,11 +179,7 @@ public class PlanetCommand extends CommandAPICommand {
                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-set-home", 1500))
                                 return;
 
-
-                            // the player is definitely on this server. It's safe to call this since it should
-                            final MLPPlayer player = playerManager.get(playerId);
-
-                            final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                            final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                             final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -252,6 +244,8 @@ public class PlanetCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("warp")
                         .withArguments(new KnownPlayerNameArgument("player"))
                         .executesPlayer((sender, args) -> {
+                            final UUID senderId = sender.getUniqueId();
+
                             final String targetName = args.getUnchecked(0);
                             assert targetName != null;
 
@@ -308,15 +302,11 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
-                                    // the player is definitely on this server. It's safe to call this since it should
-                                    // already be cached anyway
-                                    final MLPPlayer player = playerManager.get(sender.getUniqueId());
-
-                                    if (handlePlayerWarp(player, planet, targetName)) {
+                                    if (handlePlayerWarp(sender, planet, targetName)) {
                                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                                         remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
                                                 planetId,
-                                                player.getPlayerId(),
+                                                senderId,
                                                 serverId
                                         ));
                                     }
@@ -342,11 +332,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
-
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                 final UUID targetPlayerId = playerManager.getPlayerIdByName(targetName);
 
@@ -495,11 +481,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
-
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                 final UUID targetPlayerId = invite.getSenderId();
 
@@ -571,7 +553,7 @@ public class PlanetCommand extends CommandAPICommand {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
+                                final MLPPlayer player = playerManager.getFromCache(playerId);
 
                                 final String playerPlanetServer = remotePlanetManager.getServerByPlanetId(playerId);
                                 // If the planet is loaded on a remote server
@@ -594,7 +576,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // we can modify only the player data here
                                 // for the planet data we need to make sure it's not loaded on a remote server first
                                 // and either handle it there or handle it here where it is either loaded or will be loaded from the database
-                                player.getMemberPlanets().add(planetId);
+                                player.setMemberPlanet(planetId);
                                 playerManager.saveValue(player);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
@@ -672,15 +654,15 @@ public class PlanetCommand extends CommandAPICommand {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
+                                final MLPPlayer player = playerManager.getFromCache(playerId);
 
-                                if (player.getMemberPlanets().isEmpty()) {
+                                if (player.getMemberPlanet() == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NO_COOP.getValue()));
                                     sounds.get("planet-no-coop").play(sender);
                                     return;
                                 }
 
-                                final UUID planetId = player.getMemberPlanets().getFirst();
+                                final UUID planetId = player.getMemberPlanet();
 
                                 // we can modify only the player data here
                                 // for the planet data we need to make sure it's not loaded on a remote server first
@@ -732,9 +714,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                final MLPPlayer player = playerManager.get(senderId);
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(senderId);
 
                                 // owner of the planet cannot be kicked
                                 if (planetId.equals(targetId)) {
@@ -833,11 +813,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
-
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                 if (targetServer != null) {
@@ -884,11 +860,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
-
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                 // I need to always load the data locally here even if the planet is loaded on a remote server
                                 // then we update the data here and just tell the other servers to update their data
@@ -901,6 +873,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
+                                // FIXME is called sync!!! maybe other guis as well
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         new PlanetMembersGUI(planetData).show(sender)
                                 ));
@@ -917,11 +890,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
-
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -963,11 +932,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
 
                                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                        // the player is definitely on this server. It's safe to call this since it should
-                                        // already be cached anyway
-                                        final MLPPlayer player = playerManager.get(playerId);
-
-                                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -1041,9 +1006,6 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
 
                                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                        // the player is definitely on this server. It's safe to call this since it should
-                                        // already be cached anyway
-                                        final MLPPlayer player = playerManager.get(playerId);
                                         final long playerBalance = MLPEconomyType.MONEY.getBalance(playerId);
 
                                         if (playerBalance < amount) {
@@ -1051,7 +1013,7 @@ public class PlanetCommand extends CommandAPICommand {
                                             return;
                                         }
 
-                                        final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -1133,12 +1095,11 @@ public class PlanetCommand extends CommandAPICommand {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 // the player is definitely on this server. It's safe to call this since it should
                                 // already be cached anyway
-                                final MLPPlayer player = playerManager.get(playerId);
+                                final MLPPlayer player = playerManager.getFromCache(playerId);
 
-                                final UUID planetId = planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-
 
                                 RemotePlanetData remotePlanetData;
                                 if (targetServer != null) {
@@ -1173,11 +1134,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = this.playerManager.get(playerId);
-
-                                final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
                                 final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
                                 RemotePlanetData remotePlanetData;
@@ -1206,11 +1163,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = this.playerManager.get(sender.getUniqueId());
-
-                                final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = this.playerManager.getPlanetIdForPlayer(sender.getUniqueId());
                                 final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
                                 RemotePlanetData remotePlanetData;
@@ -1321,13 +1274,10 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static boolean handlePlayerWarp(
-            @NotNull MLPPlayer player,
+            @NotNull Player bukkitPlayer,
             @NotNull PlanetInstance planet,
             @NotNull String targetName
     ) {
-        final Player bukkitPlayer = player.getOnlinePlayer();
-        if (bukkitPlayer == null || !bukkitPlayer.isOnline()) return false;
-
         final MLPSounds sounds = INSTANCE.getSounds();
         final PlanetData planetData = planet.getPlanetData();
 
@@ -1349,7 +1299,7 @@ public class PlanetCommand extends CommandAPICommand {
         ));
         sounds.get("planet-warp-use").play(bukkitPlayer);
 
-        notifyMembersAboutWarpUse(planetData.getMembersUUIDs(true), player.getPlayerId());
+        notifyMembersAboutWarpUse(planetData.getMembersUUIDs(true), bukkitPlayer.getUniqueId());
         return true;
     }
 
@@ -1927,7 +1877,7 @@ public class PlanetCommand extends CommandAPICommand {
             @NotNull MLPPlayer player,
             @NotNull UUID planetId
     ) {
-        player.getMemberPlanets().remove(planetId);
+        player.removeMemberPlanet();
         // need to remove planet homes as well
         player.getHomes().clear();
 
@@ -1989,7 +1939,7 @@ public class PlanetCommand extends CommandAPICommand {
         // otherwise we need to make sure to remove the planet from his player data on the remote server because
         // that's where the player data is currently loaded
         if (!onlineOnRemoteServer) {
-            final MLPPlayer targetPlayer = playerManager.get(targetId);
+            final MLPPlayer targetPlayer = playerManager.get(targetId, false);
             removePlanetFromPlayerData(targetPlayer, planetId);
         }
 

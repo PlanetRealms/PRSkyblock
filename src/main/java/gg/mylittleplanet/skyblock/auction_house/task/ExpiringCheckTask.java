@@ -47,7 +47,7 @@ public class ExpiringCheckTask extends AbstractTask {
                         final UUID sellerId = item.getSellerId();
                         final Player player = Bukkit.getPlayer(sellerId);
                         if (player != null) {
-                            final MLPPlayer mlpPlayer = this.playerManager.get(sellerId);
+                            final MLPPlayer mlpPlayer = this.playerManager.getFromCache(sellerId);
                             mlpPlayer.addExpiredItem(item);
                             return;
                         }
@@ -55,7 +55,7 @@ public class ExpiringCheckTask extends AbstractTask {
                         final RemotePlayerData data = this.playerManager.getRemotePlayerData(sellerId);
                         if (data == null) {
                             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
-                                final MLPPlayer mlpPlayer = this.playerManager.get(sellerId);
+                                final MLPPlayer mlpPlayer = this.playerManager.get(sellerId, false);
                                 mlpPlayer.addExpiredItem(item);
                                 this.playerManager.saveValue(mlpPlayer);
                             }));
