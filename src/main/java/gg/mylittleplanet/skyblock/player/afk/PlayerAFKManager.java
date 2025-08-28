@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.player.afk;
 
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -68,10 +68,9 @@ public class PlayerAFKManager extends DataMapManager<UUID, Long> implements List
         if (this.has(uuid)) {
             final long lastMoveTime = this.get(uuid);
             if (System.currentTimeMillis() - lastMoveTime >= MIN_AFK_TIME_MILLIS) {
-                final MLPPlayer player = INSTANCE.getPlayerManager().get(uuid);
                 final int durationMillis = (int) (System.currentTimeMillis() - lastMoveTime);
 
-                final Player bPlayer = player.getOnlinePlayer();
+                final Player bPlayer = Bukkit.getPlayer(uuid);
                 if (bPlayer != null) {
                     bPlayer.sendMessage(ColorUtils.color(
                             MLPMessages.PLAYER_AFK_COMEBACK.getValue(),

@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.remote.RemoteBoosterTarget;
 import gg.mylittleplanet.skyblock.booster.remote.event.RemoteBoosterAddEvent;
 import gg.mylittleplanet.skyblock.booster.remote.event.RemoteBoosterRemoveEvent;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -25,11 +24,9 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class BoosterManager extends MongoDataManager<Booster> {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     public BoosterManager(@NotNull MLPSkyblock plugin, @NotNull Datastore datastore) {
@@ -57,12 +54,14 @@ public class BoosterManager extends MongoDataManager<Booster> {
             }
         }
 
-        final MLPPlayer player = this.playerManager.get(targetId);
-        if (player == null) return;
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+            final MLPPlayer player = this.playerManager.get(targetId, false);
+            if (player == null) return;
 
-        player.getBoosters().add(booster);
-        if (offline)
-            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> playerManager.saveValue(player)));
+            player.getBoosters().add(booster);
+            if (offline)
+                playerManager.saveValue(player);
+        }));
     }
 
 
@@ -74,8 +73,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
 
     public void addPlanetBooster(@NotNull UUID targetId, @NotNull Booster booster) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final MLPPlayer player = this.playerManager.get(targetId);
-            final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+            final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
@@ -83,7 +81,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
                 return;
             }
 
-            final PlanetData planetData = this.planetDataManager.get(planetId);
+            final PlanetData planetData = this.planetDataManager.get(planetId, false);
             if (planetData == null) return;
 
             planetData.addBooster(booster);
@@ -93,8 +91,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
 
     public void removePlanetBooster(@NotNull UUID targetId, @NotNull UUID boosterId) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final MLPPlayer player = this.playerManager.get(targetId);
-            final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+            final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
@@ -102,7 +99,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
                 return;
             }
 
-            final PlanetData planetData = this.planetDataManager.get(planetId);
+            final PlanetData planetData = this.planetDataManager.get(planetId, false);
             if (planetData == null) return;
 
             planetData.removeBooster(boosterId);
@@ -120,18 +117,19 @@ public class BoosterManager extends MongoDataManager<Booster> {
             }
         }
 
-        final MLPPlayer player = this.playerManager.get(targetId);
-        if (player == null) return;
+        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+            final MLPPlayer player = this.playerManager.get(targetId, false);
+            if (player == null) return;
 
-        player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
-        if (offline)
-            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> playerManager.saveValue(player)));
+            player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
+            if (offline)
+                playerManager.saveValue(player);
+        }));
     }
 
     public void getPlanetBoosters(@NotNull UUID targetId, @NotNull Consumer<Set<Booster>> callback) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final MLPPlayer player = this.playerManager.get(targetId);
-            final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+            final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
@@ -140,7 +138,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
                 return;
             }
 
-            final PlanetData planetData = this.planetDataManager.get(planetId);
+            final PlanetData planetData = this.planetDataManager.get(planetId, false);
             if (planetData == null) return;
 
             final Set<Booster> boosters = planetData.getBoosters();
@@ -162,15 +160,14 @@ public class BoosterManager extends MongoDataManager<Booster> {
     }
 
     public float getPlanetBooster(@NotNull UUID playerId, @NotNull BoosterType boosterType) {
-        final MLPPlayer player = this.playerManager.get(playerId);
-        final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+        final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
         if (targetServer != null) {
             final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId);
             return this.getMultiplier(boosterType, data.getBoosters());
         }
 
-        final PlanetData planetData = this.planetDataManager.get(planetId);
+        final PlanetData planetData = this.planetDataManager.get(planetId, false);
         if (planetData == null) return 0.0f;
 
         final Set<Booster> boosters = planetData.getBoosters();

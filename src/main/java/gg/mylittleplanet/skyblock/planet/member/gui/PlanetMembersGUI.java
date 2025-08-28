@@ -73,7 +73,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         final String ownerName = PLAYER_MANAGER.getPlayerNameById(ownerId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final MLPPlayer mlpPlayer = playerManager.get(ownerId);
+        final MLPPlayer mlpPlayer = playerManager.get(ownerId, false);
 
         final boolean isOnline = playerManager.isOnline(ownerId);
 
@@ -106,7 +106,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final MLPPlayer mlpPlayer = playerManager.get(memberId);
+        final MLPPlayer mlpPlayer = playerManager.get(memberId, false);
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",

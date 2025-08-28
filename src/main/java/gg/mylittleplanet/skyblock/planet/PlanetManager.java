@@ -8,7 +8,6 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
@@ -22,8 +21,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
-
-import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Combines the usage of world and data managers to have a complete control over planets.
@@ -43,20 +40,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     /**
-     * Returns the planet id for the player.
-     * This is done because a player can either have his own planet or be a member of a planet.
-     * The member planet is prioritized over the player's own planet.
-     *
-     * @return the UUID of the planet where the player is a member or their own planet if no member planets exist.
-     */
-    public @NotNull UUID getPlanetIdForPlayer(@NotNull MLPPlayer player) {
-        final boolean memberPlanetExists = !player.getMemberPlanets().isEmpty();
-        return memberPlanetExists
-                ? player.getMemberPlanets().getFirst()
-                : player.getPlayerId();
-    }
-
-    /**
      * Returns the members of a planet by its ID.
      * We first check if the planet is managed remotely and if so, we retrieve the members from the remote data.
      * If the planet is not managed remotely, we retrieve the members from the local cache or load it from the database.
@@ -67,14 +50,14 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      */
     @Unmodifiable
     public @Nullable Set<@NotNull UUID> getPlanetMembers(@NotNull UUID planetId, boolean includeOwner) {
-        final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-        final String remoteServer = INSTANCE.getRemotePlanetManager().getServerByPlanetId(planetId);
+        final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
+        final String remoteServer = plugin.getRemotePlanetManager().getServerByPlanetId(planetId);
         Set<UUID> planetMembers;
         if (remoteServer != null) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
             planetMembers = remotePlanetData.getMemberUUIDs(includeOwner);
         } else {
-            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
+            final PlanetData planetData = plugin.getPlanetDataManager().get(planetId);
 
             if (planetData == null)
                 return null;
@@ -99,12 +82,12 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     /**
      * Checks if the given world name corresponds to the planet world of the specified player.
      *
-     * @param player    the player whose planet world is to be checked
+     * @param uuid      the UUID of the player
      * @param worldName the name of the world to check against the player's planet world
      * @return true if the world name matches the player's planet world, false otherwise
      */
-    public boolean isPlanetWorldOfPlayer(@NotNull MLPPlayer player, @NotNull String worldName) {
-        final UUID planetId = this.getPlanetIdForPlayer(player);
+    public boolean isPlanetWorldOfPlayer(@NotNull UUID uuid, @NotNull String worldName) {
+        final UUID planetId = plugin.getPlayerManager().getPlanetIdForPlayer(uuid);
         return planetId.toString().equals(worldName);
     }
 

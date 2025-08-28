@@ -195,7 +195,7 @@ public class AdminBoosterCommand extends CommandAPICommand {
         if (uuid == null) return;
 
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final MLPPlayer mlpPlayer = this.playerManager.get(uuid);
+            final MLPPlayer mlpPlayer = this.playerManager.get(uuid, false);
             this.boosterManager.removeExpiredBoosters(mlpPlayer.getBoosters());
 
             sender.sendMessage(ColorUtils.color("<green>----------- Player boosters -----------"));

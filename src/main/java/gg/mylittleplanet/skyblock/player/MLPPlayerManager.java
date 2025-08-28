@@ -19,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -32,25 +31,15 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
     private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();
+    @Getter
+    private final Map<UUID, UUID> playerToPlanetId = new HashMap<>();
 
     public MLPPlayerManager(
             @NotNull MLPSkyblock plugin,
             @NotNull Datastore datastore
     ) {
         super(
-                CacheBuilder.newBuilder()
-                        .expireAfterAccess(Duration.ofMinutes(5))
-                        .removalListener(listener -> {
-                            // When a player is removed from the cache, save it to the database
-                            if (listener.wasEvicted() && listener.getValue() instanceof MLPPlayer player) {
-                                final MLPPlayer finalPlayer = player;
-                                plugin.getTaskScheduler().schedule(Tasks.async(plugin, ctx -> {
-                                    final MLPPlayerManager manager = plugin.getPlayerManager();
-                                    manager.saveValue(finalPlayer);
-                                }));
-                            }
-                        })
-                        .build(),
+                CacheBuilder.newBuilder().build(),
                 plugin,
                 datastore,
                 MLPPlayer.class,
@@ -83,6 +72,10 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         // Remove from BiMap first to keep it in sync
         allDatabasePlayers.remove(key);
         return super.remove(key);
+    }
+
+    public MLPPlayer get(@NotNull Player player) {
+        return this.getFromCache(player.getUniqueId());
     }
 
     /**
@@ -137,6 +130,16 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         player.setPlayerName(newName);
 
         this.updateCachedDatabasePlayerName(player.getPlayerId(), newName, oldName);
+    }
+
+    /**
+     * Sets the planet ID for a player in the playerToPlanetId map.
+     *
+     * @param playerId The UUID of the player.
+     * @param planetId The UUID of the planet to associate with the player.
+     */
+    public void setPlayerPlanetId(@NotNull UUID playerId, @NotNull UUID planetId) {
+        playerToPlanetId.put(playerId, planetId);
     }
 
     /**
@@ -211,6 +214,18 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse(null);
+    }
+
+
+    /**
+     * Retrieves the planet ID associated with the given player ID.
+     * If the player has no associated planet, their own ID is returned.
+     *
+     * @param playerId The UUID of the player.
+     * @return The UUID of the player's planet or the player's own UUID if no planet is associated.
+     */
+    public @NotNull UUID getPlanetIdForPlayer(@NotNull UUID playerId) {
+        return playerToPlanetId.getOrDefault(playerId, playerId);
     }
 
     /**
@@ -295,6 +310,24 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         this.allDatabasePlayers.putAll(uuidToName);
 
         this.getPlugin().getLogger().info("Loaded " + uuidToName.size() + " player names from the database.");
+    }
+
+
+    public void loadPlayerToPlanetMap() {
+        // Extract player IDs and their member planets from DB
+        final Map<UUID, ArrayList> playerMemberPlanets = this.extractValueFromDB("memberPlanets", ArrayList.class);
+
+        playerToPlanetId.clear();
+
+        // Populate the BiMap with each player's first member planet
+        playerMemberPlanets.forEach((playerId, memberPlanets) -> {
+            if (memberPlanets != null && !memberPlanets.isEmpty())
+                playerToPlanetId.put(playerId, (UUID) memberPlanets.getFirst());
+            else
+                playerToPlanetId.put(playerId, playerId); // Fallback to player's own ID if no member planets
+        });
+
+        this.getPlugin().getLogger().info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");
     }
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard(@NotNull MLPEconomyType economyType) {

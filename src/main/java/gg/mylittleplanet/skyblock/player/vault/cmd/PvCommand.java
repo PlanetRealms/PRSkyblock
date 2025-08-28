@@ -26,7 +26,7 @@ public class PvCommand extends CommandAPICommand {
                 .executesPlayer((sender, args) -> {
                     final Optional<Integer> number = args.getOptionalUnchecked(0);
 
-                    final MLPPlayer player = playerManager.get(sender.getUniqueId());
+                    final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
                     final int unlockedVaults = PermissionUtils.getAmount(sender, "mlp.player.vaults", 0);
 
                     if (number.isEmpty()) {

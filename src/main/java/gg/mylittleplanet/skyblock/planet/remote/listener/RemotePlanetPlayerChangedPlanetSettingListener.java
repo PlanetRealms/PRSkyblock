@@ -40,7 +40,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
             return;
         }
 
-        final PlanetData planetData = planetDataManager.get(planetId);
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
 
         // we want to update the value here so it's up to date with the data from the remote server
         // where the change was initiated from

@@ -61,7 +61,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         );
 
         for (Player other : Bukkit.getOnlinePlayers()) {
-            final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(other.getUniqueId());
+            final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
             if (mlpPlayer == null) continue;
 
             if (mlpPlayer.getBlockedPlayers().contains(other.getUniqueId())) continue;
@@ -127,7 +127,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         final Player player = Bukkit.getPlayer(event.getTargetId());
         if (player == null) return;
 
-        final MLPPlayer mlpPlayer = this.playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer.getBlockedPlayers().contains(event.getSourceId())) return;
 
         final Component format = ColorUtils.color(ChatConfig.MSG_TARGET_FORMAT.getValue(),

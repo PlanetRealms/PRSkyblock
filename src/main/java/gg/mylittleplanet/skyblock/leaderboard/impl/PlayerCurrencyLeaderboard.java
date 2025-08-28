@@ -37,7 +37,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
-        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return null;
 
         return LeaderboardEntry.fromPlayer(mlpPlayer, this.economyType);

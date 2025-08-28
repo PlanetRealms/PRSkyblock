@@ -41,7 +41,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return;
         }
 
-        final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
 
         if (!new PlayerPlanetBlockPlaceEvent(planet, mlpPlayer, event.getBlock()).callEvent()) return;
     }

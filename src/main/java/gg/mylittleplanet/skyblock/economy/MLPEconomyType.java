@@ -27,7 +27,7 @@ public enum MLPEconomyType {
             if (data != null) return data.getMoney();
         }
 
-        final MLPPlayer player = playerManager.get(uuid);
+        final MLPPlayer player = playerManager.get(uuid, false);
         if (player == null) return 0L;
         return player.getMoney();
     },
@@ -47,7 +47,7 @@ public enum MLPEconomyType {
                     }
                 }
 
-                final MLPPlayer player = playerManager.get(uuid);
+                final MLPPlayer player = playerManager.get(uuid, false);
                 if (player == null) return false;
 
                 player.setMoney(amount);
@@ -66,7 +66,7 @@ public enum MLPEconomyType {
             if (data != null) return data.getExp();
         }
 
-        final MLPPlayer player = playerManager.get(uuid);
+        final MLPPlayer player = playerManager.get(uuid, false);
         if (player == null) return 0L;
         return player.getExp();
     },
@@ -86,7 +86,7 @@ public enum MLPEconomyType {
                     }
                 }
 
-                final MLPPlayer player = playerManager.get(uuid);
+                final MLPPlayer player = playerManager.get(uuid, false);
                 if (player == null) return false;
 
                 player.setExp(amount);
@@ -105,7 +105,7 @@ public enum MLPEconomyType {
             if (data != null) return data.getStars();
         }
 
-        final MLPPlayer player = playerManager.get(uuid);
+        final MLPPlayer player = playerManager.get(uuid, false);
         if (player == null) return 0L;
         return player.getStars();
     },
@@ -126,7 +126,7 @@ public enum MLPEconomyType {
                     }
                 }
 
-                final MLPPlayer player = playerManager.get(uuid);
+                final MLPPlayer player = playerManager.get(uuid, false);
                 if (player == null) return false;
 
                 player.setStars(amount);

@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
@@ -53,7 +52,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
                 return;
             }
             // Player is online, warp them immediately
-            this.warpPlayer(playerId, planetId);
+            this.warpPlayer(bukkitPlayer, planetId);
         }
 
         // notify members of the planet about the warp use
@@ -63,28 +62,27 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(PlayerJoinEvent event) {
-        final UUID playerId = event.getPlayer().getUniqueId();
+        final Player bukkitPlayer = event.getPlayer();
+        final UUID playerId = bukkitPlayer.getUniqueId();
 
         // Check if the player is in the join cache
         final UUID planetId = playerJoinCache.getIfPresent(playerId);
         if (planetId == null) return;
 
-        this.warpPlayer(playerId, planetId);
+        this.warpPlayer(bukkitPlayer, planetId);
     }
 
-    private void warpPlayer(@NotNull UUID playerId, @NotNull UUID planetId) {
+    private void warpPlayer(@NotNull Player player, @NotNull UUID planetId) {
         // This method is used to warp the player to the specified planet
         planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
             if (planet == null) return;
 
-            final MLPPlayer player = playerManager.getFromCache(playerId);
-
-            final String targetName = playerManager.getPlayerNameById(playerId);
+            final String targetName = playerManager.getPlayerNameById(planetId);
             if (targetName == null) return;
 
             handlePlayerWarp(player, planet, targetName);
         }).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(Bukkit.getPlayer(playerId), "Failed to warp player to planet", throwable);
+            ErrorLog.unexpectedError(player, "Failed to warp player to planet", throwable);
             return null;
         });
     }

@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -50,8 +49,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                 ));
 
             final UUID playerId = bukkitPlayer.getUniqueId();
-            final MLPPlayer player = INSTANCE.getPlayerManager().get(playerId);
-            final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(player);
+            final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(playerId);
 
             final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
             // planet is not created
@@ -79,8 +77,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                 return CompletableFuture.completedFuture(Collections.emptyList());
 
             return CompletableFuture.supplyAsync(() -> {
-                final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player.getUniqueId());
-                final UUID planetId = INSTANCE.getPlanetManager().getPlanetIdForPlayer(mlpPlayer);
+                final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
 
                 final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
                 if (planetMembers == null || planetMembers.isEmpty())
