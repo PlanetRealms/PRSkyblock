@@ -17,6 +17,7 @@ public class PetEntity {
         final Location location = getLocation(owner);
         System.out.println("[PetEntity] Final pet location: " + formatLocation(location));
         return location.getWorld().spawn(location, Pig.class, CreatureSpawnEvent.SpawnReason.CUSTOM, entity -> {
+            entity.setAgeLock(true);
             entity.setInvulnerable(true);
             entity.setSilent(true);
             entity.setBaby();

@@ -10,6 +10,8 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.skyblock.pet.egg.PetEgg;
+import gg.mylittleplanet.skyblock.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
@@ -27,6 +29,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -44,6 +47,7 @@ public class PlanetInstance {
     // so we want to always get the planet data from the manager
     private final @NotNull UUID planetId;
     private final @NotNull PlanetTaskScheduler planetScheduler;
+    private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = new HashSet<>();
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -149,6 +153,25 @@ public class PlanetInstance {
         }));
 
         return future;
+    }
+
+    public boolean spawnPetEgg(@NotNull PetEgg petEgg) {
+        final PetEggInstance instance = PetEggInstance.newInstance(petEgg);
+        return spawnedPetEggs.add(instance);
+    }
+
+    public boolean addNewPetEgg(@NotNull PetEgg petEgg) {
+        System.out.println("ADD NEW PET EGG");
+        final boolean spawned = this.spawnPetEgg(petEgg);
+        System.out.println("SPAWNED: " + spawned);
+        if (!spawned) return false;
+
+        final PlanetData planetData = this.getPlanetData();
+        final Set<PetEgg> petEggs = planetData.getPetEggs();
+
+        petEggs.add(petEgg);
+        System.out.println("TOTAL PET EGGS: " + petEggs.size());
+        return true;
     }
 
     public void shutdown() {

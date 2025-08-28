@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.utils.UUIDUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -82,6 +83,29 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         }
 
         return Set.copyOf(planetMembers);
+    }
+
+    /**
+     * Checks if the given world name corresponds to a planet world.
+     * This is done by checking if the world name is a valid UUID.
+     *
+     * @param worldName the name of the world to check
+     * @return true if the world name is a valid UUID, false otherwise
+     */
+    public boolean isPlanetWorld(@NotNull String worldName) {
+        return UUIDUtils.isValidUUID(worldName);
+    }
+
+    /**
+     * Checks if the given world name corresponds to the planet world of the specified player.
+     *
+     * @param player    the player whose planet world is to be checked
+     * @param worldName the name of the world to check against the player's planet world
+     * @return true if the world name matches the player's planet world, false otherwise
+     */
+    public boolean isPlanetWorldOfPlayer(@NotNull MLPPlayer player, @NotNull String worldName) {
+        final UUID planetId = this.getPlanetIdForPlayer(player);
+        return planetId.toString().equals(worldName);
     }
 
     /**

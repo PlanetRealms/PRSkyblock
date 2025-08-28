@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
-import gg.mylittleplanet.toolkit.utils.UUIDUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -76,10 +75,10 @@ public class PlayerPlanetListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
+        final MLPPlayer mlpPlayer = playerManager.get(player.getUniqueId());
         final World playerWorld = player.getWorld();
 
-        // all planet worlds are UUIDs, so we can check if the world name is a valid UUID
-        if (!UUIDUtils.isValidUUID(playerWorld.getName())) return;
+        if (!planetManager.isPlanetWorldOfPlayer(mlpPlayer, playerWorld.getName())) return;
 
         this.teleportToSpawn(player);
     }

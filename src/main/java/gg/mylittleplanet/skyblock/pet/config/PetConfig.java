@@ -2,14 +2,13 @@ package gg.mylittleplanet.skyblock.pet.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.pet.egg.PetEggItemPDC;
+import gg.mylittleplanet.skyblock.pet.egg.PetEggPlaceHandler;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
 import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItem;
 import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItemRegistry;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
 
 import java.io.File;
 
@@ -30,12 +29,6 @@ public class PetConfig {
                             .build()
             )
             // FIXME create separate methods to handle this
-            .onPlace(event -> {
-                event.setCancelled(true);
-
-                final Player player = event.getPlayer();
-                player.getInventory().removeItem(event.getItemInHand());
-                player.getWorld().spawnEntity(event.getBlock().getLocation(), EntityType.ARMOR_STAND);
-            })
+            .onPlace(new PetEggPlaceHandler())
             .create(BehaviourItemRegistry.DEFAULT);
 }
