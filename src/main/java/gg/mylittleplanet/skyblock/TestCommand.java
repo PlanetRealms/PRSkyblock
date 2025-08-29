@@ -18,6 +18,8 @@ public class TestCommand extends CommandAPICommand {
         this.executesPlayer((sender, args) -> {
             final MLPPlayer player = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
             final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
+           
+            //MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 
 //            new PlanetMemberSettingsGUI(
 //                    planetInstance.getPlanetData(),
@@ -32,10 +34,10 @@ public class TestCommand extends CommandAPICommand {
             System.out.println("POINTS SOURCE = " + planetInstance.getPlanetData().getPoints().getSource(PlanetPointsSourceType.BLOCKS_BROKEN));
             //planetInstance.upgradeIslandSize(player).thenAccept(result -> System.out.println("Upgrade result: " + result));
 
-//                    final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 
-            sender.getInventory().addItem(PetConfig.PET_EGG_ITEM.getItemStack());
+          //                    final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
+            //sender.getInventory().addItem(PetConfig.PET_EGG_ITEM.getItemStack());
         });
     }
 }

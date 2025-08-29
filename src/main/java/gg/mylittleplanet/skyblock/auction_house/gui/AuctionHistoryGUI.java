@@ -91,7 +91,7 @@ public class AuctionHistoryGUI extends ChestGui {
     }
 
     private GuiItem getItemButton(AuctionHistoryItem item) {
-        final List<Component> lore = ColorUtils.color(MLPMessages.AUCTION_HISTORY_LORE.getValue(),
+        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_HISTORY_LORE.getValue(),
                 Placeholder.parsed("price", item.getFormattedPrice()),
                 Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : item.getSellerName()),
                 Placeholder.parsed("buyer", item.getBuyerName() == null ? "N/A" : item.getBuyerName()),

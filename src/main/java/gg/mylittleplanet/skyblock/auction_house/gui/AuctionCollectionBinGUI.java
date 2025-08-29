@@ -63,7 +63,7 @@ public class AuctionCollectionBinGUI extends ChestGui {
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
-        final List<Component> lore = ColorUtils.color(MLPMessages.AUCTION_CLAIM_LORE.getValue());
+        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_CLAIM_LORE.getValue());
 
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {

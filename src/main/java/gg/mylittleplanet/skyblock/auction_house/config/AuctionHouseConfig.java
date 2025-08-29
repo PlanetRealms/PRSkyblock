@@ -8,6 +8,7 @@ import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * Configuration for auction house.
@@ -53,5 +54,9 @@ public class AuctionHouseConfig {
     public static final ConfigItemBuilder ACCEPT_LISTING = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("gui-items.accept-listing"));
     public static final ConfigItemBuilder CANCEL_LISTING = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("gui-items.cancel-listing"));
 
+    public static final ConfigProperty<List<String>> AUCTION_BUY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-buy-lore");
+    public static final ConfigProperty<List<String>> AUCTION_CANCEL_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-cancel-lore");
+    public static final ConfigProperty<List<String>> AUCTION_CLAIM_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-claim-lore");
+    public static final ConfigProperty<List<String>> AUCTION_HISTORY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-history-lore");
 
 }
