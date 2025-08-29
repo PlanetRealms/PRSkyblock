@@ -33,7 +33,6 @@ public class PetEggInstance {
     }
 
     public void update() {
-        System.out.println("UPDATE HOLOGRAM");
         this.hologram.update();
     }
 }

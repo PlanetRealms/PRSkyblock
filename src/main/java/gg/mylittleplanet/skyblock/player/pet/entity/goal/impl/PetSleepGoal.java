@@ -60,7 +60,6 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
     @Override
     public void stop() {
         animationHandler.stopAnimation("sleeping");
-        System.out.println("STOP SLEEPING");
 
         // When we stop sleeping, play the looking around animation
         // to create a more natural transition to being awake

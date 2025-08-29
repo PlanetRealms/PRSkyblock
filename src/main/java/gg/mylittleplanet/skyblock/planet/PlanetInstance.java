@@ -166,16 +166,13 @@ public class PlanetInstance {
     }
 
     public boolean addNewPetEgg(@NotNull PetEgg petEgg) {
-        System.out.println("ADD NEW PET EGG");
         final boolean spawned = this.spawnPetEgg(petEgg);
-        System.out.println("SPAWNED: " + spawned);
         if (!spawned) return false;
 
         final PlanetData planetData = this.getPlanetData();
         final Set<PetEgg> petEggs = planetData.getPetEggs();
 
         petEggs.add(petEgg);
-        System.out.println("TOTAL PET EGGS: " + petEggs.size());
         return true;
     }
 
