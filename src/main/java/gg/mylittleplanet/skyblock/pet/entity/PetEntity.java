@@ -59,8 +59,6 @@ public class PetEntity {
             // Set the correct yaw to face the player (opposite of player's direction)
             targetLoc.setYaw(calculateYawToFaceLocation(targetLoc, playerLoc));
 
-            System.out.println("TEMP YAW = " + targetLoc.getYaw());
-
             System.out.println("[PetEntity] Checking " + distance + " blocks in front: " + formatLocation(targetLoc));
 
             // Check if the location is safe
