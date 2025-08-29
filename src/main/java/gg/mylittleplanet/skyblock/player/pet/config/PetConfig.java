@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggItemPDC;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggPlaceHandler;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.file.FileLoader;
 import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItem;
@@ -21,13 +22,18 @@ public class PetConfig {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
-    public static final BehaviourItem PET_EGG_ITEM = BehaviourItem.builder(
-                    "pet_egg",
-                    new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("egg-item"))
-                            .builder()
-                            .pdcKey(PetEggItemPDC.INSTANCE, true)
-                            .build()
-            )
-            .onPlace(new PetEggPlaceHandler())
-            .create(BehaviourItemRegistry.DEFAULT);
+    public static class Egg {
+        public static final BehaviourItem ITEM = BehaviourItem.builder(
+                        "pet_egg",
+                        new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("egg.item"))
+                                .builder()
+                                .pdcKey(PetEggItemPDC.INSTANCE, true)
+                                .build()
+                )
+                .onPlace(new PetEggPlaceHandler())
+                .create(BehaviourItemRegistry.DEFAULT);
+
+        public static final ConfigProperty<String> MODEL = new ConfigProperty<>(CONFIG_FILE, "egg.model");
+        public static final ConfigProperty<Integer> HATCH_TIME = new ConfigProperty<>(CONFIG_FILE, "egg.hatch-time");
+    }
 }

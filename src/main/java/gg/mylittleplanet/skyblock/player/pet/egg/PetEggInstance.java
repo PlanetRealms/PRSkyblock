@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.pet.egg;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
+import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.entity.PetEggEntity;
 import lombok.Getter;
 import org.bukkit.entity.Mob;
@@ -26,7 +27,7 @@ public class PetEggInstance {
         final Mob mob = PetEggEntity.spawnNew(petEgg.locationData().toBukkitLocation());
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel("alien");
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(PetConfig.Egg.MODEL.getValue());
         modeledEntity.addModel(activeModel, true);
 
         return new PetEggInstance(petEgg, mob, activeModel);

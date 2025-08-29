@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.pet.egg;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.World;
@@ -43,7 +44,7 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
 
         planetInstance.addNewPetEgg(new PetEgg(
                 LocationData.fromBukkitLocation(block.getLocation()),
-                System.currentTimeMillis() + 30_000
+                System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.getValue()
         ));
     }
 }

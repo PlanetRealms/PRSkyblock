@@ -35,7 +35,7 @@ public class TestCommand extends CommandAPICommand {
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 
             //final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
-            sender.getInventory().addItem(PetConfig.PET_EGG_ITEM.getItemStack());
+            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
         });
     }
 }
