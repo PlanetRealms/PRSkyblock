@@ -23,13 +23,29 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private static final double MAX_DISTANCE = 4.3; // Distance at which to start following
     private static final double SPRINT_THRESHOLD = 8.0; // Distance at which to start sprinting
     private static final double MAX_SPRINT_DISTANCE = 16.0; // Distance at which sprint reaches max speed
-    private static final double MAX_SPEED_MULTIPLIER = 1.5; // Maximum multiplier for sprint speed
-    private static final double SWIM_SPEED = 2;
-    private static final double NORMAL_SPEED = 0.5; // Normal walking speed
-    private static final double SPRINT_SPEED = 1.0; // Base sprinting speed
-    private static final float TELEPORT_DISTANCE = 25.0f; // Distance at which to
+    private static final double MAX_SPEED_MULTIPLIER = 1.5;
+    private static final double NORMAL_SPEED = 0.5;
+    private static final double SPRINT_SPEED = 1.0;
+    private static final float TELEPORT_DISTANCE = 25.0f;
     private static final double VERTICAL_FOLLOW_THRESHOLD = 0.9; // Vertical distance to start swimming up
-    private static final double SWIM_UP_SPEED = 0.3; // Upward speed
+    private static final int PATH_UPDATE_FREQUENCY = 5; // in ticks
+    private static final double TELEPORT_OFFSET = 0.5; // Distance offset when teleporting near player
+    private static final double ANIMATION_TRANSITION_TIME = 0.5; // Animation transition time
+    private static final double ANIMATION_LOOKING_AROUND_SPEED = 1.3; // Speed multiplier for looking_around animation
+    private static final double ANIMATION_SPEED_THRESHOLD = 0.1; // Threshold for animation speed change
+    private static final double SWIM_SPEED_MULTIPLIER = 1.7; // Speed multiplier when swimming
+    private static final double WATER_BLOCK_CHECK_INTERVAL = 0.5; // Interval for checking blocks when in water
+    private static final double WATER_BLOCK_CHECK_DISTANCE = 0.8; // Distance to check for blocks when in water
+    private static final double WATER_EXIT_HORIZONTAL_BOOST = 0.15; // Horizontal boost when exiting water
+    private static final double WATER_SWIM_HORIZONTAL_BOOST = 0.08; // Horizontal boost when swimming
+    private static final double WATER_EXIT_VERTICAL_BOOST = 0.15; // Vertical boost when exiting water
+    private static final double WATER_SWIM_VERTICAL_BOOST = 0.06; // Vertical boost when swimming up
+    private static final double WATER_EXIT_DISTANCE_THRESHOLD = 2.0; // Distance threshold for extra boost when exiting
+    private static final double WATER_EXIT_EXTRA_BOOST = 0.3; // Extra vertical boost when very close to exit
+    private static final double WATER_FLOAT_THRESHOLD = 0.01; // Threshold for applying float force
+    private static final double WATER_FLOAT_FORCE = 0.02; // Force to keep pet afloat
+    private static final double VERTICAL_MAX_OFFSET = 1.5; // Maximum vertical offset from player
+    private static final double VERTICAL_DESCENT_FORCE = -0.07; // Force to bring pet down when too high
 
     // Animation state tracking
     private boolean wasMoving = false;
@@ -71,7 +87,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             animationHandler.playAnimation("swim", 0, 0, 1, false);
         } else {
             animationHandler.stopAnimation("idle");
-            animationHandler.playAnimation("looking_around", 0, 0, 1.3, false);
+            animationHandler.playAnimation("looking_around", 0, 0, ANIMATION_LOOKING_AROUND_SPEED, false);
         }
 
         wasMoving = true;
@@ -91,16 +107,16 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         checkWaterState(mob, animationHandler);
 
         // Teleport if too far away
-        if (distance > TELEPORT_DISTANCE) {
+        if (distance > TELEPORT_DISTANCE && owner.isOnGround()) {
             // Teleport to a position near the player, not directly on them
-            mob.teleportAsync(this.calculatePositionNearPlayer(owner, MIN_DISTANCE + 0.5));
+            mob.teleportAsync(this.calculatePositionNearPlayer(owner, MIN_DISTANCE + TELEPORT_OFFSET));
             this.updateAnimationState(false, animationHandler);
             return;
         }
 
         // Update path more frequently to follow player's movement
         pathUpdateCounter++;
-        if (pathUpdateCounter >= 5) { // Update path every 5 ticks (0.25 seconds)
+        if (pathUpdateCounter >= PATH_UPDATE_FREQUENCY) {
             pathUpdateCounter = 0;
 
             // Recalculate whether we should be moving
@@ -153,9 +169,9 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
                 // Start appropriate water animation based on movement state
                 if (isMoving) {
-                    animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+                    animationHandler.playAnimation("swim", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                 } else {
-                    animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+                    animationHandler.playAnimation("swim_idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                 }
             }
             // If we just exited water
@@ -168,12 +184,12 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
                 // Start appropriate land animation based on movement state
                 if (isMoving) {
                     if (lastSpeed > NORMAL_SPEED) {
-                        animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
+                        animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                     } else {
-                        animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+                        animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                     }
                 } else {
-                    animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+                    animationHandler.playAnimation("idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                 }
             }
         }
@@ -188,12 +204,12 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             if (isMoving) {
                 if (!animationHandler.isPlayingAnimation("swim")) {
                     animationHandler.stopAnimation("swim_idle");
-                    animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+                    animationHandler.playAnimation("swim", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                 }
             } else {
                 if (!animationHandler.isPlayingAnimation("swim_idle")) {
                     animationHandler.stopAnimation("swim");
-                    animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+                    animationHandler.playAnimation("swim_idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                 }
             }
             lastSpeed = speed;
@@ -205,13 +221,13 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
                 ? animationHandler.isPlayingAnimation("walking_sprint")
                 : animationHandler.isPlayingAnimation("walking");
 
-        if (!correctAnimationPlaying || Math.abs(speed - lastSpeed) > 0.1) {
+        if (!correctAnimationPlaying || Math.abs(speed - lastSpeed) > ANIMATION_SPEED_THRESHOLD) {
             animationHandler.stopAnimation("walking");
             animationHandler.stopAnimation("walking_sprint");
             if (speed > NORMAL_SPEED)
-                animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
+                animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             else
-                animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+                animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             lastSpeed = speed;
         }
     }
@@ -233,28 +249,49 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // Check if pet needs to swim up
         boolean needsToSwimUp = ownerLoc.getY() > petLoc.getY() + VERTICAL_FOLLOW_THRESHOLD;
 
+        // Calculate direction vector from pet to owner (horizontal only)
+        Vector direction = ownerLocFlat.toVector().subtract(petLocFlat.toVector()).normalize();
+
+        // Check for solid blocks ahead that the pet could climb onto
+        boolean needsToExitWater = false;
+        for (double yOffset = 0; yOffset <= 1.0; yOffset += WATER_BLOCK_CHECK_INTERVAL) {
+            Location checkLoc = petLoc.clone().add(direction.clone().multiply(WATER_BLOCK_CHECK_DISTANCE)).add(0, yOffset, 0);
+            if (checkLoc.getBlock().getType().isSolid()) {
+                needsToExitWater = true;
+                break;
+            }
+        }
+
         // Always try to stay afloat even when idle
         mob.setJumping(needsToSwimUp || isInWater);
 
         // Apply movement when needed
         if (horizontalDistance > MIN_DISTANCE) {
-            // Speed multiplier
-            double swimSpeedMultiplier = 1.7;
-            mob.getPathfinder().moveTo(owner, speed * swimSpeedMultiplier);
+            mob.getPathfinder().moveTo(owner, speed * SWIM_SPEED_MULTIPLIER);
 
-            // Add boost when swimming up
-            if (needsToSwimUp) {
-                Vector direction = ownerLoc.toVector().subtract(petLoc.toVector()).normalize();
+            // Add boost when swimming up or trying to exit water
+            if (needsToSwimUp || needsToExitWater) {
+                Vector moveDirection = ownerLoc.toVector().subtract(petLoc.toVector()).normalize();
 
-                // Horizontal boost
-                direction.setX(direction.getX() * 0.08);
-                direction.setZ(direction.getZ() * 0.08);
+                // Horizontal boost - stronger when trying to exit water
+                double horizontalBoost = needsToExitWater ? WATER_EXIT_HORIZONTAL_BOOST : WATER_SWIM_HORIZONTAL_BOOST;
+                moveDirection.setX(moveDirection.getX() * horizontalBoost);
+                moveDirection.setZ(moveDirection.getZ() * horizontalBoost);
 
-                // Vertical boost
-                direction.setY(0.06);
+                // Vertical boost - stronger when trying to exit water
+                double verticalBoost = needsToExitWater ? WATER_EXIT_VERTICAL_BOOST : WATER_SWIM_VERTICAL_BOOST;
+                moveDirection.setY(verticalBoost);
 
                 // Apply the boost
-                mob.setVelocity(mob.getVelocity().add(direction));
+                mob.setVelocity(mob.getVelocity().add(moveDirection));
+
+                // Extra jump boost when very close to the edge to help climb out
+                if (needsToExitWater && horizontalDistance < WATER_EXIT_DISTANCE_THRESHOLD) {
+                    // Apply stronger upward impulse when very close to exit point
+                    mob.setVelocity(mob.getVelocity().add(new Vector(0, WATER_EXIT_EXTRA_BOOST, 0)));
+                    // Enforce jumping to help with the climb
+                    mob.setJumping(true);
+                }
             }
         } else {
             // Even when we stop pathfinding, apply a small upward force to stay afloat
@@ -263,18 +300,19 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             if (isInWater) {
                 // Apply a gentle upward force to keep the pet from sinking
                 Vector currentVelocity = mob.getVelocity();
-                if (currentVelocity.getY() < 0.01) {
+                if (currentVelocity.getY() < WATER_FLOAT_THRESHOLD) {
                     // Only add upward force if not already moving upward
-                    currentVelocity.setY(0.02);
+                    currentVelocity.setY(WATER_FLOAT_FORCE);
                     mob.setVelocity(currentVelocity);
                 }
             }
         }
 
         // If the pet is too high above the player, apply a downward force
-        if (petLoc.getY() > ownerLoc.getY() + 1.5) {
+        // But don't do this if the pet is trying to exit water onto a solid block
+        if (petLoc.getY() > ownerLoc.getY() + VERTICAL_MAX_OFFSET && !needsToExitWater) {
             Vector currentVelocity = mob.getVelocity();
-            currentVelocity.setY(-0.07);
+            currentVelocity.setY(VERTICAL_DESCENT_FORCE);
             mob.setVelocity(currentVelocity);
         }
     }
@@ -301,10 +339,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (isInWater) {
             if (moving && !animationHandler.isPlayingAnimation("swim")) {
                 animationHandler.stopAnimation("swim_idle");
-                animationHandler.playAnimation("swim", 0.5, 0.5, 1, false);
+                animationHandler.playAnimation("swim", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             } else if (!moving && !animationHandler.isPlayingAnimation("swim_idle")) {
                 animationHandler.stopAnimation("swim");
-                animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+                animationHandler.playAnimation("swim_idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             }
             wasMoving = moving;
             return;
@@ -316,15 +354,15 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             animationHandler.stopAnimation("idle");
             final double speed = lastSpeed > NORMAL_SPEED ? SPRINT_SPEED : NORMAL_SPEED;
             if (speed > NORMAL_SPEED)
-                animationHandler.playAnimation("walking_sprint", 0.5, 0.5, 1, false);
+                animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             else
-                animationHandler.playAnimation("walking", 0.5, 0.5, 1, false);
+                animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             wasMoving = true;
         } else if (!moving && wasMoving) {
             // Stop moving
             animationHandler.stopAnimation("walking");
             animationHandler.stopAnimation("walking_sprint");
-            animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+            animationHandler.playAnimation("idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             wasMoving = false;
         }
     }
@@ -371,9 +409,9 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         // Start idle animation based on water state
         if (isInWater) {
-            animationHandler.playAnimation("swim_idle", 0.5, 0.5, 1, false);
+            animationHandler.playAnimation("swim_idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
         } else {
-            animationHandler.playAnimation("idle", 0.5, 0.5, 1, false);
+            animationHandler.playAnimation("idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
         }
 
         wasMoving = false;

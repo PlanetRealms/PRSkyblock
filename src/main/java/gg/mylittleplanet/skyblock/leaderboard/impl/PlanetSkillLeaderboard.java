@@ -34,7 +34,6 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
         final List<LeaderboardEntry> entries = new ArrayList<>();
         for (PlanetData planetData : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
-            System.out.println("PLANET DATA = " + planetData);
             final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData, this.skillType);
             entries.add(entry);
         }

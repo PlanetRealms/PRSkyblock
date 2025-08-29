@@ -39,6 +39,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
+import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
@@ -234,8 +235,9 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void initializeMongoDatastore() {
         this.codecRegistry = MongoHandler.getCodecRegistry(codecs -> CodecRegistries.fromCodecs(
+                new PlayerPointStatsCodec(),
                 new ItemStackCodec(),
-                new PlanetPointsSourceCodec<>(codecs),
+                new PlanetPointsSourceCodec<>(),
                 new AbstractSettingCodec(codecs)
         ));
 
@@ -358,8 +360,8 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-            this.leaderboardManager.loadAction();
-            this.leaderboardHologramManager.loadAction(false);
+//            this.leaderboardManager.loadAction();
+//            this.leaderboardHologramManager.loadAction(false);
         }));
     }
 
