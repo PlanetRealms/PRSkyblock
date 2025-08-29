@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.pet.entity;
+package gg.mylittleplanet.skyblock.player.pet.entity;
 
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;

@@ -1,10 +1,10 @@
-package gg.mylittleplanet.skyblock.pet;
+package gg.mylittleplanet.skyblock.player.pet;
 
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
-import gg.mylittleplanet.skyblock.pet.entity.PetEntity;
-import gg.mylittleplanet.skyblock.pet.entity.goal.PetGoals;
+import gg.mylittleplanet.skyblock.player.pet.entity.PetEntity;
+import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.AccessLevel;
 import lombok.Getter;

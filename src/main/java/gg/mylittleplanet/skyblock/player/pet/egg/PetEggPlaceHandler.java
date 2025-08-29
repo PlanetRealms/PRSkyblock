@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.pet.egg;
+package gg.mylittleplanet.skyblock.player.pet.egg;
 
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -42,7 +42,8 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         player.getInventory().removeItem(itemStack);
 
         planetInstance.addNewPetEgg(new PetEgg(
-                LocationData.fromBukkitLocation(block.getLocation())
+                LocationData.fromBukkitLocation(block.getLocation()),
+                System.currentTimeMillis() + 60_000
         ));
     }
 }

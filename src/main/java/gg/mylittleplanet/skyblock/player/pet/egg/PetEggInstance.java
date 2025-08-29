@@ -1,20 +1,26 @@
-package gg.mylittleplanet.skyblock.pet.egg;
+package gg.mylittleplanet.skyblock.player.pet.egg;
 
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
-import gg.mylittleplanet.skyblock.pet.egg.entity.PetEggEntity;
-import lombok.AccessLevel;
+import gg.mylittleplanet.skyblock.player.pet.egg.entity.PetEggEntity;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public class PetEggInstance {
+    private final @NotNull PetEgg petEgg;
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
+    private final @NotNull PetEggHologram hologram;
+
+    private PetEggInstance(@NotNull PetEgg petEgg, @NotNull Mob mob, @NotNull ActiveModel activeModel) {
+        this.petEgg = petEgg;
+        this.mob = mob;
+        this.activeModel = activeModel;
+        this.hologram = new PetEggHologram(this);
+    }
 
     public static @NotNull PetEggInstance newInstance(@NotNull PetEgg petEgg) {
         final Mob mob = PetEggEntity.spawnNew(petEgg.locationData().toBukkitLocation());
@@ -23,6 +29,11 @@ public class PetEggInstance {
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel("alien");
         modeledEntity.addModel(activeModel, true);
 
-        return new PetEggInstance(mob, activeModel);
+        return new PetEggInstance(petEgg, mob, activeModel);
+    }
+
+    public void update() {
+        System.out.println("UPDATE HOLOGRAM");
+        this.hologram.update();
     }
 }

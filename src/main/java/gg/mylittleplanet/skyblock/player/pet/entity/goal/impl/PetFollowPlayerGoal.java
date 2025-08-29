@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
+package gg.mylittleplanet.skyblock.player.pet.entity.goal.impl;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.pet.entity.goal.PetGoals;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
