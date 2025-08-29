@@ -7,7 +7,6 @@ import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
-import java.util.List;
 
 @ConfigPropertyClass
 public class MLPMessages {
@@ -131,10 +130,6 @@ public class MLPMessages {
     public static final ConfigProperty<String> AUCTION_CANNOT_BUY_OWN = new ConfigProperty<>(CONFIG_FILE, "auction-cannot-buy-own");
     public static final ConfigProperty<String> AUCTION_MAX_REACHED = new ConfigProperty<>(CONFIG_FILE, "auction-max-reached");
     public static final ConfigProperty<String> AUCTION_INVALID_PRICE = new ConfigProperty<>(CONFIG_FILE, "auction-invalid-price");
-    public static final ConfigProperty<List<String>> AUCTION_BUY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-buy-lore");
-    public static final ConfigProperty<List<String>> AUCTION_CANCEL_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-cancel-lore");
-    public static final ConfigProperty<List<String>> AUCTION_CLAIM_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-claim-lore");
-    public static final ConfigProperty<List<String>> AUCTION_HISTORY_LORE = new ConfigProperty<>(CONFIG_FILE, "auction-history-lore");
 
     public static final ConfigProperty<String> TRADE_REQUEST_SENT = new ConfigProperty<>(CONFIG_FILE, "trade-request-sent");
     public static final ConfigProperty<String> TRADE_REQUEST_RECEIVED = new ConfigProperty<>(CONFIG_FILE, "trade-request-received");
@@ -153,4 +148,6 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_BLOCK_LIST_CLEARED = new ConfigProperty<>(CONFIG_FILE, "player-block-list-cleared");
     public static final ConfigProperty<String> NO_ITEM_IN_HAND_CHAT = new ConfigProperty<>(CONFIG_FILE, "no-item-in-hand-chat");
     public static final ConfigProperty<String> TYPE_ANOTHER_PLAYER = new ConfigProperty<>(CONFIG_FILE, "type-another-player");
+
+    public static final ConfigProperty<String> SEASON_END_KICK = new ConfigProperty<>(CONFIG_FILE, "season-end-kick");
 }

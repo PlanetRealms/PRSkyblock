@@ -11,7 +11,6 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.time.Duration;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.List;
@@ -78,25 +77,24 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     }
 
     /**
-     * Loads all offline database values.
-     * @return true if load was successful, false otherwise
+     * Loads all database values.
+     * @return list of planets
      */
-    public boolean loadOffline() {
+    public @NotNull List<@NotNull PlanetData> getAllPlanets() {
+        final List<PlanetData> dataList = new ArrayList<>();
         try (MorphiaCursor<PlanetData> loaded = this.getDatastore().find(PlanetData.class).iterator()) {
             while (loaded.hasNext()) {
                 final PlanetData value = loaded.next();
                 final UUID key = extractKeyFromValue(value);
 
-                if (this.has(key) || INSTANCE.getRemotePlanetManager().getServerByPlanetId(key) != null) continue;
-
                 this.add(key, value);
             }
 
-            return true;
+            return dataList;
         } catch (Exception e) {
             INSTANCE.getLogger().log(Level.SEVERE,
                     "Failed to load map from Morphia for " + this.getEntityClass().getSimpleName(), e);
-            return false;
+            return List.of();
         }
     }
 }

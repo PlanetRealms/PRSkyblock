@@ -1189,11 +1189,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                // the player is definitely on this server. It's safe to call this since it should
-                                // already be cached anyway
-                                final MLPPlayer player = this.playerManager.get(sender.getUniqueId());
-
-                                final UUID planetId = this.planetManager.getPlanetIdForPlayer(player);
+                                final UUID planetId = this.playerManager.getPlanetIdForPlayer(sender.getUniqueId());
                                 final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
                                 RemotePlanetData remotePlanetData;

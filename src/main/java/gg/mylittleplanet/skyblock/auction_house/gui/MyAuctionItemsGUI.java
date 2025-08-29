@@ -76,7 +76,7 @@ public class MyAuctionItemsGUI extends ChestGui {
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
-        final List<Component> lore = ColorUtils.color(MLPMessages.AUCTION_CANCEL_LORE.getValue(),
+        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_CANCEL_LORE.getValue(),
                 Placeholder.parsed("price", item.getFormattedPrice()),
                 Placeholder.parsed("expiry", item.getFormattedTimeRemaining()));
 
