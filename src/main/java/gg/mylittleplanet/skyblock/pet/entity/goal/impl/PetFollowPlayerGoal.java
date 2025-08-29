@@ -24,12 +24,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     private static final double SPRINT_THRESHOLD = 8.0; // Distance at which to start sprinting
     private static final double MAX_SPRINT_DISTANCE = 16.0; // Distance at which sprint reaches max speed
     private static final double MAX_SPEED_MULTIPLIER = 1.5; // Maximum multiplier for sprint speed
-    private static final double SWIM_SPEED = 2;
     private static final double NORMAL_SPEED = 0.5; // Normal walking speed
     private static final double SPRINT_SPEED = 1.0; // Base sprinting speed
     private static final float TELEPORT_DISTANCE = 25.0f; // Distance at which to
     private static final double VERTICAL_FOLLOW_THRESHOLD = 0.9; // Vertical distance to start swimming up
-    private static final double SWIM_UP_SPEED = 0.3; // Upward speed
 
     // Animation state tracking
     private boolean wasMoving = false;
@@ -91,7 +89,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         checkWaterState(mob, animationHandler);
 
         // Teleport if too far away
-        if (distance > TELEPORT_DISTANCE) {
+        if (distance > TELEPORT_DISTANCE && owner.isOnGround()) {
             // Teleport to a position near the player, not directly on them
             mob.teleportAsync(this.calculatePositionNearPlayer(owner, MIN_DISTANCE + 0.5));
             this.updateAnimationState(false, animationHandler);
@@ -233,6 +231,19 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // Check if pet needs to swim up
         boolean needsToSwimUp = ownerLoc.getY() > petLoc.getY() + VERTICAL_FOLLOW_THRESHOLD;
 
+        // Calculate direction vector from pet to owner (horizontal only)
+        Vector direction = ownerLocFlat.toVector().subtract(petLocFlat.toVector()).normalize();
+
+        // Check for solid blocks ahead that the pet could climb onto
+        boolean needsToExitWater = false;
+        for (double yOffset = 0; yOffset <= 1.0; yOffset += 0.5) {
+            Location checkLoc = petLoc.clone().add(direction.clone().multiply(0.8)).add(0, yOffset, 0);
+            if (checkLoc.getBlock().getType().isSolid()) {
+                needsToExitWater = true;
+                break;
+            }
+        }
+
         // Always try to stay afloat even when idle
         mob.setJumping(needsToSwimUp || isInWater);
 
@@ -242,19 +253,29 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             double swimSpeedMultiplier = 1.7;
             mob.getPathfinder().moveTo(owner, speed * swimSpeedMultiplier);
 
-            // Add boost when swimming up
-            if (needsToSwimUp) {
-                Vector direction = ownerLoc.toVector().subtract(petLoc.toVector()).normalize();
+            // Add boost when swimming up or trying to exit water
+            if (needsToSwimUp || needsToExitWater) {
+                Vector moveDirection = ownerLoc.toVector().subtract(petLoc.toVector()).normalize();
 
-                // Horizontal boost
-                direction.setX(direction.getX() * 0.08);
-                direction.setZ(direction.getZ() * 0.08);
+                // Horizontal boost - stronger when trying to exit water
+                double horizontalBoost = needsToExitWater ? 0.15 : 0.08;
+                moveDirection.setX(moveDirection.getX() * horizontalBoost);
+                moveDirection.setZ(moveDirection.getZ() * horizontalBoost);
 
-                // Vertical boost
-                direction.setY(0.06);
+                // Vertical boost - stronger when trying to exit water
+                double verticalBoost = needsToExitWater ? 0.15 : 0.06;
+                moveDirection.setY(verticalBoost);
 
                 // Apply the boost
-                mob.setVelocity(mob.getVelocity().add(direction));
+                mob.setVelocity(mob.getVelocity().add(moveDirection));
+
+                // Extra jump boost when very close to the edge to help climb out
+                if (needsToExitWater && horizontalDistance < 2.0) {
+                    // Apply stronger upward impulse when very close to exit point
+                    mob.setVelocity(mob.getVelocity().add(new Vector(0, 0.3, 0)));
+                    // Enforce jumping to help with the climb
+                    mob.setJumping(true);
+                }
             }
         } else {
             // Even when we stop pathfinding, apply a small upward force to stay afloat
@@ -272,7 +293,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         }
 
         // If the pet is too high above the player, apply a downward force
-        if (petLoc.getY() > ownerLoc.getY() + 1.5) {
+        // But don't do this if the pet is trying to exit water onto a solid block
+        if (petLoc.getY() > ownerLoc.getY() + 1.5 && !needsToExitWater) {
             Vector currentVelocity = mob.getVelocity();
             currentVelocity.setY(-0.07);
             mob.setVelocity(currentVelocity);
