@@ -873,9 +873,9 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                // FIXME is called sync!!! maybe other guis as well
+                                final PlanetMembersGUI gui = new PlanetMembersGUI(planetData);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
-                                        new PlanetMembersGUI(planetData).show(sender)
+                                        gui.show(sender)
                                 ));
                             }));
                         })
