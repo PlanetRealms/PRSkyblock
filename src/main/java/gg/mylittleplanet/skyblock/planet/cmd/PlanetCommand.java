@@ -241,7 +241,7 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
-                // FIXME if player has a member planet and tries to warp to his own planet it should not let him!
+                // FIXME should warp to the member planet if the target has one
                 .withSubcommand(new CommandAPICommand("warp")
                         .withArguments(new KnownPlayerNameArgument("player"))
                         .executesPlayer((sender, args) -> {
