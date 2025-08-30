@@ -1,0 +1,43 @@
+package gg.mylittleplanet.skyblock.player.pet.egg.listener;
+
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+
+@MLPListener
+public class PetEggPickupHatchedListener implements Listener {
+    private final PlanetManager planetManager = MLPSkyblock.INSTANCE.getPlanetManager();
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    private void onEggInteract(PlayerInteractAtEntityEvent event) {
+        final Player player = event.getPlayer();
+
+        final World world = player.getWorld();
+        final String worldName = world.getName();
+
+        if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) {
+            // FIXME ADD SOUND AND MSG
+            return;
+        }
+
+        final PlanetInstance planetInstance = planetManager.getInstanceFromWorld(worldName);
+        final PetEggInstance petEggInstance = planetInstance.getSpawnedPetEggs().stream()
+                .filter(eggInstance -> eggInstance.getMob().equals(event.getRightClicked()))
+                .findFirst()
+                .orElse(null);
+        if (petEggInstance == null || !petEggInstance.isHatched()) return;
+        if (!petEggInstance.isHatched()) return;
+
+        planetInstance.getSpawnedPetEggs().remove(petEggInstance);
+
+        // FIXME give the player the random pet item
+    }
+}

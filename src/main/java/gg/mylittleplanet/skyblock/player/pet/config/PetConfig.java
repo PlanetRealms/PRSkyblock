@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.pet.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggItemPDC;
-import gg.mylittleplanet.skyblock.player.pet.egg.PetEggPlaceHandler;
+import gg.mylittleplanet.skyblock.player.pet.egg.listener.PetEggPlaceHandler;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;

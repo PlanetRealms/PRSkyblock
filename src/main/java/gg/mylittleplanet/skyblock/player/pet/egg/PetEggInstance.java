@@ -36,4 +36,8 @@ public class PetEggInstance {
     public void update() {
         this.hologram.update();
     }
+
+    public boolean isHatched() {
+        return System.currentTimeMillis() >= this.petEgg.hatchTimestamp();
+    }
 }
