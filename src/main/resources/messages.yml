@@ -80,6 +80,7 @@ planet-pet-egg-invalid-placement: "<red>Pet eggs can only be placed on solid blo
 planet-pet-egg-cannot-break-block-below: "<red>You cannot break the block below a pet egg!"
 planet-pet-egg-pickup-inventory-full: "<red>Your inventory is full! Please make sure to have an empty slot before picking up the pet egg."
 planet-pet-egg-pickup-success: "<green>You have successfully picked up the <pet_display> pet egg! It has been added to your inventory."
+pet-type-invalid: "<red>Invalid pet type! Please check the available pet types and try again."
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
@@ -100,7 +101,7 @@ player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
 
-invalid-shop-name: "<red><shop_name> not found!"
+shop-name-invalid: "<red><shop_name> not found!"
 
 auction-type-filter: "<yellow>Type to filter items."
 auction-no-items-to-claim: "<red>No items available to claim!"

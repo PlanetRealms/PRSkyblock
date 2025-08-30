@@ -479,7 +479,7 @@
     "volume": 0.5,
     "pitch": 1.0
   },
-  "invalid-shop-name": {
+  "shop-name-invalid": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
@@ -537,6 +537,11 @@
   "planet-pet-egg-pickup-success": {
     "sound": "minecraft:entity.item.pickup",
     "volume": 0.8,
+    "pitch": 1.0
+  },
+  "pet-type-invalid": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
     "pitch": 1.0
   }
 }

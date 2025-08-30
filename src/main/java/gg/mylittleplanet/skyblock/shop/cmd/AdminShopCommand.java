@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.shop;
+package gg.mylittleplanet.skyblock.shop.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
