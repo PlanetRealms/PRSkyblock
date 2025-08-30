@@ -85,9 +85,8 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         try (MorphiaCursor<PlanetData> loaded = this.getDatastore().find(PlanetData.class).iterator()) {
             while (loaded.hasNext()) {
                 final PlanetData value = loaded.next();
-                final UUID key = extractKeyFromValue(value);
 
-                this.add(key, value);
+                dataList.add(value);
             }
 
             return dataList;

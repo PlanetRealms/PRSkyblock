@@ -6,6 +6,7 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.gui.InventoryConfig;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
@@ -53,13 +54,19 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
             }
         }
 
+        final List<LeaderboardEntry> entries = new ArrayList<>();
         for (Map.Entry<UUID, Integer> entry : points.entrySet()) {
             final UUID uuid = entry.getKey();
             final String name = INSTANCE.getPlayerManager().getPlayerNameById(uuid);
             if (name == null) continue;
 
-            this.pane.addItem(this.getEntryButton(uuid, name, entry.getValue()));
+            entries.add(new LeaderboardEntry(uuid, name, entry.getValue(), null));
         }
+
+        entries.sort(Collections.reverseOrder(Comparator.comparingLong(LeaderboardEntry::value)));
+
+        for (LeaderboardEntry entry : entries)
+            this.pane.addItem(this.getEntryButton(entry));
 
         final InventoryConfig.InventoryItem item = this.config.items().get("change-skill");
         this.staticPane.addItem(new GuiItem(item.itemBuilder().setTagResolvers(
@@ -76,14 +83,14 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
         this.addPane(this.staticPane);
     }
 
-    private GuiItem getEntryButton(@NotNull UUID uuid, @NotNull String name, int points) {
+    private GuiItem getEntryButton(@NotNull LeaderboardEntry entry) {
         return new GuiItem(this.config.items().get("entry").itemBuilder().clone()
                 .setTagResolvers(
-                        Placeholder.parsed("member", name),
-                        Placeholder.parsed("points", points + "")
+                        Placeholder.parsed("member", entry.name()),
+                        Placeholder.parsed("points", entry.value() + "")
                 )
                 .builder()
                 .hideFlags()
-                .buildToSkull(uuid));
+                .buildToSkull(entry.uniqueId()));
     }
 }

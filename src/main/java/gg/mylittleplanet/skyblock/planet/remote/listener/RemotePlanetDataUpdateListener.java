@@ -49,7 +49,7 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
 
                 this.leaderboardManager.modifyEntry(
                         leaderboardType,
-                        LeaderboardEntry.forPlanetPoints(data, skillType),
+                        LeaderboardEntry.forPlanetPoints(current, skillType),
                         newSkillPoints
                 );
             }
