@@ -16,7 +16,7 @@ public class AdminShopCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("reload")
                         .executesPlayer((sender, args) -> {
                             shopConfigManager.clear();
-                            shopConfigManager.loadAction(true);
+                            shopConfigManager.loadFilesAction();
                         })
                 );
     }

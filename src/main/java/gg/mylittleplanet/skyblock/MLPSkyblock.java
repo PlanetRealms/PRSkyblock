@@ -349,9 +349,9 @@ public final class MLPSkyblock extends JavaPlugin {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
-        this.shopConfigManager.loadAction(true);
-        this.inventoryConfigManager.loadAction(true);
-        this.skillManager.loadAction(true);
+        this.shopConfigManager.loadFilesAction();
+        this.inventoryConfigManager.loadFilesAction();
+        this.skillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
@@ -362,8 +362,8 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-//            this.leaderboardManager.loadAction();
-//            this.leaderboardHologramManager.loadAction(false);
+            this.leaderboardManager.loadAction();
+            this.leaderboardHologramManager.loadAction(false);
         }));
     }
 
