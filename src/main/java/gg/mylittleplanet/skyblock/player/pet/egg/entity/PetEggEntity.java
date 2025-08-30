@@ -7,7 +7,6 @@ import org.bukkit.entity.Pig;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.jetbrains.annotations.NotNull;
 
-// FIXME handle it so players cannot break block below pet egg
 @UtilityClass
 public class PetEggEntity {
 
