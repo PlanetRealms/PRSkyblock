@@ -16,6 +16,7 @@ public class PetEggHologram extends Hologram {
     private static final IHologramPool<PetEggHologram> POOL = MLPSkyblock.INSTANCE.getHoloEasy().startPool(100, false);
 
     private final @NotNull PetEggInstance petEggInstance;
+    private boolean finishedHatching;
 
     public PetEggHologram(@NotNull PetEggInstance petEggInstance) {
         super(
@@ -39,18 +40,18 @@ public class PetEggHologram extends Hologram {
         final AtomicDouble offsetCounter = new AtomicDouble(0);
         final long timeLeftSec = (this.petEggInstance.getPetEgg().hatchTimestamp() - System.currentTimeMillis()) / 1000;
         if (timeLeftSec > 0) {
+            this.finishedHatching = false;
             return hatchedLines.stream()
                     .map(str -> new TextLine(
                                     this,
                                     player -> ColorUtils.toColoredLegacy(
-                                            str.replace("<time>", TimeUtils.formatTime(
-                                                    (this.petEggInstance.getPetEgg().hatchTimestamp() - System.currentTimeMillis()) / 1000
-                                            ))
+                                            str.replace("<time>", TimeUtils.formatTime(timeLeftSec))
                                     )
                             ).yOffset(offsetCounter.getAndAdd(-0.25))
                     )
                     .toList();
         } else {
+            this.finishedHatching = true;
             return readyLines.stream()
                     .map(str -> new TextLine(
                                     this,
@@ -62,6 +63,10 @@ public class PetEggHologram extends Hologram {
     }
 
     public void update() {
+        // is static content, no need to update
+        if (this.finishedHatching) return;
+
+        // need to update for the time left countdown
         this.replaceLines(this.getNewLines());
     }
 }
