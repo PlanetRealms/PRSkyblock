@@ -50,6 +50,7 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
 
         final GlobalSeasonData seasonData = new GlobalSeasonData(currentSeason, System.currentTimeMillis());
         this.add(currentSeason, seasonData);
+        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(seasonData)));
 
         this.switchingSeasons = true;
 
