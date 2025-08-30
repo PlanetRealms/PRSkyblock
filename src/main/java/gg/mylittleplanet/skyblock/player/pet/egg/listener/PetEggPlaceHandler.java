@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.egg.listener;
 
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
@@ -10,6 +11,7 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
@@ -31,9 +33,18 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         final String worldName = world.getName();
 
         final PlanetManager planetManager = INSTANCE.getPlanetManager();
+        final MLPSounds sounds = INSTANCE.getSounds();
+
         if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PLACE_ON_PLANET.getValue()));
-            INSTANCE.getSounds().get("planet-pet-egg-place-on-planet").play(player);
+            sounds.get("planet-pet-egg-place-on-planet").play(player);
+            return;
+        }
+
+        // Check if the placement is valid
+        if (!this.isValidPlacement(block)) {
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_INVALID_PLACEMENT.getValue()));
+            sounds.get("planet-pet-egg-invalid-placement").play(player);
             return;
         }
 
@@ -44,17 +55,30 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
 
         player.getInventory().removeItem(itemStack);
 
-        // FIXME add check for egg on the same location
+        // center of the block
+        final LocationData eggLoc = LocationData.fromBukkitLocation(new Location(
+                world,
+                block.getX() + 0.5,
+                block.getY(),
+                block.getZ() + 0.5
+        ));
+
+        // check if egg is not already placed there
+        if (planetInstance.getSpawnedPetEggs().stream()
+                .anyMatch(eggInstance -> eggInstance.getPetEgg().locationData().equals(eggLoc))
+        ) {
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_EGG_ALREADY_PLACED_THERE.getValue()));
+            sounds.get("planet-egg-already-placed-there").play(player);
+            return;
+        }
 
         planetInstance.addNewPetEgg(new PetEgg(
-                // center of the block
-                LocationData.fromBukkitLocation(new Location(
-                        world,
-                        block.getX() + 0.5,
-                        block.getY(),
-                        block.getZ() + 0.5
-                )),
+                eggLoc,
                 System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.getValue()
         ));
+    }
+
+    private boolean isValidPlacement(Block block) {
+        return block.getRelative(BlockFace.DOWN).getType().isSolid();
     }
 }

@@ -49,6 +49,11 @@
     "volume": 0.7,
     "pitch": 0.5
   },
+  "planet-not-your-planet": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-home-set": {
     "sound": "minecraft:block.portal.travel",
     "volume": 0.7,
@@ -508,5 +513,15 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-egg-already-placed-there": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-pet-egg-invalid-placement": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }

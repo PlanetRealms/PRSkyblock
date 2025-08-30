@@ -2,9 +2,11 @@ package gg.mylittleplanet.skyblock.player.pet.egg.listener;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,8 +26,8 @@ public class PetEggPickupHatchedListener implements Listener {
         final String worldName = world.getName();
 
         if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) {
-            System.out.println("Not player's planet");
-            // FIXME ADD SOUND AND MSG that this is not his planet. Some universal one
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.getValue()));
+            MLPSkyblock.INSTANCE.getSounds().get("planet-not-your-planet").play(player);
             return;
         }
 

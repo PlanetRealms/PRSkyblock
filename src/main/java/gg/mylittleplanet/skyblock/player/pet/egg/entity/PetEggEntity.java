@@ -22,6 +22,7 @@ public class PetEggEntity {
             entity.setInvisible(true);
             entity.setCollidable(false);
             entity.setRemoveWhenFarAway(false);
+            entity.setGravity(false);
         });
     }
 }

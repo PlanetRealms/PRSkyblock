@@ -166,14 +166,13 @@ public class PlanetInstance {
         return future;
     }
 
-    public boolean spawnPetEgg(@NotNull PetEgg petEgg) {
+    public void spawnPetEgg(@NotNull PetEgg petEgg) {
         final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
-        return spawnedPetEggs.add(instance);
+        spawnedPetEggs.add(instance);
     }
 
     public void addNewPetEgg(@NotNull PetEgg petEgg) {
-        final boolean spawned = this.spawnPetEgg(petEgg);
-        if (!spawned) return;
+        this.spawnPetEgg(petEgg);
 
         final PlanetData planetData = this.getPlanetData();
         final Set<PetEgg> petEggs = planetData.getPetEggs();
