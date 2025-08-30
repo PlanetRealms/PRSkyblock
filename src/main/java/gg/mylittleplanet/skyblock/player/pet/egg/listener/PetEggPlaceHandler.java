@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -43,8 +44,16 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
 
         player.getInventory().removeItem(itemStack);
 
+        // FIXME add check for egg on the same location
+
         planetInstance.addNewPetEgg(new PetEgg(
-                LocationData.fromBukkitLocation(block.getLocation()),
+                // center of the block
+                LocationData.fromBukkitLocation(new Location(
+                        world,
+                        block.getX() + 0.5,
+                        block.getY(),
+                        block.getZ() + 0.5
+                )),
                 System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.getValue()
         ));
     }

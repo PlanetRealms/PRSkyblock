@@ -61,6 +61,12 @@ public class PlanetInstance {
         PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
     }
 
+    public void shutdown() {
+        System.out.println("SHUTDOWN PLANET");
+        this.planetScheduler.cancelAllTasks();
+        this.spawnedPetEggs.forEach(PetEggInstance::kill);
+    }
+
     public @NotNull PlanetData getPlanetData() {
         return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
@@ -161,22 +167,17 @@ public class PlanetInstance {
     }
 
     public boolean spawnPetEgg(@NotNull PetEgg petEgg) {
-        final PetEggInstance instance = PetEggInstance.newInstance(petEgg);
+        final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
         return spawnedPetEggs.add(instance);
     }
 
-    public boolean addNewPetEgg(@NotNull PetEgg petEgg) {
+    public void addNewPetEgg(@NotNull PetEgg petEgg) {
         final boolean spawned = this.spawnPetEgg(petEgg);
-        if (!spawned) return false;
+        if (!spawned) return;
 
         final PlanetData planetData = this.getPlanetData();
         final Set<PetEgg> petEggs = planetData.getPetEggs();
 
         petEggs.add(petEgg);
-        return true;
-    }
-
-    public void shutdown() {
-        this.planetScheduler.cancelAllTasks();
     }
 }

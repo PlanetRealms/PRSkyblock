@@ -69,4 +69,8 @@ public class PetEggHologram extends Hologram {
         // need to update for the time left countdown
         this.replaceLines(this.getNewLines());
     }
+
+    public void kill() {
+        this.hide(POOL);
+    }
 }

@@ -201,6 +201,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 .map(Entity::getUniqueId)
                 .collect(Collectors.toSet())
         ));
+        planetManager.getValues().forEach(planetManager::shutdownPlanet);
 
         try {
             rabbitManager.shutdown();

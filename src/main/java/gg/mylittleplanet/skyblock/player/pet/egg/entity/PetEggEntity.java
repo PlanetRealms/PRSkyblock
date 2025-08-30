@@ -7,6 +7,8 @@ import org.bukkit.entity.Pig;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.jetbrains.annotations.NotNull;
 
+// FIXME handle it so players cannot break block below pet egg and also
+//   cannot place it in air or on non-solid blocks
 @UtilityClass
 public class PetEggEntity {
 
@@ -19,6 +21,7 @@ public class PetEggEntity {
             entity.setBaby();
             entity.setInvisible(true);
             entity.setCollidable(false);
+            entity.setRemoveWhenFarAway(false);
         });
     }
 }

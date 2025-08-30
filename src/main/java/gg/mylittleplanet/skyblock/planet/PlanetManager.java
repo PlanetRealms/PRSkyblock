@@ -186,6 +186,32 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     /**
+     * Shuts down the given planet instance.
+     * This will save the planet data, remove it from the cache, and save the world asynchronously.
+     *
+     * @param planetInstance The PlanetInstance to shut down
+     */
+    public void shutdownPlanet(@NotNull PlanetInstance planetInstance) {
+        final UUID planetId = planetInstance.getPlanetId();
+        new PlanetShutdownEvent(planetInstance).callEvent();
+        planetInstance.shutdown();
+
+        final PlanetData planetData = planetInstance.getPlanetData();
+        planetDataManager.saveValue(planetData);
+        planetDataManager.removeFromCache(planetId);
+
+        planetWorldManager.saveWorldAsync(planetId, true)
+                .exceptionally(throwable -> {
+                    ErrorLog.unexpectedError("Failed to save planet world for ID: " + planetId, throwable);
+                    return false;
+                });
+
+        this.remove(planetId);
+
+        logger.info("Shut down planet with ID: " + planetId);
+    }
+
+    /**
      * Shuts down all planets which involve the given player and are no longer in use.
      * Planets are considered no longer in use if there are no online members left except the player in question.
      * This will save the planet data and remove it from the cache if there are no online members left.
@@ -197,33 +223,16 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         for (PlanetData planetData : planetDataList) {
             final UUID planetId = planetData.getPlanetId();
-            this.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planetInstance -> {
-                final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
-                        .filter(player -> !playerId.equals(player.getUniqueId()))
-                        .count();
+            final PlanetInstance planetInstance = this.get(planetId);
+            if (planetInstance == null) continue;
 
-                // the planet can be unloaded if there are no online members except the leaving player
-                if (onlineMembers == 0) {
-                    new PlanetShutdownEvent(planetInstance).callEvent();
-                    planetInstance.shutdown();
+            final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
+                    .filter(player -> !playerId.equals(player.getUniqueId()))
+                    .count();
 
-                    planetDataManager.saveValue(planetData);
-                    planetDataManager.removeFromCache(playerId);
-
-                    planetWorldManager.saveWorldAsync(planetId, true)
-                            .exceptionally(throwable -> {
-                                ErrorLog.unexpectedError("Failed to save planet world for ID: " + planetId, throwable);
-                                return false;
-                            });
-
-                    this.remove(playerId);
-
-                    logger.info("Shut down planet with ID: " + planetId);
-                }
-            }).exceptionally(ex -> {
-                ErrorLog.unexpectedError("Failed to shutdown planet for ID: " + planetId, ex);
-                return null;
-            });
+            // the planet can be unloaded if there are no online members except the leaving player
+            if (onlineMembers == 0)
+                this.shutdownPlanet(planetInstance);
         }
     }
 }

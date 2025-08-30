@@ -24,6 +24,7 @@ public class PetEggPickupHatchedListener implements Listener {
         final String worldName = world.getName();
 
         if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) {
+            System.out.println("Not player's planet");
             // FIXME ADD SOUND AND MSG that this is not his planet. Some universal one
             return;
         }
@@ -33,10 +34,15 @@ public class PetEggPickupHatchedListener implements Listener {
                 .filter(eggInstance -> eggInstance.getMob().equals(event.getRightClicked()))
                 .findFirst()
                 .orElse(null);
-        if (petEggInstance == null || !petEggInstance.isHatched()) return;
-        if (!petEggInstance.isHatched()) return;
+        if (petEggInstance == null || !petEggInstance.isHatched()) {
+            System.out.println("NO EGG = " + (petEggInstance == null));
+            System.out.println("NOT HATCHED = " + (petEggInstance != null && !petEggInstance.isHatched()));
+            return;
+        }
 
         planetInstance.getSpawnedPetEggs().remove(petEggInstance);
+        petEggInstance.remove();
+        System.out.println("REMOVED EGG");
 
         // FIXME give the player the random pet item
     }
