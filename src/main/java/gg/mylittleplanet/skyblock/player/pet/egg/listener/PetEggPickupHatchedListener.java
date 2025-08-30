@@ -58,6 +58,8 @@ public class PetEggPickupHatchedListener implements Listener {
 
         planetInstance.getSpawnedPetEggs().remove(petEggInstance);
         petEggInstance.remove();
+
+        // FIXME add the GUI to confirm and to re-place the egg wherever and reset the countdown
         System.out.println("REMOVED EGG");
 
         player.sendMessage(ColorUtils.color(
