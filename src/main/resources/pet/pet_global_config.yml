@@ -6,4 +6,11 @@ egg:
       - "<gray>Place this on your planet"
       - "<gray>to hatch it!"
   model: "alien"
-  hatch_time: 30000 # in millis
+  hatch-time: 30000 # in millis
+  hologram:
+    hatching:
+      - "<gold><bold>Hatching Egg"
+      - "<white>Time Left: <yellow><time>"
+    ready:
+      - "<gold><bold>Hatched Egg"
+      - "<green>Click to hatch!"

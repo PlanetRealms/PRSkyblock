@@ -12,6 +12,7 @@ import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItemRegistry;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.util.List;
 
 @ConfigPropertyClass
 public class PetConfig {
@@ -35,5 +36,10 @@ public class PetConfig {
 
         public static final ConfigProperty<String> MODEL = new ConfigProperty<>(CONFIG_FILE, "egg.model");
         public static final ConfigProperty<Integer> HATCH_TIME = new ConfigProperty<>(CONFIG_FILE, "egg.hatch-time");
+
+        public static class Hologram {
+            public static final ConfigProperty<List<String>> HATCHING = new ConfigProperty<>(CONFIG_FILE, "egg.hologram.hatching");
+            public static final ConfigProperty<List<String>> READY = new ConfigProperty<>(CONFIG_FILE, "egg.hologram.ready");
+        }
     }
 }
