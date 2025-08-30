@@ -24,7 +24,7 @@ public class PetEggPickupHatchedListener implements Listener {
         final String worldName = world.getName();
 
         if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) {
-            // FIXME ADD SOUND AND MSG
+            // FIXME ADD SOUND AND MSG that this is not his planet. Some universal one
             return;
         }
 
