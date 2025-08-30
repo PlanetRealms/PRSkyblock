@@ -47,6 +47,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfigManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
@@ -143,6 +144,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private LeaderboardHologramManager leaderboardHologramManager;
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
+    private PetTypeConfigManager petTypeConfigManager;
 
     @Override
     public void onLoad() {
@@ -284,6 +286,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
         this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
+        this.petTypeConfigManager = new PetTypeConfigManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -364,6 +367,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.boosterManager.loadAction();
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
+            this.petTypeConfigManager.loadFilesAction();
         }));
     }
 

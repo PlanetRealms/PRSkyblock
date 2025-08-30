@@ -19,11 +19,11 @@ public class PlayerPetInstance {
     private final @NotNull MLPPlayer player;
     private final @NotNull ActiveModel activeModel;
 
-    public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player) {
+    public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player, @NotNull PlayerPet pet) {
         final Mob mob = PetEntity.spawnNew(player.getOnlinePlayer());
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel("alien");
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(pet.getTypeConfig().model());
         modeledEntity.addModel(activeModel, true);
 
         final PlayerPetInstance petInstance = new PlayerPetInstance(mob, player, activeModel);

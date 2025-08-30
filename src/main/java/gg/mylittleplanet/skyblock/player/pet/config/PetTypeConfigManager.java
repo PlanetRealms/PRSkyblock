@@ -9,7 +9,6 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.util.List;
 
-// FIXME continue with this
 public class PetTypeConfigManager extends SavingDataFilesMapManager<String, PetTypeConfig> {
 
     public PetTypeConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
