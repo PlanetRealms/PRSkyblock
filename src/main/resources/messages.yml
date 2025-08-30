@@ -77,6 +77,7 @@ planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
 planet-pet-egg-place-on-planet: "<red>Pet eggs can only be placed on your planet!"
 planet-egg-already-placed-there: "<red>There is already a pet egg placed at this location!"
 planet-pet-egg-invalid-placement: "<red>Pet eggs can only be placed on solid blocks!"
+planet-pet-egg-cannot-break-block-below: "<red>You cannot break the block below a pet egg!"
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
