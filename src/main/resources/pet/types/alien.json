@@ -1,5 +1,7 @@
 {
+  "display": "<green>Alien Pet",
   "model": "alien",
+  "chance": 100,
   "item": {
     "material": "RED_STAINED_GLASS_PANE",
     "display": "<color:#00FF00>Alien Pet",

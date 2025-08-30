@@ -17,7 +17,6 @@ import java.util.logging.Level;
  * Manages the configuration for each planet template.
  * Each planet template has its own folder containing a `planet_config.json` file.
  */
-// FIXME can maybe use the new class as well??
 public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConfig> {
 
     public PlanetConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

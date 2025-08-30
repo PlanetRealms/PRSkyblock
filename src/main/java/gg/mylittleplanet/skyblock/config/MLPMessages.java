@@ -97,6 +97,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_EGG_ALREADY_PLACED_THERE = new ConfigProperty<>(CONFIG_FILE, "planet-egg-already-placed-there");
     public static final ConfigProperty<String> PLANET_PET_EGG_INVALID_PLACEMENT = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-invalid-placement");
     public static final ConfigProperty<String> PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-cannot-break-block-below");
+    public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_INVENTORY_FULL = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-pickup-inventory-full");
+    public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-pickup-success");
 
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");
