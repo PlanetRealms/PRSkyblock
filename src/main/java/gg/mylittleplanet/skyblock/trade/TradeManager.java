@@ -69,6 +69,7 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
                 .forEach(trade -> {
                     final Player player = trade.getPlayer();
                     trade.getItems().forEach(remoteItemStack -> player.getInventory().addItem(remoteItemStack.itemStack()).values()
+                            // FIXME add to lost items instead
                             .forEach(itemStack -> player.getWorld().dropItemNaturally(player.getLocation(), itemStack)));
                 });
     }

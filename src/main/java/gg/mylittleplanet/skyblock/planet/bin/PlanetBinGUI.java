@@ -24,7 +24,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -42,7 +41,7 @@ public class PlanetBinGUI extends ChestGui {
     private final GUI guiConfig;
     private List<BinnedItem> binnedItems;
 
-    public PlanetBinGUI(@NotNull PlanetData planetData, @NotNull CompletableFuture<Void> guiInit) {
+    public PlanetBinGUI(@NotNull PlanetData planetData) {
         super(
                 getRows(filterBinnedItems(planetData).size()),
                 ComponentHolder.of(ColorUtils.color(planetData.getPlanetConfig().bin().getGui().title()))
@@ -52,10 +51,7 @@ public class PlanetBinGUI extends ChestGui {
         this.planetBinConfig = planetData.getPlanetConfig().bin();
         this.guiConfig = planetBinConfig.getGui();
 
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-            this.initialize();
-            guiInit.complete(null);
-        }));
+        this.initialize();
 
         this.runUpdateTask();
     }
@@ -156,7 +152,7 @@ public class PlanetBinGUI extends ChestGui {
                             this.reloadGui();
                         }));
                     } else if (event.isLeftClick()) {
-                        if (!InvUtils.canFit(player.getInventory())) {
+                        if (!InvUtils.canFit(player.getInventory(), binnedItem.itemStack())) {
                             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_INV_FULL.getValue()));
                             SOUNDS.get("planet-bin-item-take-inv-full").play(player);
                             return;

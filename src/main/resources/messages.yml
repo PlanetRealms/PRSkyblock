@@ -100,6 +100,15 @@ player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
 
+player-lost-items-expired: "<red>This lost item has already expired!"
+player-lost-items-deleted: "<green>This lost item has been successfully deleted from your lost items."
+player-lost-items-take-inv-full: "<red>Your inventory is full! Please make sure to have an empty slot before taking items from your lost items."
+player-lost-items-take-success: "<green>You have successfully taken the item from your lost items! It has been added to your inventory."
+player-lost-items-shift-click-to-clear: "<yellow>Shift-click to clear lost items"
+player-lost-items-already-empty: "<red>Your lost items are already empty!"
+player-lost-items-cleared: "<green>Your lost items have been successfully cleared! All items have been removed."
+player-lost-items-notify: "<yellow><item_count>x <item> has been added to your lost items. You can retrieve it using the /lostitems command or clicking <click:run_command:'/lostitems'><hover:show_text:'<green>Open Lost Items'>HERE</hover></click>"
+
 shop-name-invalid: "<red><shop_name> not found!"
 
 auction-type-filter: "<yellow>Type to filter items."

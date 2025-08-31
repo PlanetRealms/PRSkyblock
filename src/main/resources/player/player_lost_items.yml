@@ -1,0 +1,25 @@
+item-expiry-millis: 604800000
+gui:
+  title: "<red>Lost Items"
+  item-append-lore:
+    - ""
+    - "<white>Expires in: <red><expiry_time>"
+    - ""
+    - "<gray>Left-Click to take the item"
+    - "<gray>Right-Click to delete it"
+  clear-button:
+    material: "BARRIER"
+    display: "<red>Clear Bin"
+    lore:
+      - "<gray>Shift-Click to clear"
+      - "<dark_gray>the entire bin"
+  next-page-button:
+    material: "ARROW"
+    display: "<green>Next Page"
+    lore:
+      - "<gray>Go to the next page"
+  previous-page-button:
+    material: "ARROW"
+    display: "<green>Previous Page"
+    lore:
+      - "<gray>Go to the previous page"

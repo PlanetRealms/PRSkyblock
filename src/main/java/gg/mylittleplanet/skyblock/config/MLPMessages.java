@@ -118,6 +118,15 @@ public class MLPMessages {
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
 
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_EXPIRED = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-expired");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_DELETED = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-deleted");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_TAKE_INV_FULL = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-take-inv-full");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_TAKE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-take-success");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_SHIFT_CLICK_TO_CLEAR = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-shift-click-to-clear");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_ALREADY_EMPTY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-already-empty");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_CLEARED = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-cleared");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOTIFY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-notify");
+
     public static final ConfigProperty<String> SHOP_NAME_INVALID = new ConfigProperty<>(CONFIG_FILE, "shop-name-invalid");
 
     public static final ConfigProperty<String> PLAYER_VAULT_LOCKED = new ConfigProperty<>(CONFIG_FILE, "player-vault-locked");

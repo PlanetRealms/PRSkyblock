@@ -89,6 +89,7 @@ public class PlayerTradeGUI extends ChestGui {
             this.trade.getItems().forEach(remoteItemStack ->
                     player.getInventory().addItem(remoteItemStack.itemStack()).values()
                             .forEach(itemStack ->
+                                    // FIXME add to lost items instead
                                     player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
                             )
             );

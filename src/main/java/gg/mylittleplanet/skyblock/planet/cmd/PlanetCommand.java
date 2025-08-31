@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.leaderboard.gui.PlanetLeaderboardGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -21,7 +22,6 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.history.PlanetHistoryGUI;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.leaderboard.gui.PlanetLeaderboardGUI;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUI;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -66,7 +66,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -836,17 +835,11 @@ public class PlanetCommand extends CommandAPICommand {
                                 // pre-load it here so that the calculations are done async
                                 // this is because the gui initialization uses synchronized
                                 // so it can technically block the thread
-                                final CompletableFuture<Void> guiInitFuture = new CompletableFuture<>();
-                                final PlanetBinGUI gui = new PlanetBinGUI(planetData, guiInitFuture);
-                                guiInitFuture.thenAccept(unused ->
-                                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                            gui.show(sender);
-                                            sounds.get("planet-bin-gui-open").play(sender);
-                                        }))
-                                ).exceptionally(throwable -> {
-                                    ErrorLog.unexpectedError(sender, "Error while opening planet bin GUI", throwable);
-                                    return null;
-                                });
+                                final PlanetBinGUI gui = new PlanetBinGUI(planetData);
+                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                    gui.show(sender);
+                                    sounds.get("planet-bin-gui-open").play(sender);
+                                }));
                             }));
                         })
                 )

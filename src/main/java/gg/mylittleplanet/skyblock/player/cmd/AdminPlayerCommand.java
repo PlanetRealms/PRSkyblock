@@ -59,7 +59,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                this.kickPlayer(sender, targetName);
+                                if (this.kickPlayer(sender, targetName)) return;
 
                                 final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                 if (planetMembers != null) {
@@ -199,12 +199,12 @@ public class AdminPlayerCommand extends CommandAPICommand {
 
     }
 
-    private void kickPlayer(CommandSender sender, String targetName) {
+    private boolean kickPlayer(CommandSender sender, String targetName) {
         if (Bukkit.getOnlinePlayers().isEmpty()) {
             sender.sendMessage(ColorUtils.color(
                     "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
             ));
-            return;
+            return false;
         }
         final Player anyPlayer = List.copyOf(Bukkit.getOnlinePlayers()).getFirst();
         pluginMessagingChannel.kickPlayer(
@@ -212,5 +212,6 @@ public class AdminPlayerCommand extends CommandAPICommand {
                 targetName,
                 ColorUtils.color("<red>Your data has been purged")
         );
+        return true;
     }
 }
