@@ -19,7 +19,7 @@ public class TickLoadDistributor {
     public TickLoadDistributor(@NotNull MLPSkyblock skyblock) {
         this.logger = skyblock.getLogger();
 
-        skyblock.getTaskScheduler().schedule(Tasks.timerAsync(skyblock, 20L, 20L, ctx ->
+        skyblock.getTaskScheduler().schedule(Tasks.timerAsync(skyblock, 100L, 6000L, ctx ->
                 logLoadDistribution()
         ));
     }
