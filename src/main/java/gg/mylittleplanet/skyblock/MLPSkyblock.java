@@ -51,7 +51,6 @@ import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessage
 import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfigManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
@@ -64,6 +63,7 @@ import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
+import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -128,7 +128,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetDataManager planetDataManager;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
-    private RemoteServerMessenger remoteServerMessenger;
+    private PluginMessagingChannel pluginMessagingChannel;
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
@@ -270,6 +270,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.playerActionCooldownManager = new PlayerActionCooldownManager();
         this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
@@ -281,8 +282,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
         this.planetManager = new PlanetManager(this);
-        this.remoteServerMessenger = new RemoteServerMessenger(this);
-        this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
+        this.remotePlanetManager = new RemotePlanetManager(pluginMessagingChannel);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
         this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);

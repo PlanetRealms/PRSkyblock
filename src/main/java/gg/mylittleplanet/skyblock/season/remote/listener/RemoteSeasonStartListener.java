@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.remote.event.RemoteSeasonStartEvent;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemoteSeasonStartEvent.class)
+@MLPRemoteListener(value = RemoteSeasonStartEvent.class)
 public class RemoteSeasonStartListener implements EventSubscriber<RemoteSeasonStartEvent> {
 
     private final GlobalSeasonManager seasonManager = MLPSkyblock.INSTANCE.getGlobalSeasonManager();

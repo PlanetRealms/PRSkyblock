@@ -15,7 +15,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemotePlayerDataModifyEvent.class)
+@MLPRemoteListener(value = RemotePlayerDataModifyEvent.class)
 public class RemotePlayerDataModifyListener implements EventSubscriber<RemotePlayerDataModifyEvent> {
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();

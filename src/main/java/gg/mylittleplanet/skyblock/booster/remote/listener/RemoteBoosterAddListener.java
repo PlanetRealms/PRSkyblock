@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemoteBoosterAddEvent.class)
+@MLPRemoteListener(value = RemoteBoosterAddEvent.class)
 public class RemoteBoosterAddListener implements EventSubscriber<RemoteBoosterAddEvent> {
     private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

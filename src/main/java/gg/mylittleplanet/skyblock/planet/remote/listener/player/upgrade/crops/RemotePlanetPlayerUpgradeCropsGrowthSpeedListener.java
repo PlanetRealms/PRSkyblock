@@ -14,7 +14,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterCropsGrowthSpeedUpgrade;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent.class)
+@MLPRemoteListener(value = RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent.class)
 public class RemotePlanetPlayerUpgradeCropsGrowthSpeedListener implements EventSubscriber<RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();

@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemotePlayerChatMessageSendEvent.class)
+@MLPRemoteListener(value = RemotePlayerChatMessageSendEvent.class)
 public class RemotePlayerChatMessageSendListener implements EventSubscriber<RemotePlayerChatMessageSendEvent> {
 
     @Override

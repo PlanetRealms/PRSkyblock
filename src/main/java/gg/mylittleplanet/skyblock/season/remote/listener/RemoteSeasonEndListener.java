@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemoteSeasonEndEvent.class)
+@MLPRemoteListener(RemoteSeasonEndEvent.class)
 public class RemoteSeasonEndListener implements EventSubscriber<RemoteSeasonEndEvent> {
 
     private final GlobalSeasonManager seasonManager = INSTANCE.getGlobalSeasonManager();
@@ -26,7 +26,11 @@ public class RemoteSeasonEndListener implements EventSubscriber<RemoteSeasonEndE
             this.seasonManager.setSwitchingSeasons(true);
 
             Bukkit.getOnlinePlayers().forEach(player ->
-                    player.kick(ColorUtils.color(MLPMessages.SEASON_END_KICK.getValue()))
+                    INSTANCE.getPluginMessagingChannel().kickPlayer(
+                            player,
+                            player.getName(),
+                            ColorUtils.color(MLPMessages.SEASON_END_KICK.getValue())
+                    )
             );
         }));
 

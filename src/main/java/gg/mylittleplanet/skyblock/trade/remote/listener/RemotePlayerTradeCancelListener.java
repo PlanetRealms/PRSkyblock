@@ -13,7 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemotePlayerTradeCancelEvent.class)
+@MLPRemoteListener(value = RemotePlayerTradeCancelEvent.class)
 public class RemotePlayerTradeCancelListener implements EventSubscriber<RemotePlayerTradeCancelEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();

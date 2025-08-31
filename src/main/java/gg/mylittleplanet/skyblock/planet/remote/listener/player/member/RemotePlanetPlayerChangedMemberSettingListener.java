@@ -22,7 +22,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerChangedMemberSettingEvent.class)
+@MLPRemoteListener(value = RemotePlanetPlayerChangedMemberSettingEvent.class)
 public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubscriber<RemotePlanetPlayerChangedMemberSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();

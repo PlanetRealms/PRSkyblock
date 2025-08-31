@@ -13,7 +13,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemotePlayerQuitEvent.class)
+@MLPRemoteListener(value = RemotePlayerQuitEvent.class)
 public class RemotePlayerQuitListener implements EventSubscriber<RemotePlayerQuitEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();

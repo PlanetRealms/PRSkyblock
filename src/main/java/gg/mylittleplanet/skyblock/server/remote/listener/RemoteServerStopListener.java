@@ -11,7 +11,7 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemoteServerStopEvent.class)
+@MLPRemoteListener(value = RemoteServerStopEvent.class)
 public class RemoteServerStopListener implements EventSubscriber<RemoteServerStopEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
