@@ -32,6 +32,7 @@ public class AuctionCollectionBinGUI extends ChestGui {
     private final StaticPane optionsPane = new StaticPane(0, 5, 9, 1);
 
     private final @NotNull MLPPlayer player;
+
     public AuctionCollectionBinGUI(@NotNull MLPPlayer player) {
         super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.COLLECTION_BIN_GUI_TITLE.getValue())));
         this.player = player;
@@ -47,8 +48,14 @@ public class AuctionCollectionBinGUI extends ChestGui {
         this.itemsPane.populateWithGuiItems(items);
         this.addPane(this.itemsPane);
 
-        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.RETURN_ITEM.build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new AuctionHouseGUI(this.player, null).show(event.getWhoClicked())))), 0, 0);
+        this.optionsPane.addItem(new GuiItem(
+                AuctionHouseConfig.RETURN_ITEM.build(),
+                event -> this.taskScheduler.schedule(Tasks.sync(
+                        MLPSkyblock.INSTANCE,
+                        ctx -> new AuctionHouseGUI(this.player, null)
+                                .show(event.getWhoClicked())
+                ))
+        ), 0, 0);
         this.optionsPane.addItem(this.getClaimAllButton(), 4, 0);
         this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.INFO_ITEM.build()), 8, 0);
         this.addPane(this.optionsPane);

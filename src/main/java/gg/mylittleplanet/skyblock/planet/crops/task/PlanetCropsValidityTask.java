@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.crops.task;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -11,11 +13,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 public class PlanetCropsValidityTask extends AbstractTask {
-    private final @NotNull PlanetInstance planetInstance;
+    private final PlanetManager planetManager = MLPSkyblock.INSTANCE.getPlanetManager();
 
-    public PlanetCropsValidityTask(@NotNull JavaPlugin plugin, @NotNull PlanetInstance planetInstance) {
+    public PlanetCropsValidityTask(@NotNull JavaPlugin plugin) {
         super(plugin);
-        this.planetInstance = planetInstance;
     }
 
     @Override
@@ -29,10 +30,11 @@ public class PlanetCropsValidityTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        final PlanetData planetData = planetInstance.getPlanetData();
-
-        planetData.getCrops().removeIf(
-                locationData -> !(locationData.toBukkitLocation().getBlock().getBlockData() instanceof Ageable)
-        );
+        planetManager.getValues().stream()
+                .map(PlanetInstance::getPlanetData)
+                .map(PlanetData::getCrops)
+                .forEach(planetCrops -> planetCrops.removeIf(
+                        locationData -> !(locationData.toBukkitLocation().getBlock().getBlockData() instanceof Ageable)
+                ));
     }
 }

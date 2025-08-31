@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.generators.type;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.planet.generators.tasks.PlanetOreGeneratorTask;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.data.SavingDataMapManager;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +19,6 @@ public class PlanetOreGeneratorTypeManager extends SavingDataMapManager<String, 
                 new File(plugin.getDataFolder(), "planet/ore_generators.json"),
                 PlanetOreGeneratorType[].class
         );
-        plugin.getTaskScheduler().schedule(new PlanetOreGeneratorTask());
     }
 
     @Override
