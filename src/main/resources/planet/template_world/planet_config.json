@@ -1,5 +1,6 @@
 {
   "voidYLevel": -30,
+  "defaultOreGeneratorSlots": 5,
   "bin": {
     "yLevel": -30,
     "itemExpiryMillis": 60000,

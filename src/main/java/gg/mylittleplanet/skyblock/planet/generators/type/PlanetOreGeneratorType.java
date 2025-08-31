@@ -1,0 +1,21 @@
+package gg.mylittleplanet.skyblock.planet.generators.type;
+
+import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+public record PlanetOreGeneratorType(@NotNull String id,
+                                     @NotNull Material material,
+                                     @NotNull Material cooldownMaterial,
+                                     @NotNull Material dropMaterial,
+                                     int cooldown,
+                                     @NotNull ConfigItemBuilder item) {
+
+    public @NotNull ItemStack toItemStack() {
+        return this.item.clone()
+                .builder()
+                .pdcKey(PlanetOreGeneratorTypePDC.INSTANCE, this.id)
+                .build();
+    }
+}

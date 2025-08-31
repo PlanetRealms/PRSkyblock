@@ -36,6 +36,7 @@ import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
@@ -144,6 +145,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private LeaderboardHologramManager leaderboardHologramManager;
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
+    private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
     private PetTypeConfigManager petTypeConfigManager;
 
     @Override
@@ -293,6 +295,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
         this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
+        this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
         this.petTypeConfigManager = new PetTypeConfigManager(this, dataSavingManager, gson);
     }
 
@@ -363,6 +366,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.inventoryConfigManager.loadFilesAction();
         this.skillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
+        this.planetOreGeneratorTypeManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

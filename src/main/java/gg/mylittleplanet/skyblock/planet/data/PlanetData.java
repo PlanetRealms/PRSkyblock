@@ -10,6 +10,8 @@ import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.generators.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
@@ -66,6 +68,8 @@ public class PlanetData {
     private @NotNull HashSet<@NotNull LocationData> crops;
     private @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
     private @NotNull HashSet<@NotNull PetEgg> petEggs;
+    private @NotNull HashSet<@NotNull PlanetOreGenerator> oreGenerators;
+    private int oreGeneratorSlots;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -85,6 +89,8 @@ public class PlanetData {
         this.crops = new HashSet<>();
         this.seasonalData = new HashMap<>();
         this.petEggs = new HashSet<>();
+        this.oreGenerators = new HashSet<>();
+        this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
@@ -324,6 +330,14 @@ public class PlanetData {
         }
 
         this.setCropsGrowthSpeedUpgrade(nextUpgrade);
+    }
+
+    public void modifySlots(@NotNull RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
+        switch (operation) {
+            case ADD -> this.oreGeneratorSlots += slots;
+            case SET -> this.oreGeneratorSlots = slots;
+            case REMOVE -> this.oreGeneratorSlots -= Math.min(slots, this.oreGeneratorSlots);
+        }
     }
 
     @Override

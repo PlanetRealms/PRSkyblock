@@ -14,12 +14,15 @@ import org.jetbrains.annotations.NotNull;
 @Setter
 public class PlayerPlanetBlockBreakEvent extends PlanetPlayerEvent implements Cancellable {
     private final @NotNull Block block;
+    private boolean dropItems;
     private boolean cancelled = false;
 
     public PlayerPlanetBlockBreakEvent(@NotNull PlanetInstance planetInstance,
                                        @NotNull MLPPlayer player,
-                                       @NotNull Block block) {
+                                       @NotNull Block block,
+                                       boolean dropItems) {
         super(planetInstance, player);
         this.block = block;
+        this.dropItems = dropItems;
     }
 }
