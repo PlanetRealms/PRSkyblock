@@ -75,33 +75,8 @@ public class PlanetBinGUI extends ChestGui {
         return Math.max(2, Math.min(calculatedRows, 6)); // Cap at maximum of 6 rows
     }
 
-    public static List<BinnedItem> filterBinnedItems(PlanetData planetData) {
-        // Get a thread-safe copy of the binned items
-        final List<BinnedItem> binnedItems = List.copyOf(planetData.getBinnedItems());
-
-        // Track expired items
-        final List<BinnedItem> expiredItems = binnedItems.stream()
-                .filter(BinnedItem::isExpired)
-                .toList();
-
-        // If we found expired items, update the original list safely
-        if (!expiredItems.isEmpty()) {
-            synchronized (planetData.getBinnedItemsLock()) {
-                // Re-check and remove only if they still exist and are expired
-                final boolean changedList = planetData.getBinnedItems().removeIf(item ->
-                        expiredItems.stream().anyMatch(expired ->
-                                expired.equals(item) && item.isExpired()));
-
-                if (changedList) {
-                    // save the changes to the binned items
-                    TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
-                            PLANET_DATA_MANAGER.saveValue(planetData)
-                    ));
-                }
-            }
-        }
-
-        // Return the updated list
+    private static List<BinnedItem> filterBinnedItems(PlanetData planetData) {
+        planetData.filterBinnedItems();
         return new ArrayList<>(planetData.getBinnedItems());
     }
 
@@ -119,8 +94,6 @@ public class PlanetBinGUI extends ChestGui {
         this.clearButtonPane = new StaticPane(4, rows - 1, 1, 1, Pane.Priority.NORMAL);
 
         this.setOnGlobalClick(event -> event.setCancelled(true));
-
-        filterBinnedItems(planetData);
 
         this.itemsPane.populateWithGuiItems(binnedItems.stream()
                 .map(this::getItemGuiButton)
@@ -212,6 +185,7 @@ public class PlanetBinGUI extends ChestGui {
 
     private void reloadGui() {
         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx -> {
+            filterBinnedItems(planetData);
             this.initialize();
             this.update();
         }));

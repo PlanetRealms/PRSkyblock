@@ -76,7 +76,7 @@ public class PlanetBinListener implements Listener {
 
                     synchronized (planetData.getBinnedItemsLock()) {
                         final ItemStack itemStack = item.getItemStack().clone();
-                        planetData.addItemToBin(new BinnedItem(
+                        planetData.addItemsToBin(new BinnedItem(
                                 itemStack,
                                 System.currentTimeMillis() + planetBinConfig.getItemExpiryMillis()
                         ));
