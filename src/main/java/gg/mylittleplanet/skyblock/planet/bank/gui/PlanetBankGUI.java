@@ -165,7 +165,7 @@ public class PlanetBankGUI extends ChestGui {
 
     private GuiItem getInfoButton() {
         return new GuiItem(
-                bankGUIConfig.infoButton()
+                bankGUIConfig.infoButton().clone()
                         .setTagResolvers(
                                 Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
                         )

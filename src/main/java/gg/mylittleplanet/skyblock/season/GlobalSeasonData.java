@@ -10,10 +10,8 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public final class GlobalSeasonData {
-
     @Id
     private int seasonNumber;
-
     private long seasonEndTimestamp;
 }
 

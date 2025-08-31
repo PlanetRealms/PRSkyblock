@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 
 @MLPCommand
 public class BlocklistCommand extends CommandAPICommand {
-
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     public BlocklistCommand() {
@@ -36,9 +35,13 @@ public class BlocklistCommand extends CommandAPICommand {
 
     private void onBlocklist(Player player, CommandArguments args) {
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BLOCK_LIST.getValue(),
-                Placeholder.parsed("players", mlpPlayer.getBlockedPlayers().stream().map(this::getName)
-                        .collect(Collectors.joining(", ")))));
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_BLOCK_LIST.getValue(),
+                Placeholder.parsed("players", mlpPlayer.getBlockedPlayers().stream()
+                        .map(this::getName)
+                        .collect(Collectors.joining(", "))
+                )
+        ));
     }
 
     private @NotNull String getName(@NotNull UUID uuid) {

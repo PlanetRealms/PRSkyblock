@@ -20,9 +20,9 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.apache.commons.lang.StringUtils;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,6 +42,7 @@ public class AuctionHouseGUI extends ChestGui {
 
     private final @NotNull MLPPlayer player;
     private final @Nullable String searchTerm;
+
     public AuctionHouseGUI(@NotNull MLPPlayer player, @Nullable String searchTerm) {
         super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.AUCTION_HOUSE_GUI_TITLE.getValue())));
         this.player = player;
@@ -57,7 +58,7 @@ public class AuctionHouseGUI extends ChestGui {
         auctionItems.sort(Collections.reverseOrder(Comparator.comparingLong(AuctionHouseItem::getExpireTimestamp)));
 
         for (AuctionHouseItem item : auctionItems) {
-            final String itemName = PlainTextComponentSerializer.plainText().serialize(item.getItemStack().displayName());
+            final String itemName = ColorUtils.stripColor(item.getItemStack().displayName());
             if (this.searchTerm == null || StringUtils.containsIgnoreCase(itemName, this.searchTerm))
                 items.add(this.getItemButton(item));
         }
@@ -65,25 +66,49 @@ public class AuctionHouseGUI extends ChestGui {
         this.itemsPane.populateWithGuiItems(items);
         this.addPane(this.itemsPane);
 
-        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.MY_AUCTIONS_ITEM.build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new MyAuctionItemsGUI(this.player).show(event.getWhoClicked())))), 0, 0);
-        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.COLLECTION_BIN_ITEM.build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new AuctionCollectionBinGUI(this.player).show(event.getWhoClicked())))), 1, 0);
-        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.REFRESH_ITEM.build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new AuctionHouseGUI(this.player, this.searchTerm).show(event.getWhoClicked())))), 4, 0);
-        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.FILTER_ITEM.setTagResolvers(Placeholder.parsed("filter", this.searchTerm == null ? "None" : this.searchTerm)).build(), event -> {
-            final Player clicker = (Player)event.getWhoClicked();
-            clicker.sendMessage(ColorUtils.color(MLPMessages.AUCTION_TYPE_FILTER.getValue()));
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> clicker.closeInventory()));
-            new ChatCallback<>(clicker, ChatCallback.Parser.STRING)
-                    .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new AuctionHouseGUI(this.player, text).show(clicker))));
-        }), 7, 0);
-        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.HISTORY_ITEM.build(), event ->
-                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new AuctionHistoryGUI(this.player, null).show(event.getWhoClicked())))), 6, 0);
+        this.optionsPane.addItem(new GuiItem(
+                AuctionHouseConfig.MY_AUCTIONS_ITEM.build(),
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new MyAuctionItemsGUI(this.player).show(event.getWhoClicked())
+                ))
+        ), 0, 0);
+        this.optionsPane.addItem(new GuiItem(
+                AuctionHouseConfig.COLLECTION_BIN_ITEM.build(),
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new AuctionCollectionBinGUI(this.player).show(event.getWhoClicked())
+                ))
+        ), 1, 0);
+        this.optionsPane.addItem(new GuiItem(
+                AuctionHouseConfig.REFRESH_ITEM.build(),
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new AuctionHouseGUI(this.player, this.searchTerm).show(event.getWhoClicked())
+                ))
+        ), 4, 0);
+        this.optionsPane.addItem(new GuiItem(
+                AuctionHouseConfig.FILTER_ITEM.clone()
+                        .setTagResolvers(
+                                Placeholder.parsed("filter", this.searchTerm == null
+                                        ? "None"
+                                        : this.searchTerm)
+                        )
+                        .build(),
+                event -> {
+                    final Player clicker = (Player) event.getWhoClicked();
+                    clicker.sendMessage(ColorUtils.color(MLPMessages.AUCTION_TYPE_FILTER.getValue()));
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
+                    ));
+                    new ChatCallback<>(clicker, ChatCallback.Parser.STRING)
+                            .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                    new AuctionHouseGUI(this.player, text).show(clicker)
+                            )));
+                }), 7, 0);
+        this.optionsPane.addItem(new GuiItem(
+                AuctionHouseConfig.HISTORY_ITEM.build(),
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new AuctionHistoryGUI(this.player, null).show(event.getWhoClicked())
+                ))
+        ), 6, 0);
         this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.INFO_ITEM.build()), 8, 0);
 
         this.addPane(this.optionsPane);
@@ -97,14 +122,21 @@ public class AuctionHouseGUI extends ChestGui {
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
-        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_BUY_LORE.getValue(),
+        final List<Component> lore = ColorUtils.color(
+                AuctionHouseConfig.AUCTION_BUY_LORE.getValue(),
                 Placeholder.parsed("price", item.getFormattedPrice()),
                 Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : item.getSellerName()),
-                Placeholder.parsed("expiry", item.getFormattedTimeRemaining()));
+                Placeholder.parsed("expiry", item.getFormattedTimeRemaining())
+        );
 
-        return new GuiItem(new ItemBuilder(item.getItemStack()).appendLore(lore).build(), event -> {
-            final Player player = (Player) event.getWhoClicked();
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new AuctionConfirmPurchaseGUI(item).show(player)));
-        });
+        return new GuiItem(new ItemBuilder(item.getItemStack())
+                .appendLore(lore)
+                .build(),
+                event -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            new AuctionConfirmPurchaseGUI(item).show(player)
+                    ));
+                });
     }
 }

@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.leaderboard.impl;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
@@ -18,14 +17,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
-    private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
-    private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
         final List<LeaderboardEntry> entries = new ArrayList<>();
-        for (PlanetData planetData : MLPSkyblock.INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
+        for (PlanetData planetData : INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
             final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData);
             entries.add(entry);
         }
@@ -35,7 +36,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
-        final UUID planetId = MLPSkyblock.INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
+        final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
         RemotePlanetData remotePlanetData;
@@ -61,15 +62,19 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
-        return ColorUtils.toColoredLegacy(LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.getValue()
+        return ColorUtils.toColoredLegacy(
+                LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.getValue()
                 .replace("<place>", place + "")
                 .replace("<entry>", entry.name())
-                .replace("<points>", entry.value() + ""));
+                .replace("<points>", entry.value() + "")
+        );
     }
 
     @Override
     public @NotNull String getNoHologramEntry(int place) {
-        return ColorUtils.toColoredLegacy(LeaderboardConfig.PlanetGlobal.HOLOGRAM_NO_ENTRY.getValue()
-                .replace("<place>", place + ""));
+        return ColorUtils.toColoredLegacy(
+                LeaderboardConfig.PlanetGlobal.HOLOGRAM_NO_ENTRY.getValue()
+                .replace("<place>", place + "")
+        );
     }
 }

@@ -24,6 +24,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -58,7 +59,12 @@ public class PlayerTradeGUI extends ChestGui {
     private boolean closeable = false;
 
     public PlayerTradeGUI(@NotNull Player player, @NotNull PlayerTrade trade) {
-        super(6, ComponentHolder.of(ColorUtils.color(player.getName() + " | " + trade.getTargetInfo().playerName())));
+        super(
+                6,
+                ComponentHolder.of(ColorUtils.color(
+                        player.getName() + " | " + trade.getTargetInfo().playerName()
+                ))
+        );
         this.player = player;
         this.trade = trade;
         this.initialize();
@@ -69,7 +75,9 @@ public class PlayerTradeGUI extends ChestGui {
         this.setOnClose(event -> {
             if (!this.tradeManager.has(this.player.getUniqueId()) || this.closeable) return;
             if (Bukkit.isStopping()) return;
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> this.trade.getInventory().show(this.player)));
+            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    this.trade.getInventory().show(this.player)
+            ));
         });
 
         this.redraw();
@@ -78,9 +86,15 @@ public class PlayerTradeGUI extends ChestGui {
             this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.getValue()));
             this.tradeManager.cancelTrade(trade);
 
-            this.trade.getItems().forEach(remoteItemStack -> player.getInventory().addItem(remoteItemStack.itemStack()).values()
-                    .forEach(itemStack -> player.getWorld().dropItemNaturally(player.getLocation(), itemStack)));
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
+            this.trade.getItems().forEach(remoteItemStack ->
+                    player.getInventory().addItem(remoteItemStack.itemStack()).values()
+                            .forEach(itemStack ->
+                                    player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
+                            )
+            );
+            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
+            ));
         }), 0, 5);
 
         this.addPane(this.patternPane);
@@ -126,16 +140,19 @@ public class PlayerTradeGUI extends ChestGui {
     }
 
     public void setCountdown(int countdown) {
-        this.optionsPane.addItem(new GuiItem(TradeConfig.COUNTDOWN_ITEM
+        this.optionsPane.addItem(new GuiItem(TradeConfig.COUNTDOWN_ITEM.clone()
                 .setTagResolvers(Placeholder.parsed("time", countdown + ""))
                 .builder()
                 .amount(countdown)
-                .build()), 0, 0);
+                .build()
+        ), 0, 0);
         this.update();
     }
 
     private @NotNull GuiItem getLocalAcceptButton() {
-        final ItemStack itemStack = this.trade.isLocalAccept() ? TradeConfig.LOCAL_ACCEPTED.build() : TradeConfig.LOCAL_WAITING.build();
+        final ItemStack itemStack = this.trade.isLocalAccept()
+                ? TradeConfig.LOCAL_ACCEPTED.build()
+                : TradeConfig.LOCAL_WAITING.build();
 
         return new GuiItem(itemStack, event -> {
             this.trade.toggleLocalAccept();
@@ -145,7 +162,9 @@ public class PlayerTradeGUI extends ChestGui {
     }
 
     private @NotNull GuiItem getRemoteAcceptButton() {
-        final ConfigItemBuilder builder = this.trade.isRemoteAccept() ? TradeConfig.REMOTE_ACCEPTED : TradeConfig.REMOTE_WAITING;
+        final ConfigItemBuilder builder = this.trade.isRemoteAccept()
+                ? TradeConfig.REMOTE_ACCEPTED
+                : TradeConfig.REMOTE_WAITING;
         builder.setTagResolvers(Placeholder.parsed("player", this.trade.getTargetInfo().playerName()));
 
         return new GuiItem(builder.build());

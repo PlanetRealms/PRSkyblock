@@ -14,7 +14,7 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
 
     protected abstract void fill();
 
-    public SkillLevel getFirstLevelExp() {
+    public @NotNull SkillLevel getFirstLevelExp() {
         return this.get(this.getFirstLevel());
     }
 
@@ -22,7 +22,7 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
         return this.getKeys().toArray(Integer[]::new)[0];
     }
 
-    public SkillLevel getLastLevelExp() {
+    public @NotNull SkillLevel getLastLevelExp() {
         return this.get(this.getLastLevel());
     }
 
@@ -87,5 +87,5 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
                 "<red>" + character.repeat(Math.max(0, progressBarLength - filledBars));
     }
 
-    public record LevelInfo(int level, SkillLevel data) {}
+    public record LevelInfo(int level, @NotNull SkillLevel data) {}
 }

@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.auction_house.cmd;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
@@ -22,11 +21,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPCommand
 public class AuctionHouseCommand extends CommandAPICommand {
 
-    private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
-    private final AuctionHouseManager auctionHouseManager = MLPSkyblock.INSTANCE.getAuctionHouseManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
 
     public AuctionHouseCommand() {
         super("ah");
@@ -88,7 +89,10 @@ public class AuctionHouseCommand extends CommandAPICommand {
         final int max = this.getMaxAuctionSlots(player);
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (this.auctionHouseManager.getCurrentAuctions(mlpPlayer) >= max) {
-            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_MAX_REACHED.getValue(), Placeholder.parsed("max", max + "")));
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.AUCTION_MAX_REACHED.getValue(),
+                    Placeholder.parsed("max", max + "")
+            ));
             return;
         }
 
@@ -102,6 +106,10 @@ public class AuctionHouseCommand extends CommandAPICommand {
     }
 
     private int getMaxAuctionSlots(@NotNull Player player) {
-        return PermissionUtils.getAmount(player, "mlp.player.auctions", AuctionHouseConfig.DEFAULT_AUCTION_LIMIT.getValue());
+        return PermissionUtils.getAmount(
+                player,
+                "mlp.player.auctions",
+                AuctionHouseConfig.DEFAULT_AUCTION_LIMIT.getValue()
+        );
     }
 }

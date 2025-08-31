@@ -23,9 +23,10 @@ public class MessageCommand extends CommandAPICommand {
     public MessageCommand() {
         super("pm");
         this.withArguments(
-                new OnlinePlayerNameArgument("player", true),
-                new GreedyStringArgument("message")
-        ).executesPlayer(this::onMessage);
+                        new OnlinePlayerNameArgument("player", true),
+                        new GreedyStringArgument("message")
+                )
+                .executesPlayer(this::onMessage);
     }
 
     private void onMessage(Player player, CommandArguments args) {

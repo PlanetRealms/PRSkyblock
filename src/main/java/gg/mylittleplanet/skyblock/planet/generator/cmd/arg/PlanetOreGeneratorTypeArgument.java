@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.planet.generators.cmd.arg;
+package gg.mylittleplanet.skyblock.planet.generator.cmd.arg;
 
 import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorType;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 

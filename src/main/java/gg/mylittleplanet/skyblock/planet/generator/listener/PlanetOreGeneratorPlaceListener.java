@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.generators.listener;
+package gg.mylittleplanet.skyblock.planet.generator.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -6,10 +6,10 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.generators.PlanetOreGenerator;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorType;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorTypeManager;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorTypePDC;
+import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypePDC;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -71,6 +71,9 @@ public class PlanetOreGeneratorPlaceListener implements Listener {
         this.sounds.get("planet-generator-placed").play(player);
 
         final int slotsRemaining = slots - (gens + 1);
-        player.sendMessage(ColorUtils.color(MLPMessages.PLACED_ORE_GENERATOR.getValue(), Placeholder.parsed("slots", slotsRemaining + "")));
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PLACED_ORE_GENERATOR.getValue(),
+                Placeholder.parsed("slots", slotsRemaining + "")
+        ));
     }
 }

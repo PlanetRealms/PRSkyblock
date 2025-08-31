@@ -36,7 +36,7 @@ import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
@@ -94,6 +94,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
+// FIXME check if tasks which can be async are async and maybe use the tick balancer
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;

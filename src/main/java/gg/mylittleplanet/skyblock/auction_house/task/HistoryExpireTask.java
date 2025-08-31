@@ -17,8 +17,7 @@ public class HistoryExpireTask extends AbstractTask {
 
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
-        return TaskConfiguration
-                .builder()
+        return TaskConfiguration.builder()
                 .interval(5L)
                 .timeUnit(CustomTimeUnit.MINUTES)
                 .build();

@@ -23,7 +23,7 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
 
     @Override
     public void onEvent(@NotNull RemotePlayerTradeSuccessEvent event) throws Throwable {
-        this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE,  ctx -> {
+        this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
             final Player player = Bukkit.getPlayer(event.getTargetPlayerId());
             if (player == null) return;
 
@@ -51,8 +51,12 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
                 if (!this.tradeManager.has(player.getUniqueId())) return;
 
                 player.sendMessage(ColorUtils.color(MLPMessages.TRADE_SUCCESSFUL.getValue()));
-                trade.getRemoteItems().forEach(remoteItemStack -> player.getInventory().addItem(remoteItemStack.itemStack())
-                        .values().forEach(itemStack -> player.getWorld().dropItemNaturally(player.getLocation(), itemStack)));
+                trade.getRemoteItems().forEach(remoteItemStack ->
+                        player.getInventory().addItem(remoteItemStack.itemStack())
+                                .values().forEach(itemStack ->
+                                        player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
+                                )
+                );
                 this.tradeManager.remove(player.getUniqueId());
             }));
         }));

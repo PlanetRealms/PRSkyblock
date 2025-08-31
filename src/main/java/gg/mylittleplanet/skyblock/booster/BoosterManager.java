@@ -17,7 +17,9 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -39,8 +41,8 @@ public class BoosterManager extends MongoDataManager<Booster> {
 
     @Override
     public void scheduleSaving(@NotNull Runnable saveAction) {
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(
-                MLPSkyblock.INSTANCE, 20 * 60, 20 * 60, ctx -> saveAction.run())
+        INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(
+                INSTANCE, 20 * 60, 20 * 60, ctx -> saveAction.run())
         );
     }
 
@@ -49,7 +51,10 @@ public class BoosterManager extends MongoDataManager<Booster> {
         if (offline) {
             final String targetServer = this.playerManager.getServerByPlayerId(targetId);
             if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster), targetServer);
+                INSTANCE.getRemoteEventBus().postToServer(
+                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
+                        targetServer
+                );
                 return;
             }
         }
@@ -77,7 +82,10 @@ public class BoosterManager extends MongoDataManager<Booster> {
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(new RemoteBoosterAddEvent(RemoteBoosterTarget.PLANET, planetId, booster), targetServer);
+                INSTANCE.getRemoteEventBus().postToServer(
+                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLANET, planetId, booster),
+                        targetServer
+                );
                 return;
             }
 
@@ -95,7 +103,10 @@ public class BoosterManager extends MongoDataManager<Booster> {
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLANET, planetId, boosterId), targetServer);
+                INSTANCE.getRemoteEventBus().postToServer(
+                        new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLANET, planetId, boosterId),
+                        targetServer
+                );
                 return;
             }
 
@@ -112,7 +123,10 @@ public class BoosterManager extends MongoDataManager<Booster> {
         if (offline) {
             final String targetServer = this.playerManager.getServerByPlayerId(targetId);
             if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId), targetServer);
+                INSTANCE.getRemoteEventBus().postToServer(
+                        new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId),
+                        targetServer
+                );
                 return;
             }
         }
@@ -127,7 +141,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
         }));
     }
 
-    public void getPlanetBoosters(@NotNull UUID targetId, @NotNull Consumer<Set<Booster>> callback) {
+    public void getPlanetBoosters(@NotNull UUID targetId, @NotNull Consumer<@NotNull Set<@NotNull Booster>> callback) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
 

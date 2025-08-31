@@ -30,8 +30,7 @@ public class ExpiringCheckTask extends AbstractTask {
 
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
-        return TaskConfiguration
-                .builder()
+        return TaskConfiguration.builder()
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.SECONDS)
                 .build();

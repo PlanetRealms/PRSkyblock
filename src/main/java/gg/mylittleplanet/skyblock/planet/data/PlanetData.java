@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.data;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
@@ -10,7 +9,7 @@ import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
-import gg.mylittleplanet.skyblock.planet.generators.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
@@ -36,6 +35,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Represents the modifiable data of a planet.
@@ -97,21 +98,21 @@ public class PlanetData {
         this.planetHomeLocation = planetHomeLocation;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     public void addBooster(@NotNull Booster booster) {
         this.boosters.add(booster);
 
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     public void removeBooster(@NotNull UUID boosterId) {
         final boolean result = this.boosters.removeIf(booster -> booster.getUuid().equals(boosterId));
         if (result) {
-            final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
             remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
         }
     }
@@ -119,7 +120,7 @@ public class PlanetData {
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
         points.addPoints(this, source, context);
 
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
@@ -127,7 +128,7 @@ public class PlanetData {
         this.sizeUpgrade = sizeUpgrade;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
@@ -168,7 +169,7 @@ public class PlanetData {
     }
 
     public @NotNull PlanetConfig getPlanetConfig() {
-        final PlanetConfigManager planetConfigManager = MLPSkyblock.INSTANCE.getPlanetConfigManager();
+        final PlanetConfigManager planetConfigManager = INSTANCE.getPlanetConfigManager();
 
         return planetConfigManager.getOrThrow(
                 templateName,
@@ -177,9 +178,9 @@ public class PlanetData {
     }
 
     public void addItemToBin(@NotNull BinnedItem item) {
-        final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
+        final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-        taskScheduler.schedule(Tasks.async(MLPSkyblock.INSTANCE, ctx -> {
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             PlanetBinGUI.filterBinnedItems(this);
 
             synchronized (binnedItemsLock) {
@@ -208,7 +209,7 @@ public class PlanetData {
         bankBalance -= amount;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
 
         return true;
@@ -220,7 +221,7 @@ public class PlanetData {
         bankBalance += amount;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
 
         return true;
@@ -241,7 +242,7 @@ public class PlanetData {
         this.memberLimitUpgrade = memberLimitUpgrade;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
@@ -272,7 +273,7 @@ public class PlanetData {
         this.bankLimitUpgrade = bankLimitUpgrade;
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
@@ -316,7 +317,7 @@ public class PlanetData {
         new PlanetCropsGrowthSpeedUpdateEvent(this).callEvent();
 
         // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 

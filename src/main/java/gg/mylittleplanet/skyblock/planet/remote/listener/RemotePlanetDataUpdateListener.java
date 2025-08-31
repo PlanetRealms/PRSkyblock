@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
@@ -15,11 +14,13 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPRemoteListener(eventType = RemotePlanetDataUpdateEvent.class)
 public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePlanetDataUpdateEvent> {
-    private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
-    private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
-    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetDataUpdateEvent event) {

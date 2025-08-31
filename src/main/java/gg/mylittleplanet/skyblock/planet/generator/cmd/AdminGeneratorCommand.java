@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.generators.cmd;
+package gg.mylittleplanet.skyblock.planet.generator.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
@@ -7,9 +7,9 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.generators.cmd.arg.PlanetOreGeneratorTypeArgument;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorType;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.generator.cmd.arg.PlanetOreGeneratorTypeArgument;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent.ModifyOperation;
@@ -29,7 +29,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class AdminGeneratorCommand extends CommandAPICommand {
-
     private final PlanetOreGeneratorTypeManager oreGeneratorTypeManager = INSTANCE.getPlanetOreGeneratorTypeManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -51,17 +50,20 @@ public class AdminGeneratorCommand extends CommandAPICommand {
                                 .withArguments(
                                         new KnownPlayerNameArgument("player"),
                                         new IntegerArgument("amount")
-                                ).executesPlayer(this::addSlots))
+                                )
+                                .executesPlayer(this::addSlots))
                         .withSubcommand(new CommandAPICommand("set")
                                 .withArguments(
                                         new KnownPlayerNameArgument("player"),
                                         new IntegerArgument("amount")
-                                ).executesPlayer(this::setSlots))
+                                )
+                                .executesPlayer(this::setSlots))
                         .withSubcommand(new CommandAPICommand("remove")
                                 .withArguments(
                                         new KnownPlayerNameArgument("player"),
                                         new IntegerArgument("amount")
-                                ).executesPlayer(this::removeSlots)));
+                                )
+                                .executesPlayer(this::removeSlots)));
     }
 
     private void addSlots(CommandSender sender, CommandArguments args) {
@@ -70,10 +72,11 @@ public class AdminGeneratorCommand extends CommandAPICommand {
         final int slots = args.getUnchecked(1);
         if (uuid == null) return;
 
-        sender.sendMessage(ColorUtils.color("<green>Adding <slots> slots for <target>",
+        sender.sendMessage(ColorUtils.color(
+                "<green>Adding <slots> slots for <target>",
                 Placeholder.parsed("slots", slots + ""),
-                Placeholder.parsed("target", targetName))
-        );
+                Placeholder.parsed("target", targetName)
+        ));
 
         this.setSlotsInternal(uuid, slots, ModifyOperation.ADD);
     }
@@ -84,10 +87,11 @@ public class AdminGeneratorCommand extends CommandAPICommand {
         final int slots = args.getUnchecked(1);
         if (uuid == null) return;
 
-        sender.sendMessage(ColorUtils.color("<green>Setting <slots> slots for <target>",
+        sender.sendMessage(ColorUtils.color(
+                "<green>Setting <slots> slots for <target>",
                 Placeholder.parsed("slots", slots + ""),
-                Placeholder.parsed("target", targetName))
-        );
+                Placeholder.parsed("target", targetName)
+        ));
 
         this.setSlotsInternal(uuid, slots, ModifyOperation.SET);
     }
@@ -99,10 +103,11 @@ public class AdminGeneratorCommand extends CommandAPICommand {
         final int slots = args.getUnchecked(1);
         if (uuid == null) return;
 
-        sender.sendMessage(ColorUtils.color("<green>Adding <slots> slots for <target>",
+        sender.sendMessage(ColorUtils.color(
+                "<green>Adding <slots> slots for <target>",
                 Placeholder.parsed("slots", slots + ""),
-                Placeholder.parsed("target", targetName))
-        );
+                Placeholder.parsed("target", targetName)
+        ));
 
         this.setSlotsInternal(uuid, slots, ModifyOperation.REMOVE);
     }
@@ -114,7 +119,10 @@ public class AdminGeneratorCommand extends CommandAPICommand {
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(new RemotePlanetGeneratorSlotModifyEvent(planetId, operation, slots), targetServer);
+                INSTANCE.getRemoteEventBus().postToServer(
+                        new RemotePlanetGeneratorSlotModifyEvent(planetId, operation, slots),
+                        targetServer
+                );
                 return;
             }
 
@@ -140,9 +148,10 @@ public class AdminGeneratorCommand extends CommandAPICommand {
         final ItemStack item = type.toItemStack();
         item.setAmount(amount);
         player.getInventory().addItem(item);
-        player.sendMessage(ColorUtils.color("<green>Received generator type: <amount>x <type>",
+        player.sendMessage(ColorUtils.color(
+                "<green>Received generator type: <amount>x <type>",
                 Placeholder.parsed("amount", amount + ""),
-                Placeholder.parsed("type", type.id())));
-
+                Placeholder.parsed("type", type.id())
+        ));
     }
 }

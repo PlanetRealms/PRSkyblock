@@ -15,7 +15,8 @@ public class ChatMessageListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onChat(AsyncChatEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                INSTANCE.getChatManager().sendMessage(event.getPlayer(), event.signedMessage().message())));
+                INSTANCE.getChatManager().sendMessage(event.getPlayer(), event.signedMessage().message())
+        ));
 
         event.setCancelled(true);
     }

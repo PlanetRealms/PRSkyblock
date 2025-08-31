@@ -1,7 +1,7 @@
-package gg.mylittleplanet.skyblock.planet.generators;
+package gg.mylittleplanet.skyblock.planet.generator;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.AccessLevel;
@@ -61,7 +61,8 @@ public class PlanetOreGenerator {
     public boolean equals(Object object) {
         if (object == null || getClass() != object.getClass()) return false;
         PlanetOreGenerator that = (PlanetOreGenerator) object;
-        return Objects.equals(locationData, that.locationData) && Objects.equals(oreGeneratorTypeStr, that.oreGeneratorTypeStr);
+        return Objects.equals(locationData, that.locationData)
+                && Objects.equals(oreGeneratorTypeStr, that.oreGeneratorTypeStr);
     }
 
     @Override

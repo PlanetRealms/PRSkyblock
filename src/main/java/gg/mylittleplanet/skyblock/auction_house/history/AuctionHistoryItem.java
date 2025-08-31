@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.auction_house.history;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import lombok.*;
@@ -13,12 +12,13 @@ import org.jetbrains.annotations.Nullable;
 import java.text.DecimalFormat;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @Entity(value = "auction_history")
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class AuctionHistoryItem {
-
     private static final int EXPIRE_TIME = AuctionHouseConfig.KEEP_HISTORY_TIME.getValue();
     private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.getValue());
 
@@ -39,11 +39,11 @@ public class AuctionHistoryItem {
     }
 
     public @Nullable String getSellerName() {
-        return MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(this.getSellerId());
+        return INSTANCE.getPlayerManager().getPlayerNameById(this.getSellerId());
     }
 
     public @Nullable String getBuyerName() {
-        return MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(this.getBuyerId());
+        return INSTANCE.getPlayerManager().getPlayerNameById(this.getBuyerId());
     }
 
     public @NotNull String getTimeSoldString() {

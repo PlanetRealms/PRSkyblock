@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.player.pet.egg.gui.PetEggGUI;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,6 +20,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PetEggInstance {
     private final @NotNull PlanetInstance planetInstance;
     private final @NotNull PetEgg petEgg;
+    private final @NotNull Location location;
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
@@ -30,6 +32,7 @@ public class PetEggInstance {
                            @NotNull ActiveModel activeModel) {
         this.planetInstance = planetInstance;
         this.petEgg = petEgg;
+        this.location = petEgg.locationData().toBukkitLocation();
         this.mob = mob;
         this.activeModel = activeModel;
         this.hologram = new PetEggHologram(this);

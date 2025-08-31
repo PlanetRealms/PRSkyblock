@@ -22,12 +22,13 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * MongoDB-backed manager for AuctionHouseItem entities using Morphia.
  */
 public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseItem> {
-
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+
     public AuctionHouseManager(
             @NotNull MLPSkyblock plugin,
             @NotNull Datastore datastore) {
-        super(CacheBuilder.newBuilder().build(),
+        super(
+                CacheBuilder.newBuilder().build(),
                 plugin,
                 datastore,
                 AuctionHouseItem.class,
@@ -72,7 +73,8 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
     public int getCurrentAuctions(@NotNull MLPPlayer player) {
         return Math.toIntExact(player.getExpiredItems().size() + this.getValues().stream()
                 .filter(auction -> auction.getSellerId().equals(player.getPlayerId()))
-                .count());
+                .count()
+        );
     }
 
 

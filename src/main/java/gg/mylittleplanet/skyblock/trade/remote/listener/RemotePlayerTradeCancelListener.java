@@ -31,8 +31,12 @@ public class RemotePlayerTradeCancelListener implements EventSubscriber<RemotePl
             this.tradeManager.remove(player.getUniqueId());
             player.closeInventory();
 
-            trade.getItems().forEach(remoteItemStack -> player.getInventory().addItem(remoteItemStack.itemStack()).values()
-                    .forEach(itemStack -> player.getWorld().dropItemNaturally(player.getLocation(), itemStack)));
+            trade.getItems().forEach(remoteItemStack ->
+                    player.getInventory().addItem(remoteItemStack.itemStack()).values()
+                            .forEach(itemStack ->
+                                    player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
+                            )
+            );
         }));
     }
 }

@@ -18,6 +18,9 @@ public class SeasonSwitchListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(AsyncPlayerPreLoginEvent event) {
         if (this.seasonManager.isSwitchingSeasons())
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, ColorUtils.color(MLPMessages.SEASON_END_KICK.getValue()));
+            event.disallow(
+                    AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
+                    ColorUtils.color(MLPMessages.SEASON_END_KICK.getValue())
+            );
     }
 }

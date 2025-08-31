@@ -43,7 +43,12 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
         if (owner == null) owner = "N/A";
 
-        return new LeaderboardEntry(planetId, owner, points.getTotalPoints(), null);
+        return new LeaderboardEntry(
+                planetId,
+                owner,
+                points.getTotalPoints(),
+                null
+        );
     }
 
     public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry) {
@@ -53,7 +58,12 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
         if (owner == null) owner = "N/A";
 
-        return new LeaderboardEntry(planetId, owner, points.getTotalPoints(), null);
+        return new LeaderboardEntry(
+                planetId,
+                owner,
+                points.getTotalPoints(),
+                null
+        );
     }
 
     public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull PlanetData entry, @NotNull SkillType skillType) {
@@ -63,7 +73,12 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
         if (owner == null) owner = "N/A";
 
-        return new LeaderboardEntry(planetId, owner, points.getSource(skillType.getSourceType()).getTotalPoints(), null);
+        return new LeaderboardEntry(
+                planetId,
+                owner,
+                points.getSource(skillType.getSourceType()).getTotalPoints(),
+                null
+        );
     }
 
     public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry, @NotNull SkillType skillType) {
@@ -73,6 +88,11 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
         if (owner == null) owner = "N/A";
 
-        return new LeaderboardEntry(planetId, owner, points.getSource(skillType.getSourceType()).getTotalPoints(), null);
+        return new LeaderboardEntry(
+                planetId,
+                owner,
+                points.getSource(skillType.getSourceType()).getTotalPoints(),
+                null
+        );
     }
 }

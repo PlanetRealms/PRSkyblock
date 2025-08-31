@@ -46,7 +46,13 @@ public class PlanetSkillsGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
+        this.patternPane.bindItem(
+                '1',
+                new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
+                        .displayName(Component.empty())
+                        .build()
+                )
+        );
 
         final PlanetPoints points = this.planetData.getPoints();
         final SkillManager skillManager = MLPSkyblock.INSTANCE.getSkillManager();
@@ -54,6 +60,7 @@ public class PlanetSkillsGUI extends ChestGui {
                 '2',
                 new GuiItem(skillManager.get(SkillType.SLAYING)
                         .item()
+                        .clone()
                         .setTagResolvers(
                                 Placeholder.parsed("points", points.getSource(PlanetPointsSourceType.ENTITY_KILLS) + "")
                         )
@@ -67,6 +74,7 @@ public class PlanetSkillsGUI extends ChestGui {
                 '3',
                 new GuiItem(skillManager.get(SkillType.MINING)
                         .item()
+                        .clone()
                         .setTagResolvers(
                                 Placeholder.parsed("points", points.getSource(PlanetPointsSourceType.BLOCKS_BROKEN) + "")
                         )
@@ -80,6 +88,7 @@ public class PlanetSkillsGUI extends ChestGui {
                 '4',
                 new GuiItem(skillManager.get(SkillType.FARMING)
                         .item()
+                        .clone()
                         .setTagResolvers(
                                 Placeholder.parsed("points", points.getSource(PlanetPointsSourceType.CROPS_FARMED) + "")
                         )

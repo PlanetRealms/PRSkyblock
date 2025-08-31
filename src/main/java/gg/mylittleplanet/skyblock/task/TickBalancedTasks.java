@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.task;
 
 import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsValidityTask;
-import gg.mylittleplanet.skyblock.planet.generators.tasks.PlanetOreGeneratorTask;
+import gg.mylittleplanet.skyblock.planet.generator.tasks.PlanetOreGeneratorTask;
 import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchTask;
 import lombok.experimental.UtilityClass;
 

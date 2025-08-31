@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
@@ -16,6 +15,7 @@ import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static org.bukkit.event.EventPriority.*;
 
 /**
@@ -24,8 +24,8 @@ import static org.bukkit.event.EventPriority.*;
  */
 @MLPListener
 public class RemotePlanetEventConvertor implements Listener {
-    private final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
-    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetCreate(PlanetCreateEvent event) {

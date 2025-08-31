@@ -1,10 +1,10 @@
-package gg.mylittleplanet.skyblock.planet.generators.tasks;
+package gg.mylittleplanet.skyblock.planet.generator.tasks;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.generators.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;

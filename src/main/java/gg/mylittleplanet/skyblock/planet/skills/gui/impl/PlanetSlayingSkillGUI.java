@@ -8,8 +8,8 @@ import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityK
 import gg.mylittleplanet.skyblock.planet.skills.SkillConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
-import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetBaseSkillGUI;
+import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,12 +32,15 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
             final SkillLevelManager.LevelInfo level = levelManager.getLevel(kills);
             final int nextXp = levelManager.has(level.level()) ? levelManager.get(level.level() + 1).xp() : level.data().xp();
 
-            this.outlinePane.addItem(new GuiItem(entry.getValue().item().setTagResolvers(
-                    Placeholder.parsed("points", kills + ""),
-                    Placeholder.parsed("level", level.level() + ""),
-                    Placeholder.parsed("next_points", nextXp + ""),
-                    Placeholder.parsed("bar", levelManager.getProgressBar(kills))
-            ).build()));
+            this.outlinePane.addItem(new GuiItem(entry.getValue().item().clone()
+                    .setTagResolvers(
+                            Placeholder.parsed("points", kills + ""),
+                            Placeholder.parsed("level", level.level() + ""),
+                            Placeholder.parsed("next_points", nextXp + ""),
+                            Placeholder.parsed("bar", levelManager.getProgressBar(kills))
+                    )
+                    .build()
+            ));
         }
     }
 }
