@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(value = RemotePlanetGeneratorSlotModifyEvent.class)
+@MLPRemoteListener(RemotePlanetGeneratorSlotModifyEvent.class)
 public class RemotePlanetGeneratorSlotModifyListener implements EventSubscriber<RemotePlanetGeneratorSlotModifyEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 

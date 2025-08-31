@@ -7,10 +7,8 @@ import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
-import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -45,10 +43,5 @@ public class RemotePlanetEventConvertor implements Listener {
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
     private void onPlanetLoad(PlanetLoadEvent event) {
         remoteEventBus.post(new RemotePlanetLoadEvent(RemotePlanetData.of(event.getPlanetInstance())));
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = MONITOR)
-    private void onPlanetShutdown(PlanetShutdownEvent event) {
-        remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(event.getPlanetInstance())));
     }
 }

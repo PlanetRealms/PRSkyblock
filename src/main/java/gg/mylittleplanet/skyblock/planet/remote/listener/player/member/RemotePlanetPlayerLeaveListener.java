@@ -16,7 +16,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handlePlayerLeavePlanet;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutPlanetLeave;
 
-@MLPRemoteListener(value = RemotePlanetPlayerLeaveEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerLeaveEvent.class)
 public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePlanetPlayerLeaveEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();

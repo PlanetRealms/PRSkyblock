@@ -14,7 +14,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
 
-@MLPRemoteListener(value = RemotePlanetPlayerBankWithdrawEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerBankWithdrawEvent.class)
 public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<RemotePlanetPlayerBankWithdrawEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();

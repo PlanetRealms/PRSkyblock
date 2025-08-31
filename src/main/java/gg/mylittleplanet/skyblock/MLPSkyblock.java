@@ -202,8 +202,6 @@ public final class MLPSkyblock extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // FIXME when one server shutsdown it seems like other servers still think it hosts the planet?
-        //   because the next time it starts and I do /planet go I still go to there
         Bukkit.getServicesManager().unregister(Economy.class, economy);
 
         this.saveData();

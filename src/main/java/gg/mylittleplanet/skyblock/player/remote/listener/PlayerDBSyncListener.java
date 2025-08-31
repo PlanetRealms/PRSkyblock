@@ -18,7 +18,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(value = RemoteServerStartEvent.class)
+@MLPRemoteListener(RemoteServerStartEvent.class)
 public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEvent> {
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
@@ -40,7 +40,7 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
     }
 
 
-    @MLPRemoteListener(value = RemoteServerUpdateOnlinePlayersDBEvent.class)
+    @MLPRemoteListener(RemoteServerUpdateOnlinePlayersDBEvent.class)
     public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateOnlinePlayersDBEvent> {
         private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 

@@ -18,7 +18,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(value = RemotePlayerNetworkJoinEvent.class)
+@MLPRemoteListener(RemotePlayerNetworkJoinEvent.class)
 public class RemotePlayerNetworkJoinListener implements EventSubscriber<RemotePlayerNetworkJoinEvent> {
 
     @Override

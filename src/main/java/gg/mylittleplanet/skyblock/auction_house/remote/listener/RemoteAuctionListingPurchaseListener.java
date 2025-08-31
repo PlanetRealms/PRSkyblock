@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(value = RemoteAuctionListingPurchaseEvent.class)
+@MLPRemoteListener(RemoteAuctionListingPurchaseEvent.class)
 public class RemoteAuctionListingPurchaseListener implements EventSubscriber<RemoteAuctionListingPurchaseEvent> {
 
     @Override

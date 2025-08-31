@@ -12,7 +12,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(value = RemotePlanetCreateEvent.class)
+@MLPRemoteListener(RemotePlanetCreateEvent.class)
 public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetCreateEvent> {
     private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
     private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();

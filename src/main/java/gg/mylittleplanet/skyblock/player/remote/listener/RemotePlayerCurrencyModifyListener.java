@@ -12,7 +12,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(value = RemotePlayerCurrencyModifyEvent.class)
+@MLPRemoteListener(RemotePlayerCurrencyModifyEvent.class)
 public class RemotePlayerCurrencyModifyListener implements EventSubscriber<RemotePlayerCurrencyModifyEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 

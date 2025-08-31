@@ -14,7 +14,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterMemberLimitUpgrade;
 
-@MLPRemoteListener(value = RemotePlanetPlayerUpgradeMemberLimitEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerUpgradeMemberLimitEvent.class)
 public class RemotePlanetPlayerUpgradeMemberLimitListener implements EventSubscriber<RemotePlanetPlayerUpgradeMemberLimitEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();

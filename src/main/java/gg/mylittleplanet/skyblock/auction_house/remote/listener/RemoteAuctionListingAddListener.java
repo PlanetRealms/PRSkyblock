@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingAddEvent;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(value = RemoteAuctionListingAddEvent.class)
+@MLPRemoteListener(RemoteAuctionListingAddEvent.class)
 public class RemoteAuctionListingAddListener implements EventSubscriber<RemoteAuctionListingAddEvent> {
 
     @Override

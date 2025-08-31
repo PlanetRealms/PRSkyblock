@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(value = RemotePlanetShutdownEvent.class)
+@MLPRemoteListener(RemotePlanetShutdownEvent.class)
 public class RemotePlanetShutdownListener implements EventSubscriber<RemotePlanetShutdownEvent> {
     private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
 

@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-@MLPRemoteListener(value = RemoteAuctionListingExpireEvent.class)
+@MLPRemoteListener(RemoteAuctionListingExpireEvent.class)
 public class RemoteAuctionListingExpireListener implements EventSubscriber<RemoteAuctionListingExpireEvent> {
 
     @Override

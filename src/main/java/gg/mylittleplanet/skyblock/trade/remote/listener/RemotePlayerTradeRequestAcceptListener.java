@@ -12,7 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(value = RemotePlayerTradeRequestAcceptEvent.class)
+@MLPRemoteListener(RemotePlayerTradeRequestAcceptEvent.class)
 public class RemotePlayerTradeRequestAcceptListener implements EventSubscriber<RemotePlayerTradeRequestAcceptEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
