@@ -4,7 +4,7 @@
     "material": "COBBLESTONE",
     "cooldownMaterial": "BEDROCK",
     "dropMaterial": "COBBLESTONE",
-    "cooldown": 20,
+    "cooldown": 30,
     "item": {
       "material": "COBBLESTONE",
       "display": "<dark_gray><bold>Cobblestone Generator",
