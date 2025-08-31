@@ -28,6 +28,6 @@ public class PlanetOreGeneratorTask extends AbstractTask {
     @Override
     public void execute(@NotNull TaskContext taskContext) {
         this.planetManager.getValues().forEach(planetInstance ->
-                planetInstance.getPlanetData().getOreGenerators().forEach(PlanetOreGenerator::tick));
+                planetInstance.getPlanetData().getOreGenerators().forEach(PlanetOreGenerator::update));
     }
 }

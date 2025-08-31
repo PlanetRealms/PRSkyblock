@@ -19,7 +19,7 @@ import java.util.Set;
 @MLPListener
 public class PlanetOreGeneratorBreakListener implements Listener {
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onBreak(PlayerPlanetBlockBreakEvent event) {
         final Block block = event.getBlock();
         final PlanetData data = event.getPlanetInstance().getPlanetData();

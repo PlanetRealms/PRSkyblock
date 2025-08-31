@@ -15,7 +15,7 @@ public class RemotePlanetGeneratorSlotModifyListener implements EventSubscriber<
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetGeneratorSlotModifyEvent event) throws Throwable {
+    public void onEvent(@NotNull RemotePlanetGeneratorSlotModifyEvent event) {
         final PlanetData planetData = planetDataManager.getFromCache(event.getPlanetId());
         planetData.modifySlots(event.getOperation(), event.getSlots());
     }

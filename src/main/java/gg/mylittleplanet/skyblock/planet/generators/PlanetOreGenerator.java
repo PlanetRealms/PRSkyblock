@@ -27,7 +27,7 @@ public class PlanetOreGenerator {
 
     private int timeRemaining;
 
-    public void tick() {
+    public void update() {
         if (this.timeRemaining == 0) return;
 
         this.timeRemaining--;
