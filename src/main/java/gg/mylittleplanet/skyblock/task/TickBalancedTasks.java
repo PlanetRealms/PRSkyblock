@@ -1,0 +1,23 @@
+package gg.mylittleplanet.skyblock.task;
+
+import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsValidityTask;
+import gg.mylittleplanet.skyblock.planet.generator.tasks.PlanetOreGeneratorTask;
+import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchTask;
+import lombok.experimental.UtilityClass;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@UtilityClass
+public class TickBalancedTasks {
+    private final TickBalancedScheduler scheduler = new TickBalancedScheduler(new TickLoadDistributor(INSTANCE), 1, 10);
+
+    public static void scheduleAll() {
+        scheduler.schedule(new PlanetCropsValidityTask(INSTANCE), 1);
+        scheduler.schedule(new PetEggHatchTask(INSTANCE), 3);
+        scheduler.schedule(new PlanetOreGeneratorTask(INSTANCE), 5);
+    }
+
+    public static void cancelAll() {
+        scheduler.cancelAllTasks();
+    }
+}

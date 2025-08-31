@@ -8,9 +8,9 @@ import java.util.UUID;
 
 @Getter
 public class RemotePlanetGeneratorSlotModifyEvent extends RemotePlanetEvent {
-
     private final @NotNull ModifyOperation operation;
     private final int slots;
+
     public RemotePlanetGeneratorSlotModifyEvent(@NotNull UUID planetId, @NotNull ModifyOperation operation, int slots) {
         super(planetId);
         this.operation = operation;

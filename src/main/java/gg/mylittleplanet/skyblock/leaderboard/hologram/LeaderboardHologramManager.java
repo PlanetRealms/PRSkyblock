@@ -14,7 +14,6 @@ import java.io.File;
 import java.util.List;
 
 public class LeaderboardHologramManager extends SavingDataMapManager<LeaderboardHologramData, LeaderboardHologram> {
-
     @Getter
     private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
     private final IHologramPool<LeaderboardHologram> pool = MLPSkyblock.INSTANCE.getHoloEasy().startPool(128, false);

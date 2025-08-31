@@ -9,7 +9,6 @@ import java.util.List;
 
 
 public abstract class AbstractLeaderboard {
-
     public abstract @NotNull List<@NotNull LeaderboardEntry> loadAction();
     public abstract @Nullable LeaderboardEntry getEntry(@NotNull Player player);
     public abstract @NotNull List<@NotNull Component> getHologramHeader();

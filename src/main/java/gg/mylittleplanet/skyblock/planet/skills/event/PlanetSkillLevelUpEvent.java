@@ -12,10 +12,12 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 public class PlanetSkillLevelUpEvent extends PlanetEvent {
-
     private final @NotNull SkillType skillType;
     private final @NotNull String subtype;
-    public PlanetSkillLevelUpEvent(@NotNull PlanetInstance planetInstance, @NotNull SkillType skillType, @NotNull String subtype) {
+
+    public PlanetSkillLevelUpEvent(@NotNull PlanetInstance planetInstance,
+                                   @NotNull SkillType skillType,
+                                   @NotNull String subtype) {
         super(planetInstance);
         this.skillType = skillType;
         this.subtype = subtype;

@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.leaderboard.hologram;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
@@ -13,15 +12,17 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Function;
 
-public class LeaderboardHologram extends Hologram {
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-    @Getter private final @NotNull LeaderboardHologramData hologramData;
-    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+public class LeaderboardHologram extends Hologram {
+    @Getter
+    private final @NotNull LeaderboardHologramData hologramData;
+    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     private double offset = 0.0;
 
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
-        super(MLPSkyblock.INSTANCE.getHoloEasy(), data.locationData().toBukkitLocation());
+        super(INSTANCE.getHoloEasy(), data.locationData().toBukkitLocation());
         this.hologramData = data;
         this.displayLines();
     }
@@ -32,7 +33,7 @@ public class LeaderboardHologram extends Hologram {
 
     public void displayLines() {
         final @NotNull LeaderboardType leaderboardType = this.hologramData.leaderboardType();
-        final LeaderboardHologramLinesManager linesManager = MLPSkyblock.INSTANCE.getLeaderboardHologramManager().getLinesManager();
+        final LeaderboardHologramLinesManager linesManager = INSTANCE.getLeaderboardHologramManager().getLinesManager();
         for (int i = 0; i < linesManager.get(leaderboardType).size(); i++) {
             int finalI = i;
             this.createLine(player -> linesManager.get(leaderboardType).get(finalI));

@@ -36,7 +36,12 @@ public class LeaderboardManager {
      * @param newValue New value.
      */
     public void modifyEntry(@NotNull LeaderboardType type, @NotNull LeaderboardEntry currentEntry, long newValue) {
-        final LeaderboardEntry newEntry = new LeaderboardEntry(currentEntry.uniqueId(), currentEntry.name(), newValue, currentEntry.extraData());
+        final LeaderboardEntry newEntry = new LeaderboardEntry(
+                currentEntry.uniqueId(),
+                currentEntry.name(),
+                newValue,
+                currentEntry.extraData()
+        );
 
         final List<LeaderboardEntry> entries = this.leaderboards.get(type);
         final int index = this.getIndex(type, currentEntry);
@@ -144,7 +149,8 @@ public class LeaderboardManager {
 
     private void updateHolograms() {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                INSTANCE.getLeaderboardHologramManager().updateHolograms()));
+                INSTANCE.getLeaderboardHologramManager().updateHolograms()
+        ));
     }
 
     private @Nullable LeaderboardEntry getEntry(@NotNull List<@NotNull LeaderboardEntry> entries, int index) {

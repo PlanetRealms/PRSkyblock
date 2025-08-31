@@ -1,28 +1,31 @@
-package gg.mylittleplanet.skyblock.planet.generators;
+package gg.mylittleplanet.skyblock.planet.generator;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @Getter
 @Entity
 @RequiredArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class PlanetOreGenerator {
-
     private @NotNull LocationData locationData;
     private @NotNull String oreGeneratorTypeStr;
 
     public @NotNull PlanetOreGeneratorType getOreGeneratorType() {
-        return MLPSkyblock.INSTANCE.getPlanetOreGeneratorTypeManager().getOrThrow(this.oreGeneratorTypeStr);
+        return INSTANCE.getPlanetOreGeneratorTypeManager().getOrThrow(this.oreGeneratorTypeStr);
     }
 
     private int timeRemaining;
@@ -44,8 +47,10 @@ public class PlanetOreGenerator {
         final PlanetOreGeneratorType type = this.getOreGeneratorType();
         final Location location = this.locationData.toBukkitLocation();
 
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
-                location.getBlock().setType(type.cooldownMaterial())));
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(
+                INSTANCE,
+                ctx -> location.getBlock().setType(type.cooldownMaterial())
+        ));
 
         this.timeRemaining = type.cooldown();
 
@@ -56,7 +61,8 @@ public class PlanetOreGenerator {
     public boolean equals(Object object) {
         if (object == null || getClass() != object.getClass()) return false;
         PlanetOreGenerator that = (PlanetOreGenerator) object;
-        return Objects.equals(locationData, that.locationData) && Objects.equals(oreGeneratorTypeStr, that.oreGeneratorTypeStr);
+        return Objects.equals(locationData, that.locationData)
+                && Objects.equals(oreGeneratorTypeStr, that.oreGeneratorTypeStr);
     }
 
     @Override

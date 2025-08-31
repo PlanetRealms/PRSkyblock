@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.leaderboard.impl;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
@@ -19,6 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @RequiredArgsConstructor
 public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
@@ -27,7 +28,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
         final List<LeaderboardEntry> entries = new ArrayList<>();
-        for (MLPPlayer player : MLPSkyblock.INSTANCE.getPlayerManager().getPlayerLeaderboard(this.economyType)) {
+        for (MLPPlayer player : INSTANCE.getPlayerManager().getPlayerLeaderboard(this.economyType)) {
             final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(player, this.economyType);
             entries.add(entry);
         }
@@ -37,7 +38,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
-        final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return null;
 
         return LeaderboardEntry.forPlayerEconomy(mlpPlayer, this.economyType);
@@ -45,22 +46,28 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull List<@NotNull Component> getHologramHeader() {
-        return ColorUtils.color(LeaderboardConfig.Player.HOLOGRAM_HEADER.getValue(),
-                Placeholder.parsed("currency", WordUtils.capitalizeFully(this.economyType.name())));
+        return ColorUtils.color(
+                LeaderboardConfig.Player.HOLOGRAM_HEADER.getValue(),
+                Placeholder.parsed("currency", WordUtils.capitalizeFully(this.economyType.name()))
+        );
     }
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
-        return ColorUtils.toColoredLegacy(LeaderboardConfig.Player.HOLOGRAM_ENTRY.getValue()
-                .replace("<place>", place + "")
-                .replace("<entry>", entry.name())
-                .replace("<points>", entry.value() + ""));
+        return ColorUtils.toColoredLegacy(
+                LeaderboardConfig.Player.HOLOGRAM_ENTRY.getValue()
+                        .replace("<place>", place + "")
+                        .replace("<entry>", entry.name())
+                        .replace("<points>", entry.value() + "")
+        );
     }
 
     @Override
     public @NotNull String getNoHologramEntry(int place) {
-        return ColorUtils.toColoredLegacy(LeaderboardConfig.Player.HOLOGRAM_NO_ENTRY.getValue()
-                .replace("<place>", place + ""));
+        return ColorUtils.toColoredLegacy(
+                LeaderboardConfig.Player.HOLOGRAM_NO_ENTRY.getValue()
+                        .replace("<place>", place + "")
+        );
     }
 
     public static @NotNull LeaderboardType getLeaderboardFromCurrency(@NotNull MLPEconomyType economyType) {

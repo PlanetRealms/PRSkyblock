@@ -22,14 +22,14 @@ import java.util.*;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetHistorySkillGUI extends ConfigChestInventory {
-
     private final int season;
     private final @NotNull SeasonalPlanetData data;
     private final @NotNull SkillType skillType;
     private final @NotNull OutlinePane pane;
     private final @NotNull StaticPane staticPane;
+
     public PlanetHistorySkillGUI(int season, @NotNull SeasonalPlanetData data, @NotNull SkillType skillType) {
-        super("planet_history_skill", Placeholder.parsed("season", season + ""));
+        super("planet_history_skill", Placeholder.parsed("season", String.valueOf(season)));
         this.season = season;
         this.data = data;
         this.skillType = skillType;
@@ -69,15 +69,27 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
             this.pane.addItem(this.getEntryButton(entry));
 
         final InventoryConfig.InventoryItem item = this.config.items().get("change-skill");
-        this.staticPane.addItem(new GuiItem(item.itemBuilder().setTagResolvers(
-                        Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())))
-                .build(), event ->
-                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())))), Slot.fromIndex(item.slot()));
+        this.staticPane.addItem(new GuiItem(item.itemBuilder().clone()
+                        .setTagResolvers(
+                                Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())))
+                        .build(), event ->
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                                new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())
+                        ))
+                ),
+                Slot.fromIndex(item.slot())
+        );
 
         final InventoryConfig.InventoryItem totalItem = this.config.items().get("total");
-        this.staticPane.addItem(new GuiItem(totalItem.itemBuilder().setTagResolvers(
-                Placeholder.parsed("points", planetPoints.getTotalPoints() + "")
-        ).build()), Slot.fromIndex(totalItem.slot()));
+        this.staticPane.addItem(
+                new GuiItem(totalItem.itemBuilder().clone()
+                        .setTagResolvers(
+                                Placeholder.parsed("points", planetPoints.getTotalPoints() + "")
+                        )
+                        .build()
+                ),
+                Slot.fromIndex(totalItem.slot())
+        );
 
         this.addPane(this.pane);
         this.addPane(this.staticPane);

@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -16,6 +15,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
 @Getter
@@ -33,7 +34,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
         if (newLevel > previousLevel) {
             final Set<Player> players = data.getOnlineMembers(true);
             for (int i = previousLevel + 1; i <= newLevel; i++) {
-                final ConfigSound sound = MLPSkyblock.INSTANCE.getSounds().get("planet-skill-level-up");
+                final ConfigSound sound = INSTANCE.getSounds().get("planet-skill-level-up");
                 for (Player player : players) {
                     player.sendMessage(ColorUtils.color(MLPMessages.PLANET_SKILL_LEVEL_UP.getValue(),
                             Placeholder.parsed("level", i + ""),
@@ -42,7 +43,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                     sound.play(player);
                 }
 
-                final PlanetInstance instance = MLPSkyblock.INSTANCE.getPlanetManager().get(data.getPlanetId());
+                final PlanetInstance instance = INSTANCE.getPlanetManager().get(data.getPlanetId());
                 new PlanetSkillLevelUpEvent(instance, skillType, subtype).callEvent();
             }
         }

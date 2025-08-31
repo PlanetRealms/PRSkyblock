@@ -11,7 +11,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(eventType = RemotePlanetGeneratorSlotModifyEvent.class)
 public class RemotePlanetGeneratorSlotModifyListener implements EventSubscriber<RemotePlanetGeneratorSlotModifyEvent> {
-
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override

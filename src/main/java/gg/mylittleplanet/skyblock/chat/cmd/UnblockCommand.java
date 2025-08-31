@@ -16,14 +16,14 @@ import java.util.UUID;
 
 @MLPCommand
 public class UnblockCommand extends CommandAPICommand {
-
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     public UnblockCommand() {
         super("unblock");
         this.withArguments(
-                new KnownPlayerNameArgument("player")
-        ).executesPlayer(this::onUnblock);
+                        new KnownPlayerNameArgument("player")
+                )
+                .executesPlayer(this::onUnblock);
     }
 
     private void onUnblock(Player player, CommandArguments args) {
@@ -42,7 +42,10 @@ public class UnblockCommand extends CommandAPICommand {
             return;
         }
 
-        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_UNBLOCKED.getValue(), Placeholder.parsed("player", targetName)));
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_UNBLOCKED.getValue(),
+                Placeholder.parsed("player", targetName)
+        ));
         mlpPlayer.getBlockedPlayers().remove(uuid);
     }
 }

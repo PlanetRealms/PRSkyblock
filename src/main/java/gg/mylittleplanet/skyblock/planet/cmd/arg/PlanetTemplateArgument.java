@@ -3,9 +3,10 @@ package gg.mylittleplanet.skyblock.planet.cmd.arg;
 import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * Custom argument for specifying a planet template name.
@@ -17,7 +18,7 @@ public class PlanetTemplateArgument extends CustomArgument<String, String> {
         super(new StringArgument("template"), info -> {
             final String template = info.currentInput();
 
-            if (MLPSkyblock.INSTANCE.getPlanetWorldManager().getTemplateWorlds().containsKey(template))
+            if (INSTANCE.getPlanetWorldManager().getTemplateWorlds().containsKey(template))
                 return template;
 
             throw CustomArgumentException.fromAdventureComponent(
@@ -26,7 +27,7 @@ public class PlanetTemplateArgument extends CustomArgument<String, String> {
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                MLPSkyblock.INSTANCE.getPlanetWorldManager().getTemplateWorlds().keySet()
+                INSTANCE.getPlanetWorldManager().getTemplateWorlds().keySet()
         ));
     }
 }

@@ -2,10 +2,11 @@ package gg.mylittleplanet.skyblock;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class TestCommand extends CommandAPICommand {
@@ -14,8 +15,8 @@ public class TestCommand extends CommandAPICommand {
         super("test");
 
         this.executesPlayer((sender, args) -> {
-            final MLPPlayer player = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
-            final PlanetInstance planetInstance = MLPSkyblock.INSTANCE.getPlanetManager().get(sender.getUniqueId());
+            final MLPPlayer player = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
+            final PlanetInstance planetInstance = INSTANCE.getPlanetManager().get(sender.getUniqueId());
            
             //MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 

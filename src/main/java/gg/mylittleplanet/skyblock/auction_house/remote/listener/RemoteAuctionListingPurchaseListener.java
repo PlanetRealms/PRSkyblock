@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.auction_house.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryItem;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingPurchaseEvent;
@@ -13,14 +12,16 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPRemoteListener(eventType = RemoteAuctionListingPurchaseEvent.class)
 public class RemoteAuctionListingPurchaseListener implements EventSubscriber<RemoteAuctionListingPurchaseEvent> {
 
     @Override
     public void onEvent(@NotNull RemoteAuctionListingPurchaseEvent event) throws Throwable {
         final AuctionHistoryItem item = event.getItem();
-        MLPSkyblock.INSTANCE.getAuctionHouseManager().removeFromCache(item.getAuctionId());
-        MLPSkyblock.INSTANCE.getAuctionHistoryManager().addToCache(item);
+        INSTANCE.getAuctionHouseManager().removeFromCache(item.getAuctionId());
+        INSTANCE.getAuctionHistoryManager().addToCache(item);
         final Player seller = Bukkit.getPlayer(item.getSellerId());
 
         if (seller != null) {
@@ -30,7 +31,7 @@ public class RemoteAuctionListingPurchaseListener implements EventSubscriber<Rem
 
             seller.sendMessage(message);
 
-            MLPSkyblock.INSTANCE.getSounds().get("auction-item-sold").play(seller);
+            INSTANCE.getSounds().get("auction-item-sold").play(seller);
         }
     }
 }

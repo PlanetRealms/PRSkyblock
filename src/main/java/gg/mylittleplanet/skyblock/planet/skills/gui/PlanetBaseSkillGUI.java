@@ -34,7 +34,13 @@ public abstract class PlanetBaseSkillGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
+        this.patternPane.bindItem(
+                '1',
+                new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
+                        .displayName(Component.empty())
+                        .build()
+                )
+        );
 
         this.addPane(this.patternPane);
         this.addPane(this.outlinePane);

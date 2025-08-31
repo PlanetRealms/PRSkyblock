@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.listener;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -39,7 +38,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
 
         if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.getValue()));
-            MLPSkyblock.INSTANCE.getSounds().get("planet-not-your-planet").play(player);
+            INSTANCE.getSounds().get("planet-not-your-planet").play(player);
             event.setCancelled(true);
             return;
         }

@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -18,10 +17,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPRemoteListener(eventType = RemotePlanetPlayerChangedPlanetSettingEvent.class)
 public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubscriber<RemotePlanetPlayerChangedPlanetSettingEvent> {
-    private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
-    private static final MLPPlayerManager PLAYER_MANAGER = MLPSkyblock.INSTANCE.getPlayerManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerChangedPlanetSettingEvent event) {

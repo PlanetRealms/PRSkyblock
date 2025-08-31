@@ -6,7 +6,6 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
@@ -21,9 +20,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPJsonAdapter(PlanetSizeUpgradeConfig.class)
 public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSizeUpgradeConfig> {
-    private static final File MAIN_FILE = MLPSkyblock.INSTANCE.getDataFolder();
+    private static final File MAIN_FILE = INSTANCE.getDataFolder();
 
     @Override
     public PlanetSizeUpgradeConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
@@ -38,7 +39,7 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
             final String schematicFile = upgradeJson.get("schematicFile").getAsString();
             final File file = new File(MAIN_FILE, schematicFile);
             if (!file.exists()) {
-                MLPSkyblock.INSTANCE.getLogger().log(Level.SEVERE, "Schematic file does not exist: " + schematicFile);
+                INSTANCE.getLogger().log(Level.SEVERE, "Schematic file does not exist: " + schematicFile);
                 continue;
             }
 
@@ -47,7 +48,7 @@ public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSi
             try (ClipboardReader reader = format.getReader(new FileInputStream(file))) {
                 clipboard = reader.read();
             } catch (IOException e) {
-                MLPSkyblock.INSTANCE.getLogger().log(Level.SEVERE, "Failed to read clipboard from file: " + schematicFile, e);
+                INSTANCE.getLogger().log(Level.SEVERE, "Failed to read clipboard from file: " + schematicFile, e);
                 continue;
             }
 

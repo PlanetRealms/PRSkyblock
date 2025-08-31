@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -21,10 +20,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPRemoteListener(eventType = RemotePlanetPlayerChangedMemberSettingEvent.class)
 public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubscriber<RemotePlanetPlayerChangedMemberSettingEvent> {
-    private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
-    private static final MLPPlayerManager PLAYER_MANAGER = MLPSkyblock.INSTANCE.getPlayerManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
@@ -95,7 +96,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
                     Placeholder.parsed("value", value)
             ));
 
-            final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+            final MLPSounds sounds = INSTANCE.getSounds();
             sounds.get("planet-member-setting-changed-notify-target").play(memberPlayer);
         }
     }

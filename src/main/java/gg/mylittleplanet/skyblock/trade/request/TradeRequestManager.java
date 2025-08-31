@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.trade.request;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
@@ -22,11 +21,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-public class TradeRequestManager {
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+public class TradeRequestManager {
     private final Table<UUID, UUID, PlayerTradeInfo> pendingRequests = HashBasedTable.create();
-    private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
-    private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final TradeManager tradeManager = INSTANCE.getTradeManager();
 
     public void addRequest(@NotNull UUID target, @NotNull PlayerTradeInfo tradeInfo) {
         final Player player = Bukkit.getPlayer(target);
@@ -36,11 +36,17 @@ public class TradeRequestManager {
         if (this.tradeManager.has(target)) return;
         if (this.pendingRequests.contains(target, tradePlayerId)) return;
 
-        player.sendMessage(ColorUtils.color(MLPMessages.TRADE_REQUEST_RECEIVED.getValue(), Placeholder.parsed("player", tradeInfo.playerName())));
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.TRADE_REQUEST_RECEIVED.getValue(),
+                Placeholder.parsed("player", tradeInfo.playerName())
+        ));
         this.pendingRequests.put(target, tradePlayerId, tradeInfo);
 
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.later(MLPSkyblock.INSTANCE, TradeConfig.TRADE_REQUEST_TIME.getValue() * 20L, ctx ->
-                this.pendingRequests.remove(target, tradePlayerId)));
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(
+                INSTANCE,
+                TradeConfig.TRADE_REQUEST_TIME.getValue() * 20L,
+                ctx -> this.pendingRequests.remove(target, tradePlayerId)
+        ));
     }
 
     public @Nullable PlayerTradeInfo getRequest(@NotNull Player player, @NotNull UUID uuid) {
@@ -48,15 +54,18 @@ public class TradeRequestManager {
     }
 
     public boolean createTradeRequest(@NotNull Player player, @NotNull UUID targetPlayerId) {
-        final RemotePlayerTradeRequestSendEvent event = new RemotePlayerTradeRequestSendEvent(PlayerTradeInfo.of(player), targetPlayerId);
+        final RemotePlayerTradeRequestSendEvent event = new RemotePlayerTradeRequestSendEvent(
+                PlayerTradeInfo.of(player),
+                targetPlayerId
+        );
 
         if (Bukkit.getPlayer(targetPlayerId) == null) {
             final String targetServer = this.playerManager.getServerByPlayerId(targetPlayerId);
             if (targetServer == null) return false;
 
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
+            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
         } else
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
+            INSTANCE.getLocalEventBus().post(event);
 
         return true;
     }
@@ -70,11 +79,14 @@ public class TradeRequestManager {
         sourceTrade.setInventory(inventory);
         inventory.show(player);
 
-        final RemotePlayerTradeRequestAcceptEvent event = new RemotePlayerTradeRequestAcceptEvent(sourceInfo.playerId(), PlayerTradeInfo.of(player));
-        if (sourceInfo.playerServer().equals(MLPSkyblock.INSTANCE.getServerId()))
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
+        final RemotePlayerTradeRequestAcceptEvent event = new RemotePlayerTradeRequestAcceptEvent(
+                sourceInfo.playerId(),
+                PlayerTradeInfo.of(player)
+        );
+        if (sourceInfo.playerServer().equals(INSTANCE.getServerId()))
+            INSTANCE.getLocalEventBus().post(event);
         else
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, sourceInfo.playerServer());
+            INSTANCE.getRemoteEventBus().postToServer(event, sourceInfo.playerServer());
     }
 
 }

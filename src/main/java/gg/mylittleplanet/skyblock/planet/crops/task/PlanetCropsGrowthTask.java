@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+// FIXME each crop type will need to have different growth time
+//  (probably another chance for each crop type and have a global tick speed for all crops)
 public class PlanetCropsGrowthTask extends AbstractTask {
     public static final String TASK_ID = "crops_growth";
 

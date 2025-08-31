@@ -13,6 +13,7 @@ public class RemotePlayerPrivateMessageListener implements EventSubscriber<Remot
     @Override
     public void onEvent(@NotNull RemotePlayerPrivateMessageEvent event) throws Throwable {
         MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
-                MLPSkyblock.INSTANCE.getChatManager().receiveMessage(event)));
+                MLPSkyblock.INSTANCE.getChatManager().receiveMessage(event)
+        ));
     }
 }

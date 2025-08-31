@@ -16,6 +16,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -53,31 +54,43 @@ public class AuctionConfirmListingGUI extends ChestGui {
 
         final ItemStack clone = this.item.clone();
         final String priceFormatted = BALANCE_FORMAT.format(this.price);
-        this.pane.bindItem('1', new GuiItem(AuctionHouseConfig.ACCEPT_LISTING.setTagResolvers(
-                Placeholder.parsed("price", priceFormatted)
-        ).build(), event -> {
-            final Player player = (Player) event.getWhoClicked();
-            this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
+        this.pane.bindItem(
+                '1',
+                new GuiItem(AuctionHouseConfig.ACCEPT_LISTING.clone()
+                        .setTagResolvers(
+                                Placeholder.parsed("price", priceFormatted)
+                        )
+                        .build(), event -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
+                            player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
+                    ));
 
-            final AuctionHouseItem auctionHouseItem = new AuctionHouseItem(
-                    this.getRandomId(),
-                    player.getUniqueId(),
-                    this.price,
-                    clone,
-                    System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.getValue()
-            );
+                    final AuctionHouseItem auctionHouseItem = new AuctionHouseItem(
+                            this.getRandomId(),
+                            player.getUniqueId(),
+                            this.price,
+                            clone,
+                            System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.getValue()
+                    );
 
-            this.item.setAmount(0);
-            this.auctionHouseManager.addItemAsync(auctionHouseItem);
-            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CREATED.getValue(),
-                    Placeholder.parsed("price", priceFormatted)));
-            this.sound.get("auction-item-added").play(player);
-        }));
+                    this.item.setAmount(0);
+                    this.auctionHouseManager.addItemAsync(auctionHouseItem);
+                    player.sendMessage(ColorUtils.color(
+                            MLPMessages.AUCTION_CREATED.getValue(),
+                            Placeholder.parsed("price", priceFormatted)
+                    ));
+                    this.sound.get("auction-item-added").play(player);
+                }));
 
-        this.pane.bindItem('2', new GuiItem(AuctionHouseConfig.CANCEL_LISTING.build(), event -> {
-            final Player player = (Player) event.getWhoClicked();
-            this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> player.closeInventory()));
-        }));
+        this.pane.bindItem('2', new GuiItem(
+                AuctionHouseConfig.CANCEL_LISTING.build(),
+                event -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
+                            player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
+                    ));
+                }));
 
         this.pane.bindItem('0', new GuiItem(clone));
 

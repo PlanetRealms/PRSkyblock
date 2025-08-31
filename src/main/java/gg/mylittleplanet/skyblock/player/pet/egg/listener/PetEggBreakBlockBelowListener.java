@@ -7,9 +7,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockBreakEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -70,9 +68,7 @@ public class PetEggBreakBlockBelowListener implements Listener {
 
     private boolean isBlockBelowPetEgg(PlanetInstance planetInstance, Block block) {
         return planetInstance.getSpawnedPetEggs().stream()
-                .map(PetEggInstance::getPetEgg)
-                .map(PetEgg::locationData)
-                .map(LocationData::toBukkitLocation)
+                .map(PetEggInstance::getLocation)
                 .map(Location::getBlock)
                 .map(b -> b.getRelative(BlockFace.DOWN))
                 .anyMatch(b -> b.equals(block));

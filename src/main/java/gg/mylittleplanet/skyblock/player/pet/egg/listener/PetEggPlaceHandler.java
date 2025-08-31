@@ -56,16 +56,16 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         player.getInventory().removeItem(itemStack);
 
         // center of the block
-        final LocationData eggLoc = LocationData.fromBukkitLocation(new Location(
+        final Location eggLoc = new Location(
                 world,
                 block.getX() + 0.5,
                 block.getY(),
                 block.getZ() + 0.5
-        ));
+        );
 
         // check if egg is not already placed there
         if (planetInstance.getSpawnedPetEggs().stream()
-                .anyMatch(eggInstance -> eggInstance.getPetEgg().locationData().equals(eggLoc))
+                .anyMatch(eggInstance -> eggInstance.getLocation().equals(eggLoc))
         ) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_EGG_ALREADY_PLACED_THERE.getValue()));
             sounds.get("planet-egg-already-placed-there").play(player);
@@ -73,7 +73,7 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         }
 
         planetInstance.addNewPetEgg(new PetEgg(
-                eggLoc,
+                LocationData.fromBukkitLocation(eggLoc),
                 System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.getValue()
         ));
     }

@@ -15,7 +15,6 @@ import java.util.UUID;
 
 @MLPCommand
 public class ReplyMessageCommand extends CommandAPICommand {
-
     private final ChatManager chatManager = MLPSkyblock.INSTANCE.getChatManager();
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
@@ -24,7 +23,8 @@ public class ReplyMessageCommand extends CommandAPICommand {
         this.withAliases("r")
                 .withArguments(
                         new GreedyStringArgument("message")
-                ).executesPlayer(this::onMessage);
+                )
+                .executesPlayer(this::onMessage);
     }
 
     private void onMessage(Player player, CommandArguments args) {
@@ -37,6 +37,7 @@ public class ReplyMessageCommand extends CommandAPICommand {
         final String targetName = this.playerManager.getPlayerNameById(uuid);
         if (targetName == null) return;
 
-        this.chatManager.sendPrivateMessage(player, uuid, targetName, args.getUnchecked(0));
+        final String msg = args.getUnchecked(0);
+        this.chatManager.sendPrivateMessage(player, uuid, targetName, msg);
     }
 }

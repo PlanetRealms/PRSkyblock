@@ -7,7 +7,6 @@ import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
@@ -26,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 public class PlanetLeaderboardGUI extends ChestGui {
 
     private final Pattern pattern = new Pattern(
@@ -36,9 +37,10 @@ public class PlanetLeaderboardGUI extends ChestGui {
     );
     private final PatternPane patternPane = new PatternPane(0, 0, 9, 4, this.pattern);
     protected final OutlinePane outlinePane = new OutlinePane(2, 1, 5, 2, Pane.Priority.LOW);
-    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     private final @Nullable RemotePlanetData data;
+
     public PlanetLeaderboardGUI(@Nullable RemotePlanetData data) {
         super(4, ComponentHolder.of(ColorUtils.color("Planet Leaderboard")));
         this.data = data;
@@ -48,7 +50,13 @@ public class PlanetLeaderboardGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
+        this.patternPane.bindItem(
+                '1',
+                new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
+                        .displayName(Component.empty())
+                        .build()
+                )
+        );
 
         int place = 1;
         final List<LeaderboardEntry> entries = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS);
@@ -66,19 +74,28 @@ public class PlanetLeaderboardGUI extends ChestGui {
             this.patternPane.bindItem('2', new GuiItem(this.getEntry(entry, place)));
         }
 
-        this.patternPane.bindItem('3', new GuiItem(LeaderboardConfig.PlanetGlobal.SKILL_LEADERBOARD_ITEM.build(), event ->
-                MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
-                        new PlanetSkillLeaderboardGUI(this.data, SkillType.MINING).show(event.getWhoClicked())))));
+        this.patternPane.bindItem(
+                '3',
+                new GuiItem(LeaderboardConfig.PlanetGlobal.SKILL_LEADERBOARD_ITEM.build(),
+                        event ->
+                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                                        new PlanetSkillLeaderboardGUI(this.data, SkillType.MINING).show(event.getWhoClicked())
+                                ))
+                )
+        );
 
         this.addPane(this.patternPane);
         this.addPane(this.outlinePane);
     }
 
     private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
-        return LeaderboardConfig.PlanetGlobal.GUI_ENTRY.setTagResolvers(
-                Placeholder.parsed("owner", entry.name()),
-                Placeholder.parsed("points", entry.value() + ""),
-                Placeholder.parsed("place", place + "")
-        ).builder().buildToSkull(entry.uniqueId());
+        return LeaderboardConfig.PlanetGlobal.GUI_ENTRY.clone()
+                .setTagResolvers(
+                        Placeholder.parsed("owner", entry.name()),
+                        Placeholder.parsed("points", entry.value() + ""),
+                        Placeholder.parsed("place", place + "")
+                )
+                .builder()
+                .buildToSkull(entry.uniqueId());
     }
 }

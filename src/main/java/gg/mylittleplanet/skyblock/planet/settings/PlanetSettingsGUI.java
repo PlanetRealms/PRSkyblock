@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.settings;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -29,7 +28,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestInventory {
-    private final PlanetSettingsConfigManager settingsConfigManager = MLPSkyblock.INSTANCE.getPlanetSettingsConfigManager();
+    private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane;
 
     private final PlanetInstance planetInstance;
@@ -92,7 +91,7 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
                         setting.getStringRepresentation()
                 );
 
-                final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                 remoteEventBus.post(new RemotePlanetPlayerChangedPlanetSettingEvent(
                         planetData.getPlanetId(),
                         clicker.getUniqueId(),

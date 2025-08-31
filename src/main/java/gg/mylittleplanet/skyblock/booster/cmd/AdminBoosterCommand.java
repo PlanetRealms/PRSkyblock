@@ -28,7 +28,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class AdminBoosterCommand extends CommandAPICommand {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();

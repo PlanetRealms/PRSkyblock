@@ -13,6 +13,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 /**
  * This listener is responsible for syncing the planets from the local server to the remote server
  * when the remote server starts. It sends all online planets to the remote server so that it can
@@ -20,8 +22,8 @@ import java.util.stream.Collectors;
  */
 @MLPRemoteListener(eventType = RemoteServerStartEvent.class)
 public class PlanetDBSyncListener implements EventSubscriber<RemoteServerStartEvent> {
-    private final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
-    private final PlanetManager planetManager = MLPSkyblock.INSTANCE.getPlanetManager();
+    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     // this is done because if the remote server starts after this local server has already
     // been running it won't know about the players which were not yet saved to the database
@@ -36,7 +38,7 @@ public class PlanetDBSyncListener implements EventSubscriber<RemoteServerStartEv
 
     @MLPRemoteListener(eventType = RemoteServerUpdateOnlinePlanetsDBEvent.class)
     public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateOnlinePlanetsDBEvent> {
-        private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
+        private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
         @Override
         public void onEvent(@NotNull RemoteServerUpdateOnlinePlanetsDBEvent event) {

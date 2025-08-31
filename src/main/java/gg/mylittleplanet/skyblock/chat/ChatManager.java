@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.chat;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.chat.config.ChatConfig;
 import gg.mylittleplanet.skyblock.chat.remote.event.RemotePlayerChatMessageSendEvent;
 import gg.mylittleplanet.skyblock.chat.remote.event.RemotePlayerPrivateMessageEvent;
@@ -33,11 +32,13 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class ChatManager extends DataMapManager<UUID, UUID> {
 
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
-    private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final int cooldown = ChatConfig.CHAT_COOLDOWN.getValue();
 
     public void sendMessage(@NotNull Player player, @NotNull String message) {
-        if (ChatConfig.REGEX_PATTERNS.stream().anyMatch(pattern -> pattern.matcher(message).find())) {
+        if (ChatConfig.REGEX_PATTERNS.stream()
+                .anyMatch(pattern -> pattern.matcher(message).find())
+        ) {
             player.sendMessage(ColorUtils.color(MLPMessages.MESSAGE_FILTERED.getValue()));
             return;
         }
@@ -48,20 +49,21 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
             return;
         }
 
-        if (!player.hasPermission("mlp.chat.bypass") && !this.cooldownManager.addAndHandleActionCooldown(player, "chat-message", this.cooldown))
-            return;
+        if (!player.hasPermission("mlp.chat.bypass")
+                && !this.cooldownManager.addAndHandleActionCooldown(player, "chat-message", this.cooldown)
+        ) return;
 
         final Component messageComponent = this.getItemHover(itemStack, message);
 
         final Component format = ColorUtils.color(ChatConfig.CHAT_FORMAT.getValue(),
                 Placeholder.component("message", messageComponent),
                 Placeholder.parsed("player", player.getName()),
-                Placeholder.parsed("server", MLPSkyblock.INSTANCE.getServerId()),
+                Placeholder.parsed("server", INSTANCE.getServerId()),
                 this.papiTag(player)
         );
 
         for (Player other : Bukkit.getOnlinePlayers()) {
-            final MLPPlayer mlpPlayer = MLPSkyblock.INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
+            final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(other.getUniqueId());
             if (mlpPlayer == null) continue;
 
             if (mlpPlayer.getBlockedPlayers().contains(other.getUniqueId())) continue;
@@ -71,12 +73,17 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
 
         this.cooldownManager.addActionCooldown(player, "chat-message", this.cooldown);
 
-        final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(player.getUniqueId(), MiniMessage.miniMessage().serialize(format));
-        MLPSkyblock.INSTANCE.getRemoteEventBus().post(event);
+        final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
+                player.getUniqueId(),
+                MiniMessage.miniMessage().serialize(format)
+        );
+        INSTANCE.getRemoteEventBus().post(event);
     }
 
     public void sendPrivateMessage(@NotNull Player player, @NotNull UUID targetId, @NotNull String targetName, @NotNull String message) {
-        if (ChatConfig.REGEX_PATTERNS.stream().anyMatch(pattern -> pattern.matcher(message).find())) {
+        if (ChatConfig.REGEX_PATTERNS.stream()
+                .anyMatch(pattern -> pattern.matcher(message).find())
+        ) {
             player.sendMessage(ColorUtils.color(MLPMessages.MESSAGE_FILTERED.getValue()));
             return;
         }
@@ -99,10 +106,11 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
 
         final Component messageComponent = this.getItemHover(itemStack, message);
 
-        final Component format = ColorUtils.color(ChatConfig.MSG_SOURCE_FORMAT.getValue(),
+        final Component format = ColorUtils.color(
+                ChatConfig.MSG_SOURCE_FORMAT.getValue(),
                 Placeholder.component("message", messageComponent),
                 Placeholder.parsed("player", player.getName()),
-                Placeholder.parsed("server", MLPSkyblock.INSTANCE.getServerId()),
+                Placeholder.parsed("server", INSTANCE.getServerId()),
                 Placeholder.parsed("target", targetName),
                 Placeholder.parsed("target_server", targetServer),
                 this.papiTag(player)
@@ -117,9 +125,9 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         );
 
         if (targetServer.equals(currentServer))
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
+            INSTANCE.getLocalEventBus().post(event);
         else
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
+            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
     }
 
     public void receiveMessage(@NotNull RemotePlayerPrivateMessageEvent event) {
@@ -130,12 +138,13 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer.getBlockedPlayers().contains(event.getSourceId())) return;
 
-        final Component format = ColorUtils.color(ChatConfig.MSG_TARGET_FORMAT.getValue(),
+        final Component format = ColorUtils.color(
+                ChatConfig.MSG_TARGET_FORMAT.getValue(),
                 Placeholder.component("message", MiniMessage.miniMessage().deserialize(message)),
                 Placeholder.parsed("source_player", this.playerManager.getPlayerNameById(event.getSourceId())),
                 Placeholder.parsed("source_server", event.getInstanceId()),
                 Placeholder.parsed("player", player.getName()),
-                Placeholder.parsed("player_server", MLPSkyblock.INSTANCE.getServerId()),
+                Placeholder.parsed("player_server", INSTANCE.getServerId()),
                 this.papiTag(player)
         );
 
@@ -168,7 +177,10 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
     private @NotNull Component getItemHover(@NotNull ItemStack itemStack, @NotNull String source) {
         final Component name = itemStack.displayName();
 
-        return Component.text(source).replaceText(text -> text.matchLiteral("[item]").replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent())));
+        return Component.text(source)
+                .replaceText(text -> text.matchLiteral("[item]")
+                        .replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent()))
+                );
     }
 }
 

@@ -20,8 +20,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * MongoDB-backed manager for AuctionHistoryItem entities using Morphia.
  */
 public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHistoryItem> {
-
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+
     public AuctionHistoryManager(
             @NotNull MLPSkyblock plugin,
             @NotNull Datastore datastore) {

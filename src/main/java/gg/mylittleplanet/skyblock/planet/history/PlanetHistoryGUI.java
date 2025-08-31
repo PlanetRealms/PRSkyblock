@@ -16,9 +16,9 @@ import java.util.Map;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetHistoryGUI extends ConfigChestInventory {
-
     private final @NotNull RemotePlanetData data;
     private final @NotNull OutlinePane pane;
+
     public PlanetHistoryGUI(@NotNull RemotePlanetData data) {
         super("planet_history");
         this.data = data;
@@ -35,7 +35,9 @@ public class PlanetHistoryGUI extends ConfigChestInventory {
     }
 
     private GuiItem getSeasonButton(int season, @NotNull SeasonalPlanetData data) {
-        return new GuiItem(this.config.items().get("season").itemBuilder().clone()
+        return new GuiItem(this.config.items().get("season")
+                .itemBuilder()
+                .clone()
                 .setTagResolvers(
                         Placeholder.parsed("season", season + "")
                 )
@@ -46,7 +48,8 @@ public class PlanetHistoryGUI extends ConfigChestInventory {
                     final HumanEntity clicker = event.getWhoClicked();
 
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                            new PlanetHistorySkillGUI(season, data, SkillType.MINING).show(clicker)));
+                            new PlanetHistorySkillGUI(season, data, SkillType.MINING).show(clicker)
+                    ));
                 }
         );
     }

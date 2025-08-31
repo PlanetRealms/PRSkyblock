@@ -16,7 +16,8 @@ public class AdminSeasonCommand extends CommandAPICommand {
         super("adminseason");
         this.withPermission("mlp.admin.command.adminseason")
                 .withSubcommand(new CommandAPICommand("end")
-                        .executes(this::onEnd));
+                        .executes(this::onEnd)
+                );
     }
 
     private void onEnd(CommandSender sender, CommandArguments args) {

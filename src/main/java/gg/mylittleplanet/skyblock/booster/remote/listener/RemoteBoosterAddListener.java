@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.booster.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
@@ -12,12 +11,13 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPRemoteListener(eventType = RemoteBoosterAddEvent.class)
 public class RemoteBoosterAddListener implements EventSubscriber<RemoteBoosterAddEvent> {
-
-    private final BoosterManager boosterManager = MLPSkyblock.INSTANCE.getBoosterManager();
-    private final PlanetDataManager planetDataManager = MLPSkyblock.INSTANCE.getPlanetDataManager();
-    private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
+    private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
     public void onEvent(@NotNull RemoteBoosterAddEvent event) throws Throwable {

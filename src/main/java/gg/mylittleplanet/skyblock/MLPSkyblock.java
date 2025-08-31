@@ -36,7 +36,7 @@ import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.generators.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
@@ -56,6 +56,7 @@ import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
 import gg.mylittleplanet.skyblock.shop.config.ShopConfigManager;
+import gg.mylittleplanet.skyblock.task.TickBalancedTasks;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -93,6 +94,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
+// FIXME check if tasks which can be async are async and maybe use the tick balancer
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
@@ -193,6 +195,8 @@ public final class MLPSkyblock extends JavaPlugin {
 
         new MLPPlaceholderHook().register();
 
+        this.scheduleTasks();
+
         // FIXME when loading planet on game1 and then directly going to game2 and trying to do /planet go
         //   an exception is thrown
 
@@ -220,7 +224,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.getLogger().log(Level.SEVERE, "Failed to shutdown RabbitMQ manager", e);
         }
 
-        taskScheduler.cancelAllTasks();
+        this.cancelTasks();
     }
 
     private void initializeConfigClasses() {
@@ -388,5 +392,14 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerManager.saveAction();
         this.boosterManager.saveAction();
         this.leaderboardHologramManager.saveAction();
+    }
+
+    private void scheduleTasks() {
+        TickBalancedTasks.scheduleAll();
+    }
+
+    private void cancelTasks() {
+        taskScheduler.cancelAllTasks();
+        TickBalancedTasks.cancelAll();
     }
 }
