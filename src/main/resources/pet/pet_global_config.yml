@@ -1,6 +1,16 @@
-egg-item:
-  material: PLAYER_HEAD
-  display: "<white>Pet Egg"
-  lore:
-    - "<gray>Place this on your planet"
-    - "<gray>to hatch it!"
+egg:
+  item:
+    material: PLAYER_HEAD
+    display: "<white>Pet Egg"
+    lore:
+      - "<gray>Place this on your planet"
+      - "<gray>to hatch it!"
+  model: "alien"
+  hatch-time: 30000 # in millis
+  hologram:
+    hatching:
+      - "<gold><bold>Hatching Egg"
+      - "<white>Time Left: <yellow><time>"
+    ready:
+      - "<gold><bold>Hatched Egg"
+      - "<green>Click to hatch!"

@@ -48,6 +48,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfigManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
@@ -145,6 +146,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
     private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
+    private PetTypeConfigManager petTypeConfigManager;
 
     @Override
     public void onLoad() {
@@ -190,10 +192,17 @@ public final class MLPSkyblock extends JavaPlugin {
         new Test();
 
         new MLPPlaceholderHook().register();
+
+        // FIXME when loading planet on game1 and then directly going to game2 and trying to do /planet go
+        //   an exception is thrown
+
+        // FIXME kicks should kick from the whole network, not only one game server
     }
 
     @Override
     public void onDisable() {
+        // FIXME when one server shutsdown it seems like other servers still think it hosts the planet?
+        //   because the next time it starts and I do /planet go I still go to there
         Bukkit.getServicesManager().unregister(Economy.class, economy);
 
         this.saveData();
@@ -203,6 +212,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 .map(Entity::getUniqueId)
                 .collect(Collectors.toSet())
         ));
+        planetManager.getValues().forEach(planetManager::shutdownPlanet);
 
         try {
             rabbitManager.shutdown();
@@ -286,6 +296,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerAFKManager = new PlayerAFKManager();
         this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
         this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
+        this.petTypeConfigManager = new PetTypeConfigManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -314,7 +325,8 @@ public final class MLPSkyblock extends JavaPlugin {
             try {
                 final String queueName = serverId + ".events";
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
-                // FIXME will the localEventBus be posting async?? Might need to be?
+                // FIXME will the localEventBus be posting async?? It maybe should? Not 100% sure
+                //   but in some listeners we do blocking calls, so async might be nice
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {
@@ -350,9 +362,9 @@ public final class MLPSkyblock extends JavaPlugin {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
-        this.shopConfigManager.loadAction(true);
-        this.inventoryConfigManager.loadAction(true);
-        this.skillManager.loadAction(true);
+        this.shopConfigManager.loadFilesAction();
+        this.inventoryConfigManager.loadFilesAction();
+        this.skillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
         this.planetOreGeneratorTypeManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
@@ -364,8 +376,9 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-//            this.leaderboardManager.loadAction();
-//            this.leaderboardHologramManager.loadAction(false);
+            this.leaderboardManager.loadAction();
+            this.leaderboardHologramManager.loadAction(false);
+            this.petTypeConfigManager.loadFilesAction();
         }));
     }
 

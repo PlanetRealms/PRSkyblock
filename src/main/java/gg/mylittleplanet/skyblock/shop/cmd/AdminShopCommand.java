@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.shop;
+package gg.mylittleplanet.skyblock.shop.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -16,7 +16,7 @@ public class AdminShopCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("reload")
                         .executesPlayer((sender, args) -> {
                             shopConfigManager.clear();
-                            shopConfigManager.loadAction(true);
+                            shopConfigManager.loadFilesAction();
                         })
                 );
     }

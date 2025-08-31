@@ -10,8 +10,8 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
-import gg.mylittleplanet.skyblock.pet.egg.PetEgg;
-import gg.mylittleplanet.skyblock.pet.egg.PetEggInstance;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
@@ -59,6 +59,12 @@ public class PlanetInstance {
     public void onLoad() {
         this.getPlanetData().getPetEggs().forEach(this::spawnPetEgg);
         PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
+    }
+
+    public void shutdown() {
+        System.out.println("SHUTDOWN PLANET");
+        this.planetScheduler.cancelAllTasks();
+        Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
     }
 
     public @NotNull PlanetData getPlanetData() {
@@ -160,26 +166,17 @@ public class PlanetInstance {
         return future;
     }
 
-    public boolean spawnPetEgg(@NotNull PetEgg petEgg) {
-        final PetEggInstance instance = PetEggInstance.newInstance(petEgg);
-        return spawnedPetEggs.add(instance);
+    public void spawnPetEgg(@NotNull PetEgg petEgg) {
+        final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
+        spawnedPetEggs.add(instance);
     }
 
-    public boolean addNewPetEgg(@NotNull PetEgg petEgg) {
-        System.out.println("ADD NEW PET EGG");
-        final boolean spawned = this.spawnPetEgg(petEgg);
-        System.out.println("SPAWNED: " + spawned);
-        if (!spawned) return false;
+    public void addNewPetEgg(@NotNull PetEgg petEgg) {
+        this.spawnPetEgg(petEgg);
 
         final PlanetData planetData = this.getPlanetData();
         final Set<PetEgg> petEggs = planetData.getPetEggs();
 
         petEggs.add(petEgg);
-        System.out.println("TOTAL PET EGGS: " + petEggs.size());
-        return true;
-    }
-
-    public void shutdown() {
-        this.planetScheduler.cancelAllTasks();
     }
 }

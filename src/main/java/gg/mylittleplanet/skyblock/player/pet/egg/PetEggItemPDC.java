@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.pet.egg;
+package gg.mylittleplanet.skyblock.player.pet.egg;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.MLPSkyblock;

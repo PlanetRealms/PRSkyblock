@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 public class PlayerPlanetBlockBreakEvent extends PlanetPlayerEvent implements Cancellable {
     private final @NotNull Block block;
     private boolean dropItems;
-    private boolean cancelled;
+    private boolean cancelled = false;
 
     public PlayerPlanetBlockBreakEvent(@NotNull PlanetInstance planetInstance,
                                        @NotNull MLPPlayer player,

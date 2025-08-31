@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
+package gg.mylittleplanet.skyblock.player.pet.entity.goal.impl;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.pet.entity.goal.PetGoals;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
@@ -104,7 +104,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
 
         // Check water state
-        checkWaterState(mob, animationHandler);
+        this.checkWaterState(mob, animationHandler);
 
         // Teleport if too far away
         if (distance > TELEPORT_DISTANCE && owner.isOnGround()) {
@@ -131,14 +131,14 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             // Inside the tick() method, replace the existing swimming section with:
             if (shouldMove) {
                 // Calculate dynamic speed based on distance
-                double speed = calculateDynamicSpeed(distance);
+                final double speed = this.calculateDynamicSpeed(distance);
 
                 // Update movement animations
-                updateMovementAnimation(animationHandler, speed);
+                this.updateMovementAnimation(animationHandler, speed);
 
                 // Handle movement differently in water vs land
                 if (isInWater) {
-                    handleWaterMovement(mob, owner, speed);
+                    this.handleWaterMovement(mob, owner, speed);
                 } else {
                     // Update pathfinding on land
                     mob.getPathfinder().moveTo(owner, speed);
@@ -153,7 +153,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
      * Check if the pet is in water and update animation state if needed
      */
     private void checkWaterState(Mob mob, AnimationHandler animationHandler) {
-        boolean currentlyInWater = PetGoals.isEntityInWater(mob);
+        final boolean currentlyInWater = PetGoals.isEntityInWater(mob);
 
         // If water state changed
         if (currentlyInWater != isInWater) {
@@ -168,11 +168,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
                 animationHandler.stopAnimation("walking_sprint");
 
                 // Start appropriate water animation based on movement state
-                if (isMoving) {
+                if (isMoving)
                     animationHandler.playAnimation("swim", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-                } else {
+                else
                     animationHandler.playAnimation("swim_idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-                }
             }
             // If we just exited water
             else if (!isInWater && wasInWater) {
@@ -183,11 +182,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
                 // Start appropriate land animation based on movement state
                 if (isMoving) {
-                    if (lastSpeed > NORMAL_SPEED) {
+                    if (lastSpeed > NORMAL_SPEED)
                         animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-                    } else {
+                    else
                         animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-                    }
                 } else {
                     animationHandler.playAnimation("idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                 }
@@ -236,21 +234,30 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
      * Handles pet movement in water, including vertical movement
      */
     private void handleWaterMovement(Mob mob, Player owner, double speed) {
-        Location petLoc = mob.getLocation();
-        Location ownerLoc = owner.getLocation();
+        final Location petLoc = mob.getLocation();
+        final Location ownerLoc = owner.getLocation();
 
         // Calculate horizontal distance
-        Location petLocFlat = petLoc.clone();
-        Location ownerLocFlat = ownerLoc.clone();
+        final Location petLocFlat = petLoc.clone();
+        final Location ownerLocFlat = ownerLoc.clone();
         petLocFlat.setY(0);
         ownerLocFlat.setY(0);
-        double horizontalDistance = petLocFlat.distance(ownerLocFlat);
+        final double horizontalDistance = petLocFlat.distance(ownerLocFlat);
 
         // Check if pet needs to swim up
-        boolean needsToSwimUp = ownerLoc.getY() > petLoc.getY() + VERTICAL_FOLLOW_THRESHOLD;
+        final boolean needsToSwimUp = ownerLoc.getY() > petLoc.getY() + VERTICAL_FOLLOW_THRESHOLD;
 
         // Calculate direction vector from pet to owner (horizontal only)
-        Vector direction = ownerLocFlat.toVector().subtract(petLocFlat.toVector()).normalize();
+        final Vector direction = ownerLocFlat.toVector().subtract(petLocFlat.toVector()).normalize();
+
+        // Update rotation - IMPORTANT: This needs to happen regardless of movement state
+        // This fixes the rotation issue when transitioning from idle swimming
+        final Location lookTarget = owner.getLocation();
+        final float yaw = this.calculateYawToTarget(petLoc, lookTarget);
+        mob.setRotation(yaw, mob.getPitch());
+
+        // Force the rotation even when not moving
+        mob.lookAt(lookTarget);
 
         // Check for solid blocks ahead that the pet could climb onto
         boolean needsToExitWater = false;
@@ -267,19 +274,24 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         // Apply movement when needed
         if (horizontalDistance > MIN_DISTANCE) {
-            mob.getPathfinder().moveTo(owner, speed * SWIM_SPEED_MULTIPLIER);
+            // Force update the navigation path to ensure proper rotation
+            mob.getPathfinder().stopPathfinding();
+
+            // Set a goal position that maintains the correct orientation
+            final Location targetLoc = owner.getLocation().clone();
+            mob.getPathfinder().moveTo(targetLoc, speed * SWIM_SPEED_MULTIPLIER);
 
             // Add boost when swimming up or trying to exit water
             if (needsToSwimUp || needsToExitWater) {
-                Vector moveDirection = ownerLoc.toVector().subtract(petLoc.toVector()).normalize();
+                final Vector moveDirection = ownerLoc.toVector().subtract(petLoc.toVector()).normalize();
 
                 // Horizontal boost - stronger when trying to exit water
-                double horizontalBoost = needsToExitWater ? WATER_EXIT_HORIZONTAL_BOOST : WATER_SWIM_HORIZONTAL_BOOST;
+                final double horizontalBoost = needsToExitWater ? WATER_EXIT_HORIZONTAL_BOOST : WATER_SWIM_HORIZONTAL_BOOST;
                 moveDirection.setX(moveDirection.getX() * horizontalBoost);
                 moveDirection.setZ(moveDirection.getZ() * horizontalBoost);
 
                 // Vertical boost - stronger when trying to exit water
-                double verticalBoost = needsToExitWater ? WATER_EXIT_VERTICAL_BOOST : WATER_SWIM_VERTICAL_BOOST;
+                final double verticalBoost = needsToExitWater ? WATER_EXIT_VERTICAL_BOOST : WATER_SWIM_VERTICAL_BOOST;
                 moveDirection.setY(verticalBoost);
 
                 // Apply the boost
@@ -299,7 +311,7 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
             if (isInWater) {
                 // Apply a gentle upward force to keep the pet from sinking
-                Vector currentVelocity = mob.getVelocity();
+                final Vector currentVelocity = mob.getVelocity();
                 if (currentVelocity.getY() < WATER_FLOAT_THRESHOLD) {
                     // Only add upward force if not already moving upward
                     currentVelocity.setY(WATER_FLOAT_FORCE);
@@ -311,10 +323,20 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         // If the pet is too high above the player, apply a downward force
         // But don't do this if the pet is trying to exit water onto a solid block
         if (petLoc.getY() > ownerLoc.getY() + VERTICAL_MAX_OFFSET && !needsToExitWater) {
-            Vector currentVelocity = mob.getVelocity();
+            final Vector currentVelocity = mob.getVelocity();
             currentVelocity.setY(VERTICAL_DESCENT_FORCE);
             mob.setVelocity(currentVelocity);
         }
+    }
+
+    // Add this helper method to calculate the correct yaw angle
+    private float calculateYawToTarget(Location source, Location target) {
+        final double dx = target.getX() - source.getX();
+        final double dz = target.getZ() - source.getZ();
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        while (yaw < 0)
+            yaw += 360;
+        return yaw;
     }
 
     /**
@@ -408,11 +430,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         animationHandler.stopAnimation("swim_idle");
 
         // Start idle animation based on water state
-        if (isInWater) {
+        if (isInWater)
             animationHandler.playAnimation("swim_idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-        } else {
+        else
             animationHandler.playAnimation("idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-        }
 
         wasMoving = false;
         isMoving = false;
