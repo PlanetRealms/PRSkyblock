@@ -29,7 +29,8 @@ public class InventoryConfigManager extends SavingDataFilesMapManager<String, In
                 gson,
                 new File(plugin.getDataFolder(), "guis"),
                 InventoryConfig.class,
-                DEFAULT_FILES
+                DEFAULT_FILES,
+                true
         );
     }
 }

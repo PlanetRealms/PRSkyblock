@@ -22,7 +22,8 @@ public class ShopConfigManager extends SavingDataFilesMapManager<String, ShopCon
                 gson,
                 new File(plugin.getDataFolder(), "shops"),
                 ShopConfig.class,
-                DEFAULT_FILES
+                DEFAULT_FILES,
+                false
         );
     }
 }

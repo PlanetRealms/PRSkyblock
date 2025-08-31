@@ -6,9 +6,14 @@ import com.ticxo.modelengine.api.model.ModeledEntity;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.entity.PetEggEntity;
+import gg.mylittleplanet.skyblock.player.pet.egg.gui.PetEggGUI;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
 public class PetEggInstance {
@@ -17,6 +22,7 @@ public class PetEggInstance {
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
+    private boolean killed = false;
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
@@ -41,12 +47,24 @@ public class PetEggInstance {
 
     public void update() {
         this.hologram.update();
+        Bukkit.getOnlinePlayers().stream()
+                .map(player -> player.getOpenInventory().getTopInventory())
+                .filter(inv -> inv.getHolder() instanceof PetEggGUI)
+                .map(inv -> (PetEggGUI) inv.getHolder())
+                .peek(inv -> System.out.println("Updating GUI for " + inv.getViewers()))
+                .forEach(petEggGUI ->
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                                petEggGUI.reload()
+                        ))
+                );
     }
 
     public void kill() {
+        this.killed = true;
         this.mob.remove();
         this.hologram.kill();
         activeModel.getModeledEntity().destroy();
+        planetInstance.getSpawnedPetEggs().remove(this);
     }
 
     public void remove() {
