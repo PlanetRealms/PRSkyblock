@@ -195,9 +195,6 @@ public final class MLPSkyblock extends JavaPlugin {
         new MLPPlaceholderHook().register();
 
         this.scheduleTasks();
-
-        // FIXME when loading planet on game1 and then directly going to game2 and trying to do /planet go
-        //   an exception is thrown
     }
 
     @Override
