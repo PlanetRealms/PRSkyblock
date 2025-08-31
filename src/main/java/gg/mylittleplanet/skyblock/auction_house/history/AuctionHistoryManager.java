@@ -6,7 +6,7 @@ import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingPurchaseEvent;
-import gg.mylittleplanet.skyblock.auction_house.task.HistoryExpireTask;
+import gg.mylittleplanet.skyblock.auction_house.task.AuctionHistoryItemExpiryTask;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -31,7 +31,7 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
                 AuctionHistoryItem.class,
                 uuid -> uuid
         );
-        this.taskScheduler.schedule(new HistoryExpireTask());
+        this.taskScheduler.schedule(new AuctionHistoryItemExpiryTask());
     }
 
     @Override

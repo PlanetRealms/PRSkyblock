@@ -20,11 +20,11 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class ExpiringCheckTask extends AbstractTask {
+public class AuctionHouseItemExpiryTask extends AbstractTask {
 
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    public ExpiringCheckTask() {
+    public AuctionHouseItemExpiryTask() {
         super(MLPSkyblock.INSTANCE);
     }
 

@@ -9,9 +9,9 @@ import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.jetbrains.annotations.NotNull;
 
-public class HistoryExpireTask extends AbstractTask {
+public class AuctionHistoryItemExpiryTask extends AbstractTask {
 
-    public HistoryExpireTask() {
+    public AuctionHistoryItemExpiryTask() {
         super(MLPSkyblock.INSTANCE);
     }
 
