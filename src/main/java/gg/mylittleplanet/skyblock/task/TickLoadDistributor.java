@@ -19,9 +19,11 @@ public class TickLoadDistributor {
     public TickLoadDistributor(@NotNull MLPSkyblock skyblock) {
         this.logger = skyblock.getLogger();
 
-        skyblock.getTaskScheduler().schedule(Tasks.timerAsync(skyblock, 100L, 6000L, ctx ->
-                logLoadDistribution()
-        ));
+        skyblock.getTaskScheduler().schedule(
+                Tasks.timerAsync(skyblock, 100L, 6000L, ctx ->
+                        this.logLoadDistribution()
+                )
+        );
     }
 
     /**
@@ -47,15 +49,17 @@ public class TickLoadDistributor {
                     int projectedLoad2 = getTickLoad(tick2) + intensity;
 
                     // If projected loads are equal, prefer earlier tick for predictability
-                    if (projectedLoad1 == projectedLoad2) {
+                    if (projectedLoad1 == projectedLoad2)
                         return Integer.compare(tick1, tick2);
-                    }
+
                     return Integer.compare(projectedLoad1, projectedLoad2);
                 })
                 .orElse(minTick);
 
-        logger.fine("Best tick in range [" + minTick + "-" + maxTick +
-                "]: " + bestTick + " (load: " + getTickLoad(bestTick) + ")");
+        logger.fine(
+                "Best tick in range [" + minTick + "-" + maxTick +
+                        "]: " + bestTick + " (load: " + getTickLoad(bestTick) + ")"
+        );
 
         return bestTick;
     }
@@ -83,11 +87,11 @@ public class TickLoadDistributor {
      * @param intensity The intensity that was used when registering
      */
     public void unregisterTask(int tick, @Range(from = 1, to = 10) int intensity) {
-        AtomicInteger load = tickLoads.get(tick);
+        final AtomicInteger load = tickLoads.get(tick);
         if (load != null && load.get() >= intensity) {
             load.addAndGet(-intensity);
             logger.fine("Unregistered task from tick " + tick +
-                    " with intensity " + intensity + " (remaining load: " + getTickLoad(tick) + ")");
+                    " with intensity " + intensity + " (remaining load: " + this.getTickLoad(tick) + ")");
         } else {
             logger.warning("Attempted to unregister task with intensity " +
                     intensity + " from tick " + tick + " but load was only " +
@@ -108,7 +112,7 @@ public class TickLoadDistributor {
     public int getMaxLoadedTick(int minTick, int maxTick) {
         return IntStream.rangeClosed(minTick, maxTick)
                 .boxed()
-                .max((tick1, tick2) -> Integer.compare(getTickLoad(tick1), getTickLoad(tick2)))
+                .max((tick1, tick2) -> Integer.compare(this.getTickLoad(tick1), this.getTickLoad(tick2)))
                 .orElse(minTick);
     }
 
@@ -146,7 +150,7 @@ public class TickLoadDistributor {
         logger.info("=== Tick Load Distribution ===");
         logger.info("Total tasks registered: " + totalTasksRegistered);
         logger.info("Active tick range: " + minTick + " to " + maxTick);
-        logger.info("Average load: " + String.format("%.2f", getAverageLoad(minTick, maxTick)));
+        logger.info("Average load: " + String.format("%.2f", this.getAverageLoad(minTick, maxTick)));
 
         // Log top 10 heaviest ticks
         logger.info("Heaviest loaded ticks:");
@@ -158,12 +162,13 @@ public class TickLoadDistributor {
                         "  Tick " + entry.getKey() + ": " + entry.getValue().get() + " load"));
 
         // Check for potential issues
-        final double avgLoad = getAverageLoad(minTick, maxTick);
-        final int maxLoadTick = getMaxLoadedTick(minTick, maxTick);
-        if (getTickLoad(maxLoadTick) > avgLoad * 2.0) {
-            logger.warning("⚠ Tick " + maxLoadTick + " is heavily loaded (" +
-                    getTickLoad(maxLoadTick) + " vs avg " + String.format("%.1f", avgLoad) +
-                    ") - consider rebalancing!");
+        final double avgLoad = this.getAverageLoad(minTick, maxTick);
+        final int maxLoadTick = this.getMaxLoadedTick(minTick, maxTick);
+        if (this.getTickLoad(maxLoadTick) > avgLoad * 2.0) {
+            logger.warning(
+                    "⚠ Tick " + maxLoadTick + " is heavily loaded (" +
+                            this.getTickLoad(maxLoadTick) + " vs avg " + String.format("%.1f", avgLoad) + ")"
+            );
         }
     }
 
@@ -173,8 +178,8 @@ public class TickLoadDistributor {
     public @NotNull String getLoadSummary(int minTick, int maxTick) {
         if (minTick > maxTick) return "Invalid range";
 
-        final double avgLoad = getAverageLoad(minTick, maxTick);
-        final int maxLoad = getTickLoad(getMaxLoadedTick(minTick, maxTick));
+        final double avgLoad = this.getAverageLoad(minTick, maxTick);
+        final int maxLoad = this.getTickLoad(getMaxLoadedTick(minTick, maxTick));
         final int minLoad = IntStream.rangeClosed(minTick, maxTick)
                 .map(this::getTickLoad)
                 .min().orElse(0);
