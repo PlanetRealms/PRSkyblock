@@ -52,7 +52,13 @@ public class PlayerPlanetBreakBlockListener implements Listener {
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
 
-        if (!new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, event.getBlock()).callEvent()) return;
+        final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, event.getBlock(), event.isDropItems());
+        if (!playerEvent.callEvent() || playerEvent.isCancelled()) {
+            event.setCancelled(true);
+            return;
+        }
+
+        event.setDropItems(playerEvent.isDropItems());
 
         final Material material = event.getBlock().getType();
         final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());

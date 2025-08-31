@@ -150,4 +150,10 @@ public class MLPMessages {
     public static final ConfigProperty<String> TYPE_ANOTHER_PLAYER = new ConfigProperty<>(CONFIG_FILE, "type-another-player");
 
     public static final ConfigProperty<String> SEASON_END_KICK = new ConfigProperty<>(CONFIG_FILE, "season-end-kick");
+
+    public static final ConfigProperty<String> CANNOT_PLACE_ORE_GENERATOR_HERE = new ConfigProperty<>(CONFIG_FILE, "cannot-place-ore-generator-here");
+    public static final ConfigProperty<String> PLACED_ORE_GENERATOR = new ConfigProperty<>(CONFIG_FILE, "placed-ore-generator");
+    public static final ConfigProperty<String> ORE_GENERATOR_BROKEN = new ConfigProperty<>(CONFIG_FILE, "ore-generator-broken");
+    public static final ConfigProperty<String> MAXIMUM_ORE_GENERATORS_REACHED = new ConfigProperty<>(CONFIG_FILE, "maximum-ore-generators-reached");
 }
+

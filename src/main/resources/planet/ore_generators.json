@@ -1,0 +1,19 @@
+[
+  {
+    "id": "cobblestone",
+    "material": "COBBLESTONE",
+    "cooldownMaterial": "BEDROCK",
+    "dropMaterial": "COBBLESTONE",
+    "cooldown": 20,
+    "item": {
+      "material": "COBBLESTONE",
+      "display": "<dark_gray><bold>Cobblestone Generator",
+      "lore": [
+        "<white><bold>COOLDOWN</bold>",
+        "<gray>30s",
+        "",
+        "<white>Place this generator on your planet"
+      ]
+    }
+  }
+]

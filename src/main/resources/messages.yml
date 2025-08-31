@@ -130,3 +130,8 @@ no-item-in-hand-chat: "<red>To use [item], please hold an item."
 type-another-player: "<red>Type another player that is not you."
 
 season-end-kick: "<red>Season is ending!"
+
+cannot-place-ore-generator-here: "<red>You can only place an ore generator inside of your planet."
+placed-ore-generator: "<green>Placed ore generator! <slots> slots left."
+ore-generator-broken: "<green>Ore generator broken!"
+maximum-ore-generators-reached: "<red>Reached the maximum amount of ore generators!"

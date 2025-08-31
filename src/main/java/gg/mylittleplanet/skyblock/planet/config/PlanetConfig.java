@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public record PlanetConfig(
         int voidYLevel,
+        int defaultOreGeneratorSlots,
         @NotNull PlanetBinConfig bin,
         @NotNull PlanetUpgradesConfig upgrades,
         @NotNull PlanetMembersGUIConfig membersGUI,

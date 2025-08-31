@@ -508,5 +508,20 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-generator-placed": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-generator-broken": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "max-planet-generators-reached": {
+    "sound": "minecraft:block.anvil.land",
+    "volume": 1.0,
+    "pitch": 0.8
   }
 }
