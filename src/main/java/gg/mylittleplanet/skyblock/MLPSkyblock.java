@@ -94,7 +94,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
-// FIXME check if tasks which can be async are async and maybe use the tick balancer
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
