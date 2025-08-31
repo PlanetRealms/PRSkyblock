@@ -141,7 +141,6 @@ public class PlayerLostItemsGUI extends ChestGui {
                             this.reloadGui();
                         }));
                     } else if (event.isLeftClick()) {
-                        System.out.println("CAN FIT = " + InvUtils.canFit(player.getInventory()));
                         if (!InvUtils.canFit(player.getInventory(), lostItem.itemStack())) {
                             player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_TAKE_INV_FULL.getValue()));
                             SOUNDS.get("player-lost-items-take-inv-full").play(player);
