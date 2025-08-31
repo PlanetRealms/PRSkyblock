@@ -49,6 +49,11 @@
     "volume": 0.7,
     "pitch": 0.5
   },
+  "planet-not-your-planet": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-home-set": {
     "sound": "minecraft:block.portal.travel",
     "volume": 0.7,
@@ -474,7 +479,7 @@
     "volume": 0.5,
     "pitch": 1.0
   },
-  "invalid-shop-name": {
+  "shop-name-invalid": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
@@ -508,5 +513,35 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-egg-already-placed-there": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-pet-egg-invalid-placement": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-pet-egg-cannot-break-block-below": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-pet-egg-pickup-inventory-full": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-pet-egg-pickup-success": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "pet-type-invalid": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }

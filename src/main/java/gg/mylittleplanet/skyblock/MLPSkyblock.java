@@ -47,6 +47,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfigManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
@@ -143,6 +144,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private LeaderboardHologramManager leaderboardHologramManager;
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
+    private PetTypeConfigManager petTypeConfigManager;
 
     @Override
     public void onLoad() {
@@ -201,6 +203,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 .map(Entity::getUniqueId)
                 .collect(Collectors.toSet())
         ));
+        planetManager.getValues().forEach(planetManager::shutdownPlanet);
 
         try {
             rabbitManager.shutdown();
@@ -283,6 +286,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
         this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
+        this.petTypeConfigManager = new PetTypeConfigManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -311,7 +315,8 @@ public final class MLPSkyblock extends JavaPlugin {
             try {
                 final String queueName = serverId + ".events";
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
-                // FIXME will the localEventBus be posting async?? Might need to be?
+                // FIXME will the localEventBus be posting async?? It maybe should? Not 100% sure
+                //   but in some listeners we do blocking calls, so async might be nice
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {
@@ -347,9 +352,9 @@ public final class MLPSkyblock extends JavaPlugin {
         this.sounds.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
-        this.shopConfigManager.loadAction(true);
-        this.inventoryConfigManager.loadAction(true);
-        this.skillManager.loadAction(true);
+        this.shopConfigManager.loadFilesAction();
+        this.inventoryConfigManager.loadFilesAction();
+        this.skillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
@@ -360,8 +365,9 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-//            this.leaderboardManager.loadAction();
-//            this.leaderboardHologramManager.loadAction(false);
+            this.leaderboardManager.loadAction();
+            this.leaderboardHologramManager.loadAction(false);
+            this.petTypeConfigManager.loadFilesAction();
         }));
     }
 

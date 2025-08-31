@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.pet.entity;
+package gg.mylittleplanet.skyblock.player.pet.entity;
 
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
@@ -23,6 +23,7 @@ public class PetEntity {
             entity.setBaby();
             entity.setInvisible(true);
             entity.setCollidable(false);
+            entity.setRemoveWhenFarAway(false);
             // important because otherwise the entity just wants to face south
             // https://www.spigotmc.org/threads/direction-yaw-and-pitch-not-working.50972/
             entity.setBodyYaw(location.getYaw());

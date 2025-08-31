@@ -2,13 +2,10 @@ package gg.mylittleplanet.skyblock;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.pet.config.PetConfig;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import org.bukkit.Material;
+import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 
 @MLPCommand
 public class TestCommand extends CommandAPICommand {
@@ -37,8 +34,8 @@ public class TestCommand extends CommandAPICommand {
 
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 
-            final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
-            //sender.getInventory().addItem(PetConfig.PET_EGG_ITEM.getItemStack());
+            //final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
+            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
         });
     }
 }

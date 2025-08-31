@@ -16,11 +16,6 @@ public class ShopArgument extends CustomArgument<ShopConfig, String> {
 
     public ShopArgument() {
         super(new StringArgument("shop"), info -> {
-            if (!(info.sender() instanceof Player player))
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_COMMAND_ONLY.getValue()
-                ));
-
             final ShopConfigManager shopConfigManager = INSTANCE.getShopConfigManager();
 
             final String shopName = info.input();
@@ -28,7 +23,8 @@ public class ShopArgument extends CustomArgument<ShopConfig, String> {
             return shopConfigManager.getOrThrow(
                     shopName,
                     () -> {
-                        INSTANCE.getSounds().get("invalid-shop-name").play(player);
+                        if (info.sender() instanceof Player player)
+                            INSTANCE.getSounds().get("shop-name-invalid").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                                 MLPMessages.SHOP_NAME_INVALID.getValue(),
                                 Placeholder.parsed("shop_name", shopName)
@@ -38,7 +34,7 @@ public class ShopArgument extends CustomArgument<ShopConfig, String> {
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getShopConfigManager().getKeys())
-        );
+                INSTANCE.getShopConfigManager().getKeys()
+        ));
     }
 }

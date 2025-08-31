@@ -9,6 +9,7 @@ planet-creation-success: "<green>Your planet has been successfully created! You 
 planet-template-not-found: "<red>The specified planet template was not found. Please check the template name and try again."
 planet-no-coop: "<red>You are not a member of any planet. You need to be invited as a planet member first."
 planet-already-exists: "<red>You already have a planet created!"
+planet-not-your-planet: "<red>This is not your planet and thus you cannot perform this action!"
 not-on-planet: "<red>You are not currently on your planet! Please go to your planet first to perform this action."
 planet-home-set: "<green>Planet's public planet warp has been set at <x> <y> <z>! Other players can now warp to your planet using the /planet warp <planet_owner> command."
 planet-home-set-notify-members: "<green><player> has set a new public warp for the planet at <x> <y> <z>!"
@@ -74,6 +75,12 @@ planet-bank-limit-exceeded: "<red>Deposit failed! The planet's bank cannot excee
 planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
 
 planet-pet-egg-place-on-planet: "<red>Pet eggs can only be placed on your planet!"
+planet-egg-already-placed-there: "<red>There is already a pet egg placed at this location!"
+planet-pet-egg-invalid-placement: "<red>Pet eggs can only be placed on solid blocks!"
+planet-pet-egg-cannot-break-block-below: "<red>You cannot break the block below a pet egg!"
+planet-pet-egg-pickup-inventory-full: "<red>Your inventory is full! Please make sure to have an empty slot before picking up the pet egg."
+planet-pet-egg-pickup-success: "<green>You have successfully picked up the <pet_display> pet egg! It has been added to your inventory."
+pet-type-invalid: "<red>Invalid pet type! Please check the available pet types and try again."
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
@@ -94,7 +101,7 @@ player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
 
-invalid-shop-name: "<red><shop_name> not found!"
+shop-name-invalid: "<red><shop_name> not found!"
 
 auction-type-filter: "<yellow>Type to filter items."
 auction-no-items-to-claim: "<red>No items available to claim!"

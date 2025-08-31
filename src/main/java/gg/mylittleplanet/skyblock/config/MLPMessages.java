@@ -28,6 +28,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>(CONFIG_FILE, "planet-template-not-found");
     public static final ConfigProperty<String> PLANET_NO_COOP = new ConfigProperty<>(CONFIG_FILE, "planet-no-coop");
     public static final ConfigProperty<String> PLANET_ALREADY_EXISTS = new ConfigProperty<>(CONFIG_FILE, "planet-already-exists");
+    public static final ConfigProperty<String> PLANET_NOT_YOUR_PLANET = new ConfigProperty<>(CONFIG_FILE, "planet-not-your-planet");
     public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>(CONFIG_FILE, "not-on-planet");
     public static final ConfigProperty<String> PLANET_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "planet-home-set");
     public static final ConfigProperty<String> PLANET_HOME_SET_NOTIFY_MEMBERS = new ConfigProperty<>(CONFIG_FILE, "planet-home-set-notify-members");
@@ -93,6 +94,12 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_SKILL_LEVEL_UP = new ConfigProperty<>(CONFIG_FILE, "planet-skill-level-up");
 
     public static final ConfigProperty<String> PLANET_PET_EGG_PLACE_ON_PLANET = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-place-on-planet");
+    public static final ConfigProperty<String> PLANET_EGG_ALREADY_PLACED_THERE = new ConfigProperty<>(CONFIG_FILE, "planet-egg-already-placed-there");
+    public static final ConfigProperty<String> PLANET_PET_EGG_INVALID_PLACEMENT = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-invalid-placement");
+    public static final ConfigProperty<String> PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-cannot-break-block-below");
+    public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_INVENTORY_FULL = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-pickup-inventory-full");
+    public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-pickup-success");
+    public static final ConfigProperty<String> PET_TYPE_INVALID = new ConfigProperty<>(CONFIG_FILE, "pet-type-invalid");
 
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");

@@ -256,9 +256,9 @@ public class PlanetCommand extends CommandAPICommand {
                                 return;
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID planetId = playerManager.getPlayerIdByName(targetName);
+                                final UUID targetPlayerId = playerManager.getPlayerIdByName(targetName);
                                 // player doesn't have a planet created yet
-                                if (planetId == null) {
+                                if (targetPlayerId == null) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLAYER_PLANET_NOT_FOUND.getValue(),
                                             Placeholder.parsed("player", targetName)
@@ -266,6 +266,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     sounds.get("player-planet-not-found").play(sender);
                                     return;
                                 }
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(targetPlayerId);
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -873,9 +874,9 @@ public class PlanetCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                // FIXME is called sync!!! maybe other guis as well
+                                final PlanetMembersGUI gui = new PlanetMembersGUI(planetData);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
-                                        new PlanetMembersGUI(planetData).show(sender)
+                                        gui.show(sender)
                                 ));
                             }));
                         })

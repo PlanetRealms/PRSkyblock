@@ -52,7 +52,9 @@ dependencies {
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
     implementation("org.reflections:reflections:0.10.2")
-    implementation("com.github.unldenis.holoeasy:holoeasy-core:5.0.0-rc.1")
+    // implementation("com.github.unldenis.holoeasy:holoeasy-core:5.0.0-rc.1")
+    // local
+    implementation("org.holoeasy:holoeasy-core:5.0.0-rc.2")
 
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")

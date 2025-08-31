@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.listener;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -15,6 +17,7 @@ import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.data.Ageable;
@@ -23,6 +26,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -35,10 +40,18 @@ public class PlayerPlanetBreakBlockListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onBreakBlock(BlockBreakEvent event) {
         final Player player = event.getPlayer();
+        final UUID playerId = player.getUniqueId();
 
         final World playerWorld = player.getWorld();
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet == null) return;
+
+        if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.getValue()));
+            MLPSkyblock.INSTANCE.getSounds().get("planet-not-your-planet").play(player);
+            event.setCancelled(true);
+            return;
+        }
 
         final PlanetData planetData = planet.getPlanetData();
         if (!PlanetMemberPermissionCheck.passPermissionCheck(
@@ -50,9 +63,11 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
-        final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-
-        if (!new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, event.getBlock()).callEvent()) return;
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
+        if (!new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, event.getBlock()).callEvent()) {
+            event.setCancelled(true);
+            return;
+        }
 
         final Material material = event.getBlock().getType();
         final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());

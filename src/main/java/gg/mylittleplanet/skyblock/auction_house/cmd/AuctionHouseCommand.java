@@ -34,17 +34,24 @@ public class AuctionHouseCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("sell")
                         .withArguments(
                                 new FormattedLongArgument("price")
-                        ).executesPlayer(this::onSell))
+                        )
+                        .executesPlayer(this::onSell)
+                )
                 .withSubcommand(new CommandAPICommand("bin")
-                        .executesPlayer(this::onBin))
+                        .executesPlayer(this::onBin)
+                )
                 .withSubcommand(new CommandAPICommand("search")
                         .withArguments(
                                 new StringArgument("filter")
-                        ).executesPlayer(this::onFilter))
+                        )
+                        .executesPlayer(this::onFilter)
+                )
                 .withSubcommand(new CommandAPICommand("history")
                         .withOptionalArguments(
                                 new StringArgument("filter")
-                        ).executesPlayer(this::onHistory));
+                        )
+                        .executesPlayer(this::onHistory)
+                );
     }
 
     private void onHistory(Player player, CommandArguments args) {
@@ -52,7 +59,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
         final String filter = args.getOptionalByClass(0, String.class).orElse(null);
 
         new AuctionHistoryGUI(mlpPlayer, filter).show(player);
-     }
+    }
 
     private void onFilter(Player player, CommandArguments args) {
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());

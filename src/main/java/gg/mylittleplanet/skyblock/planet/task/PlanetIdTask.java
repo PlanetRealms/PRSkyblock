@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
  * When the task completes, it removes itself from the PlanetTaskScheduler's tracking map.
  */
 @RequiredArgsConstructor
-public class PlanetIdTask implements Task {
+class PlanetIdTask implements Task {
     private final PlanetTaskScheduler planetScheduler;
     private final String taskId;
     private final Task task;

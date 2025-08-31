@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.pet.entity.goal.impl;
+package gg.mylittleplanet.skyblock.player.pet.entity.goal.impl;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -60,7 +60,6 @@ public class PetSleepGoal implements Goal<@NotNull Mob> {
     @Override
     public void stop() {
         animationHandler.stopAnimation("sleeping");
-        System.out.println("STOP SLEEPING");
 
         // When we stop sleeping, play the looking around animation
         // to create a more natural transition to being awake
