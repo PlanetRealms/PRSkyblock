@@ -324,7 +324,6 @@ public class PlanetData {
         this.cropsGrowthSpeedUpgrade = cropsGrowthSpeedUpgrade;
 
         this.postRemoteChange();
-        // FIXME this is wrrooong
         new PlanetCropsGrowthSpeedUpdateEvent(this).callEvent();
     }
 

@@ -31,7 +31,7 @@ public class RemotePlanetPlayerUpgradeCropsGrowthSpeedListener implements EventS
                 runMemberActionsAfterCropsGrowthSpeedUpgrade(playerId, RemotePlanetData.of(planetData));
             });
             return;
-    }
+        }
 
         final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
         runMemberActionsAfterCropsGrowthSpeedUpgrade(playerId, remotePlanetData);
