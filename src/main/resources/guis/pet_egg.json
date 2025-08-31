@@ -1,0 +1,52 @@
+{
+  "title": "<green>Pet Egg GUI",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "hatched": {
+      "slot": 12,
+      "itemBuilder": {
+        "material": "GREEN_WOOL",
+        "display": "<green>The egg is hatched!",
+        "lore": [
+          "",
+          "<gray>Click to get your new pet!",
+          ""
+        ]
+      }
+    },
+    "not_hatched": {
+      "slot": 12,
+      "itemBuilder": {
+        "material": "YELLOW_WOOL",
+        "display": "<yellow>The egg is not hatched yet.",
+        "lore": [
+          "",
+          "<gray>Hatch time remaining: <gold><time>",
+          ""
+        ]
+      }
+    },
+    "take_out": {
+      "slot": 14,
+      "itemBuilder": {
+        "material": "RED_WOOL",
+        "display": "<red>Take out the egg",
+        "lore": [
+          "<gray>This makes it possible to place",
+          "<gray>the egg elsewhere but",
+          "<gray>it <red><bold>resets</bold></red> the hatch time!"
+        ]
+      }
+    }
+  }
+}

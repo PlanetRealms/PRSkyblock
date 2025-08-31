@@ -18,7 +18,8 @@ public class PetTypeConfigManager extends SavingDataFilesMapManager<String, PetT
                 gson,
                 new File(plugin.getDataFolder(), "pet/types"),
                 PetTypeConfig.class,
-                List.of("alien.json")
+                List.of("alien.json"),
+                false
         );
     }
 }

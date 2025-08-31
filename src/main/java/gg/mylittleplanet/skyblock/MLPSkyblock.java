@@ -190,10 +190,17 @@ public final class MLPSkyblock extends JavaPlugin {
         new Test();
 
         new MLPPlaceholderHook().register();
+
+        // FIXME when loading planet on game1 and then directly going to game2 and trying to do /planet go
+        //   an exception is thrown
+
+        // FIXME kicks should kick from the whole network, not only one game server
     }
 
     @Override
     public void onDisable() {
+        // FIXME when one server shutsdown it seems like other servers still think it hosts the planet?
+        //   because the next time it starts and I do /planet go I still go to there
         Bukkit.getServicesManager().unregister(Economy.class, economy);
 
         this.saveData();

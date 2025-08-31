@@ -53,8 +53,8 @@ dependencies {
 
     implementation("org.reflections:reflections:0.10.2")
     // implementation("com.github.unldenis.holoeasy:holoeasy-core:5.0.0-rc.1")
-    // local
-    implementation("org.holoeasy:holoeasy-core:5.0.0-rc.2")
+    // use fork instead for the meantime until the PR is merged
+    implementation("com.github.ThomasWega.holoeasy:holoeasy-core:master-SNAPSHOT")
 
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")

@@ -1,0 +1,109 @@
+package gg.mylittleplanet.skyblock.player.pet.egg.gui;
+
+import gg.mylittleplanet.IF.pane.Pane;
+import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.TimeUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+public class PetEggGUI extends ConfigChestInventory {
+    private final StaticPane takePane;
+    private final StaticPane cancelPane;
+    private final @NotNull PetEggInstance petEggInstance;
+
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPSounds sounds = INSTANCE.getSounds();
+    private boolean wasHatched;
+
+    public PetEggGUI(@NotNull PetEggInstance petEggInstance) {
+        super("pet_egg");
+        this.takePane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
+        this.cancelPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
+        this.petEggInstance = petEggInstance;
+        this.wasHatched = petEggInstance.isHatched();
+    }
+
+    public void reload() {
+        if (!wasHatched) {
+            this.takePane.clear();
+            this.update();
+            wasHatched = petEggInstance.isHatched();
+        }
+    }
+
+    @Override
+    protected void fill() {
+        final boolean hatched = petEggInstance.isHatched();
+
+        if (hatched)
+            this.setButton(takePane, "hatched", new TagResolver[0], event -> {
+                final HumanEntity clicker = event.getWhoClicked();
+                event.setCancelled(true);
+                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                    final PlayerPet playerPet = PlayerPet.getRandomPet();
+
+                    final ItemStack petItem = playerPet.getTypeConfig().item().build();
+                    if (!clicker.getInventory().addItem(petItem).isEmpty()) {
+                        clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.getValue()));
+                        sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
+                        return;
+                    }
+
+                    petEggInstance.remove();
+
+                    clicker.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.getValue(),
+                            Placeholder.component("pet_display", ColorUtils.color(playerPet.getTypeConfig().display()))
+                    ));
+                    sounds.get("planet-pet-egg-pickup-success").play(clicker);
+                }));
+            });
+        else this.setHatchingButton();
+
+        this.setButton(cancelPane, "take_out", new TagResolver[0], event -> {
+            final Player clicker = (Player) event.getWhoClicked();
+
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                event.setCancelled(true);
+                clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                petEggInstance.remove();
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "adminpet egg give " + clicker.getName());
+            }));
+        });
+
+        this.addPane(takePane);
+        this.addPane(cancelPane);
+    }
+
+    private void setHatchingButton() {
+        this.setButton(
+                takePane,
+                "not_hatched",
+                new TagResolver[]{
+                        Placeholder.parsed(
+                                "time",
+                                TimeUtils.formatTime((petEggInstance.getPetEgg().hatchTimestamp() - System.currentTimeMillis()) / 1000)
+                        )
+                },
+                event -> event.setCancelled(true)
+        );
+    }
+}

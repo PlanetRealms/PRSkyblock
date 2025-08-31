@@ -19,7 +19,8 @@ public class SkillManager extends SavingDataFilesMapManager<SkillType, SkillConf
                 gson,
                 new File(plugin.getDataFolder(), "planet/skills"),
                 SkillConfig.class,
-                Arrays.stream(SkillType.values()).map(type -> type.name().toLowerCase()).toList()
+                Arrays.stream(SkillType.values()).map(type -> type.name().toLowerCase() + ".json").toList(),
+                true
         );
     }
 

@@ -64,7 +64,7 @@ public class PlanetInstance {
     public void shutdown() {
         System.out.println("SHUTDOWN PLANET");
         this.planetScheduler.cancelAllTasks();
-        this.spawnedPetEggs.forEach(PetEggInstance::kill);
+        Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
     }
 
     public @NotNull PlanetData getPlanetData() {

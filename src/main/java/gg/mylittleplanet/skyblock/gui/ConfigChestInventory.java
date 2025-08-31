@@ -5,19 +5,25 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.PatternPane;
+import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Pattern;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Consumer;
 
 public abstract class ConfigChestInventory extends ChestGui {
 
     protected final @NotNull InventoryConfig config;
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
+
     public ConfigChestInventory(@NotNull InventoryConfig config, @NotNull TagResolver... resolvers) {
         super(config.pattern().length, ComponentHolder.of(ColorUtils.color(config.title(), resolvers)));
         this.config = config;
@@ -34,17 +40,19 @@ public abstract class ConfigChestInventory extends ChestGui {
         }
 
         this.mask = new Mask(maskArray);
+
+        this.addPane(this.patternPane);
     }
 
     public ConfigChestInventory(@NotNull String configName) {
-        this(MLPSkyblock.INSTANCE.getInventoryConfigManager().get(configName));
+        this(MLPSkyblock.INSTANCE.getInventoryConfigManager().getOrThrow(configName));
     }
 
     public ConfigChestInventory(@NotNull String configName, @NotNull TagResolver... resolver) {
-        this(MLPSkyblock.INSTANCE.getInventoryConfigManager().get(configName), resolver);
+        this(MLPSkyblock.INSTANCE.getInventoryConfigManager().getOrThrow(configName), resolver);
     }
 
-    private void initialize() {
+    protected void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         this.config.buttonMappings().forEach((key, value) ->
@@ -55,8 +63,6 @@ public abstract class ConfigChestInventory extends ChestGui {
         );
 
         this.fill();
-
-        this.addPane(this.patternPane);
     }
 
     protected abstract void fill();
@@ -66,5 +72,21 @@ public abstract class ConfigChestInventory extends ChestGui {
         this.initialize();
 
         super.show(humanEntity);
+    }
+
+    protected void setButton(@NotNull StaticPane pane,
+                             @NotNull String buttonName,
+                             @NotNull TagResolver[] tagResolvers,
+                             @NotNull Consumer<@NotNull InventoryClickEvent> consumer) {
+        final InventoryConfig.InventoryItem button = this.config.items().get(buttonName);
+        pane.addItem(new GuiItem(button.itemBuilder().clone()
+                        .setTagResolvers(tagResolvers)
+                        .builder()
+                        .hideFlags()
+                        .build(),
+                        consumer
+                ),
+                Slot.fromIndex(button.slot())
+        );
     }
 }

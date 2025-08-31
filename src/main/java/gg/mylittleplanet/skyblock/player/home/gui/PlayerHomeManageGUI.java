@@ -16,13 +16,11 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.function.Consumer;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -45,14 +43,14 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
 
     @Override
     protected void fill() {
-        this.setItem("delete", event -> {
+        this.setButton(this.pane, "delete", new TagResolver[0], event -> {
             final HumanEntity clicker = event.getWhoClicked();
 
             player.getHomes().remove(home);
             new PlayerHomesGUI(player, clicker).show(clicker);
         });
 
-        this.setItem("rename", event -> {
+        this.setButton(this.pane, "rename", new TagResolver[0], event -> {
             final Player clicker = (Player) event.getWhoClicked();
 
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
@@ -107,19 +105,11 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomeIconPickerGUI(player, home).show(clicker)));
         }), Slot.fromIndex(button.slot()));
 
-        this.setItem("back", event -> {
+        this.setButton(this.pane, "back", new TagResolver[0],event -> {
             final HumanEntity clicker = event.getWhoClicked();
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomesGUI(player, clicker).show(clicker)));
         });
 
         this.addPane(pane);
-    }
-
-    private void setItem(@NotNull String buttonName, @NotNull Consumer<@NotNull InventoryClickEvent> consumer) {
-        final InventoryConfig.InventoryItem button = this.config.items().get(buttonName);
-        this.pane.addItem(new GuiItem(button.itemBuilder().clone()
-                .builder()
-                .hideFlags()
-                .build(), consumer), Slot.fromIndex(button.slot()));
     }
 }

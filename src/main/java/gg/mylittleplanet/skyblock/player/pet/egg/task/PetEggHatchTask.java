@@ -30,6 +30,8 @@ public class PetEggHatchTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        planetInstance.getSpawnedPetEggs().forEach(PetEggInstance::update);
+        planetInstance.getSpawnedPetEggs().stream()
+                .filter(petEggInstance -> !petEggInstance.isKilled())
+                .forEach(PetEggInstance::update);
     }
 }

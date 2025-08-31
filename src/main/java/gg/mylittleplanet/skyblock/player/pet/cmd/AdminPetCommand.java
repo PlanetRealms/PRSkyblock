@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
@@ -17,12 +18,14 @@ public class AdminPetCommand extends CommandAPICommand {
                 .withSubcommand(new CommandAPICommand("egg")
                         .withSubcommand(new CommandAPICommand("give")
                                 .withArguments(
-                                        new PlayerArgument("player")
+                                        new PlayerArgument("player"),
+                                        new IntegerArgument("amount").setOptional(true)
                                 )
-                                .executesPlayer((sender, args) -> {
+                                .executes((sender, args) -> {
                                     final Player player = args.getUnchecked(0);
+                                    final int amount = args.getOptionalByClass(1, int.class).orElse(1);
 
-                                    if (!player.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack()).isEmpty()) {
+                                    if (!player.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack(amount)).isEmpty()) {
                                         // FIXME what to do if inv is full? should it maybe drop?
                                         sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
                                         return;
