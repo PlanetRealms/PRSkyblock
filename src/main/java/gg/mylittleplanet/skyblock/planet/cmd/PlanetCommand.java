@@ -26,6 +26,7 @@ import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUI;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.points.gui.PlanetPointsGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
@@ -1202,6 +1203,34 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         new PlanetHistoryGUI(remotePlanetData).show(sender)
+                                ));
+                            }));
+                        }))
+                .withSubcommand(new CommandAPICommand("points")
+                        .executesPlayer((sender, args) -> {
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-points-gui-open", 1500))
+                                return;
+
+                            this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final UUID planetId = this.playerManager.getPlanetIdForPlayer(sender.getUniqueId());
+                                final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
+
+                                RemotePlanetData remotePlanetData;
+                                if (targetServer != null) {
+                                    remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                } else {
+                                    final PlanetData planetData = this.planetDataManager.get(planetId);
+                                    if (planetData == null) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
+
+                                    remotePlanetData = RemotePlanetData.of(planetData);
+                                }
+
+                                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                        new PlanetPointsGUI(remotePlanetData).show(sender)
                                 ));
                             }));
                         }));
