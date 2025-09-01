@@ -321,8 +321,7 @@ public final class MLPSkyblock extends JavaPlugin {
             try {
                 final String queueName = serverId + ".events";
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
-                // FIXME will the localEventBus be posting async?? It maybe should? Not 100% sure
-                //   but in some listeners we do blocking calls, so async might be nice
+                // all events will also be run asynchronously in their respective listeners
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {
