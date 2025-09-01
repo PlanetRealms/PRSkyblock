@@ -73,6 +73,7 @@ public class PlanetData {
     private @NotNull HashSet<@NotNull PetEgg> petEggs;
     private @NotNull HashSet<@NotNull PlanetOreGenerator> oreGenerators;
     private int oreGeneratorSlots;
+    private int purchasedPointsToday;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;

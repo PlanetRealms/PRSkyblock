@@ -13,7 +13,6 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -25,6 +24,8 @@ public class PlanetPoints {
     @Indexed(value = IndexDirection.DESC)
     @Getter
     private int totalPoints;
+    @Getter
+    private int bonusPoints;
 
     public PlanetPoints() {
         this.sources = new HashMap<>();
@@ -66,9 +67,14 @@ public class PlanetPoints {
     }
 
     public int calculateTotalPoints() {
-        return sources.values().stream()
+        return this.bonusPoints + this.sources.values().stream()
                 .mapToInt(PlanetPointsSource::getTotalPoints)
                 .sum();
+    }
+
+    public void addBonusPoints(int points) {
+        this.bonusPoints += points;
+        this.totalPoints += points;
     }
 
     public @NotNull PlanetPointsSource<?> getSource(@NotNull PlanetPointsSourceType source) {

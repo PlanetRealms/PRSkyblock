@@ -43,6 +43,7 @@ public final class RemotePlanetData {
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
+    private final int purchasedPointsToday;
     private final @NotNull PlanetSettings settings;
 
     public @NotNull PlanetConfig getPlanetConfig() {
@@ -78,12 +79,13 @@ public final class RemotePlanetData {
                 planetData.getPoints(),
                 planetData.getBoosters(),
                 planetData.getSeasonalData(),
+                planetData.getPurchasedPointsToday(),
                 planetData.getSettings()
         );
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
+    public @NotNull Set<@NotNull UUID> getMemberUUIDs(boolean includeOwner) {
         if (includeOwner) {
             final Set<UUID> allMembers = new HashSet<>(members.keySet());
             allMembers.add(planetId); // Include the owner
