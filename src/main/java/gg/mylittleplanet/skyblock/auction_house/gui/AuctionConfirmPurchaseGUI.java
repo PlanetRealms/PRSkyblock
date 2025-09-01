@@ -16,6 +16,7 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -23,6 +24,8 @@ import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -62,7 +65,9 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                     player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                             ));
 
-                            if (player.getInventory().firstEmpty() == -1) {
+                            final PlayerInventory inventory = player.getInventory();
+                            final ItemStack itemStack = this.item.getItemStack();
+                            if (!InvUtils.canFit(inventory, itemStack)) {
                                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
                                 return;
                             }
@@ -83,7 +88,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                             INSTANCE.getAuctionHouseManager().removeItemAsync(this.item, result -> {
                                 if (result) {
                                     economyType.withdraw(player.getUniqueId(), price);
-                                    player.getInventory().addItem(this.item.getItemStack());
+                                    inventory.addItem(itemStack);
                                     player.sendMessage(ColorUtils.color(
                                             MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
                                             Placeholder.parsed("price", this.item.getFormattedPrice()),

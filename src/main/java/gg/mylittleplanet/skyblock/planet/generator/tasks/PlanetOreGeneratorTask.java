@@ -3,8 +3,7 @@ package gg.mylittleplanet.skyblock.planet.generator.tasks;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGeneratorInstance;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -32,9 +31,8 @@ public class PlanetOreGeneratorTask extends AbstractTask {
     @Override
     public void execute(@NotNull TaskContext taskContext) {
         this.planetManager.getValues().stream()
-                .map(PlanetInstance::getPlanetData)
-                .map(PlanetData::getOreGenerators)
+                .map(PlanetInstance::getActiveOreGenerators)
                 .flatMap(Collection::stream)
-                .forEach(PlanetOreGenerator::update);
+                .forEach(PlanetOreGeneratorInstance::update);
     }
 }

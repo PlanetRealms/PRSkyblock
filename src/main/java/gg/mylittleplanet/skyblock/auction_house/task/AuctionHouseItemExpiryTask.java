@@ -33,6 +33,7 @@ public class AuctionHouseItemExpiryTask extends AbstractTask {
         return TaskConfiguration.builder()
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.SECONDS)
+                .async(true)
                 .build();
     }
 

@@ -1,13 +1,17 @@
 package gg.mylittleplanet.skyblock.trade.remote;
 
+import com.google.gson.annotations.JsonAdapter;
+import gg.mylittleplanet.toolkit.json.adapter.ItemStackAdapter;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 import java.util.UUID;
 
-public record RemoteItemStack(@NotNull UUID uniqueId,
-                              @NotNull ItemStack itemStack) {
+public record RemoteItemStack(
+        @NotNull UUID uniqueId,
+        @JsonAdapter(ItemStackAdapter.class) @NotNull ItemStack itemStack
+) {
 
     @Override
     public boolean equals(Object object) {

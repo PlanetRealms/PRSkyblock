@@ -10,6 +10,8 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGeneratorInstance;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
@@ -48,6 +50,7 @@ public class PlanetInstance {
     private final @NotNull UUID planetId;
     private final @NotNull PlanetTaskScheduler planetScheduler;
     private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = new HashSet<>();
+    private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = new HashSet<>();
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -57,7 +60,11 @@ public class PlanetInstance {
     }
 
     public void onLoad() {
-        this.getPlanetData().getPetEggs().forEach(this::spawnPetEgg);
+        final PlanetData planetData = this.getPlanetData();
+
+        planetData.getPetEggs().forEach(this::spawnPetEgg);
+        planetData.getOreGenerators().forEach(this::activateGenerator);
+
         PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
     }
 
@@ -65,6 +72,7 @@ public class PlanetInstance {
         System.out.println("SHUTDOWN PLANET");
         this.planetScheduler.cancelAllTasks();
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
+        Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
     }
 
     public @NotNull PlanetData getPlanetData() {
@@ -171,6 +179,11 @@ public class PlanetInstance {
         spawnedPetEggs.add(instance);
     }
 
+    public void activateGenerator(@NotNull PlanetOreGenerator generator) {
+        final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
+        this.activeOreGenerators.add(instance);
+    }
+
     public void addNewPetEgg(@NotNull PetEgg petEgg) {
         this.spawnPetEgg(petEgg);
 
@@ -178,5 +191,12 @@ public class PlanetInstance {
         final Set<PetEgg> petEggs = planetData.getPetEggs();
 
         petEggs.add(petEgg);
+    }
+
+    public void addNewGenerator(@NotNull PlanetOreGenerator generator) {
+        this.activateGenerator(generator);
+
+        final PlanetData planetData = this.getPlanetData();
+        planetData.getOreGenerators().add(generator);
     }
 }

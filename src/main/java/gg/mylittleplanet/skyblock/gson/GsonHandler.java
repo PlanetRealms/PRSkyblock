@@ -20,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 /**
@@ -42,6 +43,7 @@ public class GsonHandler {
                 .registerTypeHierarchyAdapter(Component.class, new ComponentAdapter())
                 .registerTypeAdapter(ConfigItemBuilder.class, new ConfigItemBuilderAdapter())
                 .registerTypeAdapter(Location.class, new LocationAdapter(false, false))
+                .registerTypeAdapter(DateTimeFormatter.class, new DateTimeFormatterAdapter())
                 .registerTypeHierarchyAdapter(Sign.class, new SignAdapter())
                 .registerTypeAdapter(ProtectedRegion.class, new WGRegionAdapter())
                 .registerTypeHierarchyAdapter(World.class, new WorldAdapter())
