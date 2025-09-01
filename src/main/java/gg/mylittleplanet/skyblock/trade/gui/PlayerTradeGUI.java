@@ -86,12 +86,8 @@ public class PlayerTradeGUI extends ChestGui {
             this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.getValue()));
             this.tradeManager.cancelTrade(trade);
 
-            this.trade.getItems().forEach(remoteItemStack ->
-                    player.getInventory().addItem(remoteItemStack.itemStack()).values()
-                            .forEach(itemStack ->
-                                    player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
-                            )
-            );
+            this.tradeManager.givePlayerItems(player, trade.getItems());
+
             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                     player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
             ));

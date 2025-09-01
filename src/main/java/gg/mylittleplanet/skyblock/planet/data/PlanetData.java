@@ -2,35 +2,38 @@ package gg.mylittleplanet.skyblock.planet.data;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
-import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
+import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
-import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
-import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
+import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -96,40 +99,28 @@ public class PlanetData {
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
         this.planetHomeLocation = planetHomeLocation;
-
-        // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        this.postRemoteChange();
     }
 
     public void addBooster(@NotNull Booster booster) {
         this.boosters.add(booster);
-
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        this.postRemoteChange();
     }
 
     public void removeBooster(@NotNull UUID boosterId) {
         final boolean result = this.boosters.removeIf(booster -> booster.getUuid().equals(boosterId));
-        if (result) {
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
-        }
+        if (result)
+            this.postRemoteChange();
     }
 
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
         points.addPoints(this, source, context);
-
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        this.postRemoteChange();
     }
 
     public void setSizeUpgrade(int sizeUpgrade) {
         this.sizeUpgrade = sizeUpgrade;
-
-        // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        this.postRemoteChange();
     }
 
     @SuppressWarnings("unchecked")
@@ -177,30 +168,60 @@ public class PlanetData {
         );
     }
 
-    public void addItemToBin(@NotNull BinnedItem item) {
-        final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    /**
+     * Adds items to the binned items list with an expiration time based on the planet's bin configuration.
+     * @param itemStacks The item stacks to add to the bin.
+     * @implNote Should be run asynchronously to avoid blocking the main thread.
+     * @see #addItemsToBin(BinnedItem...)
+     */
+    public void addItemsToBin(@NotNull ItemStack @NotNull ... itemStacks) {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final PlanetBinConfig planetBinConfig = planetConfig.bin();
 
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            PlanetBinGUI.filterBinnedItems(this);
+        this.addItemsToBin(Arrays.stream(itemStacks)
+                .map(itemStack -> new BinnedItem(
+                        itemStack,
+                        System.currentTimeMillis() + planetBinConfig.getItemExpiryMillis()
+                ))
+                .toArray(BinnedItem[]::new)
+        );
+    }
 
-            synchronized (binnedItemsLock) {
-                if (binnedItems.size() >= MAX_BINNED_ITEMS) {
-                    // Sort by expiration timestamp in descending order (most recent first)
-                    List<BinnedItem> sortedItems = new ArrayList<>(binnedItems);
-                    sortedItems.sort(Comparator.comparingLong(BinnedItem::expiration).reversed());
+    /**
+     * Adds items to the binned items list, ensuring that the total number of items does not exceed the maximum limit.
+     * If adding the new items would exceed the limit, the oldest items are removed first.
+     * This method is synchronized to ensure thread safety when accessing the binned items list.
+     * @param items The items to add to the bin.
+     * @implNote Should be run asynchronously to avoid blocking the main thread.
+     */
+    public void addItemsToBin(@NotNull BinnedItem @NotNull ... items) {
+        this.filterBinnedItems();
 
-                    // Calculate how many items to remove
-                    int itemsToRemove = binnedItems.size() - MAX_BINNED_ITEMS + 1;
+        synchronized (binnedItemsLock) {
+            int totalNeeded = binnedItems.size() + items.length;
+            if (totalNeeded > MAX_BINNED_ITEMS) {
+                // Sort by expiration timestamp in ascending order (oldest first)
+                binnedItems.sort(Comparator.comparingLong(BinnedItem::expiration));
 
-                    // Remove the items with the most recent expiration dates
-                    for (int i = 0; i < itemsToRemove; i++) {
-                        binnedItems.remove(sortedItems.get(i));
-                    }
-                }
-
-                binnedItems.add(item);
+                int itemsToRemove = totalNeeded - MAX_BINNED_ITEMS;
+                binnedItems.subList(0, itemsToRemove).clear();
             }
-        }));
+
+            Collections.addAll(binnedItems, items);
+        }
+
+        this.postRemoteChange();
+    }
+
+    /**
+     * Removes expired items from the binned items list.
+     * This method is synchronized to ensure thread safety when accessing the binned items list.
+     * @implNote Should be run asynchronously to avoid blocking the main thread.
+     */
+    public void filterBinnedItems() {
+        synchronized (binnedItemsLock) {
+            binnedItems.removeIf(BinnedItem::isExpired);
+        }
     }
 
     public boolean withdrawFromBank(long amount) {
@@ -208,10 +229,7 @@ public class PlanetData {
 
         bankBalance -= amount;
 
-        // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
-
+        this.postRemoteChange();
         return true;
     }
 
@@ -220,10 +238,7 @@ public class PlanetData {
 
         bankBalance += amount;
 
-        // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
-
+        this.postRemoteChange();
         return true;
     }
 
@@ -240,10 +255,7 @@ public class PlanetData {
 
     public void setMemberLimitUpgrade(int memberLimitUpgrade) {
         this.memberLimitUpgrade = memberLimitUpgrade;
-
-        // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        this.postRemoteChange();
     }
 
     public void upgradeMemberLimit() {
@@ -271,10 +283,7 @@ public class PlanetData {
 
     public void setBankLimitUpgrade(int bankLimitUpgrade) {
         this.bankLimitUpgrade = bankLimitUpgrade;
-
-        // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+        this.postRemoteChange();
     }
 
     public void upgradeBankLimit() {
@@ -314,11 +323,8 @@ public class PlanetData {
     public void setCropsGrowthSpeedUpgrade(int cropsGrowthSpeedUpgrade) {
         this.cropsGrowthSpeedUpgrade = cropsGrowthSpeedUpgrade;
 
+        this.postRemoteChange();
         new PlanetCropsGrowthSpeedUpdateEvent(this).callEvent();
-
-        // Notify the remote event bus about the update
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 
     public void upgradeCropsGrowthSpeed() {
@@ -346,5 +352,11 @@ public class PlanetData {
         if (this == obj) return true;
         if (!(obj instanceof PlanetData that)) return false;
         return planetId.equals(that.planetId);
+    }
+
+    public void postRemoteChange() {
+        // Notify the remote event bus about the update
+        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
     }
 }

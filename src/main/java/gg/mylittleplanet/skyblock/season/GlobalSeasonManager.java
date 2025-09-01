@@ -60,7 +60,11 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
         // this kick is delayed so the remote servers don't pick up the kicked players
         this.taskScheduler.schedule(Tasks.later(INSTANCE, 20, ctx ->
                 Bukkit.getOnlinePlayers().forEach(player ->
-                        player.kick(ColorUtils.color(MLPMessages.SEASON_END_KICK.getValue()))
+                        INSTANCE.getPluginMessagingChannel().kickPlayer(
+                                player,
+                                player.getName(),
+                                ColorUtils.color(MLPMessages.SEASON_END_KICK.getValue())
+                        )
                 )
         ));
 

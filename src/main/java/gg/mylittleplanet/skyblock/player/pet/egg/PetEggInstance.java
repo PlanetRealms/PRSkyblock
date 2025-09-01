@@ -54,7 +54,6 @@ public class PetEggInstance {
                 .map(player -> player.getOpenInventory().getTopInventory())
                 .filter(inv -> inv.getHolder() instanceof PetEggGUI)
                 .map(inv -> (PetEggGUI) inv.getHolder())
-                .peek(inv -> System.out.println("Updating GUI for " + inv.getViewers()))
                 .forEach(petEggGUI ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                                 petEggGUI.reload()

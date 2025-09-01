@@ -13,7 +13,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutHomeSet;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerSetHomeEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerSetHomeEvent.class)
 public class RemotePlanetPlayerSetHomeListener implements EventSubscriber<RemotePlanetPlayerSetHomeEvent> {
     private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
 

@@ -3,12 +3,14 @@ package gg.mylittleplanet.skyblock.player.remote;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+@RequiredArgsConstructor
 public class RemotePlayerManager {
 
     public void setCurrency(@NotNull String targetServer, @NotNull UUID uuid, @NotNull MLPEconomyType economyType, long amount) {

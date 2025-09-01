@@ -80,7 +80,6 @@ planet-pet-egg-invalid-placement: "<red>Pet eggs can only be placed on solid blo
 planet-pet-egg-cannot-break-block-below: "<red>You cannot break the block below a pet egg!"
 planet-pet-egg-pickup-inventory-full: "<red>Your inventory is full! Please make sure to have an empty slot before picking up the pet egg."
 planet-pet-egg-pickup-success: "<green>You have successfully picked up the <pet_display> pet egg! It has been added to your inventory."
-pet-type-invalid: "<red>Invalid pet type! Please check the available pet types and try again."
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
@@ -100,6 +99,16 @@ unknown-player: "<red>Unknown player <player>"
 player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
+
+player-lost-items-expired: "<red>This lost item has already expired!"
+player-lost-items-deleted: "<green>This lost item has been successfully deleted from your lost items."
+player-lost-items-take-inv-full: "<red>Your inventory is full! Please make sure to have an empty slot before taking items from your lost items."
+player-lost-items-take-success: "<green>You have successfully taken the item from your lost items! It has been added to your inventory."
+player-lost-items-shift-click-to-clear: "<yellow>Shift-click to clear lost items"
+player-lost-items-already-empty: "<red>Your lost items are already empty!"
+player-lost-items-cleared: "<green>Your lost items have been successfully cleared! All items have been removed."
+player-lost-items-notify: "<yellow><item_count>x <item> has been added to your lost items. You can retrieve it using the /lostitems command or clicking <click:run_command:'/lostitems'><hover:show_text:'<green>Open Lost Items'>HERE</hover></click>"
+player-lost-items-not-empty-notify: "<yellow>You have <item_count> lost items. You can retrieve them using the /lostitems command or clicking <click:run_command:'/lostitems'><hover:show_text:'<green>Open Lost Items'>HERE</hover></click>"
 
 shop-name-invalid: "<red><shop_name> not found!"
 

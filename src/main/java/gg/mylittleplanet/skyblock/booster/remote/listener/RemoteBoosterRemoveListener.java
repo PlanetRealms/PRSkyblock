@@ -14,7 +14,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemoteBoosterRemoveEvent.class)
+@MLPRemoteListener(RemoteBoosterRemoveEvent.class)
 public class RemoteBoosterRemoveListener implements EventSubscriber<RemoteBoosterRemoveEvent> {
     private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

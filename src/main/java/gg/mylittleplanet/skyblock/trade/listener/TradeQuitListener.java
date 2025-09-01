@@ -22,11 +22,6 @@ public class TradeQuitListener implements Listener {
         final PlayerTrade trade = this.tradeManager.get(player.getUniqueId());
 
         this.tradeManager.cancelTrade(trade);
-        trade.getItems().forEach(remoteItemStack ->
-                player.getInventory().addItem(remoteItemStack.itemStack()).values()
-                        .forEach(itemStack ->
-                                player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
-                        )
-        );
+        this.tradeManager.givePlayerItems(player, trade.getItems());
     }
 }

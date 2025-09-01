@@ -6,7 +6,6 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -15,8 +14,8 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -40,9 +39,8 @@ public class AdminPlayerCommand extends CommandAPICommand {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final RemoteServerMessenger remoteServerMessenger = INSTANCE.getRemoteServerMessenger();
+    private final PluginMessagingChannel pluginMessagingChannel = INSTANCE.getPluginMessagingChannel();
     private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
-    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
     public AdminPlayerCommand() {
         super("adminplayer");
@@ -61,13 +59,13 @@ public class AdminPlayerCommand extends CommandAPICommand {
                                     return;
                                 }
 
-                                this.kickPlayer(sender, targetId, targetName);
+                                if (this.kickPlayer(sender, targetName)) return;
 
                                 final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                 if (planetMembers != null) {
                                     planetManager.getPlanetMembers(targetId, false).forEach(memberId -> {
                                         final String memberName = playerManager.getPlayerNameById(memberId);
-                                        this.kickPlayer(sender, memberId, memberName != null ? memberName : "Unknown Player");
+                                        this.kickPlayer(sender, memberName);
                                     });
                                 }
 
@@ -201,29 +199,19 @@ public class AdminPlayerCommand extends CommandAPICommand {
 
     }
 
-    private void kickPlayer(CommandSender sender, UUID targetId, String targetName) {
-        final String remotePlayerServer = playerManager.getServerByPlayerId(targetId);
-        if (remotePlayerServer != null && !remotePlayerServer.equals(INSTANCE.getServerId())) {
-            if (Bukkit.getOnlinePlayers().isEmpty()) {
-                sender.sendMessage(ColorUtils.color(
-                        "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
-                ));
-                return;
-            }
-            final Player anyPlayer = List.copyOf(Bukkit.getOnlinePlayers()).getFirst();
-            remoteServerMessenger.kickPlayer(
-                    anyPlayer,
-                    targetName,
-                    ColorUtils.color("<red>Your data has been purged")
-            );
-        } else {
-            final Player bukkitPlayer = Bukkit.getPlayer(targetId);
-            if (bukkitPlayer != null) {
-                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        // kick the player to make sure no additional data is saved or used
-                        bukkitPlayer.kick(ColorUtils.color("<red>Your planet data has been purged! Please rejoin to create a new planet."))
-                ));
-            }
+    private boolean kickPlayer(CommandSender sender, String targetName) {
+        if (Bukkit.getOnlinePlayers().isEmpty()) {
+            sender.sendMessage(ColorUtils.color(
+                    "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
+            ));
+            return false;
         }
+        final Player anyPlayer = List.copyOf(Bukkit.getOnlinePlayers()).getFirst();
+        pluginMessagingChannel.kickPlayer(
+                anyPlayer,
+                targetName,
+                ColorUtils.color("<red>Your data has been purged")
+        );
+        return true;
     }
 }

@@ -99,7 +99,6 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-cannot-break-block-below");
     public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_INVENTORY_FULL = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-pickup-inventory-full");
     public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "planet-pet-egg-pickup-success");
-    public static final ConfigProperty<String> PET_TYPE_INVALID = new ConfigProperty<>(CONFIG_FILE, "pet-type-invalid");
 
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");
@@ -118,6 +117,16 @@ public class MLPMessages {
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>(CONFIG_FILE, "unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>(CONFIG_FILE, "player-command-only");
+
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_EXPIRED = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-expired");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_DELETED = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-deleted");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_TAKE_INV_FULL = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-take-inv-full");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_TAKE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-take-success");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_SHIFT_CLICK_TO_CLEAR = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-shift-click-to-clear");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_ALREADY_EMPTY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-already-empty");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_CLEARED = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-cleared");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOTIFY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-notify");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-not-empty-notify");
 
     public static final ConfigProperty<String> SHOP_NAME_INVALID = new ConfigProperty<>(CONFIG_FILE, "shop-name-invalid");
 

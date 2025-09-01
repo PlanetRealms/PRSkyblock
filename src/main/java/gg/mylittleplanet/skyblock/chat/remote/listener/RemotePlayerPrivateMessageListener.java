@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.chat.remote.event.RemotePlayerPrivateMessageEv
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemotePlayerPrivateMessageEvent.class)
+@MLPRemoteListener(RemotePlayerPrivateMessageEvent.class)
 public class RemotePlayerPrivateMessageListener implements EventSubscriber<RemotePlayerPrivateMessageEvent> {
 
     @Override

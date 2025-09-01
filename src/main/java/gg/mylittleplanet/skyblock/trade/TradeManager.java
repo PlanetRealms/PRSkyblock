@@ -1,56 +1,56 @@
 package gg.mylittleplanet.skyblock.trade;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.skyblock.trade.remote.event.*;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
 import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 // Player -> Trade Map
 public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
+
+    private void postEvent(RemoteEvent remoteEvent, String playerServer) {
+        if (playerServer.equals(INSTANCE.getServerId()))
+            INSTANCE.getLocalEventBus().post(remoteEvent);
+        else
+            INSTANCE.getRemoteEventBus().postToServer(remoteEvent, playerServer);
+    }
 
     public void addItem(@NotNull PlayerTrade trade, @NotNull RemoteItemStack itemStack) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
         final RemotePlayerTradeItemAddEvent event = new RemotePlayerTradeItemAddEvent(info.playerId(), itemStack);
-        if (info.playerServer().equals(MLPSkyblock.INSTANCE.getServerId()))
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
-        else
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, info.playerServer());
+        this.postEvent(event, info.playerServer());
     }
 
     public void removeItem(@NotNull PlayerTrade trade, @NotNull RemoteItemStack itemStack) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
         final RemotePlayerTradeItemRemoveEvent event = new RemotePlayerTradeItemRemoveEvent(info.playerId(), itemStack.uniqueId());
-        if (info.playerServer().equals(MLPSkyblock.INSTANCE.getServerId()))
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
-        else
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, info.playerServer());
+        this.postEvent(event, info.playerServer());
     }
 
     public void setAccepted(@NotNull PlayerTrade trade) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
         final RemotePlayerTradeSetAcceptEvent event = new RemotePlayerTradeSetAcceptEvent(info.playerId(), trade.isLocalAccept());
-        if (info.playerServer().equals(MLPSkyblock.INSTANCE.getServerId()))
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
-        else
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, info.playerServer());
+        this.postEvent(event, info.playerServer());
     }
 
     public void tradeSuccess(@NotNull PlayerTrade trade) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
         final RemotePlayerTradeSuccessEvent event = new RemotePlayerTradeSuccessEvent(info.playerId());
-        if (info.playerServer().equals(MLPSkyblock.INSTANCE.getServerId()))
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
-        else
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, info.playerServer());
+        this.postEvent(event, info.playerServer());
     }
 
     public void cancelTrade(@NotNull PlayerTrade trade) {
@@ -58,18 +58,30 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
         final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(info.playerId());
-        if (info.playerServer().equals(MLPSkyblock.INSTANCE.getServerId()))
-            MLPSkyblock.INSTANCE.getLocalEventBus().post(event);
-        else
-            MLPSkyblock.INSTANCE.getRemoteEventBus().postToServer(event, info.playerServer());
+        this.postEvent(event, info.playerServer());
     }
 
     public void shutdown() {
-        this.getValues()
-                .forEach(trade -> {
-                    final Player player = trade.getPlayer();
-                    trade.getItems().forEach(remoteItemStack -> player.getInventory().addItem(remoteItemStack.itemStack()).values()
-                            .forEach(itemStack -> player.getWorld().dropItemNaturally(player.getLocation(), itemStack)));
-                });
+        this.getValues().forEach(trade ->
+                this.addTradeToLostItems(
+                        trade.getPlayer(),
+                        trade.getItems().stream()
+                                .map(RemoteItemStack::itemStack)
+                                .toList()
+                )
+        );
+    }
+
+    public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items) {
+        items.forEach(remoteItemStack -> {
+            final Collection<ItemStack> unAdded = player.getInventory().addItem(remoteItemStack.itemStack()).values();
+            if (!unAdded.isEmpty())
+                this.addTradeToLostItems(player, unAdded);
+        });
+    }
+
+    public void addTradeToLostItems(@NotNull Player player, @NotNull Collection<@NotNull ItemStack> items) {
+        final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+        mlpPlayer.addLostItems(items.toArray(ItemStack[]::new));
     }
 }

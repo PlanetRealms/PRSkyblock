@@ -74,7 +74,7 @@ public class PlayerPlanetListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerJoin(MLPPlayerJoinEvent event) {
-        final MLPPlayer mlpPlayer = event.getMlpPlayer();
+        final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
         final World playerWorld = player.getWorld();
 

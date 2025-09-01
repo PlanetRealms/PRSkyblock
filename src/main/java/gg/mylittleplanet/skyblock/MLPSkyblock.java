@@ -51,7 +51,6 @@ import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessage
 import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfigManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerMessenger;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
@@ -64,6 +63,7 @@ import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
+import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -94,7 +94,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
-// FIXME check if tasks which can be async are async and maybe use the tick balancer
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
@@ -129,7 +128,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetDataManager planetDataManager;
     private PlanetInvitesManager planetInvitesManager;
     private PlanetManager planetManager;
-    private RemoteServerMessenger remoteServerMessenger;
+    private PluginMessagingChannel pluginMessagingChannel;
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
@@ -196,27 +195,20 @@ public final class MLPSkyblock extends JavaPlugin {
         new MLPPlaceholderHook().register();
 
         this.scheduleTasks();
-
-        // FIXME when loading planet on game1 and then directly going to game2 and trying to do /planet go
-        //   an exception is thrown
-
-        // FIXME kicks should kick from the whole network, not only one game server
     }
 
     @Override
     public void onDisable() {
-        // FIXME when one server shutsdown it seems like other servers still think it hosts the planet?
-        //   because the next time it starts and I do /planet go I still go to there
         Bukkit.getServicesManager().unregister(Economy.class, economy);
 
-        this.saveData();
         this.tradeManager.shutdown();
+        planetManager.getValues().forEach(planetManager::shutdownPlanet);
+        this.saveData();
 
         remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
                 .map(Entity::getUniqueId)
                 .collect(Collectors.toSet())
         ));
-        planetManager.getValues().forEach(planetManager::shutdownPlanet);
 
         try {
             rabbitManager.shutdown();
@@ -271,6 +263,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.playerActionCooldownManager = new PlayerActionCooldownManager();
         this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
@@ -282,8 +275,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
         this.planetManager = new PlanetManager(this);
-        this.remoteServerMessenger = new RemoteServerMessenger(this);
-        this.remotePlanetManager = new RemotePlanetManager(remoteServerMessenger);
+        this.remotePlanetManager = new RemotePlanetManager(pluginMessagingChannel);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
         this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);
@@ -329,8 +321,7 @@ public final class MLPSkyblock extends JavaPlugin {
             try {
                 final String queueName = serverId + ".events";
                 this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
-                // FIXME will the localEventBus be posting async?? It maybe should? Not 100% sure
-                //   but in some listeners we do blocking calls, so async might be nice
+                // all events will also be run asynchronously in their respective listeners
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
             } catch (IOException e) {

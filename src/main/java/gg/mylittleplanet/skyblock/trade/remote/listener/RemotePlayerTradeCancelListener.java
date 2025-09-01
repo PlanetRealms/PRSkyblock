@@ -13,7 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemotePlayerTradeCancelEvent.class)
+@MLPRemoteListener(RemotePlayerTradeCancelEvent.class)
 public class RemotePlayerTradeCancelListener implements EventSubscriber<RemotePlayerTradeCancelEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
@@ -31,12 +31,7 @@ public class RemotePlayerTradeCancelListener implements EventSubscriber<RemotePl
             this.tradeManager.remove(player.getUniqueId());
             player.closeInventory();
 
-            trade.getItems().forEach(remoteItemStack ->
-                    player.getInventory().addItem(remoteItemStack.itemStack()).values()
-                            .forEach(itemStack ->
-                                    player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
-                            )
-            );
+            this.tradeManager.givePlayerItems(player, trade.getItems());
         }));
     }
 }

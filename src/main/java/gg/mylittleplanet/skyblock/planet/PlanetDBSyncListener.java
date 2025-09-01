@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -20,7 +19,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * when the remote server starts. It sends all online planets to the remote server so that it can
  * update its database with the current state of the planets.
  */
-@MLPRemoteListener(eventType = RemoteServerStartEvent.class)
+@MLPRemoteListener(RemoteServerStartEvent.class)
 public class PlanetDBSyncListener implements EventSubscriber<RemoteServerStartEvent> {
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -36,7 +35,7 @@ public class PlanetDBSyncListener implements EventSubscriber<RemoteServerStartEv
         remoteEventBus.postToServer(new RemoteServerUpdateOnlinePlanetsDBEvent(planetDataSet), event.getInstanceId());
     }
 
-    @MLPRemoteListener(eventType = RemoteServerUpdateOnlinePlanetsDBEvent.class)
+    @MLPRemoteListener(RemoteServerUpdateOnlinePlanetsDBEvent.class)
     public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateOnlinePlanetsDBEvent> {
         private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 

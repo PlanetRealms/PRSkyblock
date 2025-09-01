@@ -23,7 +23,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * This listener preloads player data on login and saves it on logout.
  */
 @MLPListener
-@MLPRemoteListener(eventType = RemotePlayerJoinEvent.class)
+@MLPRemoteListener(RemotePlayerJoinEvent.class)
 public class PlayerDeferredMessagesListener implements Listener {
     private final PlayerDeferredMessagesManager deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
     private final MLPSounds sounds = INSTANCE.getSounds();

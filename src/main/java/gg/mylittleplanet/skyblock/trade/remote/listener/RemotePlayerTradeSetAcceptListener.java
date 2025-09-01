@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.trade.remote.event.RemotePlayerTradeSetAcceptE
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemotePlayerTradeSetAcceptEvent.class)
+@MLPRemoteListener(RemotePlayerTradeSetAcceptEvent.class)
 public class RemotePlayerTradeSetAcceptListener implements EventSubscriber<RemotePlayerTradeSetAcceptEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();

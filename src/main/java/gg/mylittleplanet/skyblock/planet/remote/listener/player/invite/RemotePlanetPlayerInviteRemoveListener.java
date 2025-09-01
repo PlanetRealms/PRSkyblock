@@ -19,7 +19,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerInviteRemoveEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerInviteRemoveEvent.class)
 public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<RemotePlanetPlayerInviteRemoveEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

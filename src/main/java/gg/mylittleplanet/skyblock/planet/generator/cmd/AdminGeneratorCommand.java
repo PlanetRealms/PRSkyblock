@@ -42,7 +42,7 @@ public class AdminGeneratorCommand extends CommandAPICommand {
                         .withArguments(
                                 new PlanetOreGeneratorTypeArgument(),
                                 new PlayerArgument("target").setOptional(true),
-                                new IntegerArgument("amount").setOptional(true)
+                                new IntegerArgument("amount", 1, 64).setOptional(true)
                         )
                         .executes(this::onGive))
                 .withSubcommand(new CommandAPICommand("slots")

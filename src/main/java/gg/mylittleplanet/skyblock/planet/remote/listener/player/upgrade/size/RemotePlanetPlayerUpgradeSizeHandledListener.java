@@ -18,7 +18,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgradeSize;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgradeSize;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerUpgradeSizeHandledEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerUpgradeSizeHandledEvent.class)
 public class RemotePlanetPlayerUpgradeSizeHandledListener implements EventSubscriber<RemotePlanetPlayerUpgradeSizeHandledEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();

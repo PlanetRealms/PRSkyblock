@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
@@ -8,10 +9,13 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.utils.UUIDUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,12 +35,16 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull Logger logger;
     private final @NotNull PlanetDataManager planetDataManager;
     private final @NotNull PlanetWorldManager planetWorldManager;
+    private final @NotNull TaskScheduler taskScheduler;
+    private final @NotNull MLPPlayerManager playerManager;
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
         this.logger = plugin.getLogger();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.planetWorldManager = plugin.getPlanetWorldManager();
+        this.taskScheduler = plugin.getTaskScheduler();
+        this.playerManager = plugin.getPlayerManager();
     }
 
     /**
@@ -193,8 +201,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      */
     public void shutdownPlanet(@NotNull PlanetInstance planetInstance) {
         final UUID planetId = planetInstance.getPlanetId();
-        new PlanetShutdownEvent(planetInstance).callEvent();
         planetInstance.shutdown();
+        new PlanetShutdownEvent(planetInstance).callEvent();
+        final RemoteEventBus remoteEventBus = plugin.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(planetInstance)));
 
         final PlanetData planetData = planetInstance.getPlanetData();
         planetDataManager.saveValue(planetData);
@@ -235,4 +245,27 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 this.shutdownPlanet(planetInstance);
         }
     }
+
+
+//    /**
+//     * Adds the given item stacks to the planet bin of the player's planet.
+//     * If the player's planet is managed remotely, the items will not be added.
+//     *
+//     * @param playerId   The UUID of the player whose planet bin should be updated
+//     * @param itemStacks The item stacks to add to the planet bin
+//     * @implNote This should be ran asynchronously to avoid blocking the main thread.
+//     */
+//    public void addToPlayersPlanetBin(@NotNull UUID playerId, @NotNull ItemStack @NotNull... itemStacks) {
+//
+//            final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+//
+//            final String remoteServer = plugin.getRemotePlanetManager().getServerByPlanetId(planetId);
+//            if (remoteServer != null) {
+//                return;
+//            }
+//
+//            final PlanetData planetData = this.planetDataManager.get(planetId, false);
+//            planetData.addItemsToBinAsync(itemStacks);
+//            this.planetDataManager.saveValue(planetData);
+//    }
 }

@@ -27,7 +27,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handlePlayerWa
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutWarpUse;
 
 @MLPListener
-@MLPRemoteListener(eventType = RemotePlanetPlayerWarpEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerWarpEvent.class)
 public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber<RemotePlanetPlayerWarpEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

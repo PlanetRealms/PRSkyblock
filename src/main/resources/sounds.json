@@ -554,9 +554,49 @@
     "volume": 0.8,
     "pitch": 1.0
   },
-  "pet-type-invalid": {
+  "player-lost-items-expired": {
+    "sound": "minecraft:entity.item.break",
+    "volume": 0.8,
+    "pitch": 0.7
+  },
+  "player-lost-items-deleted": {
+    "sound": "minecraft:entity.item.break",
+    "volume": 0.8,
+    "pitch": 0.7
+  },
+  "player-lost-items-take-inv-full": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-lost-items-take-success": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-lost-items-shift-click-to-clear": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "player-lost-items-already-empty": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-lost-items-cleared": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-lost-items-notify": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-lost-items-not-empty-notify": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
     "pitch": 1.0
   }
 }

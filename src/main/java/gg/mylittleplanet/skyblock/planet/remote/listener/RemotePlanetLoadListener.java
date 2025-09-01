@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemotePlanetLoadEvent.class)
+@MLPRemoteListener(RemotePlanetLoadEvent.class)
 public class RemotePlanetLoadListener implements EventSubscriber<RemotePlanetLoadEvent> {
     private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
 

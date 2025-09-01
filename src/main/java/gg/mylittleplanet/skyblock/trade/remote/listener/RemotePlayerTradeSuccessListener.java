@@ -15,7 +15,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemotePlayerTradeSuccessEvent.class)
+@MLPRemoteListener(RemotePlayerTradeSuccessEvent.class)
 public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemotePlayerTradeSuccessEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
@@ -51,12 +51,8 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
                 if (!this.tradeManager.has(player.getUniqueId())) return;
 
                 player.sendMessage(ColorUtils.color(MLPMessages.TRADE_SUCCESSFUL.getValue()));
-                trade.getRemoteItems().forEach(remoteItemStack ->
-                        player.getInventory().addItem(remoteItemStack.itemStack())
-                                .values().forEach(itemStack ->
-                                        player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
-                                )
-                );
+
+                this.tradeManager.givePlayerItems(player, trade.getRemoteItems());
                 this.tradeManager.remove(player.getUniqueId());
             }));
         }));

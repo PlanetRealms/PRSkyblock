@@ -18,7 +18,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemotePlayerNetworkQuitEvent.class)
+@MLPRemoteListener(RemotePlayerNetworkQuitEvent.class)
 public class RemotePlayerNetworkQuitListener implements EventSubscriber<RemotePlayerNetworkQuitEvent> {
 
     @Override

@@ -17,7 +17,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handleInviteAccept;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutInviteAccept;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerInviteAcceptEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerInviteAcceptEvent.class)
 public class RemotePlanetPlayerInviteAcceptListener implements EventSubscriber<RemotePlanetPlayerInviteAcceptEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

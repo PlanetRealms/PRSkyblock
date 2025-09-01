@@ -12,7 +12,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerUpgradeSizeEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerUpgradeSizeEvent.class)
 public class RemotePlanetPlayerUpgradeSizeListener implements EventSubscriber<RemotePlanetPlayerUpgradeSizeEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();

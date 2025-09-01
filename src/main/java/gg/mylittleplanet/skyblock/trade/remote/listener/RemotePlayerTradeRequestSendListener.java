@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.trade.remote.event.RemotePlayerTradeRequestSendEvent;
 import org.jetbrains.annotations.NotNull;
 
-@MLPRemoteListener(eventType = RemotePlayerTradeRequestSendEvent.class)
+@MLPRemoteListener(RemotePlayerTradeRequestSendEvent.class)
 public class RemotePlayerTradeRequestSendListener implements EventSubscriber<RemotePlayerTradeRequestSendEvent> {
 
     @Override
