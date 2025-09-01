@@ -44,6 +44,7 @@ public final class RemotePlanetData {
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
+    private final int purchasedPointsToday;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -82,7 +83,8 @@ public final class RemotePlanetData {
                 planetData.getCropsGrowthSpeedUpgrade(),
                 planetData.getPoints(),
                 planetData.getBoosters(),
-                planetData.getSeasonalData()
+                planetData.getSeasonalData(),
+                planetData.getPurchasedPointsToday()
         );
     }
 
