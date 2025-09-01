@@ -1,9 +1,11 @@
 package gg.mylittleplanet.skyblock.auction_house;
 
+import com.google.gson.annotations.JsonAdapter;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
+import gg.mylittleplanet.toolkit.json.adapter.ItemStackAdapter;
 import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import lombok.*;
 import org.bukkit.inventory.ItemStack;
@@ -27,7 +29,10 @@ public class AuctionHouseItem {
     private @NotNull UUID auctionId;
     private @NotNull UUID sellerId;
     private long price;
+
+    @JsonAdapter(ItemStackAdapter.class)
     private @NotNull ItemStack itemStack;
+
     private long expireTimestamp;
 
     public boolean isExpired() {

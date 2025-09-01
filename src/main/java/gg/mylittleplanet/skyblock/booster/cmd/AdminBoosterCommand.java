@@ -103,7 +103,7 @@ public class AdminBoosterCommand extends CommandAPICommand {
         final int ticks = args.getUnchecked(2);
         final long duration = ticks == -1
                 ? -1
-                : System.currentTimeMillis() + (ticks * 50L);
+                : System.currentTimeMillis() + (ticks * 50L * 20L);
 
         final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, duration);
         this.boosterManager.addGlobalBooster(booster);

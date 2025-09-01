@@ -16,9 +16,11 @@ import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 
@@ -77,14 +79,16 @@ public class AuctionCollectionBinGUI extends ChestGui {
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {
             final Player player = (Player) event.getWhoClicked();
-            if (player.getInventory().firstEmpty() == -1) {
+            final PlayerInventory inventory = player.getInventory();
+            final ItemStack itemStack = item.getItemStack();
+            if (!InvUtils.canFit(inventory, itemStack)) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
                 return;
             }
 
             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
             this.player.removeExpiredItem(item);
-            player.getInventory().addItem(item.getItemStack());
+            inventory.addItem(itemStack);
             player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.getValue()));
         });
     }

@@ -66,7 +66,7 @@ public class PlanetOreGeneratorPlaceListener implements Listener {
         final LocationData locationData = LocationData.fromBukkitLocation(event.getBlockPlaced().getLocation());
 
         final PlanetOreGenerator planetOreGenerator = new PlanetOreGenerator(locationData, type.id());
-        planetData.getOreGenerators().add(planetOreGenerator);
+        planet.addNewGenerator(planetOreGenerator);
 
         this.sounds.get("planet-generator-placed").play(player);
 
