@@ -13,16 +13,20 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
+import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.lost_items.LostItem;
 import gg.mylittleplanet.skyblock.player.lost_items.PlayerLostItemsConfig;
-import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import lombok.*;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -206,6 +210,7 @@ public class MLPPlayer {
 
     /**
      * Adds items to the lost items list with an expiration time based on the configured expiration duration.
+     *
      * @param itemStacks The item stacks to add to the lost items list.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      * @see #addLostItems(LostItem...)
@@ -223,6 +228,7 @@ public class MLPPlayer {
     /**
      * Adds items to the lost items list.
      * This method is synchronized to ensure thread safety when accessing the lost items list.
+     *
      * @param items The items to add to the lost items list.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
@@ -234,9 +240,12 @@ public class MLPPlayer {
         }
 
         final Player player = this.getOnlinePlayer();
-        if (player != null) {
-            for (final LostItem lostItem : lostItems) {
-                final ItemStack itemStack = lostItem.itemStack();
+        final PlayerDeferredMessagesManager deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
+
+        for (final LostItem lostItem : lostItems) {
+            final ItemStack itemStack = lostItem.itemStack();
+
+            if (player != null) {
                 player.sendMessage(ColorUtils.color(
                         MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.getValue(),
                         Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
@@ -244,8 +253,25 @@ public class MLPPlayer {
                         ),
                         Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
                 ));
-            }
-            INSTANCE.getSounds().get("player-lost-items-notify").play(player);
+                INSTANCE.getSounds().get("player-lost-items-notify").play(player);
+            } else deferredMessagesManager.addValue(
+                    playerId,
+                    new DeferredMessage(
+                            new ObjectId(),
+                            playerId,
+                            MiniMessage.miniMessage().serialize(ColorUtils.color(
+                                    MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.getValue(),
+                                    Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
+                                            .hoverEvent(itemStack)
+                                    ),
+                                    Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
+                            )),
+                            "player-lost-items-notify",
+                            lostItem.expiration(),
+                            "player-lost-item-notify",
+                            Map.of()
+                    )
+            );
         }
 
         this.postRemoteChange();
@@ -254,6 +280,7 @@ public class MLPPlayer {
     /**
      * Removes expired items from the lost items list.
      * This method is synchronized to ensure thread safety when accessing the lost items list.
+     *
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
     public void filterLostItems() {

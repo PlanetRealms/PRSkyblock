@@ -126,6 +126,7 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_ALREADY_EMPTY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-already-empty");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_CLEARED = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-cleared");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOTIFY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-notify");
+    public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY = new ConfigProperty<>(CONFIG_FILE, "player-lost-items-not-empty-notify");
 
     public static final ConfigProperty<String> SHOP_NAME_INVALID = new ConfigProperty<>(CONFIG_FILE, "shop-name-invalid");
 

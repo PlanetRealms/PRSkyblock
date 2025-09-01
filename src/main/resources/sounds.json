@@ -593,5 +593,10 @@
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,
     "pitch": 1.0
+  },
+  "player-lost-items-not-empty-notify": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
   }
 }
