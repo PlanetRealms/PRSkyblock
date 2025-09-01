@@ -51,13 +51,8 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
                 if (!this.tradeManager.has(player.getUniqueId())) return;
 
                 player.sendMessage(ColorUtils.color(MLPMessages.TRADE_SUCCESSFUL.getValue()));
-                trade.getRemoteItems().forEach(remoteItemStack ->
-                        player.getInventory().addItem(remoteItemStack.itemStack())
-                                .values().forEach(itemStack ->
-                                        // FIXME add to lost items instead
-                                        player.getWorld().dropItemNaturally(player.getLocation(), itemStack)
-                                )
-                );
+
+                this.tradeManager.givePlayerItems(player, trade.getRemoteItems());
                 this.tradeManager.remove(player.getUniqueId());
             }));
         }));

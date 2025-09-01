@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -30,14 +31,9 @@ public class RemoteServerStopListener implements EventSubscriber<RemoteServerSto
 
                             player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.getValue()));
                             this.tradeManager.remove(player.getUniqueId());
-                            player.closeInventory();
+                            player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                            trade.getItems().forEach(remoteItemStack ->
-                                    player.getInventory().addItem(remoteItemStack.itemStack()).values()
-                                            .forEach(itemStack -> player.getWorld().dropItemNaturally(
-                                                    player.getLocation(),
-                                                    itemStack)
-                                            ));
+                            this.tradeManager.givePlayerItems(player, trade.getItems());
                         })
         ));
     }

@@ -201,14 +201,14 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onDisable() {
         Bukkit.getServicesManager().unregister(Economy.class, economy);
 
-        this.saveData();
         this.tradeManager.shutdown();
+        planetManager.getValues().forEach(planetManager::shutdownPlanet);
+        this.saveData();
 
         remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
                 .map(Entity::getUniqueId)
                 .collect(Collectors.toSet())
         ));
-        planetManager.getValues().forEach(planetManager::shutdownPlanet);
 
         try {
             rabbitManager.shutdown();
