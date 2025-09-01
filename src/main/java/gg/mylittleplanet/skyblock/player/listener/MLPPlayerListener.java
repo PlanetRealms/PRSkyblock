@@ -3,15 +3,14 @@ package gg.mylittleplanet.skyblock.player.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
-import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkJoinListener;
 import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -61,12 +60,8 @@ public class MLPPlayerListener implements Listener {
             // check if player joined the network now or if he just switched servers
             if (playerManager.getOnlinePlayers(true).values().stream()
                     .noneMatch(biMap -> biMap.containsKey(playerId))
-            ) {
-                // notify local members
-                RemotePlayerNetworkJoinListener.notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanet());
-                // notify remote members
-                remoteEventBus.post(new RemotePlayerNetworkJoinEvent(playerId, playerName, mlpPlayer.getMemberPlanet()));
-            }
+            )
+                new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
 
             remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, oldPlayerName));
         }));

@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -18,8 +18,8 @@ public class PlayerLostItemsListener implements Listener {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerJoin(MLPPlayerJoinEvent event) {
-        final MLPPlayer mlpPlayer = event.getMlpPlayer();
+    private void onPlayerJoin(PlayerNetworkJoinEvent event) {
+        final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
 
         if (!mlpPlayer.getLostItems().isEmpty()) {
