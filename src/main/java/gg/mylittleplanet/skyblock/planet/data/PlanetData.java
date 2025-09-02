@@ -227,8 +227,7 @@ public class PlanetData {
     public boolean withdrawFromBank(long amount) {
         if (amount <= 0 || bankBalance < amount) return false;
 
-        bankBalance -= amount;
-
+        this.setBankBalance(this.getBankBalance() - amount);
         this.postRemoteChange();
         return true;
     }
@@ -236,10 +235,14 @@ public class PlanetData {
     public boolean depositToBank(long amount) {
         if (amount <= 0) return false;
 
-        bankBalance += amount;
-
+        this.setBankBalance(this.getBankBalance() + amount);
         this.postRemoteChange();
         return true;
+    }
+
+    public void setBankBalance(long amount) {
+        this.bankBalance = amount;
+        this.postRemoteChange();
     }
 
     public int getMemberLimit() {

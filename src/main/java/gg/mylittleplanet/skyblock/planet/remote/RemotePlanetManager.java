@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
@@ -198,6 +199,11 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void kickRemotePlanetPlayer(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, senderId, targetPlayerId, remoteServer));
+    }
+
+    public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new RemotePlanetBankSetBalanceEvent(planetId, amount), remoteServer);
     }
 
     public void withdrawRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {

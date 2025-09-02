@@ -106,12 +106,11 @@
           ],
           "actionsForInitiator": [
             "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
-            "COMMAND:planet bank withdraw 25000",
-            "COMMAND:adminplayer money remove <player> 25000",
+            "PLANET_BANK_MODIFY:-25000",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },
@@ -172,7 +171,7 @@
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },
@@ -233,7 +232,7 @@
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },
@@ -296,7 +295,7 @@
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },

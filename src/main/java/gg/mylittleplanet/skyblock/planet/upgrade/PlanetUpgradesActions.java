@@ -13,14 +13,12 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUp
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -69,7 +67,7 @@ public class PlanetUpgradesActions {
     }
 
     public static void runInitiatorActionsAfterCropsGrowthSpeedUpgrade(@NotNull MLPPlayer player,
-                                                               @NotNull RemotePlanetData planetData) {
+                                                                       @NotNull RemotePlanetData planetData) {
         final int nextUpgrade = planetData.getCropsGrowthSpeedUpgrade() + 1;
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = config.upgrades().cropsGrowthSpeedUpgrades();
@@ -153,6 +151,8 @@ public class PlanetUpgradesActions {
                                          @NotNull List<@NotNull String> actionsForMembers,
                                          @NotNull RemotePlanetData planetData) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
         // the actions for the initiator will be run separately
         planetData.getMemberUUIDs(true).stream()
                 .map(Bukkit::getPlayer)
@@ -163,7 +163,9 @@ public class PlanetUpgradesActions {
                     actionManager.runAction(
                             new RemotePlanetActionContext(mlpMember, planetData),
                             actionsForMembers,
-                            new HashMap<>()
+                            new HashMap<>(Map.of(
+                                    "<initiator_name>", playerManager.getPlayerNameById(playerId)
+                            ))
                     );
                 });
     }

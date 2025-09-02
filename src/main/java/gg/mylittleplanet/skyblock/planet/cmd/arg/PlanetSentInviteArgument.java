@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -37,12 +36,6 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
 
             final UUID senderId = player.getUniqueId();
             final UUID planetId = playerManager.getPlanetIdForPlayer(player.getUniqueId());
-            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(planetId);
-
-            if (planetData == null)
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_NOT_CREATED.getValue()
-                ));
 
             final String invitedPlayerName = info.input();
             final UUID invitedPlayerId = playerManager.getPlayerIdByName(invitedPlayerName);
@@ -53,7 +46,7 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
                         Placeholder.parsed("player", invitedPlayerName)
                 ));
 
-            final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetData.getPlanetId());
+            final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetId);
             if (planetInvites == null) {
                 INSTANCE.getSounds().get("planet-sent-invite-not-found").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(

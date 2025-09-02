@@ -65,7 +65,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
             planetMembers = remotePlanetData.getMemberUUIDs(includeOwner);
         } else {
-            final PlanetData planetData = plugin.getPlanetDataManager().get(planetId);
+            final PlanetData planetData = plugin.getPlanetDataManager().get(planetId, true);
 
             if (planetData == null)
                 return null;
@@ -127,7 +127,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
 
-        return CompletableFuture.supplyAsync(() -> planetDataManager.get(planetId))
+        return CompletableFuture.supplyAsync(() -> planetDataManager.get(planetId, true))
                 .thenCompose(planetData -> {
                     if (planetData == null)
                         return CompletableFuture.completedFuture(null);
@@ -246,26 +246,32 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         }
     }
 
+    /**
+     * Modifies the bank balance of a planet asynchronously by the specified amount.
+     * If the planet is managed remotely, it will update the balance on the remote server.
+     * Otherwise, it will update the balance in the local database.
+     *
+     * @param planetId The UUID of the planet whose bank balance is to be modified
+     * @param amount   The amount to modify the bank balance by (can be positive or negative)
+     * @return A CompletableFuture that will complete with the new bank balance of the planet
+     */
+    public @NotNull CompletableFuture<@NotNull Long> modifyPlanetBankBalanceAsync(@NotNull UUID planetId, long amount) {
+        return CompletableFuture.supplyAsync(() -> {
+            final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
+            final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-//    /**
-//     * Adds the given item stacks to the planet bin of the player's planet.
-//     * If the player's planet is managed remotely, the items will not be added.
-//     *
-//     * @param playerId   The UUID of the player whose planet bin should be updated
-//     * @param itemStacks The item stacks to add to the planet bin
-//     * @implNote This should be ran asynchronously to avoid blocking the main thread.
-//     */
-//    public void addToPlayersPlanetBin(@NotNull UUID playerId, @NotNull ItemStack @NotNull... itemStacks) {
-//
-//            final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
-//
-//            final String remoteServer = plugin.getRemotePlanetManager().getServerByPlanetId(planetId);
-//            if (remoteServer != null) {
-//                return;
-//            }
-//
-//            final PlanetData planetData = this.planetDataManager.get(planetId, false);
-//            planetData.addItemsToBinAsync(itemStacks);
-//            this.planetDataManager.saveValue(planetData);
-//    }
+            if (targetServer != null) {
+                final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                final long planetBankBalance = remotePlanetData.getBankBalance();
+                final long newBalance = planetBankBalance + amount;
+
+                remotePlanetManager.setRemotePlanetBank(targetServer, planetId, newBalance);
+                return newBalance;
+            }
+
+            final PlanetData planetData = planetDataManager.get(planetId, true);
+            planetData.setBankBalance(planetData.getBankBalance() + amount);
+            return planetData.getBankBalance();
+        });
+    }
 }
