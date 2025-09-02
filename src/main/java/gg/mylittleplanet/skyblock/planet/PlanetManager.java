@@ -63,7 +63,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         Set<UUID> planetMembers;
         if (remoteServer != null) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
-            planetMembers = remotePlanetData.getMemberUUIDs(includeOwner);
+            planetMembers = remotePlanetData.getMembersUUIDs(includeOwner);
         } else {
             final PlanetData planetData = plugin.getPlanetDataManager().get(planetId, true);
 

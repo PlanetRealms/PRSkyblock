@@ -8,11 +8,11 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.gui.InventoryConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -38,11 +38,11 @@ public class PlanetMembersGUI extends ConfigChestInventory {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
-    private final PlanetData planetData;
-    private final Map<UUID, PlanetMember> members;
+    private final RemotePlanetData planetData;
+    private final Map<UUID, RemotePlanetMember> members;
     private final DateTimeFormatter formatter;
 
-    public PlanetMembersGUI(@NotNull PlanetData planetData) {
+    public PlanetMembersGUI(@NotNull RemotePlanetData planetData) {
         super("planet_members", Placeholder.parsed("title", planetData.getPlanetConfig().membersGUI().title()));
 
         this.planetData = planetData;
@@ -102,7 +102,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                 Slot.fromIndex(button.slot()));
     }
 
-    private GuiItem getMemberButton(UUID memberId, PlanetMember member) {
+    private GuiItem getMemberButton(UUID memberId, RemotePlanetMember member) {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -110,7 +110,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",
-                this.formatter.format(Instant.ofEpochMilli(member.getJoinedPlanetTimestamp())
+                this.formatter.format(Instant.ofEpochMilli(member.joinedPlanetTimestamp())
                         .atZone(ZoneId.systemDefault())
                 ));
 

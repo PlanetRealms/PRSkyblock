@@ -154,7 +154,7 @@ public class PlanetUpgradesActions {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
         // the actions for the initiator will be run separately
-        planetData.getMemberUUIDs(true).stream()
+        planetData.getMembersUUIDs(true).stream()
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
                 .filter(member -> !member.getUniqueId().equals(playerId)) // don't run actions for the initiator

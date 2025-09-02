@@ -5,9 +5,11 @@ import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -15,7 +17,9 @@ import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,19 +29,21 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
+@Getter
 public class PlanetMemberSettingsGUI extends ConfigChestInventory {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     private final OutlinePane settingsPane;
 
-    private final PlanetData planetData;
+    private final RemotePlanetData planetData;
     private final UUID planetMemberId;
-    private final PlanetMember planetMember;
+    private final RemotePlanetMember planetMember;
 
-    public PlanetMemberSettingsGUI(@NotNull PlanetData planetData,
+    public PlanetMemberSettingsGUI(@NotNull RemotePlanetData planetData,
                                    @NotNull UUID planetMemberId,
-                                   @NotNull PlanetMember planetMember) {
+                                   @NotNull RemotePlanetMember planetMember) {
         super("planet_member_settings", Placeholder.parsed("title", planetData.getPlanetConfig().memberSettingsGUI().title()
                 .replace("<player>", INSTANCE.getPlayerManager().getPlayerNameById(planetMemberId))));
 
@@ -49,6 +55,20 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
         this.planetMember = planetMember;
     }
 
+    public static void updateGUIsFor(@NotNull UUID memberId) {
+        Bukkit.getOnlinePlayers().stream()
+                .map(player -> player.getOpenInventory().getTopInventory())
+                .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
+                .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
+                .filter(gui -> gui.getPlanetMemberId().equals(memberId))
+                .forEach(PlanetMemberSettingsGUI::reload);
+    }
+
+    public void reload() {
+        this.settingsPane.clear();
+        this.setSettingButtons();
+    }
+
     @Override
     protected void fill() {
         this.setSettingButtons();
@@ -57,7 +77,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     private void setSettingButtons() {
         settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
-            final AbstractSetting<?> setting = planetMember.getSetting(settingImpl);
+            final AbstractSetting<?> setting = planetMember.settings().getSetting(settingImpl);
 
             final Map<String, PlanetSettingState> stateMap = config.states();
             final String itemState = setting.getStringRepresentation();
@@ -95,6 +115,12 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
                 );
 
                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+
+                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
+                if (targetServer == null)
+                    targetServer = INSTANCE.getServerId();
+                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
+
                 remoteEventBus.post(new RemotePlanetPlayerChangedMemberSettingEvent(
                         planetData.getPlanetId(),
                         clickerId,
@@ -107,8 +133,8 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
                 ));
 
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlanetMemberSettingsGUI(this.planetData, this.planetMemberId, this.planetMember)
-                                .show(event.getWhoClicked())));
+                        PlanetMemberSettingsGUI.updateGUIsFor(planetMemberId)
+                ));
             }));
         });
     }

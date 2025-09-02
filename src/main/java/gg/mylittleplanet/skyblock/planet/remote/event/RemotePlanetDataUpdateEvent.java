@@ -5,6 +5,8 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.UUID;
+
 /**
  * Event triggered when the {@link PlanetData} of a remote planet is updated.
  * This event is used to notify the remote server about changes in the planet's data and
@@ -16,6 +18,11 @@ public class RemotePlanetDataUpdateEvent extends RemotePlanetEvent {
 
     public RemotePlanetDataUpdateEvent(@NotNull RemotePlanetData planetData) {
         super(planetData.getPlanetId());
+        this.planetData = planetData;
+    }
+
+    public RemotePlanetDataUpdateEvent(@NotNull String instanceId, @NotNull RemotePlanetData planetData) {
+        super(instanceId, planetData.getPlanetId());
         this.planetData = planetData;
     }
 }

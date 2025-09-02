@@ -64,11 +64,7 @@ public final class RemotePlanetData {
                 planetData.getMembers().entrySet().stream()
                         .collect(Collectors.toUnmodifiableMap(
                                 Map.Entry::getKey,
-                                entry -> new RemotePlanetMember(
-                                        entry.getValue().getSettings().keySet().stream()
-                                                .map(Enum::name)
-                                                .collect(Collectors.toUnmodifiableSet())
-                                )
+                                entry -> RemotePlanetMember.of(entry.getValue())
                         )),
                 invitesManager.getOrDefault(planetId, ArrayList::new).stream()
                         .map(PlanetInvite::getRecipientId)
@@ -87,7 +83,7 @@ public final class RemotePlanetData {
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getMemberUUIDs(boolean includeOwner) {
+    public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
         if (includeOwner) {
             final Set<UUID> allMembers = new HashSet<>(members.keySet());
             allMembers.add(planetId); // Include the owner

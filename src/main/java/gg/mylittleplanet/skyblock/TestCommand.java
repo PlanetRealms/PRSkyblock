@@ -4,6 +4,8 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -35,8 +37,8 @@ public class TestCommand extends CommandAPICommand {
 
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 
-            //final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player);
-            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
+            final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player, PlayerPet.getRandomPet());
+//            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
         });
     }
 }

@@ -283,7 +283,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     remotePlanetManager.warpToRemotePlanet(sender, targetServer, planetId);
                                     notifyMembersAboutWarpUse(
-                                            remotePlanetData.getMemberUUIDs(true),
+                                            remotePlanetData.getMembersUUIDs(true),
                                             sender.getUniqueId()
                                     );
                                     return;
@@ -392,7 +392,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     notifyEveryoneAboutInviteSent(
                                             invite,
-                                            remotePlanetData.getMemberUUIDs(true),
+                                            remotePlanetData.getMembersUUIDs(true),
                                             true
                                     );
 
@@ -507,7 +507,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     notifyEveryoneAboutDeInvite(
                                             playerId,
                                             targetPlayerId,
-                                            remotePlanetData.getMemberUUIDs(true),
+                                            remotePlanetData.getMembersUUIDs(true),
                                             true
                                     );
 
@@ -598,7 +598,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     planetInvitesManager.removeFromCache(planetId, planetInvite);
 
                                     notifyEveryoneAboutInviteAccept(
-                                            remotePlanetData.getMemberUUIDs(true),
+                                            remotePlanetData.getMembersUUIDs(true),
                                             playerId,
                                             planetId,
                                             true
@@ -681,7 +681,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     notifyEveryoneAboutPlanetLeave(
                                             playerId,
                                             planetId,
-                                            planetData.getMemberUUIDs(true),
+                                            planetData.getMembersUUIDs(true),
                                             true
                                     );
                                     return;
@@ -754,7 +754,7 @@ public class PlanetCommand extends CommandAPICommand {
                                             senderId,
                                             targetId,
                                             targetName,
-                                            remotePlanetData.getMemberUUIDs(true),
+                                            remotePlanetData.getMembersUUIDs(true),
                                             true
                                     );
                                     return;
@@ -856,19 +856,23 @@ public class PlanetCommand extends CommandAPICommand {
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
-                                // I need to always load the data locally here even if the planet is loaded on a remote server
-                                // then we update the data here and just tell the other servers to update their data
-                                // only settings though as the other data might be more relevant on the remote server
-                                // FIXME this might not be correct!!
-                                final PlanetData planetData = planetDataManager.get(planetId, true);
-                                if (planetData == null) {
-                                    cooldownManager.addActionCooldown(sender, "planet-not-created-members", 3000);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
-                                    sounds.get("planet-not-created").play(sender);
-                                    return;
+                                RemotePlanetData remotePlanetData;
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                if (targetServer != null) {
+                                    remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+                                } else {
+                                    final PlanetData planetData = planetDataManager.get(planetId, true);
+                                    if (planetData == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-members", 3000);
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
+
+                                    remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
-                                final PlanetMembersGUI gui = new PlanetMembersGUI(planetData);
+                                final PlanetMembersGUI gui = new PlanetMembersGUI(remotePlanetData);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         gui.show(sender)
                                 ));
@@ -960,7 +964,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                             notifyMembersAboutPlanetBankWithdraw(
                                                     planetId,
-                                                    remotePlanetData.getMemberUUIDs(true),
+                                                    remotePlanetData.getMembersUUIDs(true),
                                                     playerId,
                                                     amount,
                                                     planetBankBalance - amount
@@ -1036,7 +1040,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                             notifyMembersAboutPlanetBankDeposit(
                                                     planetId,
-                                                    remotePlanetData.getMemberUUIDs(true),
+                                                    remotePlanetData.getMembersUUIDs(true),
                                                     playerId,
                                                     amount,
                                                     newBankBalance

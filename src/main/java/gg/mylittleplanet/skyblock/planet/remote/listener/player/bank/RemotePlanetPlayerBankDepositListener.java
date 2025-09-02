@@ -30,7 +30,7 @@ public class RemotePlanetPlayerBankDepositListener implements EventSubscriber<Re
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
             notifyMembersAboutPlanetBankDeposit(
                     planetId,
-                    planetData.getMemberUUIDs(true),
+                    planetData.getMembersUUIDs(true),
                     playerId,
                     amount,
                     planetData.getBankBalance()
