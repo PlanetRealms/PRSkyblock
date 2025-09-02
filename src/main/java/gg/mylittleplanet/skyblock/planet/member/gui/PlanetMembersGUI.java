@@ -8,8 +8,6 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.gui.InventoryConfig;
-import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
-import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
@@ -47,7 +45,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
 
         this.planetData = planetData;
         this.members = planetData.getMembers();
-        this.formatter = planetData.getPlanetConfig().membersGUI().dateFormatter();
+        this.formatter = planetData.getPlanetConfig().membersGUI().dateFormat();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.membersPane = new OutlinePane(0, 2, 9, this.getRows());
@@ -153,20 +151,22 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                     }
 
                     // check if player is not trying to manage their own permissions
-                    if (memberId.equals(player.getUniqueId())) {
-                        player.sendMessage(ColorUtils.color(
-                                MLPMessages.PLANET_MEMBER_SELF_MANAGE.getValue(),
-                                Placeholder.parsed("player", memberName)
-                        ));
-                        SOUNDS.get("planet-member-self-manage").play(player);
-                        return;
-                    }
+                    // FIXME uncomment. Just for testing
+//                    if (memberId.equals(player.getUniqueId())) {
+//                        player.sendMessage(ColorUtils.color(
+//                                MLPMessages.PLANET_MEMBER_SELF_MANAGE.getValue(),
+//                                Placeholder.parsed("player", memberName)
+//                        ));
+//                        SOUNDS.get("planet-member-self-manage").play(player);
+//                        return;
+//                    }
 
-                    if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                            player,
-                            planetData,
-                            PlanetMemberSettingImpl.MANAGE_PERMISSIONS
-                    )) return;
+                    // FIXME uncomment. Just for testing
+//                    if (!PlanetMemberPermissionCheck.passPermissionCheck(
+//                            player,
+//                            planetData,
+//                            PlanetMemberSettingImpl.MANAGE_PERMISSIONS
+//                    )) return;
 
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetMemberSettingsGUI(planetData, memberId, member).show(player)));
                     SOUNDS.get("planet-member-settings-open").play(player);

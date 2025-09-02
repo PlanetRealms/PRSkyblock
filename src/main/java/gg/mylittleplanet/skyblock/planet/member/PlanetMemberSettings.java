@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.planet.member;
 
 import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.PostLoad;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,6 +14,7 @@ import java.util.HashMap;
 @RequiredArgsConstructor
 @Entity
 @Getter
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PlanetMemberSettings {
     private @NotNull HashMap<@NotNull String, @NotNull AbstractSetting<?>> settingsMap;
 
