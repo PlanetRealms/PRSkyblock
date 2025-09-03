@@ -858,8 +858,6 @@ public class PlanetCommand extends CommandAPICommand {
                                 System.out.println("PLAYER ID = " + playerId);
                                 System.out.println("PLANET ID = " + planetId);
 
-                                System.out.println("PLAYER = " + playerManager.get(playerId));
-
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer == null) {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);

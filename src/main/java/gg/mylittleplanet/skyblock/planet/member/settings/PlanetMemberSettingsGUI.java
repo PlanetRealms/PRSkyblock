@@ -29,6 +29,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
+// FIXME updates fine to remote but sending request from remote to local to change data doesn't work
 @Getter
 public class PlanetMemberSettingsGUI extends ConfigChestInventory {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
@@ -39,11 +40,9 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     private final UUID planetId;
     private final UUID planetMemberId;
-    private final RemotePlanetMember planetMember;
 
     public PlanetMemberSettingsGUI(@NotNull UUID planetId,
-                                   @NotNull UUID planetMemberId,
-                                   @NotNull RemotePlanetMember planetMember) {
+                                   @NotNull UUID planetMemberId) {
         super(
                 "planet_member_settings",
                 Placeholder.parsed("title", getPlanetData(planetId).getPlanetConfig().memberSettingsGUI().title()
@@ -56,7 +55,6 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
         this.planetId = planetId;
         this.planetMemberId = planetMemberId;
-        this.planetMember = planetMember;
 
         this.addPane(settingsPane);
     }
@@ -65,10 +63,15 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
         return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId);
     }
 
+    private RemotePlanetMember getMember() {
+        return getPlanetData(planetId).getMembers().get(planetMemberId);
+    }
+
     public static void updateGUIsFor(@NotNull UUID memberId) {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
                 .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
+                .peek(inv -> System.out.println("Found open PlanetMemberSettingsGUI"))
                 .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
                 .filter(gui -> gui.getPlanetMemberId().equals(memberId))
                 .forEach(PlanetMemberSettingsGUI::reload);
@@ -86,7 +89,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     private void setSettingButtons() {
         settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
-            final AbstractSetting<?> setting = planetMember.settings().getSetting(settingImpl);
+            final AbstractSetting<?> setting = this.getMember().settings().getSetting(settingImpl);
 
             final Map<String, PlanetSettingState> stateMap = config.states();
             final String itemState = setting.getStringRepresentation();

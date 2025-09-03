@@ -4,7 +4,6 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
@@ -25,7 +24,6 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -38,7 +36,6 @@ public class PlanetMembersGUI extends ConfigChestInventory {
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
     private final UUID planetId;
-    private final Map<UUID, RemotePlanetMember> members;
     private final DateTimeFormatter formatter;
 
     public PlanetMembersGUI(@NotNull UUID planetId) {
@@ -46,7 +43,6 @@ public class PlanetMembersGUI extends ConfigChestInventory {
 
         this.planetId = planetId;
         final RemotePlanetData planetData  = getPlanetData(planetId);
-        this.members = planetData.getMembers();
         this.formatter = planetData.getPlanetConfig().membersGUI().dateFormat();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
@@ -63,7 +59,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         this.membersPane.clear();
         this.staticPane.clear();
 
-        this.members.entrySet().stream()
+        getPlanetData(planetId).getMembers().entrySet().stream()
                 .map(entry -> this.getMemberButton(entry.getKey(), entry.getValue()))
                 .forEach(this.membersPane::addItem);
         this.setOwnerPane();
@@ -174,7 +170,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
 //                            PlanetMemberSettingImpl.MANAGE_PERMISSIONS
 //                    )) return;
 
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetMemberSettingsGUI(planetId,  memberId, member).show(player)));
+                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetMemberSettingsGUI(planetId,  memberId).show(player)));
                     SOUNDS.get("planet-member-settings-open").play(player);
                 }
         );
