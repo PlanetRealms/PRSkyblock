@@ -27,6 +27,8 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
+// FIXME need to make a command
+// FIXME need to make cross server support
 public class PlanetSettingsGUI extends ConfigChestInventory {
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane;
