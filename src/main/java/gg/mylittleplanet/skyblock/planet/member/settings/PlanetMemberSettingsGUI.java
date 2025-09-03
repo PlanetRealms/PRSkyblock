@@ -37,22 +37,32 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     private final OutlinePane settingsPane;
 
-    private final RemotePlanetData planetData;
+    private final UUID planetId;
     private final UUID planetMemberId;
     private final RemotePlanetMember planetMember;
 
-    public PlanetMemberSettingsGUI(@NotNull RemotePlanetData planetData,
+    public PlanetMemberSettingsGUI(@NotNull UUID planetId,
                                    @NotNull UUID planetMemberId,
                                    @NotNull RemotePlanetMember planetMember) {
-        super("planet_member_settings", Placeholder.parsed("title", planetData.getPlanetConfig().memberSettingsGUI().title()
-                .replace("<player>", INSTANCE.getPlayerManager().getPlayerNameById(planetMemberId))));
+        super(
+                "planet_member_settings",
+                Placeholder.parsed("title", getPlanetData(planetId).getPlanetConfig().memberSettingsGUI().title()
+                        .replace("<player>", INSTANCE.getPlayerManager().getPlayerNameById(planetMemberId))
+                )
+        );
 
         this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());
         this.settingsPane.applyMask(this.mask);
 
-        this.planetData = planetData;
+        this.planetId = planetId;
         this.planetMemberId = planetMemberId;
         this.planetMember = planetMember;
+
+        this.addPane(settingsPane);
+    }
+
+    private static RemotePlanetData getPlanetData(UUID planetId) {
+        return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId);
     }
 
     public static void updateGUIsFor(@NotNull UUID memberId) {
@@ -66,14 +76,12 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     public void reload() {
         this.settingsPane.clear();
-        this.setSettingButtons();
         this.update();
     }
 
     @Override
     protected void fill() {
         this.setSettingButtons();
-        this.addPane(settingsPane);
     }
 
     private void setSettingButtons() {
@@ -105,6 +113,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
                 sound.play(clicker);
 
                 final UUID clickerId = clicker.getUniqueId();
+                final RemotePlanetData planetData = getPlanetData(clickerId);
 
                 notifyMembers(
                         planetData.getMembersUUIDs(true),

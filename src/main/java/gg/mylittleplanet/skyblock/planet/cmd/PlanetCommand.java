@@ -855,12 +855,11 @@ public class PlanetCommand extends CommandAPICommand {
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+                                System.out.println("PLAYER ID = " + playerId);
+                                System.out.println("PLANET ID = " + planetId);
 
-                                RemotePlanetData remotePlanetData;
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                if (targetServer != null) {
-                                    remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-                                } else {
+                                if (targetServer == null) {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-members", 3000);
@@ -868,11 +867,9 @@ public class PlanetCommand extends CommandAPICommand {
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
-
-                                    remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
-                                final PlanetMembersGUI gui = new PlanetMembersGUI(remotePlanetData);
+                                final PlanetMembersGUI gui = new PlanetMembersGUI(planetId);
                                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         gui.show(sender)
                                 ));

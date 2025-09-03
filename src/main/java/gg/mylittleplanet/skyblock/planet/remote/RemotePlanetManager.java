@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
@@ -108,17 +109,22 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     /**
-     * Returns the RemotePlanetData associated with the given planet ID across all remote servers.
+     * Returns the RemotePlanetData associated with the given planet ID across all remote servers and even the local server
      *
      * @param value the UUID of the planet
-     * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by any remote server
+     * @return the RemotePlanetData if found, or null if no planet with the given ID is not managed by any server
      */
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
-        return this.getValues().stream()
+        final RemotePlanetData remotePlanetData = this.getValues().stream()
                 .flatMap(Set::stream)
                 .filter(planetData -> planetData.getPlanetId().equals(value))
                 .findFirst()
                 .orElse(null);
+
+        if (remotePlanetData == null && INSTANCE.getPlanetDataManager().has(value))
+            return RemotePlanetData.of(INSTANCE.getPlanetDataManager().getFromCache(value));
+
+        return remotePlanetData;
     }
 
     /**

@@ -4,6 +4,7 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
@@ -36,20 +37,25 @@ public class PlanetMembersGUI extends ConfigChestInventory {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
-    private final RemotePlanetData planetData;
+    private final UUID planetId;
     private final Map<UUID, RemotePlanetMember> members;
     private final DateTimeFormatter formatter;
 
-    public PlanetMembersGUI(@NotNull RemotePlanetData planetData) {
-        super("planet_members", Placeholder.parsed("title", planetData.getPlanetConfig().membersGUI().title()));
+    public PlanetMembersGUI(@NotNull UUID planetId) {
+        super("planet_members", Placeholder.parsed("title", getPlanetData(planetId).getPlanetConfig().membersGUI().title()));
 
-        this.planetData = planetData;
+        this.planetId = planetId;
+        final RemotePlanetData planetData  = getPlanetData(planetId);
         this.members = planetData.getMembers();
         this.formatter = planetData.getPlanetConfig().membersGUI().dateFormat();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.membersPane = new OutlinePane(0, 2, 9, this.getRows());
         this.membersPane.applyMask(this.mask);
+    }
+
+    private static RemotePlanetData getPlanetData(UUID planetId) {
+        return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId);
     }
 
     @Override
@@ -67,13 +73,13 @@ public class PlanetMembersGUI extends ConfigChestInventory {
     }
 
     private void setOwnerPane() {
-        final UUID ownerId = planetData.getPlanetId();
-        final String ownerName = PLAYER_MANAGER.getPlayerNameById(ownerId);
+        final String ownerName = PLAYER_MANAGER.getPlayerNameById(planetId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final MLPPlayer mlpPlayer = playerManager.get(ownerId, false);
+        // FIXME can be remote, so we don't have to load!
+        final MLPPlayer mlpPlayer = playerManager.get(planetId, false);
 
-        final boolean isOnline = playerManager.isOnline(ownerId);
+        final boolean isOnline = playerManager.isOnline(planetId);
 
         final TagResolver.Single lastSeenPlaceholder = Placeholder.component(
                 "last_seen_date",
@@ -96,7 +102,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                         )
                         .builder()
                         .hideFlags()
-                        .buildToSkull(ownerId)),
+                        .buildToSkull(planetId)),
                 Slot.fromIndex(button.slot()));
     }
 
@@ -141,7 +147,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                     final HumanEntity player = event.getWhoClicked();
 
                     // check if player is still member of the planet
-                    if (!planetData.getMembers().containsKey(memberId)) {
+                    if (!getPlanetData(planetId).getMembers().containsKey(memberId)) {
                         player.sendMessage(ColorUtils.color(
                                 MLPMessages.PLANET_PLAYER_NO_LONGER_MEMBER.getValue(),
                                 Placeholder.parsed("player", memberName)
@@ -168,7 +174,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
 //                            PlanetMemberSettingImpl.MANAGE_PERMISSIONS
 //                    )) return;
 
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetMemberSettingsGUI(planetData, memberId, member).show(player)));
+                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetMemberSettingsGUI(planetId,  memberId, member).show(player)));
                     SOUNDS.get("planet-member-settings-open").play(player);
                 }
         );
