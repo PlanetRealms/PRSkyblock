@@ -33,7 +33,6 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
-        System.out.println("CHANGED SETTING EVENT RECEIVED");
         final UUID memberId = event.getMemberId();
         final UUID planetId = event.getPlanetId();
         final PlanetMemberSettingImpl settingImpl = event.getSetting();

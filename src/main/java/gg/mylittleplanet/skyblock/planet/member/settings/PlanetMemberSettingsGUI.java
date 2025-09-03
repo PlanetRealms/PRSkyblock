@@ -62,7 +62,6 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
     }
 
     private static RemotePlanetData getPlanetData(UUID planetId) {
-        System.out.println("REMOTE PLANET DATA = " + INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId));
         return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId);
     }
 
@@ -75,7 +74,6 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
                 .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
-                .peek(inv -> System.out.println("Found open PlanetMemberSettingsGUI"))
                 .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
                 .filter(gui -> gui.getPlanetMemberId().equals(memberId))
                 .forEach(PlanetMemberSettingsGUI::reload);

@@ -855,9 +855,6 @@ public class PlanetCommand extends CommandAPICommand {
 
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
-                                System.out.println("PLAYER ID = " + playerId);
-                                System.out.println("PLANET ID = " + planetId);
-                                System.out.println("PLAYER = " + playerManager.get(playerId));
 
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                 if (targetServer == null) {
