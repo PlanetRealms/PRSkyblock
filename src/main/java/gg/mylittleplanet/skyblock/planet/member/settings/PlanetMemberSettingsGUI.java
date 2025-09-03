@@ -21,7 +21,9 @@ import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -60,11 +62,13 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
     }
 
     private static RemotePlanetData getPlanetData(UUID planetId) {
+        System.out.println("REMOTE PLANET DATA = " + INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId));
         return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId);
     }
 
-    private RemotePlanetMember getMember() {
-        return getPlanetData(planetId).getMembers().get(planetMemberId);
+    private @Nullable RemotePlanetMember getMember() {
+        final Map<UUID, RemotePlanetMember> members = getPlanetData(planetId).getMembers();
+        return members.getOrDefault(planetMemberId, null);
     }
 
     public static void updateGUIsFor(@NotNull UUID memberId) {
@@ -89,6 +93,10 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     private void setSettingButtons() {
         settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
+            if (this.getMember() == null) {
+                this.getViewers().forEach(humanEntity -> humanEntity.closeInventory(InventoryCloseEvent.Reason.PLUGIN));
+                return;
+            }
             final AbstractSetting<?> setting = this.getMember().settings().getSetting(settingImpl);
 
             final Map<String, PlanetSettingState> stateMap = config.states();
@@ -116,7 +124,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
                 sound.play(clicker);
 
                 final UUID clickerId = clicker.getUniqueId();
-                final RemotePlanetData planetData = getPlanetData(clickerId);
+                final RemotePlanetData planetData = getPlanetData(planetId);
 
                 notifyMembers(
                         planetData.getMembersUUIDs(true),
