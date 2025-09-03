@@ -45,6 +45,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Entity(value = "players", useDiscriminator = false)
 @Getter
 @Setter
+@ToString
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MLPPlayer {

@@ -12,7 +12,6 @@ import java.util.HashMap;
 @Entity
 @Getter
 @NoArgsConstructor
-@ToString
 public class PlayerPointStats extends PointStats {
     public static final PlayerPointStats EMPTY = new PlayerPointStats(new HashMap<>(), new HashMap<>());
     // needs to be String and not UUID for morphia

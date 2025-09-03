@@ -14,16 +14,16 @@ import java.util.HashMap;
 @RequiredArgsConstructor
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class PlanetMemberSettings {
-    private @NotNull HashMap<@NotNull String, @NotNull AbstractSetting<?>> settingsMap;
+    private @NotNull HashMap<@NotNull PlanetMemberSettingImpl, @NotNull AbstractSetting<?>> settingsMap;
 
     @SuppressWarnings("unchecked")
-    public <T> AbstractSetting<T> getSetting(@NotNull PlanetMemberSettingImpl settingImpl) {
-        final AbstractSetting<T> setting = (AbstractSetting<T>) settingsMap.get(settingImpl.name());
+    public <T> @NotNull AbstractSetting<T> getSetting(@NotNull PlanetMemberSettingImpl settingImpl) {
+        final AbstractSetting<T> setting = (AbstractSetting<T>) settingsMap.get(settingImpl);
         if (setting == null) {
             final AbstractSetting<T> newSetting = (AbstractSetting<T>) settingImpl.getDefaultValueSupplier().get();
-            settingsMap.put(settingImpl.name(), newSetting);
+            settingsMap.put(settingImpl, newSetting);
             return newSetting;
         }
 
