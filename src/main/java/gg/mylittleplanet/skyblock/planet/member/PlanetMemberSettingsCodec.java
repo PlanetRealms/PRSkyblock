@@ -16,19 +16,19 @@ public class PlanetMemberSettingsCodec implements Codec<PlanetMemberSettings> {
 
     @Override
     public PlanetMemberSettings decode(BsonReader reader, DecoderContext decoderContext) {
-        HashMap<PlanetMemberSettingImpl, AbstractSetting<?>> settingsMap = new HashMap<>();
+        final HashMap<PlanetMemberSettingImpl, AbstractSetting<?>> settingsMap = new HashMap<>();
         reader.readStartDocument();
         while (reader.readBsonType() != BsonType.END_OF_DOCUMENT) {
-            String fieldName = reader.readName();
+            final String fieldName = reader.readName();
             switch (fieldName) {
                 case "settingsMap":
                     reader.readStartDocument();
                     while (reader.readBsonType() != BsonType.END_OF_DOCUMENT) {
                         // Deserialize key; adjust the method for correct resolution
-                        String keyName = reader.readName();
-                        PlanetMemberSettingImpl settingImpl = PlanetMemberSettingImpl.valueOf(keyName);
+                        final String keyName = reader.readName();
+                        final  PlanetMemberSettingImpl settingImpl = PlanetMemberSettingImpl.valueOf(keyName);
                         // You likely need a custom mechanism here to read each AbstractSetting<?> value
-                        AbstractSetting<?> settingValue = MLPSkyblock.INSTANCE.getCodecRegistry().get(AbstractSetting.class)
+                        final  AbstractSetting<?> settingValue = MLPSkyblock.INSTANCE.getCodecRegistry().get(AbstractSetting.class)
                                 .decode(reader, decoderContext);
                         settingsMap.put(settingImpl, settingValue);
                     }
@@ -39,8 +39,8 @@ public class PlanetMemberSettingsCodec implements Codec<PlanetMemberSettings> {
             }
         }
         reader.readEndDocument();
-        PlanetMemberSettings settings = new PlanetMemberSettings(settingsMap);
-        return settings;
+
+        return new PlanetMemberSettings(settingsMap);
     }
 
     @Override

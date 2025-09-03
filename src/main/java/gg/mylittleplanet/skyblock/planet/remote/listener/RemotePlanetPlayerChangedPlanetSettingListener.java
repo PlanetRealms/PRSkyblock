@@ -7,8 +7,11 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -23,6 +26,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubscriber<RemotePlanetPlayerChangedPlanetSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerChangedPlanetSettingEvent event) {
@@ -38,6 +42,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
                     settingImpl,
                     event.getValueString()
             );
+            this.updateGuis(planetId);
             return;
         }
 
@@ -54,6 +59,12 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
                 settingImpl,
                 event.getValueString()
         );
+    }
+
+    private void updateGuis(UUID planetId) {
+        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                PlanetSettingsGUI.updateGUIsFor(planetId)
+        ));
     }
 
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,

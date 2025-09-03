@@ -31,7 +31,6 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
-@Getter
 public class PlanetMemberSettingsGUI extends ConfigChestInventory {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -39,7 +38,9 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     private final OutlinePane settingsPane;
 
+    @Getter
     private final UUID planetId;
+    @Getter
     private final UUID planetMemberId;
 
     public PlanetMemberSettingsGUI(@NotNull UUID planetId,
