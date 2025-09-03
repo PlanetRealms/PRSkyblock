@@ -116,6 +116,7 @@ public class MLPPlayer {
     }
 
     public void setMemberPlanet(@NotNull UUID planetId) {
+        this.memberPlanet = planetId;
         INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, planetId);
         this.postRemoteChange();
     }
