@@ -11,8 +11,8 @@ import gg.mylittleplanet.skyblock.gui.InventoryConfig;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
@@ -72,8 +72,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         final String ownerName = PLAYER_MANAGER.getPlayerNameById(planetId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        // FIXME can be remote, so we don't have to load!
-        final MLPPlayer mlpPlayer = playerManager.get(planetId, false);
+        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(planetId);
 
         final boolean isOnline = playerManager.isOnline(planetId);
 
@@ -83,7 +82,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                         ? ColorUtils.color("<green>Online")
                         : Component.text(
                         this.formatter.format(
-                                Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
+                                Instant.ofEpochMilli(remotePlayerData.getLastSeenTimestamp())
                                         .atZone(ZoneId.systemDefault())
                         )
                 )
@@ -106,7 +105,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final MLPPlayer mlpPlayer = playerManager.get(memberId, false);
+        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(memberId);
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",
@@ -122,7 +121,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                         ? ColorUtils.color("<green>Online")
                         : Component.text(
                         this.formatter.format(
-                                Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
+                                Instant.ofEpochMilli(remotePlayerData.getLastSeenTimestamp())
                                         .atZone(ZoneId.systemDefault())
                         )
                 )

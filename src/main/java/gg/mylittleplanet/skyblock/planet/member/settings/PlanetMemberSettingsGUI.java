@@ -31,7 +31,6 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
-// FIXME updates fine to remote but sending request from remote to local to change data doesn't work
 @Getter
 public class PlanetMemberSettingsGUI extends ConfigChestInventory {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();

@@ -45,7 +45,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
 
         // we want to update the value here so it's up to date with the data from the remote server
         // where the change was initiated from
-        planetData.getSetting(settingImpl).setValue(event.getValue());
+        planetData.getSettings().getSetting(settingImpl).setValue(event.getValue());
 
         notifyMembers(
                 event.getMembers(),

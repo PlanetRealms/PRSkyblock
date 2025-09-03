@@ -38,6 +38,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetSkillsGUI;
 import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -272,7 +273,8 @@ public class PlanetCommand extends CommandAPICommand {
                                 // If the planet is loaded on a remote server, warp to it there
                                 if (targetServer != null) {
                                     final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-                                    if (!remotePlanetData.isPublicHome()) {
+
+                                    if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
                                         sender.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
                                                 Placeholder.parsed("player", targetName)
@@ -843,6 +845,37 @@ public class PlanetCommand extends CommandAPICommand {
                             }));
                         })
                 )
+                .withSubcommand(new CommandAPICommand("settings")
+                        .executesPlayer((sender, args) -> {
+                            final UUID playerId = sender.getUniqueId();
+
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-settings"))
+                                return;
+
+                            if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-settings-gui-open", 1500))
+                                return;
+
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                if (targetServer == null) {
+                                    final PlanetData planetData = planetDataManager.get(planetId, true);
+                                    if (planetData == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-settings", 3000);
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sounds.get("planet-not-created").play(sender);
+                                        return;
+                                    }
+                                }
+
+                                final PlanetSettingsGUI gui = new PlanetSettingsGUI(planetId);
+                                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                        gui.show(sender)
+                                ));
+                            }));
+                        })
+                )
                 .withSubcommand(new CommandAPICommand("members")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
@@ -1272,7 +1305,7 @@ public class PlanetCommand extends CommandAPICommand {
         final PlanetData planetData = planet.getPlanetData();
 
         // planet home is not public
-        if (Boolean.FALSE.equals(planetData.getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
+        if (!Boolean.TRUE.equals(planetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
             bukkitPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
                     Placeholder.parsed("planet_owner", targetName)

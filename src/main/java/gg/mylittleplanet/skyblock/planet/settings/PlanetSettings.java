@@ -1,0 +1,28 @@
+package gg.mylittleplanet.skyblock.planet.settings;
+
+import dev.morphia.annotations.Entity;
+import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
+import lombok.*;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+
+@RequiredArgsConstructor
+@Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
+public class PlanetSettings {
+    private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settingsMap;
+
+    @SuppressWarnings("unchecked")
+    public <T> @NotNull AbstractSetting<T> getSetting(@NotNull PlanetSettingImpl settingImpl) {
+        final AbstractSetting<T> setting = (AbstractSetting<T>) settingsMap.get(settingImpl);
+        if (setting == null) {
+            final AbstractSetting<T> newSetting = (AbstractSetting<T>) settingImpl.getDefaultValueSupplier().get();
+            settingsMap.put(settingImpl, newSetting);
+            return newSetting;
+        }
+
+        return setting;
+    }
+}

@@ -229,17 +229,21 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
-     * Retrieves the remote player data from the cache.
+     * Retrieves the remote player data from the cache. If not found, it checks if the player exists in the local cache.
      *
      * @param playerId The UUID of the player.
      * @return Remote player data, if found
      */
     public @Nullable RemotePlayerData getRemotePlayerData(@NotNull UUID playerId) {
-        return this.onlinePlayers.values().stream()
+        final RemotePlayerData remotePlayerData = this.onlinePlayers.values().stream()
                 .filter(map -> map.containsKey(playerId))
                 .map(map -> map.get(playerId))
                 .findFirst()
                 .orElse(null);
+        if (remotePlayerData == null && this.has(playerId))
+            return RemotePlayerData.of(this.getFromCache(playerId));
+
+        return remotePlayerData;
     }
 
     /**
