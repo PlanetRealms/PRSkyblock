@@ -41,15 +41,10 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
     private final UUID planetId;
 
     public PlanetSettingsGUI(@NotNull UUID planetId) {
-        super(
-                "planet_settings",
-                Placeholder.parsed(
-                        "title",
-                        getPlanetData(planetId).getPlanetConfig().planetSettingsGUI().title()
-                )
-        );
+        super("planet_settings");
         this.planetId = planetId;
         this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());
+        this.settingsPane.applyMask(this.mask);
 
         this.addPane(settingsPane);
     }

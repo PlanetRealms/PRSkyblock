@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConf
 import org.jetbrains.annotations.NotNull;
 
 public record PlanetUpgradesConfig(
-        @NotNull String guiTitle,
         @NotNull PlanetSizeUpgradeConfig sizeUpgrades,
         @NotNull PlanetMemberLimitUpgradeConfig memberLimitUpgrades,
         @NotNull PlanetBankLimitUpgradeConfig bankLimitUpgrades,

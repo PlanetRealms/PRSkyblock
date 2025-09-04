@@ -39,7 +39,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
     private final DateTimeFormatter formatter;
 
     public PlanetMembersGUI(@NotNull UUID planetId) {
-        super("planet_members", Placeholder.parsed("title", getPlanetData(planetId).getPlanetConfig().membersGUI().title()));
+        super("planet_members");
 
         this.planetId = planetId;
         final RemotePlanetData planetData  = getPlanetData(planetId);

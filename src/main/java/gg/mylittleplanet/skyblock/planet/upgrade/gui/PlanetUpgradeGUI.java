@@ -56,7 +56,7 @@ public class PlanetUpgradeGUI extends ConfigChestInventory {
     public PlanetUpgradeGUI(@NotNull MLPPlayer player,
                             @NotNull RemotePlanetData remotePlanetData
     ) {
-        super("planet_upgrades", Placeholder.parsed("title", remotePlanetData.getPlanetConfig().upgrades().guiTitle()));
+        super("planet_upgrades");
 
         this.player = player;
         this.bukkitPlayer = player.getOnlinePlayer();

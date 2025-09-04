@@ -47,9 +47,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
                                    @NotNull UUID planetMemberId) {
         super(
                 "planet_member_settings",
-                Placeholder.parsed("title", getPlanetData(planetId).getPlanetConfig().memberSettingsGUI().title()
-                        .replace("<player>", INSTANCE.getPlayerManager().getPlayerNameById(planetMemberId))
-                )
+                Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameById(planetMemberId))
         );
 
         this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());

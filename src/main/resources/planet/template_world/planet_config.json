@@ -38,7 +38,6 @@
     }
   },
   "upgrades": {
-    "guiTitle": "<blue>Planet Upgrades",
     "sizeUpgrades": {
       "map": {
         "1": {
@@ -328,7 +327,6 @@
     }
   },
   "membersGUI": {
-    "title": "<blue>Planet Members",
     "memberButton": {
       "material": "PLAYER_HEAD",
       "display": "<green><member_name>",
@@ -350,12 +348,6 @@
       ]
     },
     "dateFormat": "yyyy-MM-dd HH:mm:ss"
-  },
-  "memberSettingsGUI": {
-    "title": "<blue><player> Settings"
-  },
-  "planetSettingsGUI": {
-    "title": "<blue>Planet Settings"
   },
   "bankGUI": {
     "title": "<blue>Planet Bank",
