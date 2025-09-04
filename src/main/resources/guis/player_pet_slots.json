@@ -1,0 +1,51 @@
+{
+  "title": "Pet Slots",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "pet_unspawned": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<pet_display>",
+        "lore": [
+          "<gray>Left-Click to spawn the pet",
+          "<gray>Shift-CLick to remove from this slot",
+          "<gray>Right-Click to manage this slot"
+        ]
+      }
+    },
+    "pet_spawned": {
+
+    },
+    "locked": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<gray>Purchase rank to unlock more slots"
+      }
+    },
+    "unlocked": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<white>Empty slot",
+        "lore": [
+          "<gray>Click on pet in your",
+          "<gray>inventory to equip it"
+        ]
+      }
+    }
+  }
+}

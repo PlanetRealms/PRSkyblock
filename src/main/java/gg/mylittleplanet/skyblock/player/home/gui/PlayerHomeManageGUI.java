@@ -47,7 +47,9 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
             final HumanEntity clicker = event.getWhoClicked();
 
             player.getHomes().remove(home);
-            new PlayerHomesGUI(player, clicker).show(clicker);
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    new PlayerHomesGUI(player, clicker).show(clicker)
+            ));
         });
 
         this.setButton(this.pane, "rename", new TagResolver[0], event -> {
@@ -105,7 +107,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomeIconPickerGUI(player, home).show(clicker)));
         }), Slot.fromIndex(button.slot()));
 
-        this.setButton(this.pane, "back", new TagResolver[0],event -> {
+        this.setButton(this.pane, "back", new TagResolver[0], event -> {
             final HumanEntity clicker = event.getWhoClicked();
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomesGUI(player, clicker).show(clicker)));
         });

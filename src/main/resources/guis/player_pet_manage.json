@@ -1,0 +1,36 @@
+{
+  "title": "Manage Pet <pet_display>",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111101111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "skins_stuff_TODO": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "NAME_TAG",
+        "display": "<yellow>Rename Home",
+        "lore": [
+          "<gray>Left-Click to rename this home"
+        ]
+      }
+    },
+    "back": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "RED_BED",
+        "display": "<red>Back",
+        "lore": [
+          "<gray>Return to the home list"
+        ]
+      }
+    }
+  }
+}

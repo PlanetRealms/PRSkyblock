@@ -107,7 +107,9 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(memberId);
+        RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(memberId);
+        if (remotePlayerData == null)
+            remotePlayerData = RemotePlayerData.of(playerManager.get(memberId, false));
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",
