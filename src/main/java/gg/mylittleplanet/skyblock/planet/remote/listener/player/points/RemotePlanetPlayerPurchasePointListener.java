@@ -14,7 +14,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(eventType = RemotePlanetPlayerPurchasePointEvent.class)
+@MLPRemoteListener(RemotePlanetPlayerPurchasePointEvent.class)
 public class RemotePlanetPlayerPurchasePointListener implements EventSubscriber<RemotePlanetPlayerPurchasePointEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
@@ -23,8 +23,7 @@ public class RemotePlanetPlayerPurchasePointListener implements EventSubscriber<
         final UUID planetId = event.getPlanetId();
 
         final PlanetData planetData = this.planetDataManager.get(planetId, false);
-        planetData.getPoints().addBonusPoints(1);
-        planetData.setPurchasedPointsToday(planetData.getPurchasedPointsToday() + 1);
+        planetData.purchasePoint();
 
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
