@@ -150,7 +150,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
                 ));
 
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                        PlanetMemberSettingsGUI.updateGUIsFor(planetMemberId)
+                        updateGUIsFor(planetMemberId)
                 ));
             }));
         });

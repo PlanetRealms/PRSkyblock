@@ -30,7 +30,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
 // FIXME the gui is not being updated. Not locally and not remotely
-// FIXME GUI IS BROKEN
 public class PlanetSettingsGUI extends ConfigChestInventory {
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane;
@@ -130,7 +129,7 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
                 ));
 
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlanetSettingsGUI(this.planetId).show(event.getWhoClicked())
+                        updateGUIsFor(planetData.getPlanetId())
                 ));
             }));
         });
