@@ -23,7 +23,7 @@ public class PlanetCropsGrowthSpeedUpgradeConfigAdapter implements JsonDeseriali
         final JsonObject jsonObject = json.getAsJsonObject();
 
         final int defaultTickSpeed = jsonObject.get("defaultTickSpeed").getAsInt();
-        final float defaultGrowthChance = jsonObject.get("defaultGrowthChance").getAsFloat();
+        final float defaultGrowthMultiplier = jsonObject.get("defaultGrowthMultiplier").getAsFloat();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
         final Map<Integer, PlanetCropsGrowthSpeedUpgrade> upgrades = new HashMap<>();
@@ -32,7 +32,7 @@ public class PlanetCropsGrowthSpeedUpgradeConfigAdapter implements JsonDeseriali
             final JsonObject upgradeJson = entry.getValue().getAsJsonObject();
 
             final int tickSpeed = upgradeJson.get("tickSpeed").getAsInt();
-            final float growthChance = upgradeJson.get("growthChance").getAsFloat();
+            final float growthMultiplier = upgradeJson.get("growthMultiplier").getAsFloat();
 
             final ConfigItemBuilder itemBuilder = ctx.deserialize(
                     upgradeJson.get("itemBuilder"),
@@ -51,10 +51,10 @@ public class PlanetCropsGrowthSpeedUpgradeConfigAdapter implements JsonDeseriali
                     .map(JsonElement::getAsString)
                     .toList();
 
-            upgrades.put(level, new PlanetCropsGrowthSpeedUpgrade(tickSpeed, growthChance, itemBuilder, requirements, actionsForInitiator, actionsForMembers));
+            upgrades.put(level, new PlanetCropsGrowthSpeedUpgrade(tickSpeed, growthMultiplier, itemBuilder, requirements, actionsForInitiator, actionsForMembers));
         }
 
-        final PlanetCropsGrowthSpeedUpgradeConfig config = new PlanetCropsGrowthSpeedUpgradeConfig(defaultTickSpeed, defaultGrowthChance);
+        final PlanetCropsGrowthSpeedUpgradeConfig config = new PlanetCropsGrowthSpeedUpgradeConfig(defaultTickSpeed, defaultGrowthMultiplier);
         config.putAll(upgrades);
 
         return config;

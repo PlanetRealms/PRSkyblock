@@ -309,15 +309,15 @@ public class PlanetData {
         return upgradeConfig.get(cropsGrowthSpeedUpgrade).tickSpeed();
     }
 
-    public float getCropsGrowthChance() {
+    public float getCropsGrowthMultiplier() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthSpeedUpgrades();
 
         if (cropsGrowthSpeedUpgrade == 0)
             // If no upgrades have been applied, return the default growth chance
-            return upgradeConfig.getDefaultGrowthChance();
+            return upgradeConfig.getDefaultGrowthMultiplier();
 
-        return upgradeConfig.get(cropsGrowthSpeedUpgrade).growthChance();
+        return upgradeConfig.get(cropsGrowthSpeedUpgrade).growthMultiplier();
     }
 
     public void setCropsGrowthSpeedUpgrade(int cropsGrowthSpeedUpgrade) {

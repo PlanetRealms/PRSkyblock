@@ -9,5 +9,5 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PlanetCropsGrowthSpeedUpgradeConfig extends PlanetUpgradeConfig<PlanetCropsGrowthSpeedUpgrade> {
     private final int defaultTickSpeed;
-    private final float defaultGrowthChance;
+    private final float defaultGrowthMultiplier;
 }

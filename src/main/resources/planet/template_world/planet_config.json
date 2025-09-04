@@ -265,11 +265,11 @@
     },
     "cropsGrowthSpeedUpgrades": {
       "defaultTickSpeed": 20,
-      "defaultGrowthChance": 10,
+      "defaultGrowthMultiplier": 0,
       "map": {
         "1": {
           "tickSpeed": 15,
-          "growthChance": 60,
+          "growthMultiplier": 0.1,
           "itemBuilder": {
             "material": "WHEAT",
             "display": "<color:#ab5641>Upgrade crop growth speed</color>",
@@ -302,7 +302,7 @@
         },
         "2": {
           "tickSpeed": 15,
-          "growthChance": 60,
+          "growthMultiplier": 0.3,
           "itemBuilder": {
             "material": "WHEAT",
             "display": "<color:#ab5641>Upgrade crop growth speed</color>",
@@ -384,5 +384,13 @@
       ]
     },
     "infoButtonSlot": 22
+  },
+  "crops": {
+    "WHEAT": {
+      "growthChance": 0.5
+    },
+    "CARROTS": {
+      "growthChance": 0.9
+    }
   }
 }

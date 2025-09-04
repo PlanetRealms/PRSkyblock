@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public record PlanetCropsGrowthSpeedUpgrade(int tickSpeed,
-                                            float growthChance,
+                                            float growthMultiplier,
                                             @NotNull ConfigItemBuilder itemBuilder,
                                             @NotNull List<@NotNull ActionRequirement> requirements,
                                             @NotNull List<@NotNull String> actionsForInitiator,
