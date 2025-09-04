@@ -27,7 +27,16 @@
       }
     },
     "pet_spawned": {
-
+      "slot": 0,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<pet_display>",
+        "lore": [
+          "<gray>Left-Click to despawn the pet",
+          "<gray>Shift-CLick to remove from this slot",
+          "<gray>Right-Click to manage this slot"
+        ]
+      }
     },
     "locked": {
       "slot": 0,

@@ -98,7 +98,7 @@ public class SetHomeCommand extends CommandAPICommand {
                         final PlayerHome home = new PlayerHome(
                                 homeName,
                                 planetHome,
-                                PlayerHomeConfig.GUI.HOME_BUTTON.builder().getMaterial()
+                                PlayerHomeConfig.IconPickerGUI.ICONS.getFirst().builder().getMaterial()
                         );
 
                         player.addHome(home);

@@ -10,7 +10,6 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.gui.InventoryConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
-import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.ManageGUI;
 import gg.mylittleplanet.toolkit.chat.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -38,7 +37,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
 
         this.player = player;
         this.home = home;
-        this.pane = new StaticPane(0, 0, 9, ManageGUI.ROWS.getValue());
+        this.pane = new StaticPane(0, 0, 9, this.getRows());
     }
 
     @Override

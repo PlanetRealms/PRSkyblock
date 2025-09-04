@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.ManageGUI;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -34,7 +33,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
 
         this.player = player;
         this.pet = playerPet;
-        this.pane = new StaticPane(0, 0, 9, ManageGUI.ROWS.getValue());
+        this.pane = new StaticPane(0, 0, 9, this.getRows());
     }
 
     @Override

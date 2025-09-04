@@ -21,25 +21,7 @@ public class PlayerHomeConfig {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
-    public static class GUI {
-        public static final ConfigProperty<String> TITLE = new ConfigProperty<>(CONFIG_FILE, "gui.title");
-        public static final ConfigItemBuilder HOME_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("gui.home-button"));
-        public static final ConfigItemBuilder UNLOCKED_SLOT_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("gui.unlocked-slot-button"));
-        public static final ConfigItemBuilder LOCKED_SLOT_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("gui.locked-slot-button"));
-    }
-
-    public static class ManageGUI {
-        public static final ConfigProperty<String> TITLE = new ConfigProperty<>(CONFIG_FILE, "manage-gui.title");
-        public static final ConfigProperty<Integer> ROWS = new ConfigProperty<>(CONFIG_FILE, "manage-gui.rows");
-        public static final ConfigItemBuilder DELETE_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("manage-gui.delete-button"));
-        public static final ConfigProperty<Integer> DELETE_BUTTON_SLOT = new ConfigProperty<>(CONFIG_FILE, "manage-gui.delete-button.slot");
-        public static final ConfigItemBuilder RENAME_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("manage-gui.rename-button"));
-        public static final ConfigProperty<Integer> RENAME_BUTTON_SLOT = new ConfigProperty<>(CONFIG_FILE, "manage-gui.rename-button.slot");
-        public static final ConfigItemBuilder PICK_ICON_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("manage-gui.pick-icon-button"));
-        public static final ConfigProperty<Integer> PICK_ICON_BUTTON_SLOT = new ConfigProperty<>(CONFIG_FILE, "manage-gui.pick-icon-button.slot");
-        public static final ConfigItemBuilder BACK_BUTTON = new ConfigItemBuilder(CONFIG_FILE.getConfigurationSection("manage-gui.back-button"));
-        public static final ConfigProperty<Integer> BACK_BUTTON_SLOT = new ConfigProperty<>(CONFIG_FILE, "manage-gui.back-button.slot");
-    }
+    public static final ConfigProperty<Integer> MAX_HOMES = new ConfigProperty<>(CONFIG_FILE, "max-homes");
 
     public static class IconPickerGUI {
         public static final ConfigProperty<String> TITLE = new ConfigProperty<>(CONFIG_FILE, "pick-icon-gui.title");

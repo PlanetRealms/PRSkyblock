@@ -23,6 +23,8 @@ public class PetConfig {
         CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
     }
 
+    public static final ConfigProperty<Integer> MAX_PET_SLOTS = new ConfigProperty<>(CONFIG_FILE, "max-pet-slots");
+
     public static class Egg {
         public static final BehaviourItem ITEM = BehaviourItem.builder(
                         "pet_egg",

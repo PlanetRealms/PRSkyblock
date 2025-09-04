@@ -3,10 +3,10 @@ package gg.mylittleplanet.skyblock.player.pet.gui;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
-import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -25,7 +25,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerPetSlotsGUI extends ConfigChestInventory {
     private final OutlinePane petsPane;
     private final OutlinePane unlockedPane;
-    private final StaticPane lockedPane;
+    private final OutlinePane lockedPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
@@ -39,10 +39,11 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
         this.petsPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
         this.unlockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
-        this.lockedPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
+        this.lockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
 
         this.petsPane.applyMask(this.mask);
         this.unlockedPane.applyMask(this.mask);
+        this.lockedPane.applyMask(this.mask);
 
         this.player = player;
     }
@@ -77,12 +78,15 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
         final ConfigItemBuilder locked = this.config.items().get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
-            this.lockedPane.fillWith(locked.clone()
-                            .builder()
-                            .hideFlags()
-                            .build(),
-                    event -> event.setCancelled(true)
-            );
+            for (int i = 0; i < PetConfig.MAX_PET_SLOTS.getValue(); i++) {
+                this.lockedPane.addItem(new GuiItem(
+                        locked.clone()
+                                .builder()
+                                .hideFlags()
+                                .build(),
+                        event -> event.setCancelled(true)
+                ));
+            }
         }
 
         this.addPane(petsPane);
