@@ -20,7 +20,6 @@ public enum PlanetMemberSettingImpl {
     BREAK_BLOCKS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     PLACE_BLOCKS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     OPEN_CHEST(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
-    // FIXME actually implement the settings
     PLACE_AND_COLLECT_PET_EGGS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
     // FIXME actually implement the settings
     PLACE_AND_BREAK_SPAWNERS(AbstractSettingImpl.BOOLEAN, () -> new BooleanSettings(false)),
