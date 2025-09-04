@@ -52,7 +52,7 @@ public class PlanetMemberPermissionCheck {
 
         if (playerId.equals(planetId)) return true; // Owner always has permissions
 
-        final RemotePlanetMember remotePlanetMember = remotePlanetData.getMembers().get(planetId);
+        final RemotePlanetMember remotePlanetMember = remotePlanetData.getMembers().get(playerId);
         if (remotePlanetMember == null) return false;
 
         final boolean result = Objects.equals(remotePlanetMember.settings().getSetting(setting).getValue(), true);

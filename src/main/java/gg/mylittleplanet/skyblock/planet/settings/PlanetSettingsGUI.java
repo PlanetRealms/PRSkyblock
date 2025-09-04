@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
@@ -92,12 +91,8 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
                 final UUID clickerId = clicker.getUniqueId();
 
                 final PlanetMemberSettingImpl memberPermission = settingImpl.getMemberPermission();
-                if (memberPermission != null) {
-                    final RemotePlanetMember member = planetData.getMembers().get(clickerId);
-                    if (member == null
-                            || !PlanetMemberPermissionCheck.passPermissionCheck(clicker, planetData, memberPermission)
-                    ) return;
-                }
+                if (memberPermission != null && !PlanetMemberPermissionCheck.passPermissionCheck(clicker, planetData, memberPermission))
+                    return;
 
                 setting.setNextValue();
 
