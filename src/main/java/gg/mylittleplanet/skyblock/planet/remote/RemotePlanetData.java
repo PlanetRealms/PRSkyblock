@@ -85,7 +85,7 @@ public final class RemotePlanetData {
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getMemberUUIDs(boolean includeOwner) {
+    public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
         if (includeOwner) {
             final Set<UUID> allMembers = new HashSet<>(members.keySet());
             allMembers.add(planetId); // Include the owner
