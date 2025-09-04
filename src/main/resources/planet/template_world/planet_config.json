@@ -1,6 +1,10 @@
 {
   "voidYLevel": -30,
   "defaultOreGeneratorSlots": 5,
+  "pointPurchases": {
+    "planetPointPrice": 500,
+    "maxPlanetPoints": 5
+  },
   "bin": {
     "yLevel": -30,
     "itemExpiryMillis": 60000,

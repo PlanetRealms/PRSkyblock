@@ -22,6 +22,7 @@ public class AbstractSettingCodec implements Codec<AbstractSetting> {
 
         final String implString = reader.readString("impl");
         final AbstractSettingImpl impl = AbstractSettingImpl.valueOf(implString);
+        reader.skipName();
         final Object value = registry.get(impl.getClazz()).decode(reader, decoderContext);
 
         reader.readEndDocument();
