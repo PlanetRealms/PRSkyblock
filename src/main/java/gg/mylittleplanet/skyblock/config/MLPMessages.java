@@ -175,5 +175,6 @@ public class MLPMessages {
     public static final ConfigProperty<String> POINTS_NOT_ENOUGH_MONEY = new ConfigProperty<>(CONFIG_FILE, "points-not-enough-money");
     public static final ConfigProperty<String> MAX_POINTS_PURCHASE_REACHED = new ConfigProperty<>(CONFIG_FILE, "max-points-purchase-reached");
     public static final ConfigProperty<String> BONUS_POINTS_PURCHASED = new ConfigProperty<>(CONFIG_FILE, "bonus-points-purchased");
+    public static final ConfigProperty<String> TYPE_AMOUNT_POINTS_PURCHASE = new ConfigProperty<>(CONFIG_FILE, "type-amount-points-purchase");
 }
 

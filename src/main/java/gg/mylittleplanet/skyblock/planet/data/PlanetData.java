@@ -343,16 +343,15 @@ public class PlanetData {
 
     @PostLoad
     void postPlanetLoad() {
-        System.out.println("Planet loading!");
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.setPurchasedPointsToday(0);
     }
 
-    public void purchasePoint() {
+    public void purchasePoint(int points) {
         this.purchasePointTimestamp = TimeUtils.getNextDayStartTimestamp();
-        this.purchasedPointsToday++;
+        this.purchasedPointsToday += points;
 
-        this.points.addBonusPoints(1);
+        this.points.addBonusPoints(points);
         this.postRemoteChange();
     }
 

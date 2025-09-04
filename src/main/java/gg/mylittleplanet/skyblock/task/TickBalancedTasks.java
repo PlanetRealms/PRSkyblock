@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.task;
 
 import gg.mylittleplanet.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
 import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsValidityTask;
+import gg.mylittleplanet.skyblock.planet.data.tasks.PlanetDataTimeCheckTask;
 import gg.mylittleplanet.skyblock.planet.generator.tasks.PlanetOreGeneratorTask;
 import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchTask;
 import lombok.experimental.UtilityClass;
@@ -17,6 +18,7 @@ public class TickBalancedTasks {
         scheduler.schedule(new PetEggHatchTask(INSTANCE), 3);
         scheduler.schedule(new PlanetOreGeneratorTask(INSTANCE), 5);
         scheduler.schedule(new AuctionHouseItemExpiryTask(), 1);
+        scheduler.schedule(new PlanetDataTimeCheckTask(), 1);
     }
 
     public static void cancelAll() {
