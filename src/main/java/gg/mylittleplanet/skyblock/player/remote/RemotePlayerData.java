@@ -27,6 +27,9 @@ public final class RemotePlayerData {
     private final long exp;
     private final long stars;
 
+    // is saved on player quit
+    private final long lastSeenTimestamp;
+
     public long getBalance(@NotNull MLPEconomyType economyType) {
         return switch (economyType) {
             case MONEY -> this.money;
@@ -43,7 +46,8 @@ public final class RemotePlayerData {
                 player.getPlayerName(),
                 player.getMoney(),
                 player.getExp(),
-                player.getStars()
+                player.getStars(),
+                player.getLastSeenTimestamp()
         );
     }
 }

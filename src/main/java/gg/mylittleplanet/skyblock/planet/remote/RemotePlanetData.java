@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
-import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +31,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public final class RemotePlanetData {
     private final @NotNull String templateName;
     private final @NotNull UUID planetId;
-    private final boolean publicHome;
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
     private final @NotNull Set<@NotNull UUID> invitedMembers;
     private final long bankBalance;
@@ -44,6 +43,7 @@ public final class RemotePlanetData {
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
+    private final @NotNull PlanetSettings settings;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -60,15 +60,10 @@ public final class RemotePlanetData {
         return new RemotePlanetData(
                 planetData.getTemplateName(),
                 planetId,
-                Boolean.TRUE.equals(planetData.getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue()),
                 planetData.getMembers().entrySet().stream()
                         .collect(Collectors.toUnmodifiableMap(
                                 Map.Entry::getKey,
-                                entry -> new RemotePlanetMember(
-                                        entry.getValue().getSettings().keySet().stream()
-                                                .map(Enum::name)
-                                                .collect(Collectors.toUnmodifiableSet())
-                                )
+                                entry -> RemotePlanetMember.of(entry.getValue())
                         )),
                 invitesManager.getOrDefault(planetId, ArrayList::new).stream()
                         .map(PlanetInvite::getRecipientId)
@@ -82,12 +77,13 @@ public final class RemotePlanetData {
                 planetData.getCropsGrowthSpeedUpgrade(),
                 planetData.getPoints(),
                 planetData.getBoosters(),
-                planetData.getSeasonalData()
+                planetData.getSeasonalData(),
+                planetData.getSettings()
         );
     }
 
     @Unmodifiable
-    public @NotNull Set<@NotNull UUID> getMemberUUIDs(boolean includeOwner) {
+    public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
         if (includeOwner) {
             final Set<UUID> allMembers = new HashSet<>(members.keySet());
             allMembers.add(planetId); // Include the owner

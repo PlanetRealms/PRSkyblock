@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.setttings.type;
 
-import gg.mylittleplanet.skyblock.setttings.impl.BooleanSettings;
+import gg.mylittleplanet.skyblock.setttings.SettingFactory;
 import org.bson.BsonReader;
 import org.bson.BsonWriter;
 import org.bson.codecs.Codec;
@@ -26,7 +26,7 @@ public class AbstractSettingCodec implements Codec<AbstractSetting> {
 
         reader.readEndDocument();
 
-        return this.createSetting(impl, value);
+        return SettingFactory.createSetting(impl, value);
     }
 
     @Override
@@ -41,12 +41,5 @@ public class AbstractSettingCodec implements Codec<AbstractSetting> {
     @Override
     public Class<AbstractSetting> getEncoderClass() {
         return AbstractSetting.class;
-    }
-
-    private AbstractSetting<?> createSetting(AbstractSettingImpl impl, Object value) {
-        return switch (impl) {
-            case BOOLEAN -> new BooleanSettings((Boolean) value);
-            // Add cases for other setting types as needed
-        };
     }
 }

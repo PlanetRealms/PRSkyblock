@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.actions.context.ActionContext;
 import gg.mylittleplanet.skyblock.actions.impl.defaults.BroadcastAction;
 import gg.mylittleplanet.skyblock.actions.impl.defaults.MessageAction;
 import gg.mylittleplanet.skyblock.actions.impl.defaults.SoundAction;
+import gg.mylittleplanet.skyblock.actions.impl.planet.PlanetBankModifyAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.CommandAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.PlayerAttributeAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.RepairArmorPieceAction;
@@ -27,7 +28,8 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                 "MESSAGE", new MessageAction(),
                 "PLAYER_ATTRIBUTE", new PlayerAttributeAction(),
                 "REPAIR_ARMOR_PIECE", new RepairArmorPieceAction(),
-                "BROADCAST", new BroadcastAction()
+                "BROADCAST", new BroadcastAction(),
+                "PLANET_BANK_MODIFY", new PlanetBankModifyAction()
         )));
     }
 

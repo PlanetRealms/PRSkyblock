@@ -46,7 +46,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
                     playerId,
                     targetId,
                     targetName,
-                    planetData.getMemberUUIDs(true),
+                    planetData.getMembersUUIDs(true),
                     false
             );
             return;

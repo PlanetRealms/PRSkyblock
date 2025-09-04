@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.message_queue;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -10,6 +11,11 @@ import org.jetbrains.annotations.NotNull;
  * Provides the instance ID of the server where the event originated.
  */
 @Getter
+@RequiredArgsConstructor
 public abstract class RemoteEvent implements RabbitEvent {
-    private final @NotNull String instanceId = MLPSkyblock.INSTANCE.getServerId();
+    private final @NotNull String instanceId;
+
+    public RemoteEvent() {
+        this.instanceId = MLPSkyblock.INSTANCE.getServerId();
+    }
 }

@@ -32,27 +32,27 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
         if (current != null) {
             final int previousPoints = current.getPoints().getTotalPoints();
             final int newPoints = data.getPoints().getTotalPoints();
-            if (newPoints == previousPoints) return;
-
-            this.leaderboardManager.modifyEntry(
-                    LeaderboardType.PLANET_TOTAL_POINTS,
-                    LeaderboardEntry.forPlanetPoints(current),
-                    newPoints
-            );
-
-            for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
-                final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
-                if (skillType == null) continue;
-
-                final int previousSkillPoints = current.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
-                final int newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
-                if (previousSkillPoints == newSkillPoints) continue;
-
+            if (newPoints != previousPoints) {
                 this.leaderboardManager.modifyEntry(
-                        leaderboardType,
-                        LeaderboardEntry.forPlanetPoints(current, skillType),
-                        newSkillPoints
+                        LeaderboardType.PLANET_TOTAL_POINTS,
+                        LeaderboardEntry.forPlanetPoints(current),
+                        newPoints
                 );
+
+                for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
+                    final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
+                    if (skillType == null) continue;
+
+                    final int previousSkillPoints = current.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
+                    final int newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
+                    if (previousSkillPoints == newSkillPoints) continue;
+
+                    this.leaderboardManager.modifyEntry(
+                            leaderboardType,
+                            LeaderboardEntry.forPlanetPoints(current, skillType),
+                            newSkillPoints
+                    );
+                }
             }
         }
 
