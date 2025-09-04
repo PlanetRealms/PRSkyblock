@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.config.PlanetPointPurchaseConfig;
@@ -30,16 +31,18 @@ public class PlanetPointsGUI extends ConfigChestInventory {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     private final StaticPane pane;
-    private final @NotNull RemotePlanetData data;
-    public PlanetPointsGUI(@NotNull RemotePlanetData data) {
+    private final @NotNull UUID planetId;
+    public PlanetPointsGUI(@NotNull UUID planetId) {
         super("planet_points");
-        this.data = data;
+        this.planetId = planetId;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
     }
 
     @Override
     protected void fill() {
-        final PlanetPoints points = this.data.getPoints();
+        final RemotePlanetData data = this.getPlanetData();
+        final PlanetPoints points = data.getPoints();
+
         this.setButton(this.pane,
                 "points",
                 new TagResolver[] {
@@ -49,7 +52,7 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                 event -> {}
         );
 
-        final PlanetPointPurchaseConfig purchaseConfig = this.data.getPlanetConfig().pointPurchases();
+        final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchases();
         final long price = purchaseConfig.planetPointPrice();
         this.setButton(this.pane,
                 "buy",
@@ -58,9 +61,10 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                 },
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
+                    final RemotePlanetData updatedData = this.getPlanetData();
 
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
-                    if (this.data.getPurchasedPointsToday() >= purchaseConfig.maxPlanetPoints()) {
+                    if (updatedData.getPurchasedPointsToday() >= purchaseConfig.maxPlanetPoints()) {
                         player.sendMessage(ColorUtils.color(MLPMessages.MAX_POINTS_PURCHASE_REACHED.getValue()));
                         return;
                     }
@@ -72,10 +76,9 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                     }
 
                     economyType.withdraw(player.getUniqueId(), price);
-                    final UUID planetId = this.data.getPlanetId();
                     final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
-                    final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(planetId, player.getUniqueId());
+                    final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(this.planetId, player.getUniqueId());
                     // planet is loaded here, so we can normally handle it
                     if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
                         final EventBus<RemoteEvent> localBus = INSTANCE.getLocalEventBus();
@@ -89,5 +92,17 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                 });
 
         this.addPane(this.pane);
+    }
+
+    private RemotePlanetData getPlanetData() {
+        final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(this.planetId);
+        if (remotePlanetData == null) {
+            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(this.planetId, true);
+            if (planetData == null) return null;
+
+            return RemotePlanetData.of(planetData);
+        }
+
+        return remotePlanetData;
     }
 }

@@ -1208,29 +1208,28 @@ public class PlanetCommand extends CommandAPICommand {
                         }))
                 .withSubcommand(new CommandAPICommand("points")
                         .executesPlayer((sender, args) -> {
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-points"))
+                                return;
+
                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-points-gui-open", 1500))
                                 return;
 
                             this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID planetId = this.playerManager.getPlanetIdForPlayer(sender.getUniqueId());
-                                final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
+                                final UUID planetId = playerManager.getPlanetIdForPlayer(sender.getUniqueId());
 
-                                RemotePlanetData remotePlanetData;
-                                if (targetServer != null) {
-                                    remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-                                } else {
-                                    final PlanetData planetData = this.planetDataManager.get(planetId);
+                                final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                if (targetServer == null) {
+                                    final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-points", 3000);
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
-
-                                    remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
                                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
-                                        new PlanetPointsGUI(remotePlanetData).show(sender)
+                                        new PlanetPointsGUI(planetId).show(sender)
                                 ));
                             }));
                         }));

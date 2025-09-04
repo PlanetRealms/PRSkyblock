@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.data;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.PostLoad;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -27,6 +28,7 @@ import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -75,6 +77,7 @@ public class PlanetData {
     private @NotNull HashSet<@NotNull PlanetOreGenerator> oreGenerators;
     private int oreGeneratorSlots;
     private int purchasedPointsToday;
+    private long purchasePointTimestamp;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -348,6 +351,26 @@ public class PlanetData {
         }
     }
 
+    @PostLoad
+    void postPlanetLoad() {
+        System.out.println("Planet loading!");
+        if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
+            this.setPurchasedPointsToday(0);
+    }
+
+    public void purchasePoint() {
+        this.purchasePointTimestamp = TimeUtils.getNextDayStartTimestamp();
+        this.purchasedPointsToday++;
+
+        this.points.addBonusPoints(1);
+        this.postRemoteChange();
+    }
+
+    public void setPurchasedPointsToday(int purchasedPointsToday) {
+        this.purchasedPointsToday = purchasedPointsToday;
+        this.postRemoteChange();
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -356,6 +379,9 @@ public class PlanetData {
     }
 
     public void postRemoteChange() {
+        // Check if the data is valid - this can be null if it's used as part of a projection
+        if (this.templateName == null) return;
+
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
