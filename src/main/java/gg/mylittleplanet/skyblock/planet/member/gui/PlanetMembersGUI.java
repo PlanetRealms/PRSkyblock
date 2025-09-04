@@ -8,13 +8,13 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.gui.InventoryConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
@@ -26,7 +26,6 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -38,20 +37,23 @@ public class PlanetMembersGUI extends ConfigChestInventory {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
-    private final PlanetData planetData;
-    private final Map<UUID, PlanetMember> members;
+    private final UUID planetId;
     private final DateTimeFormatter formatter;
 
-    public PlanetMembersGUI(@NotNull PlanetData planetData) {
-        super("planet_members", Placeholder.parsed("title", planetData.getPlanetConfig().membersGUI().title()));
+    public PlanetMembersGUI(@NotNull UUID planetId) {
+        super("planet_members");
 
-        this.planetData = planetData;
-        this.members = planetData.getMembers();
-        this.formatter = planetData.getPlanetConfig().membersGUI().dateFormatter();
+        this.planetId = planetId;
+        final RemotePlanetData planetData  = getPlanetData(planetId);
+        this.formatter = planetData.getPlanetConfig().membersGUI().dateFormat();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.membersPane = new OutlinePane(0, 2, 9, this.getRows());
         this.membersPane.applyMask(this.mask);
+    }
+
+    private static RemotePlanetData getPlanetData(UUID planetId) {
+        return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId);
     }
 
     @Override
@@ -59,7 +61,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         this.membersPane.clear();
         this.staticPane.clear();
 
-        this.members.entrySet().stream()
+        getPlanetData(planetId).getMembers().entrySet().stream()
                 .map(entry -> this.getMemberButton(entry.getKey(), entry.getValue()))
                 .forEach(this.membersPane::addItem);
         this.setOwnerPane();
@@ -69,13 +71,12 @@ public class PlanetMembersGUI extends ConfigChestInventory {
     }
 
     private void setOwnerPane() {
-        final UUID ownerId = planetData.getPlanetId();
-        final String ownerName = PLAYER_MANAGER.getPlayerNameById(ownerId);
+        final String ownerName = PLAYER_MANAGER.getPlayerNameById(planetId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final MLPPlayer mlpPlayer = playerManager.get(ownerId, false);
+        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(planetId);
 
-        final boolean isOnline = playerManager.isOnline(ownerId);
+        final boolean isOnline = playerManager.isOnline(planetId);
 
         final TagResolver.Single lastSeenPlaceholder = Placeholder.component(
                 "last_seen_date",
@@ -83,7 +84,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                         ? ColorUtils.color("<green>Online")
                         : Component.text(
                         this.formatter.format(
-                                Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
+                                Instant.ofEpochMilli(remotePlayerData.getLastSeenTimestamp())
                                         .atZone(ZoneId.systemDefault())
                         )
                 )
@@ -98,19 +99,19 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                         )
                         .builder()
                         .hideFlags()
-                        .buildToSkull(ownerId)),
+                        .buildToSkull(planetId)),
                 Slot.fromIndex(button.slot()));
     }
 
-    private GuiItem getMemberButton(UUID memberId, PlanetMember member) {
+    private GuiItem getMemberButton(UUID memberId, RemotePlanetMember member) {
         final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final MLPPlayer mlpPlayer = playerManager.get(memberId, false);
+        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(memberId);
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",
-                this.formatter.format(Instant.ofEpochMilli(member.getJoinedPlanetTimestamp())
+                this.formatter.format(Instant.ofEpochMilli(member.joinedPlanetTimestamp())
                         .atZone(ZoneId.systemDefault())
                 ));
 
@@ -122,7 +123,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                         ? ColorUtils.color("<green>Online")
                         : Component.text(
                         this.formatter.format(
-                                Instant.ofEpochMilli(mlpPlayer.getLastSeenTimestamp())
+                                Instant.ofEpochMilli(remotePlayerData.getLastSeenTimestamp())
                                         .atZone(ZoneId.systemDefault())
                         )
                 )
@@ -141,6 +142,8 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity player = event.getWhoClicked();
+
+                    final RemotePlanetData planetData = getPlanetData(planetId);
 
                     // check if player is still member of the planet
                     if (!planetData.getMembers().containsKey(memberId)) {
@@ -168,7 +171,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                             PlanetMemberSettingImpl.MANAGE_PERMISSIONS
                     )) return;
 
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetMemberSettingsGUI(planetData, memberId, member).show(player)));
+                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> new PlanetMemberSettingsGUI(planetId,  memberId).show(player)));
                     SOUNDS.get("planet-member-settings-open").play(player);
                 }
         );

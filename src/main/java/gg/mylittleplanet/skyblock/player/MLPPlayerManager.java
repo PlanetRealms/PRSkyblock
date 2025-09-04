@@ -229,17 +229,21 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
-     * Retrieves the remote player data from the cache.
+     * Retrieves the remote player data from the cache. If not found, it checks if the player exists in the local cache.
      *
      * @param playerId The UUID of the player.
      * @return Remote player data, if found
      */
     public @Nullable RemotePlayerData getRemotePlayerData(@NotNull UUID playerId) {
-        return this.onlinePlayers.values().stream()
+        final RemotePlayerData remotePlayerData = this.onlinePlayers.values().stream()
                 .filter(map -> map.containsKey(playerId))
                 .map(map -> map.get(playerId))
                 .findFirst()
                 .orElse(null);
+        if (remotePlayerData == null && this.has(playerId))
+            return RemotePlayerData.of(this.getFromCache(playerId));
+
+        return remotePlayerData;
     }
 
     /**
@@ -288,7 +292,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * This method populates the allDatabasePlayers BiMap with player names as keys and UUIDs as values.
      * It ensures that each name is unique, throwing an IllegalArgumentException if duplicates are found.
      *
-     * @return true if loading was successful, false otherwise
      * @throws IllegalArgumentException if duplicate player names are found
      */
     public void loadAllPlayerNames() {
@@ -320,14 +323,14 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         playerToPlanetId.clear();
 
         // Populate the BiMap with each player's first member planet
-        playerMemberPlanets.forEach((playerId, memberPlanet) -> {
-            playerToPlanetId.put(
-                    playerId,
-                    memberPlanet != null
-                            ? memberPlanet
-                            : playerId
-            );
-        });
+        playerMemberPlanets.forEach((playerId, memberPlanet) ->
+                playerToPlanetId.put(
+                        playerId,
+                        memberPlanet != null
+                                ? memberPlanet
+                                : playerId
+                )
+        );
 
         this.getPlugin().getLogger().info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");
     }

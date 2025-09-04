@@ -20,7 +20,7 @@ public class RemotePlanetActionContext extends PlayerActionContext {
     public void addPlaceholders(@NotNull Map<@NotNull String, @NotNull String> runtimePlaceholders) {
         super.addPlaceholders(runtimePlaceholders);
 
-        runtimePlaceholders.put("<planet_owner_uuid>", remotePlanetData.getPlanetId().toString());
+        runtimePlaceholders.put("<planet_uuid>", remotePlanetData.getPlanetId().toString());
         runtimePlaceholders.put("<planet_points>", String.valueOf(remotePlanetData.getPoints().getTotalPoints()));
         runtimePlaceholders.put("<planet_level>", String.valueOf(remotePlanetData.getSizeUpgrade()));
     }

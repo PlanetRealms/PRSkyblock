@@ -4,6 +4,8 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -50,10 +52,14 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
 
         final PlanetInstance planetInstance = planetManager.getInstanceFromWorld(worldName);
 
-        final ItemStack itemStack = event.getItemInHand().clone();
-        itemStack.setAmount(1);
-
-        player.getInventory().removeItem(itemStack);
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                player,
+                planetInstance.getPlanetData(),
+                PlanetMemberSettingImpl.PLACE_AND_COLLECT_PET_EGGS
+        )) {
+            event.setCancelled(true);
+            return;
+        }
 
         // center of the block
         final Location eggLoc = new Location(
@@ -71,6 +77,11 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
             sounds.get("planet-egg-already-placed-there").play(player);
             return;
         }
+
+        final ItemStack itemStack = event.getItemInHand().clone();
+        itemStack.setAmount(1);
+
+        player.getInventory().removeItem(itemStack);
 
         planetInstance.addNewPetEgg(new PetEgg(
                 LocationData.fromBukkitLocation(eggLoc),

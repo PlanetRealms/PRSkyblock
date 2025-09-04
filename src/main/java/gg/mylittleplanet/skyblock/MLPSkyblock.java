@@ -38,10 +38,12 @@ import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.member.PlanetMemberSettingsCodec;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsCodec;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -246,7 +248,9 @@ public final class MLPSkyblock extends JavaPlugin {
                 new PlayerPointStatsCodec(),
                 new ItemStackCodec(),
                 new PlanetPointsSourceCodec<>(),
-                new AbstractSettingCodec(codecs)
+                new AbstractSettingCodec(codecs),
+                new PlanetMemberSettingsCodec(),
+                new PlanetSettingsCodec()
         ));
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(

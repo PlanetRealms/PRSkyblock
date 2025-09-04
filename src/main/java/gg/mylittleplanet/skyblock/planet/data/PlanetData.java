@@ -18,13 +18,12 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
-import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
-import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.AccessLevel;
@@ -62,7 +61,7 @@ public class PlanetData {
     // will be set later when the planet world is created
     private LocationData planetHomeLocation;
     private @NotNull PlanetPoints points;
-    private @NotNull HashMap<@NotNull PlanetSettingImpl, @NotNull AbstractSetting<?>> settings;
+    private @NotNull PlanetSettings settings;
     private long bankBalance;
     private int sizeUpgrade;
     private int bankLimitUpgrade;
@@ -83,7 +82,7 @@ public class PlanetData {
         this.binnedItems = new ArrayList<>();
         this.planetHomeLocation = null;
         this.points = new PlanetPoints();
-        this.settings = new HashMap<>();
+        this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
         this.sizeUpgrade = 0;
         this.bankLimitUpgrade = 0;
@@ -121,18 +120,6 @@ public class PlanetData {
     public void setSizeUpgrade(int sizeUpgrade) {
         this.sizeUpgrade = sizeUpgrade;
         this.postRemoteChange();
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T> AbstractSetting<T> getSetting(@NotNull PlanetSettingImpl settingImpl) {
-        final AbstractSetting<T> setting = (AbstractSetting<T>) settings.get(settingImpl);
-        if (setting == null) {
-            final AbstractSetting<T> newSetting = (AbstractSetting<T>) settingImpl.getDefaultValueSupplier().get();
-            settings.put(settingImpl, newSetting);
-            return newSetting;
-        }
-
-        return setting;
     }
 
     @Unmodifiable
@@ -227,8 +214,7 @@ public class PlanetData {
     public boolean withdrawFromBank(long amount) {
         if (amount <= 0 || bankBalance < amount) return false;
 
-        bankBalance -= amount;
-
+        this.setBankBalance(this.getBankBalance() - amount);
         this.postRemoteChange();
         return true;
     }
@@ -236,10 +222,14 @@ public class PlanetData {
     public boolean depositToBank(long amount) {
         if (amount <= 0) return false;
 
-        bankBalance += amount;
-
+        this.setBankBalance(this.getBankBalance() + amount);
         this.postRemoteChange();
         return true;
+    }
+
+    public void setBankBalance(long amount) {
+        this.bankBalance = amount;
+        this.postRemoteChange();
     }
 
     public int getMemberLimit() {
@@ -309,15 +299,15 @@ public class PlanetData {
         return upgradeConfig.get(cropsGrowthSpeedUpgrade).tickSpeed();
     }
 
-    public float getCropsGrowthChance() {
+    public float getCropsGrowthMultiplier() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthSpeedUpgrades();
 
         if (cropsGrowthSpeedUpgrade == 0)
             // If no upgrades have been applied, return the default growth chance
-            return upgradeConfig.getDefaultGrowthChance();
+            return upgradeConfig.getDefaultGrowthMultiplier();
 
-        return upgradeConfig.get(cropsGrowthSpeedUpgrade).growthChance();
+        return upgradeConfig.get(cropsGrowthSpeedUpgrade).growthMultiplier();
     }
 
     public void setCropsGrowthSpeedUpgrade(int cropsGrowthSpeedUpgrade) {

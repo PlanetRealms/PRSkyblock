@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
@@ -107,17 +108,22 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     /**
-     * Returns the RemotePlanetData associated with the given planet ID across all remote servers.
+     * Returns the RemotePlanetData associated with the given planet ID across all remote servers and even the local server
      *
      * @param value the UUID of the planet
-     * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by any remote server
+     * @return the RemotePlanetData if found, or null if no planet with the given ID is not managed by any server
      */
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
-        return this.getValues().stream()
+        final RemotePlanetData remotePlanetData = this.getValues().stream()
                 .flatMap(Set::stream)
                 .filter(planetData -> planetData.getPlanetId().equals(value))
                 .findFirst()
                 .orElse(null);
+
+        if (remotePlanetData == null && INSTANCE.getPlanetDataManager().has(value))
+            return RemotePlanetData.of(INSTANCE.getPlanetDataManager().getFromCache(value));
+
+        return remotePlanetData;
     }
 
     /**
@@ -198,6 +204,11 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void kickRemotePlanetPlayer(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, senderId, targetPlayerId, remoteServer));
+    }
+
+    public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new RemotePlanetBankSetBalanceEvent(planetId, amount), remoteServer);
     }
 
     public void withdrawRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {

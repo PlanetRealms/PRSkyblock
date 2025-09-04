@@ -38,7 +38,6 @@
     }
   },
   "upgrades": {
-    "guiTitle": "<blue>Planet Upgrades",
     "sizeUpgrades": {
       "map": {
         "1": {
@@ -106,12 +105,11 @@
           ],
           "actionsForInitiator": [
             "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
-            "COMMAND:planet bank withdraw 25000",
-            "COMMAND:adminplayer money remove <player> 25000",
+            "PLANET_BANK_MODIFY:-25000",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },
@@ -172,7 +170,7 @@
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },
@@ -233,7 +231,7 @@
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },
@@ -265,11 +263,11 @@
     },
     "cropsGrowthSpeedUpgrades": {
       "defaultTickSpeed": 20,
-      "defaultGrowthChance": 10,
+      "defaultGrowthMultiplier": 0,
       "map": {
         "1": {
           "tickSpeed": 15,
-          "growthChance": 60,
+          "growthMultiplier": 0.1,
           "itemBuilder": {
             "material": "WHEAT",
             "display": "<color:#ab5641>Upgrade crop growth speed</color>",
@@ -296,13 +294,13 @@
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ],
           "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased!<reset>",
+            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased by <initiator_name>!<reset>",
             "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
           ]
         },
         "2": {
           "tickSpeed": 15,
-          "growthChance": 60,
+          "growthMultiplier": 0.3,
           "itemBuilder": {
             "material": "WHEAT",
             "display": "<color:#ab5641>Upgrade crop growth speed</color>",
@@ -329,7 +327,6 @@
     }
   },
   "membersGUI": {
-    "title": "<blue>Planet Members",
     "memberButton": {
       "material": "PLAYER_HEAD",
       "display": "<green><member_name>",
@@ -351,12 +348,6 @@
       ]
     },
     "dateFormat": "yyyy-MM-dd HH:mm:ss"
-  },
-  "memberSettingsGUI": {
-    "title": "<blue><player> Settings"
-  },
-  "planetSettingsGUI": {
-    "title": "<blue>Planet Settings"
   },
   "bankGUI": {
     "title": "<blue>Planet Bank",
@@ -384,5 +375,13 @@
       ]
     },
     "infoButtonSlot": 22
+  },
+  "crops": {
+    "WHEAT": {
+      "growthChance": 0.5
+    },
+    "CARROTS": {
+      "growthChance": 0.9
+    }
   }
 }

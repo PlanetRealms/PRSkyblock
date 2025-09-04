@@ -30,7 +30,7 @@ public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<R
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
             notifyMembersAboutPlanetBankWithdraw(
                     planetId,
-                    planetData.getMemberUUIDs(true),
+                    planetData.getMembersUUIDs(true),
                     playerId,
                     amount,
                     planetData.getBankBalance()

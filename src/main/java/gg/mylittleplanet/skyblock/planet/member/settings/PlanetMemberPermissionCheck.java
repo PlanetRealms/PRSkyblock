@@ -34,7 +34,7 @@ public class PlanetMemberPermissionCheck {
         final PlanetMember planetMember = planetData.getMembers().get(playerId);
         if (planetMember == null) return false;
 
-        final boolean result = Objects.equals(planetMember.getSetting(setting).getValue(), true);
+        final boolean result = Objects.equals(planetMember.getSettings().getSetting(setting).getValue(), true);
 
         if (!result) {
             noPermissionHandle(player);
@@ -52,10 +52,10 @@ public class PlanetMemberPermissionCheck {
 
         if (playerId.equals(planetId)) return true; // Owner always has permissions
 
-        final RemotePlanetMember remotePlanetMember = remotePlanetData.getMembers().get(planetId);
+        final RemotePlanetMember remotePlanetMember = remotePlanetData.getMembers().get(playerId);
         if (remotePlanetMember == null) return false;
 
-        final boolean result = remotePlanetMember.getPermissions().contains(setting.name());
+        final boolean result = Objects.equals(remotePlanetMember.settings().getSetting(setting).getValue(), true);
 
         if (!result) {
             noPermissionHandle(player);

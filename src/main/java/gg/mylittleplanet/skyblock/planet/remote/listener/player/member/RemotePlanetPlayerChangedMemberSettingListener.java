@@ -8,9 +8,12 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -26,6 +29,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubscriber<RemotePlanetPlayerChangedMemberSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
     public void onEvent(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
@@ -42,6 +46,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
                     settingImpl,
                     event.getValueString()
             );
+            this.updateGuis(memberId);
             return;
         }
 
@@ -50,7 +55,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
 
         // we want to update the value here so it's up to date with the data from the remote server
         // where the change was initiated from
-        member.getSetting(settingImpl).setValue(event.getValue());
+        member.getSettings().getSetting(settingImpl).setValue(event.getValue());
 
         notifyMembers(
                 event.getMembers(),
@@ -60,6 +65,13 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
                 settingImpl,
                 event.getValueString()
         );
+        this.updateGuis(memberId);
+    }
+
+    private void updateGuis(UUID memberId) {
+        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+            PlanetMemberSettingsGUI.updateGUIsFor(memberId)
+        ));
     }
 
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,

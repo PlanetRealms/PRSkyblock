@@ -6,6 +6,8 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.pet.egg.gui.PetEggGUI;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -41,6 +43,15 @@ public class PetEggPickupHatchedListener implements Listener {
                 .orElse(null);
         if (petEggInstance == null) {
             System.out.println("NO EGG");
+            return;
+        }
+
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                player,
+                planetInstance.getPlanetData(),
+                PlanetMemberSettingImpl.PLACE_AND_COLLECT_PET_EGGS
+        )) {
+            event.setCancelled(true);
             return;
         }
 
