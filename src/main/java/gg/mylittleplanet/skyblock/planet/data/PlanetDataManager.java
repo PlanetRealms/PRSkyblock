@@ -6,7 +6,6 @@ import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.planet.data.tasks.PlanetDataTimeCheckTask;
 import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
@@ -37,7 +36,6 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                 PlanetData.class,
                 uuid -> uuid // UUID is already the Morphia @Id
         );
-        plugin.getTaskScheduler().schedule(new PlanetDataTimeCheckTask());
     }
 
     @Override

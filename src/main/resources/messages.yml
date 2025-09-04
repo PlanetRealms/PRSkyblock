@@ -155,3 +155,4 @@ maximum-ore-generators-reached: "<red>Reached the maximum amount of ore generato
 points-not-enough-money: "<red>Not enough money to buy points!"
 max-points-purchase-reached: "<red>Reached the maximum amount of points you can buy today!"
 bonus-points-purchased: "<green>Purchased bonus points!"
+type-amount-points-purchase: "<yellow>Type the amount of points you want to purchase."

@@ -13,8 +13,12 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerPurchasePointEvent extends RemotePlanetPlayerEvent {
+
+    private final int pointsPurchased;
     public RemotePlanetPlayerPurchasePointEvent(@NotNull UUID planetId,
-                                                @NotNull UUID playerId) {
+                                                @NotNull UUID playerId,
+                                                int pointsPurchased) {
         super(planetId, playerId);
+        this.pointsPurchased = pointsPurchased;
     }
 }
