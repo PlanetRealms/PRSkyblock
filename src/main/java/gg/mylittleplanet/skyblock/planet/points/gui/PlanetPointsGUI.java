@@ -159,6 +159,18 @@ public class PlanetPointsGUI extends ConfigChestInventory {
         this.addPane(this.pane);
     }
 
+    @Override
+    protected void scheduleTasks() {
+        this.taskScheduler.schedule(Tasks.timer(INSTANCE, 0L, 20L, ctx -> {
+            if (this.getViewerCount() == 0) {
+                ctx.cancel();
+                return;
+            }
+
+            this.update(); // this will call show and redraw the items
+        }));
+    }
+
     private RemotePlanetData getPlanetData() {
         final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(this.planetId);
         if (remotePlanetData == null) {
