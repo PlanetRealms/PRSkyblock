@@ -18,6 +18,7 @@ public class PlayerPetInstance {
     private final @NotNull Mob mob;
     private final @NotNull MLPPlayer player;
     private final @NotNull ActiveModel activeModel;
+    private final @NotNull PlayerPet playerPet;
 
     public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player, @NotNull PlayerPet pet) {
         final Mob mob = PetEntity.spawnNew(player.getOnlinePlayer());
@@ -26,7 +27,7 @@ public class PlayerPetInstance {
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel(pet.getTypeConfig().model());
         modeledEntity.addModel(activeModel, true);
 
-        final PlayerPetInstance petInstance = new PlayerPetInstance(mob, player, activeModel);
+        final PlayerPetInstance petInstance = new PlayerPetInstance(mob, player, activeModel, pet);
 
         PetGoals.removeAllGoals(petInstance);
         PetGoals.registerPetGoals(petInstance);

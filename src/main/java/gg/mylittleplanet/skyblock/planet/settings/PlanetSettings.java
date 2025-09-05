@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.settings;
 
-import dev.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import lombok.*;
 import org.jetbrains.annotations.NotNull;

@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEven
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -33,6 +34,7 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
     private final OutlinePane settingsPane;
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Getter
     private final UUID planetId;
@@ -94,10 +96,12 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
 
                 setting.setNextValue();
 
+                final String ownerName = playerManager.getPlayerNameById(planetId);
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_SETTING_CHANGED.getValue(),
                         Placeholder.parsed("setting", settingImpl.name()),
-                        Placeholder.parsed("value", setting.getStringRepresentation())
+                        Placeholder.parsed("value", setting.getStringRepresentation()),
+                        Placeholder.parsed("planet_owner", ownerName != null ? ownerName : "N/A")
                 ));
                 final ConfigSound sound = state.clickSound();
                 sound.play(clicker);
@@ -112,6 +116,8 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
 
                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
+                // kind of a workaround, since if the planet is on a remote server but we are modifying it here
+                // we want to send the event as if it was sent from the server where the planet is located
                 String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
                 if (targetServer == null)
                     targetServer = INSTANCE.getServerId();

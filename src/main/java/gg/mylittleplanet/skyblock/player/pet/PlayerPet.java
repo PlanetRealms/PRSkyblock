@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet;
 
+import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfig;
 import lombok.Getter;
@@ -8,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+@Entity
 @Getter
 @RequiredArgsConstructor
 public class PlayerPet {

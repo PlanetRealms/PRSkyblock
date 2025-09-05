@@ -3,10 +3,10 @@ package gg.mylittleplanet.skyblock.player.home.gui;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
-import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
+import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -22,7 +22,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerHomesGUI extends ConfigChestInventory {
     private final OutlinePane homesPane;
     private final OutlinePane unlockedPane;
-    private final StaticPane lockedPane;
+    private final OutlinePane lockedPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
@@ -36,10 +36,11 @@ public class PlayerHomesGUI extends ConfigChestInventory {
 
         this.homesPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
         this.unlockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
-        this.lockedPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
+        this.lockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
 
         this.homesPane.applyMask(this.mask);
         this.unlockedPane.applyMask(this.mask);
+        this.lockedPane.applyMask(this.mask);
 
         this.player = player;
     }
@@ -68,12 +69,15 @@ public class PlayerHomesGUI extends ConfigChestInventory {
 
         final ConfigItemBuilder locked = this.config.items().get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
-            this.lockedPane.fillWith(locked.clone()
-                            .builder()
-                            .hideFlags()
-                            .build(),
-                    event -> event.setCancelled(true)
-            );
+            for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.getValue(); i++) {
+                this.lockedPane.addItem(new GuiItem(
+                        locked.clone()
+                                .builder()
+                                .hideFlags()
+                                .build(),
+                        event -> event.setCancelled(true)
+                ));
+            }
         }
 
         this.addPane(homesPane);

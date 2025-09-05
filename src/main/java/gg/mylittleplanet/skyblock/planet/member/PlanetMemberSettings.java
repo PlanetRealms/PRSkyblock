@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.member;
 
-import dev.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import lombok.AccessLevel;

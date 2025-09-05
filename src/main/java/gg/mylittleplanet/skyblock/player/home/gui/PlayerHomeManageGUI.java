@@ -10,7 +10,6 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.gui.InventoryConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
-import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.ManageGUI;
 import gg.mylittleplanet.toolkit.chat.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -38,7 +37,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
 
         this.player = player;
         this.home = home;
-        this.pane = new StaticPane(0, 0, 9, ManageGUI.ROWS.getValue());
+        this.pane = new StaticPane(0, 0, 9, this.getRows());
     }
 
     @Override
@@ -47,7 +46,9 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
             final HumanEntity clicker = event.getWhoClicked();
 
             player.getHomes().remove(home);
-            new PlayerHomesGUI(player, clicker).show(clicker);
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                    new PlayerHomesGUI(player, clicker).show(clicker)
+            ));
         });
 
         this.setButton(this.pane, "rename", new TagResolver[0], event -> {
@@ -105,7 +106,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomeIconPickerGUI(player, home).show(clicker)));
         }), Slot.fromIndex(button.slot()));
 
-        this.setButton(this.pane, "back", new TagResolver[0],event -> {
+        this.setButton(this.pane, "back", new TagResolver[0], event -> {
             final HumanEntity clicker = event.getWhoClicked();
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomesGUI(player, clicker).show(clicker)));
         });
