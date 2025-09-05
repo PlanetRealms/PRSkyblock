@@ -42,6 +42,8 @@ public class PlanetPointsSourceCodec<T extends PlanetPointsContext> implements C
         final PlanetPointsSourceType type = PlanetPointsSourceType.valueOf(typeStr);
 
         final CodecRegistry registry = INSTANCE.getCodecRegistry();
+
+        reader.skipName();
         final PlanetPointsSource<T> source = (PlanetPointsSource<T>) switch (type) {
             case BLOCKS_BROKEN, ENTITY_KILLS, CROPS_FARMED -> {
                 final Map<String, PlayerPointStats> statsMap = registry.get(

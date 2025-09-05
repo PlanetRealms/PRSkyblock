@@ -23,6 +23,7 @@ public class InventoryConfigManager extends SavingDataFilesMapManager<String, In
             "pet_egg.json",
             "player_pet_manage.json",
             "player_pet_slots.json"
+            "planet_points.json"
     );
 
     public InventoryConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

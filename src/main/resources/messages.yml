@@ -151,3 +151,9 @@ cannot-place-ore-generator-here: "<red>You can only place an ore generator insid
 placed-ore-generator: "<green>Placed ore generator! <slots> slots left."
 ore-generator-broken: "<green>Ore generator broken!"
 maximum-ore-generators-reached: "<red>Reached the maximum amount of ore generators!"
+
+points-not-enough-money: "<red>Not enough money to buy points!"
+max-points-purchase-reached: "<red>Reached the maximum amount of points you can buy today!"
+bonus-points-purchased: "<green>Purchased bonus points!"
+type-amount-points-purchase: "<yellow>Type the amount of points you want to purchase."
+bonus-points-purchase-notify: "<green><player> bought <amount> bonus points! <points_left> bonus points left today."

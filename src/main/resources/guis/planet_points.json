@@ -1,0 +1,48 @@
+{
+  "title": "Planet Points",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "points": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "DIAMOND",
+        "display": "<green>Points Overview",
+        "lore": [
+          "<gray>Total Points: <points>",
+          "<gray>Bonus Points: <bonus>"
+        ]
+      }
+    },
+    "cooldown": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<green>Cooldown Status",
+        "lore": [
+          "<gray>Remaining Points: <points>",
+          "<gray>Resets in: <reset>"
+        ]
+      }
+    },
+    "buy": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<green>Buy Point",
+        "lore": [
+          "<gray>Click to buy a point for $<price>!"
+        ]
+      }
+    }
+  }
+}
