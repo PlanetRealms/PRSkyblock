@@ -15,6 +15,7 @@ import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
@@ -92,6 +93,14 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         this.addPane(petsPane);
         this.addPane(unlockedPane);
         this.addPane(lockedPane);
+
+        this.setOnBottomClick(event -> {
+            event.setCancelled(true);
+            final HumanEntity clicker = event.getWhoClicked();
+            final ItemStack itemStack = event.getCurrentItem();
+            // FIXME check if item is a pet item and add to a slot if it's free
+            //   if it's not then just send a msg and sound that all slots are full
+        });
     }
 
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet) {
