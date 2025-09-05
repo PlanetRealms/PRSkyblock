@@ -22,7 +22,7 @@ public class InventoryConfigManager extends SavingDataFilesMapManager<String, In
             "planet_history_skill.json",
             "pet_egg.json",
             "player_pet_manage.json",
-            "player_pet_slots.json"
+            "player_pet_slots.json",
             "planet_points.json"
     );
 

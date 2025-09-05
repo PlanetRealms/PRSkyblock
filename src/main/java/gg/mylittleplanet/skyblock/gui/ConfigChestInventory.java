@@ -24,6 +24,8 @@ public abstract class ConfigChestInventory extends ChestGui {
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
 
+    private boolean initialized;
+
     public ConfigChestInventory(@NotNull InventoryConfig config, @NotNull TagResolver... resolvers) {
         super(config.pattern().length, ComponentHolder.of(ColorUtils.color(config.title(), resolvers)));
         this.config = config;
@@ -53,6 +55,8 @@ public abstract class ConfigChestInventory extends ChestGui {
     }
 
     protected void initialize() {
+        if (this.initialized) return;
+
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         this.config.buttonMappings().forEach((key, value) ->
@@ -63,15 +67,27 @@ public abstract class ConfigChestInventory extends ChestGui {
         );
 
         this.fill();
+        this.scheduleTasks();
+
+        this.initialized = true;
     }
 
     protected abstract void fill();
+    protected void scheduleTasks() {
+        // Designed to be overridden.
+    }
 
     @Override
     public void show(@NotNull HumanEntity humanEntity) {
         this.initialize();
 
         super.show(humanEntity);
+    }
+
+    @Override
+    public void update() {
+        this.fill();
+        super.update();
     }
 
     protected void setButton(@NotNull StaticPane pane,
