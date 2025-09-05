@@ -2129,6 +2129,12 @@ public class PlanetCommand extends CommandAPICommand {
         }
 
         final UUID planetId = planetData.getPlanetId();
+        INSTANCE.getRemotePlanetManager().withdrawRemotePlanetBank(
+                sender,
+                INSTANCE.getServerId(),
+                planetId,
+                amount
+        );
 
         notifyMembersAboutPlanetBankWithdraw(
                 planetId,
@@ -2214,6 +2220,12 @@ public class PlanetCommand extends CommandAPICommand {
         }
 
         final UUID planetId = planetData.getPlanetId();
+        INSTANCE.getRemotePlanetManager().depositRemotePlanetBank(
+                sender,
+                INSTANCE.getServerId(),
+                planetId,
+                amount
+        );
 
         notifyMembersAboutPlanetBankDeposit(
                 planetId,
@@ -2239,5 +2251,47 @@ public class PlanetCommand extends CommandAPICommand {
             return true;
         }
         return false;
+    }
+
+    public static void notifyMembersAboutBonusPointsPurchase(
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull UUID playerId,
+            long amount,
+            long bonusPoints
+    ) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final String playerName = playerManager.getPlayerNameById(playerId);
+
+        final MLPSounds sounds = INSTANCE.getSounds();
+
+        final Component msg = ColorUtils.color(
+                MLPMessages.BONUS_POINTS_PURCHASE_NOTIFY.getValue(),
+                Placeholder.parsed("player", playerName),
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("points_left", String.valueOf(bonusPoints))
+        );
+        final String sound = "planet-bonus-points-purchase-notify";
+
+        members.stream()
+                .filter(uuid -> !uuid.equals(playerId))
+                .map(Bukkit::getPlayer)
+                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
+                .forEach(onlineMember -> {
+                    onlineMember.sendMessage(msg);
+                    sounds.get(sound).play(onlineMember);
+                });
+
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_bonus_points_purchase",
+                Map.of(
+                        "amount", String.valueOf(amount),
+                        "planetId", planetId.toString()
+                )
+        );
     }
 }

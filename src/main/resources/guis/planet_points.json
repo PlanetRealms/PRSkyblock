@@ -23,6 +23,17 @@
         ]
       }
     },
+    "cooldown": {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<green>Cooldown Status",
+        "lore": [
+          "<gray>Remaining Points: <points>",
+          "<gray>Resets in: <reset>"
+        ]
+      }
+    },
     "buy": {
       "slot": 15,
       "itemBuilder": {
