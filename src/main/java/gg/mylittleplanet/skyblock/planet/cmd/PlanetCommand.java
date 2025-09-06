@@ -40,6 +40,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsGUI;
+import gg.mylittleplanet.skyblock.planet.skills.SkillType;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetSkillsGUI;
 import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -51,6 +52,7 @@ import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -59,6 +61,7 @@ import gg.mylittleplanet.toolkit.utils.NumberUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.apache.commons.lang.WordUtils;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -2293,5 +2296,26 @@ public class PlanetCommand extends CommandAPICommand {
                         "planetId", planetId.toString()
                 )
         );
+    }
+
+    public static void notifyMembersAboutLevelUp(
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull SkillType skillType,
+            @NotNull String subtype,
+            int newLevel
+    ) {
+        final Component message = ColorUtils.color(MLPMessages.PLANET_SKILL_LEVEL_UP.getValue(),
+                Placeholder.parsed("level", newLevel + ""),
+                Placeholder.parsed("skill", WordUtils.capitalizeFully(skillType.name().replace("_", " "))),
+                Placeholder.parsed("type", subtype));
+
+        final ConfigSound sound = INSTANCE.getSounds().get("planet-skill-level-up");
+        members.stream()
+                .map(Bukkit::getPlayer)
+                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
+                .forEach(onlineMember -> {
+                    onlineMember.sendMessage(message);
+                    sound.play(onlineMember);
+                });
     }
 }

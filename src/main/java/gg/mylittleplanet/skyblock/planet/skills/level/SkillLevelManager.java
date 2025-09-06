@@ -57,9 +57,9 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
             if (data.getValue().xp() > xp)
                 break;
 
-            level++;
+            level = data.getKey();
         }
-        return new LevelInfo(level, this.get(level - 1));
+        return new LevelInfo(level, this.get(level));
     }
 
     /**

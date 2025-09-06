@@ -4,13 +4,52 @@
     "display": "<yellow><bold>Farming"
   },
   "subtypeConfigs": {
-    "CHICKEN": {
+    "WHEAT": {
       "points": 1,
       "item": {
         "material": "WHEAT",
         "display": "<yellow><bold>Wheat",
         "lore": [
-          "<gray>Points: <points>/<next_points>",
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "CARROTS": {
+      "points": 2,
+      "item": {
+        "material": "CARROT",
+        "display": "<yellow><bold>Wheat",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"

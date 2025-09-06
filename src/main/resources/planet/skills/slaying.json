@@ -10,7 +10,436 @@
         "material": "FEATHER",
         "display": "<yellow><bold>Chicken",
         "lore": [
-          "<gray>Points: <points>/<next_points>",
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "COW": {
+      "points": 1,
+      "item": {
+        "material": "LEATHER",
+        "display": "<yellow><bold>Cow",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "PIG": {
+      "points": 3,
+      "item": {
+        "material": "PORKCHOP",
+        "display": "<yellow><bold>Pig",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "SKELETON": {
+      "points": 5,
+      "item": {
+        "material": "BONE",
+        "display": "<yellow><bold>Skeleton",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "SPIDER": {
+      "points": 7,
+      "item": {
+        "material": "SPIDER_EYE",
+        "display": "<yellow><bold>Spider",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "ZOMBIE": {
+      "points": 9,
+      "item": {
+        "material": "ROTTEN_FLESH",
+        "display": "<yellow><bold>Zombie",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "CAVE_SPIDER": {
+      "points": 11,
+      "item": {
+        "material": "CAVE_SPIDER_SPAWN_EGG",
+        "display": "<yellow><bold>Cave Spider",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "BLAZE": {
+      "points": 13,
+      "item": {
+        "material": "BLAZE_ROD",
+        "display": "<yellow><bold>Blaze",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "WITHER_SKELETON": {
+      "points": 15,
+      "item": {
+        "material": "COAL",
+        "display": "<yellow><bold>Wither Skeleton",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "BREEZE": {
+      "points": 17,
+      "item": {
+        "material": "BREEZE_ROD",
+        "display": "<yellow><bold>Breeze",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "GUARDIAN": {
+      "points": 19,
+      "item": {
+        "material": "PRISMARINE_SHARD",
+        "display": "<yellow><bold>Guardian",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "GLOW_SQUID": {
+      "points": 21,
+      "item": {
+        "material": "GLOW_INK_SAC",
+        "display": "<yellow><bold>Glow Squid",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"

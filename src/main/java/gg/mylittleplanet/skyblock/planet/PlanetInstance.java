@@ -27,6 +27,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,6 +37,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -51,6 +53,7 @@ public class PlanetInstance {
     private final @NotNull PlanetTaskScheduler planetScheduler;
     private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = new HashSet<>();
     private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = new HashSet<>();
+    private final @NotNull Set<@NotNull Block> playerOwnedBlocks = new HashSet<>();
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -64,6 +67,8 @@ public class PlanetInstance {
 
         planetData.getPetEggs().forEach(this::spawnPetEgg);
         planetData.getOreGenerators().forEach(this::activateGenerator);
+
+        this.playerOwnedBlocks.addAll(this.convertLocationData(planetData.getPlayerOwnedBlocks()));
 
         PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
     }
@@ -90,6 +95,18 @@ public class PlanetInstance {
         return locationData != null
                 ? locationData.toBukkitLocation()
                 : null;
+    }
+
+    /**
+     * Convert the location data to actual block instances.
+     *
+     * @param locationDataSet Location data set
+     * @return A set of block instances
+     */
+    public @NotNull Set<@NotNull Block> convertLocationData(@NotNull Set<@NotNull LocationData> locationDataSet) {
+        return locationDataSet.stream()
+                .map(locationData -> locationData.toBukkitLocation().getBlock())
+                .collect(Collectors.toSet());
     }
 
     /**
@@ -197,5 +214,17 @@ public class PlanetInstance {
 
         final PlanetData planetData = this.getPlanetData();
         planetData.getOreGenerators().add(generator);
+    }
+
+    public void addPlayerOwnedBlock(@NotNull Block block) {
+        this.getPlanetData().getPlayerOwnedBlocks().add(LocationData.fromBukkitLocation(block.getLocation()));
+        this.playerOwnedBlocks.add(block);
+    }
+
+    public void removePlayerOwnedBlock(@NotNull Block block) {
+        if (!this.playerOwnedBlocks.contains(block)) return;
+
+        this.getPlanetData().getPlayerOwnedBlocks().remove(LocationData.fromBukkitLocation(block.getLocation()));
+        this.playerOwnedBlocks.remove(block);
     }
 }

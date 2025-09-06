@@ -7,8 +7,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * This event is called when a new planet is created.
- * It is used to initialize the planet instance and set up its data.
+ * This event is called when a planet levels up a skill.
  */
 @Getter
 public class PlanetSkillLevelUpEvent extends PlanetEvent {

@@ -77,6 +77,7 @@ public class PlanetData {
     private int oreGeneratorSlots;
     private int purchasedPointsToday;
     private long purchasePointTimestamp;
+    private @NotNull HashSet<@NotNull LocationData> playerOwnedBlocks;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -98,6 +99,7 @@ public class PlanetData {
         this.petEggs = new HashSet<>();
         this.oreGenerators = new HashSet<>();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
+        this.playerOwnedBlocks = new HashSet<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

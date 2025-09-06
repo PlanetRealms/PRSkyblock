@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockPlaceEvent;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -12,6 +13,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -54,7 +56,14 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
         }
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
+        final Block block = event.getBlockPlaced();
 
-        if (!new PlayerPlanetBlockPlaceEvent(planet, mlpPlayer, event.getBlock()).callEvent()) return;
+        if (!new PlayerPlanetBlockPlaceEvent(planet, mlpPlayer, block).callEvent()) {
+            event.setCancelled(true);
+            return;
+        }
+
+        if (PlanetGlobalConfig.Blocks.PLAYER_OWNABLE_BLOCKS.getValue().contains(block.getType().name()))
+            planet.addPlayerOwnedBlock(block);
     }
 }
