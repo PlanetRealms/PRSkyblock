@@ -6,6 +6,7 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -160,7 +161,12 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
                         // FIXME spawn the pet and unspawn the currently spawned
+                        player.getSpawnedPets().forEach(PlayerPetInstance::kill);
+                        player.getSpawnedPets().clear();
+
+                       PlayerPetInstance.newInstance(player, pet);
                     }));
                 }
         );

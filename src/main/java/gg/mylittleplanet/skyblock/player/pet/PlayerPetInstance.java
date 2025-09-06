@@ -34,6 +34,14 @@ public class PlayerPetInstance {
 
         activeModel.getAnimationHandler().playAnimation("wave", 0, 0, 1, false);
 
+        player.getSpawnedPets().add(petInstance);
+
         return petInstance;
+    }
+
+    public void kill() {
+        this.mob.remove();
+        activeModel.getModeledEntity().destroy();
+        player.getSpawnedPets().remove(this);
     }
 }
