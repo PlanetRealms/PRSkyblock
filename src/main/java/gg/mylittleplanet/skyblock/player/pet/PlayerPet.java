@@ -3,9 +3,12 @@ package gg.mylittleplanet.skyblock.player.pet;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfig;
+import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -60,5 +63,15 @@ public class PlayerPet {
         // Return the last pet as a fallback
         final PetTypeConfig lastConfig = configs.getLast();
         return new PlayerPet(lastConfig.model());
+    }
+
+    public static @Nullable PlayerPet fromItem(@NotNull ItemStack itemStack) {
+        final String petId = PetItem.PDC.INSTANCE.getString(itemStack.getItemMeta());
+        if (petId == null) return null;
+
+        final PetTypeConfig typeConfig = MLPSkyblock.INSTANCE.getPetTypeConfigManager().get(petId);
+        if (typeConfig == null) return null;
+
+        return new PlayerPet(typeConfig.model());
     }
 }

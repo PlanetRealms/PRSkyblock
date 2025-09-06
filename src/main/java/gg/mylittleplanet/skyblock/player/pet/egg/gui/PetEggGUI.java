@@ -60,7 +60,7 @@ public class PetEggGUI extends ConfigChestInventory {
 
                     final PlayerPet playerPet = PlayerPet.getRandomPet();
 
-                    final ItemStack petItem = playerPet.getTypeConfig().item().build();
+                    final ItemStack petItem = playerPet.getTypeConfig().getItemStack();
                     if (!clicker.getInventory().addItem(petItem).isEmpty()) {
                         clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.getValue()));
                         sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
