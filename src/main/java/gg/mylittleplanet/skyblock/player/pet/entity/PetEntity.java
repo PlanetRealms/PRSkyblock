@@ -1,9 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.entity;
 
-import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
@@ -24,9 +22,6 @@ public class PetEntity {
             entity.setSilent(true);
             entity.setBaby();
             entity.setInvisible(true);
-
-            // TODO set proper equipment here
-            entity.getEquipment().setHelmet(new ItemBuilder(Material.FEATHER).customModel(1544).build());
 
             entity.setCollidable(false);
             entity.setRemoveWhenFarAway(false);

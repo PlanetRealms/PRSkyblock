@@ -3,6 +3,9 @@ package gg.mylittleplanet.skyblock.player.pet.gui;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
+import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Mask;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
@@ -23,13 +26,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 // FIXME check all usages for .addItem and make sure it's either put into lost items or it's check if inv is free
 public class PlayerPetSlotsGUI extends ConfigChestInventory {
-    private final OutlinePane petsPane;
+    private final StaticPane petsPane;
     private final OutlinePane unlockedPane;
     private final OutlinePane lockedPane;
 
@@ -43,13 +48,13 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
         this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "mlp.player.pet.slots", 0);
 
-        this.petsPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
         this.unlockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
         this.lockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
 
-        this.petsPane.applyMask(this.mask);
         this.unlockedPane.applyMask(this.mask);
         this.lockedPane.applyMask(this.mask);
+
+        this.petsPane = new StaticPane(unlockedPane.getSlot(), unlockedPane.getLength(), unlockedPane.getHeight(), Pane.Priority.HIGH);
 
         this.player = player;
     }
@@ -109,27 +114,63 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             clicker.getInventory().removeItem(itemStack);
 
             player.getSlottedPets().put(freeSlot, PlayerPet.fromItem(itemStack));
+
+            petsPane.clear();
+            this.fillPetsPane();
+
             this.update();
         });
     }
 
     private void fillPetsPane() {
+        final Mask mask = unlockedPane.getMask();
+        final Set<Integer> usedSlots = new HashSet<>();
+
         player.getSlottedPets().entrySet().stream()
                 .sorted(Comparator.comparingInt(Map.Entry::getKey))
                 .map(entry -> {
                     final PlayerPet pet = entry.getValue();
                     final int index = entry.getKey();
-                    final GuiItem guiItem = player.getSpawnedPet() != null
-                            && player.getSpawnedPet().getPlayerPet().equals(pet)
-                            ? this.getPetSpawnedButton(pet)
+                    final GuiItem guiItem = player.getSpawnedPet() != null &&
+                            player.getSpawnedPet().getPlayerPet().equals(pet)
+                            ? this.getPetSpawnedButton(player.getSpawnedPet())
                             : this.getPetUnSpawnedButton(pet);
-
                     return Map.entry(index, guiItem);
                 })
                 .forEach(entry -> {
                     final int index = entry.getKey();
                     final GuiItem guiItem = entry.getValue();
-                    this.petsPane.insertItem(guiItem, index);
+
+                    // Convert linear index to x,y coordinates
+                    final int x = index % mask.getLength();
+                    final int y = index / mask.getLength();
+
+                    // Try to add at intended position if mask allows and slot is free
+                    if (y < mask.getHeight() && mask.isEnabled(x, y) && !usedSlots.contains(index)) {
+                        this.petsPane.addItem(guiItem, Slot.fromIndex(index));
+                        usedSlots.add(index);
+                    } else {
+                        // Fallback: find first available enabled slot
+                        boolean placed = false;
+                        for (int fallbackY = 0; fallbackY < mask.getHeight() && !placed; fallbackY++) {
+                            for (int fallbackX = 0; fallbackX < mask.getLength() && !placed; fallbackX++) {
+                                if (mask.isEnabled(fallbackX, fallbackY)) {
+                                    int fallbackIndex = fallbackY * mask.getLength() + fallbackX;
+                                    if (!usedSlots.contains(fallbackIndex)) {
+                                        this.petsPane.addItem(guiItem, Slot.fromIndex(fallbackIndex));
+                                        usedSlots.add(fallbackIndex);
+                                        placed = true;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Ultimate fallback: force placement at original index
+                        if (!placed) {
+                            this.petsPane.addItem(guiItem, Slot.fromIndex(index));
+                            usedSlots.add(index);
+                        }
+                    }
                 });
     }
 
@@ -156,6 +197,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 final ItemStack item = PetItem.getItem(pet.getTypeConfig());
                 clicker.getInventory().addItem(item);
                 petsPane.removeItem(guiItem);
+                player.getSlottedPets().values().remove(pet);
 
                 this.update();
             } else if (event.isRightClick()) {
@@ -182,9 +224,10 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         return guiItem;
     }
 
-    private GuiItem getPetSpawnedButton(@NotNull PlayerPet pet) {
+    private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance) {
+        final PlayerPet pet = petInstance.getPlayerPet();
         final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
-        return new GuiItem(this.config.items().get("pet_spawned").itemBuilder().clone()
+        final GuiItem guiItem = new GuiItem(this.config.items().get("pet_spawned").itemBuilder().clone()
                 .setMaterial(typeBuilder.getMaterial())
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
@@ -193,26 +236,41 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 .builder()
                 .addEnchantment(Enchantment.UNBREAKING, 1)
                 .hideFlags()
-                .build(),
-                event -> {
-                    System.out.println("SPAWNED EVENT");
-                    event.setCancelled(true);
-                    final HumanEntity clicker = event.getWhoClicked();
-
-                    if (event.isRightClick()) {
-                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                new PlayerPetManageGUI(player, pet).show(clicker)
-                        ));
-                        return;
-                    } else if (event.isLeftClick()) {
-                        player.getSpawnedPet().kill();
-                        player.setSpawnedPet(null);
-
-                        this.petsPane.clear();
-                        this.fillPetsPane();
-                        this.update();
-                    }
-                }
+                .build()
         );
+
+        guiItem.setAction(event -> {
+            System.out.println("SPAWNED EVENT");
+            event.setCancelled(true);
+            final HumanEntity clicker = event.getWhoClicked();
+
+            if (event.isShiftClick()) {
+                // unspawn the pet
+                petInstance.kill();
+                player.setSpawnedPet(null);
+
+                final ItemStack item = PetItem.getItem(pet.getTypeConfig());
+                clicker.getInventory().addItem(item);
+
+                petsPane.removeItem(guiItem);
+                player.getSlottedPets().values().remove(pet);
+
+                this.update();
+            } else if (event.isRightClick()) {
+                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new PlayerPetManageGUI(player, pet).show(clicker)
+                ));
+                return;
+            } else if (event.isLeftClick()) {
+                player.getSpawnedPet().kill();
+                player.setSpawnedPet(null);
+
+                this.petsPane.clear();
+                this.fillPetsPane();
+                this.update();
+            }
+        });
+
+        return guiItem;
     }
 }
