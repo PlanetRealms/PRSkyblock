@@ -8,7 +8,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1001,
-        "display": "<white>White Alien Pet",
+        "display": "<white>White Alien Pet</white>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -28,7 +28,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1002,
-        "display": "<red>Red Alien Pet",
+        "display": "<red>Red Alien Pet</red>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -48,7 +48,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1003,
-        "display": "<light_purple>Purple Alien Pet",
+        "display": "<light_purple>Purple Alien Pet</light_purple>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -68,7 +68,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1004,
-        "display": "<gold>Orange Alien Pet",
+        "display": "<gold>Orange Alien Pet</gold>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -88,7 +88,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1005,
-        "display": "<light_purple>Magenta Alien Pet",
+        "display": "<light_purple>Magenta Alien Pet</light_purple>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -108,7 +108,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1006,
-        "display": "<green>Lime Alien Pet",
+        "display": "<green>Lime Alien Pet</green>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -128,7 +128,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1007,
-        "display": "<dark_green>Green Alien Pet",
+        "display": "<dark_green>Green Alien Pet</dark_green>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -148,7 +148,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1008,
-        "display": "<yellow>Gold Alien Pet",
+        "display": "<yellow>Gold Alien Pet</yellow>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -168,7 +168,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1009,
-        "display": "<dark_aqua>Brown Alien Pet",
+        "display": "<dark_aqua>Brown Alien Pet</dark_aqua>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -188,7 +188,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1010,
-        "display": "<blue>Blue Alien Pet",
+        "display": "<blue>Blue Alien Pet</blue>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -208,7 +208,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1011,
-        "display": "<black>Black Alien Pet",
+        "display": "<black>Black Alien Pet</black>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",
@@ -228,7 +228,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1012,
-        "display": "<aqua>Cyan Alien Pet",
+        "display": "<aqua>Cyan Alien Pet</aqua>",
         "lore": [
           "<gray>A friendly alien companion.",
           "",

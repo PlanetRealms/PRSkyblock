@@ -30,6 +30,6 @@ public class PlayerPet {
     }
 
     public @NotNull String getDisplayName() {
-        return this.getTypeConfig().item().getDisplay();
+        return this.getTypeConfig().getDisplayName();
     }
 }
