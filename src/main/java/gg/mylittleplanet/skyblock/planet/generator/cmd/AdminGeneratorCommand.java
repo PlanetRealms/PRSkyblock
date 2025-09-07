@@ -18,6 +18,7 @@ import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -147,6 +148,12 @@ public class AdminGeneratorCommand extends CommandAPICommand {
 
         final ItemStack item = type.toItemStack();
         item.setAmount(amount);
+
+        if (!InvUtils.canFit(player.getInventory(), item)) {
+            sender.sendMessage(ColorUtils.color("<red>The target's inventory is full!"));
+            return;
+        }
+
         player.getInventory().addItem(item);
         player.sendMessage(ColorUtils.color(
                 "<green>Received generator type: <amount>x <type>",

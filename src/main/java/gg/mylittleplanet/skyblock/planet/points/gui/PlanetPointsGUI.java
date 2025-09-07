@@ -41,6 +41,8 @@ public class PlanetPointsGUI extends ConfigChestInventory {
         super("planet_points");
         this.planetId = planetId;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.initialize();
     }
 
     @Override

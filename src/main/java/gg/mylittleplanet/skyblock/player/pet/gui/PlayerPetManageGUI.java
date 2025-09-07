@@ -27,13 +27,15 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
 
     public PlayerPetManageGUI(@NotNull MLPPlayer player, @NotNull PlayerPet playerPet) {
         super(
-                "player_pet_slot_manage",
-                Placeholder.component("pet_display", ColorUtils.color(playerPet.getTypeConfig().display()))
+                "player_pet_manage",
+                Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
         );
 
         this.player = player;
         this.pet = playerPet;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.initialize();
     }
 
     @Override

@@ -38,6 +38,8 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
         this.player = player;
         this.home = home;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.initialize();
     }
 
     @Override

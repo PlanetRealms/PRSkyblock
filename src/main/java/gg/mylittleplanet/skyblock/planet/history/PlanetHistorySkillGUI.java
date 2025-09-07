@@ -38,6 +38,8 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
         this.pane.applyMask(this.mask);
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.initialize();
     }
 
     @Override

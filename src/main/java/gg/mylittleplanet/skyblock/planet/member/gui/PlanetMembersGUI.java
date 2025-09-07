@@ -50,6 +50,8 @@ public class PlanetMembersGUI extends ConfigChestInventory {
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.membersPane = new OutlinePane(0, 2, 9, this.getRows());
         this.membersPane.applyMask(this.mask);
+
+        this.initialize();
     }
 
     private static RemotePlanetData getPlanetData(UUID planetId) {

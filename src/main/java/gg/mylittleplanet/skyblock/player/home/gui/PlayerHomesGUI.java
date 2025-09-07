@@ -43,6 +43,8 @@ public class PlayerHomesGUI extends ConfigChestInventory {
         this.lockedPane.applyMask(this.mask);
 
         this.player = player;
+
+        this.initialize();
     }
 
     @Override

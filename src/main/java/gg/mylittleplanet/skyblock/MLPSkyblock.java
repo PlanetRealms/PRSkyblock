@@ -48,7 +48,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfigManager;
+import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfigManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
@@ -147,7 +147,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
     private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
-    private PetTypeConfigManager petTypeConfigManager;
+    private PetImplConfigManager petImplConfigManager;
 
     @Override
     public void onLoad() {
@@ -292,7 +292,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerAFKManager = new PlayerAFKManager();
         this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
         this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
-        this.petTypeConfigManager = new PetTypeConfigManager(this, dataSavingManager, gson);
+        this.petImplConfigManager = new PetImplConfigManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -373,7 +373,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.boosterManager.loadAction();
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
-            this.petTypeConfigManager.loadFilesAction();
+            this.petImplConfigManager.loadFilesAction();
         }));
     }
 

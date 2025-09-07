@@ -104,26 +104,16 @@ public class AuctionCollectionBinGUI extends ChestGui {
                 return;
             }
 
-            if (items.size() > this.getEmptySlots(player)) {
+            final List<ItemStack> itemStacks = items.stream()
+                    .map(AuctionHouseItem::getItemStack)
+                    .toList();
+            if (!InvUtils.canFit(player.getInventory(), itemStacks)) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
                 return;
             }
-
-            for (AuctionHouseItem item : items)
-                player.getInventory().addItem(item.getItemStack());
+            itemStacks.forEach(stack -> player.getInventory().addItem(stack));
 
             this.player.clearExpiredItems();
         });
-    }
-
-    private int getEmptySlots(Player player) {
-        int contents = 0;
-        final PlayerInventory inventory = player.getInventory();
-
-        for (int i = 0; i <= inventory.getSize(); i++)
-            if (inventory.getItem(i) == null)
-                contents++;
-
-        return contents;
     }
 }

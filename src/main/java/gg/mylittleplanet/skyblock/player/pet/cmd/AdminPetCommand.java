@@ -3,25 +3,47 @@ package gg.mylittleplanet.skyblock.player.pet.cmd;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplArgument;
+import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplTypeArgument;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Map;
-
 @MLPCommand
 public class AdminPetCommand extends CommandAPICommand {
-    private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     public AdminPetCommand() {
         super("adminpet");
 
         this.withPermission("mlp.admin.command.pet")
+                .withSubcommand(new CommandAPICommand("give")
+                        .withArguments(
+                                new PetImplArgument(),
+                                new PetImplTypeArgument(),
+                                new PlayerArgument("player"),
+                                new IntegerArgument("amount", 1, 64).setOptional(true)
+                        )
+                        .executes((sender, args) -> {
+                            final PetImplTypeConfig typeConfig = args.getUnchecked(1);
+                            final Player player = args.getUnchecked(2);
+                            final int amount = args.getOptionalByClass(3, int.class).orElse(1);
+
+                            final ItemStack itemStack = typeConfig.getItemStack();
+                            itemStack.setAmount(amount);
+
+                            if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+                                sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
+                                return;
+                            }
+
+                            player.getInventory().addItem(itemStack);
+                            sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
+                        })
+                )
                 .withSubcommand(new CommandAPICommand("egg")
                         .withSubcommand(new CommandAPICommand("give")
                                 .withArguments(
@@ -30,15 +52,15 @@ public class AdminPetCommand extends CommandAPICommand {
                                 )
                                 .executes((sender, args) -> {
                                     final Player player = args.getUnchecked(0);
-                                    final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
                                     final int amount = args.getOptionalByClass(1, int.class).orElse(1);
+                                    final ItemStack itemStack = PetConfig.Egg.ITEM.getItemStack(amount);
 
-                                    final Map<Integer, ItemStack> unAdded = player.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack(amount));
-                                    if (!unAdded.isEmpty()) {
-                                        mlpPlayer.addLostItems(unAdded.values().toArray(ItemStack[]::new));
+                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
                                         return;
                                     }
 
+                                    player.getInventory().addItem(itemStack);
                                     sender.sendMessage(ColorUtils.color("<green>Gave 1 Pet Egg to " + player.getName() + "."));
                                 })
                         )

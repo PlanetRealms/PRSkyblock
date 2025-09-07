@@ -16,7 +16,7 @@ import java.util.UUID;
  * This class is used to store information about invites sent to players.
  */
 @Entity(value = "planets.invites", useDiscriminator = false)
-@NoArgsConstructor(access = AccessLevel.PRIVATE) // No-args constructor for Morphia
+@NoArgsConstructor(access = AccessLevel.PUBLIC) // No-args constructor for Morphia
 @AllArgsConstructor
 @Getter
 public final class PlanetInvite {
