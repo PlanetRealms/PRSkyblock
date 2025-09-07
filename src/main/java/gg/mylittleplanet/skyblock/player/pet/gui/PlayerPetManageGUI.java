@@ -27,7 +27,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
 
     public PlayerPetManageGUI(@NotNull MLPPlayer player, @NotNull PlayerPet playerPet) {
         super(
-                "player_pet_slot_manage",
+                "player_pet_manage",
                 Placeholder.component("pet_display", ColorUtils.color(playerPet.getTypeConfig().display()))
         );
 

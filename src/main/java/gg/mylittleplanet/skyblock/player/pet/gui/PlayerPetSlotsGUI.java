@@ -25,10 +25,10 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -48,13 +48,12 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
         this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "mlp.player.pet.slots", 0);
 
+        this.petsPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
         this.unlockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
         this.lockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
 
         this.unlockedPane.applyMask(this.mask);
         this.lockedPane.applyMask(this.mask);
-
-        this.petsPane = new StaticPane(unlockedPane.getSlot(), unlockedPane.getLength(), unlockedPane.getHeight(), Pane.Priority.HIGH);
 
         this.player = player;
     }
@@ -103,11 +102,18 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
             if (!PetItem.PDC.INSTANCE.has(itemStack.getItemMeta())) return;
 
-            final int freeSlot = unlockedSlots - petsPane.getItems().size();
-            System.out.println("FREE SLOT = " + freeSlot);
+
+            // Find the first free slot index
+            int freeSlot = -1;
+            for (int i = 0; i < unlockedSlots; i++) {
+                if (!player.getSlottedPets().containsKey(i)) {
+                    freeSlot = i;
+                    break;
+                }
+            }
+
             if (freeSlot < 0) {
                 // FIXME send sound and msg
-                System.out.println("ALL SLOTS FULL");
                 return;
             }
 
@@ -124,7 +130,13 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
     private void fillPetsPane() {
         final Mask mask = unlockedPane.getMask();
-        final Set<Integer> usedSlots = new HashSet<>();
+
+        // Get all enabled positions in order
+        final List<Integer> enabledSlots = new ArrayList<>();
+        for (int y = 0; y < mask.getHeight(); y++)
+            for (int x = 0; x < mask.getLength(); x++)
+                if (mask.isEnabled(x, y))
+                    enabledSlots.add(y * mask.getLength() + x);
 
         player.getSlottedPets().entrySet().stream()
                 .sorted(Comparator.comparingInt(Map.Entry::getKey))
@@ -133,48 +145,30 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                     final int index = entry.getKey();
                     final GuiItem guiItem = player.getSpawnedPet() != null &&
                             player.getSpawnedPet().getPlayerPet().equals(pet)
-                            ? this.getPetSpawnedButton(player.getSpawnedPet())
-                            : this.getPetUnSpawnedButton(pet);
+                            ? this.getPetSpawnedButton(player.getSpawnedPet(), index)
+                            : this.getPetUnSpawnedButton(pet, index);
                     return Map.entry(index, guiItem);
                 })
                 .forEach(entry -> {
-                    final int index = entry.getKey();
+                    final int petSlotIndex = entry.getKey();
                     final GuiItem guiItem = entry.getValue();
 
-                    // Convert linear index to x,y coordinates
-                    final int x = index % mask.getLength();
-                    final int y = index / mask.getLength();
-
-                    // Try to add at intended position if mask allows and slot is free
-                    if (y < mask.getHeight() && mask.isEnabled(x, y) && !usedSlots.contains(index)) {
-                        this.petsPane.addItem(guiItem, Slot.fromIndex(index));
-                        usedSlots.add(index);
+                    // Check if we have enough enabled slots for this pet's index
+                    if (petSlotIndex < enabledSlots.size()) {
+                        // Place pet in the Nth enabled slot
+                        int actualSlotIndex = enabledSlots.get(petSlotIndex);
+                        this.petsPane.addItem(guiItem, Slot.fromIndex(actualSlotIndex));
                     } else {
-                        // Fallback: find first available enabled slot
-                        boolean placed = false;
-                        for (int fallbackY = 0; fallbackY < mask.getHeight() && !placed; fallbackY++) {
-                            for (int fallbackX = 0; fallbackX < mask.getLength() && !placed; fallbackX++) {
-                                if (mask.isEnabled(fallbackX, fallbackY)) {
-                                    int fallbackIndex = fallbackY * mask.getLength() + fallbackX;
-                                    if (!usedSlots.contains(fallbackIndex)) {
-                                        this.petsPane.addItem(guiItem, Slot.fromIndex(fallbackIndex));
-                                        usedSlots.add(fallbackIndex);
-                                        placed = true;
-                                    }
-                                }
-                            }
-                        }
-
-                        // Ultimate fallback: force placement at original index
-                        if (!placed) {
-                            this.petsPane.addItem(guiItem, Slot.fromIndex(index));
-                            usedSlots.add(index);
+                        // Fallback: place at the end if we somehow have more pets than enabled slots
+                        if (!enabledSlots.isEmpty()) {
+                            final int lastEnabledSlot = enabledSlots.getLast();
+                            this.petsPane.addItem(guiItem, Slot.fromIndex(lastEnabledSlot));
                         }
                     }
                 });
     }
 
-    private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet) {
+    private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
         final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
         final GuiItem guiItem = new GuiItem(this.config.items().get("pet_unspawned").itemBuilder().clone()
                 .setMaterial(typeBuilder.getMaterial())
@@ -197,14 +191,13 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 final ItemStack item = PetItem.getItem(pet.getTypeConfig());
                 clicker.getInventory().addItem(item);
                 petsPane.removeItem(guiItem);
-                player.getSlottedPets().values().remove(pet);
+                player.getSlottedPets().remove(index);
 
                 this.update();
             } else if (event.isRightClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                         new PlayerPetManageGUI(player, pet).show(clicker)
                 ));
-                return;
             } else if (event.isLeftClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                     clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
@@ -224,7 +217,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         return guiItem;
     }
 
-    private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance) {
+    private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
         final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
         final GuiItem guiItem = new GuiItem(this.config.items().get("pet_spawned").itemBuilder().clone()
@@ -253,7 +246,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 clicker.getInventory().addItem(item);
 
                 petsPane.removeItem(guiItem);
-                player.getSlottedPets().values().remove(pet);
+                player.getSlottedPets().remove(index);
 
                 this.update();
             } else if (event.isRightClick()) {

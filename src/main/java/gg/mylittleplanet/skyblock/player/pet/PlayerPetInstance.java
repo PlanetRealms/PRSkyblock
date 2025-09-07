@@ -58,10 +58,6 @@ public class PlayerPetInstance {
 
         this.activeModel.getBone(skin.getBoneName())
                 .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
-                .ifPresent(heldItem -> {
-                    // Configure the bone behavior
-                    System.out.println("Adding item provider");
-                    heldItem.setItemProvider(provider);
-                });
+                .ifPresent(heldItem -> heldItem.setItemProvider(provider));
     }
 }
