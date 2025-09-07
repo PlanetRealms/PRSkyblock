@@ -1,9 +1,11 @@
 {
+  "id": "alien",
   "display": "<green>Alien Pet",
   "model": "alien",
   "chance": 100,
   "item": {
-    "material": "RED_STAINED_GLASS_PANE",
+    "material": "PAPER",
+    "customModel": 1001,
     "display": "<color:#00FF00>Alien Pet",
     "lore": [
         "<gray>A friendly alien companion.",
@@ -11,7 +13,7 @@
         "<white>Rarity: <green>Uncommon",
         "<white>Type: <green>Pet",
         "",
-        "<gray>Ability: <green>Alien Aura",
+        "<white>Ability: <green>Alien Aura",
         "<gray>Grants a chance to find extra resources when mining.",
         "",
         "<gray>Click to summon your pet!"

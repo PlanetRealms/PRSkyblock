@@ -6,13 +6,16 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
@@ -98,14 +101,34 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             event.setCancelled(true);
             final HumanEntity clicker = event.getWhoClicked();
             final ItemStack itemStack = event.getCurrentItem();
-            // FIXME check if item is a pet item and add to a slot if it's free
-            //   if it's not then just send a msg and sound that all slots are full
+
+            if (!PetItem.PDC.INSTANCE.has(itemStack.getItemMeta())) return;
+
+            final int freeSlot = unlockedSlots - petsPane.getItems().size();
+            System.out.println("FREE SLOT = " + freeSlot);
+            if (freeSlot < 0) {
+                // FIXME send sound and msg
+                System.out.println("ALL SLOTS FULL");
+                return;
+            }
+
+            clicker.getInventory().removeItem(itemStack);
+
+            // FIXME after update method is changed we can remove this
+            petsPane.clear();
+            lockedPane.clear();
+            unlockedPane.clear();
+
+            player.getSlottedPets().put(freeSlot, PlayerPet.fromItem(itemStack));
+            this.update();
         });
     }
 
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet) {
+        final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
         return new GuiItem(this.config.items().get("pet_unspawned").itemBuilder().clone()
-                .setMaterial(pet.getTypeConfig().item().getMaterial())
+                .setMaterial(typeBuilder.getMaterial())
+                .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getTypeConfig().display()))
                 )
@@ -116,12 +139,15 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
     }
 
     private GuiItem getPetSpawnedButton(@NotNull PlayerPet pet) {
+        final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
         return new GuiItem(this.config.items().get("pet_spawned").itemBuilder().clone()
-                .setMaterial(pet.getTypeConfig().item().getMaterial())
+                .setMaterial(typeBuilder.getMaterial())
+                .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getTypeConfig().display()))
                 )
                 .builder()
+                .addEnchantment(Enchantment.UNBREAKING, 1)
                 .hideFlags()
                 .build(),
                 event -> {
@@ -135,7 +161,12 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-                        // FIXME spawn the pet
+
+                        // FIXME spawn the pet and unspawn the currently spawned
+                        player.getSpawnedPets().forEach(PlayerPetInstance::kill);
+                        player.getSpawnedPets().clear();
+
+                       PlayerPetInstance.newInstance(player, pet);
                     }));
                 }
         );
