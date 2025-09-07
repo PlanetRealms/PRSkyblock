@@ -186,6 +186,7 @@ public class PlayerTradeGUI extends ChestGui {
             this.trade.getItems().remove(itemStack);
             this.tradeManager.removeItem(this.trade, itemStack);
 
+            // FIXME add to lost items??
             this.player.getInventory().addItem(itemStack.itemStack());
 
             this.redraw();

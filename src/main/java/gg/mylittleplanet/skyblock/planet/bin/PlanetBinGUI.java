@@ -152,6 +152,7 @@ public class PlanetBinGUI extends ChestGui {
                             this.reloadGui();
                         }));
                     } else if (event.isLeftClick()) {
+
                         if (!InvUtils.canFit(player.getInventory(), binnedItem.itemStack())) {
                             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_INV_FULL.getValue()));
                             SOUNDS.get("planet-bin-item-take-inv-full").play(player);

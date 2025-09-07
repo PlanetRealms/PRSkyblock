@@ -85,6 +85,7 @@ public class PetEggGUI extends ConfigChestInventory {
                 event.setCancelled(true);
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                 petEggInstance.remove();
+                // FIXME don'T use this
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "adminpet egg give " + clicker.getName());
             }));
         });

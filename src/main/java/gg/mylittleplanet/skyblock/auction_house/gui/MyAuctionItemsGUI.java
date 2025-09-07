@@ -18,6 +18,7 @@ import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -93,6 +94,11 @@ public class MyAuctionItemsGUI extends ChestGui {
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {
             final Player player = (Player) event.getWhoClicked();
+
+            if (!InvUtils.canFit(player.getInventory(), item.getItemStack())) {
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                return;
+            }
 
             this.auctionHouseManager.removeItemAsync(item, result -> {
                 if (result) {

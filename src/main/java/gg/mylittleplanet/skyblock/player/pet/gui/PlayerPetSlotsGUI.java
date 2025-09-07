@@ -16,6 +16,7 @@ import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.enchantments.Enchantment;
@@ -32,7 +33,6 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME check all usages for .addItem and make sure it's either put into lost items or it's check if inv is free
 public class PlayerPetSlotsGUI extends ConfigChestInventory {
     private final StaticPane petsPane;
     private final OutlinePane unlockedPane;
@@ -189,6 +189,12 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
             if (event.isShiftClick()) {
                 final ItemStack item = PetItem.getItem(pet.getTypeConfig());
+
+                if (!InvUtils.canFit(clicker.getInventory(), item)) {
+                    // FIXME add full inv msg and sound
+                    return;
+                }
+
                 clicker.getInventory().addItem(item);
                 petsPane.removeItem(guiItem);
                 player.getSlottedPets().remove(index);
@@ -243,6 +249,11 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 player.setSpawnedPet(null);
 
                 final ItemStack item = PetItem.getItem(pet.getTypeConfig());
+                if (!InvUtils.canFit(clicker.getInventory(), item)) {
+                    // FIXME add full inv msg and sound
+                    return;
+                }
+
                 clicker.getInventory().addItem(item);
 
                 petsPane.removeItem(guiItem);
