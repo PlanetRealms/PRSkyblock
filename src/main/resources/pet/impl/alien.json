@@ -1,0 +1,246 @@
+{
+  "id": "alien",
+  "chance": 100,
+  "types": {
+    "white": {
+      "model": "pet_alien_white",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1001,
+        "display": "<white>White Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "red": {
+      "model": "pet_alien_red",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1002,
+        "display": "<red>Red Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "purple": {
+      "model": "pet_alien_purple",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1003,
+        "display": "<light_purple>Purple Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "orange": {
+      "model": "pet_alien_orange",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1004,
+        "display": "<gold>Orange Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "magenta": {
+      "model": "pet_alien_magenta",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1005,
+        "display": "<light_purple>Magenta Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "lime": {
+      "model": "pet_alien_lime",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1006,
+        "display": "<green>Lime Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "green": {
+      "model": "pet_alien_green",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1007,
+        "display": "<dark_green>Green Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "gold": {
+      "model": "pet_alien_gold",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1008,
+        "display": "<yellow>Gold Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "brown": {
+      "model": "pet_alien_brown",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1009,
+        "display": "<dark_aqua>Brown Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "blue": {
+      "model": "pet_alien_blue",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1010,
+        "display": "<blue>Blue Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "black": {
+      "model": "pet_alien_black",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1011,
+        "display": "<black>Black Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    },
+    "cyan": {
+      "model": "pet_alien_cyan",
+      "chance": 8.33,
+      "item": {
+        "material": "PAPER",
+        "customModel": 1012,
+        "display": "<aqua>Cyan Alien Pet",
+        "lore": [
+          "<gray>A friendly alien companion.",
+          "",
+          "<white>Rarity: <green>Uncommon",
+          "<white>Type: <green>Pet",
+          "",
+          "<white>Ability: <green>Alien Aura",
+          "<gray>Grants a chance to find extra resources when mining.",
+          "",
+          "<gray>Click to summon your pet!"
+        ]
+      }
+    }
+  }
+}

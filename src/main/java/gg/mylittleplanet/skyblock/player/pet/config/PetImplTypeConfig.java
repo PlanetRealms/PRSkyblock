@@ -5,9 +5,9 @@ import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-public record PetTypeConfig(
-        @NotNull String id,
-        @NotNull String display,
+public record PetImplTypeConfig(
+        @NotNull String typeId,
+        @NotNull PetImplConfig implConfig,
         @NotNull String model,
         float chance,
         @NotNull ConfigItemBuilder item

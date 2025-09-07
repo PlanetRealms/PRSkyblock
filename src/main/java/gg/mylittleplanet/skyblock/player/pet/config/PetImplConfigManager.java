@@ -9,15 +9,15 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.util.List;
 
-public class PetTypeConfigManager extends SavingDataFilesMapManager<String, PetTypeConfig> {
+public class PetImplConfigManager extends SavingDataFilesMapManager<String, PetImplConfig> {
 
-    public PetTypeConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public PetImplConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin,
                 dataSavingManager,
                 gson,
-                new File(plugin.getDataFolder(), "pet/types"),
-                PetTypeConfig.class,
+                new File(plugin.getDataFolder(), "pet/impl"),
+                PetImplConfig.class,
                 List.of("alien.json"),
                 false
         );

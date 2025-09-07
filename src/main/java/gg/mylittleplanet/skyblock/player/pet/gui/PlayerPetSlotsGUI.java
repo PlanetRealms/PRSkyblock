@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
@@ -103,7 +104,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             final HumanEntity clicker = event.getWhoClicked();
             final ItemStack itemStack = event.getCurrentItem();
 
-            if (!PetItem.PDC.INSTANCE.has(itemStack.getItemMeta())) return;
+            if (!PetItem.PDC.ID.has(itemStack.getItemMeta())) return;
 
 
             // Find the first free slot index
@@ -123,7 +124,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
             clicker.getInventory().removeItem(itemStack);
 
-            final PlayerPet playerPet = PlayerPet.fromItem(itemStack);
+            final PlayerPet playerPet = PlayerPetFactory.fromItem(itemStack);
             player.getSlottedPets().put(freeSlot, playerPet);
 
             petsPane.clear();
@@ -132,7 +133,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             clicker.sendMessage(ColorUtils.color(
                     MLPMessages.PLAYER_PET_PUT_SLOT_SUCCESS.getValue(),
                     Placeholder.parsed("slot", String.valueOf(freeSlot)),
-                    Placeholder.component("pet_display", ColorUtils.color(playerPet.getTypeConfig().display()))
+                    Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
             ));
             sounds.get("player-pet-put-slot-success").play(clicker);
 
@@ -186,7 +187,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 .setMaterial(typeBuilder.getMaterial())
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
-                        Placeholder.component("pet_display", ColorUtils.color(pet.getTypeConfig().display()))
+                        Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                 )
                 .builder()
                 .hideFlags()
@@ -232,7 +233,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 .setMaterial(typeBuilder.getMaterial())
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
-                        Placeholder.component("pet_display", ColorUtils.color(pet.getTypeConfig().display()))
+                        Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                 )
                 .builder()
                 .addEnchantment(Enchantment.UNBREAKING, 1)

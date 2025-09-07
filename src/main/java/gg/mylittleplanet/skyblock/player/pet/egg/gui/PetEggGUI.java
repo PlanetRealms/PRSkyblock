@@ -6,7 +6,9 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -58,9 +60,10 @@ public class PetEggGUI extends ConfigChestInventory {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                     clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                    final PlayerPet playerPet = PlayerPet.getRandomPet();
+                    final PlayerPet playerPet = PlayerPetFactory.getRandomPet();
 
-                    final ItemStack petItem = playerPet.getTypeConfig().getItemStack();
+                    final PetImplTypeConfig typeConfig = playerPet.getTypeConfig();
+                    final ItemStack petItem = typeConfig.getItemStack();
                     if (!clicker.getInventory().addItem(petItem).isEmpty()) {
                         clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.getValue()));
                         sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
@@ -71,7 +74,7 @@ public class PetEggGUI extends ConfigChestInventory {
 
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.getValue(),
-                            Placeholder.component("pet_display", ColorUtils.color(playerPet.getTypeConfig().display()))
+                            Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
                     ));
                     sounds.get("planet-pet-egg-pickup-success").play(clicker);
                 }));
