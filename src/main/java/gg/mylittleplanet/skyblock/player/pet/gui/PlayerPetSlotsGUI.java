@@ -122,9 +122,11 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 return;
             }
 
+            final PlayerPet playerPet = PlayerPetFactory.fromItem(itemStack);
+            if (playerPet == null) return;
+
             clicker.getInventory().removeItem(itemStack);
 
-            final PlayerPet playerPet = PlayerPetFactory.fromItem(itemStack);
             player.getSlottedPets().put(freeSlot, playerPet);
 
             petsPane.clear();
@@ -132,7 +134,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
             clicker.sendMessage(ColorUtils.color(
                     MLPMessages.PLAYER_PET_PUT_SLOT_SUCCESS.getValue(),
-                    Placeholder.parsed("slot", String.valueOf(freeSlot)),
+                    Placeholder.parsed("slot", String.valueOf(freeSlot + 1)),
                     Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
             ));
             sounds.get("player-pet-put-slot-success").play(clicker);
@@ -217,7 +219,10 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                     }
 
                     PlayerPetInstance.newInstance(player, pet);
-                    clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SUMMON_SUCCESS.getValue()));
+                    clicker.sendMessage(ColorUtils.color(
+                            MLPMessages.PLAYER_PET_SUMMON_SUCCESS.getValue(),
+                            Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+                    ));
                     sounds.get("player-pet-summon-success").play(clicker);
                 }));
             }
@@ -286,7 +291,11 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         petsPane.removeItem(guiItem);
         player.getSlottedPets().remove(index);
 
-        clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_SUCCESS.getValue()));
+        clicker.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_PET_SLOT_REMOVE_SUCCESS.getValue(),
+                Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName())),
+                Placeholder.parsed("slot", String.valueOf(index + 1))
+        ));
         sounds.get("player-pet-slot-remove-success").play(clicker);
 
         this.update();

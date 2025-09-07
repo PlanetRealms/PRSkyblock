@@ -16,4 +16,10 @@ public record PetImplTypeConfig(
     public @NotNull ItemStack getItemStack() {
         return PetItem.getItem(this);
     }
+
+    // prevent stackoverflow from toString in PetImplConfig
+    @Override
+    public String toString() {
+        return "PetImplTypeConfig{typeId='" + typeId + "', model='" + model + "', chance=" + chance + "}";
+    }
 }

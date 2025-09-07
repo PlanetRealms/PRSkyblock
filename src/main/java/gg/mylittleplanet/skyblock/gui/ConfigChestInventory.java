@@ -77,6 +77,7 @@ public abstract class ConfigChestInventory extends ChestGui {
         // Designed to be overridden.
     }
 
+    // FIXME guis are not initialized async this way
     @Override
     public void show(@NotNull HumanEntity humanEntity) {
         this.initialize();

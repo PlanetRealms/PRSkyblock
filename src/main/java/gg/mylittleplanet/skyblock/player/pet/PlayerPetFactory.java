@@ -94,7 +94,7 @@ public class PlayerPetFactory {
         if (petId == null) return null;
 
         final String petType = PetItem.PDC.TYPE.getString(itemMeta);
-        if (petType != null) return null;
+        if (petType == null) return null;
 
         final PetImplConfig implConfig = MLPSkyblock.INSTANCE.getPetImplConfigManager().get(petId);
         if (implConfig == null) return null;
