@@ -43,8 +43,8 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
 
     @Override
     public void addPoints(@NotNull PlanetData data, @NotNull C context) {
-        super.addPoints(data, context);
         this.handleLevelUp(data, context);
+        super.addPoints(data, context);
     }
 
     protected void handleLevelUp(@NotNull PlanetData data, @NotNull C context) {
