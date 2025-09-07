@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Entity(value = "players.deferred_messages", useDiscriminator = false)
-@NoArgsConstructor(access = AccessLevel.PRIVATE) // No-args constructor for Morphia
+@NoArgsConstructor(access = AccessLevel.PUBLIC) // No-args constructor for Morphia
 @AllArgsConstructor
 @Getter
 public final class DeferredMessage {

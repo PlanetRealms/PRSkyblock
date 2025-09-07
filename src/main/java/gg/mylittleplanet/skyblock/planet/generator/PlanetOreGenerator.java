@@ -10,7 +10,7 @@ import java.util.Objects;
 @Getter
 @Entity
 @RequiredArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PACKAGE)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 @Setter
 public class PlanetOreGenerator {
     private @NotNull LocationData locationData;

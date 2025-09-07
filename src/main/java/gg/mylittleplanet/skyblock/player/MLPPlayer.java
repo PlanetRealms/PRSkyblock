@@ -48,7 +48,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 @Setter
 @AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class MLPPlayer {
     @Id
     private UUID playerId;
@@ -76,7 +76,7 @@ public class MLPPlayer {
     private @NotNull ArrayList<@NotNull LostItem> lostItems;
     private transient final Object lostItemsLock = new Object();
     private @NotNull HashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets;
-    private transient final @NotNull ArrayList<@NotNull PlayerPetInstance> spawnedPets = new ArrayList<>();
+    private transient @Nullable PlayerPetInstance spawnedPet = null;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

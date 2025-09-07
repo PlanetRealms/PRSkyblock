@@ -4,7 +4,9 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.config.PetTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -15,8 +17,9 @@ import java.util.List;
 @Entity
 @Getter
 @RequiredArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class PlayerPet {
-    private final @NotNull String type;
+    private @NotNull String type;
 
     public @NotNull PetTypeConfig getTypeConfig() {
         return MLPSkyblock.INSTANCE.getPetTypeConfigManager().getOrThrow(

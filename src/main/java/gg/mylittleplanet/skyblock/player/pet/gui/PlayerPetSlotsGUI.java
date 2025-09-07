@@ -20,12 +20,14 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME check all usages for .addItem and make sure it's either put into lost items or it's check if inv is free
 public class PlayerPetSlotsGUI extends ConfigChestInventory {
     private final OutlinePane petsPane;
     private final OutlinePane unlockedPane;
@@ -54,15 +56,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
     @Override
     protected void fill() {
-        player.getSlottedPets().entrySet().stream()
-                .sorted(Comparator.comparingInt(Map.Entry::getKey))
-                .map(Map.Entry::getValue)
-                .map(pet -> player.getSpawnedPets().stream()
-                        .anyMatch(playerPetInstance -> playerPetInstance.getPlayerPet().equals(pet))
-                        ? this.getPetSpawnedButton(pet)
-                        : this.getPetUnSpawnedButton(pet)
-                )
-                .forEach(petsPane::addItem);
+        this.fillPetsPane();
 
         // fill only unlocked slots
         final ConfigItemBuilder unlocked = this.config.items().get("unlocked").itemBuilder();
@@ -114,19 +108,34 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
             clicker.getInventory().removeItem(itemStack);
 
-            // FIXME after update method is changed we can remove this
-            petsPane.clear();
-            lockedPane.clear();
-            unlockedPane.clear();
-
             player.getSlottedPets().put(freeSlot, PlayerPet.fromItem(itemStack));
             this.update();
         });
     }
 
+    private void fillPetsPane() {
+        player.getSlottedPets().entrySet().stream()
+                .sorted(Comparator.comparingInt(Map.Entry::getKey))
+                .map(entry -> {
+                    final PlayerPet pet = entry.getValue();
+                    final int index = entry.getKey();
+                    final GuiItem guiItem = player.getSpawnedPet() != null
+                            && player.getSpawnedPet().getPlayerPet().equals(pet)
+                            ? this.getPetSpawnedButton(pet)
+                            : this.getPetUnSpawnedButton(pet);
+
+                    return Map.entry(index, guiItem);
+                })
+                .forEach(entry -> {
+                    final int index = entry.getKey();
+                    final GuiItem guiItem = entry.getValue();
+                    this.petsPane.insertItem(guiItem, index);
+                });
+    }
+
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet) {
         final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
-        return new GuiItem(this.config.items().get("pet_unspawned").itemBuilder().clone()
+        final GuiItem guiItem = new GuiItem(this.config.items().get("pet_unspawned").itemBuilder().clone()
                 .setMaterial(typeBuilder.getMaterial())
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
@@ -134,8 +143,43 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 )
                 .builder()
                 .hideFlags()
-                .build(), event -> event.setCancelled(true)
+                .build()
         );
+
+        guiItem.setAction(event -> {
+            System.out.println("UNSPAWNED EVENT");
+            event.setCancelled(true);
+
+            final HumanEntity clicker = event.getWhoClicked();
+
+            if (event.isShiftClick()) {
+                final ItemStack item = PetItem.getItem(pet.getTypeConfig());
+                clicker.getInventory().addItem(item);
+                petsPane.removeItem(guiItem);
+
+                this.update();
+            } else if (event.isRightClick()) {
+                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                        new PlayerPetManageGUI(player, pet).show(clicker)
+                ));
+                return;
+            } else if (event.isLeftClick()) {
+                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                    // unspawn the currently spawned
+                    final @Nullable PlayerPetInstance spawnedPet = player.getSpawnedPet();
+                    if (spawnedPet != null) {
+                        spawnedPet.kill();
+                        player.setSpawnedPet(null);
+                    }
+
+                    PlayerPetInstance.newInstance(player, pet);
+                }));
+            }
+        });
+
+        return guiItem;
     }
 
     private GuiItem getPetSpawnedButton(@NotNull PlayerPet pet) {
@@ -151,23 +195,23 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 .hideFlags()
                 .build(),
                 event -> {
+                    System.out.println("SPAWNED EVENT");
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();
 
                     if (event.isRightClick()) {
-                        new PlayerPetManageGUI(player, pet).show(clicker);
+                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                new PlayerPetManageGUI(player, pet).show(clicker)
+                        ));
                         return;
+                    } else if (event.isLeftClick()) {
+                        player.getSpawnedPet().kill();
+                        player.setSpawnedPet(null);
+
+                        this.petsPane.clear();
+                        this.fillPetsPane();
+                        this.update();
                     }
-
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-
-                        // FIXME spawn the pet and unspawn the currently spawned
-                        player.getSpawnedPets().forEach(PlayerPetInstance::kill);
-                        player.getSpawnedPets().clear();
-
-                       PlayerPetInstance.newInstance(player, pet);
-                    }));
                 }
         );
     }

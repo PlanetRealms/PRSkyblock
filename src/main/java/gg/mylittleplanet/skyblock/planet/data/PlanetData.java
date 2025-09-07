@@ -49,7 +49,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Entity(value = "planets", useDiscriminator = false)
 @Getter
 @Setter
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class PlanetData {
     // the same UUID as the owner's player UUID
     @Id
