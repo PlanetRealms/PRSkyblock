@@ -86,6 +86,7 @@ public abstract class ConfigChestInventory extends ChestGui {
 
     public void updateDefaults() {
         this.fill();
+        this.update();
     }
 
     protected void setButton(@NotNull StaticPane pane,

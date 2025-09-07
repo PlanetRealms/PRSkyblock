@@ -2299,6 +2299,7 @@ public class PlanetCommand extends CommandAPICommand {
     }
 
     public static void notifyMembersAboutLevelUp(
+            @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull SkillType skillType,
             @NotNull String subtype,
@@ -2309,7 +2310,8 @@ public class PlanetCommand extends CommandAPICommand {
                 Placeholder.parsed("skill", WordUtils.capitalizeFully(skillType.name().replace("_", " "))),
                 Placeholder.parsed("type", subtype));
 
-        final ConfigSound sound = INSTANCE.getSounds().get("planet-skill-level-up");
+        final String soundName = "planet-skill-level-up";
+        final ConfigSound sound = INSTANCE.getSounds().get(soundName);
         members.stream()
                 .map(Bukkit::getPlayer)
                 .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
@@ -2317,5 +2319,19 @@ public class PlanetCommand extends CommandAPICommand {
                     onlineMember.sendMessage(message);
                     sound.play(onlineMember);
                 });
+
+        addDeferredMessageToOfflineMembers(
+                members,
+                message,
+                soundName,
+                -1,
+                "planet_skill_level_up",
+                Map.of(
+                        "skill", skillType.name(),
+                        "subtype", subtype,
+                        "level", newLevel + "",
+                        "planetId", planetId.toString()
+                )
+        );
     }
 }

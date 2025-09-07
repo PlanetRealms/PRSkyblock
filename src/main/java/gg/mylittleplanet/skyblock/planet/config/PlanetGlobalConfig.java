@@ -7,7 +7,6 @@ import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
-import java.util.List;
 
 /**
  * Global configuration for planets.
@@ -24,9 +23,5 @@ public class PlanetGlobalConfig {
 
     public static class PlanetInvite {
         public static final ConfigProperty<Integer> EXPIRE_TIME = new ConfigProperty<>(CONFIG_FILE, "planet-invite.expire-time");
-    }
-
-    public static class Blocks {
-        public static final ConfigProperty<List<String>> PLAYER_OWNABLE_BLOCKS = new ConfigProperty<>(CONFIG_FILE, "blocks.player-ownable");
     }
 }

@@ -29,6 +29,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
         if (newLevel > previousLevel) {
             for (int i = previousLevel + 1; i <= newLevel; i++) {
                 notifyMembersAboutLevelUp(
+                        data.getPlanetId(),
                         data.getMembersUUIDs(true),
                         skillType,
                         subtype,

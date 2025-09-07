@@ -4,7 +4,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
+import gg.mylittleplanet.skyblock.planet.config.PlanetPlayerOwnableBlocksConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockPlaceEvent;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -63,7 +63,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return;
         }
 
-        if (PlanetGlobalConfig.Blocks.PLAYER_OWNABLE_BLOCKS.getValue().contains(block.getType().name()))
+        if (PlanetPlayerOwnableBlocksConfig.BLOCK_LIST.getValue().contains(block.getType().name()))
             planet.addPlayerOwnedBlock(block);
     }
 }
