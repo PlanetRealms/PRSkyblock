@@ -84,10 +84,8 @@ public abstract class ConfigChestInventory extends ChestGui {
         super.show(humanEntity);
     }
 
-    @Override
-    public void update() {
+    public void updateDefaults() {
         this.fill();
-        super.update();
     }
 
     protected void setButton(@NotNull StaticPane pane,

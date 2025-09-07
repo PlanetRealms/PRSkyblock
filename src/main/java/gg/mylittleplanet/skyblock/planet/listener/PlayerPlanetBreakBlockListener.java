@@ -20,6 +20,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -64,16 +65,22 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         }
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+        final Block block = event.getBlock();
 
-        final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, event.getBlock(), event.isDropItems());
+        final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, block, event.isDropItems());
         if (!playerEvent.callEvent() || playerEvent.isCancelled()) {
             event.setCancelled(true);
             return;
         }
 
         event.setDropItems(playerEvent.isDropItems());
+
+        if (planet.getPlayerOwnedBlocks().contains(block)) {
+            planet.removePlayerOwnedBlock(block);
+            return;
+        }
       
-        final Material material = event.getBlock().getType();
+        final Material material = block.getType();
         final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());
         if (config != null)
             planetData.addPoints(
@@ -81,16 +88,15 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                     new BlocksBrokenContext(config.points(), 1, mlpPlayer, material)
             );
 
-        if (event.getBlock().getBlockData() instanceof Ageable ageable) {
-            if (ageable.getAge() != ageable.getMaximumAge()) return;
 
-            final SkillSubtypeConfig cropConfig = skillManager.get(SkillType.FARMING).subtypeConfigs().get(material.name());
-            if (cropConfig == null) return;
+        final SkillSubtypeConfig cropConfig = skillManager.get(SkillType.FARMING).subtypeConfigs().get(material.name());
+        if (cropConfig == null) return;
 
-            planetData.addPoints(
-                    PlanetPointsSourceType.CROPS_FARMED,
-                    new CropsFarmedContext(cropConfig.points(), 1, mlpPlayer, material)
-            );
-        }
+        if (block.getBlockData() instanceof Ageable ageable && ageable.getAge() != ageable.getMaximumAge()) return;
+
+        planetData.addPoints(
+                PlanetPointsSourceType.CROPS_FARMED,
+                new CropsFarmedContext(cropConfig.points(), 1, mlpPlayer, material)
+        );
     }
 }

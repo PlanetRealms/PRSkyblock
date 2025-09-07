@@ -1,2 +1,15 @@
 planet-invite:
   expire-time: 60 # in seconds
+
+blocks:
+  player-ownable: # these blocks will get tracked so if they get placed by a player, they won't count towards skills
+    - COBBLESTONE
+    - COAL_ORE
+    - IRON_ORE
+    - COPPER_ORE
+    - GOLD_ORE
+    - REDSTONE_ORE
+    - LAPIS_ORE
+    - DIAMOND_ORE
+    - NETHER_QUARTZ_ORE
+    - EMERALD_ORE

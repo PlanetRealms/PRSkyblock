@@ -10,7 +10,358 @@
         "material": "COBBLESTONE",
         "display": "<yellow><bold>Cobblestone",
         "lore": [
-          "<gray>Points: <points>/<next_points>",
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "COAL_ORE": {
+      "points": 2,
+      "item": {
+        "material": "COAL",
+        "display": "<yellow><bold>Coal",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "IRON_ORE": {
+      "points": 3,
+      "item": {
+        "material": "IRON_INGOT",
+        "display": "<yellow><bold>Iron",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "COPPER_ORE": {
+      "points": 4,
+      "item": {
+        "material": "COPPER_INGOT",
+        "display": "<yellow><bold>Copper",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "GOLD_ORE": {
+      "points": 6,
+      "item": {
+        "material": "GOLD_INGOT",
+        "display": "<yellow><bold>Golden Ingot",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "REDSTONE_ORE": {
+      "points": 8,
+      "item": {
+        "material": "REDSTONE",
+        "display": "<yellow><bold>Redstone",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "LAPIS_ORE": {
+      "points": 10,
+      "item": {
+        "material": "LAPIS_LAZULI",
+        "display": "<yellow><bold>Lapis",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "DIAMOND_ORE": {
+      "points": 12,
+      "item": {
+        "material": "DIAMOND",
+        "display": "<yellow><bold>Diamond",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "NETHER_QUARTZ_ORE": {
+      "points": 14,
+      "item": {
+        "material": "QUARTZ",
+        "display": "<yellow><bold>Quartz",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "EMERALD_ORE": {
+      "points": 16,
+      "item": {
+        "material": "EMERALD",
+        "display": "<yellow><bold>Emerald",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
