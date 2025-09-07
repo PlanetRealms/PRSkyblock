@@ -68,7 +68,11 @@ public class PlanetInstance {
         planetData.getPetEggs().forEach(this::spawnPetEgg);
         planetData.getOreGenerators().forEach(this::activateGenerator);
 
-        this.playerOwnedBlocks.addAll(this.convertLocationData(planetData.getPlayerOwnedBlocks()));
+        this.playerOwnedBlocks.addAll(
+                this.getPlanetData().getPlayerOwnedBlocks().stream()
+                        .map(locationData -> locationData.toBukkitLocation().getBlock())
+                        .collect(Collectors.toSet())
+        );
 
         PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
     }
@@ -95,18 +99,6 @@ public class PlanetInstance {
         return locationData != null
                 ? locationData.toBukkitLocation()
                 : null;
-    }
-
-    /**
-     * Convert the location data to actual block instances.
-     *
-     * @param locationDataSet Location data set
-     * @return A set of block instances
-     */
-    public @NotNull Set<@NotNull Block> convertLocationData(@NotNull Set<@NotNull LocationData> locationDataSet) {
-        return locationDataSet.stream()
-                .map(locationData -> locationData.toBukkitLocation().getBlock())
-                .collect(Collectors.toSet());
     }
 
     /**
