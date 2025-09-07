@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.pet.config;
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 
 import java.lang.reflect.Type;
 import java.util.HashMap;
@@ -29,7 +30,14 @@ public class PetImplConfigAdapter implements JsonDeserializer<PetImplConfig> {
             final float typeChance = typeObject.get("chance").getAsFloat();
             final ConfigItemBuilder item = ctx.deserialize(typeObject.get("item"), ConfigItemBuilder.class);
 
-            types.put(typeId, new PetImplTypeConfig(typeId, config, model, typeChance, item));
+            final ConfigSound summonSound = typeObject.has("summonSound") ?
+                    ctx.deserialize(typeObject.get("summonSound"), ConfigSound.class) :
+                    null;
+            final ConfigSound despawnSound = typeObject.has("despawnSound") ?
+                    ctx.deserialize(typeObject.get("despawnSound"), ConfigSound.class) :
+                    null;
+
+            types.put(typeId, new PetImplTypeConfig(typeId, config, model, typeChance, item, summonSound, despawnSound));
         }
 
         return config;

@@ -14,8 +14,10 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -186,7 +188,8 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
     }
 
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
-        final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
+        final PetImplTypeConfig typeConfig = pet.getTypeConfig();
+        final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.items().get("pet_unspawned").itemBuilder().clone()
                 .setMaterial(typeBuilder.getMaterial())
                 .setCustomModel(typeBuilder.getCustomModel())
@@ -215,17 +218,17 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
                     // unspawn the currently spawned
                     final @Nullable PlayerPetInstance spawnedPet = player.getSpawnedPet();
-                    if (spawnedPet != null) {
-                        spawnedPet.kill();
-                        player.setSpawnedPet(null);
-                    }
+                    if (spawnedPet != null)
+                        this.killSpawnedPet(spawnedPet, clicker);
 
                     PlayerPetInstance.newInstance(player, pet);
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.PLAYER_PET_SUMMON_SUCCESS.getValue(),
                             Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                     ));
-                    sounds.get("player-pet-summon-success").play(clicker);
+
+                    if (typeConfig.summonSound() != null)
+                        typeConfig.summonSound().play(clicker);
                 }));
             }
         });
@@ -235,7 +238,8 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
     private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
-        final ConfigItemBuilder typeBuilder = pet.getTypeConfig().item();
+        final PetImplTypeConfig typeConfig = pet.getTypeConfig();
+        final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.items().get("pet_spawned").itemBuilder().clone()
                 .setMaterial(typeBuilder.getMaterial())
                 .setCustomModel(typeBuilder.getCustomModel())
@@ -253,27 +257,21 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             final HumanEntity clicker = event.getWhoClicked();
 
             if (event.isShiftClick()) {
-                // unspawn the pet
-                petInstance.kill();
-                player.setSpawnedPet(null);
-
+                this.killSpawnedPet(petInstance, clicker);
                 this.removePetFromSlot(clicker, guiItem, pet, index);
             } else if (event.isRightClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                         new PlayerPetManageGUI(player, pet).show(clicker)
                 ));
                 sounds.get("pet-manage-gui-open").play(clicker);
-                return;
             } else if (event.isLeftClick()) {
-                player.getSpawnedPet().kill();
-                player.setSpawnedPet(null);
+                this.killSpawnedPet(petInstance, clicker);
 
                 this.petsPane.clear();
                 this.fillPetsPane();
                 this.update();
 
                 clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.getValue()));
-                sounds.get("player-pet-despawn-success").play(clicker);
             }
         });
 
@@ -301,5 +299,13 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         sounds.get("player-pet-slot-remove-success").play(clicker);
 
         this.update();
+    }
+
+    private void killSpawnedPet(PlayerPetInstance spawnedPet, HumanEntity clicker) {
+        spawnedPet.kill();
+        player.setSpawnedPet(null);
+        final ConfigSound despawnSound = spawnedPet.getPlayerPet().getTypeConfig().despawnSound();
+        if (despawnSound != null)
+            despawnSound.play(clicker);
     }
 }

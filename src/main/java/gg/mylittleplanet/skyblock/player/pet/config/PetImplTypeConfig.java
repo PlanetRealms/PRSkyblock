@@ -2,8 +2,10 @@ package gg.mylittleplanet.skyblock.player.pet.config;
 
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -12,7 +14,9 @@ public record PetImplTypeConfig(
         @NotNull PetImplConfig implConfig,
         @NotNull String model,
         float chance,
-        @NotNull ConfigItemBuilder item
+        @NotNull ConfigItemBuilder item,
+        @Nullable ConfigSound summonSound,
+        @Nullable ConfigSound despawnSound
 ) {
 
     public @NotNull ItemStack getItemStack() {
