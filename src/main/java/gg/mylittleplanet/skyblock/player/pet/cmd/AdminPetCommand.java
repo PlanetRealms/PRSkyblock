@@ -3,9 +3,7 @@ package gg.mylittleplanet.skyblock.player.pet.cmd;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
@@ -14,7 +12,6 @@ import org.bukkit.inventory.ItemStack;
 
 @MLPCommand
 public class AdminPetCommand extends CommandAPICommand {
-    private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     public AdminPetCommand() {
         super("adminpet");

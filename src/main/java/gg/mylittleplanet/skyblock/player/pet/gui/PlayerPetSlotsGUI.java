@@ -6,6 +6,8 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
@@ -39,6 +41,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
     private final OutlinePane lockedPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     private final @NotNull MLPPlayer player;
     private final int unlockedSlots;
@@ -113,16 +116,25 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             }
 
             if (freeSlot < 0) {
-                // FIXME send sound and msg
+                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_NO_EMPTY_SLOT.getValue()));
+                sounds.get("player-pet-no-empty-slot").play(clicker);
                 return;
             }
 
             clicker.getInventory().removeItem(itemStack);
 
-            player.getSlottedPets().put(freeSlot, PlayerPet.fromItem(itemStack));
+            final PlayerPet playerPet = PlayerPet.fromItem(itemStack);
+            player.getSlottedPets().put(freeSlot, playerPet);
 
             petsPane.clear();
             this.fillPetsPane();
+
+            clicker.sendMessage(ColorUtils.color(
+                    MLPMessages.PLAYER_PET_PUT_SLOT_SUCCESS.getValue(),
+                    Placeholder.parsed("slot", String.valueOf(freeSlot)),
+                    Placeholder.component("pet_display", ColorUtils.color(playerPet.getTypeConfig().display()))
+            ));
+            sounds.get("player-pet-put-slot-success").play(clicker);
 
             this.update();
         });
@@ -182,24 +194,12 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         );
 
         guiItem.setAction(event -> {
-            System.out.println("UNSPAWNED EVENT");
             event.setCancelled(true);
 
             final HumanEntity clicker = event.getWhoClicked();
 
             if (event.isShiftClick()) {
-                final ItemStack item = PetItem.getItem(pet.getTypeConfig());
-
-                if (!InvUtils.canFit(clicker.getInventory(), item)) {
-                    // FIXME add full inv msg and sound
-                    return;
-                }
-
-                clicker.getInventory().addItem(item);
-                petsPane.removeItem(guiItem);
-                player.getSlottedPets().remove(index);
-
-                this.update();
+                this.removePetFromSlot(clicker, guiItem, pet, index);
             } else if (event.isRightClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                         new PlayerPetManageGUI(player, pet).show(clicker)
@@ -216,6 +216,8 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                     }
 
                     PlayerPetInstance.newInstance(player, pet);
+                    clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SUMMON_SUCCESS.getValue()));
+                    sounds.get("player-pet-summon-success").play(clicker);
                 }));
             }
         });
@@ -239,7 +241,6 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         );
 
         guiItem.setAction(event -> {
-            System.out.println("SPAWNED EVENT");
             event.setCancelled(true);
             final HumanEntity clicker = event.getWhoClicked();
 
@@ -248,22 +249,12 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 petInstance.kill();
                 player.setSpawnedPet(null);
 
-                final ItemStack item = PetItem.getItem(pet.getTypeConfig());
-                if (!InvUtils.canFit(clicker.getInventory(), item)) {
-                    // FIXME add full inv msg and sound
-                    return;
-                }
-
-                clicker.getInventory().addItem(item);
-
-                petsPane.removeItem(guiItem);
-                player.getSlottedPets().remove(index);
-
-                this.update();
+                this.removePetFromSlot(clicker, guiItem, pet, index);
             } else if (event.isRightClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                         new PlayerPetManageGUI(player, pet).show(clicker)
                 ));
+                sounds.get("pet-manage-gui-open").play(clicker);
                 return;
             } else if (event.isLeftClick()) {
                 player.getSpawnedPet().kill();
@@ -272,9 +263,31 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 this.petsPane.clear();
                 this.fillPetsPane();
                 this.update();
+
+                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.getValue()));
+                sounds.get("player-pet-despawn-success").play(clicker);
             }
         });
 
         return guiItem;
+    }
+
+    private void removePetFromSlot(HumanEntity clicker, GuiItem guiItem, PlayerPet pet, int index) {
+        final ItemStack item = PetItem.getItem(pet.getTypeConfig());
+
+        if (!InvUtils.canFit(clicker.getInventory(), item)) {
+            clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_FULL_INV.getValue()));
+            sounds.get("player-pet-slot-remove-full-inv").play(clicker);
+            return;
+        }
+
+        clicker.getInventory().addItem(item);
+        petsPane.removeItem(guiItem);
+        player.getSlottedPets().remove(index);
+
+        clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_SUCCESS.getValue()));
+        sounds.get("player-pet-slot-remove-success").play(clicker);
+
+        this.update();
     }
 }

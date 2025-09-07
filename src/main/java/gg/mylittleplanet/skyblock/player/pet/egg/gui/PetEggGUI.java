@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -13,7 +14,6 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -85,8 +85,12 @@ public class PetEggGUI extends ConfigChestInventory {
                 event.setCancelled(true);
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                 petEggInstance.remove();
-                // FIXME don'T use this
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "adminpet egg give " + clicker.getName());
+
+                final ItemStack itemStack = PetConfig.Egg.ITEM.getItemStack(1);
+                if (!clicker.getInventory().addItem(itemStack).isEmpty()) {
+                    clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.getValue()));
+                    sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
+                }
             }));
         });
 

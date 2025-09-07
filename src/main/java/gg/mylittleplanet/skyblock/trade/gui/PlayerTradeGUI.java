@@ -9,6 +9,8 @@ import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.config.TradeConfig;
@@ -29,16 +31,19 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME make configurable
 public class PlayerTradeGUI extends ChestGui {
 
     private static final int MAX_ITEMS = 20;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final OutlinePane sourcePane = new OutlinePane(0, 1, 4, 5);
     private final OutlinePane targetPane = new OutlinePane(5, 1, 4, 5);
 
@@ -186,8 +191,11 @@ public class PlayerTradeGUI extends ChestGui {
             this.trade.getItems().remove(itemStack);
             this.tradeManager.removeItem(this.trade, itemStack);
 
-            // FIXME add to lost items??
-            this.player.getInventory().addItem(itemStack.itemStack());
+            final Collection<ItemStack> unAdded = this.player.getInventory().addItem(itemStack.itemStack()).values();
+            if (!unAdded.isEmpty()) {
+                final MLPPlayer mlpPlayer = this.playerManager.getFromCache(this.player.getUniqueId());
+                mlpPlayer.addLostItems(unAdded.toArray(ItemStack[]::new));
+            }
 
             this.redraw();
         });
