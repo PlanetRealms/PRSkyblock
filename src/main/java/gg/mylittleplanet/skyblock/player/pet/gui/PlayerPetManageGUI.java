@@ -16,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME needs to be finished
 public class PlayerPetManageGUI extends ConfigChestInventory {
     private final StaticPane pane;
 
