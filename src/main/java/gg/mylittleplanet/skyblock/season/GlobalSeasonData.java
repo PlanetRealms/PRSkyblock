@@ -4,7 +4,7 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import lombok.*;
 
-@Entity(value = "seasons")
+@Entity(value = "seasons", useDiscriminator = false)
 @Getter
 @Setter
 @AllArgsConstructor
