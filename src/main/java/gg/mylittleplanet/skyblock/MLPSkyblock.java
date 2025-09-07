@@ -49,6 +49,8 @@ import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfigManager;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
@@ -148,6 +150,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private GlobalSeasonManager globalSeasonManager;
     private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
     private PetImplConfigManager petImplConfigManager;
+    private PetSkinTierManager petSkinTierManager;
+    private PetSkinManager petSkinManager;
 
     @Override
     public void onLoad() {
@@ -293,6 +297,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
         this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
         this.petImplConfigManager = new PetImplConfigManager(this, dataSavingManager, gson);
+        this.petSkinTierManager = new PetSkinTierManager(this, dataSavingManager, gson);
+        this.petSkinManager = new PetSkinManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -374,6 +380,8 @@ public final class MLPSkyblock extends JavaPlugin {
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
             this.petImplConfigManager.loadFilesAction();
+            this.petSkinTierManager.loadAction(true);
+            this.petSkinManager.loadFilesAction();
         }));
     }
 

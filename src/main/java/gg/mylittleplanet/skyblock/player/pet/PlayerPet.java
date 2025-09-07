@@ -4,11 +4,14 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
 
 @Entity
 @Getter
@@ -17,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 public class PlayerPet {
     private @NotNull String impl;
     private @NotNull String type;
+    private @NotNull Map<@NotNull PetSkinSlot, @NotNull String> skins;
 
     public @NotNull PetImplConfig getImplConfig() {
         return MLPSkyblock.INSTANCE.getPetImplConfigManager().getOrThrow(

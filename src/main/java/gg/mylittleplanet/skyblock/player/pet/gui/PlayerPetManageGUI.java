@@ -1,11 +1,15 @@
 package gg.mylittleplanet.skyblock.player.pet.gui;
 
+import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -22,6 +26,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
 
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
 
     private final @NotNull MLPPlayer player;
     private final @NotNull PlayerPet pet;
@@ -46,6 +51,30 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerPetSlotsGUI(player, clicker).show(clicker)));
         });
 
+        for (PetSkinSlot slot : PetSkinSlot.values()) {
+            final String skinId = this.pet.getSkins().get(slot);
+            if (skinId == null) continue;
+            final PetSkin skin = this.petSkinManager.get(skinId);
+            if (skin == null) continue;
+            // FIXME will need to use the weird mask logic again. Create some abstract common way for it anyways
+            this.pane.addItem(this.getSkinButton(slot, skin));
+        }
+
         this.addPane(pane);
+    }
+
+    private GuiItem getSkinButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin) {
+        return new GuiItem(skin.item().clone()
+                .builder()
+                .appendLore(ColorUtils.color(this.config.items().get("skin").itemBuilder().getLore()))
+                .hideFlags()
+                .build(),
+                event -> {
+                    event.setCancelled(true);
+                    final HumanEntity clicker = event.getWhoClicked();
+
+                    // FIXME finish action
+                }
+        );
     }
 }
