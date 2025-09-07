@@ -34,6 +34,8 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
         this.player = player;
         this.pet = playerPet;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.initialize();
     }
 
     @Override

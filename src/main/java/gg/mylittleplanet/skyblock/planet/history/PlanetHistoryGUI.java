@@ -24,6 +24,8 @@ public class PlanetHistoryGUI extends ConfigChestInventory {
         this.data = data;
         this.pane = new OutlinePane(0, 0, 9, this.getRows());
         this.pane.applyMask(this.mask);
+
+        this.initialize();
     }
 
     @Override

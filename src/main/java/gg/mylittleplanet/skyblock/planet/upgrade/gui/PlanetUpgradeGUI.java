@@ -72,6 +72,8 @@ public class PlanetUpgradeGUI extends ConfigChestInventory {
         this.nextCropsGrowthSpeedUpgrade = upgradesConfig.cropsGrowthSpeedUpgrades().get(remotePlanetData.getCropsGrowthSpeedUpgrade() + 1);
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
+
+        this.initialize();
     }
 
     @Override

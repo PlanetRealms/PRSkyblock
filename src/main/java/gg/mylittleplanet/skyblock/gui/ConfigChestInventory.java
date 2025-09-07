@@ -24,8 +24,6 @@ public abstract class ConfigChestInventory extends ChestGui {
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
 
-    private boolean initialized;
-
     public ConfigChestInventory(@NotNull InventoryConfig config, @NotNull TagResolver... resolvers) {
         super(config.pattern().length, ComponentHolder.of(ColorUtils.color(config.title(), resolvers)));
         this.config = config;
@@ -55,8 +53,6 @@ public abstract class ConfigChestInventory extends ChestGui {
     }
 
     protected void initialize() {
-        if (this.initialized) return;
-
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         this.config.buttonMappings().forEach((key, value) ->
@@ -68,8 +64,6 @@ public abstract class ConfigChestInventory extends ChestGui {
 
         this.fill();
         this.scheduleTasks();
-
-        this.initialized = true;
     }
 
     protected abstract void fill();
@@ -77,11 +71,8 @@ public abstract class ConfigChestInventory extends ChestGui {
         // Designed to be overridden.
     }
 
-    // FIXME guis are not initialized async this way
     @Override
     public void show(@NotNull HumanEntity humanEntity) {
-        this.initialize();
-
         super.show(humanEntity);
     }
 

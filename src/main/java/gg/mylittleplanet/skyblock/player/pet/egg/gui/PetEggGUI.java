@@ -39,6 +39,8 @@ public class PetEggGUI extends ConfigChestInventory {
         this.cancelPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
         this.petEggInstance = petEggInstance;
         this.wasHatched = petEggInstance.isHatched();
+
+        this.initialize();
     }
 
     public void reload() {

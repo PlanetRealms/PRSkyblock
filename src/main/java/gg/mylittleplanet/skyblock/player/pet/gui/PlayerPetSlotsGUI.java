@@ -60,6 +60,8 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         this.lockedPane.applyMask(this.mask);
 
         this.player = player;
+
+        this.initialize();
     }
 
     @Override

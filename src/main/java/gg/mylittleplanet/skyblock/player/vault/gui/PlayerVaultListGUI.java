@@ -32,6 +32,8 @@ public class PlayerVaultListGUI extends ConfigChestInventory {
         this.lockedPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
 
         this.player = player;
+
+        this.initialize();
     }
 
     protected void fill() {

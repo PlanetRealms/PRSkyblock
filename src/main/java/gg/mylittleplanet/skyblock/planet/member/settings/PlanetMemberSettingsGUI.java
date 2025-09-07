@@ -57,6 +57,8 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
         this.planetMemberId = planetMemberId;
 
         this.addPane(settingsPane);
+
+        this.initialize();
     }
 
     private static RemotePlanetData getPlanetData(UUID planetId) {
