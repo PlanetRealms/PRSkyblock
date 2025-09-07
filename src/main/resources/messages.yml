@@ -86,6 +86,8 @@ player-pet-slot-remove-full-inv: "<red>Your inventory is full! Please make sure 
 player-pet-slot-remove-success: "<green>You have successfully removed <pet_display> from its slot! It has been added to your inventory."
 player-pet-summon-success: "<green>You have successfully summoned <pet_display>!"
 player-pet-despawn-success: "<green>You have successfully despawned <pet_display>!"
+player-pet-invalid-impl: "<red>Unknown pet: <pet_impl>!"
+player-pet-invalid-type: "<red>Unknown pet type: <pet_type> for pet <pet_impl>!"
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."

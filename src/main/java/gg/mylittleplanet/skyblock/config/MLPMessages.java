@@ -105,6 +105,8 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_PET_SLOT_REMOVE_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-pet-slot-remove-success");
     public static final ConfigProperty<String> PLAYER_PET_SUMMON_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-pet-summon-success");
     public static final ConfigProperty<String> PLAYER_PET_DESPAWN_SUCCESS = new ConfigProperty<>(CONFIG_FILE, "player-pet-despawn-success");
+    public static final ConfigProperty<String> PLAYER_PET_INVALID_IMPL = new ConfigProperty<>(CONFIG_FILE, "player-pet-invalid-impl");
+    public static final ConfigProperty<String> PLAYER_PET_INVALID_TYPE = new ConfigProperty<>(CONFIG_FILE, "player-pet-invalid-type");
 
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");

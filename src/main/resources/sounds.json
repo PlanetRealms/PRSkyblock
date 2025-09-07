@@ -638,5 +638,15 @@
     "sound": "minecraft:entity.item.pickup",
     "volume": 0.8,
     "pitch": 1.0
+  },
+  "player-pet-invalid-impl": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-pet-invalid-type": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }
