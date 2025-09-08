@@ -29,6 +29,7 @@ public class PlanetCropsListener implements Listener {
         if (!CropUtils.isCrop(block.getType())) return;
 
         final PlanetInstance planetInstance = event.getPlanetInstance();
+        if (event.getBlockAgainst().getType() == block.getType()) return;
 
         planetInstance.getPlanetData().getCrops().add(LocationData.fromBukkitLocation(block.getLocation()));
     }

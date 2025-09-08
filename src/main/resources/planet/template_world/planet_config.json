@@ -382,10 +382,44 @@
   },
   "crops": {
     "WHEAT": {
-      "growthChance": 0.5
+      "growthChance": 0.5,
+      "maxAge": 0
     },
     "CARROTS": {
-      "growthChance": 0.9
+      "growthChance": 0.9,
+      "maxAge": 0
+    },
+    "CACTUS": {
+      "growthChance": 0.5,
+      "maxAge": 3
+    },
+    "BEETROOTS": {
+      "growthChance": 0.5,
+      "maxAge": 0
+    },
+    "POTATOES": {
+      "growthChance": 0.5,
+      "maxAge": 0
+    },
+    "COCOA": {
+      "growthChance": 0.5,
+      "maxAge": 0
+    },
+    "SUGAR_CANE": {
+      "growthChance": 0.9,
+      "maxAge": 3
+    },
+    "SWEET_BERRY_BUSH": {
+      "growthChance": 0.5,
+      "maxAge": 0
+    },
+    "BAMBOO": {
+      "growthChance": 0.5,
+      "maxAge": 16
+    },
+    "NETHER_WART": {
+      "growthChance": 0.5,
+      "maxAge": 0
     }
   }
 }
