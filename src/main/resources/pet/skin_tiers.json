@@ -1,0 +1,32 @@
+[
+  {
+    "id": "basic",
+    "display": "<color:#FFFFFF>Basic",
+    "chance": 50
+  },
+  {
+    "id": "uncommon",
+    "display": "<color:#00FF00>Uncommon",
+    "chance": 30
+  },
+  {
+    "id": "rare",
+    "display": "<color:#0000FF>Rare",
+    "chance": 15
+  },
+  {
+    "id": "epic",
+    "display": "<color:#800080>Epic",
+    "chance": 4
+  },
+  {
+    "id": "exotic",
+    "display": "<color:#FFA500>Exotic",
+    "chance": 1
+  },
+  {
+    "id": "demon",
+    "display": "<color:#FF0000>Demon",
+    "chance": 0.1
+  }
+]

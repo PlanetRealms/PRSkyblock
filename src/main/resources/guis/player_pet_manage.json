@@ -2,7 +2,7 @@
   "title": "Manage Pet <pet_display>",
   "pattern": [
     "111111111",
-    "100000001",
+    "101010101",
     "111101111"
   ],
   "buttonMappings": {
@@ -12,13 +12,23 @@
     }
   },
   "items": {
-    "skins_stuff_TODO": {
-      "slot": 13,
+    "skin_applied": {
+      "slot": -1,
       "itemBuilder": {
-        "material": "NAME_TAG",
-        "display": "<yellow>Rename Home",
+        "material": "BARRIER",
+        "display": "<skin_display>",
         "lore": [
-          "<gray>Left-Click to rename this home"
+          "<gray>Click to remove your pet's skin."
+        ]
+      }
+    },
+    "skin_empty": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "GREEN_WOOL",
+        "display": "<gray>No skin applied",
+        "lore": [
+          "<gray>Click on skin in your inventory to apply it to your pet."
         ]
       }
     },
@@ -28,7 +38,7 @@
         "material": "RED_BED",
         "display": "<red>Back",
         "lore": [
-          "<gray>Return to the home list"
+          "<gray>Return to the pet slots"
         ]
       }
     }

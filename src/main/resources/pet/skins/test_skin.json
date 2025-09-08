@@ -1,0 +1,17 @@
+{
+  "id": "test_skin",
+  "tier": "common",
+  "item": {
+    "material": "PAPER",
+    "customModel": 2001,
+    "display": "<color:#FF69B4>Test Skin",
+    "lore": [
+      "<gray>A special test skin for pets.",
+      "",
+      "<white>Rarity: <pink>Test",
+      "<white>Type: <pink>Boots",
+      "",
+      "<gray>This is a test skin used for demonstration purposes."
+    ]
+  }
+}
