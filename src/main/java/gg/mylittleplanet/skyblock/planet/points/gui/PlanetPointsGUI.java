@@ -169,7 +169,7 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                 return;
             }
 
-            this.update(); // this will call show and redraw the items
+            this.updateDefaults(); // this will call show and redraw the items
         }));
     }
 

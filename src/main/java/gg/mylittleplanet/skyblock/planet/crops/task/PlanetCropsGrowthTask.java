@@ -3,6 +3,8 @@ package gg.mylittleplanet.skyblock.planet.crops.task;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.CropData;
+import gg.mylittleplanet.skyblock.planet.crops.CropManager;
+import gg.mylittleplanet.skyblock.planet.crops.CustomCrop;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -17,6 +19,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class PlanetCropsGrowthTask extends AbstractTask {
@@ -43,31 +47,22 @@ public class PlanetCropsGrowthTask extends AbstractTask {
         final PlanetConfig planetConfig = planetData.getPlanetConfig();
         final float growthMultiplier = planetData.getCropsGrowthMultiplier();
 
-        final Map<Block, Ageable> crops = List.copyOf(planetData.getCrops()).stream()
+        final Set<CustomCrop> crops = List.copyOf(planetData.getCrops()).stream()
                 .map(LocationData::toBukkitLocation)
                 .map(Location::getBlock)
                 .filter(block -> planetConfig.crops().containsKey(block.getType()))
-                .filter(block -> block.getBlockData() instanceof Ageable)
-                .filter(block -> {
-                    final Ageable ageable = (Ageable) block.getBlockData();
-                    return ageable.getAge() < ageable.getMaximumAge();
-                })
-                .collect(Collectors.toMap(
-                        block -> block,
-                        block -> (Ageable) block.getBlockData()
-                ));
+                .map(block -> CropManager.fromBlock(this.planetInstance, block))
+                .filter(Objects::nonNull)
+                .filter(crop -> crop.getAge() < crop.getMaximumAge())
+                .collect(Collectors.toSet());
 
-        for (Map.Entry<Block, Ageable> entry : crops.entrySet()) {
-            final Block block = entry.getKey();
-            final Ageable ageable = entry.getValue();
-            final CropData cropData = planetData.getPlanetConfig().crops().get(block.getType());
+        for (CustomCrop entry : crops) {
+            final CropData cropData = planetData.getPlanetConfig().crops().get(entry.getType());
             final float chance = cropData.growthChance();
             final float finalChance = chance * (growthMultiplier + 1);
 
-            if (Math.random() <= finalChance) {
-                ageable.setAge(ageable.getAge() + 1);
-                block.setBlockData(ageable);
-            }
+            if (Math.random() <= finalChance)
+                entry.setAge(entry.getAge() + 1);
         }
     }
 }

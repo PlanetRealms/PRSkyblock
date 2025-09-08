@@ -81,6 +81,396 @@
           "actions": []
         }
       }
+    },
+    "CACTUS": {
+      "points": 3,
+      "item": {
+        "material": "CACTUS",
+        "display": "<yellow><bold>Cactus",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "BEETROOTS": {
+      "points": 5,
+      "item": {
+        "material": "BEETROOT_SEEDS",
+        "display": "<yellow><bold>Beetroot",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "MELON": {
+      "points": 6,
+      "item": {
+        "material": "MELON_SLICE",
+        "display": "<yellow><bold>Melon",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "PUMPKIN": {
+      "points": 7,
+      "item": {
+        "material": "PUMPKIN",
+        "display": "<yellow><bold>Pumpkin",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "POTATOES": {
+      "points": 8,
+      "item": {
+        "material": "POTATO",
+        "display": "<yellow><bold>Potato",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "COCOA": {
+      "points": 9,
+      "item": {
+        "material": "COCOA_BEANS",
+        "display": "<yellow><bold>Cocoa Beans",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "SUGAR_CANE": {
+      "points": 10,
+      "item": {
+        "material": "SUGAR_CANE",
+        "display": "<yellow><bold>Sugar Cane",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "SWEET_BERRY_BUSH": {
+      "points": 11,
+      "item": {
+        "material": "SWEET_BERRIES",
+        "display": "<yellow><bold>Sweet Berries",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "BAMBOO": {
+      "points": 14,
+      "item": {
+        "material": "BAMBOO",
+        "display": "<yellow><bold>Bamboo",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
+    },
+    "NETHER_WART": {
+      "points": 15,
+      "item": {
+        "material": "NETHER_WART",
+        "display": "<yellow><bold>Nether Wart",
+        "lore": [
+          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Level: <level>",
+          "",
+          "<gray><bar>"
+        ]
+      },
+      "levels": {
+        "0": {
+          "xp": 0,
+          "actions": []
+        },
+        "1": {
+          "xp": 25,
+          "actions": []
+        },
+        "2": {
+          "xp": 50,
+          "actions": []
+        },
+        "3": {
+          "xp": 75,
+          "actions": []
+        },
+        "4": {
+          "xp": 100,
+          "actions": []
+        },
+        "5": {
+          "xp": 125,
+          "actions": []
+        }
+      }
     }
   }
 }
