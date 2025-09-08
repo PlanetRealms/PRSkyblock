@@ -31,9 +31,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -150,13 +148,6 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
     private void fillPetsPane() {
         final Mask mask = unlockedPane.getMask();
 
-        // Get all enabled positions in order
-        final List<Integer> enabledSlots = new ArrayList<>();
-        for (int y = 0; y < mask.getHeight(); y++)
-            for (int x = 0; x < mask.getLength(); x++)
-                if (mask.isEnabled(x, y))
-                    enabledSlots.add(y * mask.getLength() + x);
-
         player.getSlottedPets().entrySet().stream()
                 .sorted(Comparator.comparingInt(Map.Entry::getKey))
                 .map(entry -> {
@@ -172,16 +163,17 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                     final int petSlotIndex = entry.getKey();
                     final GuiItem guiItem = entry.getValue();
 
-                    // Check if we have enough enabled slots for this pet's index
-                    if (petSlotIndex < enabledSlots.size()) {
-                        // Place pet in the Nth enabled slot
-                        int actualSlotIndex = enabledSlots.get(petSlotIndex);
+                    // Use the new method to get actual slot from logical index
+                    int actualSlotIndex = this.getActualSlotFromLogicalIndex(mask, petSlotIndex);
+
+                    if (actualSlotIndex != -1) {
+                        // Place pet in the correct enabled slot
                         this.petsPane.addItem(guiItem, Slot.fromIndex(actualSlotIndex));
                     } else {
-                        // Fallback: place at the end if we somehow have more pets than enabled slots
-                        if (!enabledSlots.isEmpty()) {
-                            final int lastEnabledSlot = enabledSlots.getLast();
-                            this.petsPane.addItem(guiItem, Slot.fromIndex(lastEnabledSlot));
+                        // Fallback: if petSlotIndex is out of bounds, try to place at the last available slot
+                        int lastAvailableSlot = getActualSlotFromLogicalIndex(mask, this.getEnabledSlotCount(mask) - 1);
+                        if (lastAvailableSlot != -1) {
+                            this.petsPane.addItem(guiItem, Slot.fromIndex(lastAvailableSlot));
                         }
                     }
                 });

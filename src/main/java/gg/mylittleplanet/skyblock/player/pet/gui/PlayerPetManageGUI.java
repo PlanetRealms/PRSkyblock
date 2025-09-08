@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.pet.gui;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
@@ -51,13 +52,15 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerPetSlotsGUI(player, clicker).show(clicker)));
         });
 
-        for (PetSkinSlot slot : PetSkinSlot.values()) {
+        final PetSkinSlot[] slots = PetSkinSlot.values();
+        for (int i = 0; i < slots.length; i++) {
+            final PetSkinSlot slot = slots[i];
             final String skinId = this.pet.getSkins().get(slot);
             if (skinId == null) continue;
             final PetSkin skin = this.petSkinManager.get(skinId);
             if (skin == null) continue;
-            // FIXME will need to use the weird mask logic again. Create some abstract common way for it anyways
-            this.pane.addItem(this.getSkinButton(slot, skin));
+            final int index = this.getActualSlotFromLogicalIndex(mask, i);
+            this.pane.addItem(this.getSkinButton(slot, skin), Slot.fromIndex(index));
         }
 
         this.addPane(pane);

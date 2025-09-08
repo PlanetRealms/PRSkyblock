@@ -52,6 +52,54 @@ public abstract class ConfigChestInventory extends ChestGui {
         this(MLPSkyblock.INSTANCE.getInventoryConfigManager().getOrThrow(configName), resolver);
     }
 
+    /**
+     * Converts a logical slot index to the actual physical slot index based on enabled mask positions.
+     * For example, if mask has enabled slots at [1, 3, 5, 8], then:
+     * - logicalIndex 0 returns actual slot 1
+     * - logicalIndex 1 returns actual slot 3
+     * - logicalIndex 2 returns actual slot 5, etc.
+     *
+     * @param mask The mask to check for enabled positions
+     * @param logicalIndex The logical slot index (0-based, counting only enabled slots)
+     * @return The actual physical slot index, or -1 if logicalIndex is out of bounds
+     */
+    protected int getActualSlotFromLogicalIndex(@NotNull Mask mask, int logicalIndex) {
+        final int width = mask.getLength();
+        final int height = mask.getHeight();
+        int enabledCount = 0;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (mask.isEnabled(x, y)) {
+                    if (enabledCount == logicalIndex) {
+                        return y * width + x; // Return the actual slot index
+                    }
+                    enabledCount++;
+                }
+            }
+        }
+
+        return -1; // logicalIndex is out of bounds
+    }
+
+    /**
+     * Counts the number of enabled slots in the given mask.
+     *
+     * @param mask The mask to count enabled slots in
+     * @return The number of enabled slots
+     */
+    protected int getEnabledSlotCount(Mask mask) {
+        int count = 0;
+        for (int y = 0; y < mask.getHeight(); y++) {
+            for (int x = 0; x < mask.getLength(); x++) {
+                if (mask.isEnabled(x, y)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
     protected void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
