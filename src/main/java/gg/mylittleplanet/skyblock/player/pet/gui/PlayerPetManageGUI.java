@@ -55,10 +55,13 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
         final PetSkinSlot[] slots = PetSkinSlot.values();
         for (int i = 0; i < slots.length; i++) {
             final PetSkinSlot slot = slots[i];
+
             final String skinId = this.pet.getSkins().get(slot);
             if (skinId == null) continue;
+
             final PetSkin skin = this.petSkinManager.get(skinId);
             if (skin == null) continue;
+
             final int index = this.getActualSlotFromLogicalIndex(mask, i);
             this.pane.addItem(this.getSkinButton(slot, skin), Slot.fromIndex(index));
         }
