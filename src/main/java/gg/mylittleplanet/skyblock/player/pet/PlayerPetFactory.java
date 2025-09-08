@@ -45,7 +45,7 @@ public class PlayerPetFactory {
         double cumulativeChance = 0;
 
         for (PetImplConfig config : configs) {
-            cumulativeChance += config.chance();
+            cumulativeChance += (config.chance() / 100);
             if (randomValue <= cumulativeChance)
                 return new PlayerPet(config.id(), getRandomTypeConfig(config).typeId());
         }
@@ -78,7 +78,7 @@ public class PlayerPetFactory {
         double cumulativeChance = 0;
 
         for (PetImplTypeConfig type : types) {
-            cumulativeChance += type.chance();
+            cumulativeChance += (type.chance() / 100);
             if (randomValue <= cumulativeChance)
                 return type;
         }
