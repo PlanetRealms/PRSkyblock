@@ -69,7 +69,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
             if (skin == null) {
                 // skin doesn't exist, remove it from the pet
                 this.pet.getSkins().remove(slot);
-                // FIXME add msg and sound that skin was removed from SLOT because it doesn't exist anymore
+                // FIXME   add msg and sound that skin was removed from SLOT because it doesn't exist anymore
                 this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
                 continue;
             }
