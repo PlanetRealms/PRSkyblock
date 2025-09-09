@@ -108,6 +108,10 @@ public class MLPMessages {
     public static final ConfigProperty<String> PLAYER_PET_INVALID_IMPL = new ConfigProperty<>(CONFIG_FILE, "player-pet-invalid-impl");
     public static final ConfigProperty<String> PLAYER_PET_INVALID_TYPE = new ConfigProperty<>(CONFIG_FILE, "player-pet-invalid-type");
     public static final ConfigProperty<String> PLAYER_PET_INVALID_SKIN = new ConfigProperty<>(CONFIG_FILE, "player-pet-invalid-skin");
+    public static final ConfigProperty<String> PLAYER_PET_SKIN_SLOT_OCCUPIED = new ConfigProperty<>(CONFIG_FILE, "player-pet-skin-slot-occupied");
+    public static final ConfigProperty<String> PLAYER_PET_SKIN_INVALID_REMOVE_ITEM = new ConfigProperty<>(CONFIG_FILE, "player-pet-skin-invalid-remove-item");
+    public static final ConfigProperty<String> PLAYER_PET_SKIN_EQUIPPED = new ConfigProperty<>(CONFIG_FILE, "player-pet-skin-equipped");
+    public static final ConfigProperty<String> PLAYER_PET_SKIN_UNEQUIPPED = new ConfigProperty<>(CONFIG_FILE, "player-pet-skin-unequipped");
 
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>(CONFIG_FILE, "player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>(CONFIG_FILE, "player-no-homes");

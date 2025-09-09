@@ -4,6 +4,7 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -18,6 +19,7 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -69,7 +71,12 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
             if (skin == null) {
                 // skin doesn't exist, remove it from the pet
                 this.pet.getSkins().remove(slot);
-                // FIXME   add msg and sound that skin was removed from SLOT because it doesn't exist anymore
+                final Player bukkitPlayer = player.getOnlinePlayer();
+                bukkitPlayer.sendMessage(ColorUtils.color(
+                        MLPMessages.PLAYER_PET_SKIN_INVALID_REMOVE_ITEM.getValue(),
+                        Placeholder.component("skin", ColorUtils.color(skin.getDisplayName()))
+                ));
+                sounds.get("player-pet-skin-invalid-remove-item").play(bukkitPlayer);
                 this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
                 continue;
             }
@@ -91,7 +98,11 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
             final PetSkinSlot petSlot = skin.slot();
 
             if (pet.getSkins().containsKey(petSlot)) {
-                // FIXME add msg and sound that pet already has skin on SLOT
+                clicker.sendMessage(ColorUtils.color(
+                        MLPMessages.PLAYER_PET_SKIN_SLOT_OCCUPIED.getValue(),
+                        Placeholder.parsed("slot", petSlot.getDisplayName())
+                ));
+                sounds.get("player-pet-skin-slot-occupied").play(clicker);
                 return;
             }
 
@@ -105,7 +116,13 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
             pane.addItem(this.getSkinAppliedButton(petSlot, skin), Slot.fromIndex(itemIndex));
             this.update();
 
-            // FIXME add msg and sound that skin was equipped on SLOT
+            clicker.sendMessage(ColorUtils.color(
+                    MLPMessages.PLAYER_PET_SKIN_EQUIPPED.getValue(),
+                    Placeholder.component("skin", ColorUtils.color(skin.getDisplayName())),
+                    Placeholder.parsed("slot", petSlot.getDisplayName()),
+                    Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+            ));
+            sounds.get("player-pet-skin-equipped").play(clicker);
 
             this.update();
         });
@@ -133,7 +150,13 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
                     this.fill();
                     this.update();
 
-                    // FIXME add msg and sound that skin was removed from SLOT
+                    clicker.sendMessage(ColorUtils.color(
+                            MLPMessages.PLAYER_PET_SKIN_UNEQUIPPED.getValue(),
+                            Placeholder.component("skin", ColorUtils.color(skin.getDisplayName())),
+                            Placeholder.parsed("slot", slot.getDisplayName()),
+                            Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+                    ));
+                    sounds.get("player-pet-skin-unequipped").play(clicker);
                 }
         );
     }
