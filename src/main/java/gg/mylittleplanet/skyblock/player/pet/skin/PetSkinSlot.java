@@ -15,4 +15,5 @@ public enum PetSkinSlot {
 
     private final @NotNull String boneName;
     private final @NotNull EquipmentSlot equipmentSlot;
+    private final int index = this.ordinal();
 }

@@ -5,9 +5,11 @@ import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.ticxo.modelengine.api.model.bone.BoneBehaviorTypes;
 import com.ticxo.modelengine.api.model.bone.type.HeldItem;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.entity.PetEntity;
 import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -15,6 +17,9 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Mob;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
@@ -41,6 +46,16 @@ public class PlayerPetInstance {
 
         player.setSpawnedPet(petInstance);
 
+        Arrays.stream(PetSkinSlot.values()).forEach(slot -> {
+            final String skinId = pet.getSkins().get(slot);
+            if (skinId != null) {
+                final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(skinId);
+                if (petSkin != null)
+                    petInstance.setSkin(slot, petSkin.getItemStack(1));
+            }
+            petInstance.setSkin(slot, null);
+        });
+
         return petInstance;
     }
 
@@ -51,7 +66,7 @@ public class PlayerPetInstance {
         player.setSpawnedPet(null);
     }
 
-    private void setSkin(@NotNull PetSkinSlot skin, @NotNull ItemStack skinItem) {
+    public void setSkin(@NotNull PetSkinSlot skin, @Nullable ItemStack skinItem) {
         this.mob.getEquipment().setItem(skin.getEquipmentSlot(), skinItem);
 
         final HeldItem.ItemStackSupplier provider = new HeldItem.EquipmentSupplier(this.mob, skin.getEquipmentSlot());

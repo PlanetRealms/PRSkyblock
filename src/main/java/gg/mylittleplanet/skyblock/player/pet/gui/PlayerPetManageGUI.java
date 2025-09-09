@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinItemPDC;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -17,11 +18,12 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME needs to be finished
 public class PlayerPetManageGUI extends ConfigChestInventory {
     private final StaticPane pane;
 
@@ -55,32 +57,96 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
         final PetSkinSlot[] slots = PetSkinSlot.values();
         for (int i = 0; i < slots.length; i++) {
             final PetSkinSlot slot = slots[i];
+            final int index = this.getActualSlotFromLogicalIndex(mask, i);
 
             final String skinId = this.pet.getSkins().get(slot);
-            if (skinId == null) continue;
+            if (skinId == null) {
+                this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
+                continue;
+            }
 
             final PetSkin skin = this.petSkinManager.get(skinId);
-            if (skin == null) continue;
+            if (skin == null) {
+                // skin doesn't exist, remove it from the pet
+                this.pet.getSkins().remove(slot);
+                // FIXME add msg and sound that skin was removed from SLOT because it doesn't exist anymore
+                this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
+                continue;
+            }
 
-            final int index = this.getActualSlotFromLogicalIndex(mask, i);
-            this.pane.addItem(this.getSkinButton(slot, skin), Slot.fromIndex(index));
+            this.pane.addItem(this.getSkinAppliedButton(slot, skin), Slot.fromIndex(index));
         }
 
         this.addPane(pane);
+
+        this.setOnBottomClick(event -> {
+            event.setCancelled(true);
+            final HumanEntity clicker = event.getWhoClicked();
+            final ItemStack itemStack = event.getCurrentItem();
+
+            if (!PetSkinItemPDC.INSTANCE.has(itemStack.getItemMeta())) return;
+            final String skinId = PetSkinItemPDC.INSTANCE.getString(itemStack.getItemMeta());
+            final PetSkin skin = this.petSkinManager.get(skinId);
+            if (skin == null) return;
+            final PetSkinSlot petSlot = skin.slot();
+
+            if (pet.getSkins().containsKey(petSlot)) {
+                // FIXME add msg and sound that pet already has skin on SLOT
+                return;
+            }
+
+            final int itemIndex = this.getActualSlotFromLogicalIndex(mask, petSlot.getIndex());
+
+            pet.getSkins().put(petSlot, skin.id());
+            this.updateSpawnedPet(petSlot, skin.getItemStack(1));
+
+            clicker.getInventory().removeItem(itemStack);
+
+            pane.addItem(this.getSkinAppliedButton(petSlot, skin), Slot.fromIndex(itemIndex));
+            this.update();
+
+            // FIXME add msg and sound that skin was equipped on SLOT
+
+            this.update();
+        });
     }
 
-    private GuiItem getSkinButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin) {
-        return new GuiItem(skin.item().clone()
-                .builder()
-                .appendLore(ColorUtils.color(this.config.items().get("skin").itemBuilder().getLore()))
-                .hideFlags()
-                .build(),
+    private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin) {
+        return new GuiItem(
+                skin.item().clone()
+                        .builder()
+                        .appendLore(ColorUtils.color(this.config.items().get("skin_applied").itemBuilder().getLore()))
+                        .hideFlags()
+                        .build(),
                 event -> {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();
 
-                    // FIXME finish action
+                    // remove the item from the slot
+                    final ItemStack itemStack = skin.getItemStack(1);
+                    pet.getSkins().remove(slot);
+                    this.updateSpawnedPet(slot, itemStack);
+
+                    clicker.getInventory().addItem(itemStack);
+
+                    pane.clear();
+                    this.fill();
+                    this.update();
+
+                    // FIXME add msg and sound that skin was removed from SLOT
                 }
         );
+    }
+
+    private GuiItem getSkinEmptyButton(@NotNull PetSkinSlot slot) {
+        return new GuiItem(
+                this.config.items().get("skin_empty").itemBuilder().build(),
+                event -> event.setCancelled(true)
+        );
+    }
+
+    private void updateSpawnedPet(@NotNull PetSkinSlot slot, @Nullable ItemStack itemStack) {
+        if (player.getSpawnedPet() != null && player.getSpawnedPet().getPlayerPet().equals(pet))
+            player.getSpawnedPet().setSkin(slot, itemStack);
     }
 }

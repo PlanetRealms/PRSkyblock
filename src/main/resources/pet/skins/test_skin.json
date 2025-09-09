@@ -1,10 +1,11 @@
 {
   "id": "test_skin",
-  "tier": "common",
+  "tier": "basic",
+  "slot": "HEAD",
   "item": {
     "material": "PAPER",
     "customModel": 2001,
-    "display": "<color:#FF69B4>Test Skin",
+    "display": "<color:#FF69B4>Test Skin</color>",
     "lore": [
       "<gray>A special test skin for pets.",
       "",
