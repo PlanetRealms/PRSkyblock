@@ -644,7 +644,7 @@
     "volume": 0.6,
     "pitch": 1.0
   },
-  "player-pet-slot-already-occupied": {
+  "player-pet-slot-occupied": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
