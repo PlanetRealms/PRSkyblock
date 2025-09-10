@@ -46,6 +46,7 @@ public class PetEggGUI extends ConfigChestInventory {
     public void reload() {
         if (!wasHatched) {
             this.takePane.clear();
+            this.fill();
             this.update();
             wasHatched = petEggInstance.isHatched();
         }

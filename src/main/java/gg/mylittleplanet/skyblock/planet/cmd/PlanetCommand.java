@@ -301,10 +301,10 @@ public class PlanetCommand extends CommandAPICommand {
                                     if (planet == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-warp", 3000);
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_NOT_CREATED.get(),
+                                                MLPMessages.PLAYER_PLANET_NOT_FOUND.get(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
-                                        sounds.get("planet-not-created").play(sender);
+                                        sounds.get("player-planet-not-found").play(sender);
                                         return;
                                     }
 
@@ -663,8 +663,8 @@ public class PlanetCommand extends CommandAPICommand {
                                 final MLPPlayer player = playerManager.getFromCache(playerId);
 
                                 if (player.getMemberPlanet() == null) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NO_COOP.get()));
-                                    sounds.get("planet-no-coop").play(sender);
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_LEAVE_OWNER.get()));
+                                    sounds.get("planet-leave-owner").play(sender);
                                     return;
                                 }
 

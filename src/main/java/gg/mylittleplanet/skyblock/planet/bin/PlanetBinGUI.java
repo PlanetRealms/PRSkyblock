@@ -27,6 +27,7 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME make configurable
 public class PlanetBinGUI extends ChestGui {
     private PaginatedPane itemsPane;
     private StaticPane pageNavigationPane;
