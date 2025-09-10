@@ -30,18 +30,18 @@ public class BlockCommand extends CommandAPICommand {
         if (uuid == null) return;
 
         if (uuid.equals(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.get()));
             return;
         }
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer.getBlockedPlayers().contains(uuid)) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_ALREADY_BLOCKED.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_ALREADY_BLOCKED.get()));
             return;
         }
 
         player.sendMessage(ColorUtils.color(
-                MLPMessages.PLAYER_BLOCKED.getValue(),
+                MLPMessages.PLAYER_BLOCKED.get(),
                 Placeholder.parsed("player", targetName)
         ));
         mlpPlayer.getBlockedPlayers().add(uuid);

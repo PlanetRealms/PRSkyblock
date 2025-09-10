@@ -71,7 +71,7 @@ public class PlayerHomesGUI extends ConfigChestInventory {
 
         final ConfigItemBuilder locked = this.config.items().get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
-            for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.getValue(); i++) {
+            for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.get(); i++) {
                 this.lockedPane.addItem(new GuiItem(
                         locked.clone()
                                 .builder()

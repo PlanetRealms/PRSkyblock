@@ -26,7 +26,7 @@ public class ShopArgument extends CustomArgument<ShopConfig, String> {
                         if (info.sender() instanceof Player player)
                             INSTANCE.getSounds().get("shop-name-invalid").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                                MLPMessages.SHOP_NAME_INVALID.getValue(),
+                                MLPMessages.SHOP_NAME_INVALID.get(),
                                 Placeholder.parsed("shop_name", shopName)
                         ));
                     }

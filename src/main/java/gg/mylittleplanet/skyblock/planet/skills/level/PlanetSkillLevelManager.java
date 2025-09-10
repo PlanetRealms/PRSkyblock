@@ -6,15 +6,15 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLevel> {
+public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, PlanetSkillLevel> {
 
-    public SkillLevelManager() {
+    public PlanetSkillLevelManager() {
         this.fill();
     }
 
     protected abstract void fill();
 
-    public @NotNull SkillLevel getFirstLevelExp() {
+    public @NotNull PlanetSkillLevel getFirstLevelExp() {
         return this.get(this.getFirstLevel());
     }
 
@@ -22,7 +22,7 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
         return this.getKeys().toArray(Integer[]::new)[0];
     }
 
-    public @NotNull SkillLevel getLastLevelExp() {
+    public @NotNull PlanetSkillLevel getLastLevelExp() {
         return this.get(this.getLastLevel());
     }
 
@@ -31,7 +31,7 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
     }
 
     @Override
-    public @NotNull SkillLevel get(@NotNull Integer key) {
+    public @NotNull PlanetSkillLevel get(@NotNull Integer key) {
         return super.getOrDefault(key, () -> {
             // If the key does not exist, return the experience required for the last level
             if (key < this.getFirstLevel()) {
@@ -53,7 +53,7 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
      */
     public @NotNull LevelInfo getLevel(final int xp) {
         int level = 0; // Start at level 1
-        for (Map.Entry<Integer, SkillLevel> data : this.getMap().entrySet()) {
+        for (Map.Entry<Integer, PlanetSkillLevel> data : this.getMap().entrySet()) {
             if (data.getValue().xp() > xp)
                 break;
 
@@ -87,5 +87,5 @@ public abstract class SkillLevelManager extends DataMapManager<Integer, SkillLev
                 "<red>" + character.repeat(Math.max(0, progressBarLength - filledBars));
     }
 
-    public record LevelInfo(int level, @NotNull SkillLevel data) {}
+    public record LevelInfo(int level, @NotNull PlanetSkillLevel data) {}
 }

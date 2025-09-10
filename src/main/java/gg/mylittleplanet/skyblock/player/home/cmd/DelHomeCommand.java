@@ -45,7 +45,7 @@ public class DelHomeCommand extends CommandAPICommand {
                     }
 
                     sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_HOME_DELETED.getValue(),
+                            MLPMessages.PLAYER_HOME_DELETED.get(),
                             Placeholder.parsed("home_name", planetHome.getName())
                     ));
                     sounds.get("player-home-deleted").play(sender);

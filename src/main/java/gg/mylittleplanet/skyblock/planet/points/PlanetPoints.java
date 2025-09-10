@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -50,7 +50,7 @@ public class PlanetPoints {
         );
 
         final LeaderboardType leaderboardType = sourceType.getLeaderboardType();
-        final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
+        final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
 
         final int previousSkillPoints = sourceInstance.getTotalPoints();
         final int newSkillPoints = previousSkillPoints + context.getPoints();

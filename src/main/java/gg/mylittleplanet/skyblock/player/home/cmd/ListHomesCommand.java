@@ -36,7 +36,7 @@ public class ListHomesCommand extends CommandAPICommand {
 
             if (homes.isEmpty()) {
                 sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_NO_HOMES.getValue()
+                        MLPMessages.PLAYER_NO_HOMES.get()
                 ));
                 sounds.get("player-no-homes").play(sender);
                 return;
@@ -44,7 +44,7 @@ public class ListHomesCommand extends CommandAPICommand {
 
             sounds.get("player-home-list").play(sender);
             sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLAYER_HOME_LIST.getValue(),
+                    MLPMessages.PLAYER_HOME_LIST.get(),
                     Placeholder.component("homes_list", getHomeListEntries(homes))
             ));
         });
@@ -52,7 +52,7 @@ public class ListHomesCommand extends CommandAPICommand {
 
     public static Component getHomeListEntries(@NotNull List<@NotNull PlayerHome> homes) {
         final List<Component> homesComponents = new ArrayList<>();
-        final String codeEntry = MLPMessages.PLAYER_HOME_LIST_ENTRY.getValue();
+        final String codeEntry = MLPMessages.PLAYER_HOME_LIST_ENTRY.get();
 
         for (PlayerHome home : homes) {
             final LocationData locData = home.getLocationData();

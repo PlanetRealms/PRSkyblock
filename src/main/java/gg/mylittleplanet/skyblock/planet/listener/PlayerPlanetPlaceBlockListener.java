@@ -39,7 +39,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
         if (planet == null) return;
 
         if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.get()));
             INSTANCE.getSounds().get("planet-not-your-planet").play(player);
             event.setCancelled(true);
             return;
@@ -63,7 +63,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return;
         }
 
-        if (PlanetPlayerOwnableBlocksConfig.BLOCK_LIST.getValue().contains(block.getType().name()))
+        if (PlanetPlayerOwnableBlocksConfig.BLOCK_LIST.get().contains(block.getType().name()))
             planet.addPlayerOwnedBlock(block);
     }
 }

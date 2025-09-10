@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -40,7 +40,7 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
                 );
 
                 for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
-                    final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
+                    final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
                     if (skillType == null) continue;
 
                     final int previousSkillPoints = current.getPoints().getSource(skillType.getSourceType()).getTotalPoints();

@@ -100,7 +100,7 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
 
                 final String ownerName = playerManager.getPlayerNameById(planetId);
                 clicker.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_SETTING_CHANGED.getValue(),
+                        MLPMessages.PLANET_SETTING_CHANGED.get(),
                         Placeholder.parsed("setting", settingImpl.name()),
                         Placeholder.parsed("value", setting.getStringRepresentation()),
                         Placeholder.parsed("planet_owner", ownerName != null ? ownerName : "N/A")

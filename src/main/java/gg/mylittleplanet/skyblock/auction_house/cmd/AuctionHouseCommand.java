@@ -82,7 +82,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
     private void onSell(Player player, CommandArguments args) {
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
         if (itemStack.getType().isAir()) {
-            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEM.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEM.get()));
             return;
         }
 
@@ -90,7 +90,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (this.auctionHouseManager.getCurrentAuctions(mlpPlayer) >= max) {
             player.sendMessage(ColorUtils.color(
-                    MLPMessages.AUCTION_MAX_REACHED.getValue(),
+                    MLPMessages.AUCTION_MAX_REACHED.get(),
                     Placeholder.parsed("max", max + "")
             ));
             return;
@@ -98,7 +98,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
 
         final long money = args.getUnchecked(0);
         if (money <= 0) {
-            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVALID_PRICE.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVALID_PRICE.get()));
             return;
         }
 
@@ -109,7 +109,7 @@ public class AuctionHouseCommand extends CommandAPICommand {
         return PermissionUtils.getAmount(
                 player,
                 "mlp.player.auctions",
-                AuctionHouseConfig.DEFAULT_AUCTION_LIMIT.getValue()
+                AuctionHouseConfig.DEFAULT_AUCTION_LIMIT.get()
         );
     }
 }

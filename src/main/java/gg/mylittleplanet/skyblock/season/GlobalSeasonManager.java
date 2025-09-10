@@ -63,7 +63,7 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
                         INSTANCE.getPluginMessagingChannel().kickPlayer(
                                 player,
                                 player.getName(),
-                                ColorUtils.color(MLPMessages.SEASON_END_KICK.getValue())
+                                ColorUtils.color(MLPMessages.SEASON_END_KICK.get())
                         )
                 )
         ));

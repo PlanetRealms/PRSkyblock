@@ -28,7 +28,7 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
         super(new StringArgument("planetOwner"), info -> {
             if (!(info.sender() instanceof Player player))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_COMMAND_ONLY.getValue()
+                        MLPMessages.PLAYER_COMMAND_ONLY.get()
                 ));
 
             final String planetOwnerName = info.input();
@@ -36,7 +36,7 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
 
             if (planetOwnerId == null)
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.UNKNOWN_PLAYER.getValue(),
+                        MLPMessages.UNKNOWN_PLAYER.get(),
                         Placeholder.parsed("player", planetOwnerName)
                 ));
 
@@ -46,7 +46,7 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
             if (planetInvites == null) {
                 INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.getValue(),
+                        MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.get(),
                         Placeholder.parsed("player", planetOwnerName)
                 ));
             }
@@ -57,7 +57,7 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
                     .orElseThrow(() -> {
                         INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                                MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.getValue(),
+                                MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.get(),
                                 Placeholder.parsed("player", planetOwnerName)
                         ));
                     });

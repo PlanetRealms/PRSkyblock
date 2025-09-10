@@ -9,14 +9,14 @@ import org.jetbrains.annotations.Nullable;
 
 @Getter
 @RequiredArgsConstructor
-public enum SkillType {
+public enum PlanetSkillType {
     FARMING(PlanetPointsSourceType.CROPS_FARMED),
     SLAYING(PlanetPointsSourceType.ENTITY_KILLS),
     MINING(PlanetPointsSourceType.BLOCKS_BROKEN);
 
     private final @NotNull PlanetPointsSourceType sourceType;
 
-    public static @Nullable SkillType fromLeaderboardType(@NotNull LeaderboardType type) {
+    public static @Nullable PlanetSkillType fromLeaderboardType(@NotNull LeaderboardType type) {
         return switch (type) {
             case PLANET_MINING -> MINING;
             case PLANET_FARMING -> FARMING;
@@ -26,9 +26,9 @@ public enum SkillType {
     }
 
 
-    private static final SkillType[] vals = values();
+    private static final PlanetSkillType[] vals = values();
 
-    public @NotNull SkillType next() {
+    public @NotNull PlanetSkillType next() {
         return vals[(this.ordinal() + 1) % vals.length];
     }
 }

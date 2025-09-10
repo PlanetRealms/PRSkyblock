@@ -643,5 +643,25 @@
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
+  },
+  "player-pet-slot-occupied": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-pet-skin-invalid-remove-item": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-pet-skin-equipped": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-pet-skin-unequipped": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

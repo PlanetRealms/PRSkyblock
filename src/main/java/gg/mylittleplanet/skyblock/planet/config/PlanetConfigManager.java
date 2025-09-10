@@ -31,7 +31,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
 
     @Override
     public boolean loadAction(boolean createDefault) {
-        final List<File> folders = WorldManagerConfig.TEMPLATE_WORLD_NAMES.getValue().stream()
+        final List<File> folders = WorldManagerConfig.TEMPLATE_WORLD_NAMES.get().stream()
                 .map(name -> new File(this.getFile(), name))
                 .toList();
         final File folder = this.getFile();

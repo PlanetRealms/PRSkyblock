@@ -24,7 +24,7 @@ public class PlayerLostItemsListener implements Listener {
 
         if (!mlpPlayer.getLostItems().isEmpty()) {
             player.sendMessage(ColorUtils.color(
-                    MLPMessages.PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY.getValue(),
+                    MLPMessages.PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY.get(),
                     Placeholder.parsed("item_count", String.valueOf(mlpPlayer.getLostItems().size()))
             ));
             sounds.get("player-lost-items-not-empty-notify").play(player);

@@ -57,13 +57,13 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
 
     @Override
     public @NotNull List<@NotNull Component> getHologramHeader() {
-        return ColorUtils.color(LeaderboardConfig.PlanetGlobal.HOLOGRAM_HEADER.getValue());
+        return ColorUtils.color(LeaderboardConfig.PlanetGlobal.HOLOGRAM_HEADER.get());
     }
 
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.getValue()
+                LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.get()
                 .replace("<place>", place + "")
                 .replace("<entry>", entry.name())
                 .replace("<points>", entry.value() + "")
@@ -73,7 +73,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull String getNoHologramEntry(int place) {
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.PlanetGlobal.HOLOGRAM_NO_ENTRY.getValue()
+                LeaderboardConfig.PlanetGlobal.HOLOGRAM_NO_ENTRY.get()
                 .replace("<place>", place + "")
         );
     }

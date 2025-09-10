@@ -14,16 +14,16 @@ import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
 
 public class PlayerHomeIconPickerGUI extends ChestGui {
-    private final OutlinePane pane = new OutlinePane(0, 0, 9, getRows(IconPickerGUI.ICONS.size()));
+    private final OutlinePane pane = new OutlinePane(0, 0, 9, getRows(IconPickerGUI.ICONS.get().size()));
 
     private final @NotNull MLPPlayer player;
     private final @NotNull PlayerHome home;
 
     public PlayerHomeIconPickerGUI(@NotNull MLPPlayer player, @NotNull PlayerHome home) {
         super(
-                getRows(IconPickerGUI.ICONS.size()),
+                getRows(IconPickerGUI.ICONS.get().size()),
                 ComponentHolder.of(ColorUtils.color(
-                        IconPickerGUI.TITLE.getValue(),
+                        IconPickerGUI.TITLE.get(),
                         Placeholder.parsed("home_name", home.getName())
                 ))
         );
@@ -41,7 +41,7 @@ public class PlayerHomeIconPickerGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        for (ConfigItemBuilder configBuilder : IconPickerGUI.ICONS)
+        for (ConfigItemBuilder configBuilder : IconPickerGUI.ICONS.get())
             pane.addItem(this.getIconButton(configBuilder));
 
         this.addPane(pane);

@@ -55,7 +55,7 @@ public class AdminPetCommand extends CommandAPICommand {
                                 .executes((sender, args) -> {
                                     final Player player = args.getUnchecked(0);
                                     final int amount = args.getOptionalByClass(1, int.class).orElse(1);
-                                    final ItemStack itemStack = PetConfig.Egg.ITEM.getItemStack(amount);
+                                    final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(amount);
 
                                     if (!InvUtils.canFit(player.getInventory(), itemStack)) {
                                         sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));

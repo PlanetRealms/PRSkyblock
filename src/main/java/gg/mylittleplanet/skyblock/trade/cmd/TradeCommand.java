@@ -45,7 +45,7 @@ public class TradeCommand extends CommandAPICommand {
         if (uuid == null) return;
 
         if (this.tradeManager.has(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.ALREADY_TRADING.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.ALREADY_TRADING.get()));
             return;
         }
 
@@ -61,12 +61,12 @@ public class TradeCommand extends CommandAPICommand {
         if (uuid == null) return;
 
         if (uuid.equals(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.get()));
             return;
         }
 
         player.sendMessage(ColorUtils.color(
-                MLPMessages.TRADE_REQUEST_SENT.getValue(),
+                MLPMessages.TRADE_REQUEST_SENT.get(),
                 Placeholder.parsed("player", targetName)
         ));
         this.tradeRequestManager.createTradeRequest(player, uuid);

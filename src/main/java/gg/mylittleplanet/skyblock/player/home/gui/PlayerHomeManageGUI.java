@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
-import gg.mylittleplanet.skyblock.gui.InventoryConfig;
+import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.toolkit.chat.ChatCallback;
@@ -60,7 +60,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                 clicker.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_HOME_RENAME_PROMPT.getValue(),
+                        MLPMessages.PLAYER_HOME_RENAME_PROMPT.get(),
                         Placeholder.parsed("home_name", home.getName())
                 ));
                 sounds.get("player-home-rename-prompt").play(clicker);
@@ -71,7 +71,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
                                     if (nameAlreadyUsed) {
                                         sounds.get("player-home-already-exists").play(clicker);
                                         clicker.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLAYER_HOME_ALREADY_EXISTS.getValue(),
+                                                MLPMessages.PLAYER_HOME_ALREADY_EXISTS.get(),
                                                 Placeholder.parsed("home_name", str)
                                         ));
                                     }
@@ -80,12 +80,12 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
                         )
                         .onCancel(ignored -> {
                             sounds.get("player-home-rename-cancel").play(clicker);
-                            clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HOME_RENAME_CANCEL.getValue()));
+                            clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HOME_RENAME_CANCEL.get()));
                         })
                         .onSuccess(str -> {
                             sounds.get("player-home-rename-success").play(clicker);
                             clicker.sendMessage(ColorUtils.color(
-                                    MLPMessages.PLAYER_HOME_RENAME_SUCCESS.getValue(),
+                                    MLPMessages.PLAYER_HOME_RENAME_SUCCESS.get(),
                                     Placeholder.parsed("new_name", str),
                                     Placeholder.parsed("old_name", home.getName())
                             ));
@@ -97,7 +97,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
             }));
         });
 
-        final InventoryConfig.InventoryItem button = this.config.items().get("pick-icon");
+        final GUIConfig.GUIButton button = this.config.items().get("pick-icon");
         this.pane.addItem(new GuiItem(button.itemBuilder().clone()
                 .setMaterial(this.home.getIconMaterial().name())
                 .builder()

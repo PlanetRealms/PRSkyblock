@@ -82,15 +82,15 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                     final Player player = (Player) event.getWhoClicked();
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
                     if (this.getPlanetData().getPurchasedPointsToday() >= purchaseConfig.maxPlanetPoints()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.MAX_POINTS_PURCHASE_REACHED.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.MAX_POINTS_PURCHASE_REACHED.get()));
                         return;
                     }
 
-                    player.sendMessage(ColorUtils.color(MLPMessages.TYPE_AMOUNT_POINTS_PURCHASE.getValue()));
+                    player.sendMessage(ColorUtils.color(MLPMessages.TYPE_AMOUNT_POINTS_PURCHASE.get()));
                     new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
                             .onCondition(amount -> {
                                 if (amount <= 0) {
-                                    player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.getValue()));
+                                    player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
                                     this.sounds.get("positive-number").play(player);
                                     return false;
                                 }
@@ -99,7 +99,7 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                             })
                             .onFail(amountStr -> {
                                 player.sendMessage(ColorUtils.color(
-                                        MLPMessages.NOT_VALID_NUMBER.getValue(),
+                                        MLPMessages.NOT_VALID_NUMBER.get(),
                                         Placeholder.parsed("input", amountStr)
                                 ));
                                 sounds.get("not-valid-number").play(player);
@@ -115,7 +115,7 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                                         final MLPEconomyType economyType = MLPEconomyType.MONEY;
                                         final long finalPrice = price * pointsToPurchase;
                                         if (economyType.getBalance(player.getUniqueId()) < finalPrice) {
-                                            player.sendMessage(ColorUtils.color(MLPMessages.POINTS_NOT_ENOUGH_MONEY.getValue()));
+                                            player.sendMessage(ColorUtils.color(MLPMessages.POINTS_NOT_ENOUGH_MONEY.get()));
                                             return;
                                         }
 
@@ -151,7 +151,7 @@ public class PlanetPointsGUI extends ConfigChestInventory {
                                         eventBus.post(remoteEvent);
 
                                         player.sendMessage(ColorUtils.color(
-                                                MLPMessages.BONUS_POINTS_PURCHASED.getValue(),
+                                                MLPMessages.BONUS_POINTS_PURCHASED.get(),
                                                 Placeholder.parsed("points", finalAmount + "")
                                         ));
                                     }))

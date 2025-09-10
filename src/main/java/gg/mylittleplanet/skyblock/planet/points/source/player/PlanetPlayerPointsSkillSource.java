@@ -3,8 +3,8 @@ package gg.mylittleplanet.skyblock.planet.points.source.player;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsPointStatsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
-import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
+import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -14,10 +14,10 @@ import java.util.Map;
 
 public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPointsContext>
         extends PlanetPointsPointStatsSource<K, PlayerPointStats, C> {
-    private final @NotNull SkillType skillType;
+    private final @NotNull PlanetSkillType skillType;
 
     public PlanetPlayerPointsSkillSource(@NotNull PlanetPointsSourceType type,
-                                         @NotNull SkillType skillType,
+                                         @NotNull PlanetSkillType skillType,
                                          @NotNull Map<@NotNull K, @NotNull PlayerPointStats> stats) {
         super(type, stats);
         this.skillType = skillType;
@@ -51,7 +51,7 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
         final K key = this.getKeyFromContext(context);
         final int points = context.getPoints();
 
-        final SkillLevelManager levelManager = this.getSkillLevelManager(key);
+        final PlanetSkillLevelManager levelManager = this.getSkillLevelManager(key);
         if (levelManager == null) return;
 
         final PlayerPointStats stats = this.statsMap.getOrDefault(key, PlayerPointStats.EMPTY);
@@ -70,7 +70,7 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
         );
     }
 
-    public abstract @Nullable SkillLevelManager getSkillLevelManager(@NotNull K key);
+    public abstract @Nullable PlanetSkillLevelManager getSkillLevelManager(@NotNull K key);
 
     public abstract @NotNull String getSubtype(@NotNull K key, @NotNull C context);
 }

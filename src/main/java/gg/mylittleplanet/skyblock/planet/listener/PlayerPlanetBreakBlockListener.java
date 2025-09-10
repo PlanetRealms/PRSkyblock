@@ -12,9 +12,9 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedContext;
-import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
-import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -36,7 +36,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerPlanetBreakBlockListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final SkillManager skillManager = INSTANCE.getSkillManager();
+    private final PlanetSkillManager skillManager = INSTANCE.getPlanetSkillManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onBreakBlock(BlockBreakEvent event) {
@@ -48,7 +48,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         if (planet == null) return;
 
         if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.get()));
             MLPSkyblock.INSTANCE.getSounds().get("planet-not-your-planet").play(player);
             event.setCancelled(true);
             return;
@@ -81,7 +81,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         }
       
         final Material material = block.getType();
-        final SkillSubtypeConfig config = skillManager.get(SkillType.MINING).subtypeConfigs().get(material.name());
+        final PlanetSkillSubtypeConfig config = skillManager.get(PlanetSkillType.MINING).subtypeConfigs().get(material.name());
         if (config != null)
             planetData.addPoints(
                     PlanetPointsSourceType.BLOCKS_BROKEN,
@@ -89,7 +89,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             );
 
 
-        final SkillSubtypeConfig cropConfig = skillManager.get(SkillType.FARMING).subtypeConfigs().get(material.name());
+        final PlanetSkillSubtypeConfig cropConfig = skillManager.get(PlanetSkillType.FARMING).subtypeConfigs().get(material.name());
         if (cropConfig == null) return;
 
         if (block.getBlockData() instanceof Ageable ageable && ageable.getAge() != ageable.getMaximumAge()) return;

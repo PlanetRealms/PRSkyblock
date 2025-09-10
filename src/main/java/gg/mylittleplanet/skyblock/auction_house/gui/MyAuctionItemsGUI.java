@@ -41,7 +41,7 @@ public class MyAuctionItemsGUI extends ChestGui {
     private final @NotNull MLPPlayer player;
 
     public MyAuctionItemsGUI(@NotNull MLPPlayer player) {
-        super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.MY_AUCTION_ITEMS_GUI_TITLE.getValue())));
+        super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.MY_AUCTION_ITEMS_GUI_TITLE.get())));
         this.player = player;
         this.initialize();
     }
@@ -61,16 +61,16 @@ public class MyAuctionItemsGUI extends ChestGui {
         this.addPane(this.itemsPane);
 
         this.optionsPane.addItem(new GuiItem(
-                AuctionHouseConfig.RETURN_ITEM.build(),
+                AuctionHouseConfig.RETURN_ITEM.get().build(),
                 event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                         new AuctionHouseGUI(this.player, null).show(event.getWhoClicked())
                 ))
         ), 0, 0);
         this.optionsPane.addItem(new GuiItem(
-                AuctionHouseConfig.INFO_ITEM.build()
+                AuctionHouseConfig.INFO_ITEM.get().build()
         ), 8, 0);
         this.optionsPane.addItem(new GuiItem(
-                AuctionHouseConfig.REFRESH_ITEM.build(),
+                AuctionHouseConfig.REFRESH_ITEM.get().build(),
                 event ->
                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                                 new MyAuctionItemsGUI(this.player).show(event.getWhoClicked())
@@ -79,15 +79,15 @@ public class MyAuctionItemsGUI extends ChestGui {
         this.addPane(this.optionsPane);
 
         final PagingButtons pagingButtons = new PagingButtons(Slot.fromXY(3, 5), 3, this.itemsPane);
-        pagingButtons.setBackwardButton(new GuiItem(AuctionHouseConfig.PREVIOUS_PAGE.build()));
-        pagingButtons.setForwardButton(new GuiItem(AuctionHouseConfig.NEXT_PAGE.build()));
+        pagingButtons.setBackwardButton(new GuiItem(AuctionHouseConfig.PREVIOUS_PAGE.get().build()));
+        pagingButtons.setForwardButton(new GuiItem(AuctionHouseConfig.NEXT_PAGE.get().build()));
         pagingButtons.setPriority(Pane.Priority.HIGH);
 
         this.addPane(pagingButtons);
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
-        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_CANCEL_LORE.getValue(),
+        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_CANCEL_LORE.get(),
                 Placeholder.parsed("price", item.getFormattedPrice()),
                 Placeholder.parsed("expiry", item.getFormattedTimeRemaining()));
 
@@ -96,7 +96,7 @@ public class MyAuctionItemsGUI extends ChestGui {
             final Player player = (Player) event.getWhoClicked();
 
             if (!InvUtils.canFit(player.getInventory(), item.getItemStack())) {
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
                 return;
             }
 
@@ -106,12 +106,12 @@ public class MyAuctionItemsGUI extends ChestGui {
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
                     player.getInventory().addItem(item.getItemStack());
-                    player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.getValue()));
+                    player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.get()));
                     INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingRemoveEvent(item));
                     return;
                 }
 
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CLAIM_FAILED.getValue()));
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CLAIM_FAILED.get()));
             });
         });
     }

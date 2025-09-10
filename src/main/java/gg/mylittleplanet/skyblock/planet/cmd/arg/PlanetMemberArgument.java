@@ -32,7 +32,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
         super(new StringArgument("planetMember"), info -> {
             if (!(info.sender() instanceof Player bukkitPlayer))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_COMMAND_ONLY.getValue()
+                        MLPMessages.PLAYER_COMMAND_ONLY.get()
                 ));
 
             final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
@@ -44,7 +44,7 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
 
             if (planetMemberId == null)
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.UNKNOWN_PLAYER.getValue(),
+                        MLPMessages.UNKNOWN_PLAYER.get(),
                         Placeholder.parsed("player", planetMemberName)
                 ));
 
@@ -57,14 +57,14 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
                 cooldownManager.addActionCooldown(bukkitPlayer, "planet-not-created", 5000);
                 INSTANCE.getSounds().get("planet-not-created").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_NOT_CREATED.getValue()
+                        MLPMessages.PLANET_NOT_CREATED.get()
                 ));
             }
 
             if (!planetMembers.contains(planetMemberId)) {
                 INSTANCE.getSounds().get("planet-player-not-member").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
+                        MLPMessages.PLANET_PLAYER_NOT_MEMBER.get(),
                         Placeholder.parsed("player", planetMemberName)
                 ));
             }

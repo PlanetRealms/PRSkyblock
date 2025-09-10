@@ -5,13 +5,13 @@ import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
-import gg.mylittleplanet.skyblock.gui.InventoryConfig;
+import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.apache.commons.lang.WordUtils;
@@ -24,11 +24,11 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlanetHistorySkillGUI extends ConfigChestInventory {
     private final int season;
     private final @NotNull SeasonalPlanetData data;
-    private final @NotNull SkillType skillType;
+    private final @NotNull PlanetSkillType skillType;
     private final @NotNull OutlinePane pane;
     private final @NotNull StaticPane staticPane;
 
-    public PlanetHistorySkillGUI(int season, @NotNull SeasonalPlanetData data, @NotNull SkillType skillType) {
+    public PlanetHistorySkillGUI(int season, @NotNull SeasonalPlanetData data, @NotNull PlanetSkillType skillType) {
         super("planet_history_skill", Placeholder.parsed("season", String.valueOf(season)));
         this.season = season;
         this.data = data;
@@ -70,7 +70,7 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
         for (LeaderboardEntry entry : entries)
             this.pane.addItem(this.getEntryButton(entry));
 
-        final InventoryConfig.InventoryItem item = this.config.items().get("change-skill");
+        final GUIConfig.GUIButton item = this.config.items().get("change-skill");
         this.staticPane.addItem(new GuiItem(item.itemBuilder().clone()
                         .setTagResolvers(
                                 Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())))
@@ -82,7 +82,7 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
                 Slot.fromIndex(item.slot())
         );
 
-        final InventoryConfig.InventoryItem totalItem = this.config.items().get("total");
+        final GUIConfig.GUIButton totalItem = this.config.items().get("total");
         this.staticPane.addItem(
                 new GuiItem(totalItem.itemBuilder().clone()
                         .setTagResolvers(

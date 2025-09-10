@@ -4,7 +4,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.skills.RemotePlanetSkillLevelUpEvent;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
     protected void tryLevelUp(@NotNull PlanetData data,
                               int previousLevel,
                               int newLevel,
-                              @NotNull SkillType skillType,
+                              @NotNull PlanetSkillType skillType,
                               @NotNull String subtype) {
         if (newLevel > previousLevel) {
             for (int i = previousLevel + 1; i <= newLevel; i++) {

@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
@@ -29,7 +29,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-    private final SkillType skillType;
+    private final PlanetSkillType skillType;
 
     @Override
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
@@ -68,7 +68,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull List<@NotNull Component> getHologramHeader() {
         return ColorUtils.color(
-                LeaderboardConfig.PlanetSkill.HOLOGRAM_HEADER.getValue(),
+                LeaderboardConfig.PlanetSkill.HOLOGRAM_HEADER.get(),
                 Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name()))
         );
     }
@@ -76,7 +76,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.PlanetSkill.HOLOGRAM_ENTRY.getValue()
+                LeaderboardConfig.PlanetSkill.HOLOGRAM_ENTRY.get()
                         .replace("<place>", place + "")
                         .replace("<entry>", entry.name())
                         .replace("<points>", entry.value() + "")
@@ -86,7 +86,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull String getNoHologramEntry(int place) {
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.PlanetSkill.HOLOGRAM_NO_ENTRY.getValue()
+                LeaderboardConfig.PlanetSkill.HOLOGRAM_NO_ENTRY.get()
                         .replace("<place>", place + "")
         );
     }

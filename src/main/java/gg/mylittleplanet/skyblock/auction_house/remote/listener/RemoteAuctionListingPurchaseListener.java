@@ -25,7 +25,7 @@ public class RemoteAuctionListingPurchaseListener implements EventSubscriber<Rem
         final Player seller = Bukkit.getPlayer(item.getSellerId());
 
         if (seller != null) {
-            final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.getValue(),
+            final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.get(),
                     Placeholder.parsed("player", item.getBuyerName() == null ? "N/A" : item.getBuyerName()),
                     Placeholder.parsed("price", event.getItem().getFormattedPrice()));
 

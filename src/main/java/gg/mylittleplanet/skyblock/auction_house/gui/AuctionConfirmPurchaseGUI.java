@@ -44,7 +44,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
     private final PatternPane pane = new PatternPane(0, 0, 9, 1, this.pattern);
 
     public AuctionConfirmPurchaseGUI(@NotNull AuctionHouseItem item) {
-        super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_PURCHASE_GUI_TITLE.getValue())));
+        super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_PURCHASE_GUI_TITLE.get())));
         this.item = item;
         this.initialize();
     }
@@ -54,7 +54,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
 
         this.pane.bindItem(
                 '1',
-                new GuiItem(AuctionHouseConfig.ACCEPT_PURCHASE.clone()
+                new GuiItem(AuctionHouseConfig.ACCEPT_PURCHASE.get().clone()
                         .setTagResolvers(
                                 Placeholder.parsed("price", this.item.getFormattedPrice())
                         )
@@ -68,20 +68,20 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                             final PlayerInventory inventory = player.getInventory();
                             final ItemStack itemStack = this.item.getItemStack();
                             if (!InvUtils.canFit(inventory, itemStack)) {
-                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
                                 return;
                             }
 
                             final UUID sellerId = this.item.getSellerId();
                             if (sellerId.equals(player.getUniqueId())) {
-                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CANNOT_BUY_OWN.getValue()));
+                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CANNOT_BUY_OWN.get()));
                                 return;
                             }
 
                             final MLPEconomyType economyType = MLPEconomyType.MONEY;
                             final long price = this.item.getPrice();
                             if (economyType.getBalance(player.getUniqueId()) < price) {
-                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NOT_ENOUGH_MONEY.getValue()));
+                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NOT_ENOUGH_MONEY.get()));
                                 return;
                             }
 
@@ -90,7 +90,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                     economyType.withdraw(player.getUniqueId(), price);
                                     inventory.addItem(itemStack);
                                     player.sendMessage(ColorUtils.color(
-                                            MLPMessages.AUCTION_ITEM_PURCHASED.getValue(),
+                                            MLPMessages.AUCTION_ITEM_PURCHASED.get(),
                                             Placeholder.parsed("price", this.item.getFormattedPrice()),
                                             Placeholder.parsed("seller", item.getSellerName() == null
                                                     ? "N/A"
@@ -103,7 +103,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                     INSTANCE.getAuctionHistoryManager().createHistoryAsync(item, player.getUniqueId());
 
                                     final Component message = ColorUtils.color(
-                                            MLPMessages.AUCTION_ITEM_SOLD.getValue(),
+                                            MLPMessages.AUCTION_ITEM_SOLD.get(),
                                             Placeholder.parsed("player", player.getName()),
                                             Placeholder.parsed("price", this.item.getFormattedPrice())
                                     );
@@ -135,13 +135,13 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                     return;
                                 }
 
-                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_PURCHASE_FAILED.getValue()));
+                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_PURCHASE_FAILED.get()));
                             });
                         }));
 
         this.pane.bindItem(
                 '2',
-                new GuiItem(AuctionHouseConfig.CANCEL_PURCHASE.build(),
+                new GuiItem(AuctionHouseConfig.CANCEL_PURCHASE.get().build(),
                         event -> {
                             final Player player = (Player) event.getWhoClicked();
                             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->

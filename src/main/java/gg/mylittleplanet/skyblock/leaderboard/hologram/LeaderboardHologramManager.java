@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.List;
+import java.util.Set;
 
 public class LeaderboardHologramManager extends SavingDataMapManager<LeaderboardHologramData, LeaderboardHologram> {
     @Getter
@@ -27,6 +28,15 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
                 new TypeToken<List<LeaderboardHologramData>>() {
                 }.getType()
         );
+    }
+
+    // FIXME test this if works!
+    public void reload() {
+        Set.copyOf(this.pool.getHolograms()).forEach(holo -> holo.hide(pool));
+        this.linesManager.refresh();
+        this.loadAction(false);
+        this.updateHolograms();
+        Set.copyOf(this.pool.getHolograms()).forEach(holo -> holo.show(pool));
     }
 
     public void updateHolograms() {

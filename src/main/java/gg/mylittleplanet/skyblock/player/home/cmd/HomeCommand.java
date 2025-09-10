@@ -53,7 +53,7 @@ public class HomeCommand extends CommandAPICommand {
                     if (optionalHome.isEmpty()) {
                         if (player.getHomes().isEmpty()) {
                             sender.sendMessage(ColorUtils.color(
-                                    MLPMessages.PLAYER_NO_HOMES.getValue()
+                                    MLPMessages.PLAYER_NO_HOMES.get()
                             ));
                             sounds.get("player-no-homes").play(sender);
                             return;
@@ -78,7 +78,7 @@ public class HomeCommand extends CommandAPICommand {
                     planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                         if (planet == null) {
                             cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000);
-                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                             sounds.get("planet-not-created").play(sender);
                             return;
                         }
@@ -96,7 +96,7 @@ public class HomeCommand extends CommandAPICommand {
     private void playTeleportStuff(Player sender, PlayerHome home) {
         sounds.get("player-home-teleport").play(sender);
         sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLAYER_HOME_TELEPORT.getValue(),
+                MLPMessages.PLAYER_HOME_TELEPORT.get(),
                 Placeholder.parsed("home_name", home.getName()),
                 Placeholder.parsed("x", String.valueOf(home.getLocationData().x())),
                 Placeholder.parsed("y", String.valueOf(home.getLocationData().y())),

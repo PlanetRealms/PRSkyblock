@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.skills.event;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.PlanetEvent;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -11,11 +11,11 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 public class PlanetSkillLevelUpEvent extends PlanetEvent {
-    private final @NotNull SkillType skillType;
+    private final @NotNull PlanetSkillType skillType;
     private final @NotNull String subtype;
 
     public PlanetSkillLevelUpEvent(@NotNull PlanetInstance planetInstance,
-                                   @NotNull SkillType skillType,
+                                   @NotNull PlanetSkillType skillType,
                                    @NotNull String subtype) {
         super(planetInstance);
         this.skillType = skillType;

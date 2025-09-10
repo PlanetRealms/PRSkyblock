@@ -30,7 +30,7 @@ public class ReplyMessageCommand extends CommandAPICommand {
     private void onMessage(Player player, CommandArguments args) {
         final UUID uuid = this.chatManager.get(player.getUniqueId());
         if (uuid == null) {
-            player.sendMessage(ColorUtils.color(MLPMessages.NO_PLAYER_TO_REPLY.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.NO_PLAYER_TO_REPLY.get()));
             return;
         }
 

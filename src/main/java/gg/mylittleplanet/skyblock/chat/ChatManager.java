@@ -33,19 +33,19 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
 
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final int cooldown = ChatConfig.CHAT_COOLDOWN.getValue();
+    private final int cooldown = ChatConfig.CHAT_COOLDOWN.get();
 
     public void sendMessage(@NotNull Player player, @NotNull String message) {
-        if (ChatConfig.REGEX_PATTERNS.stream()
+        if (ChatConfig.REGEX_PATTERNS.get().stream()
                 .anyMatch(pattern -> pattern.matcher(message).find())
         ) {
-            player.sendMessage(ColorUtils.color(MLPMessages.MESSAGE_FILTERED.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.MESSAGE_FILTERED.get()));
             return;
         }
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
         if (message.contains("[item]") && itemStack.getType().isAir()) {
-            player.sendMessage(ColorUtils.color(MLPMessages.NO_ITEM_IN_HAND_CHAT.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
 
@@ -55,7 +55,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
 
         final Component messageComponent = this.getItemHover(itemStack, message);
 
-        final Component format = ColorUtils.color(ChatConfig.CHAT_FORMAT.getValue(),
+        final Component format = ColorUtils.color(ChatConfig.CHAT_FORMAT.get(),
                 Placeholder.component("message", messageComponent),
                 Placeholder.parsed("player", player.getName()),
                 Placeholder.parsed("server", INSTANCE.getServerId()),
@@ -81,16 +81,16 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
     }
 
     public void sendPrivateMessage(@NotNull Player player, @NotNull UUID targetId, @NotNull String targetName, @NotNull String message) {
-        if (ChatConfig.REGEX_PATTERNS.stream()
+        if (ChatConfig.REGEX_PATTERNS.get().stream()
                 .anyMatch(pattern -> pattern.matcher(message).find())
         ) {
-            player.sendMessage(ColorUtils.color(MLPMessages.MESSAGE_FILTERED.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.MESSAGE_FILTERED.get()));
             return;
         }
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
         if (message.contains("[item]") && itemStack.getType().isAir()) {
-            player.sendMessage(ColorUtils.color(MLPMessages.NO_ITEM_IN_HAND_CHAT.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
 
@@ -100,14 +100,14 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
                 this.playerManager.getServerByPlayerId(targetId) :
                 currentServer;
         if (targetServer == null) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
             return;
         }
 
         final Component messageComponent = this.getItemHover(itemStack, message);
 
         final Component format = ColorUtils.color(
-                ChatConfig.MSG_SOURCE_FORMAT.getValue(),
+                ChatConfig.MSG_SOURCE_FORMAT.get(),
                 Placeholder.component("message", messageComponent),
                 Placeholder.parsed("player", player.getName()),
                 Placeholder.parsed("server", INSTANCE.getServerId()),
@@ -139,7 +139,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         if (mlpPlayer.getBlockedPlayers().contains(event.getSourceId())) return;
 
         final Component format = ColorUtils.color(
-                ChatConfig.MSG_TARGET_FORMAT.getValue(),
+                ChatConfig.MSG_TARGET_FORMAT.get(),
                 Placeholder.component("message", MiniMessage.miniMessage().deserialize(message)),
                 Placeholder.parsed("source_player", this.playerManager.getPlayerNameById(event.getSourceId())),
                 Placeholder.parsed("source_server", event.getInstanceId()),

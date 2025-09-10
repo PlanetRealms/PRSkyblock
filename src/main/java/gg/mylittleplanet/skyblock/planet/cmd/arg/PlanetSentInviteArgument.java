@@ -29,7 +29,7 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
         super(new StringArgument("invitedPlayer"), info -> {
             if (!(info.sender() instanceof Player player))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_COMMAND_ONLY.getValue()
+                        MLPMessages.PLAYER_COMMAND_ONLY.get()
                 ));
 
             final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -42,7 +42,7 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
 
             if (invitedPlayerId == null)
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.UNKNOWN_PLAYER.getValue(),
+                        MLPMessages.UNKNOWN_PLAYER.get(),
                         Placeholder.parsed("player", invitedPlayerName)
                 ));
 
@@ -50,7 +50,7 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
             if (planetInvites == null) {
                 INSTANCE.getSounds().get("planet-sent-invite-not-found").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
+                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
                         Placeholder.parsed("player", invitedPlayerName)
                 ));
             }
@@ -63,7 +63,7 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
                     .orElseThrow(() -> {
                         INSTANCE.getSounds().get("planet-sent-invite-not-found").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                                MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
+                                MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
                                 Placeholder.parsed("player", invitedPlayerName)
                         ));
                     });

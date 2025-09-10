@@ -5,7 +5,7 @@ import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
@@ -50,7 +50,7 @@ public class PlanetHistoryGUI extends ConfigChestInventory {
                     final HumanEntity clicker = event.getWhoClicked();
 
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                            new PlanetHistorySkillGUI(season, data, SkillType.MINING).show(clicker)
+                            new PlanetHistorySkillGUI(season, data, PlanetSkillType.MINING).show(clicker)
                     ));
                 }
         );

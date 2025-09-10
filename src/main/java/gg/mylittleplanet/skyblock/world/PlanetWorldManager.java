@@ -81,7 +81,7 @@ public class PlanetWorldManager {
     public void loadTemplateWorldsAsync() {
         taskScheduler.schedule(Tasks.async(plugin, ctx -> {
             try {
-                final List<String> worldNames = WorldManagerConfig.TEMPLATE_WORLD_NAMES.getValue();
+                final List<String> worldNames = WorldManagerConfig.TEMPLATE_WORLD_NAMES.get();
 
                 if (worldNames.isEmpty()) {
                     logger.severe("No start world templates configured!");

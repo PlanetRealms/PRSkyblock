@@ -60,7 +60,7 @@ public class RemotePlayerNetworkJoinListener implements EventSubscriber<RemotePl
                 .filter(player -> involvingPlanets.contains(playerManager.getPlanetIdForPlayer(player.getUniqueId())))
                 .forEach(memberPlayer -> {
                     memberPlayer.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_PLAYER_NETWORK_JOIN.getValue(),
+                            MLPMessages.PLANET_PLAYER_NETWORK_JOIN.get(),
                             Placeholder.parsed("player", playerName)
                     ));
                     sounds.get("planet-player-network-join").play(memberPlayer);

@@ -86,7 +86,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
         final ConfigItemBuilder locked = this.config.items().get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
-            for (int i = 0; i < PetConfig.MAX_PET_SLOTS.getValue(); i++) {
+            for (int i = 0; i < PetConfig.MAX_PET_SLOTS.get(); i++) {
                 this.lockedPane.addItem(new GuiItem(
                         locked.clone()
                                 .builder()
@@ -119,7 +119,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             }
 
             if (freeSlot < 0) {
-                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_NO_EMPTY_SLOT.getValue()));
+                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_NO_EMPTY_SLOT.get()));
                 sounds.get("player-pet-no-empty-slot").play(clicker);
                 return;
             }
@@ -135,7 +135,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
             this.fillPetsPane();
 
             clicker.sendMessage(ColorUtils.color(
-                    MLPMessages.PLAYER_PET_PUT_SLOT_SUCCESS.getValue(),
+                    MLPMessages.PLAYER_PET_PUT_SLOT_SUCCESS.get(),
                     Placeholder.parsed("slot", String.valueOf(freeSlot + 1)),
                     Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
             ));
@@ -215,7 +215,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
 
                     PlayerPetInstance.newInstance(player, pet);
                     clicker.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_PET_SUMMON_SUCCESS.getValue(),
+                            MLPMessages.PLAYER_PET_SUMMON_SUCCESS.get(),
                             Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                     ));
 
@@ -263,7 +263,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
                 this.fillPetsPane();
                 this.update();
 
-                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.getValue()));
+                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.get()));
             }
         });
 
@@ -274,7 +274,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         final ItemStack item = PetItem.getItem(pet.getTypeConfig());
 
         if (!InvUtils.canFit(clicker.getInventory(), item)) {
-            clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_FULL_INV.getValue()));
+            clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_FULL_INV.get()));
             sounds.get("player-pet-slot-remove-full-inv").play(clicker);
             return;
         }
@@ -284,7 +284,7 @@ public class PlayerPetSlotsGUI extends ConfigChestInventory {
         player.getSlottedPets().remove(index);
 
         clicker.sendMessage(ColorUtils.color(
-                MLPMessages.PLAYER_PET_SLOT_REMOVE_SUCCESS.getValue(),
+                MLPMessages.PLAYER_PET_SLOT_REMOVE_SUCCESS.get(),
                 Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName())),
                 Placeholder.parsed("slot", String.valueOf(index + 1))
         ));

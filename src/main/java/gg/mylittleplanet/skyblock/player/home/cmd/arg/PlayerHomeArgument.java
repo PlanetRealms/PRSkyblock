@@ -23,7 +23,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
         super(new StringArgument("home"), info -> {
             if (!(info.sender() instanceof Player bukkitPlayer))
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_COMMAND_ONLY.getValue()
+                        MLPMessages.PLAYER_COMMAND_ONLY.get()
                 ));
 
             final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
@@ -41,7 +41,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
                 cooldownManager.addActionCooldown(bukkitPlayer, "no-player-homes", 3000);
                 INSTANCE.getSounds().get("player-no-homes").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_NO_HOMES.getValue()
+                        MLPMessages.PLAYER_NO_HOMES.get()
                 ));
             }
 
@@ -52,7 +52,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
 
                 INSTANCE.getSounds().get("player-home-not-found").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_HOME_NOT_FOUND.getValue(),
+                        MLPMessages.PLAYER_HOME_NOT_FOUND.get(),
                         Placeholder.parsed("home", homeName),
                         Placeholder.component("homes_list", ListHomesCommand.getHomeListEntries(homes))
                 ));

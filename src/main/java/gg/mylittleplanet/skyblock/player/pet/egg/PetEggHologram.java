@@ -34,8 +34,8 @@ public class PetEggHologram extends Hologram {
     }
 
     private List<TextLine> getNewLines() {
-        final List<String> hatchedLines = PetConfig.Egg.Hologram.HATCHING.getValue();
-        final List<String> readyLines = PetConfig.Egg.Hologram.READY.getValue();
+        final List<String> hatchedLines = PetConfig.Egg.Hologram.HATCHING.get();
+        final List<String> readyLines = PetConfig.Egg.Hologram.READY.get();
 
         final AtomicDouble offsetCounter = new AtomicDouble(0);
         final long timeLeftSec = (this.petEggInstance.getPetEgg().hatchTimestamp() - System.currentTimeMillis()) / 1000;

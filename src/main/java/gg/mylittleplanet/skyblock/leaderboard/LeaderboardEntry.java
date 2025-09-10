@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import org.jetbrains.annotations.NotNull;
@@ -66,7 +66,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         );
     }
 
-    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull PlanetData entry, @NotNull SkillType skillType) {
+    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull PlanetData entry, @NotNull PlanetSkillType skillType) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
@@ -81,7 +81,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         );
     }
 
-    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry, @NotNull SkillType skillType) {
+    public static @NotNull LeaderboardEntry forPlanetPoints(@NotNull RemotePlanetData entry, @NotNull PlanetSkillType skillType) {
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 

@@ -34,7 +34,7 @@ public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
                 if (info.sender() instanceof Player player)
                     INSTANCE.getSounds().get("unknown-player").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.UNKNOWN_PLAYER.getValue(),
+                        MLPMessages.UNKNOWN_PLAYER.get(),
                         Placeholder.parsed("player", playerName)
                 ));
             }

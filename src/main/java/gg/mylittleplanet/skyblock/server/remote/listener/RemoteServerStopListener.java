@@ -29,7 +29,7 @@ public class RemoteServerStopListener implements EventSubscriber<RemoteServerSto
                         .forEach(trade -> {
                             final Player player = trade.getPlayer();
 
-                            player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.getValue()));
+                            player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
                             this.tradeManager.remove(player.getUniqueId());
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 

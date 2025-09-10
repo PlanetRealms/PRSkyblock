@@ -22,7 +22,7 @@ public class PlanetTemplateArgument extends CustomArgument<String, String> {
                 return template;
 
             throw CustomArgumentException.fromAdventureComponent(
-                    ColorUtils.color(MLPMessages.PLANET_TEMPLATE_NOT_FOUND.getValue())
+                    ColorUtils.color(MLPMessages.PLANET_TEMPLATE_NOT_FOUND.get())
             );
         });
 

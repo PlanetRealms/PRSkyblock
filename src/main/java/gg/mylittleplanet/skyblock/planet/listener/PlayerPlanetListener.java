@@ -104,7 +104,7 @@ public class PlayerPlanetListener implements Listener {
     }
 
     private void teleportToSpawn(Player player) {
-        final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
+        final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.get());
         player.teleportAsync(spawnWorld.getSpawnLocation());
     }
 }

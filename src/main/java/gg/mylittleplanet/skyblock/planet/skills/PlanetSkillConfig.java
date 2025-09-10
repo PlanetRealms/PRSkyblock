@@ -5,6 +5,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-public record SkillConfig(@NotNull ConfigItemBuilder item,
-                          @NotNull Map<String, SkillSubtypeConfig> subtypeConfigs) {
+public record PlanetSkillConfig(@NotNull ConfigItemBuilder item,
+                                @NotNull Map<String, PlanetSkillSubtypeConfig> subtypeConfigs) {
 }
