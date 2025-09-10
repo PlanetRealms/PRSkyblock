@@ -37,14 +37,14 @@ public class TradeRequestManager {
         if (this.pendingRequests.contains(target, tradePlayerId)) return;
 
         player.sendMessage(ColorUtils.color(
-                MLPMessages.TRADE_REQUEST_RECEIVED.getValue(),
+                MLPMessages.TRADE_REQUEST_RECEIVED.get(),
                 Placeholder.parsed("player", tradeInfo.playerName())
         ));
         this.pendingRequests.put(target, tradePlayerId, tradeInfo);
 
         INSTANCE.getTaskScheduler().schedule(Tasks.later(
                 INSTANCE,
-                TradeConfig.TRADE_REQUEST_TIME.getValue() * 20L,
+                TradeConfig.TRADE_REQUEST_TIME.get() * 20L,
                 ctx -> this.pendingRequests.remove(target, tradePlayerId)
         ));
     }

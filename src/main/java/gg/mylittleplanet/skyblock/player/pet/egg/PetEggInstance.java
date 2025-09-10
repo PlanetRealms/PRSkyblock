@@ -42,7 +42,7 @@ public class PetEggInstance {
         final Mob mob = PetEggEntity.spawnNew(petEgg.locationData().toBukkitLocation());
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(PetConfig.Egg.MODEL.getValue());
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(PetConfig.Egg.MODEL.get());
         modeledEntity.addModel(activeModel, true);
 
         return new PetEggInstance(planetInstance, petEgg, mob, activeModel);

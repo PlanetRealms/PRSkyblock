@@ -67,7 +67,7 @@ public class PlanetMemberPermissionCheck {
 
     public static void noPermissionHandle(@NotNull HumanEntity player) {
         player.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_MEMBER_NO_PERMISSION.getValue()
+                MLPMessages.PLANET_MEMBER_NO_PERMISSION.get()
         ));
         SOUNDS.get("planet-member-no-permission").play(player);
     }

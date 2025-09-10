@@ -24,7 +24,7 @@ public class PetImplArgument extends CustomArgument<PetImplConfig, String> {
                         if (info.sender() instanceof Player player)
                             INSTANCE.getSounds().get("player-pet-invalid-impl").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                                MLPMessages.PLAYER_PET_INVALID_IMPL.getValue(),
+                                MLPMessages.PLAYER_PET_INVALID_IMPL.get(),
                                 Placeholder.parsed("pet_impl", id)
                         ));
                     }

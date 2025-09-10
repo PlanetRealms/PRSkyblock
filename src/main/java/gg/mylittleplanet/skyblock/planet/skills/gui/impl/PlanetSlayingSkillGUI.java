@@ -6,11 +6,11 @@ import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
-import gg.mylittleplanet.skyblock.planet.skills.SkillConfig;
-import gg.mylittleplanet.skyblock.planet.skills.SkillSubtypeConfig;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillConfig;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetBaseSkillGUI;
-import gg.mylittleplanet.skyblock.planet.skills.level.SkillLevelManager;
+import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,15 +26,15 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
 
     @Override
     protected void fill() {
-        final SkillConfig skillConfig = MLPSkyblock.INSTANCE.getSkillManager().get(SkillType.SLAYING);
-        for (Map.Entry<String, SkillSubtypeConfig> entry : skillConfig.subtypeConfigs().entrySet()) {
+        final PlanetSkillConfig skillConfig = MLPSkyblock.INSTANCE.getPlanetSkillManager().get(PlanetSkillType.SLAYING);
+        for (Map.Entry<String, PlanetSkillSubtypeConfig> entry : skillConfig.subtypeConfigs().entrySet()) {
             final PlayerPointStats stats = this.source.getStatForKey(entry.getKey());
 
             final int kills = stats.getCount();
             final int points = stats.getPoints();
 
-            final SkillLevelManager levelManager = entry.getValue().levelManager();
-            final SkillLevelManager.LevelInfo level = levelManager.getLevel(kills);
+            final PlanetSkillLevelManager levelManager = entry.getValue().levelManager();
+            final PlanetSkillLevelManager.LevelInfo level = levelManager.getLevel(kills);
             final int nextLevel = level.level() + 1;
             final int nextXp = levelManager.has(nextLevel) ? levelManager.get(nextLevel).xp() : level.data().xp();
 

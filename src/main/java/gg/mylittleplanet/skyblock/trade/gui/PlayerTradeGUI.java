@@ -87,8 +87,8 @@ public class PlayerTradeGUI extends ChestGui {
 
         this.redraw();
         this.resetCountdown();
-        this.optionsPane.addItem(new GuiItem(TradeConfig.CANCEL_ITEM.build(), event -> {
-            this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.getValue()));
+        this.optionsPane.addItem(new GuiItem(TradeConfig.CANCEL_ITEM.get().build(), event -> {
+            this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
             this.tradeManager.cancelTrade(trade);
 
             this.tradeManager.givePlayerItems(player, trade.getItems());
@@ -141,7 +141,7 @@ public class PlayerTradeGUI extends ChestGui {
     }
 
     public void setCountdown(int countdown) {
-        this.optionsPane.addItem(new GuiItem(TradeConfig.COUNTDOWN_ITEM.clone()
+        this.optionsPane.addItem(new GuiItem(TradeConfig.COUNTDOWN_ITEM.get().clone()
                 .setTagResolvers(Placeholder.parsed("time", countdown + ""))
                 .builder()
                 .amount(countdown)
@@ -152,8 +152,8 @@ public class PlayerTradeGUI extends ChestGui {
 
     private @NotNull GuiItem getLocalAcceptButton() {
         final ItemStack itemStack = this.trade.isLocalAccept()
-                ? TradeConfig.LOCAL_ACCEPTED.build()
-                : TradeConfig.LOCAL_WAITING.build();
+                ? TradeConfig.LOCAL_ACCEPTED.get().build()
+                : TradeConfig.LOCAL_WAITING.get().build();
 
         return new GuiItem(itemStack, event -> {
             this.trade.toggleLocalAccept();
@@ -164,8 +164,8 @@ public class PlayerTradeGUI extends ChestGui {
 
     private @NotNull GuiItem getRemoteAcceptButton() {
         final ConfigItemBuilder builder = this.trade.isRemoteAccept()
-                ? TradeConfig.REMOTE_ACCEPTED
-                : TradeConfig.REMOTE_WAITING;
+                ? TradeConfig.REMOTE_ACCEPTED.get()
+                : TradeConfig.REMOTE_WAITING.get();
         builder.setTagResolvers(Placeholder.parsed("player", this.trade.getTargetInfo().playerName()));
 
         return new GuiItem(builder.build());

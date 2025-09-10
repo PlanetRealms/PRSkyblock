@@ -21,8 +21,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class AuctionHistoryItem {
-    private static final int EXPIRE_TIME = AuctionHouseConfig.KEEP_HISTORY_TIME.getValue();
-    private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.getValue());
+    private static final int EXPIRE_TIME = AuctionHouseConfig.KEEP_HISTORY_TIME.get();
+    private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
 
     @Id
     private @NotNull UUID auctionId;

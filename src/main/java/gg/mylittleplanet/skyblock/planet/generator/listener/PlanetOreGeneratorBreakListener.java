@@ -44,7 +44,7 @@ public class PlanetOreGeneratorBreakListener implements Listener {
                     planetOreGenerator.getPlanetOreGeneratorType().toItemStack()
             );
 
-            player.sendMessage(ColorUtils.color(MLPMessages.ORE_GENERATOR_BROKEN.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.ORE_GENERATOR_BROKEN.get()));
             MLPSkyblock.INSTANCE.getSounds().get("planet-generator-broken").play(player);
             return;
         }

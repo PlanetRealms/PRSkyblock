@@ -12,7 +12,7 @@ import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -42,9 +42,9 @@ public class PlanetSkillLeaderboardGUI extends ChestGui {
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     private final @Nullable RemotePlanetData data;
-    private final @NotNull SkillType skillType;
+    private final @NotNull PlanetSkillType skillType;
 
-    public PlanetSkillLeaderboardGUI(@Nullable RemotePlanetData data, @NotNull SkillType skillType) {
+    public PlanetSkillLeaderboardGUI(@Nullable RemotePlanetData data, @NotNull PlanetSkillType skillType) {
         super(4, ComponentHolder.of(ColorUtils.color("Planet Leaderboard | " + skillType.name())));
         this.data = data;
         this.skillType = skillType;
@@ -63,7 +63,7 @@ public class PlanetSkillLeaderboardGUI extends ChestGui {
         );
         this.patternPane.bindItem(
                 '2',
-                new GuiItem(LeaderboardConfig.PlanetSkill.CHANGE_SKILL_ITEM.clone()
+                new GuiItem(LeaderboardConfig.PlanetSkill.CHANGE_SKILL_ITEM.get().clone()
                         .setTagResolvers(
                                 Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name()))
                         )
@@ -97,7 +97,7 @@ public class PlanetSkillLeaderboardGUI extends ChestGui {
     }
 
     private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
-        return LeaderboardConfig.PlanetSkill.GUI_ENTRY.clone()
+        return LeaderboardConfig.PlanetSkill.GUI_ENTRY.get().clone()
                 .setTagResolvers(
                         Placeholder.parsed("owner", entry.name()),
                         Placeholder.parsed("points", entry.value() + ""),

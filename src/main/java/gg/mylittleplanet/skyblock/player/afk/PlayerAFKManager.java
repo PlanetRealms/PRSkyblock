@@ -22,7 +22,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerAFKManager extends DataMapManager<UUID, Long> implements Listener {
-    public static final int MIN_AFK_TIME_MILLIS = PlayerConfig.AFK_TIME_MILLIS.getValue();
+    public static final int MIN_AFK_TIME_MILLIS = PlayerConfig.AFK_TIME_MILLIS.get();
 
     public PlayerAFKManager() {
         INSTANCE.registerListener(this);
@@ -73,7 +73,7 @@ public class PlayerAFKManager extends DataMapManager<UUID, Long> implements List
                 final Player bPlayer = Bukkit.getPlayer(uuid);
                 if (bPlayer != null) {
                     bPlayer.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_AFK_COMEBACK.getValue(),
+                            MLPMessages.PLAYER_AFK_COMEBACK.get(),
                             Placeholder.parsed("time", TimeUtils.formatTime(durationMillis / 1000))
                     ));
                     INSTANCE.getSounds().get("player-afk-comeback").play(bPlayer);

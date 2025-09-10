@@ -25,7 +25,7 @@ import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
-import gg.mylittleplanet.skyblock.gui.InventoryConfigManager;
+import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
@@ -43,7 +43,7 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCodec;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
-import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
@@ -89,6 +89,7 @@ import org.reflections.util.ClasspathHelper;
 import org.reflections.util.ConfigurationBuilder;
 
 import java.io.IOException;
+import java.lang.reflect.Modifier;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
@@ -103,6 +104,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
     private final Set<CommandAPICommand> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
+    private final MLPEconomy economy = new MLPEconomy();
+    private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
     private String serverId;
     private Gson gson;
     private MLPSounds sounds;
@@ -111,12 +114,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
     private HoloEasy holoEasy;
-
-    private final MLPEconomy economy = new MLPEconomy();
-
     private RabbitManager rabbitManager;
     private EventBus<RemoteEvent> localEventBus;
-    private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
     private RemoteEventBus remoteEventBus;
     private RemoteListener rabbitListener;
 
@@ -142,8 +141,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private TradeRequestManager tradeRequestManager;
     private ChatManager chatManager;
     private BoosterManager boosterManager;
-    private InventoryConfigManager inventoryConfigManager;
-    private SkillManager skillManager;
+    private GUIConfigManager GUIConfigManager;
+    private PlanetSkillManager planetSkillManager;
     private LeaderboardManager leaderboardManager;
     private LeaderboardHologramManager leaderboardHologramManager;
     private PlayerAFKManager playerAFKManager;
@@ -166,7 +165,7 @@ public final class MLPSkyblock extends JavaPlugin {
         Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
         this.initializeConfigClasses();
-        this.serverId = MLPConfig.SERVER_ID.getValue();
+        this.serverId = MLPConfig.SERVER_ID.get();
         this.holoEasy = new HoloEasy(this);
 
         this.initializeSlimeWorldManager();
@@ -224,24 +223,29 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void initializeConfigClasses() {
-        final Reflections reflections = new Reflections(new ConfigurationBuilder()
-                .setUrls(ClasspathHelper.forPackage(this.getClass().getPackageName()))
-                .setScanners(Scanners.TypesAnnotated));
+        final Reflections reflections = new Reflections(
+                new ConfigurationBuilder()
+                        .setUrls(ClasspathHelper.forPackage(this.getClass().getPackageName()))
+                        .setScanners(Scanners.SubTypes)
+        );
 
-        final Set<Class<?>> configClasses = reflections.getTypesAnnotatedWith(ConfigPropertyClass.class);
+        final Set<Class<?>> configClasses = reflections.getSubTypesOf(ConfigPropertyClass.class)
+                .stream()
+                .filter(clazz -> !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers()))
+                .collect(Collectors.toSet());
         configClasses.forEach(InitializeStatic::initializeAll);
     }
 
     private void initializeSlimeWorldManager() {
         this.slimeLoader = new MongoLoader(
-                WorldManagerConfig.MongoDB.DATABASE.getValue(),
-                WorldManagerConfig.MongoDB.COLLECTION.getValue(),
-                WorldManagerConfig.MongoDB.USERNAME.getValue(),
-                WorldManagerConfig.MongoDB.PASSWORD.getValue(),
-                WorldManagerConfig.MongoDB.AUTH.getValue(),
-                WorldManagerConfig.MongoDB.HOST.getValue(),
-                WorldManagerConfig.MongoDB.PORT.getValue(),
-                WorldManagerConfig.MongoDB.URI.getValue()
+                WorldManagerConfig.MongoDB.DATABASE.get(),
+                WorldManagerConfig.MongoDB.COLLECTION.get(),
+                WorldManagerConfig.MongoDB.USERNAME.get(),
+                WorldManagerConfig.MongoDB.PASSWORD.get(),
+                WorldManagerConfig.MongoDB.AUTH.get(),
+                WorldManagerConfig.MongoDB.HOST.get(),
+                WorldManagerConfig.MongoDB.PORT.get(),
+                WorldManagerConfig.MongoDB.URI.get()
         );
     }
 
@@ -254,13 +258,13 @@ public final class MLPSkyblock extends JavaPlugin {
         ));
 
         this.mongoDatastore = MongoHandler.initMongoDBAndMorphia(
-                MongoDB.URI.getValue(),
-                MongoDB.HOST.getValue(),
-                MongoDB.PORT.getValue(),
-                MongoDB.USERNAME.getValue(),
-                MongoDB.PASSWORD.getValue(),
-                MongoDB.AUTH.getValue(),
-                MongoDB.DATABASE.getValue(),
+                MongoDB.URI.get(),
+                MongoDB.HOST.get(),
+                MongoDB.PORT.get(),
+                MongoDB.USERNAME.get(),
+                MongoDB.PASSWORD.get(),
+                MongoDB.AUTH.get(),
+                MongoDB.DATABASE.get(),
                 codecRegistry
         );
     }
@@ -289,8 +293,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.tradeRequestManager = new TradeRequestManager();
         this.chatManager = new ChatManager();
         this.boosterManager = new BoosterManager(this, mongoDatastore);
-        this.inventoryConfigManager = new InventoryConfigManager(this, dataSavingManager, gson);
-        this.skillManager = new SkillManager(this, dataSavingManager, gson);
+        this.GUIConfigManager = new GUIConfigManager(this, dataSavingManager, gson);
+        this.planetSkillManager = new PlanetSkillManager(this, dataSavingManager, gson);
         this.leaderboardManager = new LeaderboardManager();
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
@@ -303,10 +307,10 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private CompletableFuture<Void> initializeMessageQueue() {
         this.rabbitManager = new RabbitManager(
-                RabbitMQ.USERNAME.getValue(),
-                RabbitMQ.PASSWORD.getValue(),
-                RabbitMQ.HOST.getValue(),
-                RabbitMQ.PORT.getValue()
+                RabbitMQ.USERNAME.get(),
+                RabbitMQ.PASSWORD.get(),
+                RabbitMQ.HOST.get(),
+                RabbitMQ.PORT.get()
         );
 
         final CompletableFuture<Void> future = new CompletableFuture<>();
@@ -322,11 +326,11 @@ public final class MLPSkyblock extends JavaPlugin {
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
-            this.remoteEventBus = new RemoteEventBus(RabbitMQ.EVENTS_EXCHANGE.getValue(), gson, rabbitManager.getChannel(), serverId);
+            this.remoteEventBus = new RemoteEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
             this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
             try {
                 final String queueName = serverId + ".events";
-                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.getValue());
+                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
                 // all events will also be run asynchronously in their respective listeners
                 this.rabbitListener.startListening(queueName);
                 future.complete(null);
@@ -364,8 +368,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
         this.shopConfigManager.loadFilesAction();
-        this.inventoryConfigManager.loadFilesAction();
-        this.skillManager.loadFilesAction();
+        this.GUIConfigManager.loadFilesAction();
+        this.planetSkillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
         this.planetOreGeneratorTypeManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {

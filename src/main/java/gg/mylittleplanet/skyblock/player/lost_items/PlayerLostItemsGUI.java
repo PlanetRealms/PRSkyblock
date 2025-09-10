@@ -40,7 +40,7 @@ public class PlayerLostItemsGUI extends ChestGui {
     public PlayerLostItemsGUI(@NotNull MLPPlayer mlpPlayer) {
         super(
                 getRows(filterLostItems(mlpPlayer).size()),
-                ComponentHolder.of(ColorUtils.color(GUI.TITLE.getValue()))
+                ComponentHolder.of(ColorUtils.color(GUI.TITLE.get()))
         );
 
         this.mlpPlayer = mlpPlayer;
@@ -107,7 +107,7 @@ public class PlayerLostItemsGUI extends ChestGui {
         );
         return new GuiItem(new ItemBuilder(lostItem.itemStack())
                 .appendLore(
-                        GUI.ITEM_APPEND_LORE.getValue().stream()
+                        GUI.ITEM_APPEND_LORE.get().stream()
                                 .map(str -> ColorUtils.color(
                                         str,
                                         expiryPlaceholder
@@ -120,7 +120,7 @@ public class PlayerLostItemsGUI extends ChestGui {
                     final HumanEntity player = event.getWhoClicked();
 
                     if (lostItem.isExpired()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_EXPIRED.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_EXPIRED.get()));
                         SOUNDS.get("player-lost-items-expired").play(player);
 
                         this.reloadGui();
@@ -135,14 +135,14 @@ public class PlayerLostItemsGUI extends ChestGui {
                                 mlpPlayer.getLostItems().remove(lostItem);
                             }
 
-                            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_DELETED.getValue()));
+                            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_DELETED.get()));
                             SOUNDS.get("player-lost-items-deleted").play(player);
 
                             this.reloadGui();
                         }));
                     } else if (event.isLeftClick()) {
                         if (!InvUtils.canFit(player.getInventory(), lostItem.itemStack())) {
-                            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_TAKE_INV_FULL.getValue()));
+                            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_TAKE_INV_FULL.get()));
                             SOUNDS.get("player-lost-items-take-inv-full").play(player);
                             return;
                         }
@@ -152,7 +152,7 @@ public class PlayerLostItemsGUI extends ChestGui {
                             synchronized (mlpPlayer.getLostItemsLock()) {
                                 if (mlpPlayer.getLostItems().remove(lostItem)) {
                                     player.getInventory().addItem(lostItem.itemStack());
-                                    player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_TAKE_SUCCESS.getValue()));
+                                    player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_TAKE_SUCCESS.get()));
                                     SOUNDS.get("player-lost-items-take-success").play(player);
                                 }
                             }
@@ -173,20 +173,20 @@ public class PlayerLostItemsGUI extends ChestGui {
     }
 
     private GuiItem getClearButton() {
-        return new GuiItem(GUI.CLEAR_BUTTON.clone().build(),
+        return new GuiItem(GUI.CLEAR_BUTTON.get().clone().build(),
                 event -> {
                     event.setCancelled(true);
 
                     final HumanEntity player = event.getWhoClicked();
 
                     if (!event.isShiftClick()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_SHIFT_CLICK_TO_CLEAR.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_SHIFT_CLICK_TO_CLEAR.get()));
                         SOUNDS.get("player-lost-items-shift-click-to-clear").play(player);
                         return;
                     }
 
                     if (lostItems.isEmpty()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_ALREADY_EMPTY.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_ALREADY_EMPTY.get()));
                         SOUNDS.get("player-lost-items-already-empty").play(player);
                         return;
                     }
@@ -198,7 +198,7 @@ public class PlayerLostItemsGUI extends ChestGui {
                             }
                         }
 
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_CLEARED.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_LOST_ITEMS_CLEARED.get()));
                         SOUNDS.get("player-lost-items-cleared").play(player);
 
                         this.reloadGui();
@@ -209,7 +209,7 @@ public class PlayerLostItemsGUI extends ChestGui {
 
     private GuiItem getNextPageButton() {
         return new GuiItem(
-                GUI.NEXT_PAGE_BUTTON.clone().build(),
+                GUI.NEXT_PAGE_BUTTON.get().clone().build(),
                 event -> {
                     event.setCancelled(true);
                     itemsPane.setPage(itemsPane.getPage() + 1);
@@ -221,7 +221,7 @@ public class PlayerLostItemsGUI extends ChestGui {
 
     private GuiItem getPreviousPageButton() {
         return new GuiItem(
-                GUI.PREVIOUS_PAGE_BUTTON.clone().build(),
+                GUI.PREVIOUS_PAGE_BUTTON.get().clone().build(),
                 event -> {
                     event.setCancelled(true);
                     itemsPane.setPage(itemsPane.getPage() - 1);

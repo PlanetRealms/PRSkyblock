@@ -38,7 +38,7 @@ public class PetEggBreakBlockBelowListener implements Listener {
         final PlanetInstance planetInstance = event.getPlanetInstance();
         if (isBlockBelowPetEgg(planetInstance, block)) {
             event.setCancelled(true);
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW.get()));
             sounds.get("planet-pet-egg-cannot-break-block-below").play(player);
         }
     }

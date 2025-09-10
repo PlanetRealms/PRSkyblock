@@ -38,7 +38,7 @@ public class AuctionCollectionBinGUI extends ChestGui {
     private final @NotNull MLPPlayer player;
 
     public AuctionCollectionBinGUI(@NotNull MLPPlayer player) {
-        super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.COLLECTION_BIN_GUI_TITLE.getValue())));
+        super(6, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.COLLECTION_BIN_GUI_TITLE.get())));
         this.player = player;
         this.initialize();
     }
@@ -53,7 +53,7 @@ public class AuctionCollectionBinGUI extends ChestGui {
         this.addPane(this.itemsPane);
 
         this.optionsPane.addItem(new GuiItem(
-                AuctionHouseConfig.RETURN_ITEM.build(),
+                AuctionHouseConfig.RETURN_ITEM.get().build(),
                 event -> this.taskScheduler.schedule(Tasks.sync(
                         INSTANCE,
                         ctx -> new AuctionHouseGUI(this.player, null)
@@ -61,20 +61,20 @@ public class AuctionCollectionBinGUI extends ChestGui {
                 ))
         ), 0, 0);
         this.optionsPane.addItem(this.getClaimAllButton(), 4, 0);
-        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.INFO_ITEM.build()), 8, 0);
+        this.optionsPane.addItem(new GuiItem(AuctionHouseConfig.INFO_ITEM.get().build()), 8, 0);
         this.addPane(this.optionsPane);
 
 
         final PagingButtons pagingButtons = new PagingButtons(Slot.fromXY(3, 5), 3, this.itemsPane);
-        pagingButtons.setBackwardButton(new GuiItem(AuctionHouseConfig.PREVIOUS_PAGE.build()));
-        pagingButtons.setForwardButton(new GuiItem(AuctionHouseConfig.NEXT_PAGE.build()));
+        pagingButtons.setBackwardButton(new GuiItem(AuctionHouseConfig.PREVIOUS_PAGE.get().build()));
+        pagingButtons.setForwardButton(new GuiItem(AuctionHouseConfig.NEXT_PAGE.get().build()));
         pagingButtons.setPriority(Pane.Priority.HIGH);
 
         this.addPane(pagingButtons);
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
-        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_CLAIM_LORE.getValue());
+        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_CLAIM_LORE.get());
 
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {
@@ -82,25 +82,25 @@ public class AuctionCollectionBinGUI extends ChestGui {
             final PlayerInventory inventory = player.getInventory();
             final ItemStack itemStack = item.getItemStack();
             if (!InvUtils.canFit(inventory, itemStack)) {
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
                 return;
             }
 
             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
             this.player.removeExpiredItem(item);
             inventory.addItem(itemStack);
-            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.get()));
         });
     }
 
     private GuiItem getClaimAllButton() {
-        return new GuiItem(AuctionHouseConfig.CLAIM_ALL_ITEM.build(), event -> {
+        return new GuiItem(AuctionHouseConfig.CLAIM_ALL_ITEM.get().build(), event -> {
             final Player player = (Player) event.getWhoClicked();
 
             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
             final List<AuctionHouseItem> items = this.player.getExpiredItems();
             if (items.isEmpty()) {
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEMS_TO_CLAIM.getValue()));
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEMS_TO_CLAIM.get()));
                 return;
             }
 
@@ -108,7 +108,7 @@ public class AuctionCollectionBinGUI extends ChestGui {
                     .map(AuctionHouseItem::getItemStack)
                     .toList();
             if (!InvUtils.canFit(player.getInventory(), itemStacks)) {
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.getValue()));
+                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
                 return;
             }
             itemStacks.forEach(stack -> player.getInventory().addItem(stack));

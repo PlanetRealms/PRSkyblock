@@ -12,7 +12,7 @@ import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -76,10 +76,10 @@ public class PlanetLeaderboardGUI extends ChestGui {
 
         this.patternPane.bindItem(
                 '3',
-                new GuiItem(LeaderboardConfig.PlanetGlobal.SKILL_LEADERBOARD_ITEM.build(),
+                new GuiItem(LeaderboardConfig.PlanetGlobal.SKILL_LEADERBOARD_ITEM.get().build(),
                         event ->
                                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                                        new PlanetSkillLeaderboardGUI(this.data, SkillType.MINING).show(event.getWhoClicked())
+                                        new PlanetSkillLeaderboardGUI(this.data, PlanetSkillType.MINING).show(event.getWhoClicked())
                                 ))
                 )
         );
@@ -89,7 +89,7 @@ public class PlanetLeaderboardGUI extends ChestGui {
     }
 
     private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
-        return LeaderboardConfig.PlanetGlobal.GUI_ENTRY.clone()
+        return LeaderboardConfig.PlanetGlobal.GUI_ENTRY.get().clone()
                 .setTagResolvers(
                         Placeholder.parsed("owner", entry.name()),
                         Placeholder.parsed("points", entry.value() + ""),

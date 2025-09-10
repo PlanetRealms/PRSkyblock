@@ -38,14 +38,14 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PLACE_ON_PLANET.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PLACE_ON_PLANET.get()));
             sounds.get("planet-pet-egg-place-on-planet").play(player);
             return;
         }
 
         // Check if the placement is valid
         if (!this.isValidPlacement(block)) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_INVALID_PLACEMENT.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_INVALID_PLACEMENT.get()));
             sounds.get("planet-pet-egg-invalid-placement").play(player);
             return;
         }
@@ -73,7 +73,7 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         if (planetInstance.getSpawnedPetEggs().stream()
                 .anyMatch(eggInstance -> eggInstance.getLocation().equals(eggLoc))
         ) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_EGG_ALREADY_PLACED_THERE.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_EGG_ALREADY_PLACED_THERE.get()));
             sounds.get("planet-egg-already-placed-there").play(player);
             return;
         }
@@ -85,7 +85,7 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
 
         planetInstance.addNewPetEgg(new PetEgg(
                 LocationData.fromBukkitLocation(eggLoc),
-                System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.getValue()
+                System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.get()
         ));
     }
 

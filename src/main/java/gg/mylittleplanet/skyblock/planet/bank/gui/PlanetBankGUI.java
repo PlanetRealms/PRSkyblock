@@ -64,7 +64,7 @@ public class PlanetBankGUI extends ChestGui {
                     final long playerBalance = MLPEconomyType.MONEY.getBalance(player.getUniqueId());
 
                     player.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_BANK_DEPOSIT_PROMPT.getValue(),
+                            MLPMessages.PLANET_BANK_DEPOSIT_PROMPT.get(),
                             Placeholder.parsed("player_balance", String.valueOf(playerBalance))
                     ));
                     sounds.get("planet-bank-deposit-prompt").play(player);
@@ -74,13 +74,13 @@ public class PlanetBankGUI extends ChestGui {
                         new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
                                 .onCondition(amount -> {
                                     if (amount <= 0) {
-                                        player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.getValue()));
+                                        player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
                                         sounds.get("positive-number").play(player);
                                         return false;
                                     }
                                     if (amount > playerBalance) {
                                         player.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.getValue(),
+                                                MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.get(),
                                                 Placeholder.parsed("player_balance", String.valueOf(playerBalance))
                                         ));
                                         sounds.get("planet-bank-deposit-not-enough").play(player);
@@ -91,13 +91,13 @@ public class PlanetBankGUI extends ChestGui {
                                 })
                                 .onFail(amountStr -> {
                                     player.sendMessage(ColorUtils.color(
-                                            MLPMessages.NOT_VALID_NUMBER.getValue(),
+                                            MLPMessages.NOT_VALID_NUMBER.get(),
                                             Placeholder.parsed("input", amountStr)
                                     ));
                                     sounds.get("not-valid-number").play(player);
                                 })
                                 .onCancel(player1 -> {
-                                    player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_DEPOSIT_CANCELLED.getValue()));
+                                    player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_DEPOSIT_CANCELLED.get()));
                                     sounds.get("planet-deposit-cancelled").play(player1);
                                 })
                                 .onSuccess(amount ->
@@ -122,7 +122,7 @@ public class PlanetBankGUI extends ChestGui {
                     final Player player = ((Player) event.getWhoClicked());
 
                     player.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.getValue(),
+                            MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.get(),
                             Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
                     ));
                     sounds.get("planet-bank-withdraw-prompt").play(player);
@@ -132,7 +132,7 @@ public class PlanetBankGUI extends ChestGui {
                         new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
                                 .onCondition(amount -> {
                                     if (amount <= 0) {
-                                        player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.getValue()));
+                                        player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
                                         sounds.get("positive-number").play(player);
                                         return false;
                                     }
@@ -141,13 +141,13 @@ public class PlanetBankGUI extends ChestGui {
                                 })
                                 .onFail(amountStr -> {
                                     player.sendMessage(ColorUtils.color(
-                                            MLPMessages.NOT_VALID_NUMBER.getValue(),
+                                            MLPMessages.NOT_VALID_NUMBER.get(),
                                             Placeholder.parsed("input", amountStr)
                                     ));
                                     sounds.get("not-valid-number").play(player);
                                 })
                                 .onCancel(player1 -> {
-                                    player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_WITHDRAW_CANCELLED.getValue()));
+                                    player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_WITHDRAW_CANCELLED.get()));
                                     sounds.get("planet-withdraw-cancelled").play(player1);
                                 })
                                 .onSuccess(amount ->

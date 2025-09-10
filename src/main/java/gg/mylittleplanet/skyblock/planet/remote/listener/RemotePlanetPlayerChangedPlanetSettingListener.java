@@ -80,7 +80,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
                 .filter(player -> player != null && player.isOnline())
                 .forEach(member -> {
                     member.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_SETTING_CHANGED_NOTIFY_MEMBERS.getValue(),
+                            MLPMessages.PLANET_SETTING_CHANGED_NOTIFY_MEMBERS.get(),
                             Placeholder.parsed("player", playerName),
                             Placeholder.parsed("setting", setting.name()),
                             Placeholder.parsed("value", value)

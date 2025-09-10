@@ -73,7 +73,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
                 this.pet.getSkins().remove(slot);
                 final Player bukkitPlayer = player.getOnlinePlayer();
                 bukkitPlayer.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_PET_SKIN_INVALID_REMOVE_ITEM.getValue(),
+                        MLPMessages.PLAYER_PET_SKIN_INVALID_REMOVE_ITEM.get(),
                         Placeholder.component("skin", ColorUtils.color(skin.getDisplayName()))
                 ));
                 sounds.get("player-pet-skin-invalid-remove-item").play(bukkitPlayer);
@@ -99,7 +99,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
 
             if (pet.getSkins().containsKey(petSlot)) {
                 clicker.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_PET_SKIN_SLOT_OCCUPIED.getValue(),
+                        MLPMessages.PLAYER_PET_SKIN_SLOT_OCCUPIED.get(),
                         Placeholder.parsed("slot", petSlot.getDisplayName())
                 ));
                 sounds.get("player-pet-skin-slot-occupied").play(clicker);
@@ -117,7 +117,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
             this.update();
 
             clicker.sendMessage(ColorUtils.color(
-                    MLPMessages.PLAYER_PET_SKIN_EQUIPPED.getValue(),
+                    MLPMessages.PLAYER_PET_SKIN_EQUIPPED.get(),
                     Placeholder.component("skin", ColorUtils.color(skin.getDisplayName())),
                     Placeholder.parsed("slot", petSlot.getDisplayName()),
                     Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
@@ -151,7 +151,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
                     this.update();
 
                     clicker.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_PET_SKIN_UNEQUIPPED.getValue(),
+                            MLPMessages.PLAYER_PET_SKIN_UNEQUIPPED.get(),
                             Placeholder.component("skin", ColorUtils.color(skin.getDisplayName())),
                             Placeholder.parsed("slot", slot.getDisplayName()),
                             Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))

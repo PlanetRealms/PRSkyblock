@@ -1,39 +1,37 @@
 package gg.mylittleplanet.skyblock.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
+import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import gg.mylittleplanet.toolkit.file.FileLoader;
-import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 
-@ConfigPropertyClass
-public class MLPConfig {
-    public static final YamlConfiguration CONFIG_FILE;
-
-    static {
-        final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml"));
-        CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
+public class MLPConfig extends ConfigPropertyClass {
+    public static MLPConfig INSTANCE;
+    
+    public MLPConfig() {
+        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml")));
+        INSTANCE = this;
     }
 
-    public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>(CONFIG_FILE, "server-id");
+    public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>("server-id");
 
     public static class MongoDB {
-        public static final ConfigProperty<String> HOST = new ConfigProperty<>(CONFIG_FILE, "mongodb.host");
-        public static final ConfigProperty<Integer> PORT = new ConfigProperty<>(CONFIG_FILE, "mongodb.port");
-        public static final ConfigProperty<String> AUTH = new ConfigProperty<>(CONFIG_FILE, "mongodb.auth");
-        public static final ConfigProperty<String> USERNAME = new ConfigProperty<>(CONFIG_FILE, "mongodb.username");
-        public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>(CONFIG_FILE, "mongodb.password");
-        public static final ConfigProperty<String> DATABASE = new ConfigProperty<>(CONFIG_FILE, "mongodb.database");
-        public static final ConfigProperty<String> URI = new ConfigProperty<>(CONFIG_FILE, "mongodb.uri");
+        public static final ConfigProperty<String> HOST = new ConfigProperty<>("mongodb.host");
+        public static final ConfigProperty<Integer> PORT = new ConfigProperty<>("mongodb.port");
+        public static final ConfigProperty<String> AUTH = new ConfigProperty<>("mongodb.auth");
+        public static final ConfigProperty<String> USERNAME = new ConfigProperty<>("mongodb.username");
+        public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>("mongodb.password");
+        public static final ConfigProperty<String> DATABASE = new ConfigProperty<>("mongodb.database");
+        public static final ConfigProperty<String> URI = new ConfigProperty<>("mongodb.uri");
     }
 
     public static class RabbitMQ {
-        public static final ConfigProperty<String> HOST = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.host");
-        public static final ConfigProperty<Integer> PORT = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.port");
-        public static final ConfigProperty<String> USERNAME = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.username");
-        public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.password");
-        public static final ConfigProperty<String> EVENTS_EXCHANGE = new ConfigProperty<>(CONFIG_FILE, "rabbitmq.events-exchange");
+        public static final ConfigProperty<String> HOST = new ConfigProperty<>("rabbitmq.host");
+        public static final ConfigProperty<Integer> PORT = new ConfigProperty<>("rabbitmq.port");
+        public static final ConfigProperty<String> USERNAME = new ConfigProperty<>("rabbitmq.username");
+        public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>("rabbitmq.password");
+        public static final ConfigProperty<String> EVENTS_EXCHANGE = new ConfigProperty<>("rabbitmq.events-exchange");
     }
 }

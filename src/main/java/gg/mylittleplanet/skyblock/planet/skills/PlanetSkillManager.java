@@ -9,28 +9,28 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.util.Arrays;
 
-public class SkillManager extends SavingDataFilesMapManager<SkillType, SkillConfig> {
+public class PlanetSkillManager extends SavingDataFilesMapManager<PlanetSkillType, PlanetSkillConfig> {
 
 
-    public SkillManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public PlanetSkillManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin,
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet/skills"),
-                SkillConfig.class,
-                Arrays.stream(SkillType.values()).map(type -> type.name().toLowerCase() + ".json").toList(),
+                PlanetSkillConfig.class,
+                Arrays.stream(PlanetSkillType.values()).map(type -> type.name().toLowerCase() + ".json").toList(),
                 true
         );
     }
 
     @Override
-    public @NotNull String getKeyToFileName(@NotNull SkillType key) {
+    public @NotNull String getKeyToFileName(@NotNull PlanetSkillType key) {
         return key.name().toLowerCase();
     }
 
     @Override
-    public @NotNull SkillType getFileNameToKey(@NotNull String fileName) {
-        return SkillType.valueOf(fileName.toUpperCase());
+    public @NotNull PlanetSkillType getFileNameToKey(@NotNull String fileName) {
+        return PlanetSkillType.valueOf(fileName.toUpperCase());
     }
 }

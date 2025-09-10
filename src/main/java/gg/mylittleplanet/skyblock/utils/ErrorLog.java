@@ -23,7 +23,7 @@ public class ErrorLog {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Player sender = senderId != null ? Bukkit.getPlayer(senderId) : null;
             if (sender != null)
-                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
             if (sender instanceof Player player)
                 INSTANCE.getSounds().get("unexpected-error").play(player);
             INSTANCE.getLogger().log(Level.SEVERE, message, throwable);
@@ -34,7 +34,7 @@ public class ErrorLog {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Player sender = senderId != null ? Bukkit.getPlayer(senderId) : null;
             if (sender != null)
-                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
             if (sender instanceof Player player)
                 INSTANCE.getSounds().get("unexpected-error").play(player);
             INSTANCE.getLogger().log(Level.SEVERE, message);
@@ -45,7 +45,7 @@ public class ErrorLog {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null && sender.getOnlinePlayer().isOnline()) {
                 final Player player = sender.getOnlinePlayer();
-                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
                 INSTANCE.getSounds().get("unexpected-error").play(player);
             }
             INSTANCE.getLogger().log(Level.SEVERE, message, throwable);
@@ -56,7 +56,7 @@ public class ErrorLog {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null && sender.getOnlinePlayer().isOnline()) {
                 final Player player = sender.getOnlinePlayer();
-                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
                 INSTANCE.getSounds().get("unexpected-error").play(player);
             }
             INSTANCE.getLogger().log(Level.SEVERE, message);
@@ -66,7 +66,7 @@ public class ErrorLog {
     public static void unexpectedError(@Nullable CommandSender sender, @NotNull String message, @NotNull Throwable throwable) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null)
-                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
             if (sender instanceof Player player)
                 INSTANCE.getSounds().get("unexpected-error").play(player);
             INSTANCE.getLogger().log(Level.SEVERE, message, throwable);
@@ -76,7 +76,7 @@ public class ErrorLog {
     public static void unexpectedError(@Nullable CommandSender sender, @NotNull String message) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null)
-                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.getValue()));
+                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
             if (sender instanceof Player player)
                 INSTANCE.getSounds().get("unexpected-error").play(player);
             INSTANCE.getLogger().log(Level.SEVERE, message);

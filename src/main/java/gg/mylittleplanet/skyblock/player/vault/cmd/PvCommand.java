@@ -37,7 +37,7 @@ public class PvCommand extends CommandAPICommand {
                     final int vaultNumber = number.get();
 
                     if (vaultNumber > unlockedVaults) {
-                        sender.sendMessage(MLPMessages.PLAYER_VAULT_LOCKED.getValue());
+                        sender.sendMessage(MLPMessages.PLAYER_VAULT_LOCKED.get());
                         return;
                     }
 

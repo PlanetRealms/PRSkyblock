@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.util.List;
 
-public class InventoryConfigManager extends SavingDataFilesMapManager<String, InventoryConfig> {
+public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfig> {
     private static final List<String> DEFAULT_FILES = List.of(
             "player_homes.json",
             "home_manage.json",
@@ -26,13 +26,13 @@ public class InventoryConfigManager extends SavingDataFilesMapManager<String, In
             "planet_points.json"
     );
 
-    public InventoryConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin,
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "guis"),
-                InventoryConfig.class,
+                GUIConfig.class,
                 DEFAULT_FILES,
                 true
         );

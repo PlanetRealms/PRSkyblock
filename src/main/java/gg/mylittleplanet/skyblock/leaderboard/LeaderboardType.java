@@ -4,7 +4,7 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.leaderboard.impl.PlanetSkillLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.impl.PlanetTotalPointsLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -19,9 +19,9 @@ public enum LeaderboardType {
 
     // Planet Leaderboards
     PLANET_TOTAL_POINTS(new PlanetTotalPointsLeaderboard()),
-    PLANET_MINING(new PlanetSkillLeaderboard(SkillType.MINING)),
-    PLANET_FARMING(new PlanetSkillLeaderboard(SkillType.FARMING)),
-    PLANET_SLAYING(new PlanetSkillLeaderboard(SkillType.SLAYING));
+    PLANET_MINING(new PlanetSkillLeaderboard(PlanetSkillType.MINING)),
+    PLANET_FARMING(new PlanetSkillLeaderboard(PlanetSkillType.FARMING)),
+    PLANET_SLAYING(new PlanetSkillLeaderboard(PlanetSkillType.SLAYING));
 
     private final AbstractLeaderboard leaderboard;
 

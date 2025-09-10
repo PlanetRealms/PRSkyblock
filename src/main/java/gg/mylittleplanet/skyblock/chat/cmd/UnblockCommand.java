@@ -32,18 +32,18 @@ public class UnblockCommand extends CommandAPICommand {
         if (uuid == null) return;
 
         if (uuid.equals(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.get()));
             return;
         }
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (!mlpPlayer.getBlockedPlayers().contains(uuid)) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_NOT_BLOCKED.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_NOT_BLOCKED.get()));
             return;
         }
 
         player.sendMessage(ColorUtils.color(
-                MLPMessages.PLAYER_UNBLOCKED.getValue(),
+                MLPMessages.PLAYER_UNBLOCKED.get(),
                 Placeholder.parsed("player", targetName)
         ));
         mlpPlayer.getBlockedPlayers().remove(uuid);

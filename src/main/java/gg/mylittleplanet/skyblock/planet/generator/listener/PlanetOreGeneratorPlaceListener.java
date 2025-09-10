@@ -48,7 +48,7 @@ public class PlanetOreGeneratorPlaceListener implements Listener {
         final World playerWorld = player.getWorld();
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet == null) {
-            player.sendMessage(ColorUtils.color(MLPMessages.CANNOT_PLACE_ORE_GENERATOR_HERE.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.CANNOT_PLACE_ORE_GENERATOR_HERE.get()));
             event.setCancelled(true);
             return;
         }
@@ -57,7 +57,7 @@ public class PlanetOreGeneratorPlaceListener implements Listener {
         final int gens = planetData.getOreGenerators().size();
         final int slots = planetData.getOreGeneratorSlots();
         if (gens >= slots) {
-            player.sendMessage(ColorUtils.color(MLPMessages.MAXIMUM_ORE_GENERATORS_REACHED.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.MAXIMUM_ORE_GENERATORS_REACHED.get()));
             this.sounds.get("max-planet-generators-reached").play(player);
             event.setCancelled(true);
             return;
@@ -72,7 +72,7 @@ public class PlanetOreGeneratorPlaceListener implements Listener {
 
         final int slotsRemaining = slots - (gens + 1);
         player.sendMessage(ColorUtils.color(
-                MLPMessages.PLACED_ORE_GENERATOR.getValue(),
+                MLPMessages.PLACED_ORE_GENERATOR.get(),
                 Placeholder.parsed("slots", slotsRemaining + "")
         ));
     }

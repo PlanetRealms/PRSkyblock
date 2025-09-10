@@ -23,7 +23,7 @@ public class PetImplTypeArgument extends CustomArgument<PetImplTypeConfig, Strin
                 if (info.sender() instanceof Player player)
                     MLPSkyblock.INSTANCE.getSounds().get("player-pet-invalid-type").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_PET_INVALID_TYPE.getValue(),
+                        MLPMessages.PLAYER_PET_INVALID_TYPE.get(),
                         Placeholder.parsed("pet_type", type),
                         Placeholder.parsed("pet_impl", implConfig.id())
                 ));

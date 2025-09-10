@@ -67,7 +67,7 @@ public class PetEggGUI extends ConfigChestInventory {
                     final PetImplTypeConfig typeConfig = playerPet.getTypeConfig();
                     final ItemStack petItem = typeConfig.getItemStack();
                     if (!clicker.getInventory().addItem(petItem).isEmpty()) {
-                        clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.getValue()));
+                        clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
                         sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
                         return;
                     }
@@ -75,7 +75,7 @@ public class PetEggGUI extends ConfigChestInventory {
                     petEggInstance.remove();
 
                     clicker.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.getValue(),
+                            MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
                             Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
                     ));
                     sounds.get("planet-pet-egg-pickup-success").play(clicker);
@@ -91,9 +91,9 @@ public class PetEggGUI extends ConfigChestInventory {
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                 petEggInstance.remove();
 
-                final ItemStack itemStack = PetConfig.Egg.ITEM.getItemStack(1);
+                final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(1);
                 if (!clicker.getInventory().addItem(itemStack).isEmpty()) {
-                    clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.getValue()));
+                    clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
                     sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
                 }
             }));

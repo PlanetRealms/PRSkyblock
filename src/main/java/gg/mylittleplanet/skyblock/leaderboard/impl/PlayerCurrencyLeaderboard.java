@@ -47,7 +47,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull List<@NotNull Component> getHologramHeader() {
         return ColorUtils.color(
-                LeaderboardConfig.Player.HOLOGRAM_HEADER.getValue(),
+                LeaderboardConfig.Player.HOLOGRAM_HEADER.get(),
                 Placeholder.parsed("currency", WordUtils.capitalizeFully(this.economyType.name()))
         );
     }
@@ -55,7 +55,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place) {
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.Player.HOLOGRAM_ENTRY.getValue()
+                LeaderboardConfig.Player.HOLOGRAM_ENTRY.get()
                         .replace("<place>", place + "")
                         .replace("<entry>", entry.name())
                         .replace("<points>", entry.value() + "")
@@ -65,7 +65,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull String getNoHologramEntry(int place) {
         return ColorUtils.toColoredLegacy(
-                LeaderboardConfig.Player.HOLOGRAM_NO_ENTRY.getValue()
+                LeaderboardConfig.Player.HOLOGRAM_NO_ENTRY.get()
                         .replace("<place>", place + "")
         );
     }

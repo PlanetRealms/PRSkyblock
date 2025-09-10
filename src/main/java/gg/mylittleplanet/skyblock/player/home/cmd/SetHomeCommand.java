@@ -52,7 +52,7 @@ public class SetHomeCommand extends CommandAPICommand {
                     int unlockedSlots = PermissionUtils.getAmount(sender, "mlp.player.homes", 0);
                     if (unlockedSlots <= player.getHomes().size()) {
                         sender.sendMessage(ColorUtils.color(
-                                MLPMessages.PLAYER_HOMES_LIMIT_REACHED.getValue(),
+                                MLPMessages.PLAYER_HOMES_LIMIT_REACHED.get(),
                                 Placeholder.parsed("limit", String.valueOf(unlockedSlots))
                         ));
                         sounds.get("player-homes-limit-reached").play(sender);
@@ -67,14 +67,14 @@ public class SetHomeCommand extends CommandAPICommand {
                     // there to be able to set the home
                     // he also needs to be in the planet's world
                     if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString())) {
-                        sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                        sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.get()));
                         sounds.get("not-on-planet").play(sender);
                         return;
                     }
 
                     if (player.getHome(homeName) != null) {
                         sender.sendMessage(ColorUtils.color(
-                                MLPMessages.PLAYER_HOME_ALREADY_EXISTS.getValue(),
+                                MLPMessages.PLAYER_HOME_ALREADY_EXISTS.get(),
                                 Placeholder.parsed("home_name", homeName)
                         ));
                         sounds.get("player-home-already-exists").play(sender);
@@ -84,7 +84,7 @@ public class SetHomeCommand extends CommandAPICommand {
                     planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                         if (planet == null) {
                             cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
-                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                             sounds.get("planet-not-created").play(sender);
                             return;
                         }
@@ -98,13 +98,13 @@ public class SetHomeCommand extends CommandAPICommand {
                         final PlayerHome home = new PlayerHome(
                                 homeName,
                                 planetHome,
-                                PlayerHomeConfig.IconPickerGUI.ICONS.getFirst().builder().getMaterial()
+                                PlayerHomeConfig.IconPickerGUI.ICONS.get().getFirst().builder().getMaterial()
                         );
 
                         player.addHome(home);
 
                         sender.sendMessage(ColorUtils.color(
-                                MLPMessages.PLAYER_HOME_SET.getValue(),
+                                MLPMessages.PLAYER_HOME_SET.get(),
                                 Placeholder.parsed("home_name", homeName),
                                 Placeholder.parsed("x", String.valueOf(planetHomeLoc.getX())),
                                 Placeholder.parsed("y", String.valueOf(planetHomeLoc.getY())),

@@ -89,7 +89,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
                 .filter(player -> player != null && player.isOnline())
                 .forEach(member -> {
                     member.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS.getValue(),
+                            MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS.get(),
                             Placeholder.parsed("player", playerName),
                             Placeholder.parsed("planet_member", memberName),
                             Placeholder.parsed("setting", setting.name()),
@@ -102,7 +102,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
         final Player memberPlayer = Bukkit.getPlayer(memberId);
         if (memberPlayer != null && memberPlayer.isOnline()) {
             memberPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_TARGET.getValue(),
+                    MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_TARGET.get(),
                     Placeholder.parsed("player", playerName),
                     Placeholder.parsed("setting", setting.name()),
                     Placeholder.parsed("value", value)

@@ -127,7 +127,7 @@ public class PlanetBinGUI extends ChestGui {
                     final HumanEntity player = event.getWhoClicked();
 
                     if (binnedItem.isExpired()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_EXPIRED.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_EXPIRED.get()));
                         SOUNDS.get("planet-bin-item-expired").play(player);
 
                         this.reloadGui();
@@ -146,7 +146,7 @@ public class PlanetBinGUI extends ChestGui {
                                 }
                             }
 
-                            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_DELETED.getValue()));
+                            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_DELETED.get()));
                             SOUNDS.get("planet-bin-item-deleted").play(player);
 
                             this.reloadGui();
@@ -154,7 +154,7 @@ public class PlanetBinGUI extends ChestGui {
                     } else if (event.isLeftClick()) {
 
                         if (!InvUtils.canFit(player.getInventory(), binnedItem.itemStack())) {
-                            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_INV_FULL.getValue()));
+                            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_INV_FULL.get()));
                             SOUNDS.get("planet-bin-item-take-inv-full").play(player);
                             return;
                         }
@@ -168,7 +168,7 @@ public class PlanetBinGUI extends ChestGui {
                                     ));
 
                                     player.getInventory().addItem(binnedItem.itemStack());
-                                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.getValue()));
+                                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.get()));
                                     SOUNDS.get("planet-bin-item-take-success").play(player);
                                 }
                             }
@@ -196,13 +196,13 @@ public class PlanetBinGUI extends ChestGui {
                     final HumanEntity player = event.getWhoClicked();
 
                     if (!event.isShiftClick()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_SHIFT_CLICK_TO_CLEAR.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_SHIFT_CLICK_TO_CLEAR.get()));
                         SOUNDS.get("planet-bin-shift-click-to-clear").play(player);
                         return;
                     }
 
                     if (binnedItems.isEmpty()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ALREADY_EMPTY.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ALREADY_EMPTY.get()));
                         SOUNDS.get("planet-bin-already-empty").play(player);
                         return;
                     }
@@ -218,7 +218,7 @@ public class PlanetBinGUI extends ChestGui {
                             }
                         }
 
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.getValue()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.get()));
                         SOUNDS.get("planet-bin-cleared").play(player);
 
                         this.reloadGui();

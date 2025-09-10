@@ -35,7 +35,7 @@ public class MessageCommand extends CommandAPICommand {
         if (uuid == null) return;
 
         if (uuid.equals(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.get()));
             return;
         }
 

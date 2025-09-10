@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -31,7 +31,7 @@ public class RemotePlanetEventConvertor implements Listener {
 
         this.leaderboardManager.addEntry(LeaderboardType.PLANET_TOTAL_POINTS, LeaderboardEntry.forPlanetPoints(data));
         for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
-            final SkillType skillType = SkillType.fromLeaderboardType(leaderboardType);
+            final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
             if (skillType == null) continue;
 
             this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.forPlanetPoints(data, skillType));

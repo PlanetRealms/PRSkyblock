@@ -54,7 +54,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         this.patternPane.bindItem('1', new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).displayName(Component.empty()).build()));
-        this.patternPane.bindItem('2', new GuiItem(LeaderboardConfig.Player.CHANGE_CURRENCY_ITEM.clone().setTagResolvers(
+        this.patternPane.bindItem('2', new GuiItem(LeaderboardConfig.Player.CHANGE_CURRENCY_ITEM.get().clone().setTagResolvers(
                 Placeholder.parsed("currency", WordUtils.capitalizeFully(this.economyType.name()))
         ).build(), event ->
                 MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
@@ -81,7 +81,7 @@ public class PlayerLeaderboardGUI extends ChestGui {
     }
 
     private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
-        return LeaderboardConfig.Player.GUI_ENTRY.clone()
+        return LeaderboardConfig.Player.GUI_ENTRY.get().clone()
                 .setTagResolvers(
                         Placeholder.parsed("player", entry.name()),
                         Placeholder.parsed("points", entry.value() + ""),

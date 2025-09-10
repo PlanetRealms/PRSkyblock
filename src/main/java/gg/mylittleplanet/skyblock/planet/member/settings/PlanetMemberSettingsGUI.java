@@ -113,7 +113,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
                 final String memberName = playerManager.getPlayerNameById(planetMemberId);
                 clicker.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_MEMBER_SETTING_CHANGED.getValue(),
+                        MLPMessages.PLANET_MEMBER_SETTING_CHANGED.get(),
                         Placeholder.parsed("setting", settingImpl.name()),
                         Placeholder.parsed("value", setting.getStringRepresentation()),
                         Placeholder.parsed("player", memberName)

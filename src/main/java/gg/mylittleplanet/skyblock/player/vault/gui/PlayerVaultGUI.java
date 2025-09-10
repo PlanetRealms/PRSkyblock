@@ -31,7 +31,7 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                 new PlayerVaultGUIHolder(),
                 54,
                 ColorUtils.color(
-                        PlayerVaultConfig.GUI.TITLE.getValue(),
+                        PlayerVaultConfig.GUI.TITLE.get(),
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 ),
                 entity

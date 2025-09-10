@@ -2,37 +2,35 @@ package gg.mylittleplanet.skyblock.player.home.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
-import gg.mylittleplanet.toolkit.config.ConfigProperty;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
+import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-@ConfigPropertyClass
-public class PlayerHomeConfig {
-    public static final YamlConfiguration CONFIG_FILE;
+public class PlayerHomeConfig extends ConfigPropertyClass {
+    public static PlayerHomeConfig INSTANCE;
 
-    static {
-        final File file = FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/home/player_home_config.yml"));
-        CONFIG_FILE = YamlConfiguration.loadConfiguration(file);
+    public PlayerHomeConfig() {
+        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/home/player_home_config.yml")));
+        INSTANCE = this;
     }
 
-    public static final ConfigProperty<Integer> MAX_HOMES = new ConfigProperty<>(CONFIG_FILE, "max-homes");
+    public static final ConfigProperty<Integer> MAX_HOMES = new ConfigProperty<>("max-homes");
 
     public static class IconPickerGUI {
-        public static final ConfigProperty<String> TITLE = new ConfigProperty<>(CONFIG_FILE, "pick-icon-gui.title");
-        public static final List<ConfigItemBuilder> ICONS = new ArrayList<>();
-
-        static {
-            for (String i : CONFIG_FILE.getConfigurationSection("pick-icon-gui.icons").getKeys(false)) {
-                final ConfigurationSection icon = CONFIG_FILE.getConfigurationSection("pick-icon-gui.icons." + i);
+        public static final ConfigProperty<String> TITLE = new ConfigProperty<>("pick-icon-gui.title");
+        public static final ConfigProperty<List<ConfigItemBuilder>> ICONS = new ConfigProperty<>(config -> {
+            final List<ConfigItemBuilder> icons = new ArrayList<>();
+            for (String i : config.getConfigurationSection("pick-icon-gui.icons").getKeys(false)) {
+                final ConfigurationSection icon = config.getConfigurationSection("pick-icon-gui.icons." + i);
                 final ConfigItemBuilder itemBuilder = new ConfigItemBuilder(icon);
-                ICONS.add(itemBuilder);
+                icons.add(itemBuilder);
             }
-        }
+            return icons;
+        });
     }
 }

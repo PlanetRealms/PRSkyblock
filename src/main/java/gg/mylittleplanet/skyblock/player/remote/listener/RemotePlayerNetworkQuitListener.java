@@ -43,7 +43,7 @@ public class RemotePlayerNetworkQuitListener implements EventSubscriber<RemotePl
                 .filter(player -> involvingPlanets.contains(playerManager.getPlanetIdForPlayer(player.getUniqueId())))
                 .forEach(memberPlayer -> {
                     memberPlayer.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_PLAYER_NETWORK_QUIT.getValue(),
+                            MLPMessages.PLANET_PLAYER_NETWORK_QUIT.get(),
                             Placeholder.parsed("player", playerName)
                     ));
                     sounds.get("planet-player-network-quit").play(memberPlayer);

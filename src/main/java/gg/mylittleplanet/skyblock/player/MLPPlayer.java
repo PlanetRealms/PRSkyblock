@@ -225,7 +225,7 @@ public class MLPPlayer {
         this.addLostItems(Arrays.stream(itemStacks)
                 .map(itemStack -> new LostItem(
                         itemStack,
-                        System.currentTimeMillis() + PlayerLostItemsConfig.ITEM_EXPIRY_MILLIS.getValue()
+                        System.currentTimeMillis() + PlayerLostItemsConfig.ITEM_EXPIRY_MILLIS.get()
                 ))
                 .toArray(LostItem[]::new)
         );
@@ -253,7 +253,7 @@ public class MLPPlayer {
 
             if (player != null) {
                 player.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.getValue(),
+                        MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.get(),
                         Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
                                 .hoverEvent(itemStack)
                         ),
@@ -266,7 +266,7 @@ public class MLPPlayer {
                             new ObjectId(),
                             playerId,
                             MiniMessage.miniMessage().serialize(ColorUtils.color(
-                                    MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.getValue(),
+                                    MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.get(),
                                     Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
                                             .hoverEvent(itemStack)
                                     ),

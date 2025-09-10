@@ -23,6 +23,13 @@ public class LeaderboardManager {
         }
     }
 
+    public void reload() {
+        this.leaderboards.clear();
+        this.loadAction();
+        INSTANCE.getLeaderboardHologramManager().reload();
+
+    }
+
     public void addEntry(@NotNull LeaderboardType type, @NotNull LeaderboardEntry entry) {
         final List<LeaderboardEntry> entries = this.leaderboards.get(type);
         entries.addLast(entry);

@@ -40,7 +40,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsGUI;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetSkillsGUI;
 import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -109,7 +109,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // technically might fetch it from the db, but it's needed to know if the player already has a planet
                                 final PlanetData currentPlanetData = planetDataManager.get(playerId, false);
                                 if (currentPlanetData != null) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_ALREADY_EXISTS.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_ALREADY_EXISTS.get()));
                                     sounds.get("planet-already-exists").play(sender);
                                     return;
                                 }
@@ -124,7 +124,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         return;
                                     }
 
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.get()));
                                     sounds.get("planet-creation-success").play(sender);
 
                                     planet.joinPlayer(sender, null);
@@ -160,7 +160,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
                                     if (planet == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-home", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -191,7 +191,7 @@ public class PlanetCommand extends CommandAPICommand {
                             // there to be able to set the home
                             // he also needs to be in the planet's world
                             if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString())) {
-                                sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.get()));
                                 sounds.get("not-on-planet").play(sender);
                                 return;
                             }
@@ -201,7 +201,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
@@ -222,7 +222,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 final String planetOwnerName = playerManager.getPlayerNameById(planetId);
                                 sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLANET_HOME_SET.getValue(),
+                                        MLPMessages.PLANET_HOME_SET.get(),
                                         Placeholder.parsed("planet_owner", planetOwnerName),
                                         Placeholder.parsed("x", String.valueOf(planetHomeLoc.getX())),
                                         Placeholder.parsed("y", String.valueOf(planetHomeLoc.getY())),
@@ -264,7 +264,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // player doesn't have a planet created yet
                                 if (targetPlayerId == null) {
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLAYER_PLANET_NOT_FOUND.getValue(),
+                                            MLPMessages.PLAYER_PLANET_NOT_FOUND.get(),
                                             Placeholder.parsed("player", targetName)
                                     ));
                                     sounds.get("player-planet-not-found").play(sender);
@@ -280,7 +280,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
+                                                MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
                                         sounds.get("planet-warp-not-public").play(sender);
@@ -301,7 +301,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     if (planet == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-warp", 3000);
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_NOT_CREATED.getValue(),
+                                                MLPMessages.PLANET_NOT_CREATED.get(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
                                         sounds.get("planet-not-created").play(sender);
@@ -345,7 +345,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // don't allow inviting owner of the planet
                                 if (targetPlayerId.equals(planetId)) {
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_INVITE_OWNER.getValue(),
+                                            MLPMessages.PLANET_INVITE_OWNER.get(),
                                             Placeholder.parsed("player", targetName)
                                     ));
                                     sounds.get("planet-invite-owner").play(sender);
@@ -355,7 +355,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final PlanetInvite invite = new PlanetInvite(
                                         new ObjectId(),
                                         System.currentTimeMillis(),
-                                        System.currentTimeMillis() + (PlanetGlobalConfig.PlanetInvite.EXPIRE_TIME.getValue() * 1000),
+                                        System.currentTimeMillis() + (PlanetGlobalConfig.PlanetInvite.EXPIRE_TIME.get() * 1000),
                                         planetId,
                                         playerId,
                                         targetPlayerId
@@ -368,7 +368,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     // player already invited to the planet
                                     if (remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_INVITE_ALREADY_INVITED.getValue(),
+                                                MLPMessages.PLANET_INVITE_ALREADY_INVITED.get(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
                                         sounds.get("planet-invite-already-invited").play(sender);
@@ -380,7 +380,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     // player already member of the planet
                                     if (remoteTargetMember != null) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_INVITE_ALREADY_MEMBER.getValue(),
+                                                MLPMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
                                         sounds.get("planet-invite-already-member").play(sender);
@@ -405,7 +405,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     // warn the sender about member limit reached
                                     if (remotePlanetData.getMembers().size() >= remotePlanetData.getMemberLimit()) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_INVITE_MEMBER_LIMIT.getValue()
+                                                MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
                                         ));
                                         sounds.get("planet-invite-member-limit").play(sender);
                                     }
@@ -416,7 +416,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final PlanetData planetData = planetDataManager.get(planetId, true);
                                 if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-invite", 3000);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
@@ -424,7 +424,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // player already invited to the planet
                                 if (planetData.getMembersUUIDs(false).contains(targetPlayerId)) {
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_INVITE_ALREADY_MEMBER.getValue(),
+                                            MLPMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
                                             Placeholder.parsed("player", targetName)
                                     ));
                                     sounds.get("planet-invite-already-member").play(sender);
@@ -439,7 +439,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         .anyMatch(planetInvite -> planetInvite.getRecipientId().equals(targetPlayerId))
                                 ) {
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_INVITE_ALREADY_INVITED.getValue(),
+                                            MLPMessages.PLANET_INVITE_ALREADY_INVITED.get(),
                                             Placeholder.parsed("player", targetName)
                                     ));
                                     sounds.get("planet-invite-already-invited").play(sender);
@@ -457,7 +457,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // warn the sender about member limit reached
                                 if (planetData.getMembers().size() >= planetData.getMemberLimit()) {
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_INVITE_MEMBER_LIMIT.getValue()
+                                            MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
                                     ));
                                     sounds.get("planet-invite-member-limit").play(sender);
                                 }
@@ -501,7 +501,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     // player is not invited to the planet
                                     if (!remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
+                                                MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
                                         sounds.get("planet-sent-invite-not-found").play(sender);
@@ -524,7 +524,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-deinvite", 3000);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                     sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
@@ -593,7 +593,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                     if (remotePlanetData.getMemberLimit() <= remotePlanetData.getMembers().size()) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
+                                                MLPMessages.PLANET_MEMBER_LIMIT_REACHED.get(),
                                                 Placeholder.parsed("limit", String.valueOf(remotePlanetData.getMemberLimit()))
                                         ));
                                         sounds.get("planet-member-limit-reached").play(sender);
@@ -615,14 +615,14 @@ public class PlanetCommand extends CommandAPICommand {
                                 final PlanetData planetData = planetDataManager.get(planetId, true);
                                 if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-join", 3000);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.get()));
                                     sounds.get("unknown-planet").play(sender);
                                     return;
                                 }
 
                                 if (planetData.getMemberLimit() <= planetData.getMembers().size()) {
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_MEMBER_LIMIT_REACHED.getValue(),
+                                            MLPMessages.PLANET_MEMBER_LIMIT_REACHED.get(),
                                             Placeholder.parsed("limit", String.valueOf(planetData.getMemberLimit()))
                                     ));
                                     sounds.get("planet-member-limit-reached").play(sender);
@@ -633,7 +633,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 if (!handleInviteAccept(planetData, planetInvite)) {
                                     final String planetOwnerName = playerManager.getPlayerNameById(planetId);
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.getValue(),
+                                            MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.get(),
                                             Placeholder.parsed("planet_owner", planetOwnerName)
                                     ));
                                     sounds.get("planet-received-invite-not-found").play(sender);
@@ -663,7 +663,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final MLPPlayer player = playerManager.getFromCache(playerId);
 
                                 if (player.getMemberPlanet() == null) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NO_COOP.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NO_COOP.get()));
                                     sounds.get("planet-no-coop").play(sender);
                                     return;
                                 }
@@ -724,7 +724,7 @@ public class PlanetCommand extends CommandAPICommand {
 
                                 // owner of the planet cannot be kicked
                                 if (planetId.equals(targetId)) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_KICK_OWNER.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_KICK_OWNER.get()));
                                     sounds.get("planet-kick-owner").play(sender);
                                     return;
                                 }
@@ -741,7 +741,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     // player is not a member of the planet
                                     if (remoteMember == null) {
                                         sender.sendMessage(ColorUtils.color(
-                                                MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
+                                                MLPMessages.PLANET_PLAYER_NOT_MEMBER.get(),
                                                 Placeholder.parsed("player", targetName)
                                         ));
                                         sounds.get("planet-player-not-member").play(sender);
@@ -775,7 +775,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 // player is not a member of the planet
                                 if (targetMember == null) {
                                     sender.sendMessage(ColorUtils.color(
-                                            MLPMessages.PLANET_PLAYER_NOT_MEMBER.getValue(),
+                                            MLPMessages.PLANET_PLAYER_NOT_MEMBER.get(),
                                             Placeholder.parsed("player", targetName)
                                     ));
                                     sounds.get("planet-player-not-member").play(sender);
@@ -823,7 +823,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                 if (targetServer != null) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.get()));
                                     sounds.get("not-on-planet").play(sender);
                                     return;
                                 }
@@ -831,7 +831,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 final PlanetInstance planet = planetManager.get(planetId);
                                 // planet is not created or loaded or the player is not on the planet world
                                 if (planet == null || !sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.getValue()));
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.get()));
                                     sounds.get("not-on-planet").play(sender);
                                     return;
                                 }
@@ -867,7 +867,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-settings", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -898,7 +898,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-members", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -932,7 +932,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -1089,7 +1089,7 @@ public class PlanetCommand extends CommandAPICommand {
                                         final PlanetData planetData = planetDataManager.get(planetId, true);
                                         if (planetData == null) {
                                             cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                             sounds.get("planet-not-created").play(sender);
                                             return;
                                         }
@@ -1139,7 +1139,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-upgrade", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -1175,7 +1175,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     final PlanetData planetData = this.planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-skills", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -1229,7 +1229,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 } else {
                                     final PlanetData planetData = this.planetDataManager.get(planetId, true);
                                     if (planetData == null) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -1258,7 +1258,7 @@ public class PlanetCommand extends CommandAPICommand {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-points", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.getValue()));
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
                                         sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
@@ -1283,7 +1283,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String senderName = playerManager.getPlayerNameById(callerId);
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_HOME_SET_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_HOME_SET_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("x", String.valueOf(planetHomeLoc.getX())),
                 Placeholder.parsed("y", String.valueOf(planetHomeLoc.getY())),
@@ -1320,7 +1320,7 @@ public class PlanetCommand extends CommandAPICommand {
                 .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
                 .forEach(onlineMember -> {
                     onlineMember.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_WARP_USE_NOTIFY_MEMBERS.getValue(),
+                            MLPMessages.PLANET_WARP_USE_NOTIFY_MEMBERS.get(),
                             Placeholder.parsed("player", senderName)
                     ));
                     sounds.get("planet-warp-use-notify-members").play(onlineMember);
@@ -1338,7 +1338,7 @@ public class PlanetCommand extends CommandAPICommand {
         // planet home is not public
         if (!Boolean.TRUE.equals(planetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
             bukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_WARP_NOT_PUBLIC.getValue(),
+                    MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
                     Placeholder.parsed("planet_owner", targetName)
             ));
 
@@ -1348,7 +1348,7 @@ public class PlanetCommand extends CommandAPICommand {
 
         planet.warpPlayer(bukkitPlayer);
         bukkitPlayer.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_WARP_USE.getValue(),
+                MLPMessages.PLANET_WARP_USE.get(),
                 Placeholder.parsed("planet_owner", targetName)
         ));
         sounds.get("planet-warp-use").play(bukkitPlayer);
@@ -1371,7 +1371,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String targetName = playerManager.getPlayerNameById(targetPlayerId);
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_INVITE_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_INVITE_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("invited_player", targetName)
         );
@@ -1405,7 +1405,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String targetName = playerManager.getPlayerNameById(targetPlayerId);
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_INVITE_RECEIVED.getValue(),
+                MLPMessages.PLANET_INVITE_RECEIVED.get(),
                 Placeholder.parsed("planet_owner", planetOwnerName),
                 Placeholder.parsed("sender", targetName)
         );
@@ -1457,7 +1457,7 @@ public class PlanetCommand extends CommandAPICommand {
         final Player senderBukkitPlayer = Bukkit.getPlayer(senderId);
         if (senderBukkitPlayer != null) {
             senderBukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_INVITE_SUCCESS.getValue(),
+                    MLPMessages.PLANET_INVITE_SUCCESS.get(),
                     Placeholder.parsed("planet_owner", planetOwnerName),
                     Placeholder.parsed("player", targetName)
             ));
@@ -1545,7 +1545,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String senderName = playerManager.getPlayerNameById(callerId);
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_DEINVITE_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_DEINVITE_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("invited_player", targetName)
         );
@@ -1580,7 +1580,7 @@ public class PlanetCommand extends CommandAPICommand {
 
         if (senderBukkitPlayer != null) {
             senderBukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_DEINVITE_SUCCESS.getValue(),
+                    MLPMessages.PLANET_DEINVITE_SUCCESS.get(),
                     Placeholder.parsed("player", targetName)
             ));
 
@@ -1625,7 +1625,7 @@ public class PlanetCommand extends CommandAPICommand {
             final Player sender = Bukkit.getPlayer(inviteSenderId);
             if (sender != null) {
                 sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.getValue(),
+                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
                         Placeholder.parsed("player", inviteRecipientName)
                 ));
                 sounds.get("planet-sent-invite-not-found").play(sender);
@@ -1655,7 +1655,7 @@ public class PlanetCommand extends CommandAPICommand {
 
     public static void notifySenderAboutNeedingToKickPlanetMembers(@NotNull Player sender) {
         final MLPSounds sounds = INSTANCE.getSounds();
-        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_JOIN_KICK_OWN_MEMBERS.getValue()));
+        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_JOIN_KICK_OWN_MEMBERS.get()));
         sounds.get("planet-join-kick-own-members").play(sender);
     }
 
@@ -1669,7 +1669,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String senderName = playerManager.getPlayerNameById(inviteAccepterId);
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("planet_owner", planetOwnerName)
         );
@@ -1698,7 +1698,7 @@ public class PlanetCommand extends CommandAPICommand {
         final Player senderBukkitPlayer = Bukkit.getPlayer(recipientID);
         if (senderBukkitPlayer != null) {
             senderBukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_JOIN_SUCCESS.getValue(),
+                    MLPMessages.PLANET_JOIN_SUCCESS.get(),
                     Placeholder.parsed("planet_owner", planetOwnerName)
             ));
             sounds.get("planet-join-success").play(senderBukkitPlayer);
@@ -1775,7 +1775,7 @@ public class PlanetCommand extends CommandAPICommand {
 
         if (sender != null) {
             sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_LEAVE_SUCCESS.getValue(),
+                    MLPMessages.PLANET_LEAVE_SUCCESS.get(),
                     Placeholder.parsed("planet_owner", planetOwnerName)
             ));
             sounds.get("planet-leave-success").play(sender);
@@ -1792,7 +1792,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String callerName = playerManager.getPlayerNameById(callerId);
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_LEAVE_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_LEAVE_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", callerName),
                 Placeholder.parsed("planet_owner", planetOwnerName)
         );
@@ -1860,7 +1860,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String targetName = playerManager.getPlayerNameById(playerId);
 
         sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_KICK_SUCCESS.getValue(),
+                MLPMessages.PLANET_KICK_SUCCESS.get(),
                 Placeholder.parsed("planet_owner", playerManager.getPlayerNameById(planetId)),
                 Placeholder.parsed("player", targetName)
         ));
@@ -1877,7 +1877,7 @@ public class PlanetCommand extends CommandAPICommand {
         final String senderName = playerManager.getPlayerNameById(callerId);
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_KICK_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_KICK_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("kicked_player", targetName)
         );
@@ -1906,7 +1906,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_KICK_SUCCESS_MEMBER.getValue(),
+                MLPMessages.PLANET_KICK_SUCCESS_MEMBER.get(),
                 Placeholder.parsed("planet_owner", playerManager.getPlayerNameById(planetId))
         );
         final String sound = "planet-kick-success-member";
@@ -2014,7 +2014,7 @@ public class PlanetCommand extends CommandAPICommand {
         if (player == null) return;
 
         if (player.getWorld().getName().equals(planetId.toString())) {
-            final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.getValue());
+            final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.get());
             player.teleportAsync(spawnWorld.getSpawnLocation());
         }
     }
@@ -2044,7 +2044,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.getValue(),
+                MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.get(),
                 Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
         ));
 
@@ -2064,7 +2064,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", playerName),
                 Placeholder.parsed("amount", String.valueOf(amount)),
                 Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
@@ -2101,7 +2101,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.getValue(),
+                MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.get(),
                 Placeholder.parsed("amount", String.valueOf(amount)),
                 Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
         ));
@@ -2113,7 +2113,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.getValue(),
+                MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.get(),
                 Placeholder.parsed("player_balance", String.valueOf(amount))
         ));
 
@@ -2167,7 +2167,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         final Component msg = ColorUtils.color(
-                MLPMessages.PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS.getValue(),
+                MLPMessages.PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", playerName),
                 Placeholder.parsed("amount", String.valueOf(amount)),
                 Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
@@ -2204,7 +2204,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.getValue(),
+                MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.get(),
                 Placeholder.parsed("amount", String.valueOf(amount)),
                 Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
         ));
@@ -2246,7 +2246,7 @@ public class PlanetCommand extends CommandAPICommand {
             final MLPSounds sounds = INSTANCE.getSounds();
 
             player.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_BANK_LIMIT_EXCEEDED.getValue(),
+                    MLPMessages.PLANET_BANK_LIMIT_EXCEEDED.get(),
                     Placeholder.parsed("bank_limit", String.valueOf(bankLimit))
             ));
             sounds.get("planet-bank-limit-exceeded").play(player);
@@ -2269,7 +2269,7 @@ public class PlanetCommand extends CommandAPICommand {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         final Component msg = ColorUtils.color(
-                MLPMessages.BONUS_POINTS_PURCHASE_NOTIFY.getValue(),
+                MLPMessages.BONUS_POINTS_PURCHASE_NOTIFY.get(),
                 Placeholder.parsed("player", playerName),
                 Placeholder.parsed("amount", String.valueOf(amount)),
                 Placeholder.parsed("points_left", String.valueOf(bonusPoints))
@@ -2301,11 +2301,11 @@ public class PlanetCommand extends CommandAPICommand {
     public static void notifyMembersAboutLevelUp(
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
-            @NotNull SkillType skillType,
+            @NotNull PlanetSkillType skillType,
             @NotNull String subtype,
             int newLevel
     ) {
-        final Component message = ColorUtils.color(MLPMessages.PLANET_SKILL_LEVEL_UP.getValue(),
+        final Component message = ColorUtils.color(MLPMessages.PLANET_SKILL_LEVEL_UP.get(),
                 Placeholder.parsed("level", newLevel + ""),
                 Placeholder.parsed("skill", WordUtils.capitalizeFully(skillType.name().replace("_", " "))),
                 Placeholder.parsed("type", subtype));

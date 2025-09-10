@@ -27,7 +27,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class AuctionConfirmListingGUI extends ChestGui {
 
-    private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.getValue());
+    private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sound = INSTANCE.getSounds();
@@ -43,7 +43,7 @@ public class AuctionConfirmListingGUI extends ChestGui {
     private final PatternPane pane = new PatternPane(0, 0, 9, 1, this.pattern);
 
     public AuctionConfirmListingGUI(@NotNull ItemStack item, long price) {
-        super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_LISTING_GUI_TITLE.getValue())));
+        super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_LISTING_GUI_TITLE.get())));
         this.item = item;
         this.price = price;
         this.initialize();
@@ -56,7 +56,7 @@ public class AuctionConfirmListingGUI extends ChestGui {
         final String priceFormatted = BALANCE_FORMAT.format(this.price);
         this.pane.bindItem(
                 '1',
-                new GuiItem(AuctionHouseConfig.ACCEPT_LISTING.clone()
+                new GuiItem(AuctionHouseConfig.ACCEPT_LISTING.get().clone()
                         .setTagResolvers(
                                 Placeholder.parsed("price", priceFormatted)
                         )
@@ -71,20 +71,20 @@ public class AuctionConfirmListingGUI extends ChestGui {
                             player.getUniqueId(),
                             this.price,
                             clone,
-                            System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.getValue()
+                            System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.get()
                     );
 
                     this.item.setAmount(0);
                     this.auctionHouseManager.addItemAsync(auctionHouseItem);
                     player.sendMessage(ColorUtils.color(
-                            MLPMessages.AUCTION_CREATED.getValue(),
+                            MLPMessages.AUCTION_CREATED.get(),
                             Placeholder.parsed("price", priceFormatted)
                     ));
                     this.sound.get("auction-item-added").play(player);
                 }));
 
         this.pane.bindItem('2', new GuiItem(
-                AuctionHouseConfig.CANCEL_LISTING.build(),
+                AuctionHouseConfig.CANCEL_LISTING.get().build(),
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->

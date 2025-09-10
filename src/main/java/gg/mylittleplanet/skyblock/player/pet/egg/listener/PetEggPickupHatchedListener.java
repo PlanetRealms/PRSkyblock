@@ -31,7 +31,7 @@ public class PetEggPickupHatchedListener implements Listener {
         final String worldName = world.getName();
 
         if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.getValue()));
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.get()));
             sounds.get("planet-not-your-planet").play(player);
             return;
         }

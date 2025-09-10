@@ -7,7 +7,7 @@ import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
-import gg.mylittleplanet.skyblock.gui.InventoryConfig;
+import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
@@ -92,7 +92,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                 )
         );
 
-        final InventoryConfig.InventoryItem button = this.config.items().get("owner");
+        final GUIConfig.GUIButton button = this.config.items().get("owner");
         this.staticPane.addItem(new GuiItem(button.itemBuilder().clone()
                         .setMaterial("PLAYER_HEAD")
                         .setTagResolvers(
@@ -133,7 +133,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                 )
         );
 
-        final InventoryConfig.InventoryItem button = this.config.items().get("member");
+        final GUIConfig.GUIButton button = this.config.items().get("member");
         return new GuiItem(button.itemBuilder().clone()
                 .setMaterial("PLAYER_HEAD")
                 .setTagResolvers(
@@ -152,7 +152,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                     // check if player is still member of the planet
                     if (!planetData.getMembers().containsKey(memberId)) {
                         player.sendMessage(ColorUtils.color(
-                                MLPMessages.PLANET_PLAYER_NO_LONGER_MEMBER.getValue(),
+                                MLPMessages.PLANET_PLAYER_NO_LONGER_MEMBER.get(),
                                 Placeholder.parsed("player", memberName)
                         ));
                         SOUNDS.get("planet-player-no-longer-member").play(player);
@@ -162,7 +162,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                     // check if player is not trying to manage their own permissions
                     if (memberId.equals(player.getUniqueId())) {
                         player.sendMessage(ColorUtils.color(
-                                MLPMessages.PLANET_MEMBER_SELF_MANAGE.getValue(),
+                                MLPMessages.PLANET_MEMBER_SELF_MANAGE.get(),
                                 Placeholder.parsed("player", memberName)
                         ));
                         SOUNDS.get("planet-member-self-manage").play(player);

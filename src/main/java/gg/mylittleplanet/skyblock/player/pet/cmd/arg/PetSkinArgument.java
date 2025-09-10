@@ -24,7 +24,7 @@ public class PetSkinArgument extends CustomArgument<PetSkin, String> {
                         if (info.sender() instanceof Player player)
                             INSTANCE.getSounds().get("player-pet-invalid-skin").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                                MLPMessages.PLAYER_PET_INVALID_SKIN.getValue(),
+                                MLPMessages.PLAYER_PET_INVALID_SKIN.get(),
                                 Placeholder.parsed("skin", id)
                         ));
                     }

@@ -9,8 +9,8 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.skills.SkillManager;
-import gg.mylittleplanet.skyblock.planet.skills.SkillType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.gui.impl.PlanetFarmingSkillGUI;
 import gg.mylittleplanet.skyblock.planet.skills.gui.impl.PlanetMiningSkillGUI;
 import gg.mylittleplanet.skyblock.planet.skills.gui.impl.PlanetSlayingSkillGUI;
@@ -55,10 +55,10 @@ public class PlanetSkillsGUI extends ChestGui {
         );
 
         final PlanetPoints points = this.planetData.getPoints();
-        final SkillManager skillManager = MLPSkyblock.INSTANCE.getSkillManager();
+        final PlanetSkillManager skillManager = MLPSkyblock.INSTANCE.getPlanetSkillManager();
         this.patternPane.bindItem(
                 '2',
-                new GuiItem(skillManager.get(SkillType.SLAYING)
+                new GuiItem(skillManager.get(PlanetSkillType.SLAYING)
                         .item()
                         .clone()
                         .setTagResolvers(
@@ -72,7 +72,7 @@ public class PlanetSkillsGUI extends ChestGui {
         );
         this.patternPane.bindItem(
                 '3',
-                new GuiItem(skillManager.get(SkillType.MINING)
+                new GuiItem(skillManager.get(PlanetSkillType.MINING)
                         .item()
                         .clone()
                         .setTagResolvers(
@@ -86,7 +86,7 @@ public class PlanetSkillsGUI extends ChestGui {
         );
         this.patternPane.bindItem(
                 '4',
-                new GuiItem(skillManager.get(SkillType.FARMING)
+                new GuiItem(skillManager.get(PlanetSkillType.FARMING)
                         .item()
                         .clone()
                         .setTagResolvers(
