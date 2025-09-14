@@ -97,7 +97,7 @@ public class PlayerHomeManageGUI extends ConfigChestInventory {
             }));
         });
 
-        final GUIConfig.GUIButton button = this.config.items().get("pick-icon");
+        final GUIConfig.GUIButton button = this.config.getItems().get("pick-icon");
         this.pane.addItem(new GuiItem(button.itemBuilder().clone()
                 .setMaterial(this.home.getIconMaterial().name())
                 .builder()

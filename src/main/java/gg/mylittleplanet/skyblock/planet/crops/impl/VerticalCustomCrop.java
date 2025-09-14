@@ -28,10 +28,11 @@ public class VerticalCustomCrop implements CustomCrop {
         final int diff = age - currentAge;
         final Material material = this.baseBlock.getType();
 
-        System.out.println("Setting age");
 
         Block currentBlock = this.baseBlock.getRelative(0, currentAge, 0);
         for (int i = 0; i < diff; i++) {
+            if (!currentBlock.getType().isAir()) break;
+
             currentBlock.setType(material);
             currentBlock = currentBlock.getRelative(BlockFace.UP);
         }

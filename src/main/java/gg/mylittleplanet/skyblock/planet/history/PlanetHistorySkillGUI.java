@@ -70,7 +70,7 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
         for (LeaderboardEntry entry : entries)
             this.pane.addItem(this.getEntryButton(entry));
 
-        final GUIConfig.GUIButton item = this.config.items().get("change-skill");
+        final GUIConfig.GUIButton item = this.config.getItems().get("change-skill");
         this.staticPane.addItem(new GuiItem(item.itemBuilder().clone()
                         .setTagResolvers(
                                 Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())))
@@ -82,7 +82,7 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
                 Slot.fromIndex(item.slot())
         );
 
-        final GUIConfig.GUIButton totalItem = this.config.items().get("total");
+        final GUIConfig.GUIButton totalItem = this.config.getItems().get("total");
         this.staticPane.addItem(
                 new GuiItem(totalItem.itemBuilder().clone()
                         .setTagResolvers(
@@ -98,7 +98,7 @@ public class PlanetHistorySkillGUI extends ConfigChestInventory {
     }
 
     private GuiItem getEntryButton(@NotNull LeaderboardEntry entry) {
-        return new GuiItem(this.config.items().get("entry").itemBuilder().clone()
+        return new GuiItem(this.config.getItems().get("entry").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("member", entry.name()),
                         Placeholder.parsed("points", entry.value() + "")

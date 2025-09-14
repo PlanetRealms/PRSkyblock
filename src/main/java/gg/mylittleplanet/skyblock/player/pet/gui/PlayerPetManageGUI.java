@@ -132,7 +132,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
         return new GuiItem(
                 skin.item().clone()
                         .builder()
-                        .appendLore(ColorUtils.color(this.config.items().get("skin_applied").itemBuilder().getLore()))
+                        .appendLore(ColorUtils.color(this.config.getItems().get("skin_applied").itemBuilder().getLore()))
                         .hideFlags()
                         .build(),
                 event -> {
@@ -163,7 +163,7 @@ public class PlayerPetManageGUI extends ConfigChestInventory {
 
     private GuiItem getSkinEmptyButton(@NotNull PetSkinSlot slot) {
         return new GuiItem(
-                this.config.items().get("skin_empty").itemBuilder().build(),
+                this.config.getItems().get("skin_empty").itemBuilder().build(),
                 event -> event.setCancelled(true)
         );
     }

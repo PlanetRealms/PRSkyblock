@@ -1,0 +1,38 @@
+[
+  {
+    "entityType": "COW",
+    "spawnCooldown": 10,
+    "spawnRadius": 5,
+    "activationRadius": 32,
+    "maxStack": 32,
+    "maxNearbyMobs": 5,
+    "item": {
+      "material": "SPAWNER",
+      "display": "<yellow>Cow Spawner"
+    }
+  },
+  {
+    "entityType": "PIG",
+    "spawnCooldown": 10,
+    "spawnRadius": 5,
+    "activationRadius": 32,
+    "maxStack": 32,
+    "maxNearbyMobs": 5,
+    "item": {
+      "material": "SPAWNER",
+      "display": "<yellow>Pig Spawner"
+    }
+  },
+  {
+    "entityType": "CHICKEN",
+    "spawnCooldown": 10,
+    "spawnRadius": 5,
+    "activationRadius": 32,
+    "maxStack": 32,
+    "maxNearbyMobs": 5,
+    "item": {
+      "material": "SPAWNER",
+      "display": "<yellow>Chicken Spawner"
+    }
+  }
+]

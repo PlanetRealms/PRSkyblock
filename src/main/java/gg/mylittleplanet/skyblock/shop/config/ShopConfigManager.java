@@ -7,6 +7,7 @@ import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.lang.reflect.Type;
 import java.util.List;
 
 public class ShopConfigManager extends SavingDataFilesMapManager<String, ShopConfig> {
@@ -21,9 +22,13 @@ public class ShopConfigManager extends SavingDataFilesMapManager<String, ShopCon
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "shops"),
-                ShopConfig.class,
                 DEFAULT_FILES,
                 false
         );
+    }
+
+    @Override
+    public @NotNull Type getTypeFromFileName(@NotNull String key) {
+        return ShopConfig.class;
     }
 }

@@ -20,6 +20,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEven
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
+import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgradeConfig;
@@ -78,6 +79,7 @@ public class PlanetData {
     private int purchasedPointsToday;
     private long purchasePointTimestamp;
     private @NotNull HashSet<@NotNull LocationData> playerOwnedBlocks;
+    private @NotNull HashSet<@NotNull PlanetSpawner> spawners;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -100,6 +102,7 @@ public class PlanetData {
         this.oreGenerators = new HashSet<>();
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
         this.playerOwnedBlocks = new HashSet<>();
+        this.spawners = new HashSet<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

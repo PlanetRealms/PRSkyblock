@@ -1,0 +1,75 @@
+{
+  "title": "<player> | <other>",
+  "pattern": [
+    "000000000",
+    "000010000",
+    "000010000",
+    "000010000",
+    "000000000"
+  ],
+  "leftPattern": [
+    "000000000",
+    "111100000",
+    "111100000",
+    "111100000",
+    "111100000"
+  ],
+  "rightPattern": [
+    "000000000",
+    "000001111",
+    "000001111",
+    "000001111",
+    "000001111"
+  ],
+  "maxTradeItems": 16,
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "cancel": {
+      "slot": 40,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Cancel Trade"
+      }
+    },
+    "local_accepted": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green>You have accepted the trade"
+      }
+    },
+    "local_waiting": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<gray>Click to accept trade"
+      }
+    },
+    "remote_accepted": {
+      "slot": 8,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><player> has accepted the trade"
+      }
+    },
+    "remote_waiting": {
+      "slot": 8,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<gray>Waiting for <player>"
+      }
+    },
+    "countdown": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "CLOCK",
+        "display": "<yellow><time>s"
+      }
+    }
+  }
+}

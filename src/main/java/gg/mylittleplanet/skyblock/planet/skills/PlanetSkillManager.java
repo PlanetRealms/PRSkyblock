@@ -7,6 +7,7 @@ import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.lang.reflect.Type;
 import java.util.Arrays;
 
 public class PlanetSkillManager extends SavingDataFilesMapManager<PlanetSkillType, PlanetSkillConfig> {
@@ -18,7 +19,6 @@ public class PlanetSkillManager extends SavingDataFilesMapManager<PlanetSkillTyp
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet/skills"),
-                PlanetSkillConfig.class,
                 Arrays.stream(PlanetSkillType.values()).map(type -> type.name().toLowerCase() + ".json").toList(),
                 true
         );
@@ -27,6 +27,11 @@ public class PlanetSkillManager extends SavingDataFilesMapManager<PlanetSkillTyp
     @Override
     public @NotNull String getKeyToFileName(@NotNull PlanetSkillType key) {
         return key.name().toLowerCase();
+    }
+
+    @Override
+    public @NotNull Type getTypeFromFileName(@NotNull String key) {
+        return PlanetSkillConfig.class;
     }
 
     @Override

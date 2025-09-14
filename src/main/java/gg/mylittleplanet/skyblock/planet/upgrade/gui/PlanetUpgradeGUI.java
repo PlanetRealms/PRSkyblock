@@ -89,7 +89,7 @@ public class PlanetUpgradeGUI extends ConfigChestInventory {
     }
 
     private void addItem(@NotNull GuiItem item, @NotNull String slot) {
-        this.staticPane.addItem(item, Slot.fromIndex(this.config.items().get(slot).slot()));
+        this.staticPane.addItem(item, Slot.fromIndex(this.config.getItems().get(slot).slot()));
     }
 
     private GuiItem getSizeUpgradeButton(RemotePlanetRequirementContext context) {

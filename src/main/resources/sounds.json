@@ -663,5 +663,20 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "planet-spawner-broken": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-spawner-stacked": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-spawner-placed": {
+    "sound": "minecraft:block.anvil.use",
+    "volume": 1.0,
+    "pitch": 0.8
   }
 }

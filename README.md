@@ -81,3 +81,22 @@ Before starting, ensure you have the following infrastructure ready:
 
   ```
   /swp clone-world <created-world-name> <start-world-name> mongodb
+
+---
+
+### 5. Set up Paper settings
+
+- Some settings must be changed in the paper-world.yml configuration file for the best experience.
+
+  ```
+  max-growth-height:
+    bamboo:
+      max: 0
+      min: 0
+    cactus: 0
+    reeds: 0
+  
+  tick-rates:
+    mob-spawner: -1
+  ```
+  

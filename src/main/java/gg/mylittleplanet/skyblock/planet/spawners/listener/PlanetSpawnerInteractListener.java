@@ -1,0 +1,109 @@
+package gg.mylittleplanet.skyblock.planet.spawners.listener;
+
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
+import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
+import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
+import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
+import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypePDC;
+import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.Optional;
+import java.util.Set;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPListener
+public class PlanetSpawnerInteractListener implements Listener {
+
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetSpawnerTypeManager planetSpawnerTypeManager = INSTANCE.getPlanetSpawnerTypeManager();
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (event.getHand() == EquipmentSlot.OFF_HAND) return;
+        if (!event.hasBlock()) return;
+
+        final Player player = event.getPlayer();
+        final World playerWorld = player.getWorld();
+        final PlanetInstance planet = this.planetManager.getInstanceFromWorld(playerWorld.getName());
+        if (planet == null) {
+            event.setCancelled(true);
+            return;
+        }
+
+        final Block block = event.getClickedBlock();
+        final Optional<PlanetSpawnerInstance> optional = Set.copyOf(planet.getActiveSpawners())
+                .stream()
+                .filter(planetSpawner -> planetSpawner.getLocation().getBlock().equals(block))
+                .findFirst();
+        if (optional.isEmpty()) return;
+
+        final PlanetSpawnerInstance instance = optional.get();
+        final PlanetSpawner planetSpawner = instance.getPlanetSpawner();
+        if (player.isSneaking()) {
+            final ItemStack itemStack = instance.getPlanetSpawnerType().toItemStack();
+            itemStack.setAmount(planetSpawner.getStack());
+
+            player.getInventory().addItem(itemStack);
+            block.setType(Material.AIR);
+            instance.remove();
+            event.setCancelled(true);
+
+            return;
+        }
+
+        if (!event.hasItem()) return;
+
+        final ItemStack itemStack = event.getItem();
+        final ItemMeta itemMeta = itemStack.getItemMeta();
+
+        final IPDCKey key = PlanetSpawnerTypePDC.INSTANCE;
+        if (!key.has(itemMeta)) return;
+
+        final PlanetSpawnerType type = this.planetSpawnerTypeManager.get(key.getString(itemMeta));
+        if (type == null) return;
+
+        event.setCancelled(true);
+
+        if (planetSpawner.getEntityType() != type.entityType()) {
+            player.sendMessage(ColorUtils.color(MLPMessages.CANNOT_STACK_ANOTHER_ENTITY.get()));
+            return;
+        }
+
+        if (planetSpawner.getStack() >= type.maxStack()) {
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.MAX_SPAWNER_STACK_REACHED.get(),
+                    Placeholder.parsed("max", type.maxStack() + "")
+            ));
+            return;
+        }
+
+        planetSpawner.setStack(planetSpawner.getStack() + 1);
+        itemStack.setAmount(itemStack.getAmount() - 1);
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_SPAWNER_STACKED.get(),
+                Placeholder.parsed("current", planetSpawner.getStack() + ""),
+                Placeholder.parsed("max", type.maxStack() + "")
+        ));
+        INSTANCE.getSounds().get("planet-spawner-stacked").play(player);
+    }
+}

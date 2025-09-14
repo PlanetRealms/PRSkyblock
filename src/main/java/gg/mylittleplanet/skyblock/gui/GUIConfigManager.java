@@ -2,28 +2,31 @@ package gg.mylittleplanet.skyblock.gui;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeConfigGUI;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.util.List;
+import java.lang.reflect.Type;
+import java.util.Map;
 
 public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfig> {
-    private static final List<String> DEFAULT_FILES = List.of(
-            "player_homes.json",
-            "home_manage.json",
-            "planet_member_settings.json",
-            "planet_members.json",
-            "player_vault_list.json",
-            "planet_settings.json",
-            "planet_upgrades.json",
-            "planet_history.json",
-            "planet_history_skill.json",
-            "pet_egg.json",
-            "player_pet_manage.json",
-            "player_pet_slots.json",
-            "planet_points.json"
+    private static final Map<String, Class<? extends GUIConfig>> DEFAULT_FILES = Map.ofEntries(
+            Map.entry("player_homes.json", GUIConfig.class),
+            Map.entry("home_manage.json", GUIConfig.class),
+            Map.entry("planet_member_settings.json", GUIConfig.class),
+            Map.entry("planet_members.json", GUIConfig.class),
+            Map.entry("player_vault_list.json", GUIConfig.class),
+            Map.entry("planet_settings.json", GUIConfig.class),
+            Map.entry("planet_upgrades.json", GUIConfig.class),
+            Map.entry("planet_history.json", GUIConfig.class),
+            Map.entry("planet_history_skill.json", GUIConfig.class),
+            Map.entry("pet_egg.json", GUIConfig.class),
+            Map.entry("player_pet_manage.json", GUIConfig.class),
+            Map.entry("player_pet_slots.json", GUIConfig.class),
+            Map.entry("planet_points.json", GUIConfig.class),
+            Map.entry("player_trade.json", PlayerTradeConfigGUI.class)
     );
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
@@ -32,9 +35,13 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "guis"),
-                GUIConfig.class,
-                DEFAULT_FILES,
+                DEFAULT_FILES.keySet(),
                 true
         );
+    }
+
+    @Override
+    public @NotNull Type getTypeFromFileName(@NotNull String key) {
+        return DEFAULT_FILES.get(key);
     }
 }
