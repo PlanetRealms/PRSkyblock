@@ -81,7 +81,6 @@ Before starting, ensure you have the following infrastructure ready:
 
   ```
   /swp clone-world <created-world-name> <start-world-name> mongodb
-
 ---
 
 ### 5. Set up Paper settings
