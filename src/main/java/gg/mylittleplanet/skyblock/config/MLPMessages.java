@@ -24,7 +24,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>("planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>("planet-creation-success");
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>("planet-template-not-found");
-    public static final ConfigProperty<String> PLANET_NO_COOP = new ConfigProperty<>("planet-no-coop");
     public static final ConfigProperty<String> PLANET_ALREADY_EXISTS = new ConfigProperty<>("planet-already-exists");
     public static final ConfigProperty<String> PLANET_NOT_YOUR_PLANET = new ConfigProperty<>("planet-not-your-planet");
     public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>("not-on-planet");
@@ -50,6 +49,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>("planet-join-success-notify-members");
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>("planet-leave-success");
     public static final ConfigProperty<String> PLANET_LEAVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-leave-notify-members");
+    public static final ConfigProperty<String> PLANET_LEAVE_OWNER = new ConfigProperty<>("planet-leave-owner");
     public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>("planet-player-not-member");
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>("planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>("planet-kick-success");
