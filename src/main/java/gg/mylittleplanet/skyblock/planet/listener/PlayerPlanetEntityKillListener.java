@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -46,6 +47,6 @@ public class PlayerPlanetEntityKillListener implements Listener {
                 PlanetPointsSourceType.ENTITY_KILLS,
                 new EntityKillsContext(config.points(), 1, mlpPlayer, entityType)
         );
-
+        mlpPlayer.getMomentumData().renewMomentum(MomentumActionType.SLAYING);
     }
 }

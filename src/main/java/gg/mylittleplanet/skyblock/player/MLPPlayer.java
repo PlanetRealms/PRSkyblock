@@ -18,6 +18,7 @@ import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessage
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.lost_items.LostItem;
 import gg.mylittleplanet.skyblock.player.lost_items.PlayerLostItemsConfig;
+import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -77,6 +78,7 @@ public class MLPPlayer {
     private transient final Object lostItemsLock = new Object();
     private @NotNull HashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets;
     private transient @Nullable PlayerPetInstance spawnedPet = null;
+    private @NotNull MomentumData momentumData;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -93,7 +95,9 @@ public class MLPPlayer {
         this.boosters = new HashSet<>();
         this.lostItems = new ArrayList<>();
         this.slottedPets = new HashMap<>();
+        this.momentumData = new MomentumData();
     }
+
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
         if (this.expiredItems.contains(item)) return;

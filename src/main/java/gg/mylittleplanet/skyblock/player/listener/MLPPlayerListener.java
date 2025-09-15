@@ -56,6 +56,7 @@ public class MLPPlayerListener implements Listener {
             playerManager.setPlayerName(mlpPlayer, playerName);
 
             new MLPPlayerJoinEvent(mlpPlayer).callEvent();
+            mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
 
             // check if player joined the network now or if he just switched servers
             if (playerManager.getOnlinePlayers(true).values().stream()

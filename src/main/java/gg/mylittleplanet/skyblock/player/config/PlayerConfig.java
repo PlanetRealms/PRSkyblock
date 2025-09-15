@@ -16,4 +16,5 @@ public class PlayerConfig extends ConfigPropertyClass {
     }
 
     public static final ConfigProperty<Integer> AFK_TIME_MILLIS = new ConfigProperty<>("afk-time-millis");
+    public static final ConfigProperty<Integer> MOMENTUM_TIMEOUT_MILLIS = new ConfigProperty<>("momentum-timeout-millis");
 }
