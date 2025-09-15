@@ -92,7 +92,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                 )
         );
 
-        final GUIConfig.GUIButton button = this.config.items().get("owner");
+        final GUIConfig.GUIButton button = this.config.getItems().get("owner");
         this.staticPane.addItem(new GuiItem(button.itemBuilder().clone()
                         .setMaterial("PLAYER_HEAD")
                         .setTagResolvers(
@@ -133,7 +133,7 @@ public class PlanetMembersGUI extends ConfigChestInventory {
                 )
         );
 
-        final GUIConfig.GUIButton button = this.config.items().get("member");
+        final GUIConfig.GUIButton button = this.config.getItems().get("member");
         return new GuiItem(button.itemBuilder().clone()
                 .setMaterial("PLAYER_HEAD")
                 .setTagResolvers(

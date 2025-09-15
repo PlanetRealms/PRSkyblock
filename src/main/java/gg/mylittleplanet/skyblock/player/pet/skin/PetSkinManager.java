@@ -7,6 +7,7 @@ import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.lang.reflect.Type;
 import java.util.List;
 
 public class PetSkinManager extends SavingDataFilesMapManager<String, PetSkin> {
@@ -17,9 +18,13 @@ public class PetSkinManager extends SavingDataFilesMapManager<String, PetSkin> {
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "pet/skins"),
-                PetSkin.class,
                 List.of("test_skin.json"),
                 false
         );
+    }
+
+    @Override
+    public @NotNull Type getTypeFromFileName(@NotNull String s) {
+        return PetSkin.class;
     }
 }

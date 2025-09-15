@@ -12,6 +12,8 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGeneratorInstance;
+import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
+import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
@@ -54,6 +56,7 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = new HashSet<>();
     private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = new HashSet<>();
     private final @NotNull Set<@NotNull Block> playerOwnedBlocks = new HashSet<>();
+    private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = new HashSet<>();
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -67,6 +70,7 @@ public class PlanetInstance {
 
         planetData.getPetEggs().forEach(this::spawnPetEgg);
         planetData.getOreGenerators().forEach(this::activateGenerator);
+        planetData.getSpawners().forEach(this::activateSpawner);
 
         this.playerOwnedBlocks.addAll(
                 this.getPlanetData().getPlayerOwnedBlocks().stream()
@@ -192,6 +196,11 @@ public class PlanetInstance {
         this.activeOreGenerators.add(instance);
     }
 
+    public void activateSpawner(@NotNull PlanetSpawner spawner) {
+        final PlanetSpawnerInstance instance = PlanetSpawnerInstance.newInstance(this, spawner);
+        this.activeSpawners.add(instance);
+    }
+
     public void addNewPetEgg(@NotNull PetEgg petEgg) {
         this.spawnPetEgg(petEgg);
 
@@ -206,6 +215,13 @@ public class PlanetInstance {
 
         final PlanetData planetData = this.getPlanetData();
         planetData.getOreGenerators().add(generator);
+    }
+
+    public void addNewSpawner(@NotNull PlanetSpawner planetSpawner) {
+        this.activateSpawner(planetSpawner);
+
+        final PlanetData planetData = this.getPlanetData();
+        planetData.getSpawners().add(planetSpawner);
     }
 
     public void addPlayerOwnedBlock(@NotNull Block block) {

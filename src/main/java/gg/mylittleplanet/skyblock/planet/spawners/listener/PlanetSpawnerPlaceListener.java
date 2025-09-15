@@ -1,0 +1,67 @@
+package gg.mylittleplanet.skyblock.planet.spawners.listener;
+
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
+import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
+import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
+import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypePDC;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import org.bukkit.World;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPListener
+public class PlanetSpawnerPlaceListener implements Listener {
+
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetSpawnerTypeManager planetSpawnerTypeManager = INSTANCE.getPlanetSpawnerTypeManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    public void onPlace(BlockPlaceEvent event) {
+        final ItemStack itemStack = event.getItemInHand();
+        final ItemMeta itemMeta = itemStack.getItemMeta();
+
+        final IPDCKey key = PlanetSpawnerTypePDC.INSTANCE;
+        if (!key.has(itemMeta)) return;
+
+        final PlanetSpawnerType type = this.planetSpawnerTypeManager.get(key.getString(itemMeta));
+        if (type == null) return;
+
+        final Player player = event.getPlayer();
+        final World playerWorld = player.getWorld();
+        final PlanetInstance planet = this.planetManager.getInstanceFromWorld(playerWorld.getName());
+        if (planet == null) {
+            player.sendMessage(ColorUtils.color(MLPMessages.CANNOT_PLACE_SPAWNER_HERE.get()));
+            event.setCancelled(true);
+            return;
+        }
+
+        final LocationData locationData = LocationData.fromBukkitLocation(event.getBlockPlaced().getLocation());
+
+        final PlanetSpawner planetSpawner = new PlanetSpawner(locationData, type.entityType(), 1, type.spawnCooldown());
+        planet.addNewSpawner(planetSpawner);
+
+        if (event.getBlockPlaced().getState() instanceof CreatureSpawner spawner) {
+            spawner.setSpawnedType(type.entityType());
+            spawner.update();
+        }
+
+        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_SPAWNER_PLACED.get()));
+        this.sounds.get("planet-spawner-placed").play(player);
+    }
+}

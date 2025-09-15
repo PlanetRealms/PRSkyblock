@@ -44,10 +44,12 @@ import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCo
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
+import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBoosterManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfigManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinTierManager;
@@ -151,6 +153,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private PetImplConfigManager petImplConfigManager;
     private PetSkinTierManager petSkinTierManager;
     private PetSkinManager petSkinManager;
+    private PlanetSpawnerTypeManager planetSpawnerTypeManager;
+    private MomentumBoosterManager momentumBoosterManager;
 
     @Override
     public void onLoad() {
@@ -303,6 +307,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.petImplConfigManager = new PetImplConfigManager(this, dataSavingManager, gson);
         this.petSkinTierManager = new PetSkinTierManager(this, dataSavingManager, gson);
         this.petSkinManager = new PetSkinManager(this, dataSavingManager, gson);
+        this.planetSpawnerTypeManager = new PlanetSpawnerTypeManager(this, dataSavingManager, gson);
+        this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -372,6 +378,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetSkillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
         this.planetOreGeneratorTypeManager.loadAction(true);
+        this.planetSpawnerTypeManager.loadAction(true);
+        this.momentumBoosterManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

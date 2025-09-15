@@ -188,5 +188,12 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> BONUS_POINTS_PURCHASED = new ConfigProperty<>("bonus-points-purchased");
     public static final ConfigProperty<String> TYPE_AMOUNT_POINTS_PURCHASE = new ConfigProperty<>("type-amount-points-purchase");
     public static final ConfigProperty<String> BONUS_POINTS_PURCHASE_NOTIFY = new ConfigProperty<>("bonus-points-purchase-notify");
+
+    public static final ConfigProperty<String> PLANET_SPAWNER_BROKEN = new ConfigProperty<>("planet-spawner-broken");
+    public static final ConfigProperty<String> CANNOT_STACK_ANOTHER_ENTITY = new ConfigProperty<>("cannot-stack-another-entity");
+    public static final ConfigProperty<String> MAX_SPAWNER_STACK_REACHED = new ConfigProperty<>("max-spawner-stack-reached");
+    public static final ConfigProperty<String> PLANET_SPAWNER_STACKED = new ConfigProperty<>("planet-spawner-stacked");
+    public static final ConfigProperty<String> CANNOT_PLACE_SPAWNER_HERE = new ConfigProperty<>("cannot-place-spawner-here");
+    public static final ConfigProperty<String> PLANET_SPAWNER_PLACED = new ConfigProperty<>("planet-spawner-placed");
 }
 

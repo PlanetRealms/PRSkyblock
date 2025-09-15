@@ -25,15 +25,15 @@ public abstract class ConfigChestInventory extends ChestGui {
     protected final @NotNull Mask mask;
 
     public ConfigChestInventory(@NotNull GUIConfig config, @NotNull TagResolver... resolvers) {
-        super(config.pattern().length, ComponentHolder.of(ColorUtils.color(config.title(), resolvers)));
+        super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle(), resolvers)));
         this.config = config;
-        this.patternPane = new PatternPane(0, 0, 9, this.getRows(), Pane.Priority.LOW, new Pattern(config.pattern()));
+        this.patternPane = new PatternPane(0, 0, 9, this.getRows(), Pane.Priority.LOW, new Pattern(config.getPattern()));
         final String[] maskArray = new String[this.getRows()];
 
         for (int i = 0; i < this.getRows(); i++) {
             final StringBuilder builder = new StringBuilder();
             for (int j = 0; j < 9; j++) {
-                builder.append(config.pattern()[i].charAt(j) != '0' ? "0" : "1");
+                builder.append(config.getPattern()[i].charAt(j) != '0' ? "0" : "1");
             }
 
             maskArray[i] = builder.toString();
@@ -103,7 +103,7 @@ public abstract class ConfigChestInventory extends ChestGui {
     protected void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        this.config.buttonMappings().forEach((key, value) ->
+        this.config.getButtonMappings().forEach((key, value) ->
                 this.patternPane.bindItem(
                         key,
                         new GuiItem(value.build())
@@ -133,7 +133,7 @@ public abstract class ConfigChestInventory extends ChestGui {
                              @NotNull String buttonName,
                              @NotNull TagResolver[] tagResolvers,
                              @NotNull Consumer<@NotNull InventoryClickEvent> consumer) {
-        final GUIConfig.GUIButton button = this.config.items().get(buttonName);
+        final GUIConfig.GUIButton button = this.config.getItems().get(buttonName);
         pane.addItem(new GuiItem(button.itemBuilder().clone()
                         .setTagResolvers(tagResolvers)
                         .builder()

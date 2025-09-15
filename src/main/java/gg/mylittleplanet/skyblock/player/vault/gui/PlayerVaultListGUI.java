@@ -41,7 +41,7 @@ public class PlayerVaultListGUI extends ConfigChestInventory {
                 .map(entry -> this.getVaultButton(entry.getKey(), entry.getValue()))
                 .forEach(vaultsPane::addItem);
 
-        final ConfigItemBuilder locked = this.config.items().get("locked").itemBuilder();
+        final ConfigItemBuilder locked = this.config.getItems().get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR"))
             this.lockedPane.fillWith(locked.clone()
                             .builder()
@@ -54,7 +54,7 @@ public class PlayerVaultListGUI extends ConfigChestInventory {
     }
 
     private GuiItem getVaultButton(int vaultNum, PlayerVault vault) {
-        return new GuiItem(this.config.items().get("vault").itemBuilder().clone()
+        return new GuiItem(this.config.getItems().get("vault").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 )

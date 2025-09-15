@@ -6,19 +6,17 @@ import gg.mylittleplanet.skyblock.planet.crops.CropData;
 import gg.mylittleplanet.skyblock.planet.crops.CropManager;
 import gg.mylittleplanet.skyblock.planet.crops.CustomCrop;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.event.PlanetCropGrowEvent;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
-import org.bukkit.block.Block;
-import org.bukkit.block.data.Ageable;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -61,7 +59,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
             final float chance = cropData.growthChance();
             final float finalChance = chance * (growthMultiplier + 1);
 
-            if (Math.random() <= finalChance)
+            if (Math.random() <= finalChance && new PlanetCropGrowEvent(this.planetInstance, entry).callEvent())
                 entry.setAge(entry.getAge() + 1);
         }
     }

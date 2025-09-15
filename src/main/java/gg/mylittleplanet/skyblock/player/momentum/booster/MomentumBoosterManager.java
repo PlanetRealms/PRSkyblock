@@ -1,0 +1,39 @@
+package gg.mylittleplanet.skyblock.player.momentum.booster;
+
+import com.google.common.reflect.TypeToken;
+import com.google.gson.Gson;
+import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
+import gg.mylittleplanet.toolkit.data.DataSavingManager;
+import gg.mylittleplanet.toolkit.data.SavingDataManager;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.util.List;
+
+public class MomentumBoosterManager extends SavingDataManager<MomentumBooster> {
+
+    public MomentumBoosterManager(@NotNull JavaPlugin plugin,
+                                  @NotNull DataSavingManager dataSavingManager,
+                                  @NotNull Gson gson) {
+        super(
+                plugin,
+                dataSavingManager,
+                gson,
+                new File(plugin.getDataFolder(), "player/momentum_boosters.json"),
+                new TypeToken<List<MomentumBooster>>() {}.getType()
+        );
+    }
+
+    public @Nullable MomentumBooster getMultiplier(@NotNull MomentumData momentumData) {
+        MomentumBooster highestMultiplier = null;
+        for (MomentumBooster booster : this.getSet()) {
+            final long time = (System.currentTimeMillis() - momentumData.getStartTimestamp()) / 1000L;
+            if (time > booster.requiredDuration())
+                highestMultiplier = booster;
+        }
+
+        return highestMultiplier;
+    }
+}

@@ -17,6 +17,8 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
+import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -79,14 +81,17 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             planet.removePlayerOwnedBlock(block);
             return;
         }
-      
+
+        final MomentumData momentumData = mlpPlayer.getMomentumData();
         final Material material = block.getType();
         final PlanetSkillSubtypeConfig config = skillManager.get(PlanetSkillType.MINING).subtypeConfigs().get(material.name());
-        if (config != null)
+        if (config != null) {
             planetData.addPoints(
                     PlanetPointsSourceType.BLOCKS_BROKEN,
                     new BlocksBrokenContext(config.points(), 1, mlpPlayer, material)
             );
+            momentumData.renewMomentum(MomentumActionType.MINING);
+        }
 
 
         final PlanetSkillSubtypeConfig cropConfig = skillManager.get(PlanetSkillType.FARMING).subtypeConfigs().get(material.name());
@@ -98,5 +103,6 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                 PlanetPointsSourceType.CROPS_FARMED,
                 new CropsFarmedContext(cropConfig.points(), 1, mlpPlayer, material)
         );
+        momentumData.renewMomentum(MomentumActionType.FARMING);
     }
 }
