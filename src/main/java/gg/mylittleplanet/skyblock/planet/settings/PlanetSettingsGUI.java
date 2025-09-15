@@ -65,15 +65,12 @@ public class PlanetSettingsGUI extends ConfigChestInventory {
 
     public void reload() {
         this.settingsPane.clear();
+        this.fill();
         this.update();
     }
 
     @Override
     protected void fill() {
-        this.setSettingButtons();
-    }
-
-    private void setSettingButtons() {
         settingsConfigManager.getSorted().forEach((settingImpl, config) -> {
             final AbstractSetting<?> setting = getPlanetData(planetId).getSettings().getSetting(settingImpl);
 

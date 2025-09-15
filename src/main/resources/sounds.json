@@ -39,11 +39,6 @@
     "volume": 0.8,
     "pitch": 0.7
   },
-  "planet-no-coop": {
-    "sound": "minecraft:entity.villager.no",
-    "volume": 0.6,
-    "pitch": 1.0
-  },
   "planet-already-exists": {
     "sound": "minecraft:block.note_block.bass",
     "volume": 0.7,
@@ -678,5 +673,9 @@
     "sound": "minecraft:block.anvil.use",
     "volume": 1.0,
     "pitch": 0.8
+  "planet-leave-owner": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }

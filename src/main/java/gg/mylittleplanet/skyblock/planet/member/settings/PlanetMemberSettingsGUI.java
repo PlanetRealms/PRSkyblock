@@ -81,6 +81,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestInventory {
 
     public void reload() {
         this.settingsPane.clear();
+        this.fill();
         this.update();
     }
 
