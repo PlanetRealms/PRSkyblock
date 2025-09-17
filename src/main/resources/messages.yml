@@ -165,6 +165,8 @@ player-lost-items-not-empty-notify: "<yellow>You have <item_count> lost items. Y
 
 shop-name-invalid: "<red><shop_name> not found!"
 
+player-spawn-tp: "<green>You have been teleported to the spawn!"
+
 auction-type-filter: "<yellow>Type to filter items."
 auction-no-items-to-claim: "<red>No items available to claim!"
 auction-inventory-full: "<red>Your inventory is full!"

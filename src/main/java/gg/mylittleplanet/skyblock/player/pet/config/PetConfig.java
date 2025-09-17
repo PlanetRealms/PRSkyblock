@@ -24,7 +24,7 @@ public class PetConfig extends ConfigPropertyClass {
     }
 
     public static class Egg {
-        public static final ConfigProperty<BehaviourItem> ITEM = new ConfigProperty<>(config ->
+        public static final ConfigProperty<BehaviourItem> ITEM = new ConfigProperty<>("egg.item", config ->
                 BehaviourItem.builder(
                                 "pet_egg",
                                 new ConfigItemBuilder(config.getConfigurationSection("egg.item"))

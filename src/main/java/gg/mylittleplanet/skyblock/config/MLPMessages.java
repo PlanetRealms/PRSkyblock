@@ -60,6 +60,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_NO_LOCATION = new ConfigProperty<>("player-tpoffline-no-location");
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_SENDER = new ConfigProperty<>("player-tpoffline-sender");
 
+    public static final ConfigProperty<String> PLAYER_SPAWN_TP = new ConfigProperty<>("player-spawn-tp");
+
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>("unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>("planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>("planet-creation-success");

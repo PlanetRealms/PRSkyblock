@@ -843,5 +843,10 @@
     "sound": "minecraft:block.wooden_door.open",
     "volume": 1.0,
     "pitch": 1.0
+  },
+  "player-spawn-tp": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.4
   }
 }

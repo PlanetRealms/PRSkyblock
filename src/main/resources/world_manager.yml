@@ -9,9 +9,14 @@ mongodb:
   uri: ''
 
 spawn-world-name: "world"
-
-non-planet-world-names:
-  "world"
+spawn-location:
+  ==: org.bukkit.Location
+  world: world
+  x: 16.438565011088773
+  y: 50.0
+  z: 51.464712321624354
+  pitch: -2.863592
+  yaw: 103.41409
 
 template-world-names:
   - "template_world"

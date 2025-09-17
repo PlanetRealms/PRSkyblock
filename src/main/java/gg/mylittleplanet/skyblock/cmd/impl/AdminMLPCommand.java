@@ -64,7 +64,7 @@ public class AdminMLPCommand extends CommandAPICommand {
                         .executes((sender, args) -> {
                             sender.sendMessage(ColorUtils.color(
                                     "<yellow>Planets: " + INSTANCE.getPlanetManager().getKeys().size() + "<newline>" +
-                                            "<yellow>Worlds loaded: " + Bukkit.getWorlds()
+                                            "<yellow>Worlds loaded: " + Bukkit.getWorlds().size()
                             ));
                         })
                 );
