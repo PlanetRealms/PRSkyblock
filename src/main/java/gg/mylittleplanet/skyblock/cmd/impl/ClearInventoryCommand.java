@@ -2,11 +2,17 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 @MLPCommand
 public class ClearInventoryCommand extends CommandAPICommand {
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public ClearInventoryCommand() {
         super("clearinventory");
@@ -22,10 +28,20 @@ public class ClearInventoryCommand extends CommandAPICommand {
                     target.getInventory().clear();
 
                     if (target.equals(sender)) {
-                        sender.sendMessage("Your inventory has been cleared.");
+                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_CLEARINVENTORY.get()));
+                        sounds.get("player-clearinventory").play(sender);
                     } else {
-                        sender.sendMessage("You have cleared " + target.getName() + "'s inventory.");
-                        target.sendMessage("Your inventory has been cleared by " + sender.getName() + ".");
+                        sender.sendMessage(ColorUtils.color(
+                                MLPMessages.PLAYER_CLEARINVENTORY_SENDER.get(),
+                                Placeholder.parsed("player", target.getName())
+                        ));
+                        sounds.get("player-clearinventory-sender").play(sender);
+
+                        target.sendMessage(ColorUtils.color(
+                                MLPMessages.PLAYER_CLEARINVENTORY_RECIPIENT.get(),
+                                Placeholder.parsed("player", sender.getName())
+                        ));
+                        sounds.get("player-clearinventory-recipient").play(target);
                     }
                 });
     }

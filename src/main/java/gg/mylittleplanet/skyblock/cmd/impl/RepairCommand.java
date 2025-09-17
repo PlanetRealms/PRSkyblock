@@ -3,7 +3,12 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 
@@ -11,6 +16,7 @@ import java.util.Arrays;
 
 @MLPCommand
 public class RepairCommand extends CommandAPICommand {
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public RepairCommand() {
         super("repair");
@@ -18,8 +24,7 @@ public class RepairCommand extends CommandAPICommand {
         this.withPermission("mlp.command.repair")
                 .withAliases("fix")
                 .withArguments(
-                        new MultiLiteralArgument("item", "hand", "all")
-                                .setOptional(true),
+                        new MultiLiteralArgument("item", "hand", "all"),
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.repair")
                                 .executesPlayer((sender, args) -> {
@@ -32,8 +37,11 @@ public class RepairCommand extends CommandAPICommand {
                                                     : target.getInventory().getItemInOffHand();
 
                                             if (itemStack.isEmpty()) {
-                                                // FIXME play sound and make configurable
-                                                sender.sendMessage("§cThe target player must be holding an item to repair it.");
+                                                sender.sendMessage(ColorUtils.color(
+                                                        MLPMessages.PLAYER_REPAIR_HAND_TARGET_NO_ITEM.get(),
+                                                        Placeholder.parsed("player", target.getName())
+                                                ));
+                                                sounds.get("player-repair-hand-target-no-item").play(sender);
                                                 return;
                                             }
 
@@ -43,9 +51,17 @@ public class RepairCommand extends CommandAPICommand {
                                                 .forEach(this::repairItem);
                                     }
 
-                                    // FIXME play sound and make configurable
-                                    target.sendMessage("§aYour item(s) have been repaired by " + sender.getName() + ".");
-                                    sender.sendMessage("§aYou have repaired " + target.getName() + "'s item(s).");
+                                    target.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLAYER_REPAIR_RECIPIENT.get(),
+                                            Placeholder.parsed("player", sender.getName())
+                                    ));
+                                    sounds.get("player-repair-recipient").play(target);
+
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLAYER_REPAIR_SENDER.get(),
+                                            Placeholder.parsed("player", target.getName())
+                                    ));
+                                    sounds.get("player-repair-sender").play(sender);
                                 })
                 )
                 .executesPlayer((sender, args) -> {
@@ -57,8 +73,8 @@ public class RepairCommand extends CommandAPICommand {
                                     : sender.getInventory().getItemInOffHand();
 
                             if (itemStack.isEmpty()) {
-                                // FIXME play sound and make configurable
-                                sender.sendMessage("§cYou must be holding an item to repair it.");
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
+                                sounds.get("player-repair-hand-no-item").play(sender);
                                 return;
                             }
 
@@ -68,8 +84,8 @@ public class RepairCommand extends CommandAPICommand {
                                 .forEach(this::repairItem);
                     }
 
-                    // FIXME play sound and make configurable
-                    sender.sendMessage("§aYour item(s) have been repaired.");
+                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
+                    sounds.get("player-repair").play(sender);
                 });
     }
 

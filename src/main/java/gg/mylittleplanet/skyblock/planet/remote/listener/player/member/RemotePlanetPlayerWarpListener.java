@@ -35,8 +35,8 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
 
     // waiting for the player to actually join the server
     private final Cache<UUID, UUID> playerJoinCache = CacheBuilder.newBuilder()
-            .maximumSize(100)
-            .expireAfterAccess(Duration.ofSeconds(30))
+            .maximumSize(250)
+            .expireAfterAccess(Duration.ofSeconds(20))
             .build();
 
     @Override

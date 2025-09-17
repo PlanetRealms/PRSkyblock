@@ -20,6 +20,46 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> POSITIVE_NUMBER = new ConfigProperty<>("positive-number");
     public static final ConfigProperty<String> NOT_VALID_NUMBER = new ConfigProperty<>("not-valid-number");
 
+    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET = new ConfigProperty<>("player-walk-speed-set");
+    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_SENDER = new ConfigProperty<>("player-walk-speed-set-sender");
+    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_RECIPIENT = new ConfigProperty<>("player-walk-speed-set-recipient");
+
+    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET = new ConfigProperty<>("player-fly-speed-set");
+    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_SENDER = new ConfigProperty<>("player-fly-speed-set-sender");
+    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_RECIPIENT = new ConfigProperty<>("player-fly-speed-set-recipient");
+
+    public static final ConfigProperty<String> PLAYER_FLY_ON = new ConfigProperty<>("player-fly-on");
+    public static final ConfigProperty<String> PLAYER_FLY_OFF = new ConfigProperty<>("player-fly-off");
+    public static final ConfigProperty<String> PLAYER_FLY_ON_SENDER = new ConfigProperty<>("player-fly-on-sender");
+    public static final ConfigProperty<String> PLAYER_FLY_OFF_SENDER = new ConfigProperty<>("player-fly-off-sender");
+    public static final ConfigProperty<String> PLAYER_FLY_ON_RECIPIENT = new ConfigProperty<>("player-fly-on-recipient");
+    public static final ConfigProperty<String> PLAYER_FLY_OFF_RECIPIENT = new ConfigProperty<>("player-fly-off-recipient");
+
+    public static final ConfigProperty<String> PLAYER_CLEARINVENTORY = new ConfigProperty<>("player-clearinventory");
+    public static final ConfigProperty<String> PLAYER_CLEARINVENTORY_SENDER = new ConfigProperty<>("player-clearinventory-sender");
+    public static final ConfigProperty<String> PLAYER_CLEARINVENTORY_RECIPIENT = new ConfigProperty<>("player-clearinventory-recipient");
+
+    public static final ConfigProperty<String> PLAYER_HEAL = new ConfigProperty<>("player-heal");
+    public static final ConfigProperty<String> PLAYER_HEAL_SENDER = new ConfigProperty<>("player-heal-sender");
+    public static final ConfigProperty<String> PLAYER_HEAL_RECIPIENT = new ConfigProperty<>("player-heal-recipient");
+
+    public static final ConfigProperty<String> PLAYER_FEED = new ConfigProperty<>("player-feed");
+    public static final ConfigProperty<String> PLAYER_FEED_SENDER = new ConfigProperty<>("player-feed-sender");
+    public static final ConfigProperty<String> PLAYER_FEED_RECIPIENT = new ConfigProperty<>("player-feed-recipient");
+
+    public static final ConfigProperty<String> PLAYER_GAMEMODE_SET = new ConfigProperty<>("player-gamemode-set");
+    public static final ConfigProperty<String> PLAYER_GAMEMODE_SET_SENDER = new ConfigProperty<>("player-gamemode-set-sender");
+    public static final ConfigProperty<String> PLAYER_GAMEMODE_SET_RECIPIENT = new ConfigProperty<>("player-gamemode-set-recipient");
+
+    public static final ConfigProperty<String> PLAYER_REPAIR_HAND_NO_ITEM = new ConfigProperty<>("player-repair-hand-no-item");
+    public static final ConfigProperty<String> PLAYER_REPAIR_HAND_TARGET_NO_ITEM = new ConfigProperty<>("player-repair-hand-target-no-item");
+    public static final ConfigProperty<String> PLAYER_REPAIR_RECIPIENT = new ConfigProperty<>("player-repair-recipient");
+    public static final ConfigProperty<String> PLAYER_REPAIR_SENDER = new ConfigProperty<>("player-repair-sender");
+    public static final ConfigProperty<String> PLAYER_REPAIR = new ConfigProperty<>("player-repair");
+
+    public static final ConfigProperty<String> PLAYER_TPOFFLINE_NO_LOCATION = new ConfigProperty<>("player-tpoffline-no-location");
+    public static final ConfigProperty<String> PLAYER_TPOFFLINE_SENDER = new ConfigProperty<>("player-tpoffline-sender");
+
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>("unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>("planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>("planet-creation-success");

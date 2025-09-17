@@ -80,7 +80,6 @@ public class MLPPlayer {
     private @NotNull HashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets;
     private transient @Nullable PlayerPetInstance spawnedPet = null;
     private @NotNull MomentumData momentumData;
-    // FIXME actually set this
     private @Nullable LocationData lastSeenLocation;
 
     public MLPPlayer(@NotNull UUID playerId) {

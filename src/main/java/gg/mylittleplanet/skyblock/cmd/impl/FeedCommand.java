@@ -2,11 +2,17 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 @MLPCommand
 public class FeedCommand extends CommandAPICommand {
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public FeedCommand() {
         super("feed");
@@ -16,18 +22,29 @@ public class FeedCommand extends CommandAPICommand {
                 .executesPlayer((sender, args) -> {
                     sender.setFoodLevel(20);
                     sender.setSaturation(20f);
-                    // FIXME add sound and make configurable
-                    sender.sendMessage("You have been fed.");
+
+                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_FEED.get()));
+                    sounds.get("player-feed").play(sender);
                 })
                 .withArguments(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.feed")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);
+
                             target.setFoodLevel(20);
                             target.setSaturation(20f);
-                            // FIXME add sound and make configurable
-                            target.sendMessage("You have been fed by " + sender.getName() + ".");
-                            sender.sendMessage("You have fed " + target.getName() + ".");
+
+                            target.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_FEED_RECIPIENT.get(),
+                                    Placeholder.parsed("player", sender.getName())
+                            ));
+                            sounds.get("player-feed-recipient").play(target);
+
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_FEED_SENDER.get(),
+                                    Placeholder.parsed("player", target.getName())
+                            ));
+                            sounds.get("player-feed-sender").play(sender);
                         })
                 );
     }

@@ -10,11 +10,14 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
@@ -28,6 +31,7 @@ public class TPOfflineCommand extends CommandAPICommand {
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final RemotePlayerManager remotePlayerManager = INSTANCE.getRemotePlayerManager();
 
     public TPOfflineCommand() {
         super("tpoffline");
@@ -39,7 +43,9 @@ public class TPOfflineCommand extends CommandAPICommand {
                     final String targetName = args.getUnchecked(0);
                     final UUID targetId = playerManager.getPlayerIdByName(targetName);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    System.out.println("1");
+                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                        System.out.println("2");
                         final RemotePlayerData playerData = playerManager.getRemotePlayerData(targetId, true);
                         if (playerData == null) {
                             sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLAYER.get()));
@@ -47,24 +53,36 @@ public class TPOfflineCommand extends CommandAPICommand {
                             return;
                         }
 
+                        System.out.println("3");
+
                         final LocationData lastLoc = playerData.getLastLocation();
                         if (lastLoc == null) {
-                            // FIXME add sound and msg that there is no last known location
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_TPOFFLINE_NO_LOCATION.get(),
+                                    Placeholder.parsed("player", targetName)
+                            ));
+                            sounds.get("player-tpoffline-no-location").play(sender);
                             return;
                         }
 
+                        System.out.println("4");
+
+                        // this need to make sure that either the planet is loaded (locally or remotely)
+                        // or needs to preload the planet here
                         if (planetWorldManager.isPlanetWorld(lastLoc.worldName())) {
                             final UUID planetId = playerData.getPlanetId();
                             if (planetManager.has(planetId)) {
                                 // planet is loaded here
                                 sender.teleportAsync(lastLoc.toBukkitLocation());
+                                this.sendMsg(sender, targetName);
                                 return;
                             }
 
                             final String remoteServer = remotePlanetManager.getServerByPlanetId(planetId);
                             if (remoteServer != null) {
-                                // need to go to another server
-                                // FIXME I need to move the player to the other server and them TP them after they are there
+                                // need to tp to another server
+                                this.sendMsg(sender, targetName);
+                                remotePlayerManager.teleportToRemoteLocation(remoteServer, sender, lastLoc);
                                 return;
                             } else {
                                 // need to load it here
@@ -79,11 +97,26 @@ public class TPOfflineCommand extends CommandAPICommand {
                                                 return;
                                             }
                                             sender.teleportAsync(lastLoc.toBukkitLocation());
+                                            this.sendMsg(sender, targetName);
+                                        })
+                                        .exceptionally(ex -> {
+                                            ErrorLog.unexpectedError(sender, "Failed to load planet for teleporting to " + targetName, ex);
+                                            return null;
                                         });
                                 return;
                             }
                         }
+
+                        sender.teleportAsync(lastLoc.toBukkitLocation());
+                        this.sendMsg(sender, targetName);
                     }));
                 });
+    }
+
+    private void sendMsg(Player sender, String targetName) {
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_TPOFFLINE_SENDER.get(),
+                Placeholder.parsed("player", targetName)
+        ));
     }
 }

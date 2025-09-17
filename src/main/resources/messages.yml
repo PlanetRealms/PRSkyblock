@@ -3,6 +3,46 @@ unexpected-error: "<red>An unexpected error occurred! Please try again later or 
 positive-number: "<red>Please enter a positive number!"
 not-valid-number: "<red><input> is not a valid number! Please enter a valid number."
 
+player-walkspeed-set: "<green>Your walk speed has been set to <speed>!"
+player-walkspeed-set-sender: "<green><player>'s walk speed has been set to <speed>!"
+player-walkspeed-set-recipient: "<green>Your walk speed has been set to <speed> by <player>!"
+
+player-flyspeed-set: "<green>Your walk speed has been set to <speed>!"
+player-flyspeed-set-sender: "<green><player>'s walk speed has been set to <speed>!"
+player-flyspeed-set-recipient: "<green>Your walk speed has been set to <speed> by <player>!"
+
+player-fly-on: "<green>You can now fly!"
+player-fly-off: "<green>You can no longer fly!"
+player-fly-on-sender: "<green><player> can now fly!"
+player-fly-off-sender: "<green><player> can no longer fly!"
+player-fly-on-recipient: "<green>You can now fly by <player>!"
+player-fly-off-recipient: "<green>You can no longer fly by <player>!"
+
+player-clearinventory: "<green>Your inventory has been cleared!"
+player-clearinventory-sender: "<green><player>'s inventory has been cleared!"
+player-clearinventory-recipient: "<green>Your inventory has been cleared by <player>!"
+
+player-heal: "<green>You have been healed!"
+player-heal-sender: "<green><player> has been healed!"
+player-heal-recipient: "<green>You have been healed by <player>!"
+
+player-feed: "<green>You have been fed!"
+player-feed-sender: "<green><player> has been fed!"
+player-feed-recipient: "<green>You have been fed by <player>!"
+
+player-gamemode-set: "<green>Your game mode has been set to <gamemode>!"
+player-gamemode-set-sender: "<green><player>'s game mode has been set to <gamemode>!"
+player-gamemode-set-recipient: "<green>Your game mode has been set to <gamemode> by <player>!"
+
+player-repair-hand-no-item: "<red>You are not holding any item!"
+player-repair-hand-target-no-item: "<red><player> is not holding any item!"
+player-repair-recipient: "<green>Item(s) have been repaired by <player>!"
+player-repair-sender: "<green>You have repaired item(s) for <player>!"
+player-repair: "<green>Your item(s) have been repaired!"
+
+player-tpoffline-no-location: "<red><player> does not have a saved location!"
+player-tpoffline-sender: "<green>You have been teleported to <player> 's last known location!"
+
 unknown-planet: "<red>Unknown planet! Please make sure to check the correct planet name."
 planet-not-created: "<red>You do not have a planet created yet! Make sure to create one first."
 planet-creation-success: "<green>Your planet has been successfully created! You can now start building and exploring."

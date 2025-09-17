@@ -3,10 +3,16 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 @MLPCommand
 public class WalkSpeedCommand extends CommandAPICommand {
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public WalkSpeedCommand() {
         super("walkspeed");
@@ -21,17 +27,32 @@ public class WalkSpeedCommand extends CommandAPICommand {
                                     final float walkSpeed = getRealWalkSpeed(speed);
                                     final var target = args.getByClass(1, org.bukkit.entity.Player.class);
                                     target.setWalkSpeed(walkSpeed);
-                                    // FIXME add sound and make configurable
-                                    target.sendMessage("Your walk speed has been set to " + speed + " (" + walkSpeed + ") by " + sender.getName() + ".");
-                                    sender.sendMessage("You have set " + target.getName() + "'s walk speed to " + speed + " (" + walkSpeed + ").");
+
+                                    target.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLAYER_WALKSPEED_SET_RECIPIENT.get(),
+                                            Placeholder.parsed("speed", String.valueOf(speed)),
+                                            Placeholder.parsed("player", sender.getName())
+                                    ));
+                                    sounds.get("player-walkspeed-set-recipient").play(target);
+
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLAYER_WALKSPEED_SET_SENDER.get(),
+                                            Placeholder.parsed("speed", String.valueOf(speed)),
+                                            Placeholder.parsed("player", target.getName())
+                                    ));
+                                    sounds.get("player-walkspeed-set-sender").play(target);
                                 })
                 )
                 .executesPlayer((sender, args) -> {
                     final int speed = args.getByClass(0, Integer.class);
                     final float walkSpeed = getRealWalkSpeed(speed);
                     sender.setWalkSpeed(walkSpeed);
-                    // FIXME add sound and make configurable
-                    sender.sendMessage("Walk speed set to " + speed + " (" + walkSpeed + ")");
+
+                    sender.sendMessage(ColorUtils.color(
+                            MLPMessages.PLAYER_WALKSPEED_SET.get(),
+                            Placeholder.parsed("speed", String.valueOf(speed))
+                    ));
+                    sounds.get("player-walkspeed-set").play(sender);
                 });
     }
 
