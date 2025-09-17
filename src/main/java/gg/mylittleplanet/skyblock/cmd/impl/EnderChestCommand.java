@@ -18,6 +18,7 @@ public class EnderChestCommand extends CommandAPICommand {
                 .withAliases("ec")
                 .executesPlayer((sender, args) -> {
                     sender.openInventory(sender.getEnderChest());
+                    sounds.get("player-enderchest").play(sender);
                 })
                 .withArguments(new PlayerArgument("player")
                         .setOptional(true)
@@ -26,7 +27,6 @@ public class EnderChestCommand extends CommandAPICommand {
                             final var target = args.getByClass(0, Player.class);
 
                             sender.openInventory(target.getEnderChest());
-
                             sounds.get("player-enderchest").play(sender);
                         })
                 );
