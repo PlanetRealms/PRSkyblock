@@ -9,6 +9,9 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
+
+import java.util.Optional;
 
 @MLPCommand
 public class SpawnCommand extends CommandAPICommand {
@@ -28,12 +31,22 @@ public class SpawnCommand extends CommandAPICommand {
                                 new LocationArgument("location")
                                         .setOptional(true)
                         )
-                        .executesPlayer((sender, args) -> {
-                            final Location location = args.getOrDefaultUnchecked(0, sender.getLocation());
+                        .executes((sender, args) -> {
+                            final Optional<Location> argLoc = args.getOptionalUnchecked(0);
+                            Location loc;
+                            if (!argLoc.isEmpty())
+                                loc = argLoc.get();
+                            else {
+                                if (sender instanceof Player player)
+                                    loc = player.getLocation();
+                                else {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_COMMAND_ONLY.get()));
+                                    return;
+                                }
+                            }
 
-                            WorldManagerConfig.SPAWN_LOCATION.set(location);
-
-                            // FIXME add sound and msg
+                            WorldManagerConfig.SPAWN_LOCATION.set(loc);
+                            sender.sendMessage(ColorUtils.color(MLPMessages.SPAWN_SET.get()));
                         })
                 );
     }
