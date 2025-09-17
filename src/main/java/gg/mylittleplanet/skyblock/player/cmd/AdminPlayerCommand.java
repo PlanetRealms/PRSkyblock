@@ -45,7 +45,7 @@ public class AdminPlayerCommand extends CommandAPICommand {
     public AdminPlayerCommand() {
         super("adminplayer");
 
-        final CommandAPICommand command = this.withPermission("mlp.admin.command.player")
+        final CommandAPICommand command = this.withPermission("mlp.admin.command.adminplayer")
                 .withSubcommand(new CommandAPICommand("purge")
                         .withArguments(new KnownPlayerNameArgument("player"))
                         .executes((sender, args) -> {

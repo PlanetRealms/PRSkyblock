@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.cmd;
+package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
