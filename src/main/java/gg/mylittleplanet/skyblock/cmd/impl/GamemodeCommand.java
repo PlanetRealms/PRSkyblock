@@ -18,6 +18,7 @@ public class GamemodeCommand extends CommandAPICommand {
 
         this.withAliases("gms", "gma", "gmsp", "creative", "survival", "adventure", "spectator", "spec")
                 .withPermission("mlp.admin.command.gamemode")
+                // FIXME doesn't work!
                 .executesPlayer((sender, args) -> {
                     System.out.println("Full input = " + args.fullInput());
                     final String cmd = args.fullInput().split(" ")[0].toLowerCase().substring(1); // remove leading /
@@ -36,6 +37,7 @@ public class GamemodeCommand extends CommandAPICommand {
                     sounds.get("player-gamemode-set").play(sender);
                 })
                 .withArguments(new PlayerArgument("player")
+                        .setOptional(true)
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, org.bukkit.entity.Player.class);
                             System.out.println("Full input = " + args.fullInput());

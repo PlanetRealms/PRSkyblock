@@ -26,6 +26,7 @@ public class HealCommand extends CommandAPICommand {
                     sounds.get("player-heal").play(sender);
                 })
                 .withArguments(new PlayerArgument("player")
+                        .setOptional(true)
                         .withPermission("mlp.admin.command.feed")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);

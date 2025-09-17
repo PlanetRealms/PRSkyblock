@@ -20,13 +20,13 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> POSITIVE_NUMBER = new ConfigProperty<>("positive-number");
     public static final ConfigProperty<String> NOT_VALID_NUMBER = new ConfigProperty<>("not-valid-number");
 
-    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET = new ConfigProperty<>("player-walk-speed-set");
-    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_SENDER = new ConfigProperty<>("player-walk-speed-set-sender");
-    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_RECIPIENT = new ConfigProperty<>("player-walk-speed-set-recipient");
+    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET = new ConfigProperty<>("player-walkspeed-set");
+    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_SENDER = new ConfigProperty<>("player-walkspeed-set-sender");
+    public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_RECIPIENT = new ConfigProperty<>("player-walkspeed-set-recipient");
 
-    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET = new ConfigProperty<>("player-fly-speed-set");
-    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_SENDER = new ConfigProperty<>("player-fly-speed-set-sender");
-    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_RECIPIENT = new ConfigProperty<>("player-fly-speed-set-recipient");
+    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET = new ConfigProperty<>("player-flyspeed-set");
+    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_SENDER = new ConfigProperty<>("player-flyspeed-set-sender");
+    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_RECIPIENT = new ConfigProperty<>("playerfly-speed-set-recipient");
 
     public static final ConfigProperty<String> PLAYER_FLY_ON = new ConfigProperty<>("player-fly-on");
     public static final ConfigProperty<String> PLAYER_FLY_OFF = new ConfigProperty<>("player-fly-off");

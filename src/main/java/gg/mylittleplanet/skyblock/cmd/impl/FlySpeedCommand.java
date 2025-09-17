@@ -22,6 +22,7 @@ public class FlySpeedCommand extends CommandAPICommand {
                 .withArguments(
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")
+                                .setOptional(true)
                                 .withPermission("mlp.admin.command.flyspeed")
                                 .executesPlayer((sender, args) -> {
                                     final int speed = args.getByClass(0, Integer.class);

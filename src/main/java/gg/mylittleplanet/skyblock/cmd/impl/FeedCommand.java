@@ -27,6 +27,7 @@ public class FeedCommand extends CommandAPICommand {
                     sounds.get("player-feed").play(sender);
                 })
                 .withArguments(new PlayerArgument("player")
+                        .setOptional(true)
                         .withPermission("mlp.admin.command.feed")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);

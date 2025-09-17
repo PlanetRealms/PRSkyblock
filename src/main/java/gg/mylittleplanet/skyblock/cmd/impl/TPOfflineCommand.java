@@ -43,17 +43,13 @@ public class TPOfflineCommand extends CommandAPICommand {
                     final String targetName = args.getUnchecked(0);
                     final UUID targetId = playerManager.getPlayerIdByName(targetName);
 
-                    System.out.println("1");
                     taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                        System.out.println("2");
                         final RemotePlayerData playerData = playerManager.getRemotePlayerData(targetId, true);
                         if (playerData == null) {
                             sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLAYER.get()));
                             sounds.get("unknown-player").play(sender);
                             return;
                         }
-
-                        System.out.println("3");
 
                         final LocationData lastLoc = playerData.getLastLocation();
                         if (lastLoc == null) {
@@ -64,8 +60,6 @@ public class TPOfflineCommand extends CommandAPICommand {
                             sounds.get("player-tpoffline-no-location").play(sender);
                             return;
                         }
-
-                        System.out.println("4");
 
                         // this need to make sure that either the planet is loaded (locally or remotely)
                         // or needs to preload the planet here
@@ -86,6 +80,7 @@ public class TPOfflineCommand extends CommandAPICommand {
                                 return;
                             } else {
                                 // need to load it here
+                                // FIXME this never shutdown the planet. I need some heartbeat system to unload unused planets
                                 planetManager.resolveLocalPlanetInstanceAsync(planetId)
                                         .thenAccept(planetInstance -> {
                                             if (planetInstance == null) {

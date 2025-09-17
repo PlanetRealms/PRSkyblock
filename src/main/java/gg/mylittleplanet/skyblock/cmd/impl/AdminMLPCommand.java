@@ -16,6 +16,7 @@ import gg.mylittleplanet.skyblock.player.vault.config.PlayerVaultConfig;
 import gg.mylittleplanet.skyblock.trade.config.TradeConfig;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import org.bukkit.Bukkit;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -57,6 +58,14 @@ public class AdminMLPCommand extends CommandAPICommand {
                             WorldManagerConfig.INSTANCE.reload();
 
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
+                        })
+                )
+                .withSubcommand(new CommandAPICommand("info")
+                        .executes((sender, args) -> {
+                            sender.sendMessage(ColorUtils.color(
+                                    "<yellow>Planets: " + INSTANCE.getPlanetManager().getKeys().size() + "<newline>" +
+                                            "<yellow>Worlds loaded: " + Bukkit.getWorlds()
+                            ));
                         })
                 );
     }

@@ -20,6 +20,7 @@ public class EnderChestCommand extends CommandAPICommand {
                     sender.openInventory(sender.getEnderChest());
                 })
                 .withArguments(new PlayerArgument("player")
+                        .setOptional(true)
                         .withPermission("mlp.admin.command.enderchest")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);

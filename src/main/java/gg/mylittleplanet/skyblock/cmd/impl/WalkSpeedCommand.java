@@ -21,6 +21,7 @@ public class WalkSpeedCommand extends CommandAPICommand {
                 .withArguments(
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")
+                                .setOptional(true)
                                 .withPermission("mlp.admin.command.walkspeed")
                                 .executesPlayer((sender, args) -> {
                                     final int speed = args.getByClass(0, Integer.class);

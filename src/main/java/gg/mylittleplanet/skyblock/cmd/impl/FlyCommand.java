@@ -19,6 +19,7 @@ public class FlyCommand extends CommandAPICommand {
 
         this.withPermission("mlp.command.fly")
                 .withArguments(new PlayerArgument("player")
+                        .setOptional(true)
                         .withPermission("mlp.admin.command.fly")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);

@@ -26,6 +26,7 @@ public class RepairCommand extends CommandAPICommand {
                 .withArguments(
                         new MultiLiteralArgument("item", "hand", "all"),
                         new PlayerArgument("player")
+                                .setOptional(true)
                                 .withPermission("mlp.admin.command.repair")
                                 .executesPlayer((sender, args) -> {
                                     final String type = args.getOrDefaultUnchecked(0, "hand");
