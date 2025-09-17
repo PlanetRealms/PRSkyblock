@@ -22,7 +22,7 @@ public class SpawnCommand extends CommandAPICommand {
 
         this.executesPlayer((sender, args) -> {
                     sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
-                    sounds.get("spawn-tp").play(sender);
+                    sounds.get("player-spawn-tp").play(sender);
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_SPAWN_TP.get()));
                 })
                 .withSubcommand(new CommandAPICommand("set")
