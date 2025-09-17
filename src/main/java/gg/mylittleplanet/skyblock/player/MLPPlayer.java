@@ -24,6 +24,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import lombok.*;
@@ -79,6 +80,7 @@ public class MLPPlayer {
     private @NotNull HashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets;
     private transient @Nullable PlayerPetInstance spawnedPet = null;
     private @NotNull MomentumData momentumData;
+    private @Nullable LocationData lastSeenLocation;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -96,6 +98,7 @@ public class MLPPlayer {
         this.lostItems = new ArrayList<>();
         this.slottedPets = new HashMap<>();
         this.momentumData = new MomentumData();
+        this.lastSeenLocation = null;
     }
 
 

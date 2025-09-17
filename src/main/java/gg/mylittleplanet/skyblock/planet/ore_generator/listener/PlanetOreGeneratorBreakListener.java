@@ -1,11 +1,11 @@
-package gg.mylittleplanet.skyblock.planet.generator.listener;
+package gg.mylittleplanet.skyblock.planet.ore_generator.listener;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockBreakEvent;
-import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGeneratorInstance;
+import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;

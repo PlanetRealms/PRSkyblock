@@ -70,7 +70,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         final Block block = event.getBlock();
 
         final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, block, event.isDropItems());
-        if (!playerEvent.callEvent() || playerEvent.isCancelled()) {
+        if (!playerEvent.callEvent()) {
             event.setCancelled(true);
             return;
         }

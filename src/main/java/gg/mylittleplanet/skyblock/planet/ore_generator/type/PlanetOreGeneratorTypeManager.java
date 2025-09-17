@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.generator.type;
+package gg.mylittleplanet.skyblock.planet.ore_generator.type;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.skyblock.MLPSkyblock;

@@ -1,7 +1,7 @@
-package gg.mylittleplanet.skyblock.planet.generator;
+package gg.mylittleplanet.skyblock.planet.ore_generator;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorType;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Location;

@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -19,6 +20,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.UUID;
@@ -54,6 +56,7 @@ public class MLPPlayerListener implements Listener {
             final String oldPlayerName = mlpPlayer.getPlayerName();
 
             playerManager.setPlayerName(mlpPlayer, playerName);
+            mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(player.getLocation()));
 
             new MLPPlayerJoinEvent(mlpPlayer).callEvent();
             mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
@@ -100,5 +103,12 @@ public class MLPPlayerListener implements Listener {
                 }
             }));
         }));
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerMove(PlayerMoveEvent event) {
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
+        if (mlpPlayer == null) return;
+        mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(event.getTo()));
     }
 }

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.generator.type;
+package gg.mylittleplanet.skyblock.planet.ore_generator.type;
 
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.Material;

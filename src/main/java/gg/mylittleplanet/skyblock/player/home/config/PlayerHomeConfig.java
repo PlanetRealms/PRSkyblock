@@ -23,7 +23,7 @@ public class PlayerHomeConfig extends ConfigPropertyClass {
 
     public static class IconPickerGUI {
         public static final ConfigProperty<String> TITLE = new ConfigProperty<>("pick-icon-gui.title");
-        public static final ConfigProperty<List<ConfigItemBuilder>> ICONS = new ConfigProperty<>(config -> {
+        public static final ConfigProperty<List<ConfigItemBuilder>> ICONS = new ConfigProperty<>("pick-icon-gui.icons", config -> {
             final List<ConfigItemBuilder> icons = new ArrayList<>();
             for (String i : config.getConfigurationSection("pick-icon-gui.icons").getKeys(false)) {
                 final ConfigurationSection icon = config.getConfigurationSection("pick-icon-gui.icons." + i);

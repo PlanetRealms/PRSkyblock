@@ -1,0 +1,53 @@
+package gg.mylittleplanet.skyblock.cmd.impl;
+
+import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.LocationArgument;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+
+import java.util.Optional;
+
+@MLPCommand
+public class SpawnCommand extends CommandAPICommand {
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+
+    public SpawnCommand() {
+        super("spawn");
+
+        this.executesPlayer((sender, args) -> {
+                    sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+                    sounds.get("spawn-tp").play(sender);
+                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_SPAWN_TP.get()));
+                })
+                .withSubcommand(new CommandAPICommand("set")
+                        .withPermission("mlp.admin.command.spawn.set")
+                        .withArguments(
+                                new LocationArgument("location")
+                                        .setOptional(true)
+                        )
+                        .executes((sender, args) -> {
+                            final Optional<Location> argLoc = args.getOptionalUnchecked(0);
+                            Location loc;
+                            if (argLoc.isPresent())
+                                loc = argLoc.get();
+                            else {
+                                if (sender instanceof Player player)
+                                    loc = player.getLocation();
+                                else {
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_COMMAND_ONLY.get()));
+                                    return;
+                                }
+                            }
+
+                            WorldManagerConfig.SPAWN_LOCATION.set(loc);
+                            sender.sendMessage(ColorUtils.color(MLPMessages.SPAWN_SET.get()));
+                        })
+                );
+    }
+}

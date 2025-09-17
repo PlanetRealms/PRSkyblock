@@ -21,7 +21,7 @@ public class AdminPetCommand extends CommandAPICommand {
     public AdminPetCommand() {
         super("adminpet");
 
-        this.withPermission("mlp.admin.command.pet")
+        this.withPermission("mlp.admin.command.adminpet")
                 .withSubcommand(new CommandAPICommand("give")
                         .withArguments(
                                 new PetImplArgument(),

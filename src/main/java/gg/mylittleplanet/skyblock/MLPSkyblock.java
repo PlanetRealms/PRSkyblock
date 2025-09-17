@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
@@ -36,7 +37,7 @@ import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
@@ -63,7 +64,7 @@ import gg.mylittleplanet.skyblock.task.TickBalancedTasks;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
+import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
@@ -104,7 +105,7 @@ public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
-    private final Set<CommandAPICommand> commands = new HashSet<>();
+    private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
     private final MLPEconomy economy = new MLPEconomy();
     private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
@@ -202,6 +203,9 @@ public final class MLPSkyblock extends JavaPlugin {
         new MLPPlaceholderHook().register();
 
         this.scheduleTasks();
+
+        // FIXME add all perms to plugin.yml
+        // FIXME add missing key generation to default configs. Mainly so missing messages values are added automatically
     }
 
     @Override

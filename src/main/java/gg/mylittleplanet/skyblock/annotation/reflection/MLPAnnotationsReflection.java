@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.annotation.reflection;
 
 import com.google.gson.GsonBuilder;
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -20,14 +20,14 @@ import java.util.logging.Level;
 @UtilityClass
 public class MLPAnnotationsReflection {
 
-    public static @NotNull Set<@NotNull CommandAPICommand> registerCommands(@NotNull MLPSkyblock plugin, @NotNull String packageName) {
+    public static @NotNull Set<@NotNull ExecutableCommand<?, ?>> registerCommands(@NotNull MLPSkyblock plugin, @NotNull String packageName) {
         final Reflections reflections = new Reflections(packageName);
         final Set<Class<?>> commandClasses = reflections.getTypesAnnotatedWith(MLPCommand.class);
-        final Set<CommandAPICommand> registeredCommands = new HashSet<>();
+        final Set<ExecutableCommand<?, ?>> registeredCommands = new HashSet<>();
 
         for (Class<?> clazz : commandClasses) {
             try {
-                CommandAPICommand command = (CommandAPICommand) clazz.getDeclaredConstructor().newInstance();
+                ExecutableCommand<?, ?> command = (ExecutableCommand<?, ?>) clazz.getDeclaredConstructor().newInstance();
                 command.register();
                 registeredCommands.add(command);
             } catch (Exception e) {

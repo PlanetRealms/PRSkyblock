@@ -1,0 +1,26 @@
+package gg.mylittleplanet.skyblock.cmd.impl;
+
+import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import org.bukkit.Bukkit;
+import org.bukkit.inventory.Inventory;
+
+@MLPCommand
+public class DisposalCommand extends CommandAPICommand {
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+
+    public DisposalCommand() {
+        super("disposal");
+
+        this.withPermission("mlp.command.disposal")
+                .withAliases("trash")
+                .executesPlayer((sender, args) -> {
+                    final Inventory inv = Bukkit.createInventory(null, 54, ColorUtils.color("Disposal"));
+                    sender.openInventory(inv);
+                    sounds.get("disposal-gui-open").play(sender);
+                });
+    }
+}

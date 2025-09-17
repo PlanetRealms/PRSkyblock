@@ -11,8 +11,8 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlayerQuitEvent extends RemotePlayerEvent {
-
     private final @NotNull MLPPlayer remoteData;
+
     public RemotePlayerQuitEvent(@NotNull UUID playerId, @NotNull MLPPlayer remoteData) {
         super(playerId);
         this.remoteData = remoteData;

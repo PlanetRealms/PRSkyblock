@@ -28,8 +28,8 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
 
     // waiting for the player to actually join the server
     private final Cache<UUID, RemotePlanetPlayerJoinEvent> playerJoinCache = CacheBuilder.newBuilder()
-            .maximumSize(100)
-            .expireAfterAccess(Duration.ofSeconds(5))
+            .maximumSize(250)
+            .expireAfterAccess(Duration.ofSeconds(20))
             .build();
 
     @Override

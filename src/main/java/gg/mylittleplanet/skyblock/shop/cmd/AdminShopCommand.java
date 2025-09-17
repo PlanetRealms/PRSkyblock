@@ -12,7 +12,7 @@ public class AdminShopCommand extends CommandAPICommand {
     public AdminShopCommand() {
         super("adminshop");
 
-        this.withPermission("mlp.admin.command.shop")
+        this.withPermission("mlp.admin.command.adminshop")
                 .withSubcommand(new CommandAPICommand("reload")
                         .executesPlayer((sender, args) -> {
                             shopConfigManager.clear();

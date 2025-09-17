@@ -18,7 +18,7 @@ public class AdminHologramCommand extends CommandAPICommand {
     public AdminHologramCommand() {
         super("adminhologram");
 
-        this.withPermission("mlp.admin.command.hologram")
+        this.withPermission("mlp.admin.command.adminhologram")
                 .withSubcommand(new CommandAPICommand("create")
                         .withArguments(new EnumArgument<>(LeaderboardType.class))
                         .executesPlayer((sender, args) -> {
