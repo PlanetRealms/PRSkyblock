@@ -11,7 +11,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
@@ -53,8 +52,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      */
     public boolean isPlanetWorldOfPlayer(@NotNull UUID uuid, @NotNull String worldName) {
         final UUID planetId = playerManager.getPlanetIdForPlayer(uuid);
-        final String strippedWorldName = worldName.substring("planet_".length());
-        return planetId.toString().equals(strippedWorldName);
+        final UUID worldPlanetId = planetWorldManager.getPlanetOwnerId(worldName);
+        return planetId.equals(worldPlanetId);
     }
 
     /**
@@ -110,6 +109,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param planetId The UUID of the planet to check
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
+    // FIXME could there be an issue where two calls for the same planetId happen at the same time and both try to load it on different servers??
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@NotNull UUID planetId) {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));

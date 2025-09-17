@@ -329,4 +329,13 @@ public class PlanetWorldManager {
     public boolean isPlanetWorld(@NotNull String worldName) {
         return worldName.startsWith("planet_");
     }
+
+    public @Nullable UUID getPlanetOwnerId(@NotNull String worldName) {
+        if (!this.isPlanetWorld(worldName)) return null;
+        try {
+            return UUID.fromString(worldName.substring(WORLD_PREFIX.length()));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
 }

@@ -81,7 +81,7 @@ public class MLPPlayer {
     private transient @Nullable PlayerPetInstance spawnedPet = null;
     private @NotNull MomentumData momentumData;
     // FIXME actually set this
-    private @Nullable LocationData lastNonPlanetLocation = null;
+    private @Nullable LocationData lastSeenLocation;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -99,6 +99,7 @@ public class MLPPlayer {
         this.lostItems = new ArrayList<>();
         this.slottedPets = new HashMap<>();
         this.momentumData = new MomentumData();
+        this.lastSeenLocation = null;
     }
 
 
