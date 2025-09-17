@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -11,7 +11,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 @MLPCommand
-public class FeedCommand extends CommandAPICommand {
+public class FeedCommand extends CommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public FeedCommand() {
@@ -26,8 +26,7 @@ public class FeedCommand extends CommandAPICommand {
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_FEED.get()));
                     sounds.get("player-feed").play(sender);
                 })
-                .withArguments(new PlayerArgument("player")
-                        .setOptional(true)
+                .then(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.feed")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);

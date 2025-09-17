@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -11,17 +11,27 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 @MLPCommand
-public class WalkSpeedCommand extends CommandAPICommand {
+public class WalkSpeedCommand extends CommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public WalkSpeedCommand() {
         super("walkspeed");
 
         this.withPermission("mlp.command.walkspeed")
-                .withArguments(
+                .executesPlayer((sender, args) -> {
+                    final int speed = args.getByClass(0, Integer.class);
+                    final float walkSpeed = getRealWalkSpeed(speed);
+                    sender.setWalkSpeed(walkSpeed);
+
+                    sender.sendMessage(ColorUtils.color(
+                            MLPMessages.PLAYER_WALKSPEED_SET.get(),
+                            Placeholder.parsed("speed", String.valueOf(speed))
+                    ));
+                    sounds.get("player-walkspeed-set").play(sender);
+                })
+                .thenNested(
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")
-                                .setOptional(true)
                                 .withPermission("mlp.admin.command.walkspeed")
                                 .executesPlayer((sender, args) -> {
                                     final int speed = args.getByClass(0, Integer.class);
@@ -43,18 +53,7 @@ public class WalkSpeedCommand extends CommandAPICommand {
                                     ));
                                     sounds.get("player-walkspeed-set-sender").play(target);
                                 })
-                )
-                .executesPlayer((sender, args) -> {
-                    final int speed = args.getByClass(0, Integer.class);
-                    final float walkSpeed = getRealWalkSpeed(speed);
-                    sender.setWalkSpeed(walkSpeed);
-
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_WALKSPEED_SET.get(),
-                            Placeholder.parsed("speed", String.valueOf(speed))
-                    ));
-                    sounds.get("player-walkspeed-set").play(sender);
-                });
+                );
     }
 
     private float getRealWalkSpeed(float userSpeed) {

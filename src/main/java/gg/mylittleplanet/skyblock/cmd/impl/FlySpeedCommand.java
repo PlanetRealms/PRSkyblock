@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -12,17 +12,27 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 @MLPCommand
-public class FlySpeedCommand extends CommandAPICommand {
+public class FlySpeedCommand extends CommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public FlySpeedCommand() {
         super("flyspeed");
 
         this.withPermission("mlp.command.flyspeed")
-                .withArguments(
+                .executesPlayer((sender, args) -> {
+                    final int speed = args.getByClass(0, Integer.class);
+                    final float flySpeed = getRealFlySpeed(speed);
+                    sender.setFlySpeed(flySpeed);
+
+                    sender.sendMessage(ColorUtils.color(
+                            MLPMessages.PLAYER_FLYSPEED_SET.get(),
+                            Placeholder.parsed("speed", String.valueOf(speed))
+                    ));
+                    sounds.get("player-flyspeed-set").play(sender);
+                })
+                .thenNested(
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")
-                                .setOptional(true)
                                 .withPermission("mlp.admin.command.flyspeed")
                                 .executesPlayer((sender, args) -> {
                                     final int speed = args.getByClass(0, Integer.class);
@@ -44,18 +54,7 @@ public class FlySpeedCommand extends CommandAPICommand {
                                     ));
                                     sounds.get("player-flyspeed-set-sender").play(sender);
                                 })
-                )
-                .executesPlayer((sender, args) -> {
-                    final int speed = args.getByClass(0, Integer.class);
-                    final float flySpeed = getRealFlySpeed(speed);
-                    sender.setFlySpeed(flySpeed);
-
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_FLYSPEED_SET.get(),
-                            Placeholder.parsed("speed", String.valueOf(speed))
-                    ));
-                    sounds.get("player-flyspeed-set").play(sender);
-                });
+                );
     }
 
     private float getRealFlySpeed(float userSpeed) {

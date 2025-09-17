@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -15,7 +15,7 @@ import org.bukkit.inventory.meta.Damageable;
 import java.util.Arrays;
 
 @MLPCommand
-public class RepairCommand extends CommandAPICommand {
+public class RepairCommand extends CommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public RepairCommand() {
@@ -23,10 +23,32 @@ public class RepairCommand extends CommandAPICommand {
 
         this.withPermission("mlp.command.repair")
                 .withAliases("fix")
-                .withArguments(
+                .executesPlayer((sender, args) -> {
+                    final String type = args.getOrDefaultUnchecked(0, "hand");
+                    switch (type) {
+                        case "hand" -> {
+                            final ItemStack itemStack = !sender.getInventory().getItemInMainHand().isEmpty()
+                                    ? sender.getInventory().getItemInMainHand()
+                                    : sender.getInventory().getItemInOffHand();
+
+                            if (itemStack.isEmpty()) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
+                                sounds.get("player-repair-hand-no-item").play(sender);
+                                return;
+                            }
+
+                            this.repairItem(itemStack);
+                        }
+                        case "all" -> Arrays.stream(sender.getInventory().getContents())
+                                .forEach(this::repairItem);
+                    }
+
+                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
+                    sounds.get("player-repair").play(sender);
+                })
+                .thenNested(
                         new MultiLiteralArgument("item", "hand", "all"),
                         new PlayerArgument("player")
-                                .setOptional(true)
                                 .withPermission("mlp.admin.command.repair")
                                 .executesPlayer((sender, args) -> {
                                     final String type = args.getOrDefaultUnchecked(0, "hand");
@@ -64,30 +86,7 @@ public class RepairCommand extends CommandAPICommand {
                                     ));
                                     sounds.get("player-repair-sender").play(sender);
                                 })
-                )
-                .executesPlayer((sender, args) -> {
-                    final String type = args.getOrDefaultUnchecked(0, "hand");
-                    switch (type) {
-                        case "hand" -> {
-                            final ItemStack itemStack = !sender.getInventory().getItemInMainHand().isEmpty()
-                                    ? sender.getInventory().getItemInMainHand()
-                                    : sender.getInventory().getItemInOffHand();
-
-                            if (itemStack.isEmpty()) {
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
-                                sounds.get("player-repair-hand-no-item").play(sender);
-                                return;
-                            }
-
-                            this.repairItem(itemStack);
-                        }
-                        case "all" -> Arrays.stream(sender.getInventory().getContents())
-                                .forEach(this::repairItem);
-                    }
-
-                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
-                    sounds.get("player-repair").play(sender);
-                });
+                );
     }
 
     private void repairItem(ItemStack itemStack) {

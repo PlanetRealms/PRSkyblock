@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -12,7 +12,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 
 @MLPCommand
-public class HealCommand extends CommandAPICommand {
+public class HealCommand extends CommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public HealCommand() {
@@ -25,8 +25,7 @@ public class HealCommand extends CommandAPICommand {
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HEAL.get()));
                     sounds.get("player-heal").play(sender);
                 })
-                .withArguments(new PlayerArgument("player")
-                        .setOptional(true)
+                .then(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.feed")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);

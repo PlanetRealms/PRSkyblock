@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -10,7 +10,7 @@ import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 @MLPCommand
-public class GamemodeCommand extends CommandAPICommand {
+public class GamemodeCommand extends CommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public GamemodeCommand() {
@@ -18,7 +18,6 @@ public class GamemodeCommand extends CommandAPICommand {
 
         this.withAliases("gms", "gma", "gmsp", "creative", "survival", "adventure", "spectator", "spec")
                 .withPermission("mlp.admin.command.gamemode")
-                // FIXME doesn't work!
                 .executesPlayer((sender, args) -> {
                     System.out.println("Full input = " + args.fullInput());
                     final String cmd = args.fullInput().split(" ")[0].toLowerCase().substring(1); // remove leading /
@@ -36,8 +35,7 @@ public class GamemodeCommand extends CommandAPICommand {
                     ));
                     sounds.get("player-gamemode-set").play(sender);
                 })
-                .withArguments(new PlayerArgument("player")
-                        .setOptional(true)
+                .then(new PlayerArgument("player")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, org.bukkit.entity.Player.class);
                             System.out.println("Full input = " + args.fullInput());

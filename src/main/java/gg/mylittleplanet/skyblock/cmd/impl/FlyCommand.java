@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -11,15 +11,29 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 @MLPCommand
-public class FlyCommand extends CommandAPICommand {
+public class FlyCommand extends CommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public FlyCommand() {
         super("fly");
 
         this.withPermission("mlp.command.fly")
-                .withArguments(new PlayerArgument("player")
-                        .setOptional(true)
+                .executesPlayer((sender, args) -> {
+                    if (sender.getAllowFlight()) {
+                        sender.setAllowFlight(false);
+                        sender.setFlying(false);
+
+                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_FLY_OFF.get()));
+                        sounds.get("player-fly-off").play(sender);
+                    } else {
+                        sender.setAllowFlight(true);
+                        sender.setFlying(true);
+
+                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_FLY_ON.get()));
+                        sounds.get("player-fly-on").play(sender);
+                    }
+                })
+                .then(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.fly")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);
@@ -56,21 +70,6 @@ public class FlyCommand extends CommandAPICommand {
                                 sounds.get("player-fly-on-sender").play(sender);
                             }
                         })
-                )
-                .executesPlayer((sender, args) -> {
-                    if (sender.getAllowFlight()) {
-                        sender.setAllowFlight(false);
-                        sender.setFlying(false);
-
-                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_FLY_OFF.get()));
-                        sounds.get("player-fly-off").play(sender);
-                    } else {
-                        sender.setAllowFlight(true);
-                        sender.setFlying(true);
-
-                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_FLY_ON.get()));
-                        sounds.get("player-fly-on").play(sender);
-                    }
-                });
+                );
     }
 }
