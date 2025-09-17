@@ -10,5 +10,8 @@ mongodb:
 
 spawn-world-name: "world"
 
+non-planet-world-names:
+  "world"
+
 template-world-names:
   - "template_world"

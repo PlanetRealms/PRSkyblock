@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.generator.cmd;
+package gg.mylittleplanet.skyblock.planet.ore_generator.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
@@ -7,9 +7,9 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.generator.cmd.arg.PlanetOreGeneratorTypeArgument;
-import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
-import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.ore_generator.cmd.arg.PlanetOreGeneratorTypeArgument;
+import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent.ModifyOperation;

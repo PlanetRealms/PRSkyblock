@@ -28,5 +28,6 @@ public class WorldManagerConfig extends ConfigPropertyClass {
     }
 
     public static final ConfigProperty<String> SPAWN_WORLD_NAME = new ConfigProperty<>("spawn-world-name");
+    public static final ConfigProperty<List<String>> NON_PLANET_WORLD_NAMES = new ConfigProperty<>("non-planet-world-names");
     public static final ConfigProperty<List<String>> TEMPLATE_WORLD_NAMES = new ConfigProperty<>("template-world-names");
 }

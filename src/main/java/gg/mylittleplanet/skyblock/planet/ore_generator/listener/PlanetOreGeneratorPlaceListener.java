@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.generator.listener;
+package gg.mylittleplanet.skyblock.planet.ore_generator.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -6,10 +6,10 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
-import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorType;
-import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypeManager;
-import gg.mylittleplanet.skyblock.planet.generator.type.PlanetOreGeneratorTypePDC;
+import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
+import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypePDC;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;

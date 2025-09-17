@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
-import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGenerator;
+import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.world;
+package gg.mylittleplanet.skyblock.planet.world;
 
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.api.exceptions.CorruptedWorldException;
@@ -11,6 +11,7 @@ import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -55,6 +56,8 @@ import java.util.logging.Logger;
  * to load, the plugin is disabled.</p>
  */
 public class PlanetWorldManager {
+    public static final String WORLD_PREFIX = "planet_";
+
     private final @NotNull MLPSkyblock plugin;
     private final @NotNull Logger logger;
     private final @NotNull TaskScheduler taskScheduler;
@@ -127,9 +130,10 @@ public class PlanetWorldManager {
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if the world is not found on the database or loading fails.
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> getPlanetWorldAsync(@NotNull UUID uuid) {
-        if (slimePaperAPI.getLoadedWorld(uuid.toString()) != null)
+        final String worldName = WORLD_PREFIX + uuid;
+        if (slimePaperAPI.getLoadedWorld(worldName) != null)
             // If the world is already loaded, return it immediately
-            return CompletableFuture.completedFuture(slimePaperAPI.getLoadedWorld(uuid.toString()));
+            return CompletableFuture.completedFuture(slimePaperAPI.getLoadedWorld(worldName));
 
         // If the world is not loaded, we need to load it from MongoDB
         return CompletableFuture.supplyAsync(() -> {
@@ -143,7 +147,7 @@ public class PlanetWorldManager {
                 }
 
                 try {
-                    return slimePaperAPI.readWorld(slimeLoader, uuid.toString(), false, new SlimePropertyMap());
+                    return slimePaperAPI.readWorld(slimeLoader, worldName, false, new SlimePropertyMap());
                 } catch (NewerFormatException | CorruptedWorldException | IOException e) {
                     logger.log(Level.WARNING, "Failed to load player planet: " + e.getMessage(), e);
                     return null;
@@ -203,7 +207,7 @@ public class PlanetWorldManager {
                     return null;
                 }
 
-                return selectedTemplate.clone(uuid.toString(), slimeLoader);
+                return selectedTemplate.clone(WORLD_PREFIX + uuid, slimeLoader);
             } catch (IOException | WorldAlreadyExistsException e) {
                 ErrorLog.unexpectedError("Failed to create player planet: " + uuid, e);
                 return null;
@@ -243,9 +247,9 @@ public class PlanetWorldManager {
      * @see #saveAllWorldsSync()
      */
     public @NotNull CompletableFuture<@NotNull Boolean> saveWorldAsync(@NotNull UUID uuid, boolean unload) {
+        final String worldName = WORLD_PREFIX + uuid;
         return CompletableFuture.supplyAsync(() -> {
             try {
-                final String worldName = uuid.toString();
                 final SlimeWorld slimeWorld = slimePaperAPI.getLoadedWorld(worldName);
 
                 if (slimeWorld != null) {
@@ -272,7 +276,7 @@ public class PlanetWorldManager {
 
             taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                 try {
-                    boolean unloaded = Bukkit.unloadWorld(uuid.toString(), false);
+                    boolean unloaded = Bukkit.unloadWorld(worldName, false);
                     logger.info("Saved and " + (unloaded ? "unloaded" : "failed to unload") + " world for player: " + uuid);
                     unloadFuture.complete(unloaded);
                 } catch (Exception e) {
@@ -298,24 +302,31 @@ public class PlanetWorldManager {
     public void saveAllWorldsSync() {
         // During shutdown, we should save synchronously without using async operations
         for (SlimeWorldInstance world : slimePaperAPI.getLoadedWorlds()) {
-            UUID uuid;
-            try {
-                uuid = UUID.fromString(world.getName());
-            } catch (IllegalArgumentException ignored) {
-                // we want to only save player planet worlds, so skip any non-UUID named worlds
-                continue;
-            }
+            final String worldName = world.getName();
+            if (!this.isPlanetWorld(worldName)) continue;
+
             try {
                 // Direct synchronous save - no async, no task scheduling
-                final SlimeWorld slimeWorld = slimePaperAPI.getLoadedWorld(uuid.toString());
+                final SlimeWorld slimeWorld = slimePaperAPI.getLoadedWorld(world.getName());
 
                 if (slimeWorld != null) {
                     slimePaperAPI.saveWorld(slimeWorld);
-                    logger.info("Saved world for player: " + uuid);
+                    logger.info("Saved planet world: " + worldName);
                 }
             } catch (Exception e) {
-                ErrorLog.unexpectedError("Failed to save player planet: " + uuid, e);
+                ErrorLog.unexpectedError("Failed to save player planet world: " + worldName, e);
             }
         }
+    }
+
+    /**
+     * Checks if the given world name corresponds to a planet world.
+     * This is done by checking if the world name is a valid UUID.
+     *
+     * @param worldName the name of the world to check
+     * @return true if the world name is a valid UUID, false otherwise
+     */
+    public boolean isPlanetWorld(@NotNull String worldName) {
+        return worldName.startsWith("planet_");
     }
 }

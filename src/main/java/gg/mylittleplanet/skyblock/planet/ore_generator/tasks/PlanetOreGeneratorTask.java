@@ -1,9 +1,9 @@
-package gg.mylittleplanet.skyblock.planet.generator.tasks;
+package gg.mylittleplanet.skyblock.planet.ore_generator.tasks;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.generator.PlanetOreGeneratorInstance;
+import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;

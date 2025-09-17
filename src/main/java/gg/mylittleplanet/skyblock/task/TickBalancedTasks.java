@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.task;
 import gg.mylittleplanet.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
 import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsValidityTask;
 import gg.mylittleplanet.skyblock.planet.data.tasks.PlanetDataTimeCheckTask;
-import gg.mylittleplanet.skyblock.planet.generator.tasks.PlanetOreGeneratorTask;
+import gg.mylittleplanet.skyblock.planet.ore_generator.tasks.PlanetOreGeneratorTask;
 import gg.mylittleplanet.skyblock.planet.spawners.tasks.PlanetSpawnerTask;
 import gg.mylittleplanet.skyblock.player.momentum.task.MomentumTask;
 import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchTask;

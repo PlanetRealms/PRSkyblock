@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.generator;
+package gg.mylittleplanet.skyblock.planet.ore_generator;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;

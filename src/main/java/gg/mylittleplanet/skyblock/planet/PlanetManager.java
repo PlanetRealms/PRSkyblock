@@ -10,13 +10,12 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
+import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.skyblock.world.PlanetWorldManager;
 import gg.mylittleplanet.toolkit.data.DataMapManager;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.utils.UUIDUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -35,7 +34,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull Logger logger;
     private final @NotNull PlanetDataManager planetDataManager;
     private final @NotNull PlanetWorldManager planetWorldManager;
-    private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull MLPPlayerManager playerManager;
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
@@ -43,8 +41,20 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.logger = plugin.getLogger();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.planetWorldManager = plugin.getPlanetWorldManager();
-        this.taskScheduler = plugin.getTaskScheduler();
         this.playerManager = plugin.getPlayerManager();
+    }
+
+    /**
+     * Checks if the given world name corresponds to the planet world of the specified player.
+     *
+     * @param uuid      the UUID of the player
+     * @param worldName the name of the world to check against the player's planet world
+     * @return true if the world name matches the player's planet world, false otherwise
+     */
+    public boolean isPlanetWorldOfPlayer(@NotNull UUID uuid, @NotNull String worldName) {
+        final UUID planetId = playerManager.getPlanetIdForPlayer(uuid);
+        final String strippedWorldName = worldName.substring("planet_".length());
+        return planetId.toString().equals(strippedWorldName);
     }
 
     /**
@@ -74,29 +84,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         }
 
         return Set.copyOf(planetMembers);
-    }
-
-    /**
-     * Checks if the given world name corresponds to a planet world.
-     * This is done by checking if the world name is a valid UUID.
-     *
-     * @param worldName the name of the world to check
-     * @return true if the world name is a valid UUID, false otherwise
-     */
-    public boolean isPlanetWorld(@NotNull String worldName) {
-        return UUIDUtils.isValidUUID(worldName);
-    }
-
-    /**
-     * Checks if the given world name corresponds to the planet world of the specified player.
-     *
-     * @param uuid      the UUID of the player
-     * @param worldName the name of the world to check against the player's planet world
-     * @return true if the world name matches the player's planet world, false otherwise
-     */
-    public boolean isPlanetWorldOfPlayer(@NotNull UUID uuid, @NotNull String worldName) {
-        final UUID planetId = plugin.getPlayerManager().getPlanetIdForPlayer(uuid);
-        return planetId.toString().equals(worldName);
     }
 
     /**

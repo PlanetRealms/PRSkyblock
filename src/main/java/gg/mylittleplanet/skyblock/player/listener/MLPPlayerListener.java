@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -12,15 +13,20 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.List;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -100,5 +106,23 @@ public class MLPPlayerListener implements Listener {
                 }
             }));
         }));
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerMove(PlayerMoveEvent event) {
+        if (!event.hasChangedPosition() && !event.hasChangedOrientation()) return;
+        final Location from = event.getFrom();
+        final Location to = event.getTo();
+
+        final List<String> trackedWorlds = WorldManagerConfig.NON_PLANET_WORLD_NAMES.get();
+        if (!trackedWorlds.contains(to.getWorld().getName()))
+            this.saveLastNonPlanetLoc(event.getPlayer(), to);
+        else if (!trackedWorlds.contains(from.getWorld().getName()))
+            this.saveLastNonPlanetLoc(event.getPlayer(), from);
+    }
+
+    private void saveLastNonPlanetLoc(Player player, Location loc) {
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+        mlpPlayer.setLastNonPlanetLocation(LocationData.fromBukkitLocation(loc));
     }
 }
