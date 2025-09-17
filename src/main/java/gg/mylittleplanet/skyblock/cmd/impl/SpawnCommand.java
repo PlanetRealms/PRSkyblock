@@ -34,7 +34,7 @@ public class SpawnCommand extends CommandAPICommand {
                         .executes((sender, args) -> {
                             final Optional<Location> argLoc = args.getOptionalUnchecked(0);
                             Location loc;
-                            if (!argLoc.isEmpty())
+                            if (argLoc.isPresent())
                                 loc = argLoc.get();
                             else {
                                 if (sender instanceof Player player)
