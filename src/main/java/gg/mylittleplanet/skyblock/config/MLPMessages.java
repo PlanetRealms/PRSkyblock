@@ -184,6 +184,8 @@ public class MLPMessages extends ConfigPropertyClass {
 
     public static final ConfigProperty<String> SHOP_NAME_INVALID = new ConfigProperty<>("shop-name-invalid");
 
+    public static final ConfigProperty<String> KIT_NAME_INVALID = new ConfigProperty<>("kit-name-invalid");
+
     public static final ConfigProperty<String> PLAYER_VAULT_LOCKED = new ConfigProperty<>("player-vault-locked");
 
     public static final ConfigProperty<String> AUCTION_TYPE_FILTER = new ConfigProperty<>("auction-type-filter");

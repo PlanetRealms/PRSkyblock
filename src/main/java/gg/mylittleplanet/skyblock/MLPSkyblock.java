@@ -27,6 +27,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
+import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.message_queue.RabbitManager;
@@ -156,6 +157,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PetSkinManager petSkinManager;
     private PlanetSpawnerTypeManager planetSpawnerTypeManager;
     private MomentumBoosterManager momentumBoosterManager;
+    private KitConfigManager kitConfigManager;
 
     @Override
     public void onLoad() {
@@ -312,6 +314,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.petSkinManager = new PetSkinManager(this, dataSavingManager, gson);
         this.planetSpawnerTypeManager = new PlanetSpawnerTypeManager(this, dataSavingManager, gson);
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
+        this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -383,6 +386,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetOreGeneratorTypeManager.loadAction(true);
         this.planetSpawnerTypeManager.loadAction(true);
         this.momentumBoosterManager.loadAction(true);
+        this.kitConfigManager.loadFilesAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

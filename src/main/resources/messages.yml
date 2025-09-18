@@ -165,6 +165,8 @@ player-lost-items-not-empty-notify: "<yellow>You have <item_count> lost items. Y
 
 shop-name-invalid: "<red><shop_name> not found!"
 
+kit-name-invalid: "<red><kit_name> not found!"
+
 player-spawn-tp: "<green>You have been teleported to the spawn!"
 spawn-set: "<green>Spawn point set"
 
