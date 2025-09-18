@@ -45,6 +45,6 @@
   ],
   "actions": [
     "MESSAGE:<player>:<green>You have claimed the <white>Default Kit<green>!",
-    "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+    "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
   ]
 }

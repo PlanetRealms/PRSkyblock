@@ -50,6 +50,22 @@ public class KitsGUI extends ConfigChestGUI {
         this.player = player;
 
         this.initialize();
+        this.runUpdateTask();
+    }
+
+    private void runUpdateTask() {
+        taskScheduler.schedule(Tasks.timerAsync(INSTANCE, 20L, 20L, ctx -> {
+            if (this.getViewerCount() == 0) {
+                ctx.cancel();
+                return;
+            }
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> this.reloadGUI()));
+        }));
+    }
+
+    private void reloadGUI() {
+        this.outlinePane.clear();
+        this.updateDefaults();
     }
 
     @Override
@@ -159,12 +175,14 @@ public class KitsGUI extends ConfigChestGUI {
     }
 
     private GuiItem getCooldownButton(String kitId, KitConfig kit) {
+        final long lastUsed = player.getLastKitUsage().getOrDefault(kitId, 0L);
+        final long timeLeft = (lastUsed + kit.cooldownMillis() - System.currentTimeMillis());
+
         return new GuiItem(this.config.getItems().get("on_cooldown").itemBuilder().clone()
                 .setMaterial(kit.icon().getMaterial())
                 .setTagResolvers(
                         Placeholder.component("kit_display", ColorUtils.color(kit.displayName())),
-                        // FIXME FINISH AND ADD UPDATING
-                        Placeholder.parsed("cooldown_time", "TODO")
+                        Placeholder.parsed("cooldown_time", TimeUtils.formatTime(timeLeft / 1000))
                 )
                 .builder()
                 .hideFlags()
@@ -178,11 +196,11 @@ public class KitsGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    final long lastUsed = player.getLastKitUsage().getOrDefault(kitId, 0L);
-                    final long timeLeft = (lastUsed + kit.cooldownMillis() - System.currentTimeMillis());
+                    final long lastUsed2 = player.getLastKitUsage().getOrDefault(kitId, 0L);
+                    final long timeLeft2 = (lastUsed2 + kit.cooldownMillis() - System.currentTimeMillis());
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.KIT_ON_COOLDOWN.get(),
-                            Placeholder.parsed("time", TimeUtils.formatTime(timeLeft / 1000))
+                            Placeholder.parsed("time", TimeUtils.formatTime(timeLeft2 / 1000))
                     ));
                     sounds.get("kit-on-cooldown").play(clicker);
                 }

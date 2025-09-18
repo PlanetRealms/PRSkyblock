@@ -110,11 +110,11 @@
           "actionsForInitiator": [
             "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
             "PLANET_BANK_MODIFY:-25000",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ],
           "actionsForMembers": [
             "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ]
         },
         "2": {
@@ -171,11 +171,11 @@
           ],
           "actionsForInitiator": [
             "MESSAGE:<player>:<green>Planet Bank Upgrade 1 purchased!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ],
           "actionsForMembers": [
             "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ]
         },
         "2": {
@@ -232,11 +232,11 @@
           ],
           "actionsForInitiator": [
             "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ],
           "actionsForMembers": [
             "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ]
         },
         "2": {
@@ -295,11 +295,11 @@
           ],
           "actionsForInitiator": [
             "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ],
           "actionsForMembers": [
             "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
           ]
         },
         "2": {
