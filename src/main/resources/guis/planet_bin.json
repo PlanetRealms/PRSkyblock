@@ -1,0 +1,43 @@
+{
+  "title": "<red>Planet's Bin",
+  "itemPattern": [
+    "111111111",
+    "111111111",
+    "111111111",
+    "111111111",
+    "000000000"
+  ],
+  "itemLore": [
+    "",
+    "<white>Expires in: <red><expiry_time>",
+    "",
+    "<gray>Left-Click to take the item",
+    "<gray>Right-Click to delete it"
+  ],
+  "pattern": [
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "111101111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "clear": {
+      "slot": 40,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Clear Bin",
+        "lore": [
+          "<gray>Shift-Click to clear",
+          "<dark_gray>the entire bin"
+        ]
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.gui;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUIConfig;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeConfigGUI;
 import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
@@ -26,7 +27,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("player_pet_manage.json", GUIConfig.class),
             Map.entry("player_pet_slots.json", GUIConfig.class),
             Map.entry("planet_points.json", GUIConfig.class),
-            Map.entry("player_trade.json", PlayerTradeConfigGUI.class)
+            Map.entry("player_trade.json", PlayerTradeConfigGUI.class),
+            Map.entry("planet_bin.json", PlanetBinGUIConfig.class)
     );
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
