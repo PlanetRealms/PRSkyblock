@@ -21,17 +21,16 @@
       "display": ""
     }
   },
-  "items": [
-    {
-      "slot": 12,
-      "itemBuilder": {
-        "material": "DIAMOND",
-        "display": "<color:#ab5641>Test item</color>",
-        "lore": [
-          "<color:#ab5641>Test item lore line 1</color>",
-          "<color:#ab5641>Test item lore line 2</color>"
-        ]
-      }
-    }
-  ]
+  "cooldownMillis": 30000,
+  "icon": {
+    "material": "WOODEN_SWORD",
+    "display": "<white>Default Kit",
+    "lore": [
+      "<gray>This kit is given to all players when they first join the server.",
+      "<gray>It contains basic items to help you get started on your skyblock journey."
+    ]
+  },
+  "items": [],
+  "requirements": [],
+  "actions": []
 }

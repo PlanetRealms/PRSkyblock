@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.history;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
@@ -15,7 +15,7 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetHistoryGUI extends ConfigChestInventory {
+public class PlanetHistoryGUI extends ConfigChestGUI {
     private final @NotNull RemotePlanetData data;
     private final @NotNull OutlinePane pane;
 

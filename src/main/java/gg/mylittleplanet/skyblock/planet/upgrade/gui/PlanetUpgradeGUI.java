@@ -4,7 +4,7 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -36,7 +36,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.*;
 
-public class PlanetUpgradeGUI extends ConfigChestInventory {
+public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();

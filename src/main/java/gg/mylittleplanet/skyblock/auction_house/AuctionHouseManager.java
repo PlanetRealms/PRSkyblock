@@ -69,7 +69,7 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
     }
 
     public int getCurrentAuctions(@NotNull MLPPlayer player) {
-        return Math.toIntExact(player.getExpiredItems().size() + this.getValues().stream()
+        return Math.toIntExact(player.getExpiredAuctionItems().size() + this.getValues().stream()
                 .filter(auction -> auction.getSellerId().equals(player.getPlayerId()))
                 .count()
         );

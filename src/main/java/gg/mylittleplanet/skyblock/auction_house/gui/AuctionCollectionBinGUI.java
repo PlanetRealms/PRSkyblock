@@ -46,7 +46,7 @@ public class AuctionCollectionBinGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
         final List<GuiItem> items = new ArrayList<>();
-        for (AuctionHouseItem item : this.player.getExpiredItems())
+        for (AuctionHouseItem item : this.player.getExpiredAuctionItems())
             items.add(this.getItemButton(item));
 
         this.itemsPane.populateWithGuiItems(items);
@@ -98,7 +98,7 @@ public class AuctionCollectionBinGUI extends ChestGui {
             final Player player = (Player) event.getWhoClicked();
 
             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
-            final List<AuctionHouseItem> items = this.player.getExpiredItems();
+            final List<AuctionHouseItem> items = this.player.getExpiredAuctionItems();
             if (items.isEmpty()) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEMS_TO_CLAIM.get()));
                 return;

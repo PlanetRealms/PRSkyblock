@@ -26,7 +26,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("player_pet_manage.json", GUIConfig.class),
             Map.entry("player_pet_slots.json", GUIConfig.class),
             Map.entry("planet_points.json", GUIConfig.class),
-            Map.entry("player_trade.json", PlayerTradeConfigGUI.class)
+            Map.entry("player_trade.json", PlayerTradeConfigGUI.class),
+            Map.entry("kits.json", GUIConfig.class)
     );
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
