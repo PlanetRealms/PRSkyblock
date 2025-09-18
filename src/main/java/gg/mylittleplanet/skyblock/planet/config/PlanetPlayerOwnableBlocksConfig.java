@@ -16,7 +16,7 @@ public class PlanetPlayerOwnableBlocksConfig extends ConfigPropertyClass {
     public static PlanetPlayerOwnableBlocksConfig INSTANCE;
 
     public PlanetPlayerOwnableBlocksConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/player_ownable_blocks.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/player_ownable_blocks.yml")));
         INSTANCE = this;
     }
 

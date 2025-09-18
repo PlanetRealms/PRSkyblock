@@ -18,7 +18,7 @@ public class ChatConfig extends ConfigPropertyClass {
     public static ChatConfig INSTANCE;
 
     public ChatConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "chat.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "chat.yml")));
         INSTANCE = this;
     }
 

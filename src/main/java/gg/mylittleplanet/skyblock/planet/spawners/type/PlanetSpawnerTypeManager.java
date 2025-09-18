@@ -17,7 +17,8 @@ public class PlanetSpawnerTypeManager extends SavingDataMapManager<String, Plane
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet/spawners.json"),
-                PlanetSpawnerType[].class
+                PlanetSpawnerType[].class,
+                false
         );
     }
 

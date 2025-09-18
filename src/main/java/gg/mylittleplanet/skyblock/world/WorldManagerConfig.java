@@ -13,7 +13,7 @@ public class WorldManagerConfig extends ConfigPropertyClass {
     public static WorldManagerConfig INSTANCE;
 
     public WorldManagerConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "world_manager.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "world_manager.yml")));
         INSTANCE = this;
     }
 

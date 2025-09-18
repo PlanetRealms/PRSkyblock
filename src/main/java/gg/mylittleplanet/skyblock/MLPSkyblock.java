@@ -205,7 +205,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.scheduleTasks();
 
         // FIXME add all perms to plugin.yml
-        // FIXME add missing key generation to default configs. Mainly so missing messages values are added automatically
     }
 
     @Override

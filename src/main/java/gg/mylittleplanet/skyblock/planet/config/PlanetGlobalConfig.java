@@ -15,7 +15,7 @@ public class PlanetGlobalConfig extends ConfigPropertyClass {
     public static PlanetGlobalConfig INSTANCE = new PlanetGlobalConfig();
 
     public PlanetGlobalConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/planet_global_config.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/planet_global_config.yml")));
         INSTANCE = this;
     }
 

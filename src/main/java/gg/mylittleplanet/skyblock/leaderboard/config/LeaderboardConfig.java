@@ -16,7 +16,7 @@ import java.util.List;
 public class LeaderboardConfig extends ConfigPropertyClass {
 
     public LeaderboardConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "leaderboards/config.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "leaderboards/config.yml")));
     }
 
     public static class Player {

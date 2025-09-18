@@ -25,7 +25,8 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet"),
-                PlanetConfig.class
+                PlanetConfig.class,
+                false
         );
     }
 

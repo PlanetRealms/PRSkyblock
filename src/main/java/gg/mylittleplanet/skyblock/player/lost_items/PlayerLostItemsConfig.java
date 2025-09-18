@@ -17,7 +17,7 @@ public class PlayerLostItemsConfig extends ConfigPropertyClass {
     public static PlayerLostItemsConfig INSTANCE;
 
     public PlayerLostItemsConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
         INSTANCE = this;
     }
 

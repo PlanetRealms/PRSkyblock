@@ -11,7 +11,7 @@ public class PlayerVaultConfig extends ConfigPropertyClass {
     public static PlayerVaultConfig INSTANCE;
 
     public PlayerVaultConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/vault/player_vault_config.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/vault/player_vault_config.yml")));
         INSTANCE = this;
     }
 

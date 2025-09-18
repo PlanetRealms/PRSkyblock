@@ -17,7 +17,8 @@ public class PlanetOreGeneratorTypeManager extends SavingDataMapManager<String, 
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet/ore_generators.json"),
-                PlanetOreGeneratorType[].class
+                PlanetOreGeneratorType[].class,
+                false
         );
     }
 

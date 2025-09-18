@@ -11,7 +11,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static MLPMessages INSTANCE;
 
     public MLPMessages() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
         INSTANCE = this;
     }
 
