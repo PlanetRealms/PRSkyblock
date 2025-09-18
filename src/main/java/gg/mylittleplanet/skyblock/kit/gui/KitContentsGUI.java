@@ -11,6 +11,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 // FIXME finish this
 // FIXME add admin gui and cmd
 // FIXME add admin cmd to reset the time cooldown of a kit or all kits for a player
+// FIXME add back button
 public class KitContentsGUI extends ConfigChestGUI {
     private final OutlinePane outlinePane;
 

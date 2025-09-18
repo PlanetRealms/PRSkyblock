@@ -73,7 +73,7 @@ public class KitsGUI extends ConfigChestGUI {
         final PlayerRequirementContext requirementContext = new PlayerRequirementContext(player);
 
         kitConfigManager.getMap().forEach((kitId, kitConfig) -> {
-            final List<ActionRequirement> failedRequirements = kitConfig.requirements().stream()
+            final List<ActionRequirement> failedRequirements = kitConfig.getRequirements().stream()
                     .filter(requirement -> !requirement.isMet(requirementContext))
                     .toList();
 
@@ -82,7 +82,7 @@ public class KitsGUI extends ConfigChestGUI {
                 outlinePane.addItem(this.getLockedButton(kitConfig, requirementContext, failedRequirements));
             else {
                 // kit is unlocked
-                if (player.getLastKitUsage().getOrDefault(kitId, 0L) + kitConfig.cooldownMillis() > System.currentTimeMillis()) {
+                if (player.getLastKitUsage().getOrDefault(kitId, 0L) + kitConfig.getCooldownMillis() > System.currentTimeMillis()) {
                     // on cooldown
                     outlinePane.addItem(this.getCooldownButton(kitId, kitConfig));
                 } else {
@@ -97,13 +97,13 @@ public class KitsGUI extends ConfigChestGUI {
 
     private GuiItem getLockedButton(KitConfig kit, PlayerRequirementContext requirementContext, List<ActionRequirement> failedRequirements) {
         return new GuiItem(this.config.getItems().get("locked").itemBuilder().clone()
-                .setMaterial(kit.icon().getMaterial())
+                .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Stream.concat(
-                                Stream.of(Placeholder.component("kit_display", ColorUtils.color(kit.displayName()))),
+                                Stream.of(Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName()))),
                                 Arrays.stream(
                                         RequirementUtils.parseRequirementPlaceholders(
-                                                kit.requirements().stream().map(r -> (Requirement) r).toList(),
+                                                kit.getRequirements().stream().map(r -> (Requirement) r).toList(),
                                                 requirementContext
                                         ).toArray(TagResolver[]::new)
                                 )
@@ -134,9 +134,9 @@ public class KitsGUI extends ConfigChestGUI {
 
     private GuiItem getUnlockedButton(String kitId, KitConfig kit) {
         return new GuiItem(this.config.getItems().get("unlocked").itemBuilder().clone()
-                .setMaterial(kit.icon().getMaterial())
+                .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
-                        Placeholder.component("kit_display", ColorUtils.color(kit.displayName()))
+                        Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName()))
                 )
                 .builder()
                 .hideFlags()
@@ -151,7 +151,7 @@ public class KitsGUI extends ConfigChestGUI {
 
                     final HumanEntity bPlayer = event.getWhoClicked();
 
-                    if (!InvUtils.canFit(bPlayer.getInventory(), kit.items())) {
+                    if (!InvUtils.canFit(bPlayer.getInventory(), kit.getItems())) {
                         bPlayer.sendMessage(ColorUtils.color(MLPMessages.KIT_TAKE_NOT_ENOUGH_SPACE.get()));
                         sounds.get("kit-take-not-enough-space").play(bPlayer);
                         return;
@@ -159,14 +159,14 @@ public class KitsGUI extends ConfigChestGUI {
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         bPlayer.closeInventory();
-                        kit.items().forEach(itemStack -> bPlayer.getInventory().addItem(itemStack.clone()));
+                        Arrays.stream(kit.getItems()).forEach(itemStack -> bPlayer.getInventory().addItem(itemStack.clone()));
 
                         // play actions
                         player.getLastKitUsage().put(kitId, System.currentTimeMillis());
                         final PlayerActionContext actionContext = new PlayerActionContext(player);
                         actionManager.runAction(
                                 actionContext,
-                                kit.actions(),
+                                kit.getActions(),
                                 new HashMap<>()
                         );
                     }));
@@ -176,12 +176,12 @@ public class KitsGUI extends ConfigChestGUI {
 
     private GuiItem getCooldownButton(String kitId, KitConfig kit) {
         final long lastUsed = player.getLastKitUsage().getOrDefault(kitId, 0L);
-        final long timeLeft = (lastUsed + kit.cooldownMillis() - System.currentTimeMillis());
+        final long timeLeft = (lastUsed + kit.getCooldownMillis() - System.currentTimeMillis());
 
         return new GuiItem(this.config.getItems().get("on_cooldown").itemBuilder().clone()
-                .setMaterial(kit.icon().getMaterial())
+                .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
-                        Placeholder.component("kit_display", ColorUtils.color(kit.displayName())),
+                        Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName())),
                         Placeholder.parsed("cooldown_time", TimeUtils.formatTime(timeLeft / 1000))
                 )
                 .builder()
@@ -197,7 +197,7 @@ public class KitsGUI extends ConfigChestGUI {
                     }
 
                     final long lastUsed2 = player.getLastKitUsage().getOrDefault(kitId, 0L);
-                    final long timeLeft2 = (lastUsed2 + kit.cooldownMillis() - System.currentTimeMillis());
+                    final long timeLeft2 = (lastUsed2 + kit.getCooldownMillis() - System.currentTimeMillis());
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.KIT_ON_COOLDOWN.get(),
                             Placeholder.parsed("time", TimeUtils.formatTime(timeLeft2 / 1000))

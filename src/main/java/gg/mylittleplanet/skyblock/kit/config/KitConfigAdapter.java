@@ -18,8 +18,6 @@ import java.util.logging.Level;
 
 @MLPJsonAdapter(KitConfig.class)
 public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserializer<KitConfig> {
-    private final Type itemListType = new TypeToken<List<ItemStack>>() {
-    }.getType();
     private final Type buttonMappingType = new TypeToken<Map<Character, ConfigItemBuilder>>() {
     }.getType();
     private final Type requirementListType = new TypeToken<List<ActionRequirement>>() {
@@ -28,14 +26,14 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
     @Override
     public JsonElement serialize(KitConfig kitConfig, Type type, JsonSerializationContext ctx) {
         final JsonObject jsonObject = new JsonObject();
-        jsonObject.add("displayName", ctx.serialize(kitConfig.displayName()));
-        jsonObject.add("pattern", ctx.serialize(kitConfig.pattern()));
-        jsonObject.add("buttonMappings", ctx.serialize(kitConfig.buttonMappings(), buttonMappingType));
-        jsonObject.addProperty("cooldownMillis", kitConfig.cooldownMillis());
-        jsonObject.add("icon", ctx.serialize(kitConfig.icon(), ConfigItemBuilder.class));
-        jsonObject.add("items", ctx.serialize(kitConfig.items(), itemListType));
-        jsonObject.add("requirements", ctx.serialize(kitConfig.requirements(), requirementListType));
-        jsonObject.add("actions", ctx.serialize(kitConfig.actions()));
+        jsonObject.add("displayName", ctx.serialize(kitConfig.getDisplayName()));
+        jsonObject.add("pattern", ctx.serialize(kitConfig.getPattern()));
+        jsonObject.add("buttonMappings", ctx.serialize(kitConfig.getButtonMappings(), buttonMappingType));
+        jsonObject.addProperty("cooldownMillis", kitConfig.getCooldownMillis());
+        jsonObject.add("icon", ctx.serialize(kitConfig.getIcon(), ConfigItemBuilder.class));
+        jsonObject.add("items", ctx.serialize(kitConfig.getItems(), ItemStack[].class));
+        jsonObject.add("requirements", ctx.serialize(kitConfig.getRequirements(), requirementListType));
+        jsonObject.add("actions", ctx.serialize(kitConfig.getActions()));
         return jsonObject;
     }
 
@@ -47,7 +45,7 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
         final Map<Character, ConfigItemBuilder> buttonMappings = ctx.deserialize(jsonObject.get("buttonMappings"), buttonMappingType);
         final long cooldownMillis = jsonObject.get("cooldownMillis").getAsLong();
         final ConfigItemBuilder icon = ctx.deserialize(jsonObject.get("icon"), ConfigItemBuilder.class);
-        final List<ItemStack> items = ctx.deserialize(jsonObject.get("items"), itemListType);
+        final ItemStack[] items = ctx.deserialize(jsonObject.get("items"), ItemStack[].class);
 
         final List<ActionRequirement> requirements = new ArrayList<>();
         final JsonArray requirementsJson = jsonObject.getAsJsonArray("requirements");
