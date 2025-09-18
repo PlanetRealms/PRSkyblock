@@ -31,6 +31,20 @@
     ]
   },
   "items": [],
-  "requirements": [],
-  "actions": []
+  "requirements": [
+    {
+      "type": "PLAYER_PERMISSION",
+      "permission": "mlp.player.kit.default",
+      "status": "true",
+      "metDescription": "",
+      "notMetDescription": "",
+      "notMetActions": [
+        "MESSAGE:<player>:<red>You don't have permission to use this kit."
+      ]
+    }
+  ],
+  "actions": [
+    "MESSAGE:<player>:<green>You have claimed the <white>Default Kit<green>!",
+    "SOUND:false:minecraft:entity.player.levelup:1.0:1.2"
+  ]
 }

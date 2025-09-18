@@ -16,20 +16,17 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUp
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
+import gg.mylittleplanet.skyblock.requirement.Requirement;
+import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -95,11 +92,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private GuiItem getSizeUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
                 nextSizeUpgrade.itemBuilder().clone()
-                        .setTagResolvers(this.parseRequirementPlaceholders(
-                                                context,
-                                                nextSizeUpgrade.requirements()
-                                        )
-                                        .toArray(TagResolver[]::new)
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        nextSizeUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
                         )
                         .build(),
                 event -> {
@@ -157,11 +154,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
                 nextMemberUpgrade.itemBuilder().clone()
-                        .setTagResolvers(this.parseRequirementPlaceholders(
-                                                context,
-                                                nextMemberUpgrade.requirements()
-                                        )
-                                        .toArray(TagResolver[]::new)
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        nextMemberUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
                         )
                         .build(),
                 event -> {
@@ -208,11 +205,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private GuiItem getBankLimitUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
                 nextBankUpgrade.itemBuilder().clone()
-                        .setTagResolvers(this.parseRequirementPlaceholders(
-                                                context,
-                                                nextBankUpgrade.requirements()
-                                        )
-                                        .toArray(TagResolver[]::new)
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        nextBankUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
                         )
                         .build(),
                 event -> {
@@ -259,11 +256,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private GuiItem getCropsGrowthSpeedUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
                 nextCropsGrowthSpeedUpgrade.itemBuilder().clone()
-                        .setTagResolvers(this.parseRequirementPlaceholders(
-                                                context,
-                                                nextCropsGrowthSpeedUpgrade.requirements()
-                                        )
-                                        .toArray(TagResolver[]::new)
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        nextCropsGrowthSpeedUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
                         )
                         .build(),
                 event -> {
@@ -305,20 +302,5 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
             return false;
 
         return true;
-    }
-
-    private List<TagResolver> parseRequirementPlaceholders(RemotePlanetRequirementContext context, List<ActionRequirement> requirements) {
-        final List<TagResolver> resolvers = new ArrayList<>();
-
-        for (int i = 0; i < requirements.size(); i++) {
-            resolvers.add(Placeholder.component(
-                    "requirement_" + (i + 1),
-                    requirements.get(i).isMet(context)
-                            ? ColorUtils.color(requirements.get(i).getMetDescription())
-                            : ColorUtils.color(requirements.get(i).getNotMetDescription())
-            ));
-        }
-
-        return resolvers;
     }
 }

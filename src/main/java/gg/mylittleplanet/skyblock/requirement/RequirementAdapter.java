@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSki
 import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
 import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillSubTypePointsRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.impl.PlayerEconomyRequirement;
+import gg.mylittleplanet.skyblock.requirement.player.impl.PlayerPermissionRequirement;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -48,6 +49,10 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
             jsonObject.addProperty("type", "PLAYER_ECONOMY");
             jsonObject.addProperty("economyType", playerEconomyRequirement.getEconomyType().name());
             jsonObject.addProperty("amount", playerEconomyRequirement.getAmount());
+        } else if (src instanceof PlayerPermissionRequirement playerPermissionRequirement) {
+            jsonObject.addProperty("type", "PLAYER_PERMISSION");
+            jsonObject.addProperty("permission", playerPermissionRequirement.getPermission());
+            jsonObject.addProperty("status", playerPermissionRequirement.isStatus());
         } else if (src instanceof RemotePlanetBankBalanceRequirement bankBalanceRequirement) {
             jsonObject.addProperty("type", "PLANET_BANK_BALANCE");
             jsonObject.addProperty("amount", bankBalanceRequirement.getBalance());
@@ -101,6 +106,11 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
                 final MLPEconomyType economyType = MLPEconomyType.valueOf(jsonObject.get("economyType").getAsString().toUpperCase());
                 final long amount = jsonObject.get("amount").getAsLong();
                 yield new PlayerEconomyRequirement(metDescription, notMetDescription, notMetActions, economyType, amount);
+            }
+            case "PLAYER_PERMISSION" -> {
+                final String permission = jsonObject.get("permission").getAsString();
+                final boolean status = jsonObject.get("status").getAsBoolean();
+                yield new PlayerPermissionRequirement(metDescription, notMetDescription, notMetActions, permission, status);
             }
             default -> null;
         };
