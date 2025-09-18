@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
-import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeGUI;
 import gg.mylittleplanet.skyblock.trade.remote.event.RemotePlayerTradeSuccessEvent;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -30,23 +29,12 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
             final PlayerTrade trade = this.tradeManager.get(player.getUniqueId());
             if (trade == null) return;
 
-            final PlayerTradeGUI inventory = trade.getInventory();
-            if (!trade.hasMutualAccept()) {
-                inventory.resetCountdown();
-                inventory.setCloseable(false);
-                inventory.show(player);
-                return;
-            }
+            if (!trade.hasMutualAccept()) return;
 
-            inventory.setCloseable(true);
+            trade.getInventory().setCancelledRemotely(true);
             player.closeInventory();
             this.taskScheduler.schedule(Tasks.later(MLPSkyblock.INSTANCE, 10L, ctx2 -> {
-                if (!trade.hasMutualAccept()) {
-                    inventory.resetCountdown();
-                    inventory.setCloseable(false);
-                    inventory.show(player);
-                    return;
-                }
+                if (!trade.hasMutualAccept()) return;
 
                 if (!this.tradeManager.has(player.getUniqueId())) return;
 

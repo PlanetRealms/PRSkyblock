@@ -5,7 +5,7 @@
     "000010000",
     "000010000",
     "000010000",
-    "000000000"
+    "000010000"
   ],
   "leftPattern": [
     "000000000",
@@ -29,13 +29,6 @@
     }
   },
   "items": {
-    "cancel": {
-      "slot": 40,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<red>Cancel Trade"
-      }
-    },
     "local_accepted": {
       "slot": 0,
       "itemBuilder": {

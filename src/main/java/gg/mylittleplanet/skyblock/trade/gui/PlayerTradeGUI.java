@@ -15,14 +15,11 @@ import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.Setter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,7 +45,7 @@ public class PlayerTradeGUI extends ConfigChestInventory {
     private final @NotNull Player player;
     private final @NotNull PlayerTrade trade;
     @Setter
-    private boolean closeable = false;
+    private boolean cancelledRemotely = false;
 
     public PlayerTradeGUI(@NotNull Player player, @NotNull PlayerTrade trade) {
         super(
@@ -77,26 +74,16 @@ public class PlayerTradeGUI extends ConfigChestInventory {
     @Override
     protected void fill() {
         this.setOnClose(event -> {
-            if (!this.tradeManager.has(this.player.getUniqueId()) || this.closeable) return;
-            if (Bukkit.isStopping()) return;
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                    this.trade.getInventory().show(this.player)
-            ));
-        });
+            if (this.cancelledRemotely) return;
 
-        this.redraw();
-        this.resetCountdown();
-
-        this.setButton(this.optionsPane, "cancel", new TagResolver[0], event -> {
             this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
             this.tradeManager.cancelTrade(this.trade);
 
             this.tradeManager.givePlayerItems(player, trade.getItems());
-
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                    player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
-            ));
         });
+
+        this.redraw();
+        this.resetCountdown();
 
         this.addPane(this.patternPane);
         this.addPane(this.sourcePane);

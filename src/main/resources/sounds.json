@@ -673,6 +673,7 @@
     "sound": "minecraft:block.anvil.use",
     "volume": 1.0,
     "pitch": 0.8
+  },
   "planet-leave-owner": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
