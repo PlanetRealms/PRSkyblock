@@ -4,7 +4,7 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
@@ -21,7 +21,7 @@ import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetHistorySkillGUI extends ConfigChestInventory {
+public class PlanetHistorySkillGUI extends ConfigChestGUI {
     private final int season;
     private final @NotNull SeasonalPlanetData data;
     private final @NotNull PlanetSkillType skillType;

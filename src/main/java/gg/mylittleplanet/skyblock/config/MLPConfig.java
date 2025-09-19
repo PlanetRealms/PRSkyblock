@@ -11,7 +11,7 @@ public class MLPConfig extends ConfigPropertyClass {
     public static MLPConfig INSTANCE;
     
     public MLPConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml")));
         INSTANCE = this;
     }
 

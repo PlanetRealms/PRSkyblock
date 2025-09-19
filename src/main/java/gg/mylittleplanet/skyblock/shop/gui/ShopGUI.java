@@ -12,17 +12,17 @@ import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
+import gg.mylittleplanet.skyblock.requirement.Requirement;
+import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
 import gg.mylittleplanet.skyblock.shop.config.ShopConfig;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -89,7 +89,12 @@ public class ShopGUI extends ChestGui {
 
         return new GuiItem(
                 item.itemBuilder().clone()
-                        .setTagResolvers(this.parseRequirementPlaceholders(item, context).toArray(TagResolver[]::new))
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        item.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
+                        )
                         .build(),
                 event -> {
                     event.setCancelled(true);
@@ -98,14 +103,14 @@ public class ShopGUI extends ChestGui {
                             event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
 
-                    final List<ActionRequirement> failedRequirement = item.requirements().stream()
+                    final List<ActionRequirement> failedRequirements = item.requirements().stream()
                             .filter(requirement -> !requirement.isMet(context))
                             .toList();
 
                     final PlayerActionContext actionContext = new PlayerActionContext(player);
 
-                    if (!failedRequirement.isEmpty()) {
-                        failedRequirement.forEach(actionRequirement ->
+                    if (!failedRequirements.isEmpty()) {
+                        failedRequirements.forEach(actionRequirement ->
                                 actionManager.runAction(
                                         actionContext,
                                         actionRequirement.getNotMetActions(),
@@ -122,20 +127,5 @@ public class ShopGUI extends ChestGui {
                     );
                 }
         );
-    }
-
-    private List<TagResolver> parseRequirementPlaceholders(ShopConfig.ShopItem item, PlayerRequirementContext context) {
-        final List<TagResolver> resolvers = new ArrayList<>();
-
-        for (int i = 0; i < item.requirements().size(); i++) {
-            resolvers.add(Placeholder.component(
-                    "requirement_" + (i + 1),
-                    item.requirements().get(i).isMet(context)
-                            ? ColorUtils.color(item.requirements().get(i).getMetDescription())
-                            : ColorUtils.color(item.requirements().get(i).getNotMetDescription())
-            ));
-        }
-
-        return resolvers;
     }
 }

@@ -6,7 +6,7 @@ import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlayerPetManageGUI extends ConfigChestInventory {
+public class PlayerPetManageGUI extends ConfigChestGUI {
     private final StaticPane pane;
 
     private final MLPSounds sounds = INSTANCE.getSounds();

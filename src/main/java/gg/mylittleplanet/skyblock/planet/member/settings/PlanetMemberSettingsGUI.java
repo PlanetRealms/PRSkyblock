@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.planet.member.settings;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -31,7 +31,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.remote.listener.player.member.RemotePlanetPlayerChangedMemberSettingListener.notifyMembers;
 
-public class PlanetMemberSettingsGUI extends ConfigChestInventory {
+public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     private final PlanetMemberSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetMemberSettingsConfigManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();

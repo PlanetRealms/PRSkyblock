@@ -163,7 +163,11 @@ player-lost-items-cleared: "<green>Your lost items have been successfully cleare
 player-lost-items-notify: "<yellow><item_count>x <item> has been added to your lost items. You can retrieve it using the /lostitems command or clicking <click:run_command:'/lostitems'><hover:show_text:'<green>Open Lost Items'>HERE</hover></click>"
 player-lost-items-not-empty-notify: "<yellow>You have <item_count> lost items. You can retrieve them using the /lostitems command or clicking <click:run_command:'/lostitems'><hover:show_text:'<green>Open Lost Items'>HERE</hover></click>"
 
-shop-name-invalid: "<red><shop_name> not found!"
+shop-name-invalid: "<red>Shop <shop_name> not found!"
+
+kit-name-invalid: "<red>Kit <kit_name> not found!"
+kit-take-not-enough-space: "<red>You do not have enough space in your inventory to take this kit!"
+kit-on-cooldown: "<red>This kit is on cooldown! You can take it again in <time>."
 
 player-spawn-tp: "<green>You have been teleported to the spawn!"
 spawn-set: "<green>Spawn point set"

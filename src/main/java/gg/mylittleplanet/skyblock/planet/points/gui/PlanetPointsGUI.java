@@ -4,7 +4,7 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -28,7 +28,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutBonusPointsPurchase;
 
-public class PlanetPointsGUI extends ConfigChestInventory {
+public class PlanetPointsGUI extends ConfigChestGUI {
 
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

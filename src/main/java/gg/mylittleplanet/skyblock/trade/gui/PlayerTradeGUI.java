@@ -7,7 +7,7 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -29,7 +29,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlayerTradeGUI extends ConfigChestInventory {
+public class PlayerTradeGUI extends ConfigChestGUI {
 
     private final PlayerTradeConfigGUI tradeConfig;
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();

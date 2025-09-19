@@ -42,7 +42,7 @@ public final class RemotePlanetData {
     private final int cropsGrowthSpeedUpgrade;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
-    private final @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
+    private final @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
     private final int purchasedPointsToday;
     private final long purchasePointTimestamp;
     private final @NotNull PlanetSettings settings;
@@ -78,8 +78,8 @@ public final class RemotePlanetData {
                 planetData.getMemberLimitUpgrade(),
                 planetData.getCropsGrowthSpeedUpgrade(),
                 planetData.getPoints(),
-                planetData.getBoosters(),
-                planetData.getSeasonalData(),
+                Set.copyOf(planetData.getBoosters()),
+                Map.copyOf(planetData.getSeasonalData()),
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
                 planetData.getSettings()

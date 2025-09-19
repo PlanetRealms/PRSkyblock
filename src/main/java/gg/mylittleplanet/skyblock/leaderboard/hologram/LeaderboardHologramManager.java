@@ -26,7 +26,8 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
                 gson,
                 new File(plugin.getDataFolder(), "leaderboards/hologram_locations.json"),
                 new TypeToken<List<LeaderboardHologramData>>() {
-                }.getType()
+                }.getType(),
+                false
         );
     }
 

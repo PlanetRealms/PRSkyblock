@@ -11,7 +11,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static MLPMessages INSTANCE;
 
     public MLPMessages() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
         INSTANCE = this;
     }
 
@@ -183,6 +183,10 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY = new ConfigProperty<>("player-lost-items-not-empty-notify");
 
     public static final ConfigProperty<String> SHOP_NAME_INVALID = new ConfigProperty<>("shop-name-invalid");
+
+    public static final ConfigProperty<String> KIT_NAME_INVALID = new ConfigProperty<>("kit-name-invalid");
+    public static final ConfigProperty<String> KIT_TAKE_NOT_ENOUGH_SPACE = new ConfigProperty<>("kit-take-not-enough-space");
+    public static final ConfigProperty<String> KIT_ON_COOLDOWN = new ConfigProperty<>("kit-on-cooldown");
 
     public static final ConfigProperty<String> PLAYER_VAULT_LOCKED = new ConfigProperty<>("player-vault-locked");
 

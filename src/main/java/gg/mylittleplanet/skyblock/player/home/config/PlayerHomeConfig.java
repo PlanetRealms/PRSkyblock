@@ -15,7 +15,7 @@ public class PlayerHomeConfig extends ConfigPropertyClass {
     public static PlayerHomeConfig INSTANCE;
 
     public PlayerHomeConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/home/player_home_config.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/home/player_home_config.yml")));
         INSTANCE = this;
     }
 

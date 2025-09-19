@@ -4,7 +4,7 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PetEggGUI extends ConfigChestInventory {
+public class PetEggGUI extends ConfigChestGUI {
     private final StaticPane takePane;
     private final StaticPane cancelPane;
     private final @NotNull PetEggInstance petEggInstance;

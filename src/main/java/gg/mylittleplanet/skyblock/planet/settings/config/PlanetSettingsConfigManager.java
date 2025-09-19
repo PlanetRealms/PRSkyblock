@@ -22,7 +22,8 @@ public class PlanetSettingsConfigManager extends SavingDataMapManager<PlanetSett
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet/planet_settings.json"),
-                new TypeToken<Map<PlanetSettingImpl, PlanetSettingsConfig>>() {}.getType()
+                new TypeToken<Map<PlanetSettingImpl, PlanetSettingsConfig>>() {}.getType(),
+                true
         );
     }
 

@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.util.Arrays;
 
+// FIXME add reload support
 public class PlanetSpawnerTypeManager extends SavingDataMapManager<String, PlanetSpawnerType> {
 
     public PlanetSpawnerTypeManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
@@ -17,7 +18,8 @@ public class PlanetSpawnerTypeManager extends SavingDataMapManager<String, Plane
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet/spawners.json"),
-                PlanetSpawnerType[].class
+                PlanetSpawnerType[].class,
+                false
         );
     }
 

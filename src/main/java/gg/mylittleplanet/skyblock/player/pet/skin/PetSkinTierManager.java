@@ -17,7 +17,8 @@ public class PetSkinTierManager extends SavingDataMapManager<String, PetSkinTier
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "pet/skin_tiers.json"),
-                PetSkinTier[].class
+                PetSkinTier[].class,
+                false
         );
     }
 

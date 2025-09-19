@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.home.gui;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig;
@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlayerHomesGUI extends ConfigChestInventory {
+public class PlayerHomesGUI extends ConfigChestGUI {
     private final OutlinePane homesPane;
     private final OutlinePane unlockedPane;
     private final OutlinePane lockedPane;

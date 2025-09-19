@@ -15,7 +15,7 @@ public class TradeConfig extends ConfigPropertyClass {
     public static TradeConfig INSTANCE = new TradeConfig();
 
     public TradeConfig() {
-        super(FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_trade.yml")));
+        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_trade.yml")));
     }
 
     public static final ConfigProperty<Integer> TRADE_REQUEST_TIME = new ConfigProperty<>("trade-request-time");

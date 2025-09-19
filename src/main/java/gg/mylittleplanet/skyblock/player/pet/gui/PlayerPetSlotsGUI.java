@@ -8,7 +8,7 @@ import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
@@ -36,7 +36,7 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlayerPetSlotsGUI extends ConfigChestInventory {
+public class PlayerPetSlotsGUI extends ConfigChestGUI {
     private final StaticPane petsPane;
     private final OutlinePane unlockedPane;
     private final OutlinePane lockedPane;

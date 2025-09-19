@@ -1,0 +1,48 @@
+{
+  "title": "Kits",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "locked": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<kit_display> <red>(Locked)",
+        "lore": [
+          "<gray>Shift-Click to preview the kit items"
+        ]
+      }
+    },
+    "unlocked": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "BLUE_STAINED_GLASS_PANE",
+        "display": "<kit_display> <green>(Available)",
+        "lore": [
+          "<gray>Left-Click to take",
+          "<gray>Right-Click to preview the kit items"
+        ]
+      }
+    },
+    "on_cooldown": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "ORANGE_STAINED_GLASS_PANE",
+        "display": "<kit_display> <yellow>(On Cooldown)",
+        "lore": [
+          "<gray>Time remaining: <red><cooldown_time>",
+          "<gray>Right-click to preview the kit items"
+        ]
+      }
+    }
+  }
+}

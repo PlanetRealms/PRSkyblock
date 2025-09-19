@@ -18,13 +18,13 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
 
-public abstract class ConfigChestInventory extends ChestGui {
+public abstract class ConfigChestGUI extends ChestGui {
 
     protected final @NotNull GUIConfig config;
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
 
-    public ConfigChestInventory(@NotNull GUIConfig config, @NotNull TagResolver... resolvers) {
+    public ConfigChestGUI(@NotNull GUIConfig config, @NotNull TagResolver... resolvers) {
         super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle(), resolvers)));
         this.config = config;
         this.patternPane = new PatternPane(0, 0, 9, this.getRows(), Pane.Priority.LOW, new Pattern(config.getPattern()));
@@ -44,11 +44,11 @@ public abstract class ConfigChestInventory extends ChestGui {
         this.addPane(this.patternPane);
     }
 
-    public ConfigChestInventory(@NotNull String configName) {
+    public ConfigChestGUI(@NotNull String configName) {
         this(MLPSkyblock.INSTANCE.getGUIConfigManager().getOrThrow(configName));
     }
 
-    public ConfigChestInventory(@NotNull String configName, @NotNull TagResolver... resolver) {
+    public ConfigChestGUI(@NotNull String configName, @NotNull TagResolver... resolver) {
         this(MLPSkyblock.INSTANCE.getGUIConfigManager().getOrThrow(configName), resolver);
     }
 

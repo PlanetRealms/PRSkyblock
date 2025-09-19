@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player;
 
+import com.google.common.collect.Sets;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
@@ -39,6 +40,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -65,22 +67,23 @@ public class MLPPlayer {
     private long firstLoginTimestamp;
     // is saved on player quit
     private long lastSeenTimestamp;
-    private @NotNull ArrayList<@NotNull PlayerHome> homes;
-    private @NotNull HashMap<@NotNull Integer, @NotNull PlayerVault> vaults;
+    private @NotNull Set<@NotNull PlayerHome> homes = Sets.newConcurrentHashSet();
+    private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerVault> vaults = new ConcurrentHashMap<>();
     @Getter(value = AccessLevel.NONE)
-    private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredItems;
-    private @NotNull ArrayList<@NotNull UUID> blockedPlayers;
+    private @NotNull Set<@NotNull AuctionHouseItem> expiredAuctionItems = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull UUID> blockedPlayers = Sets.newConcurrentHashSet();
     /**
      * Stores all the boosters for the player, excluding global ones. Note that this should not be used externally.
      */
-    private @NotNull HashSet<@NotNull Booster> boosters;
-    private transient boolean afk;
-    private @NotNull ArrayList<@NotNull LostItem> lostItems;
+    private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
+    private transient boolean afk = false;
+    private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
     private transient final Object lostItemsLock = new Object();
-    private @NotNull HashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets;
+    private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new ConcurrentHashMap<>();
     private transient @Nullable PlayerPetInstance spawnedPet = null;
-    private @NotNull MomentumData momentumData;
-    private @Nullable LocationData lastSeenLocation;
+    private @NotNull MomentumData momentumData = new MomentumData();
+    private @Nullable LocationData lastSeenLocation= null;
+    private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -90,22 +93,13 @@ public class MLPPlayer {
         this.money = 0;
         this.exp = 0;
         this.stars = 0;
-        this.homes = new ArrayList<>();
-        this.expiredItems = new ArrayList<>();
-        this.vaults = new HashMap<>();
-        this.blockedPlayers = new ArrayList<>();
-        this.boosters = new HashSet<>();
-        this.lostItems = new ArrayList<>();
-        this.slottedPets = new HashMap<>();
-        this.momentumData = new MomentumData();
-        this.lastSeenLocation = null;
     }
 
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
-        if (this.expiredItems.contains(item)) return;
+        if (this.expiredAuctionItems.contains(item)) return;
 
-        this.expiredItems.add(item);
+        this.expiredAuctionItems.add(item);
     }
 
     public void setMoney(long money) {
@@ -153,15 +147,15 @@ public class MLPPlayer {
     }
 
     public void removeExpiredItem(@NotNull AuctionHouseItem item) {
-        this.expiredItems.remove(item);
+        this.expiredAuctionItems.remove(item);
     }
 
-    public @NotNull List<AuctionHouseItem> getExpiredItems() {
-        return new ArrayList<>(this.expiredItems);
+    public @NotNull List<AuctionHouseItem> getExpiredAuctionItems() {
+        return new ArrayList<>(this.expiredAuctionItems);
     }
 
     public void clearExpiredItems() {
-        this.expiredItems.clear();
+        this.expiredAuctionItems.clear();
     }
 
     public @Nullable Player getOnlinePlayer() {

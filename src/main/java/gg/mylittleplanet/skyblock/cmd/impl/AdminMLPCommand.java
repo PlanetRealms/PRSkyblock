@@ -56,6 +56,7 @@ public class AdminMLPCommand extends CommandAPICommand {
                             MLPMessages.INSTANCE.reload();
                             INSTANCE.getSounds().reload(true);
                             WorldManagerConfig.INSTANCE.reload();
+                            INSTANCE.getKitConfigManager().reload();
 
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
                         })

@@ -20,7 +20,8 @@ public class CommandForwardsManager extends SavingDataMapManager<String, String>
                 gson,
                 new File(plugin.getDataFolder(), "command_forwards.json"),
                 new TypeToken<Map<String, String>>() {
-                }.getType()
+                }.getType(),
+                false
         );
     }
 
