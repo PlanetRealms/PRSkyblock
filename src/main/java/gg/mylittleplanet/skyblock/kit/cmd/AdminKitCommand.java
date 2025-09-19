@@ -35,6 +35,7 @@ public class AdminKitCommand extends CommandAPICommand {
                             final var mlpPlayer = playerManager.getFromCache(target.getUniqueId());
                             mlpPlayer.getLastKitUsage().clear();
 
+                            System.out.println("KITS = " + MLPSkyblock.INSTANCE.getKitConfigManager().getMap());
                             sender.sendMessage("Cleared all kit cooldowns for " + target.getName());
                         })
                 )

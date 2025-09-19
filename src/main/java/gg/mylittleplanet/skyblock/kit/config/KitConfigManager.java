@@ -19,7 +19,7 @@ public class KitConfigManager extends SavingDataFilesMapManager<String, KitConfi
         super(
                 plugin,
                 dataSavingManager,
-                gson,
+                gson.newBuilder().setPrettyPrinting().create(),
                 new File(plugin.getDataFolder(), "kits"),
                 DEFAULT_FILES,
                 false

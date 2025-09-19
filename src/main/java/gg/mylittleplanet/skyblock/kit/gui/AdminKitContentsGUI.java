@@ -6,6 +6,9 @@ import gg.mylittleplanet.toolkit.gui.impl.StorageGUI;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class AdminKitContentsGUI extends StorageGUI {
+public class AdminKitContentsGUI extends StorageGUI implements Listener {
     private final KitConfigManager kitConfigManager = INSTANCE.getKitConfigManager();
 
     private final @NotNull String kitId;
@@ -24,7 +27,7 @@ public class AdminKitContentsGUI extends StorageGUI {
                 INSTANCE,
                 INSTANCE.getTaskScheduler(),
                 null,
-                6,
+                54,
                 Component.text("Kit Contents - " + kitId),
                 player
         );
@@ -40,6 +43,7 @@ public class AdminKitContentsGUI extends StorageGUI {
 
     }
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     @Override
     public void onInvClose(InventoryCloseEvent event) {
         super.onInvClose(event);

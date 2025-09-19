@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.util.List;
 
+// FIXME add reload support
 public class MomentumBoosterManager extends SavingDataManager<MomentumBooster> {
 
     public MomentumBoosterManager(@NotNull JavaPlugin plugin,

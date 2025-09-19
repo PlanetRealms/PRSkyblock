@@ -45,7 +45,7 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
         final Map<Character, ConfigItemBuilder> buttonMappings = ctx.deserialize(jsonObject.get("buttonMappings"), buttonMappingType);
         final long cooldownMillis = jsonObject.get("cooldownMillis").getAsLong();
         final ConfigItemBuilder icon = ctx.deserialize(jsonObject.get("icon"), ConfigItemBuilder.class);
-        final ItemStack[] items = ctx.deserialize(jsonObject.get("items"), ItemStack[].class);
+        final ItemStack[] items =  ctx.deserialize(jsonObject.get("items"), ItemStack[].class);
 
         final List<ActionRequirement> requirements = new ArrayList<>();
         final JsonArray requirementsJson = jsonObject.getAsJsonArray("requirements");

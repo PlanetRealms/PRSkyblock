@@ -30,7 +30,7 @@
       "<gray>It contains basic items to help you get started on your skyblock journey."
     ]
   },
-  "items": [],
+  "items": "{size:54}",
   "requirements": [
     {
       "type": "PLAYER_PERMISSION",
