@@ -207,6 +207,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.scheduleTasks();
 
         // FIXME add all perms to plugin.yml
+        // FIXME save skin texture values and reuse later
     }
 
     @Override
