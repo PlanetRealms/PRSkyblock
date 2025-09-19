@@ -24,11 +24,12 @@ public class RemotePlayerTradeCancelListener implements EventSubscriber<RemotePl
             final Player player = Bukkit.getPlayer(event.getTargetPlayerId());
             if (player == null) return;
 
-            final PlayerTrade trade = this.tradeManager.get(player.getUniqueId());
+            final PlayerTrade trade = this.tradeManager.getAndRemove(player.getUniqueId());
             if (trade == null) return;
 
             player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
-            this.tradeManager.remove(player.getUniqueId());
+            trade.getInventory().setCancelledRemotely(true);
+
             player.closeInventory();
 
             this.tradeManager.givePlayerItems(player, trade.getItems());
