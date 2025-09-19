@@ -34,7 +34,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
             final UUID playerId = bukkitPlayer.getUniqueId();
             final MLPPlayer player = INSTANCE.getPlayerManager().getFromCache(playerId);
 
-            final List<PlayerHome> homes = player.getHomes();
+            final Set<PlayerHome> homes = player.getHomes();
 
             // either no homes created or planet is not created
             if (homes.isEmpty()) {
@@ -69,7 +69,7 @@ public class PlayerHomeArgument extends CustomArgument<PlayerHome, String> {
                 final UUID playerId = player.getUniqueId();
                 final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
 
-                final List<PlayerHome> homes = mlpPlayer.getHomes();
+                final Set<PlayerHome> homes = mlpPlayer.getHomes();
                 if (homes.isEmpty())
                     return Collections.emptyList();
 

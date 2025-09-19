@@ -14,9 +14,7 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -32,7 +30,7 @@ public class ListHomesCommand extends CommandAPICommand {
             final UUID playerId = sender.getUniqueId();
             final MLPPlayer player = playerManager.getFromCache(playerId);
 
-            final List<PlayerHome> homes = player.getHomes();
+            final Set<PlayerHome> homes = player.getHomes();
 
             if (homes.isEmpty()) {
                 sender.sendMessage(ColorUtils.color(
@@ -50,7 +48,7 @@ public class ListHomesCommand extends CommandAPICommand {
         });
     }
 
-    public static Component getHomeListEntries(@NotNull List<@NotNull PlayerHome> homes) {
+    public static Component getHomeListEntries(@NotNull Collection<@NotNull PlayerHome> homes) {
         final List<Component> homesComponents = new ArrayList<>();
         final String codeEntry = MLPMessages.PLAYER_HOME_LIST_ENTRY.get();
 
