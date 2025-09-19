@@ -1,30 +1,35 @@
 package gg.mylittleplanet.skyblock.kit.gui;
 
-import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
+import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.kit.config.KitConfig;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME finish this
-// FIXME add admin gui and cmd
-// FIXME add admin cmd to reset the time cooldown of a kit or all kits for a player
-// FIXME add back button
 public class KitContentsGUI extends ConfigChestGUI {
-    private final OutlinePane outlinePane;
+    private final StaticPane itemPane;
+    private final StaticPane backPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final @NotNull KitConfig kitConfig;
 
     public KitContentsGUI(@NotNull KitConfig kitConfig) {
-        // FIXME add config file
-        super("kit_contents");
+        super(kitConfig.getGuiConfig());
 
-        this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
-        this.outlinePane.applyMask(this.mask);
+        this.itemPane = new StaticPane(0, 0, 9, this.getRows());
+        this.backPane = new StaticPane(0, 0, 9, this.getRows());
 
         this.kitConfig = kitConfig;
 
@@ -33,5 +38,37 @@ public class KitContentsGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
+        this.setBackButton();
+
+        for (int i = 0; i < kitConfig.getItems().length; i++) {
+            final ItemStack item = kitConfig.getItems()[i];
+            if (item == null) continue;
+
+            final GuiItem guiItem = new GuiItem(item, event -> event.setCancelled(true));
+            this.itemPane.addItem(guiItem, Slot.fromIndex(i));
+        }
+
+        this.addPane(this.itemPane);
+        this.addPane(this.backPane);
+    }
+
+    private void setBackButton() {
+        final GUIConfig.GUIButton backButton = this.config.getItems().get("back");
+        final GuiItem guiItem = new GuiItem(backButton.itemBuilder()
+                .builder()
+                .hideFlags()
+                .build(),
+                event -> {
+                    event.setCancelled(true);
+                    final HumanEntity clicker = event.getWhoClicked();
+                    final MLPPlayer player = playerManager.getFromCache(clicker.getUniqueId());
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            new KitsGUI(player).show(clicker)
+                    ));
+                }
+        );
+
+        this.backPane.addItem(guiItem, Slot.fromIndex(backButton.slot()));
     }
 }

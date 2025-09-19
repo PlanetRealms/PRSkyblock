@@ -1,27 +1,5 @@
 {
   "displayName": "<white>Default Kit",
-  "pattern": [
-    "232323232",
-    "111111111",
-    "100000001",
-    "111111111",
-    "232323232"
-  ],
-  "buttonMappings": {
-    "3": {
-      "material": "PURPLE_STAINED_GLASS_PANE",
-      "display": ""
-    },
-    "2": {
-      "material": "PINK_STAINED_GLASS_PANE",
-      "display": ""
-    },
-    "1": {
-      "material": "GRAY_STAINED_GLASS_PANE",
-      "display": ""
-    }
-  },
-  "cooldownMillis": 30000,
   "icon": {
     "material": "WOODEN_SWORD",
     "display": "<white>Default Kit",
@@ -30,7 +8,8 @@
       "<gray>It contains basic items to help you get started on your skyblock journey."
     ]
   },
-  "items": "{size:54}",
+  "cooldownMillis": 30000,
+  "items": "{size:45}",
   "requirements": [
     {
       "type": "PLAYER_PERMISSION",
@@ -46,5 +25,41 @@
   "actions": [
     "MESSAGE:<player>:<green>You have claimed the <white>Default Kit<green>!",
     "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-  ]
+  ],
+  "guiConfig": {
+    "title": "<white>Default Kit",
+    "pattern": [
+      "232323232",
+      "111111111",
+      "100000001",
+      "111111111",
+      "232323232"
+    ],
+    "buttonMappings": {
+      "3": {
+        "material": "PURPLE_STAINED_GLASS_PANE",
+        "display": ""
+      },
+      "2": {
+        "material": "PINK_STAINED_GLASS_PANE",
+        "display": ""
+      },
+      "1": {
+        "material": "GRAY_STAINED_GLASS_PANE",
+        "display": ""
+      }
+    },
+    "items": {
+      "back": {
+        "slot": 40,
+        "itemBuilder": {
+          "material": "RED_BED",
+          "display": "<red>Back",
+          "lore": [
+            "<gray>Return to the kit list"
+          ]
+        }
+      }
+    }
+  }
 }
