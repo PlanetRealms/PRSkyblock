@@ -1,17 +1,18 @@
 package gg.mylittleplanet.skyblock.planet.bin;
 
-import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.IF.gui.type.ChestGui;
-import gg.mylittleplanet.IF.pane.PaginatedPane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Mask;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig.GUI;
+import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import gg.mylittleplanet.toolkit.gui.pane.PaginatedMaskPane;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ColorUtils;
@@ -27,30 +28,25 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME make configurable
-public class PlanetBinGUI extends ChestGui {
-    private PaginatedPane itemsPane;
-    private StaticPane pageNavigationPane;
-    private StaticPane clearButtonPane;
+public class PlanetBinGUI extends ConfigChestInventory {
+    private final PaginatedMaskPane itemsPane;
+    private final StaticPane optionsPane;
 
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
+    private final PlanetBinGUIConfig binConfig;
     private final PlanetData planetData;
-    private final PlanetBinConfig planetBinConfig;
-    private final GUI guiConfig;
     private List<BinnedItem> binnedItems;
 
     public PlanetBinGUI(@NotNull PlanetData planetData) {
-        super(
-                getRows(filterBinnedItems(planetData).size()),
-                ComponentHolder.of(ColorUtils.color(planetData.getPlanetConfig().bin().getGui().title()))
-        );
+        super("planet_bin");
 
         this.planetData = planetData;
-        this.planetBinConfig = planetData.getPlanetConfig().bin();
-        this.guiConfig = planetBinConfig.getGui();
+        this.binConfig = (PlanetBinGUIConfig)super.config;
+        this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows());
+        this.optionsPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
 
         this.initialize();
 
@@ -67,45 +63,59 @@ public class PlanetBinGUI extends ChestGui {
         }));
     }
 
-    private static int getRows(int itemCount) {
-        int calculatedRows = (int) Math.ceil(itemCount / 9f) + 1; // +1 for the navigation row
-        return Math.max(2, Math.min(calculatedRows, 6)); // Cap at maximum of 6 rows
-    }
-
     private static List<BinnedItem> filterBinnedItems(PlanetData planetData) {
         planetData.filterBinnedItems();
         return new ArrayList<>(planetData.getBinnedItems());
     }
 
-    private void initialize() {
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
-        this.getPanes().clear();
-
+    @Override
+    protected void fill() {
         this.binnedItems = List.copyOf(planetData.getBinnedItems());
 
-        final int rows = getRows(binnedItems.size());
+        this.itemsPane.clear();
 
-        this.itemsPane = new PaginatedPane(0, 0, 9, rows - 1);
-        this.pageNavigationPane = new StaticPane(0, rows - 1, 9, 1, Pane.Priority.LOW);
-        this.clearButtonPane = new StaticPane(4, rows - 1, 1, 1, Pane.Priority.NORMAL);
-
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
-        this.itemsPane.populateWithGuiItems(binnedItems.stream()
-                .map(this::getItemGuiButton)
-                .toList()
+        this.itemsPane.populateWithGuiItems(this.binnedItems.stream()
+                        .map(this::getItemGuiButton)
+                        .toList(),
+                new Mask(this.binConfig.getItemPattern())
         );
-        this.clearButtonPane.addItem(this.getClearButton(), 0, 0);
 
-        if (itemsPane.getPage() > 0)
-            this.pageNavigationPane.addItem(this.getPreviousPageButton(), 2, 0);
-        if (itemsPane.getPage() < (itemsPane.getPages() - 1))
-            this.pageNavigationPane.addItem(this.getNextPageButton(), 6, 0);
+        final GUIConfig.GUIButton clearButton = this.binConfig.getItems().get("clear");
+        this.optionsPane.addItem(new GuiItem(clearButton.itemBuilder().build(), event -> {
+            final HumanEntity player = event.getWhoClicked();
+
+            if (!event.isShiftClick()) {
+                player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_SHIFT_CLICK_TO_CLEAR.get()));
+                SOUNDS.get("planet-bin-shift-click-to-clear").play(player);
+                return;
+            }
+
+            if (binnedItems.isEmpty()) {
+                player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ALREADY_EMPTY.get()));
+                SOUNDS.get("planet-bin-already-empty").play(player);
+                return;
+            }
+
+            TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                synchronized (planetData.getBinnedItemsLock()) {
+                    if (planetData.getBinnedItems().removeAll(binnedItems)) {
+                        // itemsPane.setPage(0);
+
+                        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
+                                PLANET_DATA_MANAGER.saveValue(planetData)
+                        ));
+                    }
+                }
+
+                player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.get()));
+                SOUNDS.get("planet-bin-cleared").play(player);
+
+                this.reloadGui();
+            }));
+        }), Slot.fromIndex(clearButton.slot()));
 
         this.addPane(itemsPane);
-        // this.addPane(pageNavigationPane);
-        this.addPane(clearButtonPane);
+        this.addPane(optionsPane);
     }
 
     private GuiItem getItemGuiButton(BinnedItem binnedItem) {
@@ -113,9 +123,10 @@ public class PlanetBinGUI extends ChestGui {
                 "expiry_time",
                 TimeUtils.formatTime((binnedItem.expiration() - System.currentTimeMillis()) / 1000)
         );
+
         return new GuiItem(new ItemBuilder(binnedItem.itemStack())
                 .appendLore(
-                        guiConfig.binItemAppendLore().stream()
+                        this.binConfig.getItemLore().stream()
                                 .map(str -> ColorUtils.color(
                                         str,
                                         expiryPlaceholder
@@ -184,71 +195,7 @@ public class PlanetBinGUI extends ChestGui {
     private void reloadGui() {
         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx -> {
             filterBinnedItems(planetData);
-            this.initialize();
-            this.update();
+            this.updateDefaults();
         }));
-    }
-
-    private GuiItem getClearButton() {
-        return new GuiItem(guiConfig.clearBinButton().build(),
-                event -> {
-                    event.setCancelled(true);
-
-                    final HumanEntity player = event.getWhoClicked();
-
-                    if (!event.isShiftClick()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_SHIFT_CLICK_TO_CLEAR.get()));
-                        SOUNDS.get("planet-bin-shift-click-to-clear").play(player);
-                        return;
-                    }
-
-                    if (binnedItems.isEmpty()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ALREADY_EMPTY.get()));
-                        SOUNDS.get("planet-bin-already-empty").play(player);
-                        return;
-                    }
-
-                    TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-                        synchronized (planetData.getBinnedItemsLock()) {
-                            if (planetData.getBinnedItems().removeAll(binnedItems)) {
-                                // itemsPane.setPage(0);
-
-                                TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx2 ->
-                                        PLANET_DATA_MANAGER.saveValue(planetData)
-                                ));
-                            }
-                        }
-
-                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_CLEARED.get()));
-                        SOUNDS.get("planet-bin-cleared").play(player);
-
-                        this.reloadGui();
-                    }));
-                }
-        );
-    }
-
-    private GuiItem getNextPageButton() {
-        return new GuiItem(
-                guiConfig.nextPageButton().build(),
-                event -> {
-                    event.setCancelled(true);
-                    itemsPane.setPage(itemsPane.getPage() + 1);
-
-                    this.reloadGui();
-                }
-        );
-    }
-
-    private GuiItem getPreviousPageButton() {
-        return new GuiItem(
-                guiConfig.previousPageButton().build(),
-                event -> {
-                    event.setCancelled(true);
-                    itemsPane.setPage(itemsPane.getPage() - 1);
-
-                    this.reloadGui();
-                }
-        );
     }
 }

@@ -7,39 +7,7 @@
   },
   "bin": {
     "yLevel": -30,
-    "itemExpiryMillis": 60000,
-    "gui": {
-      "title": "<red>Planet's Bin",
-      "binItemAppendLore": [
-        "",
-        "<white>Expires in: <red><expiry_time>",
-        "",
-        "<gray>Left-Click to take the item",
-        "<gray>Right-Click to delete it"
-      ],
-      "clearBinButton": {
-        "material": "BARRIER",
-        "display": "<red>Clear Bin",
-        "lore": [
-          "<gray>Shift-Click to clear",
-          "<dark_gray>the entire bin"
-        ]
-      },
-      "nextPageButton": {
-        "material": "ARROW",
-        "display": "<gray>Next Page",
-        "lore": [
-          "<gray>Click to go to the next page"
-        ]
-      },
-      "previousPageButton": {
-        "material": "ARROW",
-        "display": "<gray>Previous Page",
-        "lore": [
-          "<gray>Click to go to the previous page"
-        ]
-      }
-    }
+    "itemExpiryMillis": 60000
   },
   "upgrades": {
     "sizeUpgrades": {
