@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player;
 
+import com.google.common.collect.Sets;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
@@ -39,6 +40,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -65,23 +67,23 @@ public class MLPPlayer {
     private long firstLoginTimestamp;
     // is saved on player quit
     private long lastSeenTimestamp;
-    private @NotNull ArrayList<@NotNull PlayerHome> homes = new ArrayList<>();
-    private @NotNull HashMap<@NotNull Integer, @NotNull PlayerVault> vaults = new HashMap<>();
+    private @NotNull Set<@NotNull PlayerHome> homes = Sets.newConcurrentHashSet();
+    private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerVault> vaults = new ConcurrentHashMap<>();
     @Getter(value = AccessLevel.NONE)
-    private @NotNull ArrayList<@NotNull AuctionHouseItem> expiredAuctionItems = new ArrayList<>();
-    private @NotNull ArrayList<@NotNull UUID> blockedPlayers = new ArrayList<>();
+    private @NotNull Set<@NotNull AuctionHouseItem> expiredAuctionItems = Sets.newConcurrentHashSet();
+    private @NotNull Set<@NotNull UUID> blockedPlayers = Sets.newConcurrentHashSet();
     /**
      * Stores all the boosters for the player, excluding global ones. Note that this should not be used externally.
      */
-    private @NotNull HashSet<@NotNull Booster> boosters = new HashSet<>();
+    private @NotNull Set<@NotNull Booster> boosters = Sets.newConcurrentHashSet();
     private transient boolean afk = false;
-    private @NotNull ArrayList<@NotNull LostItem> lostItems = new ArrayList<>();
+    private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
     private transient final Object lostItemsLock = new Object();
-    private @NotNull HashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new HashMap<>();
+    private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new ConcurrentHashMap<>();
     private transient @Nullable PlayerPetInstance spawnedPet = null;
     private @NotNull MomentumData momentumData = new MomentumData();
     private @Nullable LocationData lastSeenLocation= null;
-    private @NotNull HashMap<@NotNull String, @NotNull Long> lastKitUsage = new HashMap<>();
+    private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

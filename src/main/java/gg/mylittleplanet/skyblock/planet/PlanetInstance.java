@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet;
 
+import com.google.common.collect.Sets;
 import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.WorldEdit;
@@ -10,18 +11,18 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
-import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
-import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
-import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTasks;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -34,7 +35,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -53,10 +53,10 @@ public class PlanetInstance {
     // so we want to always get the planet data from the manager
     private final @NotNull UUID planetId;
     private final @NotNull PlanetTaskScheduler planetScheduler;
-    private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = new HashSet<>();
-    private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = new HashSet<>();
-    private final @NotNull Set<@NotNull Block> playerOwnedBlocks = new HashSet<>();
-    private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = new HashSet<>();
+    private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
+    private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
+    private final @NotNull Set<@NotNull Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
+    private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
