@@ -27,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -159,7 +160,9 @@ public class KitsGUI extends ConfigChestGUI {
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         bPlayer.closeInventory();
-                        Arrays.stream(kit.getItems()).forEach(itemStack -> bPlayer.getInventory().addItem(itemStack.clone()));
+                        Arrays.stream(kit.getItems())
+                                .filter(Objects::nonNull)
+                                .forEach(itemStack -> bPlayer.getInventory().addItem(itemStack.clone()));
 
                         // play actions
                         player.getLastKitUsage().put(kitId, System.currentTimeMillis());
