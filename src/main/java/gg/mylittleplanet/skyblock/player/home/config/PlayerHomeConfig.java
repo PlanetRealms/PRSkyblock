@@ -4,7 +4,6 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.io.File;
@@ -15,7 +14,7 @@ public class PlayerHomeConfig extends ConfigPropertyClass {
     public static PlayerHomeConfig INSTANCE;
 
     public PlayerHomeConfig() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/home/player_home_config.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/home/player_home_config.yml")));
         INSTANCE = this;
     }
 

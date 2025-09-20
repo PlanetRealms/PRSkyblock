@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
+import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
@@ -10,7 +11,6 @@ import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -28,6 +29,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * MongoDB-backed manager for MLPPlayer entities using Morphia.
  */
 public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
+    private final Logger logger = INSTANCE.getLogger();
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
     private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();
@@ -40,7 +42,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     ) {
         super(
                 CacheBuilder.newBuilder().build(),
-                plugin,
                 datastore,
                 MLPPlayer.class,
                 uuid -> uuid // UUID is already the Morphia @Id
@@ -320,7 +321,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         final Map<UUID, String> uuidToName = this.extractValueFromDB("playerName", String.class);
 
         if (uuidToName.isEmpty()) {
-            this.getPlugin().getLogger().severe("No player names found in the database.");
+            logger.severe("No player names found in the database.");
             return;
         }
 
@@ -333,7 +334,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         // Step 3: Store BiMap reference
         this.allDatabasePlayers.putAll(uuidToName);
 
-        this.getPlugin().getLogger().info("Loaded " + uuidToName.size() + " player names from the database.");
+        logger.info("Loaded " + uuidToName.size() + " player names from the database.");
     }
 
 
@@ -353,7 +354,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                 )
         );
 
-        this.getPlugin().getLogger().info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");
+        logger.info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");
     }
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard(@NotNull MLPEconomyType economyType) {

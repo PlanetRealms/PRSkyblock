@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.player.deferred_messages;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;

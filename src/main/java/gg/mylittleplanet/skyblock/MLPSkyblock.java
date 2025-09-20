@@ -5,6 +5,10 @@ import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.file.FileLoader;
+import gg.mylittleplanet.commons.mongo.MongoHandler;
+import gg.mylittleplanet.commons.utils.InitializeStatic;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
@@ -68,13 +72,10 @@ import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
-import gg.mylittleplanet.toolkit.mongo.MongoHandler;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.InitializeStatic;
 import lombok.Getter;
 import net.milkbowl.vault2.economy.Economy;
 import org.bson.codecs.configuration.CodecRegistries;
@@ -105,6 +106,7 @@ import java.util.stream.Collectors;
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
+    private FileLoader fileLoader;
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
     private final Set<ConfigPropertyClass> registeredConfigs = new HashSet<>();
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
@@ -164,6 +166,7 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onLoad() {
         INSTANCE = this;
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
+        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
     }
 
     @Override
@@ -295,27 +298,27 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetWorldManager = new PlanetWorldManager(this);
         this.planetSettingsConfigManager = new PlanetSettingsConfigManager(this, dataSavingManager, gson);
         this.planetMemberSettingsConfigManager = new PlanetMemberSettingsConfigManager(this, dataSavingManager, gson);
-        this.planetDataManager = new PlanetDataManager(this, mongoDatastore);
-        this.planetInvitesManager = new PlanetInvitesManager(this, mongoDatastore);
+        this.planetDataManager = new PlanetDataManager(mongoDatastore);
+        this.planetInvitesManager = new PlanetInvitesManager(mongoDatastore);
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
         this.planetManager = new PlanetManager(this);
         this.remotePlanetManager = new RemotePlanetManager(pluginMessagingChannel);
-        this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(this, mongoDatastore);
-        this.auctionHouseManager = new AuctionHouseManager(this, mongoDatastore);
+        this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
+        this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
         this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);
         this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
-        this.auctionHistoryManager = new AuctionHistoryManager(this, mongoDatastore);
+        this.auctionHistoryManager = new AuctionHistoryManager(mongoDatastore);
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
         this.chatManager = new ChatManager();
-        this.boosterManager = new BoosterManager(this, mongoDatastore);
+        this.boosterManager = new BoosterManager(mongoDatastore);
         this.GUIConfigManager = new GUIConfigManager(this, dataSavingManager, gson);
         this.planetSkillManager = new PlanetSkillManager(this, dataSavingManager, gson);
         this.leaderboardManager = new LeaderboardManager();
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
-        this.globalSeasonManager = new GlobalSeasonManager(this, mongoDatastore);
+        this.globalSeasonManager = new GlobalSeasonManager(mongoDatastore);
         this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
         this.petImplConfigManager = new PetImplConfigManager(this, dataSavingManager, gson);
         this.petSkinTierManager = new PetSkinTierManager(this, dataSavingManager, gson);

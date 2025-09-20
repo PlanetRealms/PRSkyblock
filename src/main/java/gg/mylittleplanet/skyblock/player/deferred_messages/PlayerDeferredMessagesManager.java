@@ -1,9 +1,8 @@
 package gg.mylittleplanet.skyblock.player.deferred_messages;
 
-import gg.mylittleplanet.morphia.query.filters.Filters;
+import gg.mylittleplanet.commons.mongo.MongoDataMapListManager;
 import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.toolkit.mongo.MongoDataMapListManager;
-import org.bukkit.plugin.java.JavaPlugin;
+import gg.mylittleplanet.morphia.query.filters.Filters;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -12,10 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID, DeferredMessage> {
 
-    public PlayerDeferredMessagesManager(@NotNull JavaPlugin plugin, @NotNull Datastore datastore) {
+    public PlayerDeferredMessagesManager(@NotNull Datastore datastore) {
         super(
                 new ConcurrentHashMap<>(),
-                plugin,
                 datastore,
                 DeferredMessage.class,
                 "playerId",

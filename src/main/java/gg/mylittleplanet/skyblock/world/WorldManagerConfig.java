@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.world;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.bukkit.Location;
 
 import java.io.File;
@@ -13,7 +12,7 @@ public class WorldManagerConfig extends ConfigPropertyClass {
     public static WorldManagerConfig INSTANCE;
 
     public WorldManagerConfig() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "world_manager.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "world_manager.yml")));
         INSTANCE = this;
     }
 

@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.economy;
 
-import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;

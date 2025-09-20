@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.trade;
 
+import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.skyblock.trade.remote.event.*;
-import gg.mylittleplanet.toolkit.data.DataMapManager;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

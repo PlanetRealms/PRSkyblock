@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.requirement;
 
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;

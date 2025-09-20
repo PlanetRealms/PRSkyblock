@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.chat;
 
+import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.chat.config.ChatConfig;
 import gg.mylittleplanet.skyblock.chat.remote.event.RemotePlayerChatMessageSendEvent;
 import gg.mylittleplanet.skyblock.chat.remote.event.RemotePlayerPrivateMessageEvent;
@@ -7,8 +9,6 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.toolkit.data.DataMapManager;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;

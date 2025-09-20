@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.booster;
 
+import gg.mylittleplanet.commons.mongo.MongoDataManager;
 import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.remote.RemoteBoosterTarget;
 import gg.mylittleplanet.skyblock.booster.remote.event.RemoteBoosterAddEvent;
 import gg.mylittleplanet.skyblock.booster.remote.event.RemoteBoosterRemoveEvent;
@@ -11,7 +11,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.mongo.MongoDataManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -31,9 +30,8 @@ public class BoosterManager extends MongoDataManager<Booster> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
-    public BoosterManager(@NotNull MLPSkyblock plugin, @NotNull Datastore datastore) {
+    public BoosterManager(@NotNull Datastore datastore) {
         super(
-                plugin,
                 datastore,
                 Booster.class
         );

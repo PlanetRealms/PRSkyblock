@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;

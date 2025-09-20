@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.actions.impl.defaults;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.actions.CustomAction;
 import gg.mylittleplanet.skyblock.actions.context.ActionContext;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 

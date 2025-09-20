@@ -17,7 +17,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handleDeInvite;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutInviteRemove;
 
 @MLPRemoteListener(RemotePlanetPlayerInviteRemoveEvent.class)
 public class RemotePlanetPlayerInviteRemoveListener implements EventSubscriber<RemotePlanetPlayerInviteRemoveEvent> {

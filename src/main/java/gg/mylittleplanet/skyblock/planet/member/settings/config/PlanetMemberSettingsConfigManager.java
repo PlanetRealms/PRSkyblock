@@ -2,11 +2,11 @@ package gg.mylittleplanet.skyblock.planet.member.settings.config;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfig;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -19,7 +19,7 @@ public class PlanetMemberSettingsConfigManager extends SavingDataMapManager<Plan
 
     public PlanetMemberSettingsConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet/planet_member_settings.json"),

@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.actions.impl.player;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.actions.CustomAction;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;

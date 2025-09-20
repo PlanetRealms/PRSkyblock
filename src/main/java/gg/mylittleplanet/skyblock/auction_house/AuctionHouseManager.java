@@ -2,12 +2,11 @@ package gg.mylittleplanet.skyblock.auction_house;
 
 import com.google.common.cache.CacheBuilder;
 import com.mongodb.client.result.DeleteResult;
+import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.filters.Filters;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingAddEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
@@ -23,12 +22,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseItem> {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    public AuctionHouseManager(
-            @NotNull MLPSkyblock plugin,
-            @NotNull Datastore datastore) {
+    public AuctionHouseManager(@NotNull Datastore datastore) {
         super(
                 CacheBuilder.newBuilder().build(),
-                plugin,
                 datastore,
                 AuctionHouseItem.class,
                 uuid -> uuid

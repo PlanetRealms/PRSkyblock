@@ -4,8 +4,8 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;

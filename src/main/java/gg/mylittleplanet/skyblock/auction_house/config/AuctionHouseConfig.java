@@ -4,7 +4,6 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigItemBuilderConfigProperty;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 
 import java.io.File;
 import java.util.List;
@@ -17,7 +16,7 @@ public class AuctionHouseConfig extends ConfigPropertyClass {
     public static AuctionHouseConfig INSTANCE;
 
     public AuctionHouseConfig() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "auction_house.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "auction_house.yml")));
         INSTANCE = this;
     }
 

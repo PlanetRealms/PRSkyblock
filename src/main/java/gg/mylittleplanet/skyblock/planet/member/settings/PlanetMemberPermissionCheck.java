@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.member.settings;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -7,7 +8,6 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;

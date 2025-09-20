@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.gui;
 
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataFilesMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUIConfig;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeConfigGUI;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -34,7 +34,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "guis"),

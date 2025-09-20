@@ -14,7 +14,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handleInviteSend;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyEveryoneAboutInviteSent;
 
 @MLPRemoteListener(RemotePlanetPlayerInviteSentEvent.class)
 public class RemotePlanetPlayerInviteSentListener implements EventSubscriber<RemotePlanetPlayerInviteSentEvent> {

@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.commons.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.*;
+import java.util.UUID;
 
 /**
  * Represents a limited view of {@link MLPPlayer}, primarily used for sending data about the player

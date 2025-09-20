@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.config;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 
 import java.io.File;
 import java.util.List;
@@ -16,7 +15,7 @@ public class PlanetPlayerOwnableBlocksConfig extends ConfigPropertyClass {
     public static PlanetPlayerOwnableBlocksConfig INSTANCE;
 
     public PlanetPlayerOwnableBlocksConfig() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/player_ownable_blocks.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/player_ownable_blocks.yml")));
         INSTANCE = this;
     }
 

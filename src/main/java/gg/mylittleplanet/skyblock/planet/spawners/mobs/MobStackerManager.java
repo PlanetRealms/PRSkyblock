@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.spawners.mobs;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.apache.commons.lang.WordUtils;

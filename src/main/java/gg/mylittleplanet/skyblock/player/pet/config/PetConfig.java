@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.player.pet.egg.listener.PetEggPlaceHandler;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItem;
 import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItemRegistry;
 
@@ -19,7 +18,7 @@ public class PetConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Integer> MAX_PET_SLOTS = new ConfigProperty<>("max-pet-slots");
 
     public PetConfig() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "pet/pet_global_config.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "pet/pet_global_config.yml")));
         INSTANCE = this;
     }
 

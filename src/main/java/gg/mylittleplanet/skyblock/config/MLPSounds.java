@@ -2,20 +2,20 @@ package gg.mylittleplanet.skyblock.config;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataMapManager;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataMapManager;
 
 import java.io.File;
 import java.util.Map;
 
 public class MLPSounds extends SavingDataMapManager<String, ConfigSound> {
 
-    public MLPSounds(@NotNull JavaPlugin plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public MLPSounds(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "sounds.json"),
