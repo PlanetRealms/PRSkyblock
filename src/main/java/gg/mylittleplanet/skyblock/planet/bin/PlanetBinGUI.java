@@ -7,7 +7,7 @@ import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.gui.ConfigChestInventory;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -28,7 +28,7 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetBinGUI extends ConfigChestInventory {
+public class PlanetBinGUI extends ConfigChestGUI {
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
 
