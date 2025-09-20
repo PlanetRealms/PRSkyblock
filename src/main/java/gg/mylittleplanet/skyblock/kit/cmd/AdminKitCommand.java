@@ -10,7 +10,6 @@ import gg.mylittleplanet.skyblock.kit.gui.AdminKitContentsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.entity.Player;
 
-// FIXME finish this
 @MLPCommand
 public class AdminKitCommand extends CommandAPICommand {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
@@ -35,7 +34,6 @@ public class AdminKitCommand extends CommandAPICommand {
                             final var mlpPlayer = playerManager.getFromCache(target.getUniqueId());
                             mlpPlayer.getLastKitUsage().clear();
 
-                            System.out.println("KITS = " + MLPSkyblock.INSTANCE.getKitConfigManager().getMap());
                             sender.sendMessage("Cleared all kit cooldowns for " + target.getName());
                         })
                 )

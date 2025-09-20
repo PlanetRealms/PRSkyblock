@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.kit.cmd;
 import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.kit.cmd.arg.KitArgument;
 import gg.mylittleplanet.skyblock.kit.config.KitConfig;
 import gg.mylittleplanet.skyblock.kit.gui.KitsGUI;
@@ -12,6 +13,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 @MLPCommand
 public class KitCommand extends CommandTree {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public KitCommand() {
         super("kit");
@@ -19,14 +21,15 @@ public class KitCommand extends CommandTree {
         this.executesPlayer((sender, args) -> {
                     final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
                     new KitsGUI(player).show(sender);
-                    // FIXME add sound
+                    sounds.get("kits-gui").play(sender);
                 })
                 .then(new KitArgument())
                 .executesPlayer((sender, args) -> {
                     final KitConfig kitConfig = args.getUnchecked(0);
+                    final String kitId = args.getRaw(0);
                     final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
 
-                    // FIXME give kit to player
+                    KitsGUI.handleTakeOutKit(player, kitId, kitConfig);
                 });
     }
 }

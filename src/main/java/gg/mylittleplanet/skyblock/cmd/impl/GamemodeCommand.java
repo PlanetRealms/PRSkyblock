@@ -19,9 +19,7 @@ public class GamemodeCommand extends CommandTree {
         this.withAliases("gms", "gma", "gmsp", "creative", "survival", "adventure", "spectator", "spec")
                 .withPermission("mlp.admin.command.gamemode")
                 .executesPlayer((sender, args) -> {
-                    System.out.println("Full input = " + args.fullInput());
                     final String cmd = args.fullInput().split(" ")[0].toLowerCase().substring(1); // remove leading /
-                    System.out.println("CMD = " + cmd);
                     switch (cmd) {
                         case "gmc", "creative" -> sender.setGameMode(org.bukkit.GameMode.CREATIVE);
                         case "gms", "survival" -> sender.setGameMode(org.bukkit.GameMode.SURVIVAL);
@@ -38,9 +36,7 @@ public class GamemodeCommand extends CommandTree {
                 .then(new PlayerArgument("player")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, org.bukkit.entity.Player.class);
-                            System.out.println("Full input = " + args.fullInput());
                             final String cmd = args.fullInput().split(" ")[0].toLowerCase().substring(1); // remove leading /
-                            System.out.println("CMD = " + cmd);
                             switch (cmd) {
                                 case "gmc", "creative" -> target.setGameMode(org.bukkit.GameMode.CREATIVE);
                                 case "gms", "survival" -> target.setGameMode(org.bukkit.GameMode.SURVIVAL);

@@ -249,7 +249,7 @@ public class MLPPlayer {
         final Player player = this.getOnlinePlayer();
         final PlayerDeferredMessagesManager deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
 
-        for (final LostItem lostItem : lostItems) {
+        for (final LostItem lostItem : items) {
             final ItemStack itemStack = lostItem.itemStack();
 
             if (player != null) {
