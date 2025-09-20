@@ -95,7 +95,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     public @Nullable PlanetInstance getInstanceFromWorld(@NotNull String worldName) {
         // world with UUID name are planet worlds
         try {
-            return this.get(UUID.fromString(worldName));
+            return this.get(planetWorldManager.getPlanetOwnerId(worldName));
         } catch (IllegalArgumentException e) {
             return null;
         }
