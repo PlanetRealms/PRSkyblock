@@ -28,6 +28,7 @@ public class AdminMLPCommand extends CommandAPICommand {
         super("adminmlp");
 
         this.withPermission("mlp.admin.command.adminmlp")
+                // FIXME use the set from main class and just do this for the json things
                 .withSubcommand(new CommandAPICommand("reload")
                         .executes((sender, args) -> {
                             INSTANCE.getGUIConfigManager().reload();
