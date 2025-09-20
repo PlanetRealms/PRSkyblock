@@ -45,10 +45,7 @@ public class PlanetSpawnerInteractListener implements Listener {
         final Player player = event.getPlayer();
         final World playerWorld = player.getWorld();
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(playerWorld.getName());
-        if (planet == null) {
-            event.setCancelled(true);
-            return;
-        }
+        if (planet == null) return;
 
         final Block block = event.getClickedBlock();
         final Optional<PlanetSpawnerInstance> optional = Set.copyOf(planet.getActiveSpawners())
