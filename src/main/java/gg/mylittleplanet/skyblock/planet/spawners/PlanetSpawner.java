@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.spawners;
 
-import gg.mylittleplanet.commons.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import lombok.*;
 import org.bukkit.entity.EntityType;

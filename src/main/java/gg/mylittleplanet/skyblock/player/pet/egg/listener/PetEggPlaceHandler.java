@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.egg.listener;
 
-import gg.mylittleplanet.commons.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;

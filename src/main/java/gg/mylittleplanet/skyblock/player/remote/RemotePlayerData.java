@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
-import gg.mylittleplanet.commons.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;

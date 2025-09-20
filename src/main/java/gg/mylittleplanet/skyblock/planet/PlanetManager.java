@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
-import gg.mylittleplanet.commons.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
