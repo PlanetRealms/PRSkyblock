@@ -97,3 +97,12 @@ permissions:
   mlp.admin.command.adminseason:
     description: Allows the player to use the /adminseason command.
     default: op
+  mlp.player.homes.N:
+    description: Allows the player to set and teleport to N homes. Replace N with a number (e.g., mlp.player.homes.3).
+    default: true
+  mlp.player.pet.slots.N:
+    description: Allows the player to have N pet slots. Replace N with a number (e.g., mlp.player.pet.slots.2).
+    default: true
+  mlp.player.vaults.N:
+    description: Allows the player to have N vaults. Replace N with a number (e.g., mlp.player.vaults.5).
+    default: true
