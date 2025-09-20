@@ -209,6 +209,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         // FIXME add all perms to plugin.yml
         // FIXME save skin texture values and reuse later
+        // FIXME send help messages on incomplete commands
     }
 
     @Override

@@ -14,3 +14,86 @@ depend: [
   packetevents,
   ModelEngine
 ]
+
+permissions:
+  mlp.chat.bypass:
+    description: Allows the player to bypass chat restrictions.
+    default: op
+  mlp.admin.command.adminbooster:
+    description: Allows the player to use the /adminbooster command.
+    default: op
+  mlp.admin.command.adminmlp:
+    description: Allows the player to use the /adminmlp command.
+    default: op
+  mlp.admin.command.clearinventory:
+    description: Allows the player to use the /clearinventory command.
+    default: op
+  mlp.command.disposal:
+    description: Allows the player to use the /disposal command.
+    default: true
+  mlp.command.enderchest:
+    description: Allows the player to use the /enderchest command.
+    default: true
+  mlp.admin.command.enderchest:
+    description: Allows the player to use the /enderchest command on other players.
+    default: op
+  mlp.command.feed:
+    description: Allows the player to use the /feed command.
+    default: true
+  mlp.admin.command.feed:
+    description: Allows the player to use the /feed command on other players.
+    default: op
+  mlp.command.flyspeed:
+    description: Allows the player to use the /flyspeed command.
+    default: true
+  mlp.admin.command.flyspeed:
+    description: Allows the player to use the /flyspeed command on other players.
+    default: op
+  mlp.admin.command.gamemode:
+    description: Allows the player to use the /gamemode command on other players.
+    default: op
+  mlp.command.heal:
+    description: Allows the player to use the /heal command.
+    default: true
+  mlp.admin.command.heal:
+    description: Allows the player to use the /heal command on other players.
+    default: op
+  mlp.command.repair:
+    description: Allows the player to use the /repair command.
+    default: true
+  mlp.admin.command.repair:
+    description: Allows the player to use the /repair command on other players.
+    default: op
+  mlp.admin.command.spawn.set:
+    description: Allows the player to use the /spawn set command.
+    default: op
+  mlp.admin.command.tpoffline:
+    description: Allows the player to use the /tpoffline command.
+    default: op
+  mlp.command.walkspeed:
+    description: Allows the player to use the /walkspeed command.
+    default: true
+  mlp.admin.command.walkspeed:
+    description: Allows the player to use the /walkspeed command on other players.
+    default: op
+  mlp.command.workbench:
+    description: Allows the player to use the /workbench command.
+    default: true
+  mlp.admin.command.adminhologram:
+    description: Allows the player to use the /adminhologram command.
+    default: op
+  mlp.admin.command.admingenerator:
+    description: Allows the player to use the /admingenerator command.
+    default: op
+  mlp.admin.command.adminspawner:
+    description: Allows the player to use the /adminspawner command.
+    default: op
+  mlp.admin.command.adminplayer:
+    description: Allows the player to use the /adminplayer command.
+    default: op
+  mlp.admin.command.adminpet:
+    description: Allows the player to use the /adminpet command.
+    default: op
+  mlp.admin.command.adminseason:
+    description: Allows the player to use the /adminseason command.
+    default: op
