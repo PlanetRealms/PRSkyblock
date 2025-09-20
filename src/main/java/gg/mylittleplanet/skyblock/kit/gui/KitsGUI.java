@@ -22,6 +22,7 @@ import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -150,31 +151,39 @@ public class KitsGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    final HumanEntity bPlayer = event.getWhoClicked();
-
-                    if (!InvUtils.canFit(bPlayer.getInventory(), kit.getItems())) {
-                        bPlayer.sendMessage(ColorUtils.color(MLPMessages.KIT_TAKE_NOT_ENOUGH_SPACE.get()));
-                        sounds.get("kit-take-not-enough-space").play(bPlayer);
-                        return;
-                    }
-
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        bPlayer.closeInventory();
-                        Arrays.stream(kit.getItems())
-                                .filter(Objects::nonNull)
-                                .forEach(itemStack -> bPlayer.getInventory().addItem(itemStack.clone()));
-
-                        // play actions
-                        player.getLastKitUsage().put(kitId, System.currentTimeMillis());
-                        final PlayerActionContext actionContext = new PlayerActionContext(player);
-                        actionManager.runAction(
-                                actionContext,
-                                kit.getActions(),
-                                new HashMap<>()
-                        );
-                    }));
+                    handleTakeOutKit(player, kitId, kit);
                 }
         );
+    }
+
+    public static void handleTakeOutKit(@NotNull MLPPlayer player, @NotNull String kitId, @NotNull KitConfig kit) {
+        final MLPSounds sounds = INSTANCE.getSounds();
+        final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+        final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
+
+        final Player bPlayer = player.getOnlinePlayer();
+
+        if (!InvUtils.canFit(bPlayer.getInventory(), kit.getItems())) {
+            bPlayer.sendMessage(ColorUtils.color(MLPMessages.KIT_TAKE_NOT_ENOUGH_SPACE.get()));
+            sounds.get("kit-take-not-enough-space").play(bPlayer);
+            return;
+        }
+
+        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+            bPlayer.closeInventory();
+            Arrays.stream(kit.getItems())
+                    .filter(Objects::nonNull)
+                    .forEach(itemStack -> bPlayer.getInventory().addItem(itemStack.clone()));
+
+            // play actions
+            player.getLastKitUsage().put(kitId, System.currentTimeMillis());
+            final PlayerActionContext actionContext = new PlayerActionContext(player);
+            actionManager.runAction(
+                    actionContext,
+                    kit.getActions(),
+                    new HashMap<>()
+            );
+        }));
     }
 
     private GuiItem getCooldownButton(String kitId, KitConfig kit) {
