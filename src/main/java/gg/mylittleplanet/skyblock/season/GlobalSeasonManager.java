@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.season;
 
 import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -11,10 +12,8 @@ import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.season.remote.event.RemoteSeasonEndEvent;
 import gg.mylittleplanet.skyblock.season.remote.event.RemoteSeasonStartEvent;
-import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -30,11 +29,8 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
     @Setter
     private boolean switchingSeasons;
 
-    public GlobalSeasonManager(
-            @NotNull MLPSkyblock plugin,
-            @NotNull Datastore datastore) {
+    public GlobalSeasonManager(@NotNull Datastore datastore) {
         super(CacheBuilder.newBuilder().build(),
-                plugin,
                 datastore,
                 GlobalSeasonData.class,
                 seasonId -> seasonId

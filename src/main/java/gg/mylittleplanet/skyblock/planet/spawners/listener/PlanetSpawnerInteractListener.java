@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.spawners.listener;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -10,7 +11,6 @@ import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypePDC;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.World;

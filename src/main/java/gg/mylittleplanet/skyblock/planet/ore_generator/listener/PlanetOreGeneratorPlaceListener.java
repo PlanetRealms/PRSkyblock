@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.ore_generator.listener;
 
+import gg.mylittleplanet.commons.mongo.type.LocationData;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -10,9 +12,7 @@ import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorType;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypePDC;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.World;
 import org.bukkit.entity.Player;

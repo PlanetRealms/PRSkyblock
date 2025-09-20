@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.player.pet.egg;
 
 import com.google.common.util.concurrent.AtomicDouble;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import org.holoeasy.hologram.Hologram;
 import org.holoeasy.line.TextLine;
 import org.holoeasy.pool.IHologramPool;

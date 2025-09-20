@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;

@@ -2,11 +2,11 @@ package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.commons.mongo.type.LocationData;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerTeleportEvent;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

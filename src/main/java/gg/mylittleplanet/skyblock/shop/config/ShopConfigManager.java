@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.shop.config;
 
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataFilesMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -18,7 +18,7 @@ public class ShopConfigManager extends SavingDataFilesMapManager<String, ShopCon
     
     public ShopConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "shops"),

@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.skills.level;
 
-import gg.mylittleplanet.toolkit.data.DataMapManager;
+import gg.mylittleplanet.commons.data.DataMapManager;
 import org.jetbrains.annotations.NotNull;
+
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;

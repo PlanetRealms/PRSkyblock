@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.utils;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;

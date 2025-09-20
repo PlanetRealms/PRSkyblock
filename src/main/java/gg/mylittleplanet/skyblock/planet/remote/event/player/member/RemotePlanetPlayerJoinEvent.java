@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.player.member;
 
+import gg.mylittleplanet.commons.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

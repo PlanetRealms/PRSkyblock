@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.chat.config;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -18,7 +17,7 @@ public class ChatConfig extends ConfigPropertyClass {
     public static ChatConfig INSTANCE;
 
     public ChatConfig() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "chat.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "chat.yml")));
         INSTANCE = this;
     }
 

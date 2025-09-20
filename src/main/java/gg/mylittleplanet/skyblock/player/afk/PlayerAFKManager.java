@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.player.afk;
 
+import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
-import gg.mylittleplanet.toolkit.data.DataMapManager;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
-import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;

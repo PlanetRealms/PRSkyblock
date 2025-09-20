@@ -2,11 +2,10 @@ package gg.mylittleplanet.skyblock.leaderboard.hologram;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataMapManager;
 import lombok.Getter;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.holoeasy.pool.IHologramPool;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,9 +18,9 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
     private final LeaderboardHologramLinesManager linesManager = new LeaderboardHologramLinesManager();
     private final IHologramPool<LeaderboardHologram> pool = MLPSkyblock.INSTANCE.getHoloEasy().startPool(128, false);
 
-    public LeaderboardHologramManager(@NotNull JavaPlugin plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public LeaderboardHologramManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "leaderboards/hologram_locations.json"),

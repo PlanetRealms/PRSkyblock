@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.kit.config;
 
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataFilesMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataFilesMapManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -17,7 +17,7 @@ public class KitConfigManager extends SavingDataFilesMapManager<String, KitConfi
     
     public KitConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson.newBuilder().setPrettyPrinting().create(),
                 new File(plugin.getDataFolder(), "kits"),

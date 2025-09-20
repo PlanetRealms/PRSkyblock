@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.points;
 
-import gg.mylittleplanet.morphia.annotations.*;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.morphia.utils.IndexDirection;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;

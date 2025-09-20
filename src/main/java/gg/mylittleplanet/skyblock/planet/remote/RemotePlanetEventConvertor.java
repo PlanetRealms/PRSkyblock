@@ -14,7 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static org.bukkit.event.EventPriority.*;
+import static org.bukkit.event.EventPriority.MONITOR;
 
 /**
  * Converts local planet events to remote planet events.

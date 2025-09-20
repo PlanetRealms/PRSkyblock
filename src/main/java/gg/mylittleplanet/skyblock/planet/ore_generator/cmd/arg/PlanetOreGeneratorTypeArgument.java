@@ -3,10 +3,10 @@ package gg.mylittleplanet.skyblock.planet.ore_generator.cmd.arg;
 import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorType;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 public class PlanetOreGeneratorTypeArgument extends CustomArgument<PlanetOreGeneratorType, String> {

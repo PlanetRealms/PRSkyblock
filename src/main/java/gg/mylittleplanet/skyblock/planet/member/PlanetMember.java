@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.member;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.HashMap;
 

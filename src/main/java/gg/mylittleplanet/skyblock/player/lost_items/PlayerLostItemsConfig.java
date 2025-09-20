@@ -4,7 +4,6 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigItemBuilderConfigProperty;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 
 import java.io.File;
 import java.util.List;
@@ -17,7 +16,7 @@ public class PlayerLostItemsConfig extends ConfigPropertyClass {
     public static PlayerLostItemsConfig INSTANCE;
 
     public PlayerLostItemsConfig() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
         INSTANCE = this;
     }
 

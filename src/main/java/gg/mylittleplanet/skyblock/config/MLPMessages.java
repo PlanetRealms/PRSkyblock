@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.config;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 
 import java.io.File;
 
@@ -11,7 +10,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static MLPMessages INSTANCE;
 
     public MLPMessages() {
-        super(MLPSkyblock.INSTANCE, FileLoader.loadSingleFile(MLPSkyblock.INSTANCE, new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
         INSTANCE = this;
     }
 

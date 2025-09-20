@@ -2,10 +2,10 @@ package gg.mylittleplanet.skyblock.player.momentum.booster;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataManager;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataManager;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,11 +15,11 @@ import java.util.List;
 // FIXME add reload support
 public class MomentumBoosterManager extends SavingDataManager<MomentumBooster> {
 
-    public MomentumBoosterManager(@NotNull JavaPlugin plugin,
+    public MomentumBoosterManager(@NotNull MLPSkyblock plugin,
                                   @NotNull DataSavingManager dataSavingManager,
                                   @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "player/momentum_boosters.json"),

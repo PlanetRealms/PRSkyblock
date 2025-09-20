@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.player.vault.gui;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.skyblock.player.vault.config.PlayerVaultConfig;
 import gg.mylittleplanet.toolkit.gui.impl.StorageGUI;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;

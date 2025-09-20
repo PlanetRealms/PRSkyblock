@@ -1,11 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.invite;
 
-import gg.mylittleplanet.morphia.query.MorphiaCursor;
+import gg.mylittleplanet.commons.mongo.MongoDataMapListManager;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.filters.Filters;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.toolkit.mongo.MongoDataMapListManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,13 +19,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetInvite> {
 
-    public PlanetInvitesManager(
-            @NotNull MLPSkyblock plugin,
-            @NotNull Datastore datastore
-    ) {
+    public PlanetInvitesManager(@NotNull Datastore datastore) {
         super(
                 new ConcurrentHashMap<>(),
-                plugin,
                 datastore,
                 PlanetInvite.class,
                 "planetId",
@@ -110,7 +105,7 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
 
             return invites;
         } catch (Exception e) {
-            plugin.getLogger().severe("Failed to load invites by " + fieldName + " " + fieldValue + ": " + e.getMessage());
+            INSTANCE.getLogger().severe("Failed to load invites by " + fieldName + " " + fieldValue + ": " + e.getMessage());
             return new ArrayList<>();
         }
     }

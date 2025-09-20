@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.leaderboard.hologram;
 
+import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.commons.utils.ComponentUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
-import gg.mylittleplanet.toolkit.data.DataMapManager;
-import gg.mylittleplanet.toolkit.utils.ComponentUtils;
 import net.kyori.adventure.text.Component;
 
 import java.util.ArrayList;

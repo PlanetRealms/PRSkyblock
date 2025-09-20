@@ -3,10 +3,10 @@ package gg.mylittleplanet.skyblock.planet.spawners.cmd.arg;
 import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 public class PlanetSpawnerTypeArgument extends CustomArgument<PlanetSpawnerType, String> {

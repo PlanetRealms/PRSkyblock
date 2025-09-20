@@ -2,7 +2,10 @@ package gg.mylittleplanet.skyblock.planet.settings;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;

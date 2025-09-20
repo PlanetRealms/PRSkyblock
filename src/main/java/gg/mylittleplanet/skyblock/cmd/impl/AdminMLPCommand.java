@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.Bukkit;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;

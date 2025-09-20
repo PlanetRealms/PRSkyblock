@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.egg.listener;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -10,7 +11,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.pet.egg.gui.PetEggGUI;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

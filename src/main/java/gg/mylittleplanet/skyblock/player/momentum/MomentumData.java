@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.player.momentum;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBooster;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBoosterManager;
-import gg.mylittleplanet.toolkit.utils.ColorUtils;
 import lombok.Data;
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;

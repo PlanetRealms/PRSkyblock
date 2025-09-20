@@ -31,7 +31,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.*;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;

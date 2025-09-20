@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.planet.data.tasks;
 
+import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
-import gg.mylittleplanet.toolkit.utils.TimeUtils;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;

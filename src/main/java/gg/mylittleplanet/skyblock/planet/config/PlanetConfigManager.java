@@ -1,11 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
 import com.google.gson.Gson;
+import gg.mylittleplanet.commons.data.DataSavingManager;
+import gg.mylittleplanet.commons.data.SavingDataMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
-import gg.mylittleplanet.toolkit.data.DataSavingManager;
-import gg.mylittleplanet.toolkit.data.SavingDataMapManager;
-import gg.mylittleplanet.toolkit.file.FileLoader;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -21,7 +20,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
 
     public PlanetConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
-                plugin,
+                plugin.getFileLoader(),
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "planet"),
@@ -42,7 +41,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
             folders.forEach(folder2 -> {
                 if (!folder2.exists())
                     folder2.mkdirs();
-                FileLoader.loadSingleFile(this.getPlugin(), new File(folder2, "planet_config.json"));
+                this.getFileLoader().loadSingleFile(new File(folder2, "planet_config.json"));
             });
         }
 
@@ -56,7 +55,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                     this.add(subFolder.getName(), config);
                 }
             } catch (Exception e) {
-                this.getPlugin().getLogger().log(Level.SEVERE, "Failed to load " + file.getPath(), e);
+                MLPSkyblock.INSTANCE.getLogger().log(Level.SEVERE, "Failed to load " + file.getPath(), e);
             }
         }
 

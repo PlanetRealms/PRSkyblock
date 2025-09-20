@@ -1,21 +1,20 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
 import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.Sort;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.toolkit.mongo.MongoDataMapManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.*;
-import java.util.logging.Level;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -25,13 +24,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
 
-    public PlanetDataManager(
-            @NotNull MLPSkyblock plugin,
-            @NotNull Datastore datastore
-    ) {
+    public PlanetDataManager(@NotNull Datastore datastore) {
         super(
                 CacheBuilder.newBuilder().build(),
-                plugin,
                 datastore,
                 PlanetData.class,
                 uuid -> uuid // UUID is already the Morphia @Id
