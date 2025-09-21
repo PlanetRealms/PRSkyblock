@@ -919,6 +919,7 @@ public class PlanetCommand extends UsageCommandTree {
                             }));
                         })
                 )
+                // FIXME is never run
                 .then(new LiteralArgument("bank")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
@@ -1055,7 +1056,7 @@ public class PlanetCommand extends UsageCommandTree {
                                         final long playerBalance = MLPEconomyType.MONEY.getBalance(playerId);
 
                                         if (playerBalance < amount) {
-                                            notEnoughFundsToDepositToBank(sender, amount);
+                                            notEnoughFundsToDepositToBank(sender, playerBalance);
                                             return;
                                         }
 
@@ -1123,7 +1124,8 @@ public class PlanetCommand extends UsageCommandTree {
                                         handlePlayerPlanetBankDeposit(
                                                 sender,
                                                 planetData,
-                                                amount
+                                                amount,
+                                                playerBalance
                                         );
                                     }));
                                 })
@@ -2129,12 +2131,12 @@ public class PlanetCommand extends UsageCommandTree {
         sounds.get("planet-bank-withdraw-success").play(sender);
     }
 
-    public static void notEnoughFundsToDepositToBank(@NotNull Player sender, long amount) {
+    public static void notEnoughFundsToDepositToBank(@NotNull Player sender, long playerBalance) {
         final MLPSounds sounds = INSTANCE.getSounds();
 
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.get(),
-                Placeholder.parsed("player_balance", String.valueOf(amount))
+                Placeholder.parsed("player_balance", String.valueOf(playerBalance))
         ));
 
         sounds.get("planet-bank-deposit-not-enough").play(sender);
@@ -2233,14 +2235,14 @@ public class PlanetCommand extends UsageCommandTree {
         sounds.get("planet-bank-deposit-success").play(sender);
     }
 
-    public static void handlePlayerPlanetBankDeposit(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
+    public static void handlePlayerPlanetBankDeposit(@NotNull Player sender, @NotNull PlanetData planetData, long amount, long playerBalance) {
         final UUID playerId = sender.getUniqueId();
 
         final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
         if (!MLPEconomyType.MONEY.withdraw(playerId, context, amount))
             return;
         if (!planetData.depositToBank(amount)) {
-            notEnoughFundsToDepositToBank(sender, amount);
+            notEnoughFundsToDepositToBank(sender, playerBalance);
             return;
         }
 
