@@ -873,5 +873,10 @@
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "trade-gui-tick": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
   }
 }

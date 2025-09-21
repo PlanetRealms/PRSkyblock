@@ -6,6 +6,8 @@ import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
+import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -119,7 +121,8 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                             return;
                                         }
 
-                                        economyType.withdraw(player.getUniqueId(), finalPrice);
+                                        final EconomyContext context = new EconomyContext(EconomyAction.POINTS_PURCHASE);
+                                        economyType.withdraw(player.getUniqueId(), context, finalPrice);
                                         String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
                                         if (targetServer == null)
                                             targetServer = INSTANCE.getServerId();

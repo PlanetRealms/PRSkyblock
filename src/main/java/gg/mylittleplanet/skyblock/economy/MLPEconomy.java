@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.economy;
 
+import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
+import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import net.milkbowl.vault2.economy.AccountPermission;
 import net.milkbowl.vault2.economy.Economy;
@@ -224,7 +226,8 @@ public class MLPEconomy implements Economy {
                     "Insufficient funds"
             );
 
-        if (economyType.setBalance(accountID, balance - amount.longValue()))
+        final EconomyContext context = new EconomyContext(EconomyAction.VAULT_CHANGE);
+        if (economyType.setBalance(accountID, context, balance - amount.longValue()))
             return new EconomyResponse(
                     amount,
                     BigDecimal.valueOf(balance - amount.longValue()),
@@ -257,7 +260,8 @@ public class MLPEconomy implements Economy {
         final MLPEconomyType economyType = MLPEconomyType.valueOf(currency);
         final long balance = economyType.getBalance(accountID);
 
-        if (economyType.setBalance(accountID, balance + amount.longValue()))
+        final EconomyContext context = new EconomyContext(EconomyAction.VAULT_CHANGE);
+        if (economyType.setBalance(accountID, context, balance + amount.longValue()))
             return new EconomyResponse(
                     amount,
                     BigDecimal.valueOf(balance + amount.longValue()),

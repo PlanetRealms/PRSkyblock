@@ -22,7 +22,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         return new LeaderboardEntry(
                 player.getPlayerId(),
                 player.getPlayerName(),
-                economyType.getBalance(player.getPlayerId()),
+                player.getCurrency(economyType),
                 null
         );
     }
@@ -31,7 +31,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         return new LeaderboardEntry(
                 playerData.getPlayerId(),
                 playerData.getPlayerName(),
-                economyType.getBalance(playerData.getPlayerId()),
+                playerData.getBalance(economyType),
                 null
         );
     }

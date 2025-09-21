@@ -1,0 +1,31 @@
+{
+  "title": "Player Leaderboard",
+  "pattern": [
+    "222222222",
+    "220000022",
+    "220000022",
+    "222020222"
+  ],
+  "ownEntrySlot": 30,
+  "maxLeaderboardEntries": 10,
+  "buttonMappings": {},
+  "items": {
+    "entry": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "PLAYER_HEAD",
+        "display": "<yellow>#<place>. <player>",
+        "lore": [
+          "<gray>Balance: <points>"
+        ]
+      }
+    },
+    "switch_currency": {
+      "slot": 32,
+      "itemBuilder": {
+        "material": "LADDER",
+        "display": "<green>Currency Type: <leaderboard_type>"
+      }
+    }
+  }
+}

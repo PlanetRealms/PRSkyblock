@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.crops;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.crops.impl.AgeableCustomCrop;
-import gg.mylittleplanet.skyblock.planet.crops.impl.BambooCustomCrop;
-import gg.mylittleplanet.skyblock.planet.crops.impl.VerticalCustomCrop;
+import gg.mylittleplanet.skyblock.planet.crops.impl.AgeableCrop;
+import gg.mylittleplanet.skyblock.planet.crops.impl.BambooCrop;
+import gg.mylittleplanet.skyblock.planet.crops.impl.VerticalCrop;
 import lombok.experimental.UtilityClass;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
@@ -15,11 +15,11 @@ public class CropManager {
 
     public static @Nullable CustomCrop fromBlock(@NotNull PlanetInstance planetInstance, @NotNull Block block) {
         return switch (block.getType()) {
-            case BAMBOO, BAMBOO_SAPLING -> new BambooCustomCrop(planetInstance, block);
-            case KELP, SUGAR_CANE, CACTUS -> new VerticalCustomCrop(planetInstance, block);
+            case BAMBOO, BAMBOO_SAPLING -> new BambooCrop(planetInstance, block);
+            case KELP, SUGAR_CANE, CACTUS -> new VerticalCrop(planetInstance, block);
             default -> {
                 if (block.getBlockData() instanceof Ageable ageable)
-                    yield new AgeableCustomCrop(block, ageable);
+                    yield new AgeableCrop(block, ageable);
 
                 yield null;
             }

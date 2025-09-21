@@ -1,11 +1,16 @@
 package gg.mylittleplanet.skyblock.player.remote.listener;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.economy.context.PaymentEconomyContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -20,13 +25,21 @@ public class RemotePlayerCurrencyModifyListener implements EventSubscriber<Remot
     public void onEvent(@NotNull RemotePlayerCurrencyModifyEvent event) {
         final UUID playerId = event.getPlayerId();
         // the player should be online here for this server to receive the event
-        final MLPPlayer player = this.playerManager.getFromCache(playerId);
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
 
         final MLPEconomyType economyType = event.getEconomyType();
-        switch (economyType) {
-            case MONEY -> player.setMoney(event.getValue());
-            case EXP -> player.setExp(event.getValue());
-            case STARS -> player.setStars(event.getValue());
+        final long value = event.getValue();
+
+        mlpPlayer.setCurrency(economyType, value);
+
+        if (event.getContext() instanceof PaymentEconomyContext economyContext) {
+            final Player player = mlpPlayer.getOnlinePlayer();
+            if (player != null)
+                player.sendMessage(ColorUtils.color(
+                        MLPMessages.PAYMENT_RECEIVED.get(),
+                        Placeholder.parsed("player", this.playerManager.getPlayerNameById(economyContext.getSourceId())),
+                        Placeholder.parsed("amount", value + "")
+                ));
         }
     }
 }

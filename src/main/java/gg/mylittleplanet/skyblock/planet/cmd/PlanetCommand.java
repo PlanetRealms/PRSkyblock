@@ -2,6 +2,8 @@ package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
+import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
+import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.NumberUtils;
@@ -989,8 +991,10 @@ public class PlanetCommand extends CommandAPICommand {
                                                     amount
                                             );
 
+                                            final EconomyContext context = new EconomyContext(EconomyAction.BANK_WITHDRAW);
                                             MLPEconomyType.MONEY.deposit(
                                                     playerId,
+                                                    context,
                                                     amount
                                             );
 
@@ -1068,7 +1072,8 @@ public class PlanetCommand extends CommandAPICommand {
                                                     amount
                                             );
 
-                                            MLPEconomyType.MONEY.withdraw(playerId, amount);
+                                            final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
+                                            MLPEconomyType.MONEY.withdraw(playerId, context, amount);
 
                                             notifyMembersAboutPlanetBankDeposit(
                                                     planetId,
@@ -1210,7 +1215,7 @@ public class PlanetCommand extends CommandAPICommand {
                                 }
 
                                 this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
-                                        new PlanetLeaderboardGUI(remotePlanetData).show(sender)
+                                        new PlanetLeaderboardGUI(remotePlanetData, 0).show(sender)
                                 ));
                             }));
                         }))
@@ -2123,7 +2128,8 @@ public class PlanetCommand extends CommandAPICommand {
     public static void handlePlayerPlanetBankWithdraw(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
         final UUID playerId = sender.getUniqueId();
 
-        if (!MLPEconomyType.MONEY.deposit(playerId, amount))
+        final EconomyContext context = new EconomyContext(EconomyAction.BANK_WITHDRAW);
+        if (!MLPEconomyType.MONEY.deposit(playerId, context, amount))
             return;
 
         if (!planetData.withdrawFromBank(amount)) {
@@ -2215,7 +2221,8 @@ public class PlanetCommand extends CommandAPICommand {
     public static void handlePlayerPlanetBankDeposit(@NotNull Player sender, @NotNull PlanetData planetData, long amount) {
         final UUID playerId = sender.getUniqueId();
 
-        if (!MLPEconomyType.MONEY.withdraw(playerId, amount))
+        final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
+        if (!MLPEconomyType.MONEY.withdraw(playerId, context, amount))
             return;
         if (!planetData.depositToBank(amount)) {
             notEnoughFundsToDepositToBank(sender, amount);

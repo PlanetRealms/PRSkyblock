@@ -1,25 +1,21 @@
 package gg.mylittleplanet.skyblock.leaderboard.gui;
 
-import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
-import gg.mylittleplanet.IF.pane.Pane;
-import gg.mylittleplanet.IF.pane.PatternPane;
-import gg.mylittleplanet.IF.pane.util.Pattern;
-import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
+import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
-import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
+import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
-import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,75 +23,87 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetLeaderboardGUI extends ChestGui {
+public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
-    private final Pattern pattern = new Pattern(
-            "111111111",
-            "100000001",
-            "100000001",
-            "111213111"
-    );
-    private final PatternPane patternPane = new PatternPane(0, 0, 9, 4, this.pattern);
-    protected final OutlinePane outlinePane = new OutlinePane(2, 1, 5, 2, Pane.Priority.LOW);
+    private final OutlinePane outlinePane;
+    private final StaticPane staticPane;
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
+    private final LeaderboardGUIConfig leaderboardConfig;
     private final @Nullable RemotePlanetData data;
+    private final int leaderboardTypeIndex;
+    private final @NotNull LeaderboardType leaderboardType;
 
-    public PlanetLeaderboardGUI(@Nullable RemotePlanetData data) {
-        super(4, ComponentHolder.of(ColorUtils.color("Planet Leaderboard")));
+    public PlanetLeaderboardGUI(@Nullable RemotePlanetData data, int leaderboardTypeIndex) {
+        super("planet_leaderboard");
         this.data = data;
+        this.leaderboardTypeIndex = leaderboardTypeIndex;
+        this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
+
+        this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
+        this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.outlinePane.applyMask(this.mask);
+
         this.initialize();
     }
 
-    private void initialize() {
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
-        this.patternPane.bindItem(
-                '1',
-                new GuiItem(new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
-                        .displayName(Component.empty())
-                        .build()
-                )
-        );
-
+    @Override
+    protected void fill() {
         int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS);
+        final List<LeaderboardEntry> entries = this.leaderboardManager.getLeaderboard(this.leaderboardType);
         for (LeaderboardEntry entry : entries) {
-            if (this.outlinePane.getItems().size() == 10) break;
+            if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
 
-            this.outlinePane.addItem(new GuiItem(this.getEntry(entry, place)));
+            this.outlinePane.addItem(this.getEntry(entry, place));
             place++;
         }
 
+        final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
         if (this.data != null) {
-            final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(this.data);
-            place = this.leaderboardManager.getIndex(LeaderboardType.PLANET_TOTAL_POINTS, entry) + 1;
+            final LeaderboardEntry entry = this.leaderboardType == LeaderboardType.PLANET_TOTAL_POINTS ?
+                    LeaderboardEntry.forPlanetPoints(this.data) :
+                    LeaderboardEntry.forPlanetPoints(this.data, PlanetSkillType.fromLeaderboardType(this.leaderboardType));
 
-            this.patternPane.bindItem('2', new GuiItem(this.getEntry(entry, place)));
-        }
+            place = this.leaderboardManager.getIndex(this.leaderboardType, entry) + 1;
 
-        this.patternPane.bindItem(
-                '3',
-                new GuiItem(LeaderboardConfig.PlanetGlobal.SKILL_LEADERBOARD_ITEM.get().build(),
-                        event ->
-                                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                                        new PlanetSkillLeaderboardGUI(this.data, PlanetSkillType.MINING).show(event.getWhoClicked())
-                                ))
-                )
+            this.staticPane.addItem(this.getEntry(entry, place), slot);
+        }else
+            this.staticPane.addItem(new GuiItem(this.leaderboardConfig.getItems().get("no_planet").itemBuilder().build()), slot);
+
+        this.setButton(
+                this.staticPane,
+                "switch_skill",
+                new TagResolver[] {
+                        Placeholder.parsed("leaderboard_type", WordUtils.capitalizeFully(this.leaderboardType.name()
+                                .replace("PLANET_", "")
+                                .replace("_", " ")
+                        ))
+                },
+                event ->
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                                new PlanetLeaderboardGUI(this.data, this.getNextIndex()).show(event.getWhoClicked())
+                        ))
         );
 
-        this.addPane(this.patternPane);
         this.addPane(this.outlinePane);
+        this.addPane(this.staticPane);
     }
 
-    private @NotNull ItemStack getEntry(@NotNull LeaderboardEntry entry, int place) {
-        return LeaderboardConfig.PlanetGlobal.GUI_ENTRY.get().clone()
+    private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+        final GUIConfig.GUIButton button = this.leaderboardConfig.getItems().get("entry");
+        return new GuiItem(button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("owner", entry.name()),
                         Placeholder.parsed("points", entry.value() + ""),
                         Placeholder.parsed("place", place + "")
                 )
                 .builder()
-                .buildToSkull(entry.uniqueId());
+                .buildToSkull(entry.uniqueId())
+        );
+    }
+
+    private int getNextIndex() {
+        return (this.leaderboardTypeIndex + 1) % LeaderboardType.getPlanetTypes().length;
     }
 }

@@ -6,11 +6,11 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.type.Bamboo;
 import org.jetbrains.annotations.NotNull;
 
 @RequiredArgsConstructor
-public class BambooCustomCrop implements CustomCrop {
+public class VerticalCrop implements CustomCrop {
+
     private final @NotNull PlanetInstance planetInstance;
     private final @NotNull Block baseBlock;
 
@@ -25,30 +25,15 @@ public class BambooCustomCrop implements CustomCrop {
         if (age < currentAge)
             throw new IllegalArgumentException("Cannot set the age to be lower than the current age");
 
-        if (age == 1) {
-            this.baseBlock.setType(Material.BAMBOO_SAPLING);
-            return;
-        }
+        final int diff = age - currentAge;
+        final Material material = this.baseBlock.getType();
 
-        final int bambooAge = age > 2 ? 1 : 0;
 
-        Block currentBlock = this.baseBlock.getRelative(BlockFace.UP);
-        for (int i = 0; i < age; i++) {
-            final Material type = currentBlock.getType();
-            if (type != Material.BAMBOO && !type.isAir()) break;
+        Block currentBlock = this.baseBlock.getRelative(0, currentAge, 0);
+        for (int i = 0; i < diff; i++) {
+            if (!currentBlock.getType().isAir()) break;
 
-            currentBlock.setType(Material.BAMBOO);
-
-            final Bamboo bamboo = (Bamboo) currentBlock.getBlockData();
-            final int remaining = (age - i) - 1;
-            if (remaining < 3)
-                bamboo.setLeaves(Bamboo.Leaves.LARGE);
-            else
-                bamboo.setLeaves(Bamboo.Leaves.NONE);
-
-            bamboo.setAge(bambooAge);
-            currentBlock.setBlockData(bamboo);
-
+            currentBlock.setType(material);
             currentBlock = currentBlock.getRelative(BlockFace.UP);
         }
     }
@@ -57,7 +42,7 @@ public class BambooCustomCrop implements CustomCrop {
     public int getAge() {
         int age = 1;
         Block block = this.baseBlock.getRelative(BlockFace.UP);
-        while (block.getType() == Material.BAMBOO || block.getType() == Material.BAMBOO_SAPLING) {
+        while (block.getType() == this.baseBlock.getType()) {
             age++;
             block = block.getRelative(BlockFace.UP);
         }

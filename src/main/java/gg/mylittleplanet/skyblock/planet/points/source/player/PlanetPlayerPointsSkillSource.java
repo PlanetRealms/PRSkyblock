@@ -5,6 +5,9 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsPointStatsSou
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
+import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBooster;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,13 +33,21 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
 
     @Override
     protected @NotNull PlayerPointStats updateValue(@NotNull PlayerPointStats oldVal, @NotNull C context) {
-        final String source = context.getPlayer().getPlayerId().toString();
+        final MLPPlayer mlpPlayer = context.getPlayer();
+        final String source = mlpPlayer.getPlayerId().toString();
 
         final HashMap<String, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
         counts.put(source, counts.getOrDefault(source, 0) + 1);
 
+        final MomentumData momentumData = mlpPlayer.getMomentumData();
+        final MomentumBooster booster = momentumData.getMomentumBooster();
+
+        int pointsToAdd = context.getPoints();
+        if (booster != null)
+            pointsToAdd *= booster.multiplier();
+
         final HashMap<String, Integer> points = new HashMap<>(oldVal.getPointsFromSources());
-        points.put(source, points.getOrDefault(source, 0) + context.getPoints());
+        points.put(source, points.getOrDefault(source, 0) + pointsToAdd);
 
         return new PlayerPointStats(points, counts);
     }

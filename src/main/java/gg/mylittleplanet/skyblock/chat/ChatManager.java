@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -81,6 +82,21 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
     }
 
     public void sendPrivateMessage(@NotNull Player player, @NotNull UUID targetId, @NotNull String targetName, @NotNull String message) {
+        final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(targetId);
+        if (remotePlayer == null) {
+            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
+            return;
+        }
+
+        String targetServer = this.playerManager.getServerByPlayerId(targetId);
+        if (targetServer == null)
+            targetServer = INSTANCE.getServerId();
+
+        if (remotePlayer.getBlockedPlayers().contains(player.getUniqueId())) {
+            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HAS_BLOCKED_YOU.get()));
+            return;
+        }
+
         if (ChatConfig.REGEX_PATTERNS.get().stream()
                 .anyMatch(pattern -> pattern.matcher(message).find())
         ) {
@@ -94,16 +110,6 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
             return;
         }
 
-        final String currentServer = INSTANCE.getServerId();
-        final Player remotePlayer = Bukkit.getPlayer(targetId);
-        final String targetServer = remotePlayer == null ?
-                this.playerManager.getServerByPlayerId(targetId) :
-                currentServer;
-        if (targetServer == null) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
-            return;
-        }
-
         final Component messageComponent = this.getItemHover(itemStack, message);
 
         final Component format = ColorUtils.color(
@@ -112,8 +118,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
                 Placeholder.parsed("player", player.getName()),
                 Placeholder.parsed("server", INSTANCE.getServerId()),
                 Placeholder.parsed("target", targetName),
-                Placeholder.parsed("target_server", targetServer),
-                this.papiTag(player)
+                Placeholder.parsed("target_server", targetServer)
         );
 
         player.sendMessage(format);
@@ -121,32 +126,54 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         final RemotePlayerPrivateMessageEvent event = new RemotePlayerPrivateMessageEvent(
                 player.getUniqueId(),
                 targetId,
+                targetServer,
                 MiniMessage.miniMessage().serialize(messageComponent)
         );
 
-        if (targetServer.equals(currentServer))
-            INSTANCE.getLocalEventBus().post(event);
-        else
-            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
+        this.receiveMessage(event);
+        INSTANCE.getRemoteEventBus().post(event);
     }
 
     public void receiveMessage(@NotNull RemotePlayerPrivateMessageEvent event) {
         final String message = event.getMessage();
+
+        final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
+        final String sourcePlayer = this.playerManager.getPlayerNameById(event.getSourceId());
+        final String sourceServer = event.getInstanceId();
+        final String targetPlayer = this.playerManager.getPlayerNameById(event.getTargetId());
+        final String targetServer = event.getTargetServer();
+
+        final Component spyFormat = ColorUtils.color(
+                ChatConfig.MSG_SPY_FORMAT.get(),
+                Placeholder.component("message", deserializedMessage),
+                Placeholder.parsed("source_player", sourcePlayer),
+                Placeholder.parsed("source_server", sourceServer),
+                Placeholder.parsed("target_player", targetPlayer),
+                Placeholder.parsed("target_server", targetServer)
+        );
+
+        this.playerManager.getValues().stream()
+                .filter(MLPPlayer::isSpying)
+                .forEach(mlpPlayer -> {
+                    final Player player = mlpPlayer.getOnlinePlayer();
+                    if (player != null)
+                        player.sendMessage(spyFormat);
+                });
+
         final Player player = Bukkit.getPlayer(event.getTargetId());
         if (player == null) return;
 
-        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        if (mlpPlayer.getBlockedPlayers().contains(event.getSourceId())) return;
-
         final Component format = ColorUtils.color(
                 ChatConfig.MSG_TARGET_FORMAT.get(),
-                Placeholder.component("message", MiniMessage.miniMessage().deserialize(message)),
-                Placeholder.parsed("source_player", this.playerManager.getPlayerNameById(event.getSourceId())),
-                Placeholder.parsed("source_server", event.getInstanceId()),
-                Placeholder.parsed("player", player.getName()),
-                Placeholder.parsed("player_server", INSTANCE.getServerId()),
-                this.papiTag(player)
+                Placeholder.component("message", deserializedMessage),
+                Placeholder.parsed("source_player", sourcePlayer),
+                Placeholder.parsed("source_server", sourceServer),
+                Placeholder.parsed("player", targetPlayer),
+                Placeholder.parsed("player_server", targetServer)
         );
+
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (mlpPlayer.getBlockedPlayers().contains(event.getSourceId())) return;
 
         player.sendMessage(format);
         this.add(player.getUniqueId(), event.getSourceId());

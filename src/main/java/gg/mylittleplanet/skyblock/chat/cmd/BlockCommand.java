@@ -20,7 +20,8 @@ public class BlockCommand extends CommandAPICommand {
 
     public BlockCommand() {
         super("block");
-        this.withArguments(new KnownPlayerNameArgument("player"))
+        this.withAliases("ignore")
+                .withArguments(new KnownPlayerNameArgument("player"))
                 .executesPlayer(this::onBlock);
     }
 

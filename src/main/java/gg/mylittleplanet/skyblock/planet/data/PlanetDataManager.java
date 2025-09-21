@@ -5,7 +5,6 @@ import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
-import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -65,8 +64,8 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                 PlanetData.class,
                 new FindOptions()
                         .projection()
-                        .include("points")
-                        .sort(Sort.descending("points.totalPoints"))).iterator()) {
+                        .include("points"))
+                .iterator()) {
             return iterator.toList();
         }
     }

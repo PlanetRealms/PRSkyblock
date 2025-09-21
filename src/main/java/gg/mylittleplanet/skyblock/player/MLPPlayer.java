@@ -61,9 +61,7 @@ public class MLPPlayer {
     private String playerName;
     // A set of planets this player is a member of
     private @Nullable UUID memberPlanet;
-    private long money;
-    private long exp;
-    private long stars;
+    private @NotNull ConcurrentHashMap<@NotNull MLPEconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
     private long firstLoginTimestamp;
     // is saved on player quit
     private long lastSeenTimestamp;
@@ -84,15 +82,14 @@ public class MLPPlayer {
     private @NotNull MomentumData momentumData = new MomentumData();
     private @Nullable LocationData lastSeenLocation= null;
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
+    private boolean spying;
+    private boolean paymentsEnabled = true;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
         this.playerName = null; // Player name will be set on join
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
-        this.money = 0;
-        this.exp = 0;
-        this.stars = 0;
     }
 
 
@@ -102,22 +99,14 @@ public class MLPPlayer {
         this.expiredAuctionItems.add(item);
     }
 
-    public void setMoney(long money) {
-        this.updateLeaderboardCurrencyValue(MLPEconomyType.MONEY, money);
-        this.money = money;
+    public void setCurrency(@NotNull MLPEconomyType economyType, long value) {
+        this.updateLeaderboardCurrencyValue(economyType, value);
+        this.currencies.put(economyType, value);
         this.postRemoteChange();
     }
 
-    public void setStars(long stars) {
-        this.updateLeaderboardCurrencyValue(MLPEconomyType.STARS, stars);
-        this.stars = stars;
-        this.postRemoteChange();
-    }
-
-    public void setExp(long exp) {
-        this.updateLeaderboardCurrencyValue(MLPEconomyType.EXP, exp);
-        this.exp = exp;
-        this.postRemoteChange();
+    public long getCurrency(@NotNull MLPEconomyType economyType) {
+        return this.currencies.getOrDefault(economyType, 0L);
     }
 
     public void setMemberPlanet(@NotNull UUID planetId) {

@@ -14,5 +14,7 @@ msg-format:
   source: "<gold>You to <target>: <gray><message>"
   ## Default placeholders: <message>, <source_player>, <source_server>, <player> and <player_server>.
   target: "<gold><source_player> to you: <gray><message>"
+  ## Default placeholders: <message>, <source_player>, <source_server>, <target> and <target_server>.
+  spy: "<blue>[Social Spy] <gold><source_player> to <target_player>: <gray><message>"
 
 regex-filters: []

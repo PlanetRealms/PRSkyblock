@@ -24,6 +24,7 @@ public class ChatConfig extends ConfigPropertyClass {
     public static final ConfigProperty<String> CHAT_FORMAT = new ConfigProperty<>("chat-format");
     public static final ConfigProperty<String> MSG_SOURCE_FORMAT = new ConfigProperty<>("msg-format.source");
     public static final ConfigProperty<String> MSG_TARGET_FORMAT = new ConfigProperty<>("msg-format.target");
+    public static final ConfigProperty<String> MSG_SPY_FORMAT = new ConfigProperty<>("msg-format.spy");
     public static final ConfigProperty<Integer> CHAT_COOLDOWN = new ConfigProperty<>("chat-cooldown");
 
     public static final ConfigProperty<List<Pattern>> REGEX_PATTERNS = new ConfigProperty<>("regex-filters", config -> {
