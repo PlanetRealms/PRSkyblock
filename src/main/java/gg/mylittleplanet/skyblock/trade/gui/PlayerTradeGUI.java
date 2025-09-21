@@ -32,7 +32,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerTradeGUI extends ConfigChestGUI {
 
     private final PlayerTradeConfigGUI tradeConfig;
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
@@ -145,6 +144,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
     }
 
     public void setCountdown(int countdown) {
+        INSTANCE.getSounds().get("trade-gui-tick").play(this.player);
         final GUIConfig.GUIButton button = this.config.getItems().get("countdown");
         this.optionsPane.addItem(new GuiItem(button.itemBuilder().clone()
                         .setTagResolvers(

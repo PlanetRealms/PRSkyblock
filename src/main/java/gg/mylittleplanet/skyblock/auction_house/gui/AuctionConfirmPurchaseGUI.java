@@ -11,6 +11,8 @@ import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
+import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -87,7 +89,8 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
 
                             INSTANCE.getAuctionHouseManager().removeItemAsync(this.item, result -> {
                                 if (result) {
-                                    economyType.withdraw(player.getUniqueId(), price);
+                                    final EconomyContext playerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_PURCHASE);
+                                    economyType.withdraw(player.getUniqueId(), playerContext, price);
                                     inventory.addItem(itemStack);
                                     player.sendMessage(ColorUtils.color(
                                             MLPMessages.AUCTION_ITEM_PURCHASED.get(),
@@ -99,7 +102,8 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                     ));
                                     this.sound.get("auction-item-purchased").play(player);
 
-                                    economyType.deposit(sellerId, price);
+                                    final EconomyContext sellerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_SELL);
+                                    economyType.deposit(sellerId, sellerContext, price);
                                     INSTANCE.getAuctionHistoryManager().createHistoryAsync(item, player.getUniqueId());
 
                                     final Component message = ColorUtils.color(

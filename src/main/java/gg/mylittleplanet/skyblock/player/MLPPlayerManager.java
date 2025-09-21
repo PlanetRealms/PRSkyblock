@@ -7,9 +7,7 @@ import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
-import gg.mylittleplanet.morphia.query.Sort;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -357,14 +355,13 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         logger.info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");
     }
 
-    public @NotNull List<MLPPlayer> getPlayerLeaderboard(@NotNull MLPEconomyType economyType) {
-        final String name = economyType.name().toLowerCase();
+    public @NotNull List<MLPPlayer> getPlayerLeaderboard() {
         try (MorphiaCursor<MLPPlayer> iterator = this.getDatastore().find(
                 MLPPlayer.class,
                 new FindOptions()
                         .projection()
-                        .include(name, "playerName")
-                        .sort(Sort.descending(name))).iterator()) {
+                        .include("currencies", "playerName"))
+                .iterator()) {
             return iterator.toList();
         }
     }

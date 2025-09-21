@@ -6,11 +6,11 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.jetbrains.annotations.NotNull;
 
-public class AgeableCustomCrop implements CustomCrop {
+public class AgeableCrop implements CustomCrop {
 
     private final @NotNull Block block;
     private final @NotNull Ageable ageable;
-    public AgeableCustomCrop(@NotNull Block block, @NotNull Ageable ageable) {
+    public AgeableCrop(@NotNull Block block, @NotNull Ageable ageable) {
         this.block = block;
         this.ageable = ageable;
     }

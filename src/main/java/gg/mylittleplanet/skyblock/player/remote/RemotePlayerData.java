@@ -11,6 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,20 +27,17 @@ public final class RemotePlayerData {
     private final @NotNull UUID planetId;
     private final String playerName;
 
-    private final long money;
-    private final long exp;
-    private final long stars;
+    private final @NotNull Map<@NotNull MLPEconomyType, @NotNull Long> currencies;
+
+    private final @NotNull Set<@NotNull UUID> blockedPlayers;
+    private final boolean paymentsEnabled;
 
     // is saved on player quit
     private final long lastSeenTimestamp;
     private final @Nullable LocationData lastLocation;
 
     public long getBalance(@NotNull MLPEconomyType economyType) {
-        return switch (economyType) {
-            case MONEY -> this.money;
-            case STARS -> this.stars;
-            case EXP -> this.exp;
-        };
+        return this.currencies.getOrDefault(economyType, 0L);
     }
 
     public static @NotNull RemotePlayerData of(@NotNull MLPPlayer player) {
@@ -47,9 +46,9 @@ public final class RemotePlayerData {
                 playerId,
                 MLPSkyblock.INSTANCE.getPlayerManager().getPlanetIdForPlayer(playerId),
                 player.getPlayerName(),
-                player.getMoney(),
-                player.getExp(),
-                player.getStars(),
+                player.getCurrencies(),
+                player.getBlockedPlayers(),
+                player.isPaymentsEnabled(),
                 player.getLastSeenTimestamp(),
                 player.getLastSeenLocation()
         );

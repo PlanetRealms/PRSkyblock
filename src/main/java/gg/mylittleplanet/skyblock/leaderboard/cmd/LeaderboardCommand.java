@@ -13,7 +13,8 @@ import org.bukkit.entity.Player;
 public class  LeaderboardCommand extends CommandAPICommand {
     public LeaderboardCommand() {
         super("leaderboard");
-        this.executesPlayer(this::onMenu);
+        this.withAliases("baltop")
+                .executesPlayer(this::onMenu);
     }
 
     private void onMenu(Player player, CommandArguments args) {

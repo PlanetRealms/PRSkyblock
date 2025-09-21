@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -16,21 +17,13 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @RequiredArgsConstructor
 public class RemotePlayerManager {
 
-    public void setCurrency(@NotNull String targetServer, @NotNull UUID uuid, @NotNull MLPEconomyType economyType, long amount) {
+    public void setCurrency(@NotNull String targetServer,
+                            @NotNull UUID uuid,
+                            @NotNull MLPEconomyType economyType,
+                            @NotNull EconomyContext context,
+                            long amount) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, economyType, amount), targetServer);
-    }
-
-    public void addCurrency(@NotNull String targetServer, @NotNull UUID uuid, @NotNull MLPEconomyType economyType, long amount) {
-        final long value = economyType.getBalance(uuid);
-        this.setCurrency(targetServer, uuid, economyType, value + amount);
-    }
-
-    public void removeCurrency(@NotNull String targetServer, @NotNull UUID uuid, @NotNull MLPEconomyType economyType, long amount) {
-        final long balance = economyType.getBalance(uuid);
-        amount = Math.max(balance - amount, 0);
-
-        this.setCurrency(targetServer, uuid, economyType, amount);
+        remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, economyType, context, amount), targetServer);
     }
 
     public void teleportToRemoteLocation(@NotNull String targetServer, @NotNull Player player, @NotNull LocationData locationData) {

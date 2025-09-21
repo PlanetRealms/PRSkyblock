@@ -33,7 +33,7 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
 
             trade.getInventory().setCancelledRemotely(true);
             player.closeInventory();
-            this.taskScheduler.schedule(Tasks.later(MLPSkyblock.INSTANCE, 10L, ctx2 -> {
+            this.taskScheduler.schedule(Tasks.later(MLPSkyblock.INSTANCE, 5L, ctx2 -> {
                 if (!trade.hasMutualAccept()) return;
 
                 if (!this.tradeManager.has(player.getUniqueId())) return;

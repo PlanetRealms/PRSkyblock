@@ -25,34 +25,10 @@ public class TradeCommand extends CommandAPICommand {
 
     public TradeCommand() {
         super("trade");
-        this.withSubcommand(new CommandAPICommand("start")
-                        .withArguments(
-                                new OnlinePlayerNameArgument("player", true)
-                        )
-                        .executesPlayer(this::onTrade)
-                )
-                .withSubcommand(new CommandAPICommand("accept")
-                        .withArguments(
-                                new OnlinePlayerNameArgument("player", true)
-                        )
-                        .executesPlayer(this::onAccept)
-                );
-    }
 
-    private void onAccept(Player player, CommandArguments args) {
-        final String targetName = args.getUnchecked(0);
-        final UUID uuid = this.playerManager.getPlayerIdByName(targetName);
-        if (uuid == null) return;
-
-        if (this.tradeManager.has(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.ALREADY_TRADING.get()));
-            return;
-        }
-
-        final PlayerTradeInfo info = this.tradeRequestManager.getRequest(player, uuid);
-        if (info == null) return;
-
-        this.tradeRequestManager.acceptTradeRequest(player, info);
+        this.withArguments(
+                new OnlinePlayerNameArgument("player", true)
+        ).executesPlayer(this::onTrade);
     }
 
     private void onTrade(Player player, CommandArguments args) {
@@ -65,10 +41,24 @@ public class TradeCommand extends CommandAPICommand {
             return;
         }
 
-        player.sendMessage(ColorUtils.color(
-                MLPMessages.TRADE_REQUEST_SENT.get(),
-                Placeholder.parsed("player", targetName)
-        ));
-        this.tradeRequestManager.createTradeRequest(player, uuid);
+        if (this.tradeManager.has(player.getUniqueId())) {
+            player.sendMessage(ColorUtils.color(MLPMessages.ALREADY_TRADING.get()));
+            return;
+        }
+
+        final PlayerTradeInfo info = this.tradeRequestManager.getRequest(player, uuid);
+        if (info == null) {
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.TRADE_REQUEST_SENT.get(),
+                    Placeholder.parsed("player", targetName)
+            ));
+
+            if (!this.tradeRequestManager.createTradeRequest(player, uuid))
+                player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
+
+            return;
+        }
+
+        this.tradeRequestManager.acceptTradeRequest(player, info);
     }
 }

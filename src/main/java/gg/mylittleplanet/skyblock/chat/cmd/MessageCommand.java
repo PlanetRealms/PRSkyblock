@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.chat.ChatManager;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import org.bukkit.entity.Player;
@@ -22,7 +23,8 @@ public class MessageCommand extends CommandAPICommand {
 
     public MessageCommand() {
         super("pm");
-        this.withArguments(
+        this.withAliases("msg", "m", "message")
+                .withArguments(
                         new OnlinePlayerNameArgument("player", true),
                         new GreedyStringArgument("message")
                 )
@@ -36,6 +38,12 @@ public class MessageCommand extends CommandAPICommand {
 
         if (uuid.equals(player.getUniqueId())) {
             player.sendMessage(ColorUtils.color(MLPMessages.TYPE_ANOTHER_PLAYER.get()));
+            return;
+        }
+
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (mlpPlayer.getBlockedPlayers().contains(uuid)) {
+            player.sendMessage(ColorUtils.color(MLPMessages.CANNOT_MESSAGE_BLOCKED_PLAYER.get()));
             return;
         }
 

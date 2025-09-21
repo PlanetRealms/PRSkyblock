@@ -16,5 +16,6 @@ import java.util.UUID;
 public class RemotePlayerPrivateMessageEvent extends RemoteEvent {
     private final @NotNull UUID sourceId;
     private final @NotNull UUID targetId;
+    private final @NotNull String targetServer;
     private final @NotNull String message;
 }

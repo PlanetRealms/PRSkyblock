@@ -6,6 +6,8 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -19,6 +21,8 @@ public class LeaderboardManager {
     public void loadAction() {
         for (LeaderboardType type : LeaderboardType.values()) {
             final List<LeaderboardEntry> entries = type.getLeaderboard().loadAction();
+            entries.sort(Collections.reverseOrder(Comparator.comparingLong(LeaderboardEntry::value)));
+
             this.leaderboards.putAll(type, entries);
         }
     }
@@ -108,6 +112,7 @@ public class LeaderboardManager {
         while (low <= high) {
             final int mid = low + (high - low) / 2;
             final LeaderboardEntry found = entries.get(mid);
+            System.out.println("Comparing entry " + entry.value() + " to found " + found.value());
             if (found.value() == entry.value()) {
                 result = mid; // Found a match, but keep searching left
                 if (last == -1)

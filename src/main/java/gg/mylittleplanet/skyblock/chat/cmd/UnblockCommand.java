@@ -20,7 +20,8 @@ public class UnblockCommand extends CommandAPICommand {
 
     public UnblockCommand() {
         super("unblock");
-        this.withArguments(
+        this.withAliases("unignore")
+                .withArguments(
                         new KnownPlayerNameArgument("player")
                 )
                 .executesPlayer(this::onUnblock);

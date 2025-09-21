@@ -18,7 +18,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,8 +37,6 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
             final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData, this.skillType);
             entries.add(entry);
         }
-
-        entries.sort(Comparator.comparingLong(LeaderboardEntry::value));
 
         return entries;
     }

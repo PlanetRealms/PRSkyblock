@@ -241,5 +241,18 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_SPAWNER_STACKED = new ConfigProperty<>("planet-spawner-stacked");
     public static final ConfigProperty<String> CANNOT_PLACE_SPAWNER_HERE = new ConfigProperty<>("cannot-place-spawner-here");
     public static final ConfigProperty<String> PLANET_SPAWNER_PLACED = new ConfigProperty<>("planet-spawner-placed");
+
+    public static final ConfigProperty<String> BALANCE_COMMAND_OUTPUT = new ConfigProperty<>("balance-command-output");
+    public static final ConfigProperty<String> PAYMENTS_DISABLED_BY_PLAYER = new ConfigProperty<>("payments-disabled-by-player");
+    public static final ConfigProperty<String> PAYMENT_RECEIVED = new ConfigProperty<>("payment-received");
+    public static final ConfigProperty<String> PAYMENT_SENT = new ConfigProperty<>("payment-sent");
+    public static final ConfigProperty<String> NOT_ENOUGH_MONEY_TO_PAY = new ConfigProperty<>("not-enough-money-to-pay");
+    public static final ConfigProperty<String> PAYMENTS_ENABLED = new ConfigProperty<>("payments-enabled");
+    public static final ConfigProperty<String> PAYMENTS_DISABLED = new ConfigProperty<>("payments-disabled");
+
+    public static final ConfigProperty<String> SOCIAL_SPY_ENABLED = new ConfigProperty<>("social-spy-enabled");
+    public static final ConfigProperty<String> SOCIAL_SPY_DISABLED = new ConfigProperty<>("social-spy-disabled");
+    public static final ConfigProperty<String> PLAYER_HAS_BLOCKED_YOU = new ConfigProperty<>("player-has-blocked-you");
+    public static final ConfigProperty<String> CANNOT_MESSAGE_BLOCKED_PLAYER = new ConfigProperty<>("cannot-message-blocked-player");
 }
 
