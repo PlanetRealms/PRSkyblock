@@ -12,13 +12,7 @@ import java.util.List;
 public class HelpCmd extends UsageCommandTree {
 
     public HelpCmd() {
-        super(
-                "helptest",
-                List.of(
-                        "/helptest test1 <amount> <player>",
-                        "/helptest test2 player"
-                )
-        );
+        super("helptest");
 
         this.thenNestedWithHelp(
                         new LiteralArgument("test1"),
