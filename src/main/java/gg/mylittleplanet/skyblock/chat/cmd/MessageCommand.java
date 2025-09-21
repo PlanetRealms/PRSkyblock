@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.chat.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.GreedyStringArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -11,12 +10,13 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
 @MLPCommand
-public class MessageCommand extends CommandAPICommand {
+public class MessageCommand extends UsageCommandTree {
 
     private final ChatManager chatManager = MLPSkyblock.INSTANCE.getChatManager();
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
@@ -24,11 +24,11 @@ public class MessageCommand extends CommandAPICommand {
     public MessageCommand() {
         super("pm");
         this.withAliases("msg", "m", "message")
-                .withArguments(
+                .thenNestedWithUsage(
                         new OnlinePlayerNameArgument("player", true),
                         new GreedyStringArgument("message")
-                )
-                .executesPlayer(this::onMessage);
+                                .executesPlayer(this::onMessage)
+                );
     }
 
     private void onMessage(Player player, CommandArguments args) {

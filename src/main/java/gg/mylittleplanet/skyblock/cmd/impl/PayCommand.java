@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -12,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -22,17 +22,18 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class PayCommand extends CommandAPICommand {
+public class PayCommand extends UsageCommandTree {
 
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public PayCommand() {
         super("pay");
-        this.withArguments(
+        this.thenNestedWithUsage(
                 new KnownPlayerNameArgument("player"),
                 new FormattedLongArgument("money")
-        ).executesPlayer(this::onPay);
+                        .executesPlayer(this::onPay)
+        );
     }
 
     private void onPay(Player player, CommandArguments args) {

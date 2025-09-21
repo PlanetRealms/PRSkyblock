@@ -2,6 +2,7 @@ action-rate-limit: "<red>You are performing actions too quickly! Please wait a m
 unexpected-error: "<red>An unexpected error occurred! Please try again later or contact an administrator if the problem persists."
 positive-number: "<red>Please enter a positive number!"
 not-valid-number: "<red><input> is not a valid number! Please enter a valid number."
+command-incorrect-usage: "<red>Incorrect command usage! Correct usage: /<usage>"
 
 player-walkspeed-set: "<green>Your walk speed has been set to <speed>!"
 player-walkspeed-set-sender: "<green><player>'s walk speed has been set to <speed>!"

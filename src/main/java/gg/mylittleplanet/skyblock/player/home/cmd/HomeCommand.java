@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.home.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -14,6 +13,7 @@ import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
 import gg.mylittleplanet.skyblock.player.home.gui.PlayerHomesGUI;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -25,7 +25,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class HomeCommand extends CommandAPICommand {
+public class HomeCommand extends UsageCommandTree {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -36,7 +36,8 @@ public class HomeCommand extends CommandAPICommand {
     public HomeCommand() {
         super("home");
 
-        this.withOptionalArguments(new PlayerHomeArgument())
+        this.then(new PlayerHomeArgument()
+                .setOptional(true)
                 .executesPlayer((sender, args) -> {
                     final UUID playerId = sender.getUniqueId();
                     final Optional<PlayerHome> optionalHome = args.getOptionalUnchecked(0);
@@ -89,7 +90,8 @@ public class HomeCommand extends CommandAPICommand {
                         ErrorLog.unexpectedError(sender, "Failed to join home planet from player home", throwable);
                         return null;
                     });
-                });
+                })
+        );
     }
 
 

@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.kit.cmd;
 
-import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -9,9 +8,10 @@ import gg.mylittleplanet.skyblock.kit.config.KitConfig;
 import gg.mylittleplanet.skyblock.kit.gui.KitsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 
 @MLPCommand
-public class KitCommand extends CommandTree {
+public class KitCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 

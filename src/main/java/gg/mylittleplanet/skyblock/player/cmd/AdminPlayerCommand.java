@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.cmd;
 
 import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -18,6 +18,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -34,7 +35,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.removePlayerFromPlanetData;
 
 @MLPCommand
-public class AdminPlayerCommand extends CommandAPICommand {
+public class AdminPlayerCommand extends UsageCommandTree {
     private final MongoLoader slimeLoader = INSTANCE.getSlimeLoader();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -47,161 +48,167 @@ public class AdminPlayerCommand extends CommandAPICommand {
     public AdminPlayerCommand() {
         super("adminplayer");
 
-        final CommandAPICommand command = this.withPermission("mlp.admin.command.adminplayer")
-                .withSubcommand(new CommandAPICommand("purge")
-                        .withArguments(new KnownPlayerNameArgument("player"))
-                        .executes((sender, args) -> {
-                            final String targetName = args.getUnchecked(0);
-                            assert targetName != null;
+        final UsageCommandTree tree = this.withPermission("mlp.admin.command.adminplayer")
+                .thenNestedWithUsage(
+                        new LiteralArgument("purge"),
+                        new KnownPlayerNameArgument("player")
+                                .executes((sender, args) -> {
+                                    final String targetName = args.getUnchecked(0);
+                                    assert targetName != null;
 
-                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID targetId = playerManager.getPlayerIdByName(targetName);
-                                if (targetId == null) {
-                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                    return;
-                                }
-
-                                if (!this.kickPlayer(sender, targetId, targetName)) return;
-
-                                final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
-                                if (planetMembers != null) {
-                                    planetManager.getPlanetMembers(targetId, false).forEach(memberId -> {
-                                        final String memberName = playerManager.getPlayerNameById(memberId);
-                                        this.kickPlayer(sender, memberId, memberName);
-                                    });
-                                }
-
-                                taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
-                                    final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
-
-                                    final UUID planetId = mlpPlayer.getMemberPlanet();
-                                    if (planetId != null) {
-                                        final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                        // is on different server
-                                        if (remotePlanetServer != null)
-                                            remotePlanetManager.kickRemotePlanetPlayer(targetId, remotePlanetServer, planetId, targetId);
-                                        else {
-                                            // is either here or is not loaded anywhere so we can load it here
-                                            final PlanetData planetData = planetDataManager.get(planetId, false);
-                                            removePlayerFromPlanetData(
-                                                    targetId,
-                                                    planetData
-                                            );
+                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                        final UUID targetId = playerManager.getPlayerIdByName(targetName);
+                                        if (targetId == null) {
+                                            sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                            return;
                                         }
-                                    }
 
-                                    mlpPlayer.getHomes().clear();
+                                        if (!this.kickPlayer(sender, targetId, targetName)) return;
 
-                                    playerManager.remove(targetId);
-                                    planetManager.remove(targetId);
-                                    planetDataManager.remove(targetId);
-                                    planetInvitesManager.getInvitesForSender(targetId).forEach(invite ->
-                                            planetInvitesManager.removeValue(invite.getPlanetId(), invite)
-                                    );
-                                    planetInvitesManager.getInvitesForRecipient(targetId).forEach(invite ->
-                                            planetInvitesManager.removeValue(invite.getPlanetId(), invite)
-                                    );
+                                        final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
+                                        if (planetMembers != null) {
+                                            planetManager.getPlanetMembers(targetId, false).forEach(memberId -> {
+                                                final String memberName = playerManager.getPlayerNameById(memberId);
+                                                this.kickPlayer(sender, memberId, memberName);
+                                            });
+                                        }
 
-                                    playerManager.saveAction();
-                                    planetDataManager.saveAction();
-                                    planetInvitesManager.saveAction();
+                                        taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
+                                            final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
 
-                                    try {
-                                        slimeLoader.deleteWorld(targetId.toString());
-                                    } catch (IOException | UnknownWorldException e) {
-                                        sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
-                                    }
+                                            final UUID planetId = mlpPlayer.getMemberPlanet();
+                                            if (planetId != null) {
+                                                final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                                // is on different server
+                                                if (remotePlanetServer != null)
+                                                    remotePlanetManager.kickRemotePlanetPlayer(targetId, remotePlanetServer, planetId, targetId);
+                                                else {
+                                                    // is either here or is not loaded anywhere so we can load it here
+                                                    final PlanetData planetData = planetDataManager.get(planetId, false);
+                                                    removePlayerFromPlanetData(
+                                                            targetId,
+                                                            planetData
+                                                    );
+                                                }
+                                            }
 
-                                    sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
-                                }));
-                            }));
-                        })
+                                            mlpPlayer.getHomes().clear();
+
+                                            playerManager.remove(targetId);
+                                            planetManager.remove(targetId);
+                                            planetDataManager.remove(targetId);
+                                            planetInvitesManager.getInvitesForSender(targetId).forEach(invite ->
+                                                    planetInvitesManager.removeValue(invite.getPlanetId(), invite)
+                                            );
+                                            planetInvitesManager.getInvitesForRecipient(targetId).forEach(invite ->
+                                                    planetInvitesManager.removeValue(invite.getPlanetId(), invite)
+                                            );
+
+                                            playerManager.saveAction();
+                                            planetDataManager.saveAction();
+                                            planetInvitesManager.saveAction();
+
+                                            try {
+                                                slimeLoader.deleteWorld(targetId.toString());
+                                            } catch (IOException | UnknownWorldException e) {
+                                                sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
+                                            }
+
+                                            sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
+                                        }));
+                                    }));
+                                })
                 );
 
         for (MLPEconomyType economyType : MLPEconomyType.values()) { // register all economy commands
-              command.withSubcommand(new CommandAPICommand(economyType.name().toLowerCase())
-                    .withSubcommand(new CommandAPICommand("add")
-                            .withArguments(new KnownPlayerNameArgument("player"))
-                            .withArguments(new LongArgument("amount"))
-                            .executes((sender, args) -> {
-                                final String targetName = args.getUnchecked(0);
-                                final long balanceToAdd = args.getUnchecked(1);
-                                assert targetName != null;
+            tree.thenNestedWithUsage(
+                            new LiteralArgument(economyType.name().toLowerCase()),
+                            new LiteralArgument("add"),
+                            new KnownPlayerNameArgument("player"),
+                            new LongArgument("amount")
+                                    .executes((sender, args) -> {
+                                        final String targetName = args.getUnchecked(0);
+                                        final long balanceToAdd = args.getUnchecked(1);
+                                        assert targetName != null;
 
-                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
-                                if (uuid == null) {
-                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                    return;
-                                }
+                                        final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                        if (uuid == null) {
+                                            sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                            return;
+                                        }
 
-                                final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                if (economyType.setBalance(uuid, context,economyType.getBalance(uuid) + balanceToAdd))
-                                    sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
-                                else
-                                    ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
-                            })
+                                        final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
+                                        if (economyType.setBalance(uuid, context, economyType.getBalance(uuid) + balanceToAdd))
+                                            sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
+                                        else
+                                            ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
+                                    })
                     )
-                    .withSubcommand(new CommandAPICommand("remove")
-                            .withArguments(new KnownPlayerNameArgument("player"))
-                            .withArguments(new LongArgument("amount"))
-                            .executes((sender, args) -> {
-                                final String targetName = args.getUnchecked(0);
-                                final long balanceToRemove = args.getUnchecked(1);
-                                assert targetName != null;
+                    .thenNestedWithUsage(
+                            new LiteralArgument(economyType.name().toLowerCase()),
+                            new LiteralArgument("remove"),
+                            new KnownPlayerNameArgument("player"),
+                            new LongArgument("amount")
+                                    .executes((sender, args) -> {
+                                        final String targetName = args.getUnchecked(0);
+                                        final long balanceToRemove = args.getUnchecked(1);
+                                        assert targetName != null;
 
-                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
-                                if (uuid == null) {
-                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                    return;
-                                }
+                                        final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                        if (uuid == null) {
+                                            sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                            return;
+                                        }
 
-                                final long balanceToSet = Math.max(0, economyType.getBalance(uuid) - balanceToRemove);
-                                final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                if (economyType.setBalance(uuid, context, balanceToSet))
-                                    sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
-                                else
-                                    ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
-                            })
+                                        final long balanceToSet = Math.max(0, economyType.getBalance(uuid) - balanceToRemove);
+                                        final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
+                                        if (economyType.setBalance(uuid, context, balanceToSet))
+                                            sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
+                                        else
+                                            ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
+                                    })
                     )
-                    .withSubcommand(new CommandAPICommand("set")
-                            .withArguments(new KnownPlayerNameArgument("player"))
-                            .withArguments(new LongArgument("amount", 0))
-                            .executes((sender, args) -> {
-                                final String targetName = args.getUnchecked(0);
-                                final long balanceToSet = args.getUnchecked(1);
-                                assert targetName != null;
+                    .thenNestedWithUsage(
+                            new LiteralArgument(economyType.name().toLowerCase()),
+                            new LiteralArgument("set"),
+                            new KnownPlayerNameArgument("player"),
+                            new LongArgument("amount", 0)
+                                    .executes((sender, args) -> {
+                                        final String targetName = args.getUnchecked(0);
+                                        final long balanceToSet = args.getUnchecked(1);
+                                        assert targetName != null;
 
-                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
-                                if (uuid == null) {
-                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                    return;
-                                }
+                                        final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                        if (uuid == null) {
+                                            sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                            return;
+                                        }
 
-                                final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                if (economyType.setBalance(uuid, context, balanceToSet))
-                                    sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
-                                else
-                                    ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
-                            })
+                                        final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
+                                        if (economyType.setBalance(uuid, context, balanceToSet))
+                                            sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
+                                        else
+                                            ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
+                                    })
                     )
-                    .withSubcommand(new CommandAPICommand("get")
-                            .withArguments(new KnownPlayerNameArgument("player"))
-                            .executes((sender, args) -> {
-                                final String targetName = args.getUnchecked(0);
-                                assert targetName != null;
+                    .thenNestedWithUsage(
+                            new LiteralArgument(economyType.name().toLowerCase()),
+                            new LiteralArgument("get"),
+                            new KnownPlayerNameArgument("player")
+                                    .executes((sender, args) -> {
+                                        final String targetName = args.getUnchecked(0);
+                                        assert targetName != null;
 
-                                final UUID uuid = playerManager.getPlayerIdByName(targetName);
-                                if (uuid == null) {
-                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                    return;
-                                }
+                                        final UUID uuid = playerManager.getPlayerIdByName(targetName);
+                                        if (uuid == null) {
+                                            sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                            return;
+                                        }
 
-                                sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + economyType.getBalance(uuid) + " " + economyType.name().toLowerCase() + "."));
-                            })
-                    )
-            );
+                                        sender.sendMessage(ColorUtils.color("<green>" + targetName + " has " + economyType.getBalance(uuid) + " " + economyType.name().toLowerCase() + "."));
+                                    })
+                    );
         }
-
     }
 
     private boolean kickPlayer(CommandSender sender, UUID targetId, String targetName) {

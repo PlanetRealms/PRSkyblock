@@ -18,6 +18,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> UNEXPECTED_ERROR = new ConfigProperty<>("unexpected-error");
     public static final ConfigProperty<String> POSITIVE_NUMBER = new ConfigProperty<>("positive-number");
     public static final ConfigProperty<String> NOT_VALID_NUMBER = new ConfigProperty<>("not-valid-number");
+    public static final ConfigProperty<String> COMMAND_INCORRECT_USAGE = new ConfigProperty<>("command-incorrect-usage");
 
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET = new ConfigProperty<>("player-walkspeed-set");
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_SENDER = new ConfigProperty<>("player-walkspeed-set-sender");

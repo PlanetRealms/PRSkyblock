@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.trade.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -10,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class TradeCommand extends CommandAPICommand {
+public class TradeCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
     private final TradeRequestManager tradeRequestManager = INSTANCE.getTradeRequestManager();
@@ -26,9 +26,10 @@ public class TradeCommand extends CommandAPICommand {
     public TradeCommand() {
         super("trade");
 
-        this.withArguments(
+        this.then(
                 new OnlinePlayerNameArgument("player", true)
-        ).executesPlayer(this::onTrade);
+                        .executesPlayer(this::onTrade)
+        );
     }
 
     private void onTrade(Player player, CommandArguments args) {

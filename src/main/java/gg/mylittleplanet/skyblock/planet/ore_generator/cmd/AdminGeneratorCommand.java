@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.ore_generator.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -16,6 +16,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGene
 import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGeneratorSlotModifyEvent.ModifyOperation;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
@@ -29,7 +30,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class AdminGeneratorCommand extends CommandAPICommand {
+public class AdminGeneratorCommand extends UsageCommandTree {
     private final PlanetOreGeneratorTypeManager oreGeneratorTypeManager = INSTANCE.getPlanetOreGeneratorTypeManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -39,32 +40,34 @@ public class AdminGeneratorCommand extends CommandAPICommand {
     public AdminGeneratorCommand() {
         super("admingenerator");
         this.withPermission("mlp.admin.command.admingenerator")
-                .withSubcommand(new CommandAPICommand("give")
-                        .withArguments(
-                                new PlanetOreGeneratorTypeArgument(),
-                                new PlayerArgument("target").setOptional(true),
-                                new IntegerArgument("amount", 1, 64).setOptional(true)
-                        )
-                        .executes(this::onGive))
-                .withSubcommand(new CommandAPICommand("slots")
-                        .withSubcommand(new CommandAPICommand("add")
-                                .withArguments(
-                                        new KnownPlayerNameArgument("player"),
-                                        new IntegerArgument("amount")
-                                )
-                                .executesPlayer(this::addSlots))
-                        .withSubcommand(new CommandAPICommand("set")
-                                .withArguments(
-                                        new KnownPlayerNameArgument("player"),
-                                        new IntegerArgument("amount")
-                                )
-                                .executesPlayer(this::setSlots))
-                        .withSubcommand(new CommandAPICommand("remove")
-                                .withArguments(
-                                        new KnownPlayerNameArgument("player"),
-                                        new IntegerArgument("amount")
-                                )
-                                .executesPlayer(this::removeSlots)));
+                .thenNestedWithUsage(
+                        new LiteralArgument("give"),
+                        new PlanetOreGeneratorTypeArgument(),
+                        new PlayerArgument("target").setOptional(true),
+                        new IntegerArgument("amount", 1, 64).setOptional(true)
+                                .executes(this::onGive)
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("slots"),
+                        new LiteralArgument("add"),
+                        new KnownPlayerNameArgument("player"),
+                        new IntegerArgument("amount")
+                                .executesPlayer(this::addSlots)
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("slots"),
+                        new LiteralArgument("set"),
+                        new KnownPlayerNameArgument("player"),
+                        new IntegerArgument("amount")
+                                .executesPlayer(this::setSlots)
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("slots"),
+                        new LiteralArgument("remove"),
+                        new KnownPlayerNameArgument("player"),
+                        new IntegerArgument("amount")
+                                .executesPlayer(this::removeSlots)
+                );
     }
 
     private void addSlots(CommandSender sender, CommandArguments args) {

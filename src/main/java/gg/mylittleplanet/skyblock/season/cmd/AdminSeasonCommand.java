@@ -1,21 +1,22 @@
 package gg.mylittleplanet.skyblock.season.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import org.bukkit.command.CommandSender;
 
 @MLPCommand
-public class AdminSeasonCommand extends CommandAPICommand {
+public class AdminSeasonCommand extends UsageCommandTree {
 
     private final GlobalSeasonManager seasonManager = MLPSkyblock.INSTANCE.getGlobalSeasonManager();
 
     public AdminSeasonCommand() {
         super("adminseason");
         this.withPermission("mlp.admin.command.adminseason")
-                .withSubcommand(new CommandAPICommand("end")
+                .then(new LiteralArgument("end")
                         .executes(this::onEnd)
                 );
     }
