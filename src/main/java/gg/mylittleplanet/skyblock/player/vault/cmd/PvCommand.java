@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.vault.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -10,19 +9,21 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.skyblock.player.vault.gui.PlayerVaultGUI;
 import gg.mylittleplanet.skyblock.player.vault.gui.PlayerVaultListGUI;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 
 import java.util.HashMap;
 import java.util.Optional;
 
 @MLPCommand
-public class PvCommand extends CommandAPICommand {
+public class PvCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     public PvCommand() {
         super("pv");
 
-        this.withOptionalArguments(new IntegerArgument("number", 1))
+        this.then(new IntegerArgument("number", 1)
+                .setOptional(true)
                 .executesPlayer((sender, args) -> {
                     final Optional<Integer> number = args.getOptionalUnchecked(0);
 
@@ -45,6 +46,7 @@ public class PvCommand extends CommandAPICommand {
                             .computeIfAbsent(vaultNumber, k -> new PlayerVault(new HashMap<>()));
 
                     new PlayerVaultGUI(vault, vaultNumber, sender);
-                });
+                })
+        );
     }
 }

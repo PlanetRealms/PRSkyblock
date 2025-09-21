@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -8,10 +7,11 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 @MLPCommand
-public class WalkSpeedCommand extends CommandTree {
+public class WalkSpeedCommand extends UsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public WalkSpeedCommand() {
@@ -29,7 +29,7 @@ public class WalkSpeedCommand extends CommandTree {
                     ));
                     sounds.get("player-walkspeed-set").play(sender);
                 })
-                .thenNested(
+                .thenNestedWithUsage(
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.walkspeed")

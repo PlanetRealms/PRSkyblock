@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.home.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -19,7 +19,7 @@ import java.util.*;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class ListHomesCommand extends CommandAPICommand {
+public class ListHomesCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 

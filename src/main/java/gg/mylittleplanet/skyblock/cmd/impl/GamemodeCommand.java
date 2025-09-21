@@ -1,16 +1,16 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 @MLPCommand
-public class GamemodeCommand extends CommandTree {
+public class GamemodeCommand extends UsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public GamemodeCommand() {

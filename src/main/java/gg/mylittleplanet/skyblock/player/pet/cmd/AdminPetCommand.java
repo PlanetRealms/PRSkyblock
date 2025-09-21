@@ -23,7 +23,7 @@ public class AdminPetCommand extends UsageCommandTree {
         super("adminpet");
 
         this.withPermission("mlp.admin.command.adminpet")
-                .thenNestedWithHelp(
+                .thenNestedWithUsage(
                         new LiteralArgument("give"),
                         new PetImplArgument(),
                         new PetImplTypeArgument(),
@@ -47,7 +47,7 @@ public class AdminPetCommand extends UsageCommandTree {
                                     sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
                                 })
                 )
-                .thenNestedWithHelp(
+                .thenNestedWithUsage(
                         new LiteralArgument("egg"),
                         new LiteralArgument("give"),
                         new PlayerArgument("player"),
@@ -66,7 +66,7 @@ public class AdminPetCommand extends UsageCommandTree {
                                     sender.sendMessage(ColorUtils.color("<green>Gave 1 Pet Egg to " + player.getName() + "."));
                                 })
                 )
-                .thenNestedWithHelp(
+                .thenNestedWithUsage(
                         new LiteralArgument("skin"),
                         new LiteralArgument("give"),
                         new PetSkinArgument(),

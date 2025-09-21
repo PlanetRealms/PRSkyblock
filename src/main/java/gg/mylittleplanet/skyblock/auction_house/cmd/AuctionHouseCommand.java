@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.auction_house.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -24,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class AuctionHouseCommand extends CommandAPICommand {
+public class AuctionHouseCommand extends UsageCommandTree {
 
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
@@ -32,26 +33,24 @@ public class AuctionHouseCommand extends CommandAPICommand {
     public AuctionHouseCommand() {
         super("ah");
         this.executesPlayer(this::onMenu)
-                .withSubcommand(new CommandAPICommand("sell")
-                        .withArguments(
-                                new FormattedLongArgument("price")
-                        )
-                        .executesPlayer(this::onSell)
+                .thenNestedWithUsage(
+                        new LiteralArgument("sell"),
+                        new FormattedLongArgument("price")
+                                .executesPlayer(this::onSell)
                 )
-                .withSubcommand(new CommandAPICommand("bin")
+                .then(new LiteralArgument("bin")
                         .executesPlayer(this::onBin)
                 )
-                .withSubcommand(new CommandAPICommand("search")
-                        .withArguments(
-                                new StringArgument("filter")
-                        )
-                        .executesPlayer(this::onFilter)
+                .thenNestedWithUsage(
+                        new LiteralArgument("search"),
+                        new StringArgument("filter")
+                                .executesPlayer(this::onFilter)
                 )
-                .withSubcommand(new CommandAPICommand("history")
-                        .withOptionalArguments(
-                                new StringArgument("filter")
-                        )
-                        .executesPlayer(this::onHistory)
+                .thenNestedWithUsage(
+                        new LiteralArgument("history"),
+                        new StringArgument("filter")
+                                .setOptional(true)
+                                .executesPlayer(this::onHistory)
                 );
     }
 

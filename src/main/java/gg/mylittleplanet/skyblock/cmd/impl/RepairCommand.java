@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -8,6 +7,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
@@ -15,7 +15,7 @@ import org.bukkit.inventory.meta.Damageable;
 import java.util.Arrays;
 
 @MLPCommand
-public class RepairCommand extends CommandTree {
+public class RepairCommand extends UsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public RepairCommand() {
@@ -46,7 +46,7 @@ public class RepairCommand extends CommandTree {
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
                     sounds.get("player-repair").play(sender);
                 })
-                .thenNested(
+                .thenNestedWithUsage(
                         new MultiLiteralArgument("item", "hand", "all"),
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.repair")

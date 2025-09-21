@@ -1,15 +1,15 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.Inventory;
 
 @MLPCommand
-public class DisposalCommand extends CommandAPICommand {
+public class DisposalCommand extends UsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public DisposalCommand() {

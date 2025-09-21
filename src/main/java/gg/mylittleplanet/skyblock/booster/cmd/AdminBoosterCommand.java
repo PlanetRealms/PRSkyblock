@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.booster.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.FloatArgument;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.TimeArgument;
 import gg.mylittleplanet.commandapi.arguments.UUIDArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.arg.EnumArgument;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.command.CommandSender;
@@ -27,7 +28,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class AdminBoosterCommand extends CommandAPICommand {
+public class AdminBoosterCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
@@ -36,64 +37,62 @@ public class AdminBoosterCommand extends CommandAPICommand {
         super("adminbooster");
 
         this.withPermission("mlp.admin.command.adminbooster")
-                .withSubcommand(new CommandAPICommand("list")
-                        .withSubcommand(new CommandAPICommand("player")
-                                .withArguments(new KnownPlayerNameArgument("player"))
+                .thenNestedWithUsage(
+                        new LiteralArgument("list"),
+                        new LiteralArgument("player"),
+                        new KnownPlayerNameArgument("player")
                                 .executes(this::listPlayer)
-                        )
-                        .withSubcommand(new CommandAPICommand("global")
-                                .executes(this::list))
-                        .withSubcommand(new CommandAPICommand("planet")
-                                .withArguments(new KnownPlayerNameArgument("player"))
-                                .executes(this::listPlanet))
                 )
-                .withSubcommand(new CommandAPICommand("add")
-                        .withSubcommand(new CommandAPICommand("global")
-                                .withArguments(
-                                        new EnumArgument<>(BoosterType.class),
-                                        new FloatArgument("multiplier"),
-                                        new TimeArgument("duration")
-                                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("list"),
+                        new LiteralArgument("global")
+                                .executes(this::list)
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("add"),
+                        new LiteralArgument("global"),
+                        new EnumArgument<>(BoosterType.class),
+                        new FloatArgument("multiplier"),
+                        new TimeArgument("duration")
                                 .executes(this::addGlobal)
-                        )
-                        .withSubcommand(new CommandAPICommand("player")
-                                .withArguments(
-                                        new KnownPlayerNameArgument("player"),
-                                        new EnumArgument<>(BoosterType.class),
-                                        new FloatArgument("multiplier"),
-                                        new TimeArgument("duration")
-                                )
-                                .executes(this::addPlayer)
-                        )
-                        .withSubcommand(new CommandAPICommand("planet")
-                                .withArguments(
-                                        new KnownPlayerNameArgument("player"),
-                                        new EnumArgument<>(BoosterType.class),
-                                        new FloatArgument("multiplier"),
-                                        new TimeArgument("duration")
-                                )
-                                .executes(this::addPlanet)
-                        )
                 )
-                .withSubcommand(new CommandAPICommand("remove")
-                        .withSubcommand(new CommandAPICommand("global")
-                                .withArguments(new UUIDArgument("uuid"))
+                .thenNestedWithUsage(
+                        new LiteralArgument("add"),
+                        new LiteralArgument("player"),
+                        new KnownPlayerNameArgument("player"),
+                        new EnumArgument<>(BoosterType.class),
+                        new FloatArgument("multiplier"),
+                        new TimeArgument("duration")
+                                .executes(this::addPlayer)
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("add"),
+                        new LiteralArgument("planet"),
+                        new KnownPlayerNameArgument("player"),
+                        new EnumArgument<>(BoosterType.class),
+                        new FloatArgument("multiplier"),
+                        new TimeArgument("duration")
+                                .executes(this::addPlanet)
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("remove"),
+                        new LiteralArgument("global"),
+                        new UUIDArgument("uuid")
                                 .executes(this::removeGlobal)
-                        )
-                        .withSubcommand(new CommandAPICommand("player")
-                                .withArguments(
-                                        new KnownPlayerNameArgument("player"),
-                                        new UUIDArgument("uuid")
-                                )
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("remove"),
+                        new LiteralArgument("player"),
+                        new KnownPlayerNameArgument("player"),
+                        new UUIDArgument("uuid")
                                 .executes(this::removePlayer)
-                        )
-                        .withSubcommand(new CommandAPICommand("planet")
-                                .withArguments(
-                                        new KnownPlayerNameArgument("player"),
-                                        new UUIDArgument("uuid")
-                                )
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("remove"),
+                        new LiteralArgument("planet"),
+                        new KnownPlayerNameArgument("player"),
+                        new UUIDArgument("uuid")
                                 .executes(this::removePlanet)
-                        )
                 );
     }
 

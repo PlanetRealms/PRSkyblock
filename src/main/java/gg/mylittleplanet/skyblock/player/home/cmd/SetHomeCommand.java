@@ -1,8 +1,6 @@
 package gg.mylittleplanet.skyblock.player.home.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.NumberUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -16,6 +14,8 @@ import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
@@ -25,7 +25,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class SetHomeCommand extends CommandAPICommand {
+public class SetHomeCommand extends UsageCommandTree {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
@@ -35,7 +35,7 @@ public class SetHomeCommand extends CommandAPICommand {
     public SetHomeCommand() {
         super("sethome");
 
-        this.withArguments(new StringArgument("name"))
+        this.then(new StringArgument("name")
                 .executesPlayer((sender, args) -> {
                     final UUID playerId = sender.getUniqueId();
                     final String homeName = args.getUnchecked(0);
@@ -115,6 +115,7 @@ public class SetHomeCommand extends CommandAPICommand {
                         ErrorLog.unexpectedError(sender, "Failed to set home for player " + playerId, throwable);
                         return null;
                     });
-                });
+                })
+        );
     }
 }

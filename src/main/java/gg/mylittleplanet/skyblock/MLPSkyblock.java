@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock;
 import com.google.gson.Gson;
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
@@ -371,7 +370,7 @@ public final class MLPSkyblock extends JavaPlugin {
         return future;
     }
 
-    public void registerCommand(@NotNull CommandAPICommand command) {
+    public void registerCommand(@NotNull ExecutableCommand<?, ?> command) {
         command.register();
         this.commands.add(command);
     }

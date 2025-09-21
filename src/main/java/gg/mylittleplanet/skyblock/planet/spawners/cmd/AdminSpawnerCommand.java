@@ -1,13 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.spawners.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.spawners.cmd.arg.PlanetSpawnerTypeArgument;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
@@ -15,18 +16,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 @MLPCommand
-public class AdminSpawnerCommand extends CommandAPICommand {
+public class AdminSpawnerCommand extends UsageCommandTree {
 
     public AdminSpawnerCommand() {
         super("adminspawner");
         this.withPermission("mlp.admin.command.adminspawner")
-                .withSubcommand(new CommandAPICommand("give")
-                        .withArguments(
-                                new PlanetSpawnerTypeArgument(),
-                                new PlayerArgument("target").setOptional(true),
-                                new IntegerArgument("amount", 1, 64).setOptional(true)
-                        )
-                        .executes(this::onGive));
+                .thenNestedWithUsage(
+                        new LiteralArgument("give"),
+                        new PlanetSpawnerTypeArgument(),
+                        new PlayerArgument("target").setOptional(true),
+                        new IntegerArgument("amount", 1, 64).setOptional(true)
+                                .executes(this::onGive)
+                );
     }
 
     private void onGive(CommandSender sender, CommandArguments args) {

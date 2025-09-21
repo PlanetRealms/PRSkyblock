@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.home.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -11,6 +10,7 @@ import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import java.util.UUID;
@@ -18,7 +18,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class DelHomeCommand extends CommandAPICommand {
+public class DelHomeCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
@@ -26,7 +26,7 @@ public class DelHomeCommand extends CommandAPICommand {
     public DelHomeCommand() {
         super("delhome");
 
-        this.withArguments(new PlayerHomeArgument())
+        this.then(new PlayerHomeArgument()
                 .executesPlayer((sender, args) -> {
                     final UUID playerId = sender.getUniqueId();
                     final PlayerHome planetHome = args.getUnchecked(0);
@@ -49,6 +49,7 @@ public class DelHomeCommand extends CommandAPICommand {
                             Placeholder.parsed("home_name", planetHome.getName())
                     ));
                     sounds.get("player-home-deleted").play(sender);
-                });
+                })
+        );
     }
 }

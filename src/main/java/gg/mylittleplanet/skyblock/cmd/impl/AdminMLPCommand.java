@@ -1,22 +1,23 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import org.bukkit.Bukkit;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class AdminMLPCommand extends CommandAPICommand {
+public class AdminMLPCommand extends UsageCommandTree {
 
 
     public AdminMLPCommand() {
         super("adminmlp");
 
         this.withPermission("mlp.admin.command.adminmlp")
-                .withSubcommand(new CommandAPICommand("reload")
+                .then(new LiteralArgument("reload")
                         .executes((sender, args) -> {
                             // yaml files
                             INSTANCE.getRegisteredConfigs().forEach(ConfigPropertyClass::reload);
@@ -40,7 +41,7 @@ public class AdminMLPCommand extends CommandAPICommand {
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
                         })
                 )
-                .withSubcommand(new CommandAPICommand("info")
+                .then(new LiteralArgument("info")
                         .executes((sender, args) -> {
                             sender.sendMessage(ColorUtils.color(
                                     "<yellow>Planets: " + INSTANCE.getPlanetManager().getKeys().size() + "<newline>" +

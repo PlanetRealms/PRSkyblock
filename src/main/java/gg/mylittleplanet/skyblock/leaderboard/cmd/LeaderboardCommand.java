@@ -1,18 +1,19 @@
 package gg.mylittleplanet.skyblock.leaderboard.cmd;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.leaderboard.gui.PlayerLeaderboardGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import org.bukkit.entity.Player;
 
 @MLPCommand
-public class  LeaderboardCommand extends CommandAPICommand {
+public class  LeaderboardCommand extends UsageCommandTree {
     public LeaderboardCommand() {
         super("leaderboard");
+
         this.withAliases("baltop")
                 .executesPlayer(this::onMenu);
     }
