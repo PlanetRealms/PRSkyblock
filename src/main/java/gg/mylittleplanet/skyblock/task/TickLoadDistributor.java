@@ -163,13 +163,16 @@ public class TickLoadDistributor {
 
         // Check for potential issues
         final double avgLoad = this.getAverageLoad(minTick, maxTick);
-        final int maxLoadTick = this.getMaxLoadedTick(minTick, maxTick);
-        if (this.getTickLoad(maxLoadTick) > avgLoad * 2.0) {
-            logger.warning(
-                    "⚠ Tick " + maxLoadTick + " is heavily loaded (" +
-                            this.getTickLoad(maxLoadTick) + " vs avg " + String.format("%.1f", avgLoad) + ")"
-            );
+        for (int tick = minTick; tick <= maxTick; tick++) {
+            int load = this.getTickLoad(tick);
+            if (load > avgLoad * 2.0) {
+                logger.warning(
+                        "⚠ Tick " + tick + " is heavily loaded (" +
+                                load + " vs avg " + String.format("%.1f", avgLoad) + ")"
+                );
+            }
         }
+
     }
 
     /**
