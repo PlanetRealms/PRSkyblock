@@ -11,7 +11,7 @@ import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetSkinArgument;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.test.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
