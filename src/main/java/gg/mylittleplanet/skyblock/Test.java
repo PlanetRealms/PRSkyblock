@@ -4,6 +4,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME remove (just for testing)
 public class Test {
 
     public Test() {

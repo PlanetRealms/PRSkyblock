@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME remove (just for testing)
 @MLPCommand
 public class TestCommand extends CommandAPICommand {
 

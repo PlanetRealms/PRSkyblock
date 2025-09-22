@@ -209,7 +209,6 @@ public final class MLPSkyblock extends JavaPlugin {
             return null;
         });
 
-        // FIXME remove (just for testing)
         new Test();
 
         new MLPPlaceholderHook().register();
