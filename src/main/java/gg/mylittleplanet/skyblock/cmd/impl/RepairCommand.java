@@ -46,6 +46,31 @@ public class RepairCommand extends UsageCommandTree {
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
                     sounds.get("player-repair").play(sender);
                 })
+                .then(new MultiLiteralArgument("item", "hand", "all")
+                        .executesPlayer((sender, args) -> {
+                            final String type = args.getOrDefaultUnchecked(0, "hand");
+                            switch (type) {
+                                case "hand" -> {
+                                    final ItemStack itemStack = !sender.getInventory().getItemInMainHand().isEmpty()
+                                            ? sender.getInventory().getItemInMainHand()
+                                            : sender.getInventory().getItemInOffHand();
+
+                                    if (itemStack.isEmpty()) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
+                                        sounds.get("player-repair-hand-no-item").play(sender);
+                                        return;
+                                    }
+
+                                    this.repairItem(itemStack);
+                                }
+                                case "all" -> Arrays.stream(sender.getInventory().getContents())
+                                        .forEach(this::repairItem);
+                            }
+
+                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
+                            sounds.get("player-repair").play(sender);
+                        })
+                )
                 .thenNestedWithUsage(
                         new MultiLiteralArgument("item", "hand", "all"),
                         new PlayerArgument("player")

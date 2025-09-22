@@ -34,6 +34,7 @@ public class GamemodeCommand extends UsageCommandTree {
                     sounds.get("player-gamemode-set").play(sender);
                 })
                 .then(new PlayerArgument("player")
+                        // FIXME make work for console as well with target
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, org.bukkit.entity.Player.class);
                             final String cmd = args.fullInput().split(" ")[0].toLowerCase().substring(1); // remove leading /

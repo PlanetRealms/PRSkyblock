@@ -35,6 +35,7 @@ public class FlyCommand extends UsageCommandTree {
                 })
                 .then(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.fly")
+                        // FIXME make work for console as well with target
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);
 

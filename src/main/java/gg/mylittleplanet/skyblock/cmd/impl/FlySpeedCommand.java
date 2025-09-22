@@ -34,6 +34,7 @@ public class FlySpeedCommand extends UsageCommandTree {
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.flyspeed")
+                                // FIXME make work for console as well with target
                                 .executesPlayer((sender, args) -> {
                                     final int speed = args.getByClass(0, Integer.class);
                                     final float flySpeed = getRealFlySpeed(speed);

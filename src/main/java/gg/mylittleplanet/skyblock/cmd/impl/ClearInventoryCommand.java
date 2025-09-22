@@ -22,6 +22,7 @@ public class ClearInventoryCommand extends UsageCommandTree {
                 .then(
                         new PlayerArgument("player")
                                 .setOptional(true)
+                                // FIXME make work for console as well with target
                                 .executesPlayer((sender, args) -> {
                                     final var target = args.getByClassOrDefault(0, Player.class, sender);
                                     target.getInventory().clear();
