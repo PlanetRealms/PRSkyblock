@@ -48,7 +48,7 @@ public class PlanetOreGeneratorInstance {
                 ctx -> this.location.getBlock().setType(this.planetOreGeneratorType.cooldownMaterial())
         ));
 
-        this.timeRemaining = this.planetOreGeneratorType.cooldown();
+        this.timeRemaining = this.planetOreGeneratorType.cooldown(this.planetInstance.getPlanetData());
         this.location.getWorld().dropItemNaturally(
                 this.location,
                 new ItemStack(this.planetOreGeneratorType.dropMaterial())

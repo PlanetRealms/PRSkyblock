@@ -28,6 +28,13 @@
         "display": "<gold>This will get overridden!"
       }
     },
+    "generator": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<gold>This will get overridden!"
+      }
+    },
     "bank_limit": {
       "slot": 23,
       "itemBuilder": {

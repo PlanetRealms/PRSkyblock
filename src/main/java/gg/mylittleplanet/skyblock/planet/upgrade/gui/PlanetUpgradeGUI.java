@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownReductionUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
@@ -49,6 +50,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final PlanetBankLimitUpgrade nextBankUpgrade;
     private final PlanetMemberLimitUpgrade nextMemberUpgrade;
     private final PlanetCropsGrowthSpeedUpgrade nextCropsGrowthSpeedUpgrade;
+    private final PlanetGeneratorCooldownReductionUpgrade nextGeneratorCooldownReductionUpgrade;
 
     public PlanetUpgradeGUI(@NotNull MLPPlayer player,
                             @NotNull RemotePlanetData remotePlanetData
@@ -67,6 +69,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.nextBankUpgrade = upgradesConfig.bankLimitUpgrades().get(remotePlanetData.getBankLimitUpgrade() + 1);
         this.nextMemberUpgrade = upgradesConfig.memberLimitUpgrades().get(remotePlanetData.getMemberLimitUpgrade() + 1);
         this.nextCropsGrowthSpeedUpgrade = upgradesConfig.cropsGrowthSpeedUpgrades().get(remotePlanetData.getCropsGrowthSpeedUpgrade() + 1);
+        this.nextGeneratorCooldownReductionUpgrade = upgradesConfig.generatorCooldownReductionUpgrades().get(remotePlanetData.getGeneratorCooldownReductionUpgrade() + 1);
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
 
@@ -81,6 +84,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
         this.addItem(this.getCropsGrowthSpeedUpgradeButton(context), "crops");
+        this.addItem(this.getGeneratorCooldownReductionUpgradeButton(context), "generator");
 
         this.addPane(staticPane);
     }
@@ -297,6 +301,57 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         final PlanetConfig config = remotePlanetData.getPlanetConfig();
         final PlanetUpgradesConfig upgradesConfig = config.upgrades();
         final PlanetCropsGrowthSpeedUpgrade upgrade = upgradesConfig.cropsGrowthSpeedUpgrades().get(nextUpgrade);
+
+        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
+            return false;
+
+        return true;
+    }
+
+    private GuiItem getGeneratorCooldownReductionUpgradeButton(RemotePlanetRequirementContext context) {
+        return new GuiItem(
+                nextGeneratorCooldownReductionUpgrade.itemBuilder().clone()
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        nextGeneratorCooldownReductionUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
+                        )
+                        .build(),
+                event -> {
+                    event.setCancelled(true);
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        if (!this.passGeneratorCooldownReductionUpgradeChecks()) return;
+
+                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+                        // planet is loaded here, so we can normally handle it
+                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                                    .thenAccept(planetInstance ->
+                                            planetInstance.getPlanetData().upgradeGeneratorCooldownReduction()
+                                    );
+                            return;
+                        }
+
+                        remotePlanetManager.upgradeRemotePlanetGeneratorCooldownReduction(bukkitPlayer, targetServer, planetId);
+                        // we know it will pass just fine and no callback event will be called. Only event
+                        // to the other server to change the data
+                        runInitiatorActionsAfterGeneratorCooldownReductionUpgrade(player, remotePlanetData);
+                        runMemberActionsAfterGeneratorCooldownReductionUpgrade(playerId, remotePlanetData);
+                    }));
+                }
+        );
+    }
+
+    private boolean passGeneratorCooldownReductionUpgradeChecks() {
+        final int nextUpgrade = remotePlanetData.getGeneratorCooldownReductionUpgrade() + 1;
+        final PlanetConfig config = remotePlanetData.getPlanetConfig();
+        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
+        final PlanetGeneratorCooldownReductionUpgrade upgrade = upgradesConfig.generatorCooldownReductionUpgrades().get(nextUpgrade);
 
         if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
             return false;

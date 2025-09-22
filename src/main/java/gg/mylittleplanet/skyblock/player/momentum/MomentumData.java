@@ -1,7 +1,10 @@
 package gg.mylittleplanet.skyblock.player.momentum;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
+import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBag;
+import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBooster;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBoosterManager;
 import lombok.Data;
@@ -18,6 +21,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class MomentumData {
 
     private static final MomentumBoosterManager BOOSTER_MANAGER = INSTANCE.getMomentumBoosterManager();
+    private static final MomentumBagManager BAG_MANAGER = INSTANCE.getMomentumBagManager();
 
     private @Nullable MomentumActionType currentActionType;
     private long startTimestamp;
@@ -30,6 +34,13 @@ public class MomentumData {
     public MomentumData() {
         this.momentumBossBar = Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID);
         this.momentumBossBar.setVisible(false); // invisible by default
+        this.checkBooster();
+    }
+
+    private void checkBooster() {
+        final MomentumBooster possibleBooster = BOOSTER_MANAGER.getMultiplier(this);
+        if (possibleBooster != null)
+            this.setMomentumBooster(possibleBooster);
     }
 
     /**
@@ -45,14 +56,17 @@ public class MomentumData {
 
         this.setCurrentStreak(this.getCurrentStreak() + 1);
         this.setLastTimestamp(System.currentTimeMillis());
-
-        final MomentumBooster possibleBooster = BOOSTER_MANAGER.getMultiplier(this);
-        if (possibleBooster != null)
-            this.setMomentumBooster(possibleBooster);
+        this.checkBooster();
     }
 
     public void resetMomentumData() {
         final long timestamp = System.currentTimeMillis();
+        final long streakTime = (timestamp - this.startTimestamp) / 1000L;
+
+        final MomentumBag possibleBag = BAG_MANAGER.getBagFromStreak(this);
+        if (possibleBag != null)
+            this.momentumBossBar.getPlayers().forEach(player ->
+                    player.getInventory().addItem(possibleBag.itemStack(player, streakTime))); // FIXME find a different solution to get the player
 
         this.setCurrentStreak(0);
         this.setStartTimestamp(timestamp);
@@ -71,7 +85,12 @@ public class MomentumData {
         this.momentumBossBar.setVisible(true);
     }
 
+    @Transient
     public boolean isExpired() {
-        return System.currentTimeMillis() - this.getLastTimestamp() > PlayerConfig.MOMENTUM_TIMEOUT_MILLIS.get();
+        final long timeout = this.momentumBooster == null ?
+                PlayerConfig.NO_MOMENTUM_TIMEOUT_MILLIS.get() :
+                this.momentumBooster.timeout();
+
+        return System.currentTimeMillis() - this.getLastTimestamp() > timeout;
     }
 }

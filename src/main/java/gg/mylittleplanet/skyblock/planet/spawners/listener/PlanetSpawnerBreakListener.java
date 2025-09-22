@@ -5,6 +5,8 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockBreakEvent;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import org.bukkit.block.Block;
@@ -34,6 +36,15 @@ public class PlanetSpawnerBreakListener implements Listener {
 
         final Player player = event.getPlayer().getOnlinePlayer();
         if (player == null) return;
+
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                player,
+                instance.getPlanetData(),
+                PlanetMemberSettingImpl.PLACE_AND_BREAK_SPAWNERS
+        )) {
+            event.setCancelled(true);
+            return;
+        }
 
         final PlanetSpawnerInstance planetSpawnerInstance = optional.get();
         final PlanetSpawner planetSpawner = planetSpawnerInstance.getPlanetSpawner();

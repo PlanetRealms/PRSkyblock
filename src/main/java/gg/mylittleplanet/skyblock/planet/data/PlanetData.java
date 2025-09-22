@@ -70,6 +70,7 @@ public class PlanetData {
     private int bankLimitUpgrade;
     private int memberLimitUpgrade;
     private int cropsGrowthSpeedUpgrade;
+    private int generatorCooldownReductionUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
     private @NotNull HashSet<@NotNull LocationData> crops;
     private @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -95,6 +96,7 @@ public class PlanetData {
         this.bankLimitUpgrade = 0;
         this.memberLimitUpgrade = 0;
         this.cropsGrowthSpeedUpgrade = 0;
+        this.generatorCooldownReductionUpgrade = 0;
         this.boosters = new HashSet<>();
         this.crops = new HashSet<>();
         this.seasonalData = new HashMap<>();
@@ -336,6 +338,23 @@ public class PlanetData {
         }
 
         this.setCropsGrowthSpeedUpgrade(nextUpgrade);
+    }
+
+    public void setGeneratorCooldownReductionUpgrade(int generatorCooldownReductionUpgrade) {
+        this.generatorCooldownReductionUpgrade = generatorCooldownReductionUpgrade;
+        this.postRemoteChange();
+    }
+
+    public void upgradeGeneratorCooldownReduction() {
+        final PlanetConfig config = this.getPlanetConfig();
+        final int nextUpgrade = this.getGeneratorCooldownReductionUpgrade() + 1;
+
+        if (nextUpgrade > config.upgrades().generatorCooldownReductionUpgrades().getMaxUpgrade()) {
+            ErrorLog.unexpectedError("Player tried to upgrade generator cooldown reduction but reached the maximum upgrade level. It should be checked before calling this method.");
+            return;
+        }
+
+        this.setGeneratorCooldownReductionUpgrade(nextUpgrade);
     }
 
     public void modifySlots(@NotNull RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {

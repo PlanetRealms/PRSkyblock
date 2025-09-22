@@ -31,11 +31,11 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
     }
 
     // FIXME test this if works!
+    // Note: It does work - haven't tried to add a new location through manual modification though.
     public void reload() {
         Set.copyOf(this.pool.getHolograms()).forEach(holo -> holo.hide(pool));
         this.linesManager.refresh();
         this.loadAction(false);
-        this.updateHolograms();
         Set.copyOf(this.pool.getHolograms()).forEach(holo -> holo.show(pool));
     }
 
@@ -57,6 +57,8 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
 
     @Override
     public void loadSetAction(@NotNull Object object) {
+        this.updateHolograms();
+
         final List<LeaderboardHologramData> locations = ((List<LeaderboardHologramData>) object);
         locations.stream()
                 .map(LeaderboardHologram::new)

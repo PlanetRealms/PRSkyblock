@@ -59,6 +59,7 @@ public class MLPPlayer {
     // player name is always set again on each player join
     @Indexed
     private String playerName;
+    private String skinTexture;
     // A set of planets this player is a member of
     private @Nullable UUID memberPlanet;
     private @NotNull ConcurrentHashMap<@NotNull MLPEconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
@@ -88,6 +89,7 @@ public class MLPPlayer {
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
         this.playerName = null; // Player name will be set on join
+        this.skinTexture = null; // will also be set on join
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
     }

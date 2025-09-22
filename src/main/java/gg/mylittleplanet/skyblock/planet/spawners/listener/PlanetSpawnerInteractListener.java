@@ -5,6 +5,8 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
@@ -53,6 +55,15 @@ public class PlanetSpawnerInteractListener implements Listener {
                 .filter(planetSpawner -> planetSpawner.getLocation().getBlock().equals(block))
                 .findFirst();
         if (optional.isEmpty()) return;
+
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                player,
+                planet.getPlanetData(),
+                PlanetMemberSettingImpl.PLACE_AND_BREAK_SPAWNERS
+        )) {
+            event.setCancelled(true);
+            return;
+        }
 
         final PlanetSpawnerInstance instance = optional.get();
         final PlanetSpawner planetSpawner = instance.getPlanetSpawner();

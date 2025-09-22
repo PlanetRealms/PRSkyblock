@@ -8,6 +8,8 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrad
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownReductionUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownReductionUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
@@ -80,6 +82,20 @@ public class PlanetUpgradesActions {
         );
     }
 
+    public static void runInitiatorActionsAfterGeneratorCooldownReductionUpgrade(@NotNull MLPPlayer player,
+                                                                                 @NotNull RemotePlanetData planetData) {
+        final int nextUpgrade = planetData.getGeneratorCooldownReductionUpgrade() + 1;
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final PlanetGeneratorCooldownReductionUpgradeConfig upgradeConfig = config.upgrades().generatorCooldownReductionUpgrades();
+        final PlanetGeneratorCooldownReductionUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+
+        runInitiatorActions(
+                player,
+                upgrade.actionsForInitiator(),
+                planetData
+        );
+    }
+
     private static void runInitiatorActions(@NotNull MLPPlayer player,
                                             @NotNull List<@NotNull String> actionsForInitiator,
                                             @NotNull RemotePlanetData planetData) {
@@ -139,6 +155,20 @@ public class PlanetUpgradesActions {
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetCropsGrowthSpeedUpgradeConfig upgradeConfig = config.upgrades().cropsGrowthSpeedUpgrades();
         final PlanetCropsGrowthSpeedUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+
+        runMemberActions(
+                playerId,
+                upgrade.actionsForMembers(),
+                planetData
+        );
+    }
+
+    public static void runMemberActionsAfterGeneratorCooldownReductionUpgrade(@NotNull UUID playerId,
+                                                                              @NotNull RemotePlanetData planetData) {
+        final int nextUpgrade = planetData.getGeneratorCooldownReductionUpgrade() + 1;
+        final PlanetConfig config = planetData.getPlanetConfig();
+        final PlanetGeneratorCooldownReductionUpgradeConfig upgradeConfig = config.upgrades().generatorCooldownReductionUpgrades();
+        final PlanetGeneratorCooldownReductionUpgrade upgrade = upgradeConfig.get(nextUpgrade);
 
         runMemberActions(
                 playerId,

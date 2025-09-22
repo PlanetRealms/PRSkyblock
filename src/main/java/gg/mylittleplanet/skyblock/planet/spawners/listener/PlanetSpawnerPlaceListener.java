@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.spawners.listener;
 
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
@@ -47,6 +49,15 @@ public class PlanetSpawnerPlaceListener implements Listener {
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet == null) {
             player.sendMessage(ColorUtils.color(MLPMessages.CANNOT_PLACE_SPAWNER_HERE.get()));
+            event.setCancelled(true);
+            return;
+        }
+
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                player,
+                planet.getPlanetData(),
+                PlanetMemberSettingImpl.PLACE_AND_BREAK_SPAWNERS
+        )) {
             event.setCancelled(true);
             return;
         }

@@ -1,16 +1,19 @@
 [
   {
     "requiredDuration": 10,
+    "timeout": 10000,
     "multiplier": 1.1,
     "bossBarMessage": "<green>+10% XP"
   },
   {
     "requiredDuration": 20,
+    "timeout": 20000,
     "multiplier": 1.2,
     "bossBarMessage": "<green>+20% XP"
   },
   {
     "requiredDuration": 30,
+    "timeout": 30000,
     "multiplier": 1.3,
     "bossBarMessage": "<green>+30% XP"
   }

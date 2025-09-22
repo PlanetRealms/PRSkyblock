@@ -36,6 +36,8 @@ public class AdminMLPCommand extends CommandAPICommand {
                             INSTANCE.getCommandForwardsManager().reload(true);
                             INSTANCE.getSounds().reload(true);
                             INSTANCE.getKitConfigManager().reload();
+                            INSTANCE.getPlanetSpawnerTypeManager().reload(true);
+                            INSTANCE.getMomentumBoosterManager().reload(true);
 
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
                         })

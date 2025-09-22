@@ -23,6 +23,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.net.URL;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -61,13 +62,15 @@ public class MLPPlayerListener implements Listener {
             new MLPPlayerJoinEvent(mlpPlayer).callEvent();
             mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
 
+            final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
+            this.playerManager.setPlayerTexture(mlpPlayer, skinUrl);
             // check if player joined the network now or if he just switched servers
             if (playerManager.getOnlinePlayers(true).values().stream()
                     .noneMatch(biMap -> biMap.containsKey(playerId))
             )
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
 
-            remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, oldPlayerName));
+            remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, skinUrl, oldPlayerName));
         }));
     }
 

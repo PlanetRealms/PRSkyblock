@@ -56,6 +56,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBoosterManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfigManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
@@ -161,6 +162,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetSpawnerTypeManager planetSpawnerTypeManager;
     private MomentumBoosterManager momentumBoosterManager;
     private KitConfigManager kitConfigManager;
+    private MomentumBagManager momentumBagManager;
 
     @Override
     public void onLoad() {
@@ -210,7 +212,6 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.scheduleTasks();
 
-        // FIXME save skin texture values and reuse later
         // FIXME send help messages on incomplete commands
     }
 
@@ -326,6 +327,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetSpawnerTypeManager = new PlanetSpawnerTypeManager(this, dataSavingManager, gson);
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
+        this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -403,7 +405,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.auctionHistoryManager.loadAction();
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
-            this.playerManager.loadAllPlayerNames();
+            this.playerManager.loadAllBasicPlayerData();
             this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
@@ -411,6 +413,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.leaderboardHologramManager.loadAction(false);
             this.petImplConfigManager.loadFilesAction();
             this.petSkinTierManager.loadAction(true);
+            this.momentumBagManager.loadAction(true);
             this.petSkinManager.loadFilesAction();
         }));
     }
