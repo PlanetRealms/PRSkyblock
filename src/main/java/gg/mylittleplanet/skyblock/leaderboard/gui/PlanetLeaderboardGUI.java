@@ -12,13 +12,16 @@ import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
+import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.apache.commons.lang.WordUtils;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.net.URL;
 import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -92,15 +95,22 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
     private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
         final GUIConfig.GUIButton button = this.leaderboardConfig.getItems().get("entry");
-        return new GuiItem(button.itemBuilder().clone()
+        final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("owner", entry.name()),
                         Placeholder.parsed("points", entry.value() + ""),
                         Placeholder.parsed("place", place + "")
                 )
-                .builder()
-                .buildToSkull(entry.uniqueId())
-        );
+                .builder();
+
+        final URL url = INSTANCE.getPlayerManager().getPlayerTexture(entry.uniqueId());
+        final ItemStack itemStack;
+        if (url == null)
+            itemStack = itemBuilder.build();
+        else
+            itemStack = itemBuilder.buildToSkull(url);
+
+        return new GuiItem(itemStack);
     }
 
     private int getNextIndex() {

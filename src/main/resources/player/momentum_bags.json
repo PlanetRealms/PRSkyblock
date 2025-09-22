@@ -1,0 +1,68 @@
+[
+  {
+    "id": "tier1",
+    "requiredStreak": 15,
+    "item": {
+      "material": "PAPER",
+      "display": "<green>Tier 1 Bag",
+      "lore": [
+        "",
+        "<gray>Streak maintained for <time>",
+        "<gray>by <player>",
+        ""
+      ]
+    },
+    "tiers": [
+      {
+        "itemsToGive": 1,
+        "rewards": [
+          {
+            "previewItem": {
+              "material": "EMERALD",
+              "display": "<green>Example Rare Reward"
+            },
+            "actions": [
+              "MESSAGE:<player>:<green>You have gotten the rare reward #1!"
+            ],
+            "chance": 0.5
+          },
+          {
+            "previewItem": {
+              "material": "DIAMOND",
+              "display": "<green>Example Rare Reward #2"
+            },
+            "actions": [
+              "MESSAGE:<player>:<green>You have gotten the rare reward #2!"
+            ],
+            "chance": 0.5
+          }
+        ]
+      },
+      {
+        "itemsToGive": 1,
+        "rewards": [
+          {
+            "previewItem": {
+              "material": "EMERALD",
+              "display": "<green>Example Common Reward"
+            },
+            "actions": [
+              "MESSAGE:<player>:<green>You have gotten the common reward #1!"
+            ],
+            "chance": 0.5
+          },
+          {
+            "previewItem": {
+              "material": "DIAMOND",
+              "display": "<green>Example Common Reward #2"
+            },
+            "actions": [
+              "MESSAGE:<player>:<green>You have gotten the common reward #2!"
+            ],
+            "chance": 0.5
+          }
+        ]
+      }
+    ]
+  }
+]

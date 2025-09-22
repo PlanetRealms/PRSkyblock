@@ -1,2 +1,2 @@
 afk-time-millis: 300000 # 5 minutes
-momentum-timeout-millis: 30000 # 30 seconds
+no-momentum-timeout-millis: 5000 # 5 seconds

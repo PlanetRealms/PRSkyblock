@@ -17,6 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
 import java.util.*;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -31,6 +34,8 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
     private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();
+    @Getter
+    private final Map<UUID, String> playerToSkin = new HashMap<>();
     @Getter
     private final Map<UUID, UUID> playerToPlanetId = new HashMap<>();
 
@@ -132,6 +137,46 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
+     * Sets the player's skin and updates the cached database skin URL.
+     *
+     * @param player  The MLPPlayer object to update.
+     * @param skinUrl The new skin to set for the player.
+     */
+    public void setPlayerTexture(@NotNull MLPPlayer player, @Nullable URL skinUrl) {
+        final UUID playerId = player.getPlayerId();
+        if (skinUrl == null) {
+            this.playerToSkin.remove(playerId);
+            return;
+        }
+
+        final String skin = skinUrl.toString();
+        final String oldSkin = player.getSkinTexture();
+        if (oldSkin != null && oldSkin.equals(skin)) return; // no change
+
+        player.setSkinTexture(skin);
+
+        System.out.println("Setting texture " + skin);
+
+        this.playerToSkin.put(playerId, skin);
+    }
+
+    /**
+     * Get the cached texture for a player UUID.
+     * @param uuid UUID of the player.
+     * @return Cached texture, null if not found
+     */
+    public @Nullable URL getPlayerTexture(@NotNull UUID uuid) {
+        final String urlString = this.playerToSkin.get(uuid);
+        if (urlString == null) return null;
+
+        try {
+            return URI.create(urlString).toURL();
+        } catch (MalformedURLException ignored) {} // shouldn't ever happen
+
+        return null;
+    }
+
+    /**
      * Sets the planet ID for a player in the playerToPlanetId map.
      *
      * @param playerId The UUID of the player.
@@ -154,6 +199,21 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         if (oldName != null)
             this.allDatabasePlayers.inverse().remove(oldName);
         this.allDatabasePlayers.forcePut(uuid, newName);
+    }
+
+    /**
+     * Updates the skin for a player.
+     *
+     * @param uuid The UUID of the player.
+     * @param skin Skin URL of the player.
+     */
+    public void updateCachedDatabasePlayerSkin(@NotNull UUID uuid, @Nullable URL skin) {
+        if (skin == null) {
+            this.playerToSkin.remove(uuid);
+            return;
+        }
+
+        this.playerToSkin.put(uuid, skin.toString());
     }
 
     /**
@@ -307,32 +367,57 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
-     * Loads all player names from the database into a BiMap.
+     * Loads basic player data, such as skin and name into the appropriate maps.
      * <p>
      * This method populates the allDatabasePlayers BiMap with player names as keys and UUIDs as values.
      * It ensures that each name is unique, throwing an IllegalArgumentException if duplicates are found.
+     * It also populates the playerToSkin map.
      *
      * @throws IllegalArgumentException if duplicate player names are found
      */
-    public void loadAllPlayerNames() {
-        // Step 1: Load UUID -> Name mapping from DB
-        final Map<UUID, String> uuidToName = this.extractValueFromDB("playerName", String.class);
-
-        if (uuidToName.isEmpty()) {
-            logger.severe("No player names found in the database.");
+    public void loadAllBasicPlayerData() {
+        // Step 1: Load players using a projection
+        final List<MLPPlayer> players = this.getProjectionPlayers("playerName", "skinTexture");
+        if (players.isEmpty()) {
+            logger.severe("No players found in the database.");
             return;
         }
 
+        // Step 2: Create mappings
+        final Map<UUID, String> uuidToName = new HashMap<>();
+        final Map<UUID, String> uuidToSkin = new HashMap<>();
+        for (MLPPlayer mlpPlayer : players) {
+            final UUID uuid = mlpPlayer.getPlayerId();
+
+            uuidToName.put(uuid, mlpPlayer.getPlayerName());
+            uuidToSkin.put(uuid, mlpPlayer.getSkinTexture());
+        }
+
+
         this.allDatabasePlayers.clear();
 
-        // Step 2: Populate the BiMap (UUID -> Name)
+        // Step 3: Populate the BiMap (UUID -> Name)
         final BiMap<UUID, String> uuidToNameBi = HashBiMap.create();
         uuidToNameBi.putAll(uuidToName);
 
-        // Step 3: Store BiMap reference
+        // Step 4: Store BiMap reference
         this.allDatabasePlayers.putAll(uuidToName);
 
-        logger.info("Loaded " + uuidToName.size() + " player names from the database.");
+        // Step 5: Store the skins.
+        this.playerToSkin.putAll(uuidToSkin);
+
+        logger.info("Loaded " + players.size() + " players from the database.");
+    }
+
+    private List<MLPPlayer> getProjectionPlayers(String... fields) {
+        try (MorphiaCursor<MLPPlayer> iterator = this.getDatastore().find(
+                        MLPPlayer.class,
+                        new FindOptions()
+                                .projection()
+                                .include(fields))
+                .iterator()) {
+            return iterator.toList();
+        }
     }
 
 
@@ -356,13 +441,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard() {
-        try (MorphiaCursor<MLPPlayer> iterator = this.getDatastore().find(
-                MLPPlayer.class,
-                new FindOptions()
-                        .projection()
-                        .include("currencies", "playerName"))
-                .iterator()) {
-            return iterator.toList();
-        }
+        return this.getProjectionPlayers("currencies", "playerName");
     }
 }
