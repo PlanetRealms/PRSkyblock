@@ -30,7 +30,7 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
         );
     }
 
-    // FIXME test this if works!
+    // FIXME test this if works FULLY
     // Note: It does work - haven't tried to add a new location through manual modification though.
     public void reload() {
         Set.copyOf(this.pool.getHolograms()).forEach(holo -> holo.hide(pool));
