@@ -215,8 +215,6 @@ public final class MLPSkyblock extends JavaPlugin {
         new MLPPlaceholderHook().register();
 
         this.scheduleTasks();
-
-        // FIXME send help messages on incomplete commands
     }
 
     @Override
