@@ -85,6 +85,7 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
     private boolean spying;
     private boolean paymentsEnabled = true;
+    private boolean tpaEnabled = true;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
