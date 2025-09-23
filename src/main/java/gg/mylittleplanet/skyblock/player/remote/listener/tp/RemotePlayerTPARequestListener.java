@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.remote.listener.tp;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
-import gg.mylittleplanet.skyblock.player.teleport.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;

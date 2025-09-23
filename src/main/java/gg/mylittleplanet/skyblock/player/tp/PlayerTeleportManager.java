@@ -1,11 +1,15 @@
-package gg.mylittleplanet.skyblock.player.teleport;
+package gg.mylittleplanet.skyblock.player.tp;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
 import lombok.RequiredArgsConstructor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -21,6 +25,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @RequiredArgsConstructor
 public class PlayerTeleportManager {
     private final MLPPlayerManager playerManager;
+    private final MLPSounds sounds;
     // <targetId, <senderId, expiryTimestamp>>
     // FIXME need to run some expiry task
     // FIXME this will need to be synced on server start! So new servers have all the data
@@ -57,6 +62,12 @@ public class PlayerTeleportManager {
             } else return false;
         }
 
+        final String targetName = playerManager.getPlayerNameById(targetId);
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_TPA_SENT.get(),
+                Placeholder.parsed("player", targetName)
+        ));
+
         final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
         eventBus.post(new RemotePlayerTPARequestEvent(senderId, targetId, targetServer));
 
@@ -67,18 +78,21 @@ public class PlayerTeleportManager {
     public void addTPRequest(@NotNull UUID senderId, @NotNull UUID targetId) {
         final Map<UUID, Long> requests = pendingTPRequests.getIfPresent(targetId);
         if (requests != null) {
-            // FIXME add to config
+            // FIXME add expiry time to config
             requests.put(senderId, System.currentTimeMillis() + 120_000L);
             pendingTPRequests.put(targetId, requests);
         } else {
-            // FIXME add to config
+            // FIXME add expiry time to config
             pendingTPRequests.put(targetId, new HashMap<>(Map.of(senderId, System.currentTimeMillis() + 120_000L)));
         }
     }
 
     public void notifyAboutRequest(@NotNull Player target, @NotNull UUID senderId) {
         final String senderName = playerManager.getPlayerNameById(senderId);
-        // FIXME add to config and play sound
-        target.sendMessage("§aYou have a teleport request from " + senderName + ". Type /tpa accept " + senderName + " to accept.");
+        target.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_TPA_RECEIVED.get(),
+                Placeholder.parsed("player", senderName)
+        ));
+        sounds.get("player-tpa-received").play(target);
     }
 }

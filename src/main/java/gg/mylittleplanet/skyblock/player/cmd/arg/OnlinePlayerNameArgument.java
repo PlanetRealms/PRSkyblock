@@ -7,8 +7,6 @@ import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -34,15 +32,8 @@ public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
                     .map(RemotePlayerData::getPlayerName)
                     .toList();
 
-            // FIXME change to "player not online" message and sound
-            if (!allPlayers.contains(playerName)) {
-                if (info.sender() instanceof Player player)
-                    INSTANCE.getSounds().get("unknown-player").play(player);
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.UNKNOWN_PLAYER.get(),
-                        Placeholder.parsed("player", playerName)
-                ));
-            }
+            if (!allPlayers.contains(playerName))
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
 
             return playerName;
         });

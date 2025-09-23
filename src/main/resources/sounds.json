@@ -883,5 +883,35 @@
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "player-tpa-already-sent": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-tpa-sent": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "player-tpa-received": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "player-tpa-target-disabled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-tpa-disabled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-tpa-enabled": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

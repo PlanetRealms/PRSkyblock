@@ -1,9 +1,9 @@
-package gg.mylittleplanet.skyblock.player.teleport.cmd;
+package gg.mylittleplanet.skyblock.player.tp.cmd;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
-import gg.mylittleplanet.skyblock.player.teleport.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 
 @MLPCommand
