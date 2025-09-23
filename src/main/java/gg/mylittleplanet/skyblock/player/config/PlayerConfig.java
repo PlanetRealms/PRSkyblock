@@ -7,11 +7,9 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import java.io.File;
 
 public class PlayerConfig extends ConfigPropertyClass {
-    public static PlayerConfig INSTANCE;
 
     public PlayerConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_global_config.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<Integer> AFK_TIME_MILLIS = new ConfigProperty<>("afk-time-millis");

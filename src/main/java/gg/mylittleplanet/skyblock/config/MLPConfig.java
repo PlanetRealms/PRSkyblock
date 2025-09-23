@@ -7,11 +7,9 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import java.io.File;
 
 public class MLPConfig extends ConfigPropertyClass {
-    public static MLPConfig INSTANCE;
-    
+
     public MLPConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>("server-id");

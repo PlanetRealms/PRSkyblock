@@ -13,13 +13,11 @@ import java.io.File;
 import java.util.List;
 
 public class PetConfig extends ConfigPropertyClass {
-    public static PetConfig INSTANCE;
 
     public static final ConfigProperty<Integer> MAX_PET_SLOTS = new ConfigProperty<>("max-pet-slots");
 
     public PetConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "pet/pet_global_config.yml")));
-        INSTANCE = this;
     }
 
     public static class Egg {

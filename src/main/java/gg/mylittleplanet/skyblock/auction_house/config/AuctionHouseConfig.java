@@ -13,11 +13,9 @@ import java.util.List;
  * This configuration file contains settings that apply to the auction house.
  */
 public class AuctionHouseConfig extends ConfigPropertyClass {
-    public static AuctionHouseConfig INSTANCE;
 
     public AuctionHouseConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "auction_house.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<Integer> EXPIRE_TIME = new ConfigProperty<>("expire-time");

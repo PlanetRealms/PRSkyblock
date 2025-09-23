@@ -7,12 +7,9 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import java.io.File;
 
 public class MLPMessages extends ConfigPropertyClass {
-    // FIXME these instances are no longer needed as we have them in main class
-    public static MLPMessages INSTANCE;
 
     public MLPMessages() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<String> ACTION_RATE_LIMIT = new ConfigProperty<>("action-rate-limit");

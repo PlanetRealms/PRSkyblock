@@ -20,7 +20,7 @@ public class AdminMLPCommand extends UsageCommandTree {
                 .then(new LiteralArgument("reload")
                         .executes((sender, args) -> {
                             // yaml files
-                            INSTANCE.getRegisteredConfigs().forEach(ConfigPropertyClass::reload);
+                            INSTANCE.getRegisteredConfigs().values().forEach(ConfigPropertyClass::reload);
 
                             // json files
                             INSTANCE.getGUIConfigManager().reload();

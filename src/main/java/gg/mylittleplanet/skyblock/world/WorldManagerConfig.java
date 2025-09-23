@@ -9,11 +9,9 @@ import java.io.File;
 import java.util.List;
 
 public class WorldManagerConfig extends ConfigPropertyClass {
-    public static WorldManagerConfig INSTANCE;
 
     public WorldManagerConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "world_manager.yml")));
-        INSTANCE = this;
     }
 
     public static class MongoDB {
