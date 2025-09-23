@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
+import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.NumberUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -139,8 +140,7 @@ public class PlanetCommand extends UsageCommandTree {
                                     }));
                                 })
                 )
-                // FIXME add "go" alias
-                .then(new LiteralArgument("home")
+                .then(new MultiLiteralArgument("home", "home", "go")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
@@ -819,8 +819,7 @@ public class PlanetCommand extends UsageCommandTree {
                                     }));
                                 })
                 )
-                // FIXME add "collect" alias
-                .then(new LiteralArgument("bin")
+                .then(new MultiLiteralArgument("bin", "bin", "collect")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
 
