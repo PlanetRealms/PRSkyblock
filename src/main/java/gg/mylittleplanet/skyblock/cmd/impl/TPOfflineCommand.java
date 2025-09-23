@@ -80,7 +80,6 @@ public class TPOfflineCommand extends UsageCommandTree {
                                         return;
                                     } else {
                                         // need to load it here
-                                        // FIXME this never shutdown the planet. I need some heartbeat system to unload unused planets
                                         planetManager.resolveLocalPlanetInstanceAsync(planetId)
                                                 .thenAccept(planetInstance -> {
                                                     if (planetInstance == null) {

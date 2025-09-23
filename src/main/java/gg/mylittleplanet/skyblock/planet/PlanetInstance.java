@@ -48,6 +48,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 @Getter
 public class PlanetInstance {
+    private final long initTime = System.currentTimeMillis();
     private final @NotNull SlimeWorldInstance worldInstance;
     // is not the instance here because the instance can be invalided from the cache,
     // so we want to always get the planet data from the manager
@@ -234,5 +235,11 @@ public class PlanetInstance {
 
         this.getPlanetData().getPlayerOwnedBlocks().remove(LocationData.fromBukkitLocation(block.getLocation()));
         this.playerOwnedBlocks.remove(block);
+    }
+
+    public boolean isActive() {
+        // not sure whether to also check for just active members
+        // and even if they are in a different world show it as active
+        return this.getWorldInstance().getBukkitWorld().getPlayerCount() > 0;
     }
 }
