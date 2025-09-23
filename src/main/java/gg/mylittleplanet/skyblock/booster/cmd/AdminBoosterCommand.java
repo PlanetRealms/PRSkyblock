@@ -40,7 +40,7 @@ public class AdminBoosterCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("list"),
                         new LiteralArgument("player"),
-                        new KnownPlayerNameArgument("player")
+                        new KnownPlayerNameArgument("player", false)
                                 .executes(this::listPlayer)
                 )
                 .thenNestedWithUsage(
@@ -59,7 +59,7 @@ public class AdminBoosterCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("add"),
                         new LiteralArgument("player"),
-                        new KnownPlayerNameArgument("player"),
+                        new KnownPlayerNameArgument("player", false),
                         new EnumArgument<>(BoosterType.class),
                         new FloatArgument("multiplier"),
                         new TimeArgument("duration")
@@ -68,7 +68,7 @@ public class AdminBoosterCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("add"),
                         new LiteralArgument("planet"),
-                        new KnownPlayerNameArgument("player"),
+                        new KnownPlayerNameArgument("player", false),
                         new EnumArgument<>(BoosterType.class),
                         new FloatArgument("multiplier"),
                         new TimeArgument("duration")
@@ -83,14 +83,14 @@ public class AdminBoosterCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("remove"),
                         new LiteralArgument("player"),
-                        new KnownPlayerNameArgument("player"),
+                        new KnownPlayerNameArgument("player", false),
                         new UUIDArgument("uuid")
                                 .executes(this::removePlayer)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("remove"),
                         new LiteralArgument("planet"),
-                        new KnownPlayerNameArgument("player"),
+                        new KnownPlayerNameArgument("player", false),
                         new UUIDArgument("uuid")
                                 .executes(this::removePlanet)
                 );

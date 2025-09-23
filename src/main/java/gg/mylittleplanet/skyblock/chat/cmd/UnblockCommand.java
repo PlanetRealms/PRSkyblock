@@ -22,7 +22,8 @@ public class UnblockCommand extends UsageCommandTree {
         super("unblock");
         this.withAliases("unignore")
                 .then(
-                        new KnownPlayerNameArgument("player")
+                        // FIXME make custom arg
+                        new KnownPlayerNameArgument("player", true)
                                 .executesPlayer(this::onUnblock)
                 );
     }

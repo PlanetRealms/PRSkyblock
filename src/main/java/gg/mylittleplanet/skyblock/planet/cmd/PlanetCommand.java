@@ -51,7 +51,6 @@ import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -251,7 +250,7 @@ public class PlanetCommand extends UsageCommandTree {
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("warp"),
-                        new KnownPlayerNameArgument("player")
+                        new KnownPlayerNameArgument("player", false)
                                 .executesPlayer((sender, args) -> {
                                     final UUID senderId = sender.getUniqueId();
 
@@ -330,7 +329,7 @@ public class PlanetCommand extends UsageCommandTree {
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("invite"),
-                        new OnlinePlayerNameArgument("player", true)
+                        new KnownPlayerNameArgument("player", true)
                                 .executesPlayer((sender, args) -> {
                                     final String targetName = args.getUnchecked(0);
                                     assert targetName != null;

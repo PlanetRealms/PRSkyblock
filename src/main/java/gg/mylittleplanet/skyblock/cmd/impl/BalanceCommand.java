@@ -29,7 +29,7 @@ public class BalanceCommand extends UsageCommandTree {
 
         this.withAliases("balance")
                 .then(
-                        new KnownPlayerNameArgument("player")
+                        new KnownPlayerNameArgument("player", false)
                                 .setOptional(true)
                                 .executes(this::onBalance)
                 );

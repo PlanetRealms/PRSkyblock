@@ -38,7 +38,7 @@ public class TPOfflineCommand extends UsageCommandTree {
 
         this.withPermission("mlp.admin.command.tpoffline")
                 .withAliases("tpo")
-                .then(new KnownPlayerNameArgument("player")
+                .then(new KnownPlayerNameArgument("player", false)
                         .executesPlayer((sender, args) -> {
                             final String targetName = args.getUnchecked(0);
                             final UUID targetId = playerManager.getPlayerIdByName(targetName);

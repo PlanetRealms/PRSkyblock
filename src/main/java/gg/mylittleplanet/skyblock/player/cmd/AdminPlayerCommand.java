@@ -51,7 +51,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
         final UsageCommandTree tree = this.withPermission("mlp.admin.command.adminplayer")
                 .thenNestedWithUsage(
                         new LiteralArgument("purge"),
-                        new KnownPlayerNameArgument("player")
+                        new KnownPlayerNameArgument("player", false)
                                 .executes((sender, args) -> {
                                     final String targetName = args.getUnchecked(0);
                                     assert targetName != null;
@@ -124,7 +124,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
             tree.thenNestedWithUsage(
                             new LiteralArgument(economyType.name().toLowerCase()),
                             new LiteralArgument("add"),
-                            new KnownPlayerNameArgument("player"),
+                            new KnownPlayerNameArgument("player", false),
                             new LongArgument("amount")
                                     .executes((sender, args) -> {
                                         final String targetName = args.getUnchecked(0);
@@ -147,7 +147,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                     .thenNestedWithUsage(
                             new LiteralArgument(economyType.name().toLowerCase()),
                             new LiteralArgument("remove"),
-                            new KnownPlayerNameArgument("player"),
+                            new KnownPlayerNameArgument("player", false),
                             new LongArgument("amount")
                                     .executes((sender, args) -> {
                                         final String targetName = args.getUnchecked(0);
@@ -171,7 +171,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                     .thenNestedWithUsage(
                             new LiteralArgument(economyType.name().toLowerCase()),
                             new LiteralArgument("set"),
-                            new KnownPlayerNameArgument("player"),
+                            new KnownPlayerNameArgument("player", false),
                             new LongArgument("amount", 0)
                                     .executes((sender, args) -> {
                                         final String targetName = args.getUnchecked(0);
@@ -194,7 +194,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                     .thenNestedWithUsage(
                             new LiteralArgument(economyType.name().toLowerCase()),
                             new LiteralArgument("get"),
-                            new KnownPlayerNameArgument("player")
+                            new KnownPlayerNameArgument("player", false)
                                     .executes((sender, args) -> {
                                         final String targetName = args.getUnchecked(0);
                                         assert targetName != null;

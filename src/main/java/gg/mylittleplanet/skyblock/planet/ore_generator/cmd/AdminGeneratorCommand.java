@@ -50,21 +50,21 @@ public class AdminGeneratorCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("slots"),
                         new LiteralArgument("add"),
-                        new KnownPlayerNameArgument("player"),
+                        new KnownPlayerNameArgument("player", false),
                         new IntegerArgument("amount")
                                 .executes(this::addSlots)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("slots"),
                         new LiteralArgument("set"),
-                        new KnownPlayerNameArgument("player"),
+                        new KnownPlayerNameArgument("player", false),
                         new IntegerArgument("amount")
                                 .executes(this::setSlots)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("slots"),
                         new LiteralArgument("remove"),
-                        new KnownPlayerNameArgument("player"),
+                        new KnownPlayerNameArgument("player", false),
                         new IntegerArgument("amount")
                                 .executes(this::removeSlots)
                 );
