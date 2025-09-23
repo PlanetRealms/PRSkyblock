@@ -31,6 +31,7 @@ public final class RemotePlayerData {
 
     private final @NotNull Set<@NotNull UUID> blockedPlayers;
     private final boolean paymentsEnabled;
+    private final boolean tpaEnabled;
 
     // is saved on player quit
     private final long lastSeenTimestamp;
@@ -49,6 +50,7 @@ public final class RemotePlayerData {
                 player.getCurrencies(),
                 player.getBlockedPlayers(),
                 player.isPaymentsEnabled(),
+                player.isTpaEnabled(),
                 player.getLastSeenTimestamp(),
                 player.getLastSeenLocation()
         );
