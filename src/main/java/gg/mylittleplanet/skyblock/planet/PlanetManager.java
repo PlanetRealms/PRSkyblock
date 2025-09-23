@@ -129,6 +129,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
     // FIXME could there be an issue where two calls for the same planetId happen at the same time and both try to load it on different servers??
+    //     could potentially be fixed by having a check run later to see if remote server has it loaded as well and if so, shutdown one of them
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@NotNull UUID planetId) {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
