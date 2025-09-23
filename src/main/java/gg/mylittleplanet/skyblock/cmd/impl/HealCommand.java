@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 @MLPCommand
@@ -27,9 +28,12 @@ public class HealCommand extends UsageCommandTree {
                 })
                 .then(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.feed")
-                        // FIXME make work for console as well with target
-                        .executesPlayer((sender, args) -> {
-                            final var target = args.getByClass(0, Player.class);
+                        .executes((sender, args) -> {
+                            final CommandSender cmdTarget = args.getOrDefaultUnchecked(0, sender);
+                            if (!(cmdTarget instanceof Player target)) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_COMMAND_ONLY.get()));
+                                return;
+                            }
                             target.setHealth(target.getAttribute(Attribute.MAX_HEALTH).getValue());
 
                             target.sendMessage(ColorUtils.color(
@@ -42,7 +46,8 @@ public class HealCommand extends UsageCommandTree {
                                     MLPMessages.PLAYER_HEAL_SENDER.get(),
                                     Placeholder.parsed("player", target.getName())
                             ));
-                            sounds.get("player-heal-sender").play(sender);
+                            if (sender instanceof Player player)
+                                sounds.get("player-heal-sender").play(player);
                         })
                 );
     }

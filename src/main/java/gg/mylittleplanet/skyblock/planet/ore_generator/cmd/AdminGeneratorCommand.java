@@ -52,21 +52,21 @@ public class AdminGeneratorCommand extends UsageCommandTree {
                         new LiteralArgument("add"),
                         new KnownPlayerNameArgument("player"),
                         new IntegerArgument("amount")
-                                .executesPlayer(this::addSlots)
+                                .executes(this::addSlots)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("slots"),
                         new LiteralArgument("set"),
                         new KnownPlayerNameArgument("player"),
                         new IntegerArgument("amount")
-                                .executesPlayer(this::setSlots)
+                                .executes(this::setSlots)
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("slots"),
                         new LiteralArgument("remove"),
                         new KnownPlayerNameArgument("player"),
                         new IntegerArgument("amount")
-                                .executesPlayer(this::removeSlots)
+                                .executes(this::removeSlots)
                 );
     }
 

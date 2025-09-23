@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 @MLPCommand
@@ -34,11 +35,14 @@ public class FlySpeedCommand extends UsageCommandTree {
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.flyspeed")
-                                // FIXME make work for console as well with target
-                                .executesPlayer((sender, args) -> {
+                                .executes((sender, args) -> {
                                     final int speed = args.getByClass(0, Integer.class);
                                     final float flySpeed = getRealFlySpeed(speed);
-                                    final var target = args.getByClass(1, Player.class);
+                                    final CommandSender cmdTarget = args.getOrDefaultUnchecked(1, sender);
+                                    if (!(cmdTarget instanceof Player target)) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_COMMAND_ONLY.get()));
+                                        return;
+                                    }
                                     target.setFlySpeed(flySpeed);
 
                                     target.sendMessage(ColorUtils.color(
@@ -53,7 +57,8 @@ public class FlySpeedCommand extends UsageCommandTree {
                                             Placeholder.parsed("speed", String.valueOf(speed)),
                                             Placeholder.parsed("player", target.getName())
                                     ));
-                                    sounds.get("player-flyspeed-set-sender").play(sender);
+                                    if (sender instanceof Player player)
+                                        sounds.get("player-flyspeed-set-sender").play(player);
                                 })
                 );
     }

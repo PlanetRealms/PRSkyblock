@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 
@@ -75,7 +76,7 @@ public class RepairCommand extends UsageCommandTree {
                         new MultiLiteralArgument("item", "hand", "all"),
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.repair")
-                                .executesPlayer((sender, args) -> {
+                                .executes((sender, args) -> {
                                     final String type = args.getOrDefaultUnchecked(0, "hand");
                                     final var target = args.getByClass(1, org.bukkit.entity.Player.class);
                                     switch (type) {
@@ -89,7 +90,8 @@ public class RepairCommand extends UsageCommandTree {
                                                         MLPMessages.PLAYER_REPAIR_HAND_TARGET_NO_ITEM.get(),
                                                         Placeholder.parsed("player", target.getName())
                                                 ));
-                                                sounds.get("player-repair-hand-target-no-item").play(sender);
+                                                if (sender instanceof Player player)
+                                                    sounds.get("player-repair-hand-target-no-item").play(player);
                                                 return;
                                             }
 
@@ -109,7 +111,8 @@ public class RepairCommand extends UsageCommandTree {
                                             MLPMessages.PLAYER_REPAIR_SENDER.get(),
                                             Placeholder.parsed("player", target.getName())
                                     ));
-                                    sounds.get("player-repair-sender").play(sender);
+                                    if (sender instanceof Player player)
+                                        sounds.get("player-repair-sender").play(player);
                                 })
                 );
     }

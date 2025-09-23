@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 @MLPCommand
@@ -22,20 +23,25 @@ public class ClearInventoryCommand extends UsageCommandTree {
                 .then(
                         new PlayerArgument("player")
                                 .setOptional(true)
-                                // FIXME make work for console as well with target
-                                .executesPlayer((sender, args) -> {
-                                    final var target = args.getByClassOrDefault(0, Player.class, sender);
+                                .executes((sender, args) -> {
+                                    final CommandSender cmdTarget = args.getOrDefaultUnchecked(0, sender);
+                                    if (!(cmdTarget instanceof Player target)) {
+                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_COMMAND_ONLY.get()));
+                                        return;
+                                    }
                                     target.getInventory().clear();
 
                                     if (target.equals(sender)) {
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_CLEARINVENTORY.get()));
-                                        sounds.get("player-clearinventory").play(sender);
+                                        if (sender instanceof Player player)
+                                            sounds.get("player-clearinventory").play(player);
                                     } else {
                                         sender.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLAYER_CLEARINVENTORY_SENDER.get(),
                                                 Placeholder.parsed("player", target.getName())
                                         ));
-                                        sounds.get("player-clearinventory-sender").play(sender);
+                                        if (sender instanceof Player player)
+                                            sounds.get("player-clearinventory-sender").play(player);
 
                                         target.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLAYER_CLEARINVENTORY_RECIPIENT.get(),

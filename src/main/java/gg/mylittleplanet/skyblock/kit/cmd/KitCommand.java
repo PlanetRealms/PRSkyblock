@@ -23,13 +23,14 @@ public class KitCommand extends UsageCommandTree {
                     new KitsGUI(player).show(sender);
                     sounds.get("kits-gui").play(sender);
                 })
-                .then(new KitArgument())
-                .executesPlayer((sender, args) -> {
-                    final KitConfig kitConfig = args.getUnchecked(0);
-                    final String kitId = args.getRaw(0);
-                    final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
+                .then(new KitArgument()
+                        .executesPlayer((sender, args) -> {
+                            final KitConfig kitConfig = args.getUnchecked(0);
+                            final String kitId = args.getRaw(0);
+                            final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
 
-                    KitsGUI.handleTakeOutKit(player, kitId, kitConfig);
-                });
+                            KitsGUI.handleTakeOutKit(player, kitId, kitConfig);
+                        })
+                );
     }
 }
