@@ -919,7 +919,6 @@ public class PlanetCommand extends UsageCommandTree {
                             }));
                         })
                 )
-                // FIXME is never run
                 .then(new LiteralArgument("bank")
                         .executesPlayer((sender, args) -> {
                             final UUID playerId = sender.getUniqueId();
