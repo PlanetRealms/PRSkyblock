@@ -336,7 +336,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
-        this.playerTeleportManager = new PlayerTeleportManager(playerManager, sounds);
+        this.playerTeleportManager = new PlayerTeleportManager(this);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

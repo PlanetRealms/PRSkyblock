@@ -1,5 +1,6 @@
-package gg.mylittleplanet.skyblock.player.remote.event;
+package gg.mylittleplanet.skyblock.player.remote.event.tp;
 
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import lombok.Getter;

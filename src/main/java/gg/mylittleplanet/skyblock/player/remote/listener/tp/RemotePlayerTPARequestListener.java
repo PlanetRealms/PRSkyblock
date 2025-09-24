@@ -25,7 +25,7 @@ public class RemotePlayerTPARequestListener implements EventSubscriber<RemotePla
 
         if (event.getTargetServer().equals(INSTANCE.getServerId())) {
             final Player target = Bukkit.getPlayer(targetId);
-            teleportManager.notifyAboutRequest(target, playerId);
+            teleportManager.notifyAboutRequestReceived(target, playerId);
         }
     }
 }

@@ -3,20 +3,23 @@ package gg.mylittleplanet.skyblock.player.tp;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPRequestAcceptEvent;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -25,21 +28,44 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @RequiredArgsConstructor
 public class PlayerTeleportManager {
     private final MLPPlayerManager playerManager;
+    private final RemotePlayerManager remotePlayerManager;
     private final MLPSounds sounds;
+
     // <targetId, <senderId, expiryTimestamp>>
     // FIXME need to run some expiry task
     // FIXME this will need to be synced on server start! So new servers have all the data
-    private final Cache<UUID, Map<UUID, Long>> pendingTPRequests = CacheBuilder.newBuilder()
+    // FIXME add message when request expires
+    private final Cache<UUID, Map<UUID, Long>> pendingRequests = CacheBuilder.newBuilder()
             .build();
 
+    public PlayerTeleportManager(@NotNull MLPSkyblock mlpSkyblock) {
+        this.playerManager = mlpSkyblock.getPlayerManager();
+        this.remotePlayerManager = mlpSkyblock.getRemotePlayerManager();
+        this.sounds = mlpSkyblock.getSounds();
+    }
+
+    @Unmodifiable
+    public @NotNull Map<@NotNull UUID, @NotNull List<@NotNull UUID>> getPendingRequests() {
+        return pendingRequests.asMap().entrySet().stream()
+                .map(entry -> Map.entry(entry.getKey(), entry.getValue().keySet().stream().toList()))
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull UUID> getPendingRequests(@NotNull UUID targetId) {
+        final Map<UUID, Long> requests = pendingRequests.getIfPresent(targetId);
+        if (requests == null) return Set.of();
+        return Set.copyOf(requests.keySet());
+    }
+
     public boolean hasTPRequest(@NotNull UUID targetId, @NotNull UUID senderId) {
-        final Map<UUID, Long> requests = pendingTPRequests.getIfPresent(targetId);
+        final Map<UUID, Long> requests = pendingRequests.getIfPresent(targetId);
         if (requests == null) return false;
         final Long expiry = requests.get(senderId);
         if (expiry == null) return false;
         if (expiry < System.currentTimeMillis()) {
             requests.remove(senderId);
-            pendingTPRequests.put(targetId, requests);
+            pendingRequests.put(targetId, requests);
             return false;
         }
         return true;
@@ -58,7 +84,7 @@ public class PlayerTeleportManager {
 
                 final Player target = Bukkit.getPlayer(targetId);
                 this.addTPRequest(senderId, targetId);
-                this.notifyAboutRequest(target, senderId);
+                this.notifyAboutRequestReceived(target, senderId);
             } else return false;
         }
 
@@ -74,25 +100,73 @@ public class PlayerTeleportManager {
         return true;
     }
 
-    // FIXME finish
-    public void addTPRequest(@NotNull UUID senderId, @NotNull UUID targetId) {
-        final Map<UUID, Long> requests = pendingTPRequests.getIfPresent(targetId);
+    // FIXME FINISH
+    public boolean acceptTPRequest(@NotNull Player target, @NotNull UUID senderId) {
+        final UUID targetId = target.getUniqueId();
+        if (!this.hasTPRequest(targetId, senderId)) {
+            // FIXME request expired message
+            return false;
+        }
+
+        this.removeTPRequest(senderId, targetId);
+
+        final String senderServer = playerManager.getServerByPlayerId(senderId);
+        if (senderServer == null) {
+            // FIXME sender no longer online message
+            return true;
+        }
+
+        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
+        eventBus.post(new RemotePlayerTPRequestAcceptEvent(targetId, senderId, senderServer));
+
+        final String targetName = playerManager.getPlayerNameById(senderId);
+        target.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_TPA_ACCEPTED.get(),
+                Placeholder.parsed("player", targetName)
+        ));
+        remotePlayerManager.teleportToRemotePlayer(senderServer, target, targetId);
+
+        return true;
+    }
+
+    public void removeTPRequest(@NotNull UUID targetId, @NotNull UUID senderId) {
+        final Map<UUID, Long> requests = pendingRequests.getIfPresent(targetId);
         if (requests != null) {
-            // FIXME add expiry time to config
-            requests.put(senderId, System.currentTimeMillis() + 120_000L);
-            pendingTPRequests.put(targetId, requests);
-        } else {
-            // FIXME add expiry time to config
-            pendingTPRequests.put(targetId, new HashMap<>(Map.of(senderId, System.currentTimeMillis() + 120_000L)));
+            requests.remove(senderId);
+            if (!requests.isEmpty())
+                pendingRequests.put(targetId, requests);
+            else
+                pendingRequests.invalidate(targetId);
         }
     }
 
-    public void notifyAboutRequest(@NotNull Player target, @NotNull UUID senderId) {
+    public void addTPRequest(@NotNull UUID senderId, @NotNull UUID targetId) {
+        final Map<UUID, Long> requests = pendingRequests.getIfPresent(targetId);
+        if (requests != null) {
+            // FIXME add expiry time to config
+            requests.put(senderId, System.currentTimeMillis() + 30_000L);
+            pendingRequests.put(targetId, requests);
+        } else {
+            // FIXME add expiry time to config
+            pendingRequests.put(targetId, new HashMap<>(Map.of(senderId, System.currentTimeMillis() + 30_000L)));
+        }
+    }
+
+    public void notifyAboutRequestReceived(@NotNull Player target, @NotNull UUID senderId) {
         final String senderName = playerManager.getPlayerNameById(senderId);
         target.sendMessage(ColorUtils.color(
                 MLPMessages.PLAYER_TPA_RECEIVED.get(),
                 Placeholder.parsed("player", senderName)
         ));
         sounds.get("player-tpa-received").play(target);
+    }
+
+    public void notifyAboutRequestAccepted(@NotNull Player sender, @NotNull UUID targetId) {
+        final String targetName = playerManager.getPlayerNameById(targetId);
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_TPA_ACCEPTED_SENDER.get(),
+                Placeholder.parsed("player", targetName)
+        ));
+        sounds.get("player-tpa-accepted-sender").play(sender);
     }
 }

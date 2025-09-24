@@ -48,6 +48,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_REPAIR = new ConfigProperty<>("player-repair");
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_NO_LOCATION = new ConfigProperty<>("player-tpoffline-no-location");
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_SENDER = new ConfigProperty<>("player-tpoffline-sender");
+    public static final ConfigProperty<String> PLAYER_TPOFFLINE_ONLINE = new ConfigProperty<>("player-tpoffline-online");
     public static final ConfigProperty<String> PLAYER_SPAWN_TP = new ConfigProperty<>("player-spawn-tp");
     public static final ConfigProperty<String> SPAWN_SET = new ConfigProperty<>("spawn-set");
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>("unknown-planet");
@@ -227,4 +228,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_TARGET_DISABLED = new ConfigProperty<>("player-tpa-target-disabled");
     public static final ConfigProperty<String> PLAYER_TPA_DISABLED = new ConfigProperty<>("player-tpa-disabled");
     public static final ConfigProperty<String> PLAYER_TPA_ENABLED = new ConfigProperty<>("player-tpa-enabled");
+    public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED = new ConfigProperty<>("player-tpa-accepted");
+    public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED_SENDER = new ConfigProperty<>("player-tpa-accepted-sender");
+
 }
