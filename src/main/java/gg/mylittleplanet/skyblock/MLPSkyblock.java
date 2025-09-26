@@ -63,6 +63,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -167,6 +168,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MomentumBoosterManager momentumBoosterManager;
     private KitConfigManager kitConfigManager;
     private MomentumBagManager momentumBagManager;
+    private PlayerTeleportManager playerTeleportManager;
     private PlayerTPRequestManager playerTPRequestManager;
 
     @Override
@@ -336,6 +338,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
+        this.playerTeleportManager = new PlayerTeleportManager(this);
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
     }
 

@@ -7,6 +7,8 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -15,6 +17,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class BackCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     public BackCommand() {
         super("back");
@@ -30,11 +33,20 @@ public class BackCommand extends UsageCommandTree {
                 return;
             }
 
-            // FIXME NOT SAVE. IF THIS IS UNLOADED PLANET THEN BIG WHOOPS. NEED SHARED LOGIC FROM TPOFFLINE SOMEWHERE
-            //   AND USE IT FOR WHEN PLAYER JOINS TO PUT HIM INTO HIS LAST LOCATION AS WELL
-            sender.teleportAsync(player.getLastDeathData().deathLocation().toBukkitLocation());
-            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BACK_SUCCESS.get()));
-            sounds.get("player-back-success").play(sender);
+            teleportManager.teleportSafely(sender, player.getLastDeathData().deathLocation())
+                    .thenAccept(result -> {
+                        if (!result) {
+                            ErrorLog.unexpectedError(sender, "Failed to teleport to last death location");
+                            return;
+                        }
+
+                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BACK_SUCCESS.get()));
+                        sounds.get("player-back-success").play(sender);
+                    })
+                    .exceptionally(ex -> {
+                        ErrorLog.unexpectedError(sender, "Failed exceptionally to teleport to last death location", ex);
+                        return null;
+                    });
         });
     }
 }
