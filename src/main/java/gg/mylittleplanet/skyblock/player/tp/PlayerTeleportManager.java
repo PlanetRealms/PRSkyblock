@@ -27,9 +27,7 @@ import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME store last location before accepting a teleport
 // FIXME add back command
-// FIXME add tpacancel command
 @RequiredArgsConstructor
 public class PlayerTeleportManager {
     private final MLPPlayerManager playerManager;
