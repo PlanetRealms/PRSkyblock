@@ -1,10 +1,12 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
-import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToPlayerEvent;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToPlayerEvent;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,9 +23,15 @@ public class RemotePlayerManager {
         INSTANCE.getPluginMessagingChannel().sendToServer(player, targetServer);
     }
 
-    public void teleportToRemotePlayer(@NotNull String targetServer, @NotNull Player player, @NotNull UUID targetId) {
+    public void teleportToRemotePlayer(@NotNull String targetServer, @NotNull UUID playerToSendId, @NotNull UUID playerToSendToId) {
+        final String playerToSendName = INSTANCE.getPlayerManager().getPlayerNameById(playerToSendId);
+        if (playerToSendName == null) {
+            ErrorLog.unexpectedError("Failed to send player to remote player, player name not found for id: " + playerToSendId);
+            return;
+        }
+
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlayerTeleportToPlayerEvent(player.getUniqueId(), targetId), targetServer);
-        INSTANCE.getPluginMessagingChannel().sendToServer(player, targetServer);
+        remoteEventBus.postToServer(new RemotePlayerTeleportToPlayerEvent(playerToSendId, playerToSendToId), targetServer);
+        INSTANCE.getPluginMessagingChannel().sendToServer(Bukkit.getOnlinePlayers().stream().findFirst().orElseThrow(), playerToSendName, targetServer);
     }
 }

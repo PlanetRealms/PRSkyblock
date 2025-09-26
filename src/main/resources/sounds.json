@@ -924,6 +924,31 @@
     "volume": 1.0,
     "pitch": 1.2
   },
+  "player-tpa-accepted-target": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-tpahere-sent": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "player-tpahere-received": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "player-tpahere-accepted": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "player-tpahere-accepted-sender": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
   "player-tpa-expired": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
