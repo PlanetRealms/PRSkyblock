@@ -963,5 +963,10 @@
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
+  },
+  "player-tpa-self": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   }
 }

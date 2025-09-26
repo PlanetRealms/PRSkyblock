@@ -39,6 +39,13 @@ public class TPACommand extends UsageCommandTree {
     public static void handleTPRequest(@NotNull Player sender, @NotNull CommandArguments args, @NotNull TPRequest.Type type) {
         final UUID senderId = sender.getUniqueId();
         final String targetName = args.getUnchecked(0);
+
+        if (targetName.equals(sender.getName())) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPA_SELF.get()));
+            SOUNDS.get("player-tpa-self").play(sender);
+            return;
+        }
+
         final UUID targetId = PLAYER_MANAGER.getPlayerIdByName(targetName);
         if (TELEPORT_MANAGER.hasTPRequest(targetId, senderId, null)) {
             sender.sendMessage(ColorUtils.color(

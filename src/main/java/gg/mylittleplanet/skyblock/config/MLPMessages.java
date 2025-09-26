@@ -237,5 +237,5 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_EXPIRED = new ConfigProperty<>("player-tpa-expired");
     public static final ConfigProperty<String> PLAYER_TPA_EXPIRED_TARGET = new ConfigProperty<>("player-tpa-expired-target");
     public static final ConfigProperty<String> PLAYER_TPA_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-sender-offline");
-
+    public static final ConfigProperty<String> PLAYER_TPA_SELF = new ConfigProperty<>("player-tpa-self");
 }

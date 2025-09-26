@@ -23,7 +23,9 @@ public class RemotePlayerTPRequestAcceptListener implements EventSubscriber<Remo
         final TPRequest request = event.getRequest();
         final UUID requestSenderId = request.senderId();
 
+        System.out.println("BEFORE REMOVE = " + teleportManager.getPendingRequests().size());
         System.out.println("REMOVED = " + teleportManager.removeTPRequest(request));
+        System.out.println("AFTER REMOVE = " + teleportManager.getPendingRequests().size());
 
         if (event.getTargetServer().equals(INSTANCE.getServerId())) {
             final Player requestSender = Bukkit.getPlayer(requestSenderId);

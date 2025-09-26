@@ -4,7 +4,6 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
@@ -117,19 +116,9 @@ public class PlayerTeleportManager {
         final List<TPRequest> requests = pendingRequests.get(targetId);
         if (requests == null) return false;
 
-        final TPRequest request = requests.stream()
+       return requests.stream()
                 .filter(req -> req.senderId().equals(senderId))
-                .filter(req -> type == null || req.type().equals(type))
-                .findFirst()
-                .orElse(null);
-        if (request == null) return false;
-        final long expiry = request.expirationTime();
-        if (expiry < System.currentTimeMillis()) {
-            requests.remove(request);
-            pendingRequests.put(targetId, requests);
-            return false;
-        }
-        return true;
+                .anyMatch(req -> type == null || req.type().equals(type));
     }
 
     public boolean sendTPRequest(@NotNull Player sender, @NotNull UUID targetId, @NotNull Type type) {
@@ -141,12 +130,8 @@ public class PlayerTeleportManager {
         final UUID senderId = sender.getUniqueId();
         final TPRequest request = this.addTPRequest(senderId, targetId, type);
 
-        if (targetServer == null) {
-            if (Bukkit.getPlayer(targetId) != null) {
-                targetServer = INSTANCE.getServerId();
-                this.notifyAboutRequestReceived(request);
-            } else return false;
-        }
+        if (targetServer == null)
+            targetServer = INSTANCE.getServerId();
 
         final String targetName = playerManager.getPlayerNameById(targetId);
         sender.sendMessage(ColorUtils.color(
@@ -155,8 +140,13 @@ public class PlayerTeleportManager {
         ));
         sounds.get("player-tpa-sent").play(sender);
 
-        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(new RemotePlayerTPARequestEvent(senderId, request, targetServer));
+        final var event = new RemotePlayerTPARequestEvent(senderId, request, targetServer);
+
+        final var localEventBus = INSTANCE.getLocalEventBus();
+        localEventBus.post(event);
+
+        final var eventBus = INSTANCE.getRemoteEventBus();
+        eventBus.post(event);
 
         return true;
     }
@@ -177,8 +167,15 @@ public class PlayerTeleportManager {
             } else senderServer = INSTANCE.getServerId();
         }
 
-        final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(new RemotePlayerTPRequestAcceptEvent(targetId, request, senderServer));
+        var event = new RemotePlayerTPRequestAcceptEvent(targetId, request, senderServer);
+
+        final var localEventBus = INSTANCE.getLocalEventBus();
+        localEventBus.post(event);
+
+        final var eventBus = INSTANCE.getRemoteEventBus();
+        eventBus.post(event);
+
+        System.out.println("POST?? SENDER SERVER = " + senderServer);
 
         final String targetName = playerManager.getPlayerNameById(senderId);
         target.sendMessage(ColorUtils.color(
@@ -216,15 +213,10 @@ public class PlayerTeleportManager {
         final List<TPRequest> requests = pendingRequests.get(targetId);
         if (requests == null) return false;
 
-        final boolean removed = requests.removeIf(req ->
-                req.senderId().equals(tpRequest.senderId())
-                        && req.type().equals(tpRequest.type())
-                        && req.expirationTime() == tpRequest.expirationTime()
-        );
+        final boolean removed = requests.remove(tpRequest);
         if (requests.isEmpty())
             pendingRequests.remove(targetId);
-        else
-            pendingRequests.put(targetId, requests);
+
         return removed;
     }
 
