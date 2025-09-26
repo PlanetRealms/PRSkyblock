@@ -248,3 +248,7 @@ player-tpa-disabled: "<red>You have disabled teleport requests."
 player-tpa-enabled: "<green>You have enabled teleport requests."
 player-tpa-accepted: "<green>You have accepted <player>'s teleport request. You will be teleported now..."
 player-tpa-accepted-sender: "<green><player> has accepted your teleport request. You will be teleported now..."
+player-tpa-expired: "<red>Your teleport request to <player> has expired."
+player-tpa-expired-target: "<red><player>'s teleport request to you has expired."
+player-tpa-sender-offline: "<red><player> whom sent you the teleport request is no longer online."
+
