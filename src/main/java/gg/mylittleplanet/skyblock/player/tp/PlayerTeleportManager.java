@@ -36,7 +36,6 @@ public class PlayerTeleportManager {
     private final TaskScheduler taskScheduler;
 
     // <targetId, <senderId, expiryTimestamp>>
-    // FIXME this will need to be synced on server start! So new servers have all the data
     private final @NotNull Map<@NotNull UUID, @NotNull List<@NotNull TPRequest>> pendingRequests = new ConcurrentHashMap<>();
 
     public PlayerTeleportManager(@NotNull MLPSkyblock mlpSkyblock) {
@@ -125,7 +124,6 @@ public class PlayerTeleportManager {
             ErrorLog.unexpectedError(sender, "Tried to send TPA request from " + sender.getUniqueId() + " to offline player " + targetId);
             return false;
         }
-        System.out.println("TARGET SERVER = " + targetServer);
 
         final UUID senderId = sender.getUniqueId();
         final TPRequest request = this.addTPRequest(senderId, targetId, type);
@@ -168,8 +166,6 @@ public class PlayerTeleportManager {
 
         final var eventBus = INSTANCE.getRemoteEventBus();
         eventBus.post(event);
-
-        System.out.println("POST?? SENDER SERVER = " + senderServer);
 
         final String targetName = playerManager.getPlayerNameById(senderId);
         target.sendMessage(ColorUtils.color(

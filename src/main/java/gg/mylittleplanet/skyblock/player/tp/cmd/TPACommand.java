@@ -31,9 +31,7 @@ public class TPACommand extends UsageCommandTree {
 
         this.then(new OnlinePlayerNameArgument("player", true)
                 .executesPlayer((sender, args) -> {
-                    System.out.println("REQUESTS BEFORE = " + TELEPORT_MANAGER.getPendingRequests());
                     handleTPRequest(sender, args, TPRequest.Type.TP_AWAY);
-                    System.out.println("REQUESTS AFTER = " + TELEPORT_MANAGER.getPendingRequests());
                 })
         );
     }
