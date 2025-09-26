@@ -37,7 +37,7 @@ public class PlayerTeleportManager {
 
     // <targetId, <senderId, expiryTimestamp>>
     // FIXME this will need to be synced on server start! So new servers have all the data
-    private final Map<UUID, List<TPRequest>> pendingRequests = new ConcurrentHashMap<>();
+    private final @NotNull Map<@NotNull UUID, @NotNull List<@NotNull TPRequest>> pendingRequests = new ConcurrentHashMap<>();
 
     public PlayerTeleportManager(@NotNull MLPSkyblock mlpSkyblock) {
         this.playerManager = mlpSkyblock.getPlayerManager();

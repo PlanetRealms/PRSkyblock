@@ -969,6 +969,11 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "player-tpa-none-pending-target": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "player-tpa-none-pending": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
@@ -988,5 +993,15 @@
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
+  },
+  "player-back-no-location": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-back-success": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.4
   }
 }

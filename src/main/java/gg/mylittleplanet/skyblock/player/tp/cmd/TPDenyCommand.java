@@ -25,11 +25,10 @@ public class TPDenyCommand extends UsageCommandTree {
         super("tpdeny");
 
         this.executesPlayer((sender, args) -> {
-                    // FIXME clear all pending requests
                     final List<TPRequest> requests = teleportManager.getPendingRequests(sender.getUniqueId());
                     if (requests.isEmpty()) {
-                        // FIXME make configurable and add sound
-                        sender.sendMessage("§cYou have no pending teleport requests.");
+                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPA_NONE_PENDING.get()));
+                        sounds.get("player-tpa-none-pending").play(sender);
                         return;
                     }
 

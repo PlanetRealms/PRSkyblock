@@ -33,9 +33,9 @@ public class TPRequestArgument extends CustomArgument<TPRequest, String> {
                     .orElse(null);
 
             if (request == null) {
-                INSTANCE.getSounds().get("player-tpa-none-pending").play(player);
+                INSTANCE.getSounds().get("player-tpa-none-pending-target").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLAYER_TPA_NONE_PENDING.get(),
+                        MLPMessages.PLAYER_TPA_NONE_PENDING_TARGET.get(),
                         Placeholder.parsed("player", requesterName)
                 ));
             }

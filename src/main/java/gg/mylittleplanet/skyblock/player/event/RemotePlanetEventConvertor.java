@@ -19,7 +19,7 @@ public class RemotePlanetEventConvertor implements Listener {
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
     @EventHandler(ignoreCancelled = true, priority = MONITOR)
-    private void onPlanetLoad(PlayerNetworkJoinEvent event) {
+    private void onPlayerNetworkJoin(PlayerNetworkJoinEvent event) {
         final MLPPlayer player = event.getPlayer();
         remoteEventBus.post(new RemotePlayerNetworkJoinEvent(
                 player.getPlayerId(),
