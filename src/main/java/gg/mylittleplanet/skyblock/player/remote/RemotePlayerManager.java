@@ -18,8 +18,14 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlayerManager {
 
     public void teleportToRemoteLocation(@NotNull String targetServer, @NotNull Player player, @NotNull LocationData locationData) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlayerTeleportEvent(player.getUniqueId(), locationData), targetServer);
+        final var event = new RemotePlayerTeleportEvent(player.getUniqueId(), locationData);
+        if (targetServer.equals(INSTANCE.getServerId())) {
+            final var localEventBus = INSTANCE.getLocalEventBus();
+            localEventBus.post(event);
+        } else {
+            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+            remoteEventBus.postToServer(event, targetServer);
+        }
         INSTANCE.getPluginMessagingChannel().sendToServer(player, targetServer);
     }
 
@@ -30,8 +36,15 @@ public class RemotePlayerManager {
             return;
         }
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlayerTeleportToPlayerEvent(playerToSendId, playerToSendToId), targetServer);
+        final var event = new RemotePlayerTeleportToPlayerEvent(playerToSendId, playerToSendToId);
+
+        if (targetServer.equals(INSTANCE.getServerId())) {
+            final var localEventBus = INSTANCE.getLocalEventBus();
+            localEventBus.post(event);
+        } else {
+            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+            remoteEventBus.postToServer(new RemotePlayerTeleportToPlayerEvent(playerToSendId, playerToSendToId), targetServer);
+        }
         INSTANCE.getPluginMessagingChannel().sendToServer(Bukkit.getOnlinePlayers().stream().findFirst().orElseThrow(), playerToSendName, targetServer);
     }
 }
