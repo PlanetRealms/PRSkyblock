@@ -46,25 +46,23 @@ public enum MLPEconomyType {
         if (playerManager.getPlayerNameById(uuid) == null)
             return false;
 
-        final Player onlinePlayer = Bukkit.getPlayer(uuid);
-        boolean offline = onlinePlayer == null;
-        if (offline) {
-            final String targetServer = playerManager.getServerByPlayerId(uuid);
-            if (targetServer != null) {
-                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, this, context, value), targetServer);
-                return true;
-            }
+        final String targetServer = playerManager.getServerByPlayerId(uuid);
+        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
+            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+            remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, this, context, value), targetServer);
+            return true;
         }
 
         final MLPPlayer player = playerManager.get(uuid, false);
         if (player == null) return false;
 
         player.setCurrency(this, value);
-        if (offline)
+
+        final Player bPlayer = Bukkit.getPlayer(uuid);
+        if (bPlayer == null)
             INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> playerManager.saveValue(player)));
         else if (context instanceof PaymentEconomyContext paymentEconomyContext)
-            onlinePlayer.sendMessage(ColorUtils.color(
+            bPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PAYMENT_RECEIVED.get(),
                     Placeholder.parsed("player", playerManager.getPlayerNameById(paymentEconomyContext.getSourceId())),
                     Placeholder.parsed("amount", value + "")

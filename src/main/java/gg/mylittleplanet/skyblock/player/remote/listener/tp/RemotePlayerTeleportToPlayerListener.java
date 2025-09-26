@@ -48,6 +48,7 @@ public class RemotePlayerTeleportToPlayerListener implements Listener, EventSubs
         final Location targetLocation = targetPlayer.getLocation().clone();
 
         // Player is online, tp them immediately
+        System.out.println("TELEPORT TO LOC = " + targetLocation);
         bukkitPlayer.teleportAsync(targetLocation);
     }
 
@@ -64,6 +65,7 @@ public class RemotePlayerTeleportToPlayerListener implements Listener, EventSubs
         if (targetPlayer == null || !targetPlayer.isOnline()) return;
 
         final Location location = targetPlayer.getLocation().clone();
+        System.out.println("TELEPORT TO LOC = " + location);
         bukkitPlayer.teleportAsync(location);
     }
 }

@@ -116,22 +116,21 @@ public class PlayerTeleportManager {
         final List<TPRequest> requests = pendingRequests.get(targetId);
         if (requests == null) return false;
 
-       return requests.stream()
+        return requests.stream()
                 .filter(req -> req.senderId().equals(senderId))
                 .anyMatch(req -> type == null || req.type().equals(type));
     }
 
     public boolean sendTPRequest(@NotNull Player sender, @NotNull UUID targetId, @NotNull Type type) {
-        if (!playerManager.isOnline(targetId)) return false;
-
-        String targetServer = playerManager.getServerByPlayerId(targetId);
+        final String targetServer = playerManager.getServerByPlayerId(targetId);
+        if (targetServer == null) {
+            ErrorLog.unexpectedError(sender, "Tried to send TPA request from " + sender.getUniqueId() + " to offline player " + targetId);
+            return false;
+        }
         System.out.println("TARGET SERVER = " + targetServer);
 
         final UUID senderId = sender.getUniqueId();
         final TPRequest request = this.addTPRequest(senderId, targetId, type);
-
-        if (targetServer == null)
-            targetServer = INSTANCE.getServerId();
 
         final String targetName = playerManager.getPlayerNameById(targetId);
         sender.sendMessage(ColorUtils.color(
@@ -140,13 +139,11 @@ public class PlayerTeleportManager {
         ));
         sounds.get("player-tpa-sent").play(sender);
 
-        final var event = new RemotePlayerTPARequestEvent(senderId, request, targetServer);
-
-        final var localEventBus = INSTANCE.getLocalEventBus();
-        localEventBus.post(event);
-
         final var eventBus = INSTANCE.getRemoteEventBus();
-        eventBus.post(event);
+        eventBus.post(new RemotePlayerTPARequestEvent(senderId, request, targetServer));
+
+        if (targetServer.equals(INSTANCE.getServerId()))
+            notifyAboutRequestReceived(request);
 
         return true;
     }
@@ -155,16 +152,14 @@ public class PlayerTeleportManager {
         final UUID targetId = target.getUniqueId();
         final UUID senderId = request.senderId();
 
-        String senderServer = playerManager.getServerByPlayerId(senderId);
+        final String senderServer = playerManager.getServerByPlayerId(senderId);
         if (senderServer == null) {
-            if (Bukkit.getPlayer(senderId) == null) {
-                final String senderName = playerManager.getPlayerNameById(senderId);
-                target.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_TPA_SENDER_OFFLINE.get(),
-                        Placeholder.parsed("player", senderName)
-                ));
-                return true;
-            } else senderServer = INSTANCE.getServerId();
+            final String senderName = playerManager.getPlayerNameById(senderId);
+            target.sendMessage(ColorUtils.color(
+                    MLPMessages.PLAYER_TPA_SENDER_OFFLINE.get(),
+                    Placeholder.parsed("player", senderName)
+            ));
+            return true;
         }
 
         var event = new RemotePlayerTPRequestAcceptEvent(targetId, request, senderServer);
@@ -192,17 +187,18 @@ public class PlayerTeleportManager {
                 return false;
             }
             this.notifyAboutRequestAccepted(request);
-            taskScheduler.schedule(Tasks.later(INSTANCE, 10L, ctx ->
-                    sender.teleportAsync(target.getLocation())
-            ));
+
+            if (request.type() == Type.TP_HERE)
+                target.teleportAsync(sender.getLocation());
+            else if (request.type() == Type.TP_AWAY)
+                sender.teleportAsync(target.getLocation());
         } else {
-            final String finalSenderServer = senderServer;
-            taskScheduler.schedule(Tasks.later(INSTANCE, 10L, ctx -> {
-                if (request.type() == Type.TP_HERE)
-                    remotePlayerManager.teleportToRemotePlayer(finalSenderServer, targetId, senderId);
-                else if (request.type() == Type.TP_AWAY)
-                    remotePlayerManager.teleportToRemotePlayer(finalSenderServer, senderId, targetId);
-            }));
+            if (request.type() == Type.TP_HERE) {
+                remotePlayerManager.teleportToRemotePlayer(senderServer, targetId, senderId);
+            } else if (request.type() == Type.TP_AWAY) {
+                final String targetServer = playerManager.getServerByPlayerId(targetId);
+                remotePlayerManager.teleportToRemotePlayer(targetServer, senderId, targetId);
+            }
         }
 
         return true;

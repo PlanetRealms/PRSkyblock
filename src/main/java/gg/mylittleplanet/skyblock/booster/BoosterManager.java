@@ -45,16 +45,13 @@ public class BoosterManager extends MongoDataManager<Booster> {
     }
 
     public void addBooster(@NotNull UUID targetId, @NotNull Booster booster) {
-        boolean offline = Bukkit.getPlayer(targetId) == null;
-        if (offline) {
-            final String targetServer = this.playerManager.getServerByPlayerId(targetId);
-            if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
-                        targetServer
-                );
-                return;
-            }
+        final String targetServer = this.playerManager.getServerByPlayerId(targetId);
+        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
+            INSTANCE.getRemoteEventBus().postToServer(
+                    new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
+                    targetServer
+            );
+            return;
         }
 
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
@@ -62,7 +59,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             if (player == null) return;
 
             player.getBoosters().add(booster);
-            if (offline)
+            if (Bukkit.getPlayer(targetId) == null)
                 playerManager.saveValue(player);
         }));
     }
@@ -117,16 +114,13 @@ public class BoosterManager extends MongoDataManager<Booster> {
     }
 
     public void removePlayerBooster(@NotNull UUID targetId, @NotNull UUID boosterId) {
-        boolean offline = Bukkit.getPlayer(targetId) == null;
-        if (offline) {
-            final String targetServer = this.playerManager.getServerByPlayerId(targetId);
-            if (targetServer != null) {
-                INSTANCE.getRemoteEventBus().postToServer(
-                        new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId),
-                        targetServer
-                );
-                return;
-            }
+        final String targetServer = this.playerManager.getServerByPlayerId(targetId);
+        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
+            INSTANCE.getRemoteEventBus().postToServer(
+                    new RemoteBoosterRemoveEvent(RemoteBoosterTarget.PLAYER, targetId, boosterId),
+                    targetServer
+            );
+            return;
         }
 
         INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
@@ -134,7 +128,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             if (player == null) return;
 
             player.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
-            if (offline)
+            if (Bukkit.getPlayer(targetId) == null)
                 playerManager.saveValue(player);
         }));
     }

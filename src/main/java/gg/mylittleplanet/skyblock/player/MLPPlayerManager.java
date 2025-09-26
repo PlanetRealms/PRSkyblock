@@ -265,9 +265,12 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      *
      * @param playerId The UUID of the player.
      * @return The server name if the player is online, or null if not found.
-     * Will return null if the player is offline or on the local server.
+     * The current server can be returned as well
      */
     public @Nullable String getServerByPlayerId(@NotNull UUID playerId) {
+        if (Bukkit.getPlayer(playerId) != null)
+            return INSTANCE.getServerId();
+
         return this.onlinePlayers.entrySet().stream()
                 .filter(entry -> entry.getValue().containsKey(playerId))
                 .map(Map.Entry::getKey)
