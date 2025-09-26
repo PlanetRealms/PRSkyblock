@@ -59,15 +59,17 @@ public class TradeRequestManager {
                 targetPlayerId
         );
 
-        if (Bukkit.getPlayer(targetPlayerId) == null) {
-            final String targetServer = this.playerManager.getServerByPlayerId(targetPlayerId);
-            if (targetServer == null) return false;
+        final String targetServer = this.playerManager.getServerByPlayerId(targetPlayerId);
 
-            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
-        } else
+        if (INSTANCE.getServerId().equals(targetServer)) {
             INSTANCE.getLocalEventBus().post(event);
+            return true;
+        } else if (targetServer != null) {
+            INSTANCE.getRemoteEventBus().postToServer(event, targetServer);
+            return true;
+        }
 
-        return true;
+        return false;
     }
 
     public void acceptTradeRequest(@NotNull Player player, @NotNull PlayerTradeInfo sourceInfo) {

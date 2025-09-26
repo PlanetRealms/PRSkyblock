@@ -88,9 +88,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
             return;
         }
 
-        String targetServer = this.playerManager.getServerByPlayerId(targetId);
-        if (targetServer == null)
-            targetServer = INSTANCE.getServerId();
+        final String targetServer = this.playerManager.getServerByPlayerId(targetId);
 
         if (remotePlayer.getBlockedPlayers().contains(player.getUniqueId())) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HAS_BLOCKED_YOU.get()));

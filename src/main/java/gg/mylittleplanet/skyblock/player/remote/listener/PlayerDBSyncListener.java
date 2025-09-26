@@ -9,6 +9,8 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemoteServerUpdateOnlinePlayersDBEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.tp.RemoteServerUpdateTPRequestsEvent;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -21,6 +23,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPRemoteListener(RemoteServerStartEvent.class)
 public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEvent> {
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     // this is done because if the remote server starts after this local server has already
     // been running it won't know about the players which were not yet saved to the database
@@ -36,9 +39,10 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
             playerIdToNameMap.put(playerId, RemotePlayerData.of(mlpPlayer));
         });
 
-        remoteEventBus.postToServer(new RemoteServerUpdateOnlinePlayersDBEvent(playerIdToNameMap), event.getInstanceId());
+        final String targetServer = event.getInstanceId();
+        remoteEventBus.postToServer(new RemoteServerUpdateOnlinePlayersDBEvent(playerIdToNameMap), targetServer);
+        remoteEventBus.postToServer(new RemoteServerUpdateTPRequestsEvent(teleportManager.getPendingRequests()), targetServer);
     }
-
 
     @MLPRemoteListener(RemoteServerUpdateOnlinePlayersDBEvent.class)
     public static class UpdateAllPlayerDBEventListener implements EventSubscriber<RemoteServerUpdateOnlinePlayersDBEvent> {
@@ -51,6 +55,16 @@ public class PlayerDBSyncListener implements EventSubscriber<RemoteServerStartEv
                 playerManager.updateCachedDatabasePlayerName(playerId, data.getPlayerName(), null);
                 playerManager.addOnlinePlayer(event.getInstanceId(), data);
             });
+        }
+    }
+
+    @MLPRemoteListener(RemoteServerUpdateTPRequestsEvent.class)
+    public static class UpdateAllTPRequestsEventListener implements EventSubscriber<RemoteServerUpdateTPRequestsEvent> {
+        private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+
+        @Override
+        public void onEvent(@NotNull RemoteServerUpdateTPRequestsEvent event) {
+            event.getPendingRequests().forEach(teleportManager::addTPRequest);
         }
     }
 }

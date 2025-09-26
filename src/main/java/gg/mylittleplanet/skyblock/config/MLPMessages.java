@@ -230,5 +230,20 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_ENABLED = new ConfigProperty<>("player-tpa-enabled");
     public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED = new ConfigProperty<>("player-tpa-accepted");
     public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED_SENDER = new ConfigProperty<>("player-tpa-accepted-sender");
-
+    public static final ConfigProperty<String> PLAYER_TPAHERE_ACCEPTED = new ConfigProperty<>("player-tpahere-accepted");
+    public static final ConfigProperty<String> PLAYER_TPAHERE_ACCEPTED_SENDER = new ConfigProperty<>("player-tpahere-accepted-sender");
+    public static final ConfigProperty<String> PLAYER_TPAHERE_SENT = new ConfigProperty<>("player-tpahere-sent");
+    public static final ConfigProperty<String> PLAYER_TPAHERE_RECEIVED = new ConfigProperty<>("player-tpahere-received");
+    public static final ConfigProperty<String> PLAYER_TPA_EXPIRED = new ConfigProperty<>("player-tpa-expired");
+    public static final ConfigProperty<String> PLAYER_TPA_EXPIRED_TARGET = new ConfigProperty<>("player-tpa-expired-target");
+    public static final ConfigProperty<String> PLAYER_TPA_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-sender-offline");
+    public static final ConfigProperty<String> PLAYER_TPA_SELF = new ConfigProperty<>("player-tpa-self");
+    public static final ConfigProperty<String> PLAYER_TPA_NONE_PENDING_TARGET = new ConfigProperty<>("player-tpa-none-pending-target");
+    public static final ConfigProperty<String> PLAYER_TPA_NONE_PENDING = new ConfigProperty<>("player-tpa-none-pending");
+    public static final ConfigProperty<String> PLAYER_TPA_DENY_TARGET = new ConfigProperty<>("player-tpa-deny-target");
+    public static final ConfigProperty<String> PLAYER_TPA_DENY_ALL_TARGET = new ConfigProperty<>("player-tpa-deny-all-target");
+    public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER = new ConfigProperty<>("player-tpa-deny-sender");
+    public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-deny-sender-offline");
+    public static final ConfigProperty<String> PLAYER_BACK_NO_LOCATION = new ConfigProperty<>("player-back-no-location");
+    public static final ConfigProperty<String> PLAYER_BACK_SUCCESS = new ConfigProperty<>("player-back-success");
 }

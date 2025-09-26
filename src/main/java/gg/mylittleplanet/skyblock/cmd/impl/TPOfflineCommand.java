@@ -17,7 +17,6 @@ import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -44,7 +43,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                             final String targetName = args.getUnchecked(0);
                             final UUID targetId = playerManager.getPlayerIdByName(targetName);
 
-                            if (Bukkit.getPlayer(targetId) != null || playerManager.getServerByPlayerId(targetId) != null) {
+                            if (playerManager.isOnline(targetId)) {
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPOFFLINE_ONLINE.get()));
                                 sounds.get("player-tpoffline-online").play(sender);
                                 return;

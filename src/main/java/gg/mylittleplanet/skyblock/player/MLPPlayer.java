@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player;
 
 import com.google.common.collect.Sets;
+import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
@@ -86,6 +87,7 @@ public class MLPPlayer {
     private boolean spying;
     private boolean paymentsEnabled = true;
     private boolean tpaEnabled = true;
+    private @Nullable PlayerDeath lastDeathData = null;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

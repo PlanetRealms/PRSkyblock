@@ -4,11 +4,8 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
+import gg.mylittleplanet.skyblock.player.tp.TPRequest;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -18,14 +15,11 @@ public class RemotePlayerTPARequestListener implements EventSubscriber<RemotePla
 
     @Override
     public void onEvent(@NotNull RemotePlayerTPARequestEvent event) {
-        final UUID playerId = event.getPlayerId();
-        final UUID targetId = event.getTargetId();
+        final TPRequest request = event.getTpRequest();
 
-        teleportManager.addTPRequest(playerId, targetId);
+        teleportManager.addTPRequest(request);
 
-        if (event.getTargetServer().equals(INSTANCE.getServerId())) {
-            final Player target = Bukkit.getPlayer(targetId);
-            teleportManager.notifyAboutRequestReceived(target, playerId);
-        }
+        if (event.getTargetServer().equals(INSTANCE.getServerId()))
+            teleportManager.notifyAboutRequestReceived(request);
     }
 }

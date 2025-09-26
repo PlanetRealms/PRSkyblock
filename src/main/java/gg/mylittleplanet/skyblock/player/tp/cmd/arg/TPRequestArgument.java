@@ -4,14 +4,17 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.player.tp.TPRequest;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
-public class TPRequestArgument extends CustomArgument<UUID, String> {
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+public class TPRequestArgument extends CustomArgument<TPRequest, String> {
 
     public TPRequestArgument() {
         super(new StringArgument("requester"), info -> {
@@ -21,26 +24,32 @@ public class TPRequestArgument extends CustomArgument<UUID, String> {
                 ));
 
             final String requesterName = info.currentInput();
-            final UUID requesterId = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerIdByName(requesterName);
-            final PlayerTeleportManager teleportManager = MLPSkyblock.INSTANCE.getPlayerTeleportManager();
+            final UUID requesterId = INSTANCE.getPlayerManager().getPlayerIdByName(requesterName);
+            final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
-            if (!teleportManager.hasTPRequest(player.getUniqueId(), requesterId)) {
-                // FIXME send configurable msg and sound
+            final TPRequest request = teleportManager.getPendingRequests(player.getUniqueId()).stream()
+                    .filter(req -> req.senderId().equals(requesterId))
+                    .findFirst()
+                    .orElse(null);
+
+            if (request == null) {
+                INSTANCE.getSounds().get("player-tpa-none-pending-target").play(player);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        "<red>No pending teleport request from " + requesterName + " found."
+                        MLPMessages.PLAYER_TPA_NONE_PENDING_TARGET.get(),
+                        Placeholder.parsed("player", requesterName)
                 ));
             }
 
-            return requesterId;
+            return request;
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollection(info -> {
             if (!(info.sender() instanceof Player player))
                 return null;
 
-            final PlayerTeleportManager teleportManager = MLPSkyblock.INSTANCE.getPlayerTeleportManager();
+            final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
             return teleportManager.getPendingRequests(player.getUniqueId()).stream()
-                    .map(uuid -> MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(uuid))
+                    .map(request -> INSTANCE.getPlayerManager().getPlayerNameById(request.senderId()))
                     .toList();
         }));
     }

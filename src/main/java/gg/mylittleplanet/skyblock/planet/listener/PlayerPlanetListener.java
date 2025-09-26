@@ -80,7 +80,8 @@ public class PlayerPlanetListener implements Listener {
 
         if (!planetManager.isPlanetWorldOfPlayer(mlpPlayer.getPlayerId(), playerWorld.getName())) return;
 
-        this.teleportToSpawn(player);
+        // FIXME client wants to teleport to the island right away
+        // this.teleportToSpawn(player);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
