@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.remote.listener.tp;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPRequestAcceptEvent;
-import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
@@ -16,14 +16,14 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlayerTPRequestAcceptEvent.class)
 public class RemotePlayerTPRequestAcceptListener implements EventSubscriber<RemotePlayerTPRequestAcceptEvent> {
-    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+    private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
 
     @Override
     public void onEvent(@NotNull RemotePlayerTPRequestAcceptEvent event) {
         final TPRequest request = event.getRequest();
         final UUID requestSenderId = request.senderId();
 
-        teleportManager.removeTPRequest(request);
+        tpRequestManager.removeTPRequest(request);
 
         if (event.getTargetServer().equals(INSTANCE.getServerId())) {
             final Player requestSender = Bukkit.getPlayer(requestSenderId);
@@ -31,7 +31,7 @@ public class RemotePlayerTPRequestAcceptListener implements EventSubscriber<Remo
                 ErrorLog.unexpectedError("Tried to accept TP request on server where sender is offline");
                 return;
             }
-            teleportManager.notifyAboutRequestAccepted(request);
+            tpRequestManager.notifyAboutRequestAccepted(request);
         }
     }
 }

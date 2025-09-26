@@ -10,7 +10,6 @@ import gg.mylittleplanet.toolkit.json.adapter.ItemStackAdapter;
 import lombok.*;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
 import java.util.Objects;
@@ -47,8 +46,8 @@ public class AuctionHouseItem {
         return TimeUtils.formatTime((this.getExpireTimestamp() - System.currentTimeMillis()) / 1000L);
     }
 
-    public @Nullable String getSellerName() {
-        return MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(this.getSellerId());
+    public @NotNull String getSellerName() {
+        return MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.getSellerId());
     }
 
     @Override

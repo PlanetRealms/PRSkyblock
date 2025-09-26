@@ -4,13 +4,10 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -28,10 +25,7 @@ public class TPOfflineCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sounds = INSTANCE.getSounds();
-    private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final RemotePlayerManager remotePlayerManager = INSTANCE.getRemotePlayerManager();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     public TPOfflineCommand() {
         super("tpoffline");
@@ -67,48 +61,18 @@ public class TPOfflineCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                // this need to make sure that either the planet is loaded (locally or remotely)
-                                // or needs to preload the planet here
-                                if (planetWorldManager.isPlanetWorld(lastLoc.worldName())) {
-                                    final UUID planetId = playerManager.getPlanetIdForPlayer(targetId);
-                                    if (planetManager.has(planetId)) {
-                                        // planet is loaded here
-                                        sender.teleportAsync(lastLoc.toBukkitLocation());
-                                        this.sendMsg(sender, targetName);
-                                        return;
-                                    }
-
-                                    final String remoteServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                    if (remoteServer != null) {
-                                        // need to tp to another server
-                                        this.sendMsg(sender, targetName);
-                                        remotePlayerManager.teleportToRemoteLocation(remoteServer, sender, lastLoc);
-                                        return;
-                                    } else {
-                                        // need to load it here
-                                        planetManager.resolveLocalPlanetInstanceAsync(planetId)
-                                                .thenAccept(planetInstance -> {
-                                                    if (planetInstance == null) {
-                                                        sender.sendMessage(ColorUtils.color(
-                                                                MLPMessages.PLAYER_PLANET_NOT_FOUND.get(),
-                                                                Placeholder.parsed("player", targetName)
-                                                        ));
-                                                        sounds.get("player-planet-not-found").play(sender);
-                                                        return;
-                                                    }
-                                                    sender.teleportAsync(lastLoc.toBukkitLocation());
-                                                    this.sendMsg(sender, targetName);
-                                                })
-                                                .exceptionally(ex -> {
-                                                    ErrorLog.unexpectedError(sender, "Failed to load planet for teleporting to " + targetName, ex);
-                                                    return null;
-                                                });
-                                        return;
-                                    }
-                                }
-
-                                sender.teleportAsync(lastLoc.toBukkitLocation());
-                                this.sendMsg(sender, targetName);
+                                teleportManager.teleportSafely(sender, lastLoc)
+                                        .thenAccept(result -> {
+                                            if (!result) {
+                                                ErrorLog.unexpectedError(sender, "Failed to teleport to offline player " + targetName + " at " + lastLoc);
+                                                return;
+                                            }
+                                            this.sendMsg(sender, targetName);
+                                        })
+                                        .exceptionally(ex -> {
+                                            ErrorLog.unexpectedError(sender, "Failed exceptionally to teleport to offline player " + targetName + " at " + lastLoc, ex);
+                                            return null;
+                                        });
                             }));
                         })
                 );

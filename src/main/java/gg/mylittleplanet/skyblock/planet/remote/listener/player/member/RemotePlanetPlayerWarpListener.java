@@ -77,9 +77,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
         planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
             if (planet == null) return;
 
-            final String targetName = playerManager.getPlayerNameById(planetId);
-            if (targetName == null) return;
-
+            final String targetName = playerManager.getPlayerNameByIdSafe(planetId);
             handlePlayerWarp(player, planet, targetName);
         }).exceptionally(throwable -> {
             ErrorLog.unexpectedError(player, "Failed to warp player to planet", throwable);

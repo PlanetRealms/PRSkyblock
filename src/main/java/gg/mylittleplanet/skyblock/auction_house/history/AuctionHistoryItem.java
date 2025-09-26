@@ -12,7 +12,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.text.DecimalFormat;
 import java.util.UUID;
@@ -46,12 +45,12 @@ public class AuctionHistoryItem {
         return BALANCE_FORMAT.format(this.price);
     }
 
-    public @Nullable String getSellerName() {
-        return INSTANCE.getPlayerManager().getPlayerNameById(this.getSellerId());
+    public @NotNull String getSellerName() {
+        return INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.getSellerId());
     }
 
-    public @Nullable String getBuyerName() {
-        return INSTANCE.getPlayerManager().getPlayerNameById(this.getBuyerId());
+    public @NotNull String getBuyerName() {
+        return INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.getBuyerId());
     }
 
     public @NotNull String getTimeSoldString() {

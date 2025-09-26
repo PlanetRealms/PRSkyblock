@@ -223,7 +223,7 @@ public class PlanetCommand extends UsageCommandTree {
                                 final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
                                 planetData.setPlanetHomeLocation(planetHome);
 
-                                final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+                                final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
                                 sender.sendMessage(ColorUtils.color(
                                         MLPMessages.PLANET_HOME_SET.get(),
                                         Placeholder.parsed("planet_owner", planetOwnerName),
@@ -500,7 +500,7 @@ public class PlanetCommand extends UsageCommandTree {
                                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                         // If the planet is loaded on a remote server, de-invite the player there
                                         if (targetServer != null) {
-                                            final String targetName = playerManager.getPlayerNameById(targetPlayerId);
+                                            final String targetName = playerManager.getPlayerNameByIdSafe(targetPlayerId);
 
                                             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
 
@@ -638,7 +638,7 @@ public class PlanetCommand extends UsageCommandTree {
 
                                         // player is not invited to the planet
                                         if (!handleInviteAccept(planetData, planetInvite)) {
-                                            final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+                                            final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
                                             sender.sendMessage(ColorUtils.color(
                                                     MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.get(),
                                                     Placeholder.parsed("planet_owner", planetOwnerName)
@@ -737,7 +737,7 @@ public class PlanetCommand extends UsageCommandTree {
                                             return;
                                         }
 
-                                        final String targetName = playerManager.getPlayerNameById(targetId);
+                                        final String targetName = playerManager.getPlayerNameByIdSafe(targetId);
                                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                                         // If the planet is loaded on a remote server, kick the player there
@@ -1300,7 +1300,7 @@ public class PlanetCommand extends UsageCommandTree {
         final Location planetHomeLoc = planetHome.toBukkitLocation();
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(callerId);
+        final String senderName = playerManager.getPlayerNameByIdSafe(callerId);
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_HOME_SET_NOTIFY_MEMBERS.get(),
@@ -1330,7 +1330,7 @@ public class PlanetCommand extends UsageCommandTree {
             @NotNull UUID callerId
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(callerId);
+        final String senderName = playerManager.getPlayerNameByIdSafe(callerId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -1387,8 +1387,8 @@ public class PlanetCommand extends UsageCommandTree {
         final UUID targetPlayerId = invite.getRecipientId();
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(callerId);
-        final String targetName = playerManager.getPlayerNameById(targetPlayerId);
+        final String senderName = playerManager.getPlayerNameByIdSafe(callerId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(targetPlayerId);
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_INVITE_NOTIFY_MEMBERS.get(),
@@ -1421,8 +1421,8 @@ public class PlanetCommand extends UsageCommandTree {
         final UUID targetPlayerId = invite.getRecipientId();
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
-        final String targetName = playerManager.getPlayerNameById(targetPlayerId);
+        final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(targetPlayerId);
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_INVITE_RECEIVED.get(),
@@ -1468,9 +1468,9 @@ public class PlanetCommand extends UsageCommandTree {
             @NotNull UUID planetId
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String targetName = playerManager.getPlayerNameById(targetPlayerId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(targetPlayerId);
 
-        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+        final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -1562,7 +1562,7 @@ public class PlanetCommand extends UsageCommandTree {
             boolean deferredMessages
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(callerId);
+        final String senderName = playerManager.getPlayerNameByIdSafe(callerId);
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_DEINVITE_NOTIFY_MEMBERS.get(),
@@ -1592,7 +1592,7 @@ public class PlanetCommand extends UsageCommandTree {
             @NotNull UUID targetPlayerId
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String targetName = playerManager.getPlayerNameById(targetPlayerId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(targetPlayerId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -1620,7 +1620,7 @@ public class PlanetCommand extends UsageCommandTree {
         );
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
+        final String inviteRecipientName = playerManager.getPlayerNameByIdSafe(inviteRecipientId);
         notifyMembersAboutInviteRemove(
                 members,
                 inviteSenderId,
@@ -1638,7 +1638,7 @@ public class PlanetCommand extends UsageCommandTree {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
 
-        final String inviteRecipientName = playerManager.getPlayerNameById(inviteRecipientId);
+        final String inviteRecipientName = playerManager.getPlayerNameByIdSafe(inviteRecipientId);
 
         // If the invite is not found, we cannot remove it
         if (!planetInvitesManager.removeValue(planetId, invite)) {
@@ -1686,7 +1686,7 @@ public class PlanetCommand extends UsageCommandTree {
             boolean deferredMessages
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(inviteAccepterId);
+        final String senderName = playerManager.getPlayerNameByIdSafe(inviteAccepterId);
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS.get(),
@@ -1732,7 +1732,7 @@ public class PlanetCommand extends UsageCommandTree {
             boolean deferredMessages
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+        final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
 
         notifyRecipientAboutInviteAccept(recipientId, planetOwnerName);
 
@@ -1809,7 +1809,7 @@ public class PlanetCommand extends UsageCommandTree {
             boolean deferredMessages
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String callerName = playerManager.getPlayerNameById(callerId);
+        final String callerName = playerManager.getPlayerNameByIdSafe(callerId);
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_LEAVE_NOTIFY_MEMBERS.get(),
@@ -1839,7 +1839,7 @@ public class PlanetCommand extends UsageCommandTree {
             boolean deferredMessages
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+        final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
 
         notifySenderAboutPlanetLeave(playerId, planetOwnerName);
         notifyMembersAboutPlanetLeave(
@@ -1877,11 +1877,11 @@ public class PlanetCommand extends UsageCommandTree {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final MLPSounds sounds = INSTANCE.getSounds();
 
-        final String targetName = playerManager.getPlayerNameById(playerId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(playerId);
 
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_KICK_SUCCESS.get(),
-                Placeholder.parsed("planet_owner", playerManager.getPlayerNameById(planetId)),
+                Placeholder.parsed("planet_owner", playerManager.getPlayerNameByIdSafe(planetId)),
                 Placeholder.parsed("player", targetName)
         ));
         sounds.get("planet-kick-success").play(sender);
@@ -1894,7 +1894,7 @@ public class PlanetCommand extends UsageCommandTree {
             boolean deferredMessages
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String senderName = playerManager.getPlayerNameById(callerId);
+        final String senderName = playerManager.getPlayerNameByIdSafe(callerId);
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_KICK_NOTIFY_MEMBERS.get(),
@@ -1927,7 +1927,7 @@ public class PlanetCommand extends UsageCommandTree {
 
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_KICK_SUCCESS_MEMBER.get(),
-                Placeholder.parsed("planet_owner", playerManager.getPlayerNameById(planetId))
+                Placeholder.parsed("planet_owner", playerManager.getPlayerNameByIdSafe(planetId))
         );
         final String sound = "planet-kick-success-member";
 
@@ -2017,7 +2017,7 @@ public class PlanetCommand extends UsageCommandTree {
             removePlanetFromPlayerData(targetPlayer, planetId);
         }
 
-        final String targetName = playerManager.getPlayerNameById(targetId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(targetId);
         notifyEveryoneAboutPlayerKick(
                 planetId,
                 senderId,
@@ -2079,7 +2079,7 @@ public class PlanetCommand extends UsageCommandTree {
             long planetBankBalance
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String playerName = playerManager.getPlayerNameById(playerId);
+        final String playerName = playerManager.getPlayerNameByIdSafe(playerId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -2183,7 +2183,7 @@ public class PlanetCommand extends UsageCommandTree {
             long planetBankBalance
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String playerName = playerManager.getPlayerNameById(playerId);
+        final String playerName = playerManager.getPlayerNameByIdSafe(playerId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -2286,7 +2286,7 @@ public class PlanetCommand extends UsageCommandTree {
             long bonusPoints
     ) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final String playerName = playerManager.getPlayerNameById(playerId);
+        final String playerName = playerManager.getPlayerNameByIdSafe(playerId);
 
         final MLPSounds sounds = INSTANCE.getSounds();
 

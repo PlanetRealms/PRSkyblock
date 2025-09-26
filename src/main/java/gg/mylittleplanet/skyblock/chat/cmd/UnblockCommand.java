@@ -22,7 +22,7 @@ public class UnblockCommand extends UsageCommandTree {
         super("unblock");
         this.withAliases("unignore")
                 .then(
-                        // FIXME make custom arg
+                        // FIXME make custom arg and then you don't have to check for non blocked players
                         new KnownPlayerNameArgument("player", true)
                                 .executesPlayer(this::onUnblock)
                 );

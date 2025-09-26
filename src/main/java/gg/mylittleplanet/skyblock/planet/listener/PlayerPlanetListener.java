@@ -9,6 +9,8 @@ import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -29,6 +31,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerPlanetListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onPlayerQuit(PlayerQuitEvent event) {
@@ -76,12 +79,19 @@ public class PlayerPlanetListener implements Listener {
     private void onPlayerJoin(MLPPlayerJoinEvent event) {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
-        final World playerWorld = player.getWorld();
+        assert player != null;
 
-        if (!planetManager.isPlanetWorldOfPlayer(mlpPlayer.getPlayerId(), playerWorld.getName())) return;
+        if (mlpPlayer.getLastSeenLocation() == null) {
+            this.teleportToSpawn(player);
+            return;
+        }
 
-        // FIXME client wants to teleport to the island right away
-        // this.teleportToSpawn(player);
+        teleportManager.teleportSafely(player, mlpPlayer.getLastSeenLocation())
+                .exceptionally(ex -> {
+                    ErrorLog.unexpectedError(player, "Failed to teleport player " + player.getName() + " to their last seen location", ex);
+                    this.teleportToSpawn(player);
+                    return null;
+                });
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

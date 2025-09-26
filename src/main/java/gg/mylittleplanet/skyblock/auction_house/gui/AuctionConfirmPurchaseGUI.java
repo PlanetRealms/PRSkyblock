@@ -95,10 +95,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                     player.sendMessage(ColorUtils.color(
                                             MLPMessages.AUCTION_ITEM_PURCHASED.get(),
                                             Placeholder.parsed("price", this.item.getFormattedPrice()),
-                                            Placeholder.parsed("seller", item.getSellerName() == null
-                                                    ? "N/A"
-                                                    : this.item.getSellerName()
-                                            )
+                                            Placeholder.parsed("seller", item.getSellerName())
                                     ));
                                     this.sound.get("auction-item-purchased").play(player);
 

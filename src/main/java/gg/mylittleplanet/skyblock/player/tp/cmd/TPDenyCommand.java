@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest;
 import gg.mylittleplanet.skyblock.player.tp.cmd.arg.TPRequestArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
@@ -17,7 +17,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class TPDenyCommand extends UsageCommandTree {
-    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+    private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
@@ -25,14 +25,14 @@ public class TPDenyCommand extends UsageCommandTree {
         super("tpdeny");
 
         this.executesPlayer((sender, args) -> {
-                    final List<TPRequest> requests = teleportManager.getPendingRequests(sender.getUniqueId());
+                    final List<TPRequest> requests = tpRequestManager.getPendingRequests(sender.getUniqueId());
                     if (requests.isEmpty()) {
                         sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPA_NONE_PENDING.get()));
                         sounds.get("player-tpa-none-pending").play(sender);
                         return;
                     }
 
-                    requests.forEach(request -> teleportManager.denyRequest(sender, request));
+                    requests.forEach(request -> tpRequestManager.denyRequest(sender, request));
 
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPA_DENY_ALL_TARGET.get()));
                     sounds.get("player-tpa-deny-all-target").play(sender);
@@ -41,9 +41,9 @@ public class TPDenyCommand extends UsageCommandTree {
                         .executesPlayer((sender, args) -> {
                             final TPRequest tpRequest = args.getUnchecked(0);
 
-                            teleportManager.denyRequest(sender, tpRequest);
+                            tpRequestManager.denyRequest(sender, tpRequest);
 
-                            final String senderName = playerManager.getPlayerNameById(tpRequest.senderId());
+                            final String senderName = playerManager.getPlayerNameByIdSafe(tpRequest.senderId());
                             sender.sendMessage(ColorUtils.color(
                                     MLPMessages.PLAYER_TPA_DENY_TARGET.get(),
                                     Placeholder.parsed("player", senderName)

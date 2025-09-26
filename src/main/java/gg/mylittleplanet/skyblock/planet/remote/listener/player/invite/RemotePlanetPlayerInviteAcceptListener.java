@@ -31,7 +31,7 @@ public class RemotePlanetPlayerInviteAcceptListener implements EventSubscriber<R
         // if this server doesn't have the planet loaded, just notify the members of the planet on this server
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-            final String planetOwnerName = playerManager.getPlayerNameById(planetId);
+            final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
 
             notifyMembersAboutInviteAccept(
                     remotePlanetData.getMembersUUIDs(true),

@@ -34,8 +34,7 @@ public class ReplyMessageCommand extends UsageCommandTree {
             return;
         }
 
-        final String targetName = this.playerManager.getPlayerNameById(uuid);
-        if (targetName == null) return;
+        final String targetName = this.playerManager.getPlayerNameByIdSafe(uuid);
 
         final String msg = args.getUnchecked(0);
         this.chatManager.sendPrivateMessage(player, uuid, targetName, msg);

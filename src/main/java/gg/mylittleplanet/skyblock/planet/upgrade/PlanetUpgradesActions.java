@@ -194,7 +194,7 @@ public class PlanetUpgradesActions {
                             new RemotePlanetActionContext(mlpMember, planetData),
                             actionsForMembers,
                             new HashMap<>(Map.of(
-                                    "<initiator_name>", playerManager.getPlayerNameById(playerId)
+                                    "<initiator_name>", playerManager.getPlayerNameByIdSafe(playerId)
                             ))
                     );
                 });

@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.leaderboard;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
@@ -12,6 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public record LeaderboardEntry(@NotNull UUID uniqueId,
                                @NotNull String name,
@@ -40,8 +41,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
-        String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
-        if (owner == null) owner = "N/A";
+        final String owner = INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetId);
 
         return new LeaderboardEntry(
                 planetId,
@@ -55,8 +55,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
-        String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
-        if (owner == null) owner = "N/A";
+        final String owner = INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetId);
 
         return new LeaderboardEntry(
                 planetId,
@@ -70,8 +69,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
-        String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
-        if (owner == null) owner = "N/A";
+        final String owner = INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetId);
 
         return new LeaderboardEntry(
                 planetId,
@@ -85,8 +83,7 @@ public record LeaderboardEntry(@NotNull UUID uniqueId,
         final UUID planetId = entry.getPlanetId();
         final PlanetPoints points = entry.getPoints();
 
-        String owner = MLPSkyblock.INSTANCE.getPlayerManager().getPlayerNameById(planetId);
-        if (owner == null) owner = "N/A";
+        final String owner = INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetId);
 
         return new LeaderboardEntry(
                 planetId,

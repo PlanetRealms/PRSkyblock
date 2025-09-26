@@ -64,7 +64,7 @@ public enum MLPEconomyType {
         else if (context instanceof PaymentEconomyContext paymentEconomyContext)
             bPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PAYMENT_RECEIVED.get(),
-                    Placeholder.parsed("player", playerManager.getPlayerNameById(paymentEconomyContext.getSourceId())),
+                    Placeholder.parsed("player", playerManager.getPlayerNameByIdSafe(paymentEconomyContext.getSourceId())),
                     Placeholder.parsed("amount", value + "")
             ));
 

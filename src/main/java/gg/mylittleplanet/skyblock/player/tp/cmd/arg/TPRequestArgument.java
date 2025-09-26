@@ -5,11 +5,12 @@ import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
+import java.util.Objects;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -25,9 +26,9 @@ public class TPRequestArgument extends CustomArgument<TPRequest, String> {
 
             final String requesterName = info.currentInput();
             final UUID requesterId = INSTANCE.getPlayerManager().getPlayerIdByName(requesterName);
-            final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+            final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
 
-            final TPRequest request = teleportManager.getPendingRequests(player.getUniqueId()).stream()
+            final TPRequest request = tpRequestManager.getPendingRequests(player.getUniqueId()).stream()
                     .filter(req -> req.senderId().equals(requesterId))
                     .findFirst()
                     .orElse(null);
@@ -47,9 +48,10 @@ public class TPRequestArgument extends CustomArgument<TPRequest, String> {
             if (!(info.sender() instanceof Player player))
                 return null;
 
-            final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
-            return teleportManager.getPendingRequests(player.getUniqueId()).stream()
+            final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
+            return tpRequestManager.getPendingRequests(player.getUniqueId()).stream()
                     .map(request -> INSTANCE.getPlayerManager().getPlayerNameById(request.senderId()))
+                    .filter(Objects::nonNull)
                     .toList();
         }));
     }

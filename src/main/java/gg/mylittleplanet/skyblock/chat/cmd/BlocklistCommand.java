@@ -11,9 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @MLPCommand
@@ -40,14 +38,9 @@ public class BlocklistCommand extends UsageCommandTree {
         player.sendMessage(ColorUtils.color(
                 MLPMessages.PLAYER_BLOCK_LIST.get(),
                 Placeholder.parsed("players", mlpPlayer.getBlockedPlayers().stream()
-                        .map(this::getName)
+                        .map(this.playerManager::getPlayerNameByIdSafe)
                         .collect(Collectors.joining(", "))
                 )
         ));
-    }
-
-    private @NotNull String getName(@NotNull UUID uuid) {
-        final String name = this.playerManager.getPlayerNameById(uuid);
-        return name == null ? "N/A" : name;
     }
 }

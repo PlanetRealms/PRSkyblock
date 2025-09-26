@@ -47,7 +47,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                                    @NotNull UUID planetMemberId) {
         super(
                 "planet_member_settings",
-                Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameById(planetMemberId))
+                Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetMemberId))
         );
 
         this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());
@@ -112,7 +112,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                 final Player clicker = (Player) event.getWhoClicked();
                 setting.setNextValue();
 
-                final String memberName = playerManager.getPlayerNameById(planetMemberId);
+                final String memberName = playerManager.getPlayerNameByIdSafe(planetMemberId);
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_MEMBER_SETTING_CHANGED.get(),
                         Placeholder.parsed("setting", settingImpl.name()),

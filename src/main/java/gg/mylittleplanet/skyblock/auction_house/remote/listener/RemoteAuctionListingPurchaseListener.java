@@ -26,7 +26,7 @@ public class RemoteAuctionListingPurchaseListener implements EventSubscriber<Rem
 
         if (seller != null) {
             final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.get(),
-                    Placeholder.parsed("player", item.getBuyerName() == null ? "N/A" : item.getBuyerName()),
+                    Placeholder.parsed("player", item.getBuyerName()),
                     Placeholder.parsed("price", event.getItem().getFormattedPrice()));
 
             seller.sendMessage(message);

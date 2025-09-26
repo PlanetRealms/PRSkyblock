@@ -37,7 +37,7 @@ public class RemotePlayerCurrencyModifyListener implements EventSubscriber<Remot
             if (player != null)
                 player.sendMessage(ColorUtils.color(
                         MLPMessages.PAYMENT_RECEIVED.get(),
-                        Placeholder.parsed("player", this.playerManager.getPlayerNameById(economyContext.getSourceId())),
+                        Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(economyContext.getSourceId())),
                         Placeholder.parsed("amount", value + "")
                 ));
         }
