@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPARequestEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPRequestAcceptEvent;
+import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPRequestDeniedEvent;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest.Type;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -157,6 +158,7 @@ public class PlayerTeleportManager {
                     MLPMessages.PLAYER_TPA_SENDER_OFFLINE.get(),
                     Placeholder.parsed("player", senderName)
             ));
+            this.removeTPRequest(request);
             return true;
         }
 
@@ -184,7 +186,6 @@ public class PlayerTeleportManager {
                 ErrorLog.unexpectedError(target, "Tried to accept TPA request on server where sender is offline");
                 return false;
             }
-            this.notifyAboutRequestAccepted(request);
 
             if (request.type() == Type.TP_HERE)
                 target.teleportAsync(sender.getLocation());
@@ -194,37 +195,29 @@ public class PlayerTeleportManager {
             if (request.type() == Type.TP_HERE) {
                 remotePlayerManager.teleportToRemotePlayer(senderServer, targetId, senderId);
             } else if (request.type() == Type.TP_AWAY) {
-                final String targetServer = playerManager.getServerByPlayerId(targetId);
-                remotePlayerManager.teleportToRemotePlayer(targetServer, senderId, targetId);
+                remotePlayerManager.teleportToRemotePlayer(INSTANCE.getServerId(), senderId, targetId);
             }
         }
 
         return true;
     }
 
-    public boolean denyRequest(@NotNull Player target, @NotNull TPRequest request) {
-        final UUID targetId = target.getUniqueId();
+    public boolean denyRequest(@NotNull TPRequest request) {
         final UUID senderId = request.senderId();
         final String senderServer = playerManager.getServerByPlayerId(senderId);
-        final String targetName = playerManager.getPlayerNameById(senderId);
-
-        if (INSTANCE.getServerId().equals(senderServer)) {
-            final Player sender = Bukkit.getPlayer(senderId);
-            if (sender != null) {
-                sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_TPA_DENY_SENDER.get(),
-                        Placeholder.parsed("player", target.getName())
-                ));
-                sounds.get("player-tpa-deny-sender").play(sender);
-            }
-        } else {
-            remotePlayerManager.sendMessageToRemotePlayer(senderServer, senderId,
-                    ColorUtils.color(
-                            MLPMessages.PLAYER_TPA_DENY_SENDER.get(),
-                            Placeholder.parsed("player", target.getName())
-                    ));
-            remotePlayerManager.playSoundOnRemotePlayer(senderServer, senderId, "player-tpa-deny-sender");
+        if (senderServer == null) {
+            // FIXME add msg and sound
+            this.removeTPRequest(request);
+            return true;
         }
+
+        final var event = new RemotePlayerTPRequestDeniedEvent(senderId, request, senderServer);
+
+        final var localEventBus = INSTANCE.getLocalEventBus();
+        localEventBus.post(event);
+
+        final var remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(event);
 
         return true;
     }
@@ -284,5 +277,17 @@ public class PlayerTeleportManager {
                 Placeholder.parsed("player", targetName)
         ));
         sounds.get("player-tpa-accepted-sender").play(sender);
+    }
+
+    public void notifyAboutRequestDenied(@NotNull TPRequest request) {
+        final Player sender = Bukkit.getPlayer(request.senderId());
+        if (sender == null) return;
+
+        final String targetName = playerManager.getPlayerNameById(request.targetId());
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_TPA_DENY_SENDER.get(),
+                Placeholder.parsed("player", targetName)
+        ));
+        sounds.get("player-tpa-deny-sender").play(sender);
     }
 }

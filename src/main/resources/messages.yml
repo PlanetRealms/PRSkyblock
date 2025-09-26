@@ -257,3 +257,6 @@ player-tpa-expired-target: "<red><player>'s teleport request to you has expired.
 player-tpa-sender-offline: "<red><player> whom sent you the teleport request is no longer online."
 player-tpa-self: "<red>You cannot send a teleport request to yourself."
 player-tpa-none-pending: "<red>You do not have any pending teleport requests from <player>."
+player-tpa-deny-sender: "<green><player> has denied your teleport request."
+player-tpa-deny-target: "<green>You have denied <player>'s teleport request."
+player-tpa-deny-all-target: "<green>You have denied all pending teleport requests."

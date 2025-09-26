@@ -7,9 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * Event triggered when a player sends a teleport request (TPA) to another player
- */
 @Getter
 public class RemotePlayerTPRequestAcceptEvent extends RemotePlayerEvent {
     private final @NotNull TPRequest request;
