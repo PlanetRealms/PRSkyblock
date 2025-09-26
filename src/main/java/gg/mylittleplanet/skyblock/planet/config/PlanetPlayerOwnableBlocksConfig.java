@@ -12,11 +12,9 @@ import java.util.List;
  * This configuration file contains settings that apply to all planets.
  */
 public class PlanetPlayerOwnableBlocksConfig extends ConfigPropertyClass {
-    public static PlanetPlayerOwnableBlocksConfig INSTANCE;
 
     public PlanetPlayerOwnableBlocksConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/player_ownable_blocks.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<List<String>> BLOCK_LIST = new ConfigProperty<>("player-ownable-blocks");

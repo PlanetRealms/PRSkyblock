@@ -32,7 +32,7 @@ public class AdminKitCommand extends UsageCommandTree {
                         // won't work cross server and for offline players
                         // would need to be implemented and so far I thought it wasn't worth it
                         new PlayerArgument("player")
-                                .executesPlayer((sender, args) -> {
+                                .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final var mlpPlayer = playerManager.getFromCache(target.getUniqueId());
                                     mlpPlayer.getLastKitUsage().clear();
@@ -46,7 +46,7 @@ public class AdminKitCommand extends UsageCommandTree {
                         // would need to be implemented and so far I thought it wasn't worth it
                         new PlayerArgument("player"),
                         new KitArgument()
-                                .executesPlayer((sender, args) -> {
+                                .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final String kitId = args.getRaw(1);
                                     final var mlpPlayer = playerManager.getFromCache(target.getUniqueId());

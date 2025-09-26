@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -15,6 +14,8 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -41,6 +42,24 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetDataManager = plugin.getPlanetDataManager();
         this.planetWorldManager = plugin.getPlanetWorldManager();
         this.playerManager = plugin.getPlayerManager();
+
+        this.runActiveCheckTask();
+    }
+
+    private void runActiveCheckTask() {
+        plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, ctx ->
+                this.getMap().entrySet().stream()
+                        // only check inactive planets
+                        .filter(entry -> !entry.getValue().isActive())
+                        // wait 20 seconds before checking activity
+                        .filter(entry -> entry.getValue().getInitTime() + 20_000 < System.currentTimeMillis())
+                        .forEach(entry -> {
+                            // shutdown inactive planets
+                            final PlanetInstance planetInstance = entry.getValue();
+                            this.shutdownPlanet(planetInstance);
+                            logger.info("Shut down inactive planet with ID: " + entry.getKey() + " using active check task.");
+                        })
+        ));
     }
 
     /**
@@ -110,6 +129,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
     // FIXME could there be an issue where two calls for the same planetId happen at the same time and both try to load it on different servers??
+    //     could potentially be fixed by having a check run later to see if remote server has it loaded as well and if so, shutdown one of them
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@NotNull UUID planetId) {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
@@ -223,12 +243,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            final long onlineMembers = planetInstance.getOnlineMembers(true).stream()
-                    .filter(player -> !playerId.equals(player.getUniqueId()))
-                    .count();
-
-            // the planet can be unloaded if there are no online members except the leaving player
-            if (onlineMembers == 0)
+            if (planetInstance.isActive())
                 this.shutdownPlanet(planetInstance);
         }
     }

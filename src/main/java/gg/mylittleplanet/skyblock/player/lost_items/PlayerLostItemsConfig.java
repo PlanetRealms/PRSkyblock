@@ -13,11 +13,9 @@ import java.util.List;
  * This configuration file contains settings that apply to the chat system.
  */
 public class PlayerLostItemsConfig extends ConfigPropertyClass {
-    public static PlayerLostItemsConfig INSTANCE;
 
     public PlayerLostItemsConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<Integer> ITEM_EXPIRY_MILLIS = new ConfigProperty<>("item-expiry-millis");

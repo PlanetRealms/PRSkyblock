@@ -23,7 +23,7 @@ public class RemotePlayerQuitListener implements EventSubscriber<RemotePlayerQui
         final UUID playerId = event.getPlayerId();
 
         playerManager.removeOnlinePlayer(event.getInstanceId(), playerId);
-        // FIXME why is this being done?
+        // this is done to forward the data over to the next server the player will be joining
         playerManager.add(playerId, event.getRemoteData()); // override data
 
         this.taskScheduler.schedule(Tasks.later(INSTANCE, 40, ctx -> {

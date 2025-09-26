@@ -6,11 +6,14 @@ import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -23,7 +26,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 public class KnownPlayerNameArgument extends CustomArgument<String, String> {
 
-    public KnownPlayerNameArgument(@NotNull String nodeName) {
+    public KnownPlayerNameArgument(@NotNull String nodeName, boolean suggestOnlyOnline) {
         super(new StringArgument(nodeName), info -> {
             final String playerName = info.input();
 
@@ -41,8 +44,17 @@ public class KnownPlayerNameArgument extends CustomArgument<String, String> {
             return playerName;
         });
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getPlayerManager().getAllDatabasePlayers().values()
+        this.replaceSuggestions(ArgumentSuggestions.stringCollectionAsync(info ->
+                CompletableFuture.supplyAsync(() -> {
+                    if (suggestOnlyOnline)
+                        return INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
+                                .map(BiMap::values)
+                                .flatMap(Set::stream)
+                                .map(RemotePlayerData::getPlayerName)
+                                .toList();
+
+                    return INSTANCE.getPlayerManager().getAllDatabasePlayers().values();
+                })
         ));
     }
 }

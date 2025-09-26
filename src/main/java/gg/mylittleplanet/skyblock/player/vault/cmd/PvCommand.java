@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.vault.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -38,7 +39,7 @@ public class PvCommand extends UsageCommandTree {
                     final int vaultNumber = number.get();
 
                     if (vaultNumber > unlockedVaults) {
-                        sender.sendMessage(MLPMessages.PLAYER_VAULT_LOCKED.get());
+                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_VAULT_LOCKED.get()));
                         return;
                     }
 

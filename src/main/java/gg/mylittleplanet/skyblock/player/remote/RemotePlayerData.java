@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -8,7 +7,6 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Map;
@@ -31,10 +29,10 @@ public final class RemotePlayerData {
 
     private final @NotNull Set<@NotNull UUID> blockedPlayers;
     private final boolean paymentsEnabled;
+    private final boolean tpaEnabled;
 
     // is saved on player quit
     private final long lastSeenTimestamp;
-    private final @Nullable LocationData lastLocation;
 
     public long getBalance(@NotNull MLPEconomyType economyType) {
         return this.currencies.getOrDefault(economyType, 0L);
@@ -49,8 +47,8 @@ public final class RemotePlayerData {
                 player.getCurrencies(),
                 player.getBlockedPlayers(),
                 player.isPaymentsEnabled(),
-                player.getLastSeenTimestamp(),
-                player.getLastSeenLocation()
+                player.isTpaEnabled(),
+                player.getLastSeenTimestamp()
         );
     }
 }

@@ -7,20 +7,18 @@ import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
- * Custom argument similar to {@link KnownPlayerNameArgument} but
- * it only suggests online players. Offline players are still valid and pass the argument check.
- * but they will not be suggested.
+ * Custom argument similar to {@link KnownPlayerNameArgument} but it only allows online players
  */
 public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
 
@@ -28,16 +26,14 @@ public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
         super(new StringArgument(nodeName), info -> {
             final String playerName = info.input();
 
-            final BiMap<UUID, String> allPlayers = INSTANCE.getPlayerManager().getAllDatabasePlayers();
+            final List<String> allPlayers = INSTANCE.getPlayerManager().getOnlinePlayers(includeLocal).values().stream()
+                    .map(Map::values)
+                    .flatMap(Collection::stream)
+                    .map(RemotePlayerData::getPlayerName)
+                    .toList();
 
-            if (!allPlayers.containsValue(playerName)) {
-                if (info.sender() instanceof Player player)
-                    INSTANCE.getSounds().get("unknown-player").play(player);
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.UNKNOWN_PLAYER.get(),
-                        Placeholder.parsed("player", playerName)
-                ));
-            }
+            if (!allPlayers.contains(playerName))
+                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
 
             return playerName;
         });

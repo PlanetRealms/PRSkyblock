@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import lombok.experimental.UtilityClass;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -28,6 +29,9 @@ public class MLPAnnotationsReflection {
         for (Class<?> clazz : commandClasses) {
             try {
                 ExecutableCommand<?, ?> command = (ExecutableCommand<?, ?>) clazz.getDeclaredConstructor().newInstance();
+                if (command instanceof UsageCommandTree tree)
+                    tree.load();
+
                 command.register();
                 registeredCommands.add(command);
             } catch (Exception e) {

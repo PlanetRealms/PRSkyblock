@@ -7,11 +7,9 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import java.io.File;
 
 public class MLPMessages extends ConfigPropertyClass {
-    public static MLPMessages INSTANCE;
 
     public MLPMessages() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "messages.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<String> ACTION_RATE_LIMIT = new ConfigProperty<>("action-rate-limit");
@@ -19,50 +17,40 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> POSITIVE_NUMBER = new ConfigProperty<>("positive-number");
     public static final ConfigProperty<String> NOT_VALID_NUMBER = new ConfigProperty<>("not-valid-number");
     public static final ConfigProperty<String> COMMAND_INCORRECT_USAGE = new ConfigProperty<>("command-incorrect-usage");
-
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET = new ConfigProperty<>("player-walkspeed-set");
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_SENDER = new ConfigProperty<>("player-walkspeed-set-sender");
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_RECIPIENT = new ConfigProperty<>("player-walkspeed-set-recipient");
-
     public static final ConfigProperty<String> PLAYER_FLYSPEED_SET = new ConfigProperty<>("player-flyspeed-set");
     public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_SENDER = new ConfigProperty<>("player-flyspeed-set-sender");
     public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_RECIPIENT = new ConfigProperty<>("playerfly-speed-set-recipient");
-
     public static final ConfigProperty<String> PLAYER_FLY_ON = new ConfigProperty<>("player-fly-on");
     public static final ConfigProperty<String> PLAYER_FLY_OFF = new ConfigProperty<>("player-fly-off");
     public static final ConfigProperty<String> PLAYER_FLY_ON_SENDER = new ConfigProperty<>("player-fly-on-sender");
     public static final ConfigProperty<String> PLAYER_FLY_OFF_SENDER = new ConfigProperty<>("player-fly-off-sender");
     public static final ConfigProperty<String> PLAYER_FLY_ON_RECIPIENT = new ConfigProperty<>("player-fly-on-recipient");
     public static final ConfigProperty<String> PLAYER_FLY_OFF_RECIPIENT = new ConfigProperty<>("player-fly-off-recipient");
-
     public static final ConfigProperty<String> PLAYER_CLEARINVENTORY = new ConfigProperty<>("player-clearinventory");
     public static final ConfigProperty<String> PLAYER_CLEARINVENTORY_SENDER = new ConfigProperty<>("player-clearinventory-sender");
     public static final ConfigProperty<String> PLAYER_CLEARINVENTORY_RECIPIENT = new ConfigProperty<>("player-clearinventory-recipient");
-
     public static final ConfigProperty<String> PLAYER_HEAL = new ConfigProperty<>("player-heal");
     public static final ConfigProperty<String> PLAYER_HEAL_SENDER = new ConfigProperty<>("player-heal-sender");
     public static final ConfigProperty<String> PLAYER_HEAL_RECIPIENT = new ConfigProperty<>("player-heal-recipient");
-
     public static final ConfigProperty<String> PLAYER_FEED = new ConfigProperty<>("player-feed");
     public static final ConfigProperty<String> PLAYER_FEED_SENDER = new ConfigProperty<>("player-feed-sender");
     public static final ConfigProperty<String> PLAYER_FEED_RECIPIENT = new ConfigProperty<>("player-feed-recipient");
-
     public static final ConfigProperty<String> PLAYER_GAMEMODE_SET = new ConfigProperty<>("player-gamemode-set");
     public static final ConfigProperty<String> PLAYER_GAMEMODE_SET_SENDER = new ConfigProperty<>("player-gamemode-set-sender");
     public static final ConfigProperty<String> PLAYER_GAMEMODE_SET_RECIPIENT = new ConfigProperty<>("player-gamemode-set-recipient");
-
     public static final ConfigProperty<String> PLAYER_REPAIR_HAND_NO_ITEM = new ConfigProperty<>("player-repair-hand-no-item");
     public static final ConfigProperty<String> PLAYER_REPAIR_HAND_TARGET_NO_ITEM = new ConfigProperty<>("player-repair-hand-target-no-item");
     public static final ConfigProperty<String> PLAYER_REPAIR_RECIPIENT = new ConfigProperty<>("player-repair-recipient");
     public static final ConfigProperty<String> PLAYER_REPAIR_SENDER = new ConfigProperty<>("player-repair-sender");
     public static final ConfigProperty<String> PLAYER_REPAIR = new ConfigProperty<>("player-repair");
-
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_NO_LOCATION = new ConfigProperty<>("player-tpoffline-no-location");
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_SENDER = new ConfigProperty<>("player-tpoffline-sender");
-
+    public static final ConfigProperty<String> PLAYER_TPOFFLINE_ONLINE = new ConfigProperty<>("player-tpoffline-online");
     public static final ConfigProperty<String> PLAYER_SPAWN_TP = new ConfigProperty<>("player-spawn-tp");
     public static final ConfigProperty<String> SPAWN_SET = new ConfigProperty<>("spawn-set");
-
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>("unknown-planet");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>("planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>("planet-creation-success");
@@ -101,7 +89,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_JOIN = new ConfigProperty<>("planet-player-network-join");
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_QUIT = new ConfigProperty<>("planet-player-network-quit");
     public static final ConfigProperty<String> PLANET_PLAYER_NO_LONGER_MEMBER = new ConfigProperty<>("planet-player-no-longer-member");
-
     public static final ConfigProperty<String> PLANET_BIN_ITEM_EXPIRED = new ConfigProperty<>("planet-bin-item-expired");
     public static final ConfigProperty<String> PLANET_BIN_ITEM_DELETED = new ConfigProperty<>("planet-bin-item-deleted");
     public static final ConfigProperty<String> PLANET_BIN_ITEM_TAKE_INV_FULL = new ConfigProperty<>("planet-bin-item-take-inv-full");
@@ -110,7 +97,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_BIN_ALREADY_EMPTY = new ConfigProperty<>("planet-bin-already-empty");
     public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>("planet-bin-cleared");
     public static final ConfigProperty<String> PLANET_BIN_NOTIFY = new ConfigProperty<>("planet-bin-notify");
-
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED = new ConfigProperty<>("planet-setting-changed");
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-setting-changed-notify-members");
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED = new ConfigProperty<>("planet-member-setting-changed");
@@ -119,7 +105,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_MEMBER_SELF_MANAGE = new ConfigProperty<>("planet-member-self-manage");
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_TARGET = new ConfigProperty<>("planet-member-setting-changed-notify-target");
     public static final ConfigProperty<String> PLANET_MEMBER_LIMIT_REACHED = new ConfigProperty<>("planet-member-limit-reached");
-
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOT_ENOUGH = new ConfigProperty<>("planet-bank-withdraw-not-enough");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_PROMPT = new ConfigProperty<>("planet-bank-withdraw-prompt");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_SUCCESS = new ConfigProperty<>("planet-bank-withdraw-success");
@@ -131,9 +116,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_CANCELLED = new ConfigProperty<>("planet-bank-deposit-cancelled");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS = new ConfigProperty<>("planet-bank-deposit-notify-members");
     public static final ConfigProperty<String> PLANET_BANK_LIMIT_EXCEEDED = new ConfigProperty<>("planet-bank-limit-exceeded");
-
     public static final ConfigProperty<String> PLANET_SKILL_LEVEL_UP = new ConfigProperty<>("planet-skill-level-up");
-
     public static final ConfigProperty<String> PLANET_PET_EGG_PLACE_ON_PLANET = new ConfigProperty<>("planet-pet-egg-place-on-planet");
     public static final ConfigProperty<String> PLANET_EGG_ALREADY_PLACED_THERE = new ConfigProperty<>("planet-egg-already-placed-there");
     public static final ConfigProperty<String> PLANET_PET_EGG_INVALID_PLACEMENT = new ConfigProperty<>("planet-pet-egg-invalid-placement");
@@ -153,7 +136,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_PET_SKIN_INVALID_REMOVE_ITEM = new ConfigProperty<>("player-pet-skin-invalid-remove-item");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_EQUIPPED = new ConfigProperty<>("player-pet-skin-equipped");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_UNEQUIPPED = new ConfigProperty<>("player-pet-skin-unequipped");
-
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>("player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>("player-no-homes");
     public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>("player-home-not-found");
@@ -166,12 +148,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_HOME_RENAME_SUCCESS = new ConfigProperty<>("player-home-rename-success");
     public static final ConfigProperty<String> PLAYER_HOME_RENAME_PROMPT = new ConfigProperty<>("player-home-rename-prompt");
     public static final ConfigProperty<String> PLAYER_HOME_TELEPORT = new ConfigProperty<>("player-home-teleport");
-
     public static final ConfigProperty<String> PLAYER_AFK_COMEBACK = new ConfigProperty<>("player-afk-comeback");
-
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>("unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>("player-command-only");
-
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_EXPIRED = new ConfigProperty<>("player-lost-items-expired");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_DELETED = new ConfigProperty<>("player-lost-items-deleted");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_TAKE_INV_FULL = new ConfigProperty<>("player-lost-items-take-inv-full");
@@ -181,15 +160,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_CLEARED = new ConfigProperty<>("player-lost-items-cleared");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOTIFY = new ConfigProperty<>("player-lost-items-notify");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY = new ConfigProperty<>("player-lost-items-not-empty-notify");
-
     public static final ConfigProperty<String> SHOP_NAME_INVALID = new ConfigProperty<>("shop-name-invalid");
-
     public static final ConfigProperty<String> KIT_NAME_INVALID = new ConfigProperty<>("kit-name-invalid");
     public static final ConfigProperty<String> KIT_TAKE_NOT_ENOUGH_SPACE = new ConfigProperty<>("kit-take-not-enough-space");
     public static final ConfigProperty<String> KIT_ON_COOLDOWN = new ConfigProperty<>("kit-on-cooldown");
-
     public static final ConfigProperty<String> PLAYER_VAULT_LOCKED = new ConfigProperty<>("player-vault-locked");
-
     public static final ConfigProperty<String> AUCTION_TYPE_FILTER = new ConfigProperty<>("auction-type-filter");
     public static final ConfigProperty<String> AUCTION_NO_ITEMS_TO_CLAIM = new ConfigProperty<>("auction-no-items-to-claim");
     public static final ConfigProperty<String> AUCTION_INVENTORY_FULL = new ConfigProperty<>("auction-inventory-full");
@@ -204,13 +179,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> AUCTION_CANNOT_BUY_OWN = new ConfigProperty<>("auction-cannot-buy-own");
     public static final ConfigProperty<String> AUCTION_MAX_REACHED = new ConfigProperty<>("auction-max-reached");
     public static final ConfigProperty<String> AUCTION_INVALID_PRICE = new ConfigProperty<>("auction-invalid-price");
-
     public static final ConfigProperty<String> TRADE_REQUEST_SENT = new ConfigProperty<>("trade-request-sent");
     public static final ConfigProperty<String> TRADE_REQUEST_RECEIVED = new ConfigProperty<>("trade-request-received");
     public static final ConfigProperty<String> TRADE_CANCELLED = new ConfigProperty<>("trade-cancelled");
     public static final ConfigProperty<String> TRADE_SUCCESSFUL = new ConfigProperty<>("trade-successful");
     public static final ConfigProperty<String> ALREADY_TRADING = new ConfigProperty<>("already-trading");
-
     public static final ConfigProperty<String> NO_PLAYER_TO_REPLY = new ConfigProperty<>("no-player-to-reply");
     public static final ConfigProperty<String> PLAYER_OFFLINE = new ConfigProperty<>("player-offline");
     public static final ConfigProperty<String> MESSAGE_FILTERED = new ConfigProperty<>("message-filtered");
@@ -222,27 +195,22 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_BLOCK_LIST_CLEARED = new ConfigProperty<>("player-block-list-cleared");
     public static final ConfigProperty<String> NO_ITEM_IN_HAND_CHAT = new ConfigProperty<>("no-item-in-hand-chat");
     public static final ConfigProperty<String> TYPE_ANOTHER_PLAYER = new ConfigProperty<>("type-another-player");
-
     public static final ConfigProperty<String> SEASON_END_KICK = new ConfigProperty<>("season-end-kick");
-
     public static final ConfigProperty<String> CANNOT_PLACE_ORE_GENERATOR_HERE = new ConfigProperty<>("cannot-place-ore-generator-here");
     public static final ConfigProperty<String> PLACED_ORE_GENERATOR = new ConfigProperty<>("placed-ore-generator");
     public static final ConfigProperty<String> ORE_GENERATOR_BROKEN = new ConfigProperty<>("ore-generator-broken");
     public static final ConfigProperty<String> MAXIMUM_ORE_GENERATORS_REACHED = new ConfigProperty<>("maximum-ore-generators-reached");
-
     public static final ConfigProperty<String> POINTS_NOT_ENOUGH_MONEY = new ConfigProperty<>("points-not-enough-money");
     public static final ConfigProperty<String> MAX_POINTS_PURCHASE_REACHED = new ConfigProperty<>("max-points-purchase-reached");
     public static final ConfigProperty<String> BONUS_POINTS_PURCHASED = new ConfigProperty<>("bonus-points-purchased");
     public static final ConfigProperty<String> TYPE_AMOUNT_POINTS_PURCHASE = new ConfigProperty<>("type-amount-points-purchase");
     public static final ConfigProperty<String> BONUS_POINTS_PURCHASE_NOTIFY = new ConfigProperty<>("bonus-points-purchase-notify");
-
     public static final ConfigProperty<String> PLANET_SPAWNER_BROKEN = new ConfigProperty<>("planet-spawner-broken");
     public static final ConfigProperty<String> CANNOT_STACK_ANOTHER_ENTITY = new ConfigProperty<>("cannot-stack-another-entity");
     public static final ConfigProperty<String> MAX_SPAWNER_STACK_REACHED = new ConfigProperty<>("max-spawner-stack-reached");
     public static final ConfigProperty<String> PLANET_SPAWNER_STACKED = new ConfigProperty<>("planet-spawner-stacked");
     public static final ConfigProperty<String> CANNOT_PLACE_SPAWNER_HERE = new ConfigProperty<>("cannot-place-spawner-here");
     public static final ConfigProperty<String> PLANET_SPAWNER_PLACED = new ConfigProperty<>("planet-spawner-placed");
-
     public static final ConfigProperty<String> BALANCE_COMMAND_OUTPUT = new ConfigProperty<>("balance-command-output");
     public static final ConfigProperty<String> PAYMENTS_DISABLED_BY_PLAYER = new ConfigProperty<>("payments-disabled-by-player");
     public static final ConfigProperty<String> PAYMENT_RECEIVED = new ConfigProperty<>("payment-received");
@@ -250,10 +218,17 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> NOT_ENOUGH_MONEY_TO_PAY = new ConfigProperty<>("not-enough-money-to-pay");
     public static final ConfigProperty<String> PAYMENTS_ENABLED = new ConfigProperty<>("payments-enabled");
     public static final ConfigProperty<String> PAYMENTS_DISABLED = new ConfigProperty<>("payments-disabled");
-
     public static final ConfigProperty<String> SOCIAL_SPY_ENABLED = new ConfigProperty<>("social-spy-enabled");
     public static final ConfigProperty<String> SOCIAL_SPY_DISABLED = new ConfigProperty<>("social-spy-disabled");
     public static final ConfigProperty<String> PLAYER_HAS_BLOCKED_YOU = new ConfigProperty<>("player-has-blocked-you");
     public static final ConfigProperty<String> CANNOT_MESSAGE_BLOCKED_PLAYER = new ConfigProperty<>("cannot-message-blocked-player");
-}
+    public static final ConfigProperty<String> PLAYER_TPA_ALREADY_SENT = new ConfigProperty<>("player-tpa-already-sent");
+    public static final ConfigProperty<String> PLAYER_TPA_SENT = new ConfigProperty<>("player-tpa-sent");
+    public static final ConfigProperty<String> PLAYER_TPA_RECEIVED = new ConfigProperty<>("player-tpa-received");
+    public static final ConfigProperty<String> PLAYER_TPA_TARGET_DISABLED = new ConfigProperty<>("player-tpa-target-disabled");
+    public static final ConfigProperty<String> PLAYER_TPA_DISABLED = new ConfigProperty<>("player-tpa-disabled");
+    public static final ConfigProperty<String> PLAYER_TPA_ENABLED = new ConfigProperty<>("player-tpa-enabled");
+    public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED = new ConfigProperty<>("player-tpa-accepted");
+    public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED_SENDER = new ConfigProperty<>("player-tpa-accepted-sender");
 
+}

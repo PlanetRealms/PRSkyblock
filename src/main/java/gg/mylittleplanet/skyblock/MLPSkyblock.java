@@ -62,6 +62,7 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfigManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -98,7 +99,9 @@ import org.reflections.util.ConfigurationBuilder;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
@@ -108,13 +111,13 @@ import java.util.stream.Collectors;
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
     private final TaskScheduler taskScheduler = new TaskScheduler();
-    private FileLoader fileLoader;
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
-    private final Set<ConfigPropertyClass> registeredConfigs = new HashSet<>();
+    private final Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs = new HashMap<>();
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
     private final MLPEconomy economy = new MLPEconomy();
     private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
+    private FileLoader fileLoader;
     private String serverId;
     private Gson gson;
     private MLPSounds sounds;
@@ -164,6 +167,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MomentumBoosterManager momentumBoosterManager;
     private KitConfigManager kitConfigManager;
     private MomentumBagManager momentumBagManager;
+    private PlayerTeleportManager playerTeleportManager;
 
     @Override
     public void onLoad() {
@@ -209,14 +213,11 @@ public final class MLPSkyblock extends JavaPlugin {
             return null;
         });
 
-        // FIXME remove (just for testing)
         new Test();
 
         new MLPPlaceholderHook().register();
 
         this.scheduleTasks();
-
-        // FIXME send help messages on incomplete commands
     }
 
     @Override
@@ -253,10 +254,13 @@ public final class MLPSkyblock extends JavaPlugin {
                 .filter(clazz -> !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers()) || !clazz.isRecord())
                 .collect(Collectors.toSet());
         configClasses.forEach(clazz ->
-                registeredConfigs.addAll(InitializeStatic.initializeAll(clazz).stream()
+                registeredConfigs.putAll(InitializeStatic.initializeAll(clazz).stream()
                         .filter(instance -> instance instanceof ConfigPropertyClass)
                         .map(instance -> (ConfigPropertyClass) instance)
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toMap(
+                                instance -> (Class<? extends ConfigPropertyClass>) instance.getClass(),
+                                instance -> instance
+                        ))
                 )
         );
     }
@@ -332,6 +336,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.momentumBoosterManager = new MomentumBoosterManager(this, dataSavingManager, gson);
         this.kitConfigManager = new KitConfigManager(this, dataSavingManager, gson);
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
+        this.playerTeleportManager = new PlayerTeleportManager(this);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

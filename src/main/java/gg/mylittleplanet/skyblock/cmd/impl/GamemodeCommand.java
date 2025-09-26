@@ -8,6 +8,8 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 @MLPCommand
 public class GamemodeCommand extends UsageCommandTree {
@@ -34,8 +36,12 @@ public class GamemodeCommand extends UsageCommandTree {
                     sounds.get("player-gamemode-set").play(sender);
                 })
                 .then(new PlayerArgument("player")
-                        .executesPlayer((sender, args) -> {
-                            final var target = args.getByClass(0, org.bukkit.entity.Player.class);
+                        .executes((sender, args) -> {
+                            final CommandSender cmdTarget = args.getOrDefaultUnchecked(0, sender);
+                            if (!(cmdTarget instanceof Player target)) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_COMMAND_ONLY.get()));
+                                return;
+                            }
                             final String cmd = args.fullInput().split(" ")[0].toLowerCase().substring(1); // remove leading /
                             switch (cmd) {
                                 case "gmc", "creative" -> target.setGameMode(org.bukkit.GameMode.CREATIVE);
@@ -56,7 +62,8 @@ public class GamemodeCommand extends UsageCommandTree {
                                     Placeholder.parsed("player", target.getName()),
                                     Placeholder.parsed("gamemode", target.getGameMode().name())
                             ));
-                            sounds.get("player-gamemode-set-sender").play(sender);
+                            if (sender instanceof Player player)
+                                sounds.get("player-gamemode-set-sender").play(player);
                         })
                 );
     }

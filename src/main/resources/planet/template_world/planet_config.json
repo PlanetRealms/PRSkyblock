@@ -6,7 +6,7 @@
     "maxPlanetPoints": 5
   },
   "bin": {
-    "yLevel": -30,
+    "yLevel": -60,
     "itemExpiryMillis": 60000
   },
   "upgrades": {

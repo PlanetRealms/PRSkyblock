@@ -7,9 +7,9 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
@@ -17,6 +17,7 @@ import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -38,20 +39,26 @@ public class TPOfflineCommand extends UsageCommandTree {
 
         this.withPermission("mlp.admin.command.tpoffline")
                 .withAliases("tpo")
-                .then(new KnownPlayerNameArgument("player")
+                .then(new KnownPlayerNameArgument("player", false)
                         .executesPlayer((sender, args) -> {
                             final String targetName = args.getUnchecked(0);
                             final UUID targetId = playerManager.getPlayerIdByName(targetName);
 
+                            if (Bukkit.getPlayer(targetId) != null || playerManager.getServerByPlayerId(targetId) != null) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPOFFLINE_ONLINE.get()));
+                                sounds.get("player-tpoffline-online").play(sender);
+                                return;
+                            }
+
                             taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final RemotePlayerData playerData = playerManager.getRemotePlayerData(targetId, true);
+                                final MLPPlayer playerData = playerManager.get(targetId, false);
                                 if (playerData == null) {
                                     sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLAYER.get()));
                                     sounds.get("unknown-player").play(sender);
                                     return;
                                 }
 
-                                final LocationData lastLoc = playerData.getLastLocation();
+                                final LocationData lastLoc = playerData.getLastSeenLocation();
                                 if (lastLoc == null) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLAYER_TPOFFLINE_NO_LOCATION.get(),
@@ -64,7 +71,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                 // this need to make sure that either the planet is loaded (locally or remotely)
                                 // or needs to preload the planet here
                                 if (planetWorldManager.isPlanetWorld(lastLoc.worldName())) {
-                                    final UUID planetId = playerData.getPlanetId();
+                                    final UUID planetId = playerManager.getPlanetIdForPlayer(targetId);
                                     if (planetManager.has(planetId)) {
                                         // planet is loaded here
                                         sender.teleportAsync(lastLoc.toBukkitLocation());
@@ -80,7 +87,6 @@ public class TPOfflineCommand extends UsageCommandTree {
                                         return;
                                     } else {
                                         // need to load it here
-                                        // FIXME this never shutdown the planet. I need some heartbeat system to unload unused planets
                                         planetManager.resolveLocalPlanetInstanceAsync(planetId)
                                                 .thenAccept(planetInstance -> {
                                                     if (planetInstance == null) {

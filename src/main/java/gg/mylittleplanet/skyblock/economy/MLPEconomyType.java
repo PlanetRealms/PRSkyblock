@@ -4,10 +4,11 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.economy.context.PaymentEconomyContext;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerCurrencyModifyEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -50,9 +51,8 @@ public enum MLPEconomyType {
         if (offline) {
             final String targetServer = playerManager.getServerByPlayerId(uuid);
             if (targetServer != null) {
-                final RemotePlayerManager remotePlayerManager = INSTANCE.getRemotePlayerManager();
-
-                remotePlayerManager.setCurrency(targetServer, uuid, this, context, value);
+                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, this, context, value), targetServer);
                 return true;
             }
         }

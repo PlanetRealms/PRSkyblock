@@ -28,7 +28,7 @@ public class FeedCommand extends UsageCommandTree {
                 })
                 .then(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.feed")
-                        .executesPlayer((sender, args) -> {
+                        .executes((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);
 
                             target.setFoodLevel(20);
@@ -44,7 +44,8 @@ public class FeedCommand extends UsageCommandTree {
                                     MLPMessages.PLAYER_FEED_SENDER.get(),
                                     Placeholder.parsed("player", target.getName())
                             ));
-                            sounds.get("player-feed-sender").play(sender);
+                            if (sender instanceof Player player)
+                                sounds.get("player-feed-sender").play(player);
                         })
                 );
     }

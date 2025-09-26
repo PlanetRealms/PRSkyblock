@@ -7,11 +7,9 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import java.io.File;
 
 public class PlayerVaultConfig extends ConfigPropertyClass {
-    public static PlayerVaultConfig INSTANCE;
 
     public PlayerVaultConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/vault/player_vault_config.yml")));
-        INSTANCE = this;
     }
 
     public static class GUI {

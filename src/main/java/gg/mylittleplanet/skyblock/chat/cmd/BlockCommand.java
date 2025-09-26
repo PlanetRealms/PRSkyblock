@@ -21,7 +21,7 @@ public class BlockCommand extends UsageCommandTree {
     public BlockCommand() {
         super("block");
         this.withAliases("ignore")
-                .then(new KnownPlayerNameArgument("player")
+                .then(new KnownPlayerNameArgument("player", true)
                         .executesPlayer(this::onBlock)
                 );
     }

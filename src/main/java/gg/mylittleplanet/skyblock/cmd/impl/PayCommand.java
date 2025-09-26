@@ -30,7 +30,7 @@ public class PayCommand extends UsageCommandTree {
     public PayCommand() {
         super("pay");
         this.thenNestedWithUsage(
-                new KnownPlayerNameArgument("player"),
+                new KnownPlayerNameArgument("player", false),
                 new FormattedLongArgument("money")
                         .executesPlayer(this::onPay)
         );

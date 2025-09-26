@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 @MLPCommand
@@ -35,8 +36,12 @@ public class FlyCommand extends UsageCommandTree {
                 })
                 .then(new PlayerArgument("player")
                         .withPermission("mlp.admin.command.fly")
-                        .executesPlayer((sender, args) -> {
-                            final var target = args.getByClass(0, Player.class);
+                        .executes((sender, args) -> {
+                            final CommandSender cmdTarget = args.getOrDefaultUnchecked(0, sender);
+                            if (!(cmdTarget instanceof Player target)) {
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_COMMAND_ONLY.get()));
+                                return;
+                            }
 
                             if (target.getAllowFlight()) {
                                 target.setAllowFlight(false);
@@ -52,7 +57,8 @@ public class FlyCommand extends UsageCommandTree {
                                         MLPMessages.PLAYER_FLY_OFF_SENDER.get(),
                                         Placeholder.parsed("player", target.getName())
                                 ));
-                                sounds.get("player-fly-off-sender").play(sender);
+                                if (sender instanceof Player player)
+                                    sounds.get("player-fly-off-sender").play(player);
                             } else {
                                 target.setAllowFlight(true);
                                 target.setFlying(true);
@@ -67,7 +73,8 @@ public class FlyCommand extends UsageCommandTree {
                                         MLPMessages.PLAYER_FLY_ON_SENDER.get(),
                                         Placeholder.parsed("player", target.getName())
                                 ));
-                                sounds.get("player-fly-on-sender").play(sender);
+                                if (sender instanceof Player player)
+                                    sounds.get("player-fly-on-sender").play(player);
                             }
                         })
                 );

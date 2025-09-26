@@ -14,11 +14,9 @@ import java.util.regex.Pattern;
  * This configuration file contains settings that apply to the chat system.
  */
 public class ChatConfig extends ConfigPropertyClass {
-    public static ChatConfig INSTANCE;
 
     public ChatConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "chat.yml")));
-        INSTANCE = this;
     }
 
     public static final ConfigProperty<String> CHAT_FORMAT = new ConfigProperty<>("chat-format");
