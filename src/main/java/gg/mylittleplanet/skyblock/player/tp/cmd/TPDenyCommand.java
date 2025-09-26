@@ -33,7 +33,7 @@ public class TPDenyCommand extends UsageCommandTree {
                         return;
                     }
 
-                    requests.forEach(teleportManager::denyRequest);
+                    requests.forEach(request -> teleportManager.denyRequest(sender, request));
 
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPA_DENY_ALL_TARGET.get()));
                     sounds.get("player-tpa-deny-all-target").play(sender);
@@ -42,7 +42,7 @@ public class TPDenyCommand extends UsageCommandTree {
                         .executesPlayer((sender, args) -> {
                             final TPRequest tpRequest = args.getUnchecked(0);
 
-                            teleportManager.denyRequest(tpRequest);
+                            teleportManager.denyRequest(sender, tpRequest);
 
                             final String senderName = playerManager.getPlayerNameById(tpRequest.senderId());
                             sender.sendMessage(ColorUtils.color(

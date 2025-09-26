@@ -242,4 +242,5 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_DENY_TARGET = new ConfigProperty<>("player-tpa-deny-target");
     public static final ConfigProperty<String> PLAYER_TPA_DENY_ALL_TARGET = new ConfigProperty<>("player-tpa-deny-all-target");
     public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER = new ConfigProperty<>("player-tpa-deny-sender");
+    public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-deny-sender-offline");
 }

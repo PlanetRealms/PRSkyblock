@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME add tpdeny command
 @RequiredArgsConstructor
 public class PlayerTeleportManager {
     private final MLPPlayerManager playerManager;
@@ -202,11 +201,14 @@ public class PlayerTeleportManager {
         return true;
     }
 
-    public boolean denyRequest(@NotNull TPRequest request) {
+    public boolean denyRequest(@NotNull Player target, @NotNull TPRequest request) {
         final UUID senderId = request.senderId();
         final String senderServer = playerManager.getServerByPlayerId(senderId);
         if (senderServer == null) {
-            // FIXME add msg and sound
+            target.sendMessage(ColorUtils.color(
+                    MLPMessages.PLAYER_TPA_DENY_SENDER_OFFLINE.get(),
+                    Placeholder.parsed("player", playerManager.getPlayerNameByIdSafe(senderId))
+            ));
             this.removeTPRequest(request);
             return true;
         }

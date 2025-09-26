@@ -94,6 +94,21 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
+     * Retrieves the player name by UUID from the BiMap.
+     * If not found, returns "N/A".
+     *
+     * @param playerId The UUID of the player.
+     * @return The player's name if found, or "N/A" if not found.
+     */
+    // FIXME use this everywhere to be safe
+    public @NotNull String getPlayerNameByIdSafe(@NotNull UUID playerId) {
+        final String name = this.getPlayerNameById(playerId);
+        if (name == null)
+            return "N/A";
+        return name;
+    }
+
+    /**
      * Retrieves the player ID by name from the BiMap.
      *
      * @param playerName The name of the player.

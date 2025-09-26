@@ -19,7 +19,8 @@ public class BackCommand extends UsageCommandTree {
         this.executesPlayer((sender, args) -> {
             final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
 
-            final long expiryMillis = 5 * 60 * 1000L; // 5 minutes
+            // FIXME make configurable
+            final long expiryMillis = 5 * 60 * 1000L;
             if (player.getLastDeathData() == null
                     || (player.getLastDeathData().deathTime() + expiryMillis < System.currentTimeMillis())) {
                 // FIXME add msg and sound

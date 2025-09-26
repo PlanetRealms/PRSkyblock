@@ -260,3 +260,5 @@ player-tpa-none-pending: "<red>You do not have any pending teleport requests fro
 player-tpa-deny-sender: "<green><player> has denied your teleport request."
 player-tpa-deny-target: "<green>You have denied <player>'s teleport request."
 player-tpa-deny-all-target: "<green>You have denied all pending teleport requests."
+player-tpa-deny-sender-offline: "<red><player> whom sent you the teleport request is no longer online."
+
