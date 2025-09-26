@@ -136,9 +136,9 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         final String message = event.getMessage();
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
-        final String sourcePlayer = this.playerManager.getPlayerNameById(event.getSourceId());
+        final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(event.getSourceId());
         final String sourceServer = event.getInstanceId();
-        final String targetPlayer = this.playerManager.getPlayerNameById(event.getTargetId());
+        final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(event.getTargetId());
         final String targetServer = event.getTargetServer();
 
         final Component spyFormat = ColorUtils.color(

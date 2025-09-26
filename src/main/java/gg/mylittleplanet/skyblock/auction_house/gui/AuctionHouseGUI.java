@@ -125,7 +125,7 @@ public class AuctionHouseGUI extends ChestGui {
         final List<Component> lore = ColorUtils.color(
                 AuctionHouseConfig.AUCTION_BUY_LORE.get(),
                 Placeholder.parsed("price", item.getFormattedPrice()),
-                Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : item.getSellerName()),
+                Placeholder.parsed("seller", item.getSellerName()),
                 Placeholder.parsed("expiry", item.getFormattedTimeRemaining())
         );
 

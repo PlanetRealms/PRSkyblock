@@ -43,7 +43,7 @@ public class TPDenyCommand extends UsageCommandTree {
 
                             tpRequestManager.denyRequest(sender, tpRequest);
 
-                            final String senderName = playerManager.getPlayerNameById(tpRequest.senderId());
+                            final String senderName = playerManager.getPlayerNameByIdSafe(tpRequest.senderId());
                             sender.sendMessage(ColorUtils.color(
                                     MLPMessages.PLAYER_TPA_DENY_TARGET.get(),
                                     Placeholder.parsed("player", senderName)

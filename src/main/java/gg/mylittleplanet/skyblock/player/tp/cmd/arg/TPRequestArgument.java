@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.player.tp.TPRequest;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
+import java.util.Objects;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -50,6 +51,7 @@ public class TPRequestArgument extends CustomArgument<TPRequest, String> {
             final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
             return tpRequestManager.getPendingRequests(player.getUniqueId()).stream()
                     .map(request -> INSTANCE.getPlayerManager().getPlayerNameById(request.senderId()))
+                    .filter(Objects::nonNull)
                     .toList();
         }));
     }

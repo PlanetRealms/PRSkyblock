@@ -40,7 +40,7 @@ public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePla
         // if the event it is not meant for this server, we just notify the members of the remote planet
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-            final String targetName = playerManager.getPlayerNameById(targetId);
+            final String targetName = playerManager.getPlayerNameByIdSafe(targetId);
             notifyEveryoneAboutPlayerKick(
                     planetId,
                     playerId,

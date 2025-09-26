@@ -76,7 +76,7 @@ public class PlayerTPRequestManager {
     private void sendRequestExpiredMessage(@NotNull UUID targetId, @NotNull UUID senderId) {
         if (Bukkit.getPlayer(targetId) != null) {
             final Player target = Bukkit.getPlayer(targetId);
-            final String senderName = playerManager.getPlayerNameById(senderId);
+            final String senderName = playerManager.getPlayerNameByIdSafe(senderId);
             target.sendMessage(ColorUtils.color(
                     MLPMessages.PLAYER_TPA_EXPIRED_TARGET.get(),
                     Placeholder.parsed("player", senderName)
@@ -86,7 +86,7 @@ public class PlayerTPRequestManager {
 
         if (Bukkit.getPlayer(senderId) != null) {
             final Player sender = Bukkit.getPlayer(senderId);
-            final String targetName = playerManager.getPlayerNameById(targetId);
+            final String targetName = playerManager.getPlayerNameByIdSafe(targetId);
             sender.sendMessage(ColorUtils.color(
                     MLPMessages.PLAYER_TPA_EXPIRED.get(),
                     Placeholder.parsed("player", targetName)
@@ -128,7 +128,7 @@ public class PlayerTPRequestManager {
         final UUID senderId = sender.getUniqueId();
         final TPRequest request = this.addTPRequest(senderId, targetId, type);
 
-        final String targetName = playerManager.getPlayerNameById(targetId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(targetId);
         sender.sendMessage(ColorUtils.color(
                 type.getRequestMessageSender().get(),
                 Placeholder.parsed("player", targetName)
@@ -150,7 +150,7 @@ public class PlayerTPRequestManager {
 
         final String senderServer = playerManager.getServerByPlayerId(senderId);
         if (senderServer == null) {
-            final String senderName = playerManager.getPlayerNameById(senderId);
+            final String senderName = playerManager.getPlayerNameByIdSafe(senderId);
             target.sendMessage(ColorUtils.color(
                     MLPMessages.PLAYER_TPA_SENDER_OFFLINE.get(),
                     Placeholder.parsed("player", senderName)
@@ -167,7 +167,7 @@ public class PlayerTPRequestManager {
         final var eventBus = INSTANCE.getRemoteEventBus();
         eventBus.post(event);
 
-        final String targetName = playerManager.getPlayerNameById(senderId);
+        final String targetName = playerManager.getPlayerNameByIdSafe(senderId);
         target.sendMessage(ColorUtils.color(
                 request.type().getAcceptedMessageTarget().get(),
                 Placeholder.parsed("player", targetName)
@@ -256,7 +256,7 @@ public class PlayerTPRequestManager {
         if (target == null) return;
 
         final UUID senderId = request.senderId();
-        final String senderName = playerManager.getPlayerNameById(senderId);
+        final String senderName = playerManager.getPlayerNameByIdSafe(senderId);
 
         target.sendMessage(ColorUtils.color(
                 request.type().getRequestMessageTarget().get(),
@@ -269,7 +269,7 @@ public class PlayerTPRequestManager {
         final Player sender = Bukkit.getPlayer(request.senderId());
         if (sender == null) return;
 
-        final String targetName = playerManager.getPlayerNameById(request.targetId());
+        final String targetName = playerManager.getPlayerNameByIdSafe(request.targetId());
         sender.sendMessage(ColorUtils.color(
                 request.type().getAcceptedMessageSender().get(),
                 Placeholder.parsed("player", targetName)
@@ -281,7 +281,7 @@ public class PlayerTPRequestManager {
         final Player sender = Bukkit.getPlayer(request.senderId());
         if (sender == null) return;
 
-        final String targetName = playerManager.getPlayerNameById(request.targetId());
+        final String targetName = playerManager.getPlayerNameByIdSafe(request.targetId());
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLAYER_TPA_DENY_SENDER.get(),
                 Placeholder.parsed("player", targetName)

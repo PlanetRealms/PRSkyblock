@@ -113,8 +113,8 @@ public class AuctionHistoryGUI extends ChestGui {
         final List<Component> lore = ColorUtils.color(
                 AuctionHouseConfig.AUCTION_HISTORY_LORE.get(),
                 Placeholder.parsed("price", item.getFormattedPrice()),
-                Placeholder.parsed("seller", item.getSellerName() == null ? "N/A" : item.getSellerName()),
-                Placeholder.parsed("buyer", item.getBuyerName() == null ? "N/A" : item.getBuyerName()),
+                Placeholder.parsed("seller", item.getSellerName()),
+                Placeholder.parsed("buyer", item.getBuyerName()),
                 Placeholder.parsed("time", item.getTimeSoldString()));
 
         return new GuiItem(new ItemBuilder(item.getItemStack()).appendLore(lore).build());

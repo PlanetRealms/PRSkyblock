@@ -73,7 +73,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
     }
 
     private void setOwnerPane() {
-        final String ownerName = PLAYER_MANAGER.getPlayerNameById(planetId);
+        final String ownerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(planetId);
@@ -106,7 +106,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
     }
 
     private GuiItem getMemberButton(UUID memberId, RemotePlanetMember member) {
-        final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
+        final String memberName = PLAYER_MANAGER.getPlayerNameByIdSafe(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(memberId);

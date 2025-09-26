@@ -80,8 +80,8 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
                                      @NotNull ConfigSound sound,
                                      @NotNull PlanetMemberSettingImpl setting,
                                      @NotNull String value) {
-        final String playerName = PLAYER_MANAGER.getPlayerNameById(playerId);
-        final String memberName = PLAYER_MANAGER.getPlayerNameById(memberId);
+        final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
+        final String memberName = PLAYER_MANAGER.getPlayerNameByIdSafe(memberId);
 
         members.stream()
                 .filter(member -> !member.equals(playerId) && !member.equals(memberId))

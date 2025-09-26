@@ -95,12 +95,12 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
 
                 setting.setNextValue();
 
-                final String ownerName = playerManager.getPlayerNameById(planetId);
+                final String ownerName = playerManager.getPlayerNameByIdSafe(planetId);
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_SETTING_CHANGED.get(),
                         Placeholder.parsed("setting", settingImpl.name()),
                         Placeholder.parsed("value", setting.getStringRepresentation()),
-                        Placeholder.parsed("planet_owner", ownerName != null ? ownerName : "N/A")
+                        Placeholder.parsed("planet_owner", ownerName)
                 ));
                 final ConfigSound sound = state.clickSound();
                 sound.play(clicker);

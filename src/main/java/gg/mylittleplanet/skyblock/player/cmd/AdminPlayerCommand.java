@@ -68,7 +68,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                         final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                         if (planetMembers != null) {
                                             planetManager.getPlanetMembers(targetId, false).forEach(memberId -> {
-                                                final String memberName = playerManager.getPlayerNameById(memberId);
+                                                final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
                                                 this.kickPlayer(sender, memberId, memberName);
                                             });
                                         }
