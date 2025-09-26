@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME add back command
+// FIXME add tpdeny command
 @RequiredArgsConstructor
 public class PlayerTeleportManager {
     private final MLPPlayerManager playerManager;
@@ -197,6 +197,33 @@ public class PlayerTeleportManager {
                 final String targetServer = playerManager.getServerByPlayerId(targetId);
                 remotePlayerManager.teleportToRemotePlayer(targetServer, senderId, targetId);
             }
+        }
+
+        return true;
+    }
+
+    public boolean denyRequest(@NotNull Player target, @NotNull TPRequest request) {
+        final UUID targetId = target.getUniqueId();
+        final UUID senderId = request.senderId();
+        final String senderServer = playerManager.getServerByPlayerId(senderId);
+        final String targetName = playerManager.getPlayerNameById(senderId);
+
+        if (INSTANCE.getServerId().equals(senderServer)) {
+            final Player sender = Bukkit.getPlayer(senderId);
+            if (sender != null) {
+                sender.sendMessage(ColorUtils.color(
+                        MLPMessages.PLAYER_TPA_DENY_SENDER.get(),
+                        Placeholder.parsed("player", target.getName())
+                ));
+                sounds.get("player-tpa-deny-sender").play(sender);
+            }
+        } else {
+            remotePlayerManager.sendMessageToRemotePlayer(senderServer, senderId,
+                    ColorUtils.color(
+                            MLPMessages.PLAYER_TPA_DENY_SENDER.get(),
+                            Placeholder.parsed("player", target.getName())
+                    ));
+            remotePlayerManager.playSoundOnRemotePlayer(senderServer, senderId, "player-tpa-deny-sender");
         }
 
         return true;
