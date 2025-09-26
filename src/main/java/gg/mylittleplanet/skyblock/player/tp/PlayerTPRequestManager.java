@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
-public class PlayerTeleportManager {
+public class PlayerTPRequestManager {
     private final MLPPlayerManager playerManager;
     private final RemotePlayerManager remotePlayerManager;
     private final MLPSounds sounds;
@@ -38,7 +38,7 @@ public class PlayerTeleportManager {
     // <targetId, <senderId, expiryTimestamp>>
     private final @NotNull Map<@NotNull UUID, @NotNull List<@NotNull TPRequest>> pendingRequests = new ConcurrentHashMap<>();
 
-    public PlayerTeleportManager(@NotNull MLPSkyblock mlpSkyblock) {
+    public PlayerTPRequestManager(@NotNull MLPSkyblock mlpSkyblock) {
         this.playerManager = mlpSkyblock.getPlayerManager();
         this.remotePlayerManager = mlpSkyblock.getRemotePlayerManager();
         this.sounds = mlpSkyblock.getSounds();
