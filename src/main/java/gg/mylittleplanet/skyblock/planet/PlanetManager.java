@@ -98,8 +98,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
             planetMembers = remotePlanetData.getMembersUUIDs(includeOwner);
         } else {
-            // FIXME figure out the caching better
-            final PlanetData planetData = plugin.getPlanetDataManager().get(planetId, true);
+            final PlanetData planetData = plugin.getPlanetDataManager().get(planetId, false);
 
             if (planetData == null)
                 return null;
@@ -293,7 +292,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 return newBalance;
             }
 
-            final PlanetData planetData = planetDataManager.get(planetId, true);
+            final PlanetData planetData = planetDataManager.get(planetId, false);
             planetData.setBankBalance(planetData.getBankBalance() + amount);
             return planetData.getBankBalance();
         });
