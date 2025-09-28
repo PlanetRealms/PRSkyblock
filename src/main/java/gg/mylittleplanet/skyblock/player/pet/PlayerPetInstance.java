@@ -51,7 +51,7 @@ public class PlayerPetInstance {
             if (skinId != null) {
                 final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(skinId);
                 if (petSkin != null)
-                    petInstance.setSkin(slot, petSkin.getSetDisplayItem(1));
+                    petInstance.setSkin(slot, petSkin.getItem(1));
             }
             petInstance.setSkin(slot, null);
         });

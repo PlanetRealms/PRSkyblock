@@ -127,7 +127,7 @@ public class PlayerLostItemsGUI extends ChestGui {
                         return;
                     }
 
-                    // delete setDisplayItem
+                    // delete item
                     if (event.isRightClick()) {
                         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
 
@@ -147,7 +147,7 @@ public class PlayerLostItemsGUI extends ChestGui {
                             return;
                         }
 
-                        // take setDisplayItem
+                        // take item
                         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
                             synchronized (mlpPlayer.getLostItemsLock()) {
                                 if (mlpPlayer.getLostItems().remove(lostItem)) {

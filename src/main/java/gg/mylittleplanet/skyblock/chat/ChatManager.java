@@ -45,7 +45,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         }
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (message.contains("[setDisplayItem]") && itemStack.getType().isAir()) {
+        if (message.contains("[item]") && itemStack.getType().isAir()) {
             player.sendMessage(ColorUtils.color(MLPMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
@@ -103,7 +103,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         }
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (message.contains("[setDisplayItem]") && itemStack.getType().isAir()) {
+        if (message.contains("[item]") && itemStack.getType().isAir()) {
             player.sendMessage(ColorUtils.color(MLPMessages.NO_ITEM_IN_HAND_CHAT.get()));
             return;
         }
@@ -203,7 +203,7 @@ public class ChatManager extends DataMapManager<UUID, UUID> {
         final Component name = itemStack.displayName();
 
         return Component.text(source)
-                .replaceText(text -> text.matchLiteral("[setDisplayItem]")
+                .replaceText(text -> text.matchLiteral("[item]")
                         .replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent()))
                 );
     }

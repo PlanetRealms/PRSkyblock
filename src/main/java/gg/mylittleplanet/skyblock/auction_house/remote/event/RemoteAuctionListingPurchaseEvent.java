@@ -7,8 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Event triggered when a remote setDisplayItem is purchased from the AuctionHouse.
- * This event is used to notify the remote server about the purchase of an setDisplayItem.
+ * Event triggered when a remote item is purchased from the AuctionHouse.
+ * This event is used to notify the remote server about the purchase of an item.
  */
 @Getter
 @RequiredArgsConstructor

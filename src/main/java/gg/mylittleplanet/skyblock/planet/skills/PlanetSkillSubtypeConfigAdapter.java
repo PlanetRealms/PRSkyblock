@@ -18,7 +18,7 @@ public class PlanetSkillSubtypeConfigAdapter implements JsonDeserializer<PlanetS
         final JsonObject object = jsonElement.getAsJsonObject();
 
         final int points = object.get("points").getAsInt();
-        final ConfigItemBuilder itemStack = context.deserialize(object.get("setDisplayItem"), ConfigItemBuilder.class);
+        final ConfigItemBuilder itemStack = context.deserialize(object.get("item"), ConfigItemBuilder.class);
         final PlanetSkillLevelManager levelManager = new PlanetSkillLevelManager() {
             @Override
             protected void fill() {

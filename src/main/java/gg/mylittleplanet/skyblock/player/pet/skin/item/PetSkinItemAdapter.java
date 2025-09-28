@@ -28,7 +28,7 @@ public class PetSkinItemAdapter implements JsonDeserializer<PetSkinItem> {
         if (tier == null)
             throw new IllegalArgumentException("Invalid tier name: " + tierName + " for pet skin: " + id);
 
-        final ConfigItemBuilder item = ctx.deserialize(jsonObject.get("setDisplayItem"), ConfigItemBuilder.class);
+        final ConfigItemBuilder item = ctx.deserialize(jsonObject.get("item"), ConfigItemBuilder.class);
 
         return new PetSkinItem(id, slot, tier, item);
     }

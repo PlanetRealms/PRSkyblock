@@ -5,7 +5,7 @@ gui:
     - ""
     - "<white>Expires in: <red><expiry_time>"
     - ""
-    - "<gray>Left-Click to take the setDisplayItem"
+    - "<gray>Left-Click to take the item"
     - "<gray>Right-Click to delete it"
   clear-button:
     material: "BARRIER"

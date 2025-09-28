@@ -74,7 +74,7 @@ gui-items:
     material: LIME_STAINED_GLASS_PANE
     display: "<green><bold>Confirm Listing"
     lore:
-      - "<gray>Click here to list this setDisplayItem for $<price>."
+      - "<gray>Click here to list this item for $<price>."
   cancel-listing:
     material: RED_STAINED_GLASS_PANE
     display: "<red><bold>Cancel Listing"
@@ -83,7 +83,7 @@ gui-items:
 
 auction-buy-lore:
   - "<gray>------------------"
-  - "<yellow><bold>Click setDisplayItem to buy!"
+  - "<yellow><bold>Click item to buy!"
   - ""
   - "<gold>Price: <yellow>$<price>"
   - "<gold>Seller: <yellow><seller>"
@@ -91,14 +91,14 @@ auction-buy-lore:
   - "<gray>------------------"
 auction-cancel-lore:
   - "<gray>------------------"
-  - "<red><bold>Click setDisplayItem to cancel auction."
+  - "<red><bold>Click item to cancel auction."
   - ""
   - "<gold>Price: <yellow><price>"
   - "<gold>Expire: <yellow><expiry>"
   - "<gray>------------------"
 auction-claim-lore:
   - "<gray>------------------"
-  - "<yellow><bold>Click setDisplayItem to claim!"
+  - "<yellow><bold>Click item to claim!"
   - "<gray>------------------"
 auction-history-lore:
   - "<gray>------------------"

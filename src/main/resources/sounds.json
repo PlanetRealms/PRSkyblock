@@ -664,6 +664,11 @@
     "volume": 1.0,
     "pitch": 1.2
   },
+  "player-pet-invalid-skin-item": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-spawner-broken": {
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,

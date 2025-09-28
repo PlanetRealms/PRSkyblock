@@ -32,7 +32,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
- * Listens for setDisplayItem drops and pickups on planets, managing items that fall below the bin level.
+ * Listens for item drops and pickups on planets, managing items that fall below the bin level.
  * Items that fall below the bin level are removed and added to the planet's binned items.
  */
 @MLPListener
@@ -86,7 +86,7 @@ public class PlanetBinListener implements Listener {
                         if (player != null && planetData.getMembersUUIDs(true).contains(playerUUID)) {
                             player.sendMessage(ColorUtils.color(
                                     MLPMessages.PLANET_BIN_NOTIFY.get(),
-                                    Placeholder.component("setDisplayItem", ItemStackUtils.getDisplayName(itemStack)
+                                    Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
                                             .hoverEvent(itemStack)
                                     ),
                                     Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))

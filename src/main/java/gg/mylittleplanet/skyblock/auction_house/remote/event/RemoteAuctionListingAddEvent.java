@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Event triggered when a remote setDisplayItem is added for the AuctionHouse.
+ * Event triggered when a remote item is added for the AuctionHouse.
  * This event is used to notify the remote server about the creation of a new AH listing.
  */
 @Getter

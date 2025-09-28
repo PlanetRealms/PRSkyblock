@@ -140,13 +140,13 @@ public class PlanetBinGUI extends ConfigChestGUI {
 
                     if (binnedItem.isExpired()) {
                         player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_EXPIRED.get()));
-                        SOUNDS.get("planet-bin-setDisplayItem-expired").play(player);
+                        SOUNDS.get("planet-bin-item-expired").play(player);
 
                         this.reloadGui();
                         return;
                     }
 
-                    // delete setDisplayItem
+                    // delete item
                     if (event.isRightClick()) {
                         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
 
@@ -159,7 +159,7 @@ public class PlanetBinGUI extends ConfigChestGUI {
                             }
 
                             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_DELETED.get()));
-                            SOUNDS.get("planet-bin-setDisplayItem-deleted").play(player);
+                            SOUNDS.get("planet-bin-item-deleted").play(player);
 
                             this.reloadGui();
                         }));
@@ -167,11 +167,11 @@ public class PlanetBinGUI extends ConfigChestGUI {
 
                         if (!InvUtils.canFit(player.getInventory(), binnedItem.itemStack())) {
                             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_INV_FULL.get()));
-                            SOUNDS.get("planet-bin-setDisplayItem-take-inv-full").play(player);
+                            SOUNDS.get("planet-bin-item-take-inv-full").play(player);
                             return;
                         }
 
-                        // take setDisplayItem
+                        // take item
                         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
                             synchronized (planetData.getBinnedItemsLock()) {
                                 if (planetData.getBinnedItems().remove(binnedItem)) {
@@ -181,7 +181,7 @@ public class PlanetBinGUI extends ConfigChestGUI {
 
                                     player.getInventory().addItem(binnedItem.itemStack());
                                     player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BIN_ITEM_TAKE_SUCCESS.get()));
-                                    SOUNDS.get("planet-bin-setDisplayItem-take-success").play(player);
+                                    SOUNDS.get("planet-bin-item-take-success").play(player);
                                 }
                             }
 

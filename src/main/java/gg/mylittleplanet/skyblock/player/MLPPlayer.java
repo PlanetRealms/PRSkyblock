@@ -212,7 +212,7 @@ public class MLPPlayer {
     /**
      * Adds items to the lost items list with an expiration time based on the configured expiration duration.
      *
-     * @param itemStacks The setDisplayItem stacks to add to the lost items list.
+     * @param itemStacks The item stacks to add to the lost items list.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      * @see #addLostItems(LostItem...)
      */
@@ -249,7 +249,7 @@ public class MLPPlayer {
             if (player != null) {
                 player.sendMessage(ColorUtils.color(
                         MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.get(),
-                        Placeholder.component("setDisplayItem", ItemStackUtils.getDisplayName(itemStack)
+                        Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
                                 .hoverEvent(itemStack)
                         ),
                         Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
@@ -262,14 +262,14 @@ public class MLPPlayer {
                             playerId,
                             MiniMessage.miniMessage().serialize(ColorUtils.color(
                                     MLPMessages.PLAYER_LOST_ITEMS_NOTIFY.get(),
-                                    Placeholder.component("setDisplayItem", ItemStackUtils.getDisplayName(itemStack)
+                                    Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
                                             .hoverEvent(itemStack)
                                     ),
                                     Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
                             )),
                             "player-lost-items-notify",
                             lostItem.expiration(),
-                            "player-lost-setDisplayItem-notify",
+                            "player-lost-item-notify",
                             Map.of()
                     )
             );

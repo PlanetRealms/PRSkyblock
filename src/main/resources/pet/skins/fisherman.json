@@ -1,6 +1,6 @@
 {
   "id": "fisherman",
-  "setDisplayItem": {
+  "item": {
     "material": "PAPER",
     "customModel": 1101,
     "display": "<color:#FF69B4>Fisherman Skin Set</color>",

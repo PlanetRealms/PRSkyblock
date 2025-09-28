@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Event triggered when a remote setDisplayItem expires for the AuctionHouse.
+ * Event triggered when a remote item expires for the AuctionHouse.
  * This event is used to notify the remote server about the expiration of an AH listing.
  */
 @Getter

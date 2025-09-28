@@ -31,7 +31,7 @@ public class RemoteAuctionListingPurchaseListener implements EventSubscriber<Rem
 
             seller.sendMessage(message);
 
-            INSTANCE.getSounds().get("auction-setDisplayItem-sold").play(seller);
+            INSTANCE.getSounds().get("auction-item-sold").play(seller);
         }
     }
 }

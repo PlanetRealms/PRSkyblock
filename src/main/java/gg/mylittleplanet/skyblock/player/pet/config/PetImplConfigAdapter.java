@@ -31,7 +31,7 @@ public class PetImplConfigAdapter implements JsonDeserializer<PetImplConfig> {
 
             final String model = typeObject.get("model").getAsString();
             final float typeChance = typeObject.get("chance").getAsFloat();
-            final ConfigItemBuilder item = ctx.deserialize(typeObject.get("setDisplayItem"), ConfigItemBuilder.class);
+            final ConfigItemBuilder item = ctx.deserialize(typeObject.get("item"), ConfigItemBuilder.class);
 
             final ConfigSound summonSound = typeObject.has("summonSound") ?
                     ctx.deserialize(typeObject.get("summonSound"), ConfigSound.class) :
