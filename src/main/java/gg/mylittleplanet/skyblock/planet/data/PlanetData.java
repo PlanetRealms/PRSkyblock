@@ -171,7 +171,7 @@ public class PlanetData {
 
     /**
      * Adds items to the binned items list with an expiration time based on the planet's bin configuration.
-     * @param itemStacks The item stacks to add to the bin.
+     * @param itemStacks The setDisplayItem stacks to add to the bin.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      * @see #addItemsToBin(BinnedItem...)
      */

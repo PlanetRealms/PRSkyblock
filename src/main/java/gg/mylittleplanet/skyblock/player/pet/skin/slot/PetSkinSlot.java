@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin;
+package gg.mylittleplanet.skyblock.player.pet.skin.slot;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

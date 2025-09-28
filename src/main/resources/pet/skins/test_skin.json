@@ -1,18 +1,36 @@
 {
-  "id": "test_skin",
-  "tier": "basic",
-  "slot": "HEAD",
-  "item": {
+  "id": "fisherman",
+  "setDisplayItem": {
     "material": "PAPER",
-    "customModel": 2001,
-    "display": "<color:#FF69B4>Test Skin</color>",
+    "customModel": 1101,
+    "display": "<color:#FF69B4>Fisherman Skin Set</color>",
     "lore": [
-      "<gray>A special test skin for pets.",
+      "<gray>A skin set featuring a fisherman outfit.",
       "",
-      "<white>Rarity: <green>Basic",
-      "<white>Type: <yellow>Head",
-      "",
-      "<gray>This is a test skin used for demonstration purposes."
+      "<gray>Includes:",
+      "<gray> - Hat",
+      "<gray> - Shirt",
+      "<gray> - Pants",
+      "<gray> - Boots",
+      ""
+    ]
+  },
+  "skinItems": {
+    "HEAD": [
+      {
+        "id": "fisherman_hat_basic",
+        "tier": "basic",
+        "item": {
+          "material": "PAPER",
+          "customModel": 1101,
+          "display": "<color:#FF69B4>Fisherman Hat</color>",
+          "lore": [
+            "<gray>Rarity: <color:#FF69B4>Basic</color>",
+            "",
+            "<gray>Part of the Fisherman Skin Set."
+          ]
+        }
+      }
     ]
   }
 }

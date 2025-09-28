@@ -30,6 +30,6 @@ public record PetImplTypeConfig(
     }
 
     public @NotNull String getDisplayName() {
-        return Objects.requireNonNull(item.getDisplay(), "Pet item display is null");
+        return Objects.requireNonNull(item.getDisplay(), "Pet setDisplayItem display is null");
     }
 }

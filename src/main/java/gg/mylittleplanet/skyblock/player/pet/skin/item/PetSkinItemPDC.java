@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin;
+package gg.mylittleplanet.skyblock.player.pet.skin.item;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -10,10 +10,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 @Getter
 @RequiredArgsConstructor
-public class PetSkinItemPDC implements IPDCKey {
-    public static final PetSkinItemPDC INSTANCE = new PetSkinItemPDC();
+public enum PetSkinItemPDC implements IPDCKey {
+    SKIN_SET("pet_skin_set"),
+    SKIN_ID("pet_skin_id");
 
     private final JavaPlugin instance = MLPSkyblock.INSTANCE;
-    private final String key = "pet_skin";
+    private final String key;
     private final PersistentDataType<?, ?> type = DataType.STRING;
 }

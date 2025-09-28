@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.entity.PetEntity;
 import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
+import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -51,7 +51,7 @@ public class PlayerPetInstance {
             if (skinId != null) {
                 final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(skinId);
                 if (petSkin != null)
-                    petInstance.setSkin(slot, petSkin.getItemStack(1));
+                    petInstance.setSkin(slot, petSkin.getSetDisplayItem(1));
             }
             petInstance.setSkin(slot, null);
         });

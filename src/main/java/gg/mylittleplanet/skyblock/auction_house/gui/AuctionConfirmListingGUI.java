@@ -80,7 +80,7 @@ public class AuctionConfirmListingGUI extends ChestGui {
                             MLPMessages.AUCTION_CREATED.get(),
                             Placeholder.parsed("price", priceFormatted)
                     ));
-                    this.sound.get("auction-item-added").play(player);
+                    this.sound.get("auction-setDisplayItem-added").play(player);
                 }));
 
         this.pane.bindItem('2', new GuiItem(

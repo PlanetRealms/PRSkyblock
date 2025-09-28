@@ -78,7 +78,7 @@ public class AdminPetCommand extends UsageCommandTree {
                                     final Player player = args.getUnchecked(1);
                                     final int amount = args.getOptionalByClass(2, int.class).orElse(1);
 
-                                    final ItemStack itemStack = petSkin.getItemStack(amount);
+                                    final ItemStack itemStack = petSkin.getSetDisplayItem(amount);
                                     if (!InvUtils.canFit(player.getInventory(), itemStack)) {
                                         sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
                                         return;

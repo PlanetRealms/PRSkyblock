@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
+import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import org.bukkit.Material;
 

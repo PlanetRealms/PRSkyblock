@@ -11,9 +11,9 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinItemPDC;
+import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItemPDC;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
+import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -76,7 +76,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                         MLPMessages.PLAYER_PET_SKIN_INVALID_REMOVE_ITEM.get(),
                         Placeholder.component("skin", ColorUtils.color(skin.getDisplayName()))
                 ));
-                sounds.get("player-pet-skin-invalid-remove-item").play(bukkitPlayer);
+                sounds.get("player-pet-skin-invalid-remove-setDisplayItem").play(bukkitPlayer);
                 this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
                 continue;
             }
@@ -109,7 +109,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
             final int itemIndex = this.getActualSlotFromLogicalIndex(mask, petSlot.getIndex());
 
             pet.getSkins().put(petSlot, skin.id());
-            this.updateSpawnedPet(petSlot, skin.getItemStack(1));
+            this.updateSpawnedPet(petSlot, skin.getSetDisplayItem(1));
 
             clicker.getInventory().removeItem(itemStack);
 
@@ -130,7 +130,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin) {
         return new GuiItem(
-                skin.item().clone()
+                skin.setDisplayItem().clone()
                         .builder()
                         .appendLore(ColorUtils.color(this.config.getItems().get("skin_applied").itemBuilder().getLore()))
                         .hideFlags()
@@ -139,8 +139,8 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();
 
-                    // remove the item from the slot
-                    final ItemStack itemStack = skin.getItemStack(1);
+                    // remove the setDisplayItem from the slot
+                    final ItemStack itemStack = skin.getSetDisplayItem(1);
                     pet.getSkins().remove(slot);
                     this.updateSpawnedPet(slot, itemStack);
 

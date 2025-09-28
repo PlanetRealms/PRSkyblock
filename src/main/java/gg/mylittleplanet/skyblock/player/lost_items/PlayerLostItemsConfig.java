@@ -18,11 +18,11 @@ public class PlayerLostItemsConfig extends ConfigPropertyClass {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
     }
 
-    public static final ConfigProperty<Integer> ITEM_EXPIRY_MILLIS = new ConfigProperty<>("item-expiry-millis");
+    public static final ConfigProperty<Integer> ITEM_EXPIRY_MILLIS = new ConfigProperty<>("setDisplayItem-expiry-millis");
 
     public static class GUI {
         public static final ConfigProperty<String> TITLE = new ConfigProperty<>("gui.title");
-        public static final ConfigProperty<List<String>> ITEM_APPEND_LORE = new ConfigProperty<>("gui.item-append-lore");
+        public static final ConfigProperty<List<String>> ITEM_APPEND_LORE = new ConfigProperty<>("gui.setDisplayItem-append-lore");
         public static final ConfigItemBuilderConfigProperty CLEAR_BUTTON = new ConfigItemBuilderConfigProperty("gui.clear-button");
         public static final ConfigItemBuilderConfigProperty NEXT_PAGE_BUTTON = new ConfigItemBuilderConfigProperty("gui.next-page-button");
         public static final ConfigItemBuilderConfigProperty PREVIOUS_PAGE_BUTTON = new ConfigItemBuilderConfigProperty("gui.previous-page-button");

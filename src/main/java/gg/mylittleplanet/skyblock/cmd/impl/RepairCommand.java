@@ -34,7 +34,7 @@ public class RepairCommand extends UsageCommandTree {
 
                             if (itemStack.isEmpty()) {
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
-                                sounds.get("player-repair-hand-no-item").play(sender);
+                                sounds.get("player-repair-hand-no-setDisplayItem").play(sender);
                                 return;
                             }
 
@@ -47,7 +47,7 @@ public class RepairCommand extends UsageCommandTree {
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
                     sounds.get("player-repair").play(sender);
                 })
-                .then(new MultiLiteralArgument("item", "hand", "all")
+                .then(new MultiLiteralArgument("setDisplayItem", "hand", "all")
                         .executesPlayer((sender, args) -> {
                             final String type = args.getOrDefaultUnchecked(0, "hand");
                             switch (type) {
@@ -58,7 +58,7 @@ public class RepairCommand extends UsageCommandTree {
 
                                     if (itemStack.isEmpty()) {
                                         sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
-                                        sounds.get("player-repair-hand-no-item").play(sender);
+                                        sounds.get("player-repair-hand-no-setDisplayItem").play(sender);
                                         return;
                                     }
 
@@ -73,7 +73,7 @@ public class RepairCommand extends UsageCommandTree {
                         })
                 )
                 .thenNestedWithUsage(
-                        new MultiLiteralArgument("item", "hand", "all"),
+                        new MultiLiteralArgument("setDisplayItem", "hand", "all"),
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.repair")
                                 .executes((sender, args) -> {
@@ -91,7 +91,7 @@ public class RepairCommand extends UsageCommandTree {
                                                         Placeholder.parsed("player", target.getName())
                                                 ));
                                                 if (sender instanceof Player player)
-                                                    sounds.get("player-repair-hand-target-no-item").play(player);
+                                                    sounds.get("player-repair-hand-target-no-setDisplayItem").play(player);
                                                 return;
                                             }
 

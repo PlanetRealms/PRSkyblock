@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 /**
- * Event triggered when an item is added from a remote server.
- * This event is used to notify the remote server that an item was added from a remote server in a trade.
+ * Event triggered when an setDisplayItem is added from a remote server.
+ * This event is used to notify the remote server that an setDisplayItem was added from a remote server in a trade.
  */
 @Getter
 @RequiredArgsConstructor

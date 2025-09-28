@@ -8,6 +8,6 @@ import org.jetbrains.annotations.Nullable;
 
 public record PlanetSettingState(
         @SerializedName("sound") @Nullable ConfigSound clickSound,
-        @SerializedName("item") @NotNull ConfigItemBuilder builder
+        @SerializedName("setDisplayItem") @NotNull ConfigItemBuilder builder
 ) {
 }

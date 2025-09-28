@@ -97,7 +97,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                             Placeholder.parsed("price", this.item.getFormattedPrice()),
                                             Placeholder.parsed("seller", item.getSellerName())
                                     ));
-                                    this.sound.get("auction-item-purchased").play(player);
+                                    this.sound.get("auction-setDisplayItem-purchased").play(player);
 
                                     final EconomyContext sellerContext = new EconomyContext(EconomyAction.AUCTION_HOUSE_SELL);
                                     economyType.deposit(sellerId, sellerContext, price);
@@ -108,7 +108,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                                             Placeholder.parsed("player", player.getName()),
                                             Placeholder.parsed("price", this.item.getFormattedPrice())
                                     );
-                                    final String sound = "auction-item-sold";
+                                    final String sound = "auction-setDisplayItem-sold";
                                     final Player seller = Bukkit.getPlayer(this.item.getSellerId());
 
                                     if (seller != null) {

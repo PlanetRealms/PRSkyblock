@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin;
+package gg.mylittleplanet.skyblock.player.pet.skin.tier;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.commons.data.DataSavingManager;

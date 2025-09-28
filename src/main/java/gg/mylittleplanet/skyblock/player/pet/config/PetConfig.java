@@ -21,10 +21,10 @@ public class PetConfig extends ConfigPropertyClass {
     }
 
     public static class Egg {
-        public static final ConfigProperty<BehaviourItem> ITEM = new ConfigProperty<>("egg.item", config ->
+        public static final ConfigProperty<BehaviourItem> ITEM = new ConfigProperty<>("egg.setDisplayItem", config ->
                 BehaviourItem.builder(
                                 "pet_egg",
-                                new ConfigItemBuilder(config.getConfigurationSection("egg.item"))
+                                new ConfigItemBuilder(config.getConfigurationSection("egg.setDisplayItem"))
                                         .builder()
                                         .pdcKey(PetEggItemPDC.INSTANCE, true)
                                         .build()
