@@ -39,13 +39,6 @@ public class TestCommand extends CommandAPICommand {
             //planetInstance.upgradeIslandSize(player).thenAccept(result -> System.out.println("Upgrade result: " + result));
 
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
-
-            final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player, PlayerPetFactory.getRandomPet());
-            petInstance.setSkin(PetSkinSlot.HEAD, new ItemBuilder(Material.PAPER)
-                    // FIXME change??
-                    .customModel(1103)
-                    .build()
-            );
 //            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
         });
     }
