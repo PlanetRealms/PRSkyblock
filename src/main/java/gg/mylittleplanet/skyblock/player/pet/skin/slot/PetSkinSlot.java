@@ -10,7 +10,7 @@ public enum PetSkinSlot {
     HEAD("skin_head", "Head"),
     TORSO("skin_torso", "Torso"),
     LEGS("skin_legs", "Legs"),
-    SHOES("skin_shoes", "Shoes"),;
+    SHOES("skin_shoes", "Shoes");
 
     private final @NotNull String boneName;
     private final @NotNull String displayName;
