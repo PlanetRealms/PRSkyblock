@@ -441,10 +441,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoes1_basic"
+          "itemsAdder": "pet_skin_fisherman_shoe1_basic"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoes2_basic"
+          "itemsAdder": "pet_skin_fisherman_shoe2_basic"
         }
       }
     },
@@ -463,10 +463,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoes1_uncommon"
+          "itemsAdder": "pet_skin_fisherman_shoe1_uncommon"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoes2_uncommon"
+          "itemsAdder": "pet_skin_fisherman_shoe2_uncommon"
         }
       }
     },
@@ -485,10 +485,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoes1_rare"
+          "itemsAdder": "pet_skin_fisherman_shoe1_rare"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoes2_rare"
+          "itemsAdder": "pet_skin_fisherman_shoe2_rare"
         }
       }
     },
@@ -507,10 +507,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoes1_epic"
+          "itemsAdder": "pet_skin_fisherman_shoe1_epic"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoes2_epic"
+          "itemsAdder": "pet_skin_fisherman_shoe2_epic"
         }
       }
     },
@@ -529,10 +529,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoes1_exotic"
+          "itemsAdder": "pet_skin_fisherman_shoe1_exotic"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoes2_exotic"
+          "itemsAdder": "pet_skin_fisherman_shoe2_exotic"
         }
       }
     },
@@ -551,10 +551,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoes1_demon"
+          "itemsAdder": "pet_skin_fisherman_shoe1_demon"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoes2_demon"
+          "itemsAdder": "pet_skin_fisherman_shoe2_demon"
         }
       }
     }

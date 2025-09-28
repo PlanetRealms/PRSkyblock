@@ -137,6 +137,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_PET_SKIN_EQUIPPED = new ConfigProperty<>("player-pet-skin-equipped");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_UNEQUIPPED = new ConfigProperty<>("player-pet-skin-unequipped");
     public static final ConfigProperty<String> PLAYER_PET_INVALID_SKIN_ITEM = new ConfigProperty<>("player-pet-invalid-skin-for-type");
+    public static final ConfigProperty<String> PLAYER_PET_SKIN_INVENTORY_FULL = new ConfigProperty<>("player-pet-skin-inventory-full");
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>("player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>("player-no-homes");
     public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>("player-home-not-found");

@@ -17,6 +17,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
@@ -163,12 +164,18 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     event.setCancelled(true);
                     final HumanEntity clicker = event.getWhoClicked();
 
-                    // remove the item from the slot
                     final ItemStack itemStack = skinItem.getItemStack(skin, 1);
+
+                    if (!InvUtils.canFit(clicker.getInventory(), itemStack)) {
+                        clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SKIN_INVENTORY_FULL.get()));
+                        sounds.get("player-pet-skin-inventory-full").play(clicker);
+                        return;
+                    }
+
+                    // remove the item from the slot
                     pet.getSkins().remove(slot);
                     this.updateSpawnedPet(slot, null);
 
-                    // FIXME CHECK FOR FULL INV?
                     clicker.getInventory().addItem(itemStack);
 
                     pane.clear();

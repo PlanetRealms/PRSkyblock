@@ -136,6 +136,7 @@ player-pet-skin-invalid-remove-item: "<red>Pet skin has been removed from the se
 player-pet-skin-equipped: "<green>You have successfully equipped the <skin> skin for <pet_display>!"
 player-pet-skin-unequipped: "<green>You have successfully unequipped the skin for <pet_display>!"
 player-pet-invalid-skin-item: "<red><skin_item> is not a valid skin item for <skin>"
+player-pet-skin-inventory-full: "<red>Your inventory is full! Please make sure to have an empty slot before taking out the pet skin item."
 
 player-home-set: "<green>Created a new home named <home_name> at <x> <y> <z>! You can now teleport to this home using the /home <home_name> command."
 player-no-homes: "<red>You do not have any homes set! Please create a home first using the /sethome <home_name> command."
