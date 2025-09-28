@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.item;
 
+import com.google.common.reflect.TypeToken;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
@@ -12,6 +13,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 
 import java.lang.reflect.Type;
+import java.util.Map;
 
 @MLPJsonAdapter(PetSkinItem.class)
 public class PetSkinItemAdapter implements JsonDeserializer<PetSkinItem> {
@@ -28,8 +30,10 @@ public class PetSkinItemAdapter implements JsonDeserializer<PetSkinItem> {
         if (tier == null)
             throw new IllegalArgumentException("Invalid tier name: " + tierName + " for pet skin: " + id);
 
-        final ConfigItemBuilder item = ctx.deserialize(jsonObject.get("item"), ConfigItemBuilder.class);
+        final ConfigItemBuilder displayItem = ctx.deserialize(jsonObject.get("displayItem"), ConfigItemBuilder.class);
+        final Map<String, ConfigItemBuilder> items = ctx.deserialize(jsonObject.get("items"), new TypeToken<Map<String, ConfigItemBuilder>>() {
+        }.getType());
 
-        return new PetSkinItem(id, slot, tier, item);
+        return new PetSkinItem(id, slot, tier, displayItem, items);
     }
 }

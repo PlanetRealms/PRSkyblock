@@ -65,7 +65,7 @@ public class PlayerPetInstance {
                 if (petSkinItem == null) return;
 
                 System.out.println("SET APPLIED SKIN " + petSkin.id() + " - " + petSkinItem.id() + " TO " + slot.name());
-                this.setSkin(slot, petSkinItem.getItemStack(petSkin, 1));
+                this.setSkin(slot, petSkinItem);
                 return;
             }
 
@@ -81,18 +81,23 @@ public class PlayerPetInstance {
         player.setSpawnedPet(null);
     }
 
-    public void setSkin(@NotNull PetSkinSlot skin, @Nullable ItemStack skinItem) {
-        final HeldItem.ItemStackSupplier provider = new HeldItem.StaticItemStackSupplier(
-                skinItem == null
-                        ? new ItemStack(org.bukkit.Material.AIR)
-                        : skinItem
-        );
+    public void setSkin(@NotNull PetSkinSlot skin, @Nullable PetSkinItem skinItem) {
 
-        this.activeModel.getBone(skin.getBoneName())
-                .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
-                .ifPresentOrElse(heldItem -> {
-                    System.out.println("PROVIDER SET FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null"));
-                    heldItem.setItemProvider(provider);
-                }, () -> System.out.println("NOT PRESENT FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null")));
+        for (String boneName : skin.getBoneNames()) {
+            this.activeModel.getBone(boneName)
+                    .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
+                    .ifPresentOrElse(heldItem -> {
+                        final HeldItem.ItemStackSupplier provider = new HeldItem.StaticItemStackSupplier(
+                                skinItem == null
+                                        ? new ItemStack(org.bukkit.Material.AIR)
+                                        : skinItem.items().containsKey(boneName)
+                                        ? skinItem.items().get(boneName).build()
+                                        : null
+                        );
+
+                        System.out.println("PROVIDER SET FOR " + skin.name() + " - " + boneName);
+                        heldItem.setItemProvider(provider);
+                    }, () -> System.out.println("NOT PRESENT FOR " + skin.name() + " - " + boneName));
+        }
     }
 }

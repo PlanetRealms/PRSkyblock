@@ -122,7 +122,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
             final int itemIndex = this.getActualSlotFromLogicalIndex(mask, petSlot.getIndex());
 
             pet.getSkins().put(petSlot, new SelectedPetSkin(skinId, skinItemId));
-            this.updateSpawnedPet(petSlot, skinItem.getItemStack(skin, 1));
+            this.updateSpawnedPet(petSlot, skinItem);
 
             clicker.getInventory().removeItem(itemStack);
 
@@ -154,7 +154,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin, @NotNull PetSkinItem skinItem) {
         return new GuiItem(
-                skinItem.item().clone()
+                skinItem.displayItem().clone()
                         .builder()
                         .appendLore(ColorUtils.color(this.config.getItems().get("skin_applied").itemBuilder().getLore()))
                         .hideFlags()
@@ -193,8 +193,8 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         );
     }
 
-    private void updateSpawnedPet(@NotNull PetSkinSlot slot, @Nullable ItemStack itemStack) {
+    private void updateSpawnedPet(@NotNull PetSkinSlot slot, @Nullable PetSkinItem petSkinItem) {
         if (player.getSpawnedPet() != null && player.getSpawnedPet().getPlayerPet().equals(pet))
-            player.getSpawnedPet().setSkin(slot, itemStack);
+            player.getSpawnedPet().setSkin(slot, petSkinItem);
     }
 }

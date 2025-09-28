@@ -14,19 +14,22 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
+
 public record PetSkinItem(
         @NotNull String id,
         @NotNull PetSkinSlot slot,
         @NotNull PetSkinTier tier,
-        @NotNull ConfigItemBuilder item
+        @NotNull ConfigItemBuilder displayItem,
+        @NotNull Map<@NotNull String, @NotNull ConfigItemBuilder> items
 ) {
 
     public @NotNull String getDisplayName() {
-        return item.getDisplay();
+        return displayItem.getDisplay();
     }
 
     public @NotNull ItemStack getItemStack(@NotNull PetSkin petSkin, int amount) {
-        return item.builder()
+        return displayItem.builder()
                 .pdcKey(PDC.SKIN_ID, petSkin.id())
                 .pdcKey(PDC.SKIN_ITEM_ID, id)
                 .amount(amount)
