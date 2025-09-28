@@ -10,6 +10,8 @@ import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PetSkinItemArgument extends CustomArgument<PetSkinItem, String> {
@@ -18,7 +20,7 @@ public class PetSkinItemArgument extends CustomArgument<PetSkinItem, String> {
         super(new StringArgument("item"), info -> {
             final PetSkin petSkin = info.previousArgs().getUnchecked(info.previousArgs().count() - 1);
             final String skinItemId = info.input();
-            final PetSkinItem skinItem = petSkin.getItem(skinItemId);
+            final PetSkinItem skinItem = petSkin.getSkinItem(skinItemId);
             if (skinItem == null) {
                 if (info.sender() instanceof Player player)
                     INSTANCE.getSounds().get("player-pet-invalid-skin-item").play(player);
@@ -31,8 +33,12 @@ public class PetSkinItemArgument extends CustomArgument<PetSkinItem, String> {
             return skinItem;
         });
 
-        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                INSTANCE.getPetSkinManager().getKeys()
-        ));
+        this.replaceSuggestions(ArgumentSuggestions.stringCollection(info -> {
+            final PetSkin petSkin = info.previousArgs().getUnchecked(info.previousArgs().count() - 1);
+            if (petSkin == null) return List.of();
+            return petSkin.skinItems().stream()
+                    .map(PetSkinItem::id)
+                    .toList();
+        }));
     }
 }

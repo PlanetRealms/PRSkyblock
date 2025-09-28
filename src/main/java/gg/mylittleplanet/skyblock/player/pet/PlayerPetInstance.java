@@ -10,6 +10,8 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.entity.PetEntity;
 import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -47,11 +49,15 @@ public class PlayerPetInstance {
         player.setSpawnedPet(petInstance);
 
         Arrays.stream(PetSkinSlot.values()).forEach(slot -> {
-            final String skinId = pet.getSkins().get(slot);
-            if (skinId != null) {
-                final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(skinId);
-                if (petSkin != null)
-                    petInstance.setSkin(slot, petSkin.getItem(1));
+            final SelectedPetSkin selectedPetSkin = pet.getSkins().get(slot);
+            if (selectedPetSkin != null) {
+                final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(selectedPetSkin.skinId());
+                if (petSkin == null) return;
+
+                final PetSkinItem petSkinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
+                if (petSkinItem == null) return;
+
+                petInstance.setSkin(slot, petSkinItem.getItemStack(petSkin, 1));
             }
             petInstance.setSkin(slot, null);
         });
@@ -77,5 +83,9 @@ public class PlayerPetInstance {
                     System.out.println("PROVIDER SET FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null"));
                     heldItem.setItemProvider(provider);
                 }, () -> System.out.println("NOT PRESENT FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null")));
+
+        for (PetSkinSlot slot : PetSkinSlot.values()) {
+            System.out.println("EQUIPMENT = " + slot.name() + " - " + this.mob.getEquipment().getItem(slot.getEquipmentSlot()));
+        }
     }
 }

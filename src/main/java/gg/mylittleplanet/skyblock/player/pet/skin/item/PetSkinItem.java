@@ -28,7 +28,7 @@ public record PetSkinItem(
     public @NotNull ItemStack getItemStack(@NotNull PetSkin petSkin, int amount) {
         return item.builder()
                 .pdcKey(PDC.SKIN_ID, petSkin.id())
-                .pdcKey(PDC.SKIN_ID, id)
+                .pdcKey(PDC.SKIN_ITEM_ID, id)
                 .amount(amount)
                 .build();
     }

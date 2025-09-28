@@ -11,8 +11,9 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
+import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -21,6 +22,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,46 +63,51 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
             final PetSkinSlot slot = slots[i];
             final int index = this.getActualSlotFromLogicalIndex(mask, i);
 
-            final String skinId = this.pet.getSkins().get(slot);
-            if (skinId == null) {
+            final SelectedPetSkin selectedSkin = this.pet.getSkins().get(slot);
+            if (selectedSkin == null) {
                 this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
                 continue;
             }
 
-            final PetSkin skin = this.petSkinManager.get(skinId);
+            final PetSkin skin = this.petSkinManager.get(selectedSkin.skinId());
             if (skin == null) {
-                // skin doesn't exist, remove it from the pet
-                this.pet.getSkins().remove(slot);
-                final Player bukkitPlayer = player.getOnlinePlayer();
-                bukkitPlayer.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_PET_SKIN_INVALID_REMOVE_ITEM.get(),
-                        Placeholder.component("skin", ColorUtils.color(skin.getDisplayName()))
-                ));
-                sounds.get("player-pet-skin-invalid-remove-item").play(bukkitPlayer);
-                this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
+                this.handleInvalidSkinRemoval(slot, index);
                 continue;
             }
 
-            this.pane.addItem(this.getSkinAppliedButton(slot, skin), Slot.fromIndex(index));
+            final PetSkinItem skinItem = skin.getSkinItem(selectedSkin.skinItemId());
+            if (skinItem == null) {
+                this.handleInvalidSkinRemoval(slot, index);
+                continue;
+            }
+
+            this.pane.addItem(this.getSkinAppliedButton(slot, skin, skinItem), Slot.fromIndex(index));
         }
 
         this.addPane(pane);
 
         this.setOnBottomClick(event -> {
+            System.out.println("EVENT");
             event.setCancelled(true);
             final HumanEntity clicker = event.getWhoClicked();
             final ItemStack itemStack = event.getCurrentItem();
+            if (itemStack == null) return;
 
-            if (!PetSkinItem.PDC.SKIN_ID.has(itemStack.getItemMeta())) return;
-            final String skinId = PetSkinItem.PDC.SKIN_ID.getString(itemStack.getItemMeta());
+            final ItemMeta itemMeta = itemStack.getItemMeta();
+            if (!PetSkinItem.PDC.SKIN_ID.has(itemMeta)) return;
+
+            final String skinId = PetSkinItem.PDC.SKIN_ID.getString(itemMeta);
+            if (skinId == null) return;
+
             final PetSkin skin = this.petSkinManager.get(skinId);
             if (skin == null) return;
-            final String skinItemId = PetSkinItem.PDC.SKIN_ITEM_ID.getString(itemStack.getItemMeta());
-            final PetSkinItem skinItem = skin.skinItems().stream()
-                    .filter(si -> si.id().equals(skinItemId))
-                    .findFirst()
-                    .orElse(null);
+
+            final String skinItemId = PetSkinItem.PDC.SKIN_ITEM_ID.getString(itemMeta);
+            if (skinItemId == null) return;
+
+            final PetSkinItem skinItem = skin.getSkinItem(skinItemId);
             if (skinItem == null) return;
+
             final PetSkinSlot petSlot = skinItem.slot();
 
             if (pet.getSkins().containsKey(petSlot)) {
@@ -114,12 +121,12 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
             final int itemIndex = this.getActualSlotFromLogicalIndex(mask, petSlot.getIndex());
 
-            pet.getSkins().put(petSlot, skin.id());
-            this.updateSpawnedPet(petSlot, skin.getItem(1));
+            pet.getSkins().put(petSlot, new SelectedPetSkin(skinId, skinItemId));
+            this.updateSpawnedPet(petSlot, skinItem.getItemStack(skin, 1));
 
             clicker.getInventory().removeItem(itemStack);
 
-            pane.addItem(this.getSkinAppliedButton(petSlot, skin), Slot.fromIndex(itemIndex));
+            pane.addItem(this.getSkinAppliedButton(petSlot, skin, skinItem), Slot.fromIndex(itemIndex));
             this.update();
 
             clicker.sendMessage(ColorUtils.color(
@@ -134,7 +141,18 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         });
     }
 
-    private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin) {
+    private void handleInvalidSkinRemoval(@NotNull PetSkinSlot slot, int index) {
+        // skin doesn't exist, remove it from the pet
+        this.pet.getSkins().remove(slot);
+        final Player bukkitPlayer = player.getOnlinePlayer();
+        bukkitPlayer.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_PET_SKIN_INVALID_REMOVE_ITEM.get()
+        ));
+        sounds.get("player-pet-skin-invalid-remove-item").play(bukkitPlayer);
+        this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
+    }
+
+    private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin, @NotNull PetSkinItem skinItem) {
         return new GuiItem(
                 skin.item().clone()
                         .builder()
@@ -146,10 +164,11 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     final HumanEntity clicker = event.getWhoClicked();
 
                     // remove the item from the slot
-                    final ItemStack itemStack = skin.getItem(1);
+                    final ItemStack itemStack = skinItem.getItemStack(skin, 1);
                     pet.getSkins().remove(slot);
-                    this.updateSpawnedPet(slot, itemStack);
+                    this.updateSpawnedPet(slot, null);
 
+                    // FIXME CHECK FOR FULL INV?
                     clicker.getInventory().addItem(itemStack);
 
                     pane.clear();
