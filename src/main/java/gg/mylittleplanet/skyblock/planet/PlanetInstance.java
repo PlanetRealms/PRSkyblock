@@ -11,7 +11,6 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
@@ -25,6 +24,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConf
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -237,9 +237,18 @@ public class PlanetInstance {
         this.playerOwnedBlocks.remove(block);
     }
 
-    public boolean isActive() {
-        // not sure whether to also check for just active members
-        // and even if they are in a different world show it as active
-        return this.getWorldInstance().getBukkitWorld().getPlayerCount() > 0;
+    public boolean isPlanetActive() {
+        return !this.getOnlineMembers(true).isEmpty();
+    }
+
+    /**
+     * Checks if the planet is active, excluding a specific player by their UUID.
+     *
+     * @param excludePlayerId The UUID of the player to exclude from the check.
+     * @return true if there are other online members on the planet, false otherwise.
+     */
+    public boolean isPlanetActive(@NotNull UUID excludePlayerId) {
+        return this.getOnlineMembers(true).stream()
+                .anyMatch(player -> !player.getUniqueId().equals(excludePlayerId));
     }
 }

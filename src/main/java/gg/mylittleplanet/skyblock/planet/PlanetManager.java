@@ -55,7 +55,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, ctx ->
                 this.getMap().entrySet().stream()
                         // only check inactive planets
-                        .filter(entry -> !entry.getValue().isActive())
+                        .filter(entry -> !entry.getValue().isPlanetActive())
                         // wait 20 seconds before checking activity
                         .filter(entry -> entry.getValue().getInitTime() + 20_000 < System.currentTimeMillis())
                         .forEach(entry -> {
@@ -265,7 +265,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            if (planetInstance.isActive())
+            if (!planetInstance.isPlanetActive(playerId))
                 this.shutdownPlanet(planetInstance);
         }
     }
