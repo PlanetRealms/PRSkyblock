@@ -30,6 +30,351 @@
           "<gray>Part of the Fisherman Skin Set."
         ]
       }
+    },
+    {
+      "id": "fisherman_hat_uncommon",
+      "slot": "HEAD",
+      "tier": "uncommon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1102,
+        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_hat_rare",
+      "slot": "HEAD",
+      "tier": "rare",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1103,
+        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_hat_epic",
+      "slot": "HEAD",
+      "tier": "epic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1104,
+        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_hat_exotic",
+      "slot": "HEAD",
+      "tier": "exotic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1105,
+        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_hat_demon",
+      "slot": "HEAD",
+      "tier": "demon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1106,
+        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_shirt_basic",
+      "slot": "TORSO",
+      "tier": "basic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1111,
+        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_shirt_uncommon",
+      "slot": "TORSO",
+      "tier": "uncommon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1112,
+        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_shirt_rare",
+      "slot": "TORSO",
+      "tier": "rare",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1113,
+        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_shirt_epic",
+      "slot": "TORSO",
+      "tier": "epic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1114,
+        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_shirt_exotic",
+      "slot": "TORSO",
+      "tier": "exotic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1115,
+        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_shirt_demon",
+      "slot": "TORSO",
+      "tier": "demon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1116,
+        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_pants_basic",
+      "slot": "LEGS",
+      "tier": "basic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1121,
+        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_pants_uncommon",
+      "slot": "LEGS",
+      "tier": "uncommon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1122,
+        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_pants_rare",
+      "slot": "LEGS",
+      "tier": "rare",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1123,
+        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_pants_epic",
+      "slot": "LEGS",
+      "tier": "epic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1124,
+        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_pants_exotic",
+      "slot": "LEGS",
+      "tier": "exotic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1125,
+        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_pants_demon",
+      "slot": "LEGS",
+      "tier": "demon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1126,
+        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_boots_basic",
+      "slot": "SHOES",
+      "tier": "basic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1131,
+        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_boots_uncommon",
+      "slot": "SHOES",
+      "tier": "uncommon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1132,
+        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_boots_rare",
+      "slot": "SHOES",
+      "tier": "rare",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1133,
+        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_boots_epic",
+      "slot": "SHOES",
+      "tier": "epic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1134,
+        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_boots_exotic",
+      "slot": "SHOES",
+      "tier": "exotic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1135,
+        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
+    },
+    {
+      "id": "fisherman_boots_demon",
+      "slot": "SHOES",
+      "tier": "demon",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1136,
+        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      }
     }
   ]
 }

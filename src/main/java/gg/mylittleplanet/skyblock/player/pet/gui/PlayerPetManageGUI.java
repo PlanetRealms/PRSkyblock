@@ -131,7 +131,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
             clicker.sendMessage(ColorUtils.color(
                     MLPMessages.PLAYER_PET_SKIN_EQUIPPED.get(),
-                    Placeholder.component("skin", ColorUtils.color(skin.getDisplayName())),
+                    Placeholder.component("skin", ColorUtils.color(skinItem.getDisplayName())),
                     Placeholder.parsed("slot", petSlot.getDisplayName()),
                     Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
             ));
@@ -154,7 +154,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin, @NotNull PetSkinItem skinItem) {
         return new GuiItem(
-                skin.item().clone()
+                skinItem.item().clone()
                         .builder()
                         .appendLore(ColorUtils.color(this.config.getItems().get("skin_applied").itemBuilder().getLore()))
                         .hideFlags()
@@ -177,7 +177,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.PLAYER_PET_SKIN_UNEQUIPPED.get(),
-                            Placeholder.component("skin", ColorUtils.color(skin.getDisplayName())),
+                            Placeholder.component("skin", ColorUtils.color(skinItem.getDisplayName())),
                             Placeholder.parsed("slot", slot.getDisplayName()),
                             Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                     ));

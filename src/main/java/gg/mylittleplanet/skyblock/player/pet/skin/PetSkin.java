@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.player.pet.skin;
 
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,15 +19,4 @@ public record PetSkin(
                 .findFirst()
                 .orElse(null);
     }
-
-    public @NotNull ItemStack getItem(int amount) {
-        return item.builder()
-                .amount(amount)
-                .build();
-    }
-
-    public @NotNull String getDisplayName() {
-        return item.getDisplay();
-    }
-
 }
