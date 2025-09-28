@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTier;
 import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -19,13 +20,16 @@ public class PetSkinItemAdapter implements JsonDeserializer<PetSkinItem> {
         final JsonObject jsonObject = jsonElement.getAsJsonObject();
 
         final String id = jsonObject.get("id").getAsString();
+        final PetSkinSlot slot = ctx.deserialize(jsonObject.get("slot"), PetSkinSlot.class);
+
         final PetSkinTierManager tierManager = MLPSkyblock.INSTANCE.getPetSkinTierManager();
         final String tierName = jsonObject.get("tier").getAsString();
         final PetSkinTier tier = tierManager.get(tierName);
         if (tier == null)
             throw new IllegalArgumentException("Invalid tier name: " + tierName + " for pet skin: " + id);
+
         final ConfigItemBuilder item = ctx.deserialize(jsonObject.get("setDisplayItem"), ConfigItemBuilder.class);
 
-        return new PetSkinItem(id, tier, item);
+        return new PetSkinItem(id, slot, tier, item);
     }
 }

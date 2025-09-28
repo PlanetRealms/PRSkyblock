@@ -15,22 +15,21 @@
       ""
     ]
   },
-  "skinItems": {
-    "HEAD": [
-      {
-        "id": "fisherman_hat_basic",
-        "tier": "basic",
-        "item": {
-          "material": "PAPER",
-          "customModel": 1101,
-          "display": "<color:#FF69B4>Fisherman Hat</color>",
-          "lore": [
-            "<gray>Rarity: <color:#FF69B4>Basic</color>",
-            "",
-            "<gray>Part of the Fisherman Skin Set."
-          ]
-        }
+  "skinItems": [
+    {
+      "id": "fisherman_hat_basic",
+      "slot": "HEAD",
+      "tier": "basic",
+      "item": {
+        "material": "PAPER",
+        "customModel": 1101,
+        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

@@ -11,8 +11,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 @Getter
 @RequiredArgsConstructor
 public enum PetSkinItemPDC implements IPDCKey {
-    SKIN_SET("pet_skin_set"),
-    SKIN_ID("pet_skin_id");
+    SKIN_ID("pet_skin_set"),
+    SKIN_ITEM_ID("pet_skin_id");
 
     private final JavaPlugin instance = MLPSkyblock.INSTANCE;
     private final String key;

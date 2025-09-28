@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItemPDC;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
@@ -91,11 +92,17 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
             final HumanEntity clicker = event.getWhoClicked();
             final ItemStack itemStack = event.getCurrentItem();
 
-            if (!PetSkinItemPDC.INSTANCE.has(itemStack.getItemMeta())) return;
-            final String skinId = PetSkinItemPDC.INSTANCE.getString(itemStack.getItemMeta());
+            if (!PetSkinItemPDC.SKIN_ID.has(itemStack.getItemMeta())) return;
+            final String skinId = PetSkinItemPDC.SKIN_ID.getString(itemStack.getItemMeta());
             final PetSkin skin = this.petSkinManager.get(skinId);
             if (skin == null) return;
-            final PetSkinSlot petSlot = skin.slot();
+            final String skinItemId = PetSkinItemPDC.SKIN_ITEM_ID.getString(itemStack.getItemMeta());
+            final PetSkinItem skinItem = skin.skinItems().stream()
+                    .filter(si -> si.id().equals(skinItemId))
+                    .findFirst()
+                    .orElse(null);
+            if (skinItem == null) return;
+            final PetSkinSlot petSlot = skinItem.slot();
 
             if (pet.getSkins().containsKey(petSlot)) {
                 clicker.sendMessage(ColorUtils.color(
