@@ -45,7 +45,7 @@ public class PlayerTeleportManager {
                     return CompletableFuture.completedFuture(true);
                 } else {
                     // need to load it here
-                    return planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                    return planetManager.resolveLocalPlanetInstanceAsync(player, planetId)
                             .thenApply(planetInstance -> {
                                 if (planetInstance == null)
                                     return false;

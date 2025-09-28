@@ -22,7 +22,7 @@ public class RemotePlanetPlayerUpgradeSizeListener implements EventSubscriber<Re
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
-        planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planetInstance ->
+        planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance ->
             planetInstance.upgradeIslandSizeAsync(playerId).thenAccept(upgradeResult ->
                     remoteEventBus.post(new RemotePlanetPlayerUpgradeSizeHandledEvent(
                             planetId,

@@ -81,11 +81,9 @@ public class SetHomeCommand extends UsageCommandTree {
                         return;
                     }
 
-                    planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                    planetManager.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
                         if (planet == null) {
                             cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
-                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                            sounds.get("planet-not-created").play(sender);
                             return;
                         }
 

@@ -34,6 +34,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
+// FIXME upgrades have no fallback. What if on remote it fails??
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
 
@@ -116,7 +117,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.upgradeIslandSizeAsync(playerId)
                                                     .thenAccept(upgradeResult -> {
@@ -177,7 +178,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeMemberLimit()
                                     );
@@ -228,7 +229,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeBankLimit()
                                     );
@@ -279,7 +280,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeCropsGrowthSpeed()
                                     );
@@ -330,7 +331,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeGeneratorCooldownReduction()
                                     );

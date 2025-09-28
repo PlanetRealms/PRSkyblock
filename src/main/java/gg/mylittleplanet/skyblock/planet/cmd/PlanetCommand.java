@@ -160,11 +160,9 @@ public class PlanetCommand extends UsageCommandTree {
 
                                 // if the planet is not loaded on a remote server we get it from here if it's present
                                 // or we just load it from the database here
-                                planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                                planetManager.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
                                     if (planet == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-home", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
 
@@ -204,8 +202,6 @@ public class PlanetCommand extends UsageCommandTree {
 
                                 if (planetData == null) {
                                     cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
-                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                    sounds.get("planet-not-created").play(sender);
                                     return;
                                 }
 
@@ -301,7 +297,7 @@ public class PlanetCommand extends UsageCommandTree {
 
                                         // If the planet is not loaded on a remote server try to see if it's loaded on this server
                                         // If the planet is not even here it will load it from the database on this server
-                                        planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                                        planetManager.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
                                             if (planet == null) {
                                                 cooldownManager.addActionCooldown(sender, "planet-not-created-warp", 3000);
                                                 sender.sendMessage(ColorUtils.color(
@@ -421,8 +417,6 @@ public class PlanetCommand extends UsageCommandTree {
                                         final PlanetData planetData = planetDataManager.get(planetId, true);
                                         if (planetData == null) {
                                             cooldownManager.addActionCooldown(sender, "planet-not-created-invite", 3000);
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                            sounds.get("planet-not-created").play(sender);
                                             return;
                                         }
 
@@ -530,8 +524,6 @@ public class PlanetCommand extends UsageCommandTree {
 
                                         if (planetData == null) {
                                             cooldownManager.addActionCooldown(sender, "planet-not-created-deinvite", 3000);
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                            sounds.get("planet-not-created").play(sender);
                                             return;
                                         }
 
@@ -874,8 +866,6 @@ public class PlanetCommand extends UsageCommandTree {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-settings", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
                                 }
@@ -905,8 +895,6 @@ public class PlanetCommand extends UsageCommandTree {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-members", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
                                 }
@@ -939,8 +927,6 @@ public class PlanetCommand extends UsageCommandTree {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
 
@@ -1104,8 +1090,6 @@ public class PlanetCommand extends UsageCommandTree {
                                         final PlanetData planetData = planetDataManager.get(planetId, true);
                                         if (planetData == null) {
                                             cooldownManager.addActionCooldown(sender, "planet-not-created-bank", 3000);
-                                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                            sounds.get("planet-not-created").play(sender);
                                             return;
                                         }
 
@@ -1154,8 +1138,6 @@ public class PlanetCommand extends UsageCommandTree {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-upgrade", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
 
@@ -1191,8 +1173,6 @@ public class PlanetCommand extends UsageCommandTree {
                                     final PlanetData planetData = this.planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-skills", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
 
@@ -1234,6 +1214,9 @@ public class PlanetCommand extends UsageCommandTree {
                 )
                 .then(new LiteralArgument("history")
                         .executesPlayer((sender, args) -> {
+                            if (cooldownManager.handleActionCooldown(sender, "planet-not-created-history"))
+                                return;
+
                             if (!cooldownManager.addAndHandleActionCooldown(sender, "planet-history-gui-open", 1500))
                                 return;
 
@@ -1247,8 +1230,7 @@ public class PlanetCommand extends UsageCommandTree {
                                 } else {
                                     final PlanetData planetData = this.planetDataManager.get(planetId, true);
                                     if (planetData == null) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
+                                        cooldownManager.addActionCooldown(sender, "planet-not-created-history", 3000);
                                         return;
                                     }
 
@@ -1277,8 +1259,6 @@ public class PlanetCommand extends UsageCommandTree {
                                     final PlanetData planetData = planetDataManager.get(planetId, true);
                                     if (planetData == null) {
                                         cooldownManager.addActionCooldown(sender, "planet-not-created-points", 3000);
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                                        sounds.get("planet-not-created").play(sender);
                                         return;
                                     }
                                 }
