@@ -65,7 +65,7 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
         ));
 
         final long ticks = 15 * 20; // 15 seconds
-        this.taskScheduler.schedule(Tasks.laterAsync(INSTANCE, ticks, ctx -> { // wait 30 seconds so servers have time to save their data
+        this.taskScheduler.schedule(Tasks.laterAsync(INSTANCE, ticks, ctx -> { // wait so servers have time to save their data
             for (PlanetData data : this.planetDataManager.getAllPlanets()) {
                 final PlanetPoints planetPoints = data.getPoints();
 

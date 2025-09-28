@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetLockedException;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
@@ -128,13 +129,17 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param planetId The UUID of the planet to check
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
-    // FIXME could there be an issue where two calls for the same planetId happen at the same time and both try to load it on different servers??
-    //     could potentially be fixed by having a check run later to see if remote server has it loaded as well and if so, shutdown one of them
     public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@NotNull UUID planetId) {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
 
-        return CompletableFuture.supplyAsync(() -> planetDataManager.get(planetId, true))
+        return CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return planetDataManager.getSafely(planetId, true);
+                    } catch (PlanetLockedException ignored) {
+                        return null;
+                    }
+                })
                 .thenCompose(planetData -> {
                     if (planetData == null)
                         return CompletableFuture.completedFuture(null);
@@ -214,6 +219,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(planetInstance)));
 
         final PlanetData planetData = planetInstance.getPlanetData();
+        planetData.setLockedBy(null);
         planetDataManager.saveValue(planetData);
         planetDataManager.removeFromCache(planetId);
 

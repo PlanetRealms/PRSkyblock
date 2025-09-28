@@ -6,6 +6,9 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
+import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import org.bukkit.Material;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -38,6 +41,11 @@ public class TestCommand extends CommandAPICommand {
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 
             final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player, PlayerPetFactory.getRandomPet());
+            petInstance.setSkin(PetSkinSlot.HEAD, new ItemBuilder(Material.PAPER)
+                    // FIXME change??
+                    .customModel(1103)
+                    .build()
+            );
 //            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
         });
     }

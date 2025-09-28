@@ -73,6 +73,9 @@ public class PlayerPetInstance {
 
         this.activeModel.getBone(skin.getBoneName())
                 .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
-                .ifPresent(heldItem -> heldItem.setItemProvider(provider));
+                .ifPresentOrElse(heldItem -> {
+                    System.out.println("PROVIDER SET FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null"));
+                    heldItem.setItemProvider(provider);
+                }, () -> System.out.println("NOT PRESENT FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null")));
     }
 }
