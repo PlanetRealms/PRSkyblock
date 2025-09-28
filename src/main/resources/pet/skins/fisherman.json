@@ -3,7 +3,7 @@
   "item": {
     "material": "PAPER",
     "customModel": 1101,
-    "display": "<color:#FF69B4>Fisherman Skin Set</color>",
+    "display": "<color:#709bff>Fisherman Skin Set</color>",
     "lore": [
       "<gray>A skin set featuring a fisherman outfit.",
       "",
@@ -23,9 +23,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1101,
-        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
-          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "<gray>Rarity: <color:#878787>Basic</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -38,9 +38,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1102,
-        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
-          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "<gray>Rarity: <white>Uncommon</white>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -53,9 +53,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1103,
-        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
-          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -68,7 +68,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1104,
-        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
           "",
@@ -83,7 +83,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1105,
-        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
           "",
@@ -98,7 +98,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1106,
-        "display": "<color:#FF69B4>Fisherman Hat</color>",
+        "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
           "",
@@ -113,9 +113,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1111,
-        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
-          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "<gray>Rarity: <color:#878787>Basic</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -128,9 +128,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1112,
-        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
-          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "<gray>Rarity: <white>Uncommon</white>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -143,9 +143,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1113,
-        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
-          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -158,7 +158,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1114,
-        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
           "",
@@ -173,7 +173,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1115,
-        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
           "",
@@ -188,7 +188,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1116,
-        "display": "<color:#FF69B4>Fisherman Shirt</color>",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
           "",
@@ -203,9 +203,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1121,
-        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
-          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "<gray>Rarity: <color:#878787>Basic</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -218,9 +218,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1122,
-        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
-          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "<gray>Rarity: <white>Uncommon</white>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -233,9 +233,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1123,
-        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
-          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -248,9 +248,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1124,
-        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
-          "<gray>Rarity: <color:#800080>Epic</color>",
+          "<gray>Rarity: <color:#ff8aed>Epic</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -263,7 +263,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1125,
-        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
           "",
@@ -278,7 +278,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1126,
-        "display": "<color:#FF69B4>Fisherman Pants</color>",
+        "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
           "",
@@ -293,9 +293,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1131,
-        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
-          "<gray>Rarity: <color:#FF69B4>Basic</color>",
+          "<gray>Rarity: <color:#878787>Basic</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -308,9 +308,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1132,
-        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
-          "<gray>Rarity: <color:#00FF00>Uncommon</color>",
+          "<gray>Rarity: <white>Uncommon</white>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -323,9 +323,9 @@
       "item": {
         "material": "PAPER",
         "customModel": 1133,
-        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
-          "<gray>Rarity: <color:#0000FF>Rare</color>",
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
           "",
           "<gray>Part of the Fisherman Skin Set."
         ]
@@ -338,7 +338,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1134,
-        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
           "",
@@ -353,7 +353,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1135,
-        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
           "",
@@ -368,7 +368,7 @@
       "item": {
         "material": "PAPER",
         "customModel": 1136,
-        "display": "<color:#FF69B4>Fisherman Boots</color>",
+        "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
           "",

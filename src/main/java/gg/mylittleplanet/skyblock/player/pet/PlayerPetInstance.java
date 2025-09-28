@@ -40,6 +40,7 @@ public class PlayerPetInstance {
         modeledEntity.addModel(activeModel, true);
 
         final PlayerPetInstance petInstance = new PlayerPetInstance(mob, player, activeModel, pet);
+        petInstance.applyEquippedSkins();
 
         PetGoals.removeAllGoals(petInstance);
         PetGoals.registerPetGoals(petInstance);
@@ -48,8 +49,14 @@ public class PlayerPetInstance {
 
         player.setSpawnedPet(petInstance);
 
+        return petInstance;
+    }
+
+    public void applyEquippedSkins() {
         Arrays.stream(PetSkinSlot.values()).forEach(slot -> {
-            final SelectedPetSkin selectedPetSkin = pet.getSkins().get(slot);
+            final SelectedPetSkin selectedPetSkin = this.playerPet.getSkins().get(slot);
+            System.out.println("SELECTED SKIN = " + selectedPetSkin);
+
             if (selectedPetSkin != null) {
                 final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(selectedPetSkin.skinId());
                 if (petSkin == null) return;
@@ -57,12 +64,14 @@ public class PlayerPetInstance {
                 final PetSkinItem petSkinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
                 if (petSkinItem == null) return;
 
-                petInstance.setSkin(slot, petSkinItem.getItemStack(petSkin, 1));
+                System.out.println("SET APPLIED SKIN " + petSkin.id() + " - " + petSkinItem.id() + " TO " + slot.name());
+                this.setSkin(slot, petSkinItem.getItemStack(petSkin, 1));
+                return;
             }
-            petInstance.setSkin(slot, null);
-        });
 
-        return petInstance;
+            System.out.println("SET EMPTY SKIN TO " + slot.name());
+            this.setSkin(slot, null);
+        });
     }
 
 
@@ -73,9 +82,11 @@ public class PlayerPetInstance {
     }
 
     public void setSkin(@NotNull PetSkinSlot skin, @Nullable ItemStack skinItem) {
-        this.mob.getEquipment().setItem(skin.getEquipmentSlot(), skinItem);
-
-        final HeldItem.ItemStackSupplier provider = new HeldItem.EquipmentSupplier(this.mob, skin.getEquipmentSlot());
+        final HeldItem.ItemStackSupplier provider = new HeldItem.StaticItemStackSupplier(
+                skinItem == null
+                        ? new ItemStack(org.bukkit.Material.AIR)
+                        : skinItem
+        );
 
         this.activeModel.getBone(skin.getBoneName())
                 .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
@@ -83,9 +94,5 @@ public class PlayerPetInstance {
                     System.out.println("PROVIDER SET FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null"));
                     heldItem.setItemProvider(provider);
                 }, () -> System.out.println("NOT PRESENT FOR " + skin.name() + " - " + (skinItem != null ? skinItem.getType().name() : "null")));
-
-        for (PetSkinSlot slot : PetSkinSlot.values()) {
-            System.out.println("EQUIPMENT = " + slot.name() + " - " + this.mob.getEquipment().getItem(slot.getEquipmentSlot()));
-        }
     }
 }
