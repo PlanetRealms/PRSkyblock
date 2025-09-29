@@ -15,14 +15,14 @@
   },
   "items": {
     "previous_page": {
-      "slot": 21,
+      "slot": 39,
       "itemBuilder": {
         "material": "ARROW",
         "display": "<green>Previous Page"
       }
     },
     "next_page": {
-      "slot": 23,
+      "slot": 41,
       "itemBuilder": {
         "material": "ARROW",
         "display": "<green>Next Page"
