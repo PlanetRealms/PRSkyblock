@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.generator.RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -115,15 +117,21 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @param value the UUID of the planet
      * @return the RemotePlanetData if found, or null if no planet with the given ID is not managed by any server
      */
-    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value) {
+    public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull UUID value, boolean loadFromDB) {
         final RemotePlanetData remotePlanetData = this.getValues().stream()
                 .flatMap(Set::stream)
                 .filter(planetData -> planetData.getPlanetId().equals(value))
                 .findFirst()
                 .orElse(null);
 
-        if (remotePlanetData == null && INSTANCE.getPlanetDataManager().has(value))
-            return RemotePlanetData.of(INSTANCE.getPlanetDataManager().getFromCache(value));
+        final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+        if (remotePlanetData == null && planetDataManager.has(value))
+            return RemotePlanetData.of(planetDataManager.getFromCache(value));
+
+        if (remotePlanetData == null && loadFromDB) {
+            final PlanetData planetData = planetDataManager.get(value, false);
+            return RemotePlanetData.of(planetData);
+        }
 
         return remotePlanetData;
     }

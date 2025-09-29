@@ -28,7 +28,7 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
         final UUID planetId = event.getPlanetId();
 
         final RemotePlanetData data = event.getPlanetData();
-        final RemotePlanetData current = this.remotePlanetManager.getPlanetDataByPlanetId(planetId);
+        final RemotePlanetData current = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
         if (current != null) {
             final int previousPoints = current.getPoints().getTotalPoints();
             final int newPoints = data.getPoints().getTotalPoints();

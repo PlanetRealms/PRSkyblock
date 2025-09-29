@@ -62,7 +62,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
     }
 
     private static RemotePlanetData getPlanetData(UUID planetId) {
-        return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId);
+        return INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, true);
     }
 
     private @Nullable RemotePlanetMember getMember() {

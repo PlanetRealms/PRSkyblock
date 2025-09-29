@@ -129,7 +129,6 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                     );
 
             var options = new ModifyOptions()
-                    .upsert(true)
                     .returnDocument(ReturnDocument.AFTER);
 
             return query

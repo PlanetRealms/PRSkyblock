@@ -895,6 +895,8 @@ public class PlanetCommand extends UsageCommandTree {
                                 final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
                                 if (targetServer == null) {
                                     final PlanetData planetData = PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
+                                    System.out.println("PLANET ID = " + planetId);
+                                    System.out.println("PLANET DATA = " + planetData);
                                     if (planetData == null) {
                                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-members", 3000);
                                         return;
@@ -1674,6 +1676,10 @@ public class PlanetCommand extends UsageCommandTree {
                     Placeholder.parsed("planet_owner", planetOwnerName)
             ));
             SOUNDS.get("planet-join-success").play(senderBukkitPlayer);
+            // teleport to the planet
+            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx ->
+                    senderBukkitPlayer.performCommand("planet home")
+            ));
         }
     }
 

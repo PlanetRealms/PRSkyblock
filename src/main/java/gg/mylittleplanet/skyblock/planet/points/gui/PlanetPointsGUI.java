@@ -177,14 +177,6 @@ public class PlanetPointsGUI extends ConfigChestGUI {
     }
 
     private RemotePlanetData getPlanetData() {
-        final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(this.planetId);
-        if (remotePlanetData == null) {
-            final PlanetData planetData = INSTANCE.getPlanetDataManager().get(this.planetId, false);
-            if (planetData == null) return null;
-
-            return RemotePlanetData.of(planetData);
-        }
-
-        return remotePlanetData;
+        return this.remotePlanetManager.getPlanetDataByPlanetId(this.planetId, true);
     }
 }

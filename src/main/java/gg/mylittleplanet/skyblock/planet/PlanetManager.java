@@ -162,8 +162,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     // Compose with planet world retrieval
                     return planetWorldManager.getPlanetWorldAsync(planetId)
                             .thenCompose(planetWorld -> {
-                                if (planetWorld == null)
+                                if (planetWorld == null) {
+                                    ErrorLog.unexpectedError(initiator, "Planet world is null for planet ID: " + planetId);
                                     return CompletableFuture.completedFuture(null);
+                                }
 
                                 final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetId);
                                 this.add(planetId, planetInstance);
