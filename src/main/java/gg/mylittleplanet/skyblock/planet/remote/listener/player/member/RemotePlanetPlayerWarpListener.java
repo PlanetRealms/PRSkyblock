@@ -23,8 +23,8 @@ import java.time.Duration;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handlePlayerWarp;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutWarpUse;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor.handlePlayerWarp;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor.notifyMembersAboutWarpUse;
 
 @MLPListener
 @MLPRemoteListener(RemotePlanetPlayerWarpEvent.class)

@@ -13,8 +13,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handlePlayerLeavePlanet;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutPlanetLeave;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetLeaveCmdExecutor.handlePlayerLeavePlanet;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetLeaveCmdExecutor.notifyMembersAboutPlanetLeave;
 
 @MLPRemoteListener(RemotePlanetPlayerLeaveEvent.class)
 public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePlanetPlayerLeaveEvent> {

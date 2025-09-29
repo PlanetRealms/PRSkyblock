@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutHomeSet;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetSetHomeCmdExecutor.notifyMembersAboutHomeSet;
 
 @MLPRemoteListener(RemotePlanetPlayerSetHomeEvent.class)
 public class RemotePlanetPlayerSetHomeListener implements EventSubscriber<RemotePlanetPlayerSetHomeEvent> {
