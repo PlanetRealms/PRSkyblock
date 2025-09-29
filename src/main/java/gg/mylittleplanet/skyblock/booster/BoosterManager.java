@@ -139,7 +139,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
-                final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
                 callback.accept(data.getBoosters());
                 return;
             }
@@ -169,7 +169,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
         final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
         if (targetServer != null) {
-            final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+            final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
             return this.getMultiplier(boosterType, data.getBoosters());
         }
 
