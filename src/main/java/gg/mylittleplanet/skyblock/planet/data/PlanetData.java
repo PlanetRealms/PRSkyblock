@@ -37,6 +37,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -52,6 +53,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class PlanetData {
+    // the server currently locking this planet for editing, null if not locked
+    private @Nullable String lockedBy;
     // the same UUID as the owner's player UUID
     @Id
     private @NotNull UUID planetId;

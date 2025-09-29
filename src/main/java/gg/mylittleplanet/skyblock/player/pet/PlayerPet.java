@@ -4,7 +4,8 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
+import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +22,7 @@ import java.util.Map;
 public class PlayerPet {
     private @NotNull String impl;
     private @NotNull String type;
-    private @NotNull Map<@NotNull PetSkinSlot, @NotNull String> skins;
+    private @NotNull Map<@NotNull PetSkinSlot, @NotNull SelectedPetSkin> skins;
 
     public PlayerPet(@NotNull String impl, @NotNull String type) {
         this.impl = impl;

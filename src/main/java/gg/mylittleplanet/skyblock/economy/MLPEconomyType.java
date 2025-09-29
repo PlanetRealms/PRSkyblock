@@ -29,16 +29,15 @@ public enum MLPEconomyType {
     public long getBalance(@NotNull UUID uuid) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         if (playerManager.getPlayerNameById(uuid) == null)
-            return 0L;
+            return -1;
 
         if (Bukkit.getPlayer(uuid) == null) {
-            final RemotePlayerData data = playerManager.getRemotePlayerData(uuid);
-            if (data != null) return data.getBalance(this);
+            final RemotePlayerData data = playerManager.getRemotePlayerData(uuid, true);
+            if (data != null)
+                return data.getBalance(this);
         }
 
-        final MLPPlayer player = playerManager.get(uuid, false);
-        if (player == null) return 0L;
-        return player.getCurrency(this);
+        return -1;
     }
 
     public boolean setBalance(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {

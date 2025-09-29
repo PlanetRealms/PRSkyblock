@@ -84,6 +84,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>("planet-player-not-member");
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>("planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>("planet-kick-success");
+    public static final ConfigProperty<String> PLANET_KICK_YOURSELF = new ConfigProperty<>("planet-kick-yourself");
     public static final ConfigProperty<String> PLANET_KICK_NOTIFY_MEMBERS = new ConfigProperty<>("planet-kick-notify-members");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>("planet-kick-success-member");
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_JOIN = new ConfigProperty<>("planet-player-network-join");
@@ -136,6 +137,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_PET_SKIN_INVALID_REMOVE_ITEM = new ConfigProperty<>("player-pet-skin-invalid-remove-item");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_EQUIPPED = new ConfigProperty<>("player-pet-skin-equipped");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_UNEQUIPPED = new ConfigProperty<>("player-pet-skin-unequipped");
+    public static final ConfigProperty<String> PLAYER_PET_INVALID_SKIN_ITEM = new ConfigProperty<>("player-pet-invalid-skin-for-type");
+    public static final ConfigProperty<String> PLAYER_PET_SKIN_INVENTORY_FULL = new ConfigProperty<>("player-pet-skin-inventory-full");
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>("player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>("player-no-homes");
     public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>("player-home-not-found");

@@ -14,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handleInviteAccept;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutInviteAccept;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetJoinCmdExecutor.handleInviteAccept;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetJoinCmdExecutor.notifyMembersAboutInviteAccept;
 
 @MLPRemoteListener(RemotePlanetPlayerInviteAcceptEvent.class)
 public class RemotePlanetPlayerInviteAcceptListener implements EventSubscriber<RemotePlanetPlayerInviteAcceptEvent> {

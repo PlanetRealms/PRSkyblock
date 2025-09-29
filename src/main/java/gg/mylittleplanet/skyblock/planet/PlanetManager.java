@@ -1,10 +1,13 @@
 package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetLockedException;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
@@ -16,6 +19,8 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -50,7 +55,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         plugin.getTaskScheduler().schedule(Tasks.timerAsync(plugin, 20, 20, ctx ->
                 this.getMap().entrySet().stream()
                         // only check inactive planets
-                        .filter(entry -> !entry.getValue().isActive())
+                        .filter(entry -> !entry.getValue().isPlanetActive())
                         // wait 20 seconds before checking activity
                         .filter(entry -> entry.getValue().getInitTime() + 20_000 < System.currentTimeMillis())
                         .forEach(entry -> {
@@ -87,21 +92,11 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     @Unmodifiable
     public @Nullable Set<@NotNull UUID> getPlanetMembers(@NotNull UUID planetId, boolean includeOwner) {
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
-        final String remoteServer = plugin.getRemotePlanetManager().getServerByPlanetId(planetId);
-        Set<UUID> planetMembers;
-        if (remoteServer != null) {
-            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
-            planetMembers = remotePlanetData.getMembersUUIDs(includeOwner);
-        } else {
-            final PlanetData planetData = plugin.getPlanetDataManager().get(planetId, true);
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
 
-            if (planetData == null)
-                return null;
+        if (remotePlanetData == null) return null;
 
-            planetMembers = planetData.getMembersUUIDs(includeOwner);
-        }
-
-        return Set.copyOf(planetMembers);
+        return Set.copyOf(remotePlanetData.getMembersUUIDs(includeOwner));
     }
 
     /**
@@ -125,25 +120,42 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * If the planet is not in the cache, it will check the database and resolve all the data
      * which are then put into a new instance of PlanetInstance.
      *
-     * @param planetId The UUID of the planet to check
+     * @param initiator The one who initiated the request (for logging purposes)
+     * @param planetId  The UUID of the planet to check
      * @return A CompletableFuture that will complete with the PlanetInstance if it exists, or null if it does not
      */
-    // FIXME could there be an issue where two calls for the same planetId happen at the same time and both try to load it on different servers??
-    //     could potentially be fixed by having a check run later to see if remote server has it loaded as well and if so, shutdown one of them
-    public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@NotNull UUID planetId) {
+    public @NotNull CompletableFuture<@Nullable PlanetInstance> resolveLocalPlanetInstanceAsync(@Nullable CommandSender initiator, @NotNull UUID planetId) {
         if (this.has(planetId))
             return CompletableFuture.completedFuture(this.get(planetId));
 
-        return CompletableFuture.supplyAsync(() -> planetDataManager.get(planetId, true))
+        return CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return planetDataManager.getSafely(planetId, true);
+                    } catch (PlanetLockedException ignored) {
+                        if (initiator != null)
+                            initiator.sendMessage(ColorUtils.color(
+                                    // FIXME make configurable
+                                    "<red>This planet is currently being loaded by another server. Please try again later in few seconds..."
+                            ));
+                        return null;
+                    }
+                })
                 .thenCompose(planetData -> {
-                    if (planetData == null)
+                    if (planetData == null) {
+                        if (initiator != null)
+                            initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+                        if (initiator instanceof Player player)
+                            MLPSkyblock.INSTANCE.getSounds().get("planet-not-created").play(player);
                         return CompletableFuture.completedFuture(null);
+                    }
 
                     // Compose with planet world retrieval
                     return planetWorldManager.getPlanetWorldAsync(planetId)
                             .thenCompose(planetWorld -> {
-                                if (planetWorld == null)
+                                if (planetWorld == null) {
+                                    ErrorLog.unexpectedError(initiator, "Planet world is null for planet ID: " + planetId);
                                     return CompletableFuture.completedFuture(null);
+                                }
 
                                 final PlanetInstance planetInstance = new PlanetInstance(planetWorld, planetId);
                                 this.add(planetId, planetInstance);
@@ -214,6 +226,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(planetInstance)));
 
         final PlanetData planetData = planetInstance.getPlanetData();
+        planetData.setLockedBy(null);
         planetDataManager.saveValue(planetData);
         planetDataManager.removeFromCache(planetId);
 
@@ -243,7 +256,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            if (planetInstance.isActive())
+            if (!planetInstance.isPlanetActive(playerId))
                 this.shutdownPlanet(planetInstance);
         }
     }
@@ -271,7 +284,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 return newBalance;
             }
 
-            final PlanetData planetData = planetDataManager.get(planetId, true);
+            final PlanetData planetData = planetDataManager.get(planetId, false);
             planetData.setBankBalance(planetData.getBankBalance() + amount);
             return planetData.getBankBalance();
         });

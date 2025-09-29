@@ -1,0 +1,562 @@
+{
+  "id": "fisherman",
+  "item": {
+    "itemsAdder": "pet_skin_fisherman_head_basic",
+    "display": "<color:#709bff>Fisherman Skin Set</color>",
+    "lore": [
+      "<gray>A skin set featuring a fisherman outfit.",
+      "",
+      "<gray>Includes:",
+      "<gray> - Hat",
+      "<gray> - Shirt",
+      "<gray> - Pants",
+      "<gray> - Boots"
+    ]
+  },
+  "skinItems": [
+    {
+      "id": "fisherman_hat_basic",
+      "slot": "HEAD",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_head_basic",
+        "display": "<color:#709bff>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_fisherman_head_basic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_hat_uncommon",
+      "slot": "HEAD",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_head_uncommon",
+        "display": "<color:#709bff>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_fisherman_head_uncommon"
+        }
+      }
+    },
+    {
+      "id": "fisherman_hat_rare",
+      "slot": "HEAD",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_head_rare",
+        "display": "<color:#709bff>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_fisherman_head_rare"
+        }
+      }
+    },
+    {
+      "id": "fisherman_hat_epic",
+      "slot": "HEAD",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_head_epic",
+        "display": "<color:#709bff>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "item": {
+        "itemsAdder": "pet_skin_fisherman_head_epic"
+      }
+    },
+    {
+      "id": "fisherman_hat_exotic",
+      "slot": "HEAD",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_head_exotic",
+        "display": "<color:#709bff>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_fisherman_head_exotic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_hat_demon",
+      "slot": "HEAD",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_head_demon",
+        "display": "<color:#709bff>Fisherman Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_fisherman_head_demon"
+        }
+      }
+    },
+    {
+      "id": "fisherman_shirt_basic",
+      "slot": "TORSO",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_torso_basic",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_fisherman_torso_cut_basic"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_fisherman_arm1_basic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_fisherman_arm2_basic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_shirt_uncommon",
+      "slot": "TORSO",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_torso_uncommon",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_fisherman_torso_cut_uncommon"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_fisherman_arm1_uncommon"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_fisherman_arm2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "fisherman_shirt_rare",
+      "slot": "TORSO",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_torso_rare",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_fisherman_torso_cut_rare"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_fisherman_arm1_rare"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_fisherman_arm2_rare"
+        }
+      }
+    },
+    {
+      "id": "fisherman_shirt_epic",
+      "slot": "TORSO",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_torso_epic",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_fisherman_torso_cut_epic"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_fisherman_arm1_epic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_fisherman_arm2_epic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_shirt_exotic",
+      "slot": "TORSO",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_torso_exotic",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_fisherman_torso_cut_exotic"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_fisherman_arm1_exotic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_fisherman_arm2_exotic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_shirt_demon",
+      "slot": "TORSO",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_torso_demon",
+        "display": "<color:#709bff>Fisherman Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_fisherman_torso_cut_demon"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_fisherman_arm1_demon"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_fisherman_arm2_demon"
+        }
+      }
+    },
+    {
+      "id": "fisherman_pants_basic",
+      "slot": "LEGS",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_legs_basic",
+        "display": "<color:#709bff>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_fisherman_legs_cut_basic"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_fisherman_leg1_basic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_fisherman_leg2_basic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_pants_uncommon",
+      "slot": "LEGS",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_legs_uncommon",
+        "display": "<color:#709bff>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_fisherman_legs_cut_uncommon"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_fisherman_leg1_uncommon"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_fisherman_leg2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "fisherman_pants_rare",
+      "slot": "LEGS",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_legs_rare",
+        "display": "<color:#709bff>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_fisherman_legs_cut_rare"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_fisherman_leg1_rare"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_fisherman_leg2_rare"
+        }
+      }
+    },
+    {
+      "id": "fisherman_pants_epic",
+      "slot": "LEGS",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_legs_epic",
+        "display": "<color:#709bff>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#ff8aed>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_fisherman_legs_cut_epic"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_fisherman_leg1_epic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_fisherman_leg2_epic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_pants_exotic",
+      "slot": "LEGS",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_legs_exotic",
+        "display": "<color:#709bff>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_fisherman_legs_cut_exotic"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_fisherman_leg1_exotic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_fisherman_leg2_exotic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_pants_demon",
+      "slot": "LEGS",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_legs_demon",
+        "display": "<color:#709bff>Fisherman Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_fisherman_legs_cut_demon"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_fisherman_leg1_demon"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_fisherman_leg2_demon"
+        }
+      }
+    },
+    {
+      "id": "fisherman_boots_basic",
+      "slot": "SHOES",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_shoes_basic",
+        "display": "<color:#709bff>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_fisherman_shoe1_basic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_fisherman_shoe2_basic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_boots_uncommon",
+      "slot": "SHOES",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_shoes_uncommon",
+        "display": "<color:#709bff>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_fisherman_shoe1_uncommon"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_fisherman_shoe2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "fisherman_boots_rare",
+      "slot": "SHOES",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_shoes_rare",
+        "display": "<color:#709bff>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_fisherman_shoe1_rare"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_fisherman_shoe2_rare"
+        }
+      }
+    },
+    {
+      "id": "fisherman_boots_epic",
+      "slot": "SHOES",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_shoes_epic",
+        "display": "<color:#709bff>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_fisherman_shoe1_epic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_fisherman_shoe2_epic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_boots_exotic",
+      "slot": "SHOES",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_shoes_exotic",
+        "display": "<color:#709bff>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_fisherman_shoe1_exotic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_fisherman_shoe2_exotic"
+        }
+      }
+    },
+    {
+      "id": "fisherman_boots_demon",
+      "slot": "SHOES",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_fisherman_shoes_demon",
+        "display": "<color:#709bff>Fisherman Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Fisherman Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_fisherman_shoe1_demon"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_fisherman_shoe2_demon"
+        }
+      }
+    }
+  ]
+}

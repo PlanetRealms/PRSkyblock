@@ -23,8 +23,8 @@ import java.time.Duration;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.handlePlayerWarp;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutWarpUse;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor.handlePlayerWarp;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor.notifyMembersAboutWarpUse;
 
 @MLPListener
 @MLPRemoteListener(RemotePlanetPlayerWarpEvent.class)
@@ -74,7 +74,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
 
     private void warpPlayer(@NotNull Player player, @NotNull UUID planetId) {
         // This method is used to warp the player to the specified planet
-        planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+        planetManager.resolveLocalPlanetInstanceAsync(player, planetId).thenAccept(planet -> {
             if (planet == null) return;
 
             final String targetName = playerManager.getPlayerNameByIdSafe(planetId);

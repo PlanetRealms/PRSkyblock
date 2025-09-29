@@ -66,7 +66,7 @@ public class SetHomeCommand extends UsageCommandTree {
                     // if there is the planet loaded on a remote server the player needs to be
                     // there to be able to set the home
                     // he also needs to be in the planet's world
-                    if (targetServer != null || !sender.getWorld().getName().equals(planetId.toString())) {
+                    if (targetServer != null || !planetManager.isPlanetWorldOfPlayer(playerId, sender.getWorld().getName())) {
                         sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.get()));
                         sounds.get("not-on-planet").play(sender);
                         return;
@@ -81,11 +81,9 @@ public class SetHomeCommand extends UsageCommandTree {
                         return;
                     }
 
-                    planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planet -> {
+                    planetManager.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
                         if (planet == null) {
                             cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);
-                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                            sounds.get("planet-not-created").play(sender);
                             return;
                         }
 

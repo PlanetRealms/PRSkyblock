@@ -23,13 +23,20 @@ public record PetImplTypeConfig(
         return PetItem.getItem(this);
     }
 
-    // prevent stackoverflow from toString in PetImplConfig
-    @Override
-    public String toString() {
-        return "PetImplTypeConfig{typeId='" + typeId + "', model='" + model + "', chance=" + chance + "}";
-    }
-
     public @NotNull String getDisplayName() {
         return Objects.requireNonNull(item.getDisplay(), "Pet item display is null");
+    }
+
+    @Override
+    public String toString() {
+        return "PetImplTypeConfig{" +
+                "typeId='" + typeId + '\'' +
+                ", implConfig=" + implConfig.id() +
+                ", model='" + model + '\'' +
+                ", chance=" + chance +
+                ", item=" + item +
+                ", summonSound=" + summonSound +
+                ", despawnSound=" + despawnSound +
+                '}';
     }
 }

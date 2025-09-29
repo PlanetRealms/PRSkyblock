@@ -10,7 +10,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.entity.PetEntity;
 import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinSlot;
+import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
+import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ public class PlayerPetInstance {
         modeledEntity.addModel(activeModel, true);
 
         final PlayerPetInstance petInstance = new PlayerPetInstance(mob, player, activeModel, pet);
+        petInstance.applyEquippedSkins();
 
         PetGoals.removeAllGoals(petInstance);
         PetGoals.registerPetGoals(petInstance);
@@ -46,17 +49,29 @@ public class PlayerPetInstance {
 
         player.setSpawnedPet(petInstance);
 
-        Arrays.stream(PetSkinSlot.values()).forEach(slot -> {
-            final String skinId = pet.getSkins().get(slot);
-            if (skinId != null) {
-                final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(skinId);
-                if (petSkin != null)
-                    petInstance.setSkin(slot, petSkin.getItemStack(1));
-            }
-            petInstance.setSkin(slot, null);
-        });
-
         return petInstance;
+    }
+
+    public void applyEquippedSkins() {
+        Arrays.stream(PetSkinSlot.values()).forEach(slot -> {
+            final SelectedPetSkin selectedPetSkin = this.playerPet.getSkins().get(slot);
+            System.out.println("SELECTED SKIN = " + selectedPetSkin);
+
+            if (selectedPetSkin != null) {
+                final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(selectedPetSkin.skinId());
+                if (petSkin == null) return;
+
+                final PetSkinItem petSkinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
+                if (petSkinItem == null) return;
+
+                System.out.println("SET APPLIED SKIN " + petSkin.id() + " - " + petSkinItem.id() + " TO " + slot.name());
+                this.setSkin(slot, petSkinItem);
+                return;
+            }
+
+            System.out.println("SET EMPTY SKIN TO " + slot.name());
+            this.setSkin(slot, null);
+        });
     }
 
 
@@ -66,13 +81,23 @@ public class PlayerPetInstance {
         player.setSpawnedPet(null);
     }
 
-    public void setSkin(@NotNull PetSkinSlot skin, @Nullable ItemStack skinItem) {
-        this.mob.getEquipment().setItem(skin.getEquipmentSlot(), skinItem);
+    public void setSkin(@NotNull PetSkinSlot skin, @Nullable PetSkinItem skinItem) {
 
-        final HeldItem.ItemStackSupplier provider = new HeldItem.EquipmentSupplier(this.mob, skin.getEquipmentSlot());
+        for (String boneName : skin.getBoneNames()) {
+            this.activeModel.getBone(boneName)
+                    .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
+                    .ifPresentOrElse(heldItem -> {
+                        final HeldItem.ItemStackSupplier provider = new HeldItem.StaticItemStackSupplier(
+                                skinItem == null
+                                        ? new ItemStack(org.bukkit.Material.AIR)
+                                        : skinItem.items().containsKey(boneName)
+                                        ? skinItem.items().get(boneName).build()
+                                        : null
+                        );
 
-        this.activeModel.getBone(skin.getBoneName())
-                .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
-                .ifPresent(heldItem -> heldItem.setItemProvider(provider));
+                        System.out.println("PROVIDER SET FOR " + skin.name() + " - " + boneName);
+                        heldItem.setItemProvider(provider);
+                    }, () -> System.out.println("NOT PRESENT FOR " + skin.name() + " - " + boneName));
+        }
     }
 }

@@ -66,7 +66,8 @@ public class MomentumData {
         final MomentumBag possibleBag = BAG_MANAGER.getBagFromStreak(this);
         if (possibleBag != null)
             this.momentumBossBar.getPlayers().forEach(player ->
-                    player.getInventory().addItem(possibleBag.itemStack(player, streakTime))); // FIXME find a different solution to get the player
+                    player.getInventory().addItem(possibleBag.itemStack(player, streakTime))
+            ); // FIXME find a different solution to get the player
 
         this.setCurrentStreak(0);
         this.setStartTimestamp(timestamp);

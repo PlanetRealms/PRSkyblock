@@ -4,8 +4,6 @@ import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -36,8 +34,6 @@ public class TestCommand extends CommandAPICommand {
             //planetInstance.upgradeIslandSize(player).thenAccept(result -> System.out.println("Upgrade result: " + result));
 
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
-
-            final PlayerPetInstance petInstance = PlayerPetInstance.newInstance(player, PlayerPetFactory.getRandomPet());
 //            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
         });
     }

@@ -14,7 +14,10 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.*;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.removePlanetFromPlayerData;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.removePlayerFromPlanetData;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor.handlePlayerKick;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor.notifyEveryoneAboutPlayerKick;
 
 @MLPRemoteListener(RemotePlanetPlayerKickEvent.class)
 public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePlanetPlayerKickEvent> {

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin;
+package gg.mylittleplanet.skyblock.player.pet.skin.tier;
 
 import org.jetbrains.annotations.NotNull;
 

@@ -16,8 +16,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1001,
+        "itemsAdder": "pet_alien_white",
         "display": "<white>White Alien Pet</white>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -46,8 +45,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1002,
+        "itemsAdder": "pet_alien_red",
         "display": "<red>Red Alien Pet</red>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -76,8 +74,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1003,
+        "itemsAdder": "pet_alien_purple",
         "display": "<light_purple>Purple Alien Pet</light_purple>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -106,8 +103,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1004,
+        "itemsAdder": "pet_alien_orange",
         "display": "<gold>Orange Alien Pet</gold>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -136,8 +132,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1005,
+        "itemsAdder": "pet_alien_magenta",
         "display": "<light_purple>Magenta Alien Pet</light_purple>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -166,8 +161,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1006,
+        "itemsAdder": "pet_alien_lime",
         "display": "<green>Lime Alien Pet</green>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -196,8 +190,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1007,
+        "itemsAdder": "pet_alien_green",
         "display": "<dark_green>Green Alien Pet</dark_green>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -226,8 +219,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1008,
+        "itemsAdder": "pet_alien_gold",
         "display": "<yellow>Gold Alien Pet</yellow>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -256,8 +248,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1009,
+        "itemsAdder": "pet_alien_brown",
         "display": "<dark_aqua>Brown Alien Pet</dark_aqua>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -286,8 +277,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1010,
+        "itemsAdder": "pet_alien_blue",
         "display": "<blue>Blue Alien Pet</blue>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -316,8 +306,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1011,
+        "itemsAdder": "pet_alien_black",
         "display": "<black>Black Alien Pet</black>",
         "lore": [
           "<gray>A friendly alien companion.",
@@ -346,8 +335,7 @@
         "pitch": 1.0
       },
       "item": {
-        "material": "PAPER",
-        "customModel": 1012,
+        "itemsAdder": "pet_alien_cyan",
         "display": "<aqua>Cyan Alien Pet</aqua>",
         "lore": [
           "<gray>A friendly alien companion.",

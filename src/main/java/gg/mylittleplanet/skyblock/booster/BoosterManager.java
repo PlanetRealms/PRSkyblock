@@ -137,17 +137,8 @@ public class BoosterManager extends MongoDataManager<Booster> {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
 
-            final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-            if (targetServer != null) {
-                final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId);
-                callback.accept(data.getBoosters());
-                return;
-            }
-
-            final PlanetData planetData = this.planetDataManager.get(planetId, false);
-            if (planetData == null) return;
-
-            final Set<Booster> boosters = planetData.getBoosters();
+            final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+            final Set<Booster> boosters = remotePlanetData.getBoosters();
             this.removeExpiredBoosters(boosters);
             callback.accept(boosters);
         }));
@@ -167,16 +158,8 @@ public class BoosterManager extends MongoDataManager<Booster> {
 
     public float getPlanetBooster(@NotNull UUID playerId, @NotNull BoosterType boosterType) {
         final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
-        final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-        if (targetServer != null) {
-            final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(planetId);
-            return this.getMultiplier(boosterType, data.getBoosters());
-        }
-
-        final PlanetData planetData = this.planetDataManager.get(planetId, false);
-        if (planetData == null) return 0.0f;
-
-        final Set<Booster> boosters = planetData.getBoosters();
+        final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+        final Set<Booster> boosters = remotePlanetData.getBoosters();
         this.removeExpiredBoosters(boosters);
         return this.getMultiplier(boosterType, boosters);
     }

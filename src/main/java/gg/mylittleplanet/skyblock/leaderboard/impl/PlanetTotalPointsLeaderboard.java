@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import net.kyori.adventure.text.Component;
@@ -21,7 +20,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
@@ -37,19 +35,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     @Override
     public @Nullable LeaderboardEntry getEntry(@NotNull Player player) {
         final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
-        final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-
-        RemotePlanetData remotePlanetData;
-        if (targetServer != null)
-            remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-        else {
-            final PlanetData planetData = this.planetDataManager.get(planetId, false);
-            if (planetData != null)
-                remotePlanetData = RemotePlanetData.of(planetData);
-            else
-                remotePlanetData = null;
-        }
-
+        final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
         if (remotePlanetData == null) return null;
 
         return LeaderboardEntry.forPlanetPoints(remotePlanetData);

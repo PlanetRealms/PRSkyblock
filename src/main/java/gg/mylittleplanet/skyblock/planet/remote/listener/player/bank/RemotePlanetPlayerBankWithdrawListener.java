@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutPlanetBankWithdraw;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankWithdrawCmdExecutor.notifyMembersAboutPlanetBankWithdraw;
 
 @MLPRemoteListener(RemotePlanetPlayerBankWithdrawEvent.class)
 public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<RemotePlanetPlayerBankWithdrawEvent> {

@@ -1,12 +1,21 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
 import com.google.common.cache.CacheBuilder;
+import com.mongodb.client.model.ReturnDocument;
 import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.morphia.ModifyOptions;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
+import gg.mylittleplanet.morphia.query.filters.Filters;
+import gg.mylittleplanet.morphia.query.updates.UpdateOperators;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
@@ -59,12 +68,90 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
+    public @Nullable PlanetData getWithMessage(@NotNull CommandSender sender, @NotNull UUID planetId, boolean cache) {
+        final PlanetData planetData = this.get(planetId, cache);
+        if (planetData == null) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+            if (sender instanceof Player player)
+                INSTANCE.getSounds().get("planet-not-created").play(player);
+        }
+        return planetData;
+    }
+
+    /**
+     * Retrieves the PlanetData for the specified planet ID, ensuring that it is safely loaded and locked for the current server.
+     * This is done to prevent concurrent loading by multiple servers.
+     *
+     * @param planetId The UUID of the planet to retrieve.
+     * @param cache    Whether to cache the loaded PlanetData.
+     * @return The PlanetData if found and successfully locked, or null if not found or marked as deleted.
+     * @throws PlanetLockedException If the planet is locked by another server or if an error occurs during the operation.
+     */
+    public @Nullable PlanetData getSafely(@NotNull UUID planetId, boolean cache) throws PlanetLockedException {
+        // if the planet is marked as deleted, return null immediately
+        if (this.deletedKeys.contains(planetId))
+            return null;
+
+        // Check cache first
+        if (this.has(planetId))
+            return this.getFromCache(planetId);
+
+        final String serverId = INSTANCE.getServerId();
+        final PlanetData planetData = this.acquireLockedValue(planetId, serverId);
+
+        if (planetData != null && cache)
+            this.add(planetId, planetData);
+
+        return planetData;
+    }
+
+    /**
+     * Attempts to acquire a lock on the specified planet for the given server.
+     * If the planet is already locked by another server, a PlanetLockedException is thrown.
+     * This is made so if two servers try to load the same planet at the same time, one will fail.
+     * And the other one will then be able to claim (lock) it for itself.
+     *
+     * @param planetId The UUID of the planet to lock.
+     * @param serverId The ID of the server attempting to acquire the lock.
+     * @return The PlanetData if the lock was successfully acquired, or null if it was not found.
+     * @throws PlanetLockedException If the planet is locked by another server or if an error occurs during the operation.
+     */
+    public @Nullable PlanetData acquireLockedValue(@NotNull UUID planetId, @NotNull String serverId) throws PlanetLockedException {
+        try {
+            var query = this.getDatastore()
+                    .find(PlanetData.class)
+                    .filter(
+                            Filters.eq("planetId", planetId),
+                            Filters.or(
+                                    Filters.eq("lockedBy", null),
+                                    Filters.eq("lockedBy", serverId)
+                            )
+                    );
+
+            var options = new ModifyOptions()
+                    .returnDocument(ReturnDocument.AFTER);
+
+            return query
+                    .modify(
+                            options,
+                            UpdateOperators.set("lockedBy", serverId)
+                    );
+        } catch (Exception e) {
+            INSTANCE.getLogger().log(Level.WARNING,
+                    "Error acquiring lock for planet " + planetId + " by server " + serverId +
+                            ". It may be locked by another server already.",
+                    e
+            );
+            throw new PlanetLockedException(planetId);
+        }
+    }
+
     public @NotNull List<@NotNull PlanetData> getPlanetLeaderboard() {
         try (MorphiaCursor<PlanetData> iterator = this.getDatastore().find(
-                PlanetData.class,
-                new FindOptions()
-                        .projection()
-                        .include("points"))
+                        PlanetData.class,
+                        new FindOptions()
+                                .projection()
+                                .include("points"))
                 .iterator()) {
             return iterator.toList();
         }
@@ -72,6 +159,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
 
     /**
      * Loads all database values.
+     *
      * @return list of planets
      */
     public @NotNull List<@NotNull PlanetData> getAllPlanets() {

@@ -8,9 +8,11 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplArgument;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplTypeArgument;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetSkinArgument;
+import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetSkinItemArgument;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import org.bukkit.entity.Player;
@@ -70,21 +72,23 @@ public class AdminPetCommand extends UsageCommandTree {
                         new LiteralArgument("skin"),
                         new LiteralArgument("give"),
                         new PetSkinArgument(),
+                        new PetSkinItemArgument(),
                         new PlayerArgument("player"),
                         new IntegerArgument("amount", 1, 64)
                                 .setOptional(true)
                                 .executes((sender, args) -> {
                                     final PetSkin petSkin = args.getUnchecked(0);
-                                    final Player player = args.getUnchecked(1);
-                                    final int amount = args.getOptionalByClass(2, int.class).orElse(1);
+                                    final PetSkinItem skinItem = args.getUnchecked(1);
+                                    final Player player = args.getUnchecked(2);
+                                    final int amount = args.getOptionalByClass(3, int.class).orElse(1);
 
-                                    final ItemStack itemStack = petSkin.getItemStack(amount);
+                                    final ItemStack itemStack = skinItem.getItemStack(petSkin, amount);
                                     if (!InvUtils.canFit(player.getInventory(), itemStack)) {
                                         sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
                                         return;
                                     }
                                     player.getInventory().addItem(itemStack);
-                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + petSkin.getDisplayName() + " to " + player.getName() + "."));
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + skinItem.getDisplayName() + " to " + player.getName() + "."));
                                 })
                 );
     }

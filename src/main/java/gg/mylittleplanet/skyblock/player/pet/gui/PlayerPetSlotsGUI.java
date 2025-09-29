@@ -105,6 +105,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
             event.setCancelled(true);
             final HumanEntity clicker = event.getWhoClicked();
             final ItemStack itemStack = event.getCurrentItem();
+            if (itemStack == null) return;
 
             if (!PetItem.PDC.ID.has(itemStack.getItemMeta())) return;
 

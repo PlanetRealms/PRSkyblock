@@ -15,7 +15,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PetSkinArgument extends CustomArgument<PetSkin, String> {
 
     public PetSkinArgument() {
-        super(new StringArgument("pet"), info -> {
+        super(new StringArgument("skin"), info -> {
             final PetSkinManager manager = INSTANCE.getPetSkinManager();
             final String id = info.input();
             return manager.getOrThrow(

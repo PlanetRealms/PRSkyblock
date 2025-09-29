@@ -9,11 +9,4 @@ public record PetImplConfig(
         float chance,
         @NotNull Map<@NotNull String, @NotNull PetImplTypeConfig> types
 ) {
-
-    // prevent stackoverflow from toString in PetImplTypeConfig
-    @Override
-    public String toString() {
-        return "PetImplConfig{id='" + id + "', chance=" + chance + ", types=" + types.keySet() + "}";
-    }
-
 }
