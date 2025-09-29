@@ -3,13 +3,17 @@ package gg.mylittleplanet.skyblock.planet.data;
 import com.google.common.cache.CacheBuilder;
 import com.mongodb.client.model.ReturnDocument;
 import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.ModifyOptions;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.morphia.query.updates.UpdateOperators;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -62,6 +66,16 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         return this.getValues().stream()
                 .filter(planet -> planet.getMembersUUIDs(true).contains(playerId))
                 .collect(Collectors.toUnmodifiableSet());
+    }
+
+    public @Nullable PlanetData getWithMessage(@NotNull CommandSender sender, @NotNull UUID planetId, boolean cache) {
+        final PlanetData planetData = this.get(planetId, cache);
+        if (planetData == null) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+            if (sender instanceof Player player)
+                INSTANCE.getSounds().get("planet-not-created").play(player);
+        }
+        return planetData;
     }
 
     /**

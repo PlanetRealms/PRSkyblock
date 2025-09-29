@@ -244,6 +244,11 @@
     "volume": 1.0,
     "pitch": 1.2
   },
+  "planet-kick-yourself": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-kick-notify-members": {
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,
