@@ -419,8 +419,8 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
-            //this.leaderboardManager.loadAction();
-            //this.leaderboardHologramManager.loadAction(false);
+            this.leaderboardManager.loadAction();
+            this.leaderboardHologramManager.loadAction(false);
             this.petImplConfigManager.loadFilesAction();
             this.petSkinTierManager.loadAction(true);
             this.momentumBagManager.loadAction(true);
