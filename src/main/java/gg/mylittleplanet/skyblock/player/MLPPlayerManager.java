@@ -169,8 +169,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
         player.setSkinTexture(skin);
 
-        System.out.println("Setting texture " + skin);
-
         this.playerToSkin.put(playerId, skin);
     }
 

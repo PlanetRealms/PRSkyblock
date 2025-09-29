@@ -895,8 +895,6 @@ public class PlanetCommand extends UsageCommandTree {
                                 final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
                                 if (targetServer == null) {
                                     final PlanetData planetData = PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
-                                    System.out.println("PLANET ID = " + planetId);
-                                    System.out.println("PLANET DATA = " + planetData);
                                     if (planetData == null) {
                                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-members", 3000);
                                         return;
@@ -1977,10 +1975,8 @@ public class PlanetCommand extends UsageCommandTree {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
                 .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
-                .peek(inv -> System.out.println("Found open inventory: " + inv))
                 .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
                 .filter(gui -> gui.getPlanetId().equals(planetId) && gui.getPlanetMemberId().equals(playerId))
-                .peek(gui -> System.out.println("Found planet member settings: " + gui))
                 .forEach(gui ->
                         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx ->
                                 gui.getInventory().close()

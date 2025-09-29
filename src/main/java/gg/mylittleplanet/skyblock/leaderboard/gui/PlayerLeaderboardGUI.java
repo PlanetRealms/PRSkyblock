@@ -98,7 +98,6 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
                 .builder();
 
         final URL url = INSTANCE.getPlayerManager().getPlayerTexture(entry.uniqueId());
-        System.out.println(url);
         final ItemStack itemStack;
         if (url == null)
             itemStack = itemBuilder.build();

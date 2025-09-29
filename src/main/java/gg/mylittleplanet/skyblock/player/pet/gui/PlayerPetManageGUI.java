@@ -88,7 +88,6 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         this.addPane(pane);
 
         this.setOnBottomClick(event -> {
-            System.out.println("EVENT");
             event.setCancelled(true);
             final HumanEntity clicker = event.getWhoClicked();
             final ItemStack itemStack = event.getCurrentItem();
