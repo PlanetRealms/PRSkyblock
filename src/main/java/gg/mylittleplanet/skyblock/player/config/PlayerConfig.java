@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
+import gg.mylittleplanet.toolkit.config.property.ConfigItemBuilderConfigProperty;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 
 import java.io.File;
@@ -14,4 +15,6 @@ public class PlayerConfig extends ConfigPropertyClass {
 
     public static final ConfigProperty<Integer> AFK_TIME_MILLIS = new ConfigProperty<>("afk-time-millis");
     public static final ConfigProperty<Integer> NO_MOMENTUM_TIMEOUT_MILLIS = new ConfigProperty<>("no-momentum-timeout-millis");
+    public static final ConfigItemBuilderConfigProperty XP_BOTTLE_ITEM = new ConfigItemBuilderConfigProperty("xp-bottle-item");
+
 }

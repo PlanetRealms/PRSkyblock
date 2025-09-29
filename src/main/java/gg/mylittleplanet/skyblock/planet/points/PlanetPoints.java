@@ -24,9 +24,9 @@ public class PlanetPoints {
     private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
     @Indexed(value = IndexDirection.DESC)
     @Getter
-    private int totalPoints;
+    private double totalPoints;
     @Getter
-    private int bonusPoints;
+    private double bonusPoints;
 
     public PlanetPoints() {
         this.sources = new HashMap<>();
@@ -42,7 +42,7 @@ public class PlanetPoints {
 
         final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
 
-        final int points = this.calculateTotalPoints() + context.getPoints();
+        final double points = this.calculateTotalPoints() + context.getPoints();
 
         leaderboardManager.modifyEntry(
                 LeaderboardType.PLANET_TOTAL_POINTS,
@@ -53,8 +53,8 @@ public class PlanetPoints {
         final LeaderboardType leaderboardType = sourceType.getLeaderboardType();
         final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
 
-        final int previousSkillPoints = sourceInstance.getTotalPoints();
-        final int newSkillPoints = previousSkillPoints + context.getPoints();
+        final double previousSkillPoints = sourceInstance.getTotalPoints();
+        final double newSkillPoints = previousSkillPoints + context.getPoints();
 
         leaderboardManager.modifyEntry(
                 leaderboardType,
@@ -67,9 +67,9 @@ public class PlanetPoints {
         this.totalPoints = points;
     }
 
-    public int calculateTotalPoints() {
+    public double calculateTotalPoints() {
         return this.bonusPoints + this.sources.values().stream()
-                .mapToInt(PlanetPointsSource::getTotalPoints)
+                .mapToDouble(PlanetPointsSource::getTotalPoints)
                 .sum();
     }
 

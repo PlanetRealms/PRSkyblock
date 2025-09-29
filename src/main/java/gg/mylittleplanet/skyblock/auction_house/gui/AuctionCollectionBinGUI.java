@@ -74,7 +74,10 @@ public class AuctionCollectionBinGUI extends ChestGui {
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
-        final List<Component> lore = ColorUtils.color(AuctionHouseConfig.AUCTION_CLAIM_LORE.get());
+        final List<Component> lore = ColorUtils.color(
+                AuctionHouseConfig.AUCTION_CLAIM_LORE.get()
+                // TODO add expire system for collection bin
+        );
 
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {

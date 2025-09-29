@@ -55,8 +55,8 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         this.setButton(this.pane,
                 "points",
                 new TagResolver[] {
-                        Placeholder.parsed("points", points.getTotalPoints() + ""),
-                        Placeholder.parsed("bonus", points.getBonusPoints() + "")
+                        Placeholder.parsed("points", (int)points.getTotalPoints() + ""),
+                        Placeholder.parsed("bonus", (int)points.getBonusPoints() + "")
                 },
                 event -> {}
         );

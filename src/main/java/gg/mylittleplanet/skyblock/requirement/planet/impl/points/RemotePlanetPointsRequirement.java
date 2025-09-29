@@ -21,7 +21,7 @@ public class RemotePlanetPointsRequirement extends RemotePlanetRequirement {
 
     @Override
     public boolean isMet(@NotNull RemotePlanetRequirementContext context) {
-        final int totalPoints = context.getRemotePlanetData().getPoints().getTotalPoints();
+        final double totalPoints = context.getRemotePlanetData().getPoints().getTotalPoints();
 
         return totalPoints >= amount;
     }

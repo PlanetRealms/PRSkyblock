@@ -6,8 +6,6 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
-import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBooster;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -39,15 +37,10 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
         final HashMap<String, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
         counts.put(source, counts.getOrDefault(source, 0) + 1);
 
-        final MomentumData momentumData = mlpPlayer.getMomentumData();
-        final MomentumBooster booster = momentumData.getMomentumBooster();
+        final double pointsToAdd = context.getPoints();
 
-        int pointsToAdd = context.getPoints();
-        if (booster != null)
-            pointsToAdd *= booster.multiplier();
-
-        final HashMap<String, Integer> points = new HashMap<>(oldVal.getPointsFromSources());
-        points.put(source, points.getOrDefault(source, 0) + pointsToAdd);
+        final HashMap<String, Double> points = new HashMap<>(oldVal.getPointsFromSources());
+        points.put(source, points.getOrDefault(source, 0.0) + pointsToAdd);
 
         return new PlayerPointStats(points, counts);
     }
@@ -60,16 +53,16 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
 
     protected void handleLevelUp(@NotNull PlanetData data, @NotNull C context) {
         final K key = this.getKeyFromContext(context);
-        final int points = context.getPoints();
+        final double points = context.getPoints();
 
         final PlanetSkillLevelManager levelManager = this.getSkillLevelManager(key);
         if (levelManager == null) return;
 
         final PlayerPointStats stats = this.statsMap.getOrDefault(key, PlayerPointStats.EMPTY);
-        final int previous = stats.getPoints();
+        final double previous = stats.getPoints();
         final int previousLevel = levelManager.getLevel(previous).level();
 
-        final int newXp = previous + points;
+        final double newXp = previous + points;
         final int newLevel = levelManager.getLevel(newXp).level();
 
         this.tryLevelUp(

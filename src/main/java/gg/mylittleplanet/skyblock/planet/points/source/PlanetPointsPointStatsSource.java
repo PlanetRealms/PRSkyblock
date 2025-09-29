@@ -13,7 +13,7 @@ public abstract class PlanetPointsPointStatsSource<K, V extends PointStats, C ex
     }
 
     @Override
-    protected int extractPoints(@NotNull PointStats value) {
+    protected double extractPoints(@NotNull PointStats value) {
         return value.getPoints();
     }
 

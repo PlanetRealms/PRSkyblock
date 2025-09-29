@@ -16,9 +16,6 @@ depend: [
 ]
 
 permissions:
-  mlp.chat.bypass:
-    description: Allows the player to bypass chat restrictions.
-    default: op
   mlp.admin.command.adminbooster:
     description: Allows the player to use the /adminbooster command.
     default: op
@@ -39,6 +36,9 @@ permissions:
     default: op
   mlp.command.feed:
     description: Allows the player to use the /feed command.
+    default: true
+  mlp.command.xpbottle:
+    description: Allows the player to use the /xpbottle command.
     default: true
   mlp.admin.command.feed:
     description: Allows the player to use the /feed command on other players.

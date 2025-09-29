@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player;
 
 import com.google.common.collect.Sets;
+import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
@@ -86,6 +87,8 @@ public class MLPPlayer {
     private boolean spying;
     private boolean paymentsEnabled = true;
     private boolean tpaEnabled = true;
+    private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
+    private int currentItemFilter;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -95,6 +98,9 @@ public class MLPPlayer {
         this.lastSeenTimestamp = System.currentTimeMillis();
     }
 
+    public @Nullable PlayerFilter getCurrentFilter() {
+        return this.itemFilters.get(this.currentItemFilter);
+    }
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
         if (this.expiredAuctionItems.contains(item)) return;

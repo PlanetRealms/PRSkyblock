@@ -66,7 +66,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
                 LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.get()
                 .replace("<place>", place + "")
                 .replace("<entry>", entry.name())
-                .replace("<points>", entry.value() + "")
+                .replace("<points>", (int)entry.value() + "")
         );
     }
 

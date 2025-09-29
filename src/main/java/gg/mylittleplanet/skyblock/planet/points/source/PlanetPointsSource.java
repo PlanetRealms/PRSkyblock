@@ -18,7 +18,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersA
 public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
     private final @NotNull PlanetPointsSourceType type;
 
-    public abstract int getTotalPoints();
+    public abstract double getTotalPoints();
     public abstract void addPoints(@NotNull PlanetData data, @NotNull T context);
 
     protected void tryLevelUp(@NotNull PlanetData data,

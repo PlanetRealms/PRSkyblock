@@ -26,10 +26,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -73,7 +70,9 @@ public class AuctionHouseGUI extends ChestGui {
                 ))
         ), 0, 0);
         this.optionsPane.addItem(new GuiItem(
-                AuctionHouseConfig.COLLECTION_BIN_ITEM.get().build(),
+                AuctionHouseConfig.COLLECTION_BIN_ITEM.get().clone().setTagResolvers(
+                        Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + "")
+                ).build(),
                 event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                         new AuctionCollectionBinGUI(this.player).show(event.getWhoClicked())
                 ))
@@ -134,6 +133,12 @@ public class AuctionHouseGUI extends ChestGui {
                 .build(),
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
+                    final UUID sellerId = item.getSellerId();
+                    if (sellerId.equals(player.getUniqueId())) {
+                        player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CANNOT_BUY_OWN.get()));
+                        return;
+                    }
+
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                             new AuctionConfirmPurchaseGUI(item).show(player)
                     ));

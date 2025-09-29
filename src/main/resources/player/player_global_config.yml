@@ -1,2 +1,7 @@
 afk-time-millis: 300000 # 5 minutes
 no-momentum-timeout-millis: 5000 # 5 seconds
+xp-bottle-item:
+  material: EXPERIENCE_BOTTLE
+  display: "<green><xp> XP"
+  lore:
+    - "<gray>Click to redeem!"

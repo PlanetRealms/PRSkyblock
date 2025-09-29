@@ -13,7 +13,7 @@ public class PlayerPointStatsCodec implements Codec<PlayerPointStats> {
 
     @Override
     public PlayerPointStats decode(BsonReader reader, DecoderContext decoderContext) {
-        final HashMap<String, Integer> pointsFromSources = new HashMap<>();
+        final HashMap<String, Double> pointsFromSources = new HashMap<>();
         final HashMap<String, Integer> countsFromSources = new HashMap<>();
         
         reader.readStartDocument();
@@ -26,7 +26,7 @@ public class PlayerPointStatsCodec implements Codec<PlayerPointStats> {
                     reader.readStartDocument();
                     while (reader.readBsonType() != BsonType.END_OF_DOCUMENT) {
                         final String key = reader.readName();
-                        final int value = reader.readInt32();
+                        final double value = reader.readDouble();
                         pointsFromSources.put(key, value);
                     }
                     reader.readEndDocument();
@@ -57,7 +57,7 @@ public class PlayerPointStatsCodec implements Codec<PlayerPointStats> {
         writer.writeStartDocument();
         value.getPointsFromSources().forEach((key, val) -> {
             writer.writeName(key);
-            writer.writeInt32(val);
+            writer.writeDouble(val);
         });
         writer.writeEndDocument();
         

@@ -1,11 +1,14 @@
 package gg.mylittleplanet.skyblock.trade;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.skyblock.trade.remote.event.*;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -72,9 +75,17 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         );
     }
 
-    public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items) {
+    public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, boolean notify) {
         items.forEach(remoteItemStack -> {
-            final Collection<ItemStack> unAdded = player.getInventory().addItem(remoteItemStack.itemStack()).values();
+            final ItemStack itemStack = remoteItemStack.itemStack();
+            if (notify)
+                player.sendMessage(ColorUtils.color(
+                        MLPMessages.TRADE_SUMMARY_RECEIVED_ENTRY.get(),
+                        Placeholder.component("item", itemStack.displayName()),
+                        Placeholder.parsed("amount", itemStack.getAmount() + "")
+                ));
+
+            final Collection<ItemStack> unAdded = player.getInventory().addItem(itemStack).values();
             if (!unAdded.isEmpty())
                 this.addTradeToLostItems(player, unAdded);
         });

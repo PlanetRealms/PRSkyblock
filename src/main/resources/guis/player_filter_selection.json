@@ -1,0 +1,54 @@
+{
+  "title": "<blue>Item Filters",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "not_created": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red>Item Filter <index>",
+        "lore": [
+          "<gray>Click to create this filter!"
+        ]
+      }
+    },
+    "available": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green>Item Filter #<index>",
+        "lore": [
+          "<gray>Click to open this filter!",
+          "<gray>Shift-Click to set it as the current one!"
+        ]
+      }
+    },
+    "selected": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "YELLOW_STAINED_GLASS_PANE",
+        "display": "<yellow>Item Filter #<index> (Current)",
+        "lore": [
+          "<gray>Click to open this filter!"
+        ]
+      }
+    },
+    "reset": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Disable Item Filter"
+      }
+    }
+  }
+}

@@ -15,7 +15,7 @@ import java.util.UUID;
 
 public record LeaderboardEntry(@NotNull UUID uniqueId,
                                @NotNull String name,
-                               long value,
+                               double value,
                                @Nullable String extraData) {
 
     public static @NotNull LeaderboardEntry forPlayerEconomy(@NotNull MLPPlayer player, @NotNull MLPEconomyType economyType) {

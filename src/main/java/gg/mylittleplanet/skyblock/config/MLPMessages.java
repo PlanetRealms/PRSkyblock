@@ -184,16 +184,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> TRADE_CANCELLED = new ConfigProperty<>("trade-cancelled");
     public static final ConfigProperty<String> TRADE_SUCCESSFUL = new ConfigProperty<>("trade-successful");
     public static final ConfigProperty<String> ALREADY_TRADING = new ConfigProperty<>("already-trading");
-    public static final ConfigProperty<String> NO_PLAYER_TO_REPLY = new ConfigProperty<>("no-player-to-reply");
     public static final ConfigProperty<String> PLAYER_OFFLINE = new ConfigProperty<>("player-offline");
-    public static final ConfigProperty<String> MESSAGE_FILTERED = new ConfigProperty<>("message-filtered");
-    public static final ConfigProperty<String> PLAYER_ALREADY_BLOCKED = new ConfigProperty<>("player-already-blocked");
-    public static final ConfigProperty<String> PLAYER_BLOCKED = new ConfigProperty<>("player-blocked");
-    public static final ConfigProperty<String> PLAYER_NOT_BLOCKED = new ConfigProperty<>("player-not-blocked");
-    public static final ConfigProperty<String> PLAYER_UNBLOCKED = new ConfigProperty<>("player-unblocked");
-    public static final ConfigProperty<String> PLAYER_BLOCK_LIST = new ConfigProperty<>("player-block-list");
-    public static final ConfigProperty<String> PLAYER_BLOCK_LIST_CLEARED = new ConfigProperty<>("player-block-list-cleared");
-    public static final ConfigProperty<String> NO_ITEM_IN_HAND_CHAT = new ConfigProperty<>("no-item-in-hand-chat");
     public static final ConfigProperty<String> TYPE_ANOTHER_PLAYER = new ConfigProperty<>("type-another-player");
     public static final ConfigProperty<String> SEASON_END_KICK = new ConfigProperty<>("season-end-kick");
     public static final ConfigProperty<String> CANNOT_PLACE_ORE_GENERATOR_HERE = new ConfigProperty<>("cannot-place-ore-generator-here");
@@ -218,10 +209,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> NOT_ENOUGH_MONEY_TO_PAY = new ConfigProperty<>("not-enough-money-to-pay");
     public static final ConfigProperty<String> PAYMENTS_ENABLED = new ConfigProperty<>("payments-enabled");
     public static final ConfigProperty<String> PAYMENTS_DISABLED = new ConfigProperty<>("payments-disabled");
-    public static final ConfigProperty<String> SOCIAL_SPY_ENABLED = new ConfigProperty<>("social-spy-enabled");
-    public static final ConfigProperty<String> SOCIAL_SPY_DISABLED = new ConfigProperty<>("social-spy-disabled");
-    public static final ConfigProperty<String> PLAYER_HAS_BLOCKED_YOU = new ConfigProperty<>("player-has-blocked-you");
-    public static final ConfigProperty<String> CANNOT_MESSAGE_BLOCKED_PLAYER = new ConfigProperty<>("cannot-message-blocked-player");
     public static final ConfigProperty<String> PLAYER_TPA_ALREADY_SENT = new ConfigProperty<>("player-tpa-already-sent");
     public static final ConfigProperty<String> PLAYER_TPA_SENT = new ConfigProperty<>("player-tpa-sent");
     public static final ConfigProperty<String> PLAYER_TPA_RECEIVED = new ConfigProperty<>("player-tpa-received");
@@ -230,5 +217,13 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_ENABLED = new ConfigProperty<>("player-tpa-enabled");
     public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED = new ConfigProperty<>("player-tpa-accepted");
     public static final ConfigProperty<String> PLAYER_TPA_ACCEPTED_SENDER = new ConfigProperty<>("player-tpa-accepted-sender");
-
+    public static final ConfigProperty<String> MOMENTUM_STREAK_ENDED_MANUALLY = new ConfigProperty<>("momentum-streak-ended-manually");
+    public static final ConfigProperty<String> NO_MOMENTUM_STREAK = new ConfigProperty<>("no-momentum-streak");
+    public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_ENTRY = new ConfigProperty<>("trade-summary-received-entry");
+    public static final ConfigProperty<String> TRADE_SUMMARY_GIVEN_ENTRY = new ConfigProperty<>("trade-summary-given-entry");
+    public static final ConfigProperty<String> XP_BOTTLE_REDEEMED = new ConfigProperty<>("xp-bottle-redeemed");
+    public static final ConfigProperty<String> XP_BOTTLE_INVENTORY_FULL = new ConfigProperty<>("xp-bottle-inventory-full");
+    public static final ConfigProperty<String> XP_BOTTLE_RECEIVED = new ConfigProperty<>("xp-bottle-received");
+    public static final ConfigProperty<String> XP_BOTTLE_NOT_ENOUGH_XP = new ConfigProperty<>("xp-bottle-not-enough-xp");
+    public static final ConfigProperty<String> COLLECTION_BIN_REMINDER = new ConfigProperty<>("collection-bin-reminder");
 }

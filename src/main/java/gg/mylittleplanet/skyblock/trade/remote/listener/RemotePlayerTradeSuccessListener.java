@@ -10,8 +10,10 @@ import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.event.RemotePlayerTradeSuccessEvent;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(RemotePlayerTradeSuccessEvent.class)
@@ -40,7 +42,16 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
 
                 player.sendMessage(ColorUtils.color(MLPMessages.TRADE_SUCCESSFUL.get()));
 
-                this.tradeManager.givePlayerItems(player, trade.getRemoteItems());
+                trade.getItems().forEach(remoteItemStack -> {
+                    final ItemStack itemStack = remoteItemStack.itemStack();
+                    player.sendMessage(ColorUtils.color(
+                            MLPMessages.TRADE_SUMMARY_GIVEN_ENTRY.get(),
+                            Placeholder.component("item", itemStack.displayName()),
+                            Placeholder.parsed("amount", itemStack.getAmount() + ""))
+                    );
+                });
+
+                this.tradeManager.givePlayerItems(player, trade.getRemoteItems(), true);
                 this.tradeManager.remove(player.getUniqueId());
             }));
         }));

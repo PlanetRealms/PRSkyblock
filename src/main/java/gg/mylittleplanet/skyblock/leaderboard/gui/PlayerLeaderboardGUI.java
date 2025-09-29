@@ -39,7 +39,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
     private final @NotNull MLPEconomyType economyType;
 
     public PlayerLeaderboardGUI(@NotNull MLPPlayer player, @NotNull MLPEconomyType economyType) {
-        super("player_leaderboard");
+        super("player_leaderboard", Placeholder.parsed("leaderboard", WordUtils.capitalizeFully(economyType.name())));
         this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
 
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
@@ -92,7 +92,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("player", entry.name()),
-                        Placeholder.parsed("points", entry.value() + ""),
+                        Placeholder.parsed("points", (int)entry.value() + ""),
                         Placeholder.parsed("place", place + "")
                 )
                 .builder();
