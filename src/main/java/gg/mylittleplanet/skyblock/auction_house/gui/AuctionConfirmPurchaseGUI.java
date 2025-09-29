@@ -75,10 +75,6 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                             }
 
                             final UUID sellerId = this.item.getSellerId();
-                            if (sellerId.equals(player.getUniqueId())) {
-                                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CANNOT_BUY_OWN.get()));
-                                return;
-                            }
 
                             final MLPEconomyType economyType = MLPEconomyType.MONEY;
                             final long price = this.item.getPrice();

@@ -28,7 +28,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
     @Override
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
         final List<LeaderboardEntry> entries = new ArrayList<>();
-        for (MLPPlayer player : INSTANCE.getPlayerManager().getPlayerLeaderboard()) { // FIXME this loads from the database 3 times
+        for (MLPPlayer player : INSTANCE.getPlayerManager().getPlayerLeaderboard()) {
             final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(player, this.economyType);
             entries.add(entry);
         }
@@ -58,7 +58,7 @@ public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
                 LeaderboardConfig.Player.HOLOGRAM_ENTRY.get()
                         .replace("<place>", place + "")
                         .replace("<entry>", entry.name())
-                        .replace("<points>", entry.value() + "")
+                        .replace("<points>", (int)entry.value() + "")
         );
     }
 

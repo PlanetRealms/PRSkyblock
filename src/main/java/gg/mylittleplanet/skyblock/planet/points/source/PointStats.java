@@ -11,6 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PointStats {
     public static final PointStats EMPTY = new PointStats(0, 0);
-    private int points;
+    private double points;
     private int count;
 }

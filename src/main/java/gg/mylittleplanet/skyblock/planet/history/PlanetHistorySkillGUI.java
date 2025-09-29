@@ -48,16 +48,16 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
         final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
                 planetPoints.getSource(this.skillType.getSourceType());
 
-        final Map<UUID, Integer> points = new HashMap<>();
+        final Map<UUID, Double> points = new HashMap<>();
         for (Map.Entry<String, PlayerPointStats> entry : sourceInstance.getStatsMap().entrySet()) {
-            for (Map.Entry<String, Integer> statsEntry : entry.getValue().getPointsFromSources().entrySet()) {
+            for (Map.Entry<String, Double> statsEntry : entry.getValue().getPointsFromSources().entrySet()) {
                 final UUID uuid = UUID.fromString(statsEntry.getKey());
-                points.put(uuid, points.getOrDefault(uuid, 0) + statsEntry.getValue());
+                points.put(uuid, points.getOrDefault(uuid, 0.0) + statsEntry.getValue());
             }
         }
 
         final List<LeaderboardEntry> entries = new ArrayList<>();
-        for (Map.Entry<UUID, Integer> entry : points.entrySet()) {
+        for (Map.Entry<UUID, Double> entry : points.entrySet()) {
             final UUID uuid = entry.getKey();
             final String name = INSTANCE.getPlayerManager().getPlayerNameById(uuid);
             if (name == null) continue;
@@ -65,7 +65,7 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
             entries.add(new LeaderboardEntry(uuid, name, entry.getValue(), null));
         }
 
-        entries.sort(Collections.reverseOrder(Comparator.comparingLong(LeaderboardEntry::value)));
+        entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::value)));
 
         for (LeaderboardEntry entry : entries)
             this.pane.addItem(this.getEntryButton(entry));

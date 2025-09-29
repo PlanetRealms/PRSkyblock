@@ -32,7 +32,7 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement 
         final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
                 context.getRemotePlanetData().getPoints().getSource(source);
 
-        final int statCount = switch (dataType) {
+        final double statCount = switch (dataType) {
             case POINTS -> sourceInstance.getTotalPoints();
             case COUNT -> sourceInstance.getTotalCount();
         };

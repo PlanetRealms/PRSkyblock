@@ -31,7 +31,7 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
             final PlayerPointStats stats = this.source.getStatForKey(entry.getKey());
 
             final int kills = stats.getCount();
-            final int points = stats.getPoints();
+            final double points = stats.getPoints();
 
             final PlanetSkillLevelManager levelManager = entry.getValue().levelManager();
             final PlanetSkillLevelManager.LevelInfo level = levelManager.getLevel(kills);

@@ -1,0 +1,31 @@
+{
+  "title": "<blue>Item Filter",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111121111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "entryLore": [
+    "",
+    "<yellow>Click to remove this!"
+  ],
+  "items": {
+    "info": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<green><bold>Information",
+        "lore": [
+          "<gray>Click on an item to disable",
+          "<gray>picking it up!"
+        ]
+      }
+    }
+  }
+}

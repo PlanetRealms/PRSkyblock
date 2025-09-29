@@ -41,6 +41,7 @@ public final class RemotePlanetData {
     private final int memberLimitUpgrade;
     private final int cropsGrowthSpeedUpgrade;
     private final int generatorCooldownReductionUpgrade;
+    private final int spawnerTimerReductionUpgrade;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -79,6 +80,7 @@ public final class RemotePlanetData {
                 planetData.getMemberLimitUpgrade(),
                 planetData.getCropsGrowthSpeedUpgrade(),
                 planetData.getGeneratorCooldownReductionUpgrade(),
+                planetData.getSpawnerTimeReductionUpgrade(),
                 planetData.getPoints(),
                 Set.copyOf(planetData.getBoosters()),
                 Map.copyOf(planetData.getSeasonalData()),

@@ -38,7 +38,13 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     private final @NotNull LeaderboardType leaderboardType;
 
     public PlanetLeaderboardGUI(@Nullable RemotePlanetData data, int leaderboardTypeIndex) {
-        super("planet_leaderboard");
+        super("planet_leaderboard",
+                Placeholder.parsed("leaderboard",
+                        WordUtils.capitalizeFully(LeaderboardType.getPlanetTypes()[leaderboardTypeIndex].name()
+                                .replace("PLANET_", "")
+                                .replace("_", " "))
+                )
+        );
         this.data = data;
         this.leaderboardTypeIndex = leaderboardTypeIndex;
         this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
@@ -98,7 +104,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("owner", entry.name()),
-                        Placeholder.parsed("points", entry.value() + ""),
+                        Placeholder.parsed("points", (int)entry.value() + ""),
                         Placeholder.parsed("place", place + "")
                 )
                 .builder();

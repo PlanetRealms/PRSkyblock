@@ -52,7 +52,7 @@ public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, Pl
      * @param xp The current experience points.
      * @return The pair of level and experience
      */
-    public @NotNull LevelInfo getLevel(final int xp) {
+    public @NotNull LevelInfo getLevel(final double xp) {
         int level = 0; // Start at level 1
         for (Map.Entry<Integer, PlanetSkillLevel> data : this.getMap().entrySet()) {
             if (data.getValue().xp() > xp)

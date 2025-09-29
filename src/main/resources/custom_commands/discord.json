@@ -1,0 +1,6 @@
+{
+  "commandName": "discord",
+  "actions": [
+    "MESSAGE:<player>:<green>Join our Discord!"
+  ]
+}

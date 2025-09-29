@@ -1,0 +1,30 @@
+{
+  "title": "<red>Momentum Bag Preview",
+  "pattern": [
+    "111111111",
+    "111101111",
+    "111212111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "previous_page": {
+      "slot": 21,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Previous Page"
+      }
+    },
+    "next_page": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Next Page"
+      }
+    }
+  }
+}

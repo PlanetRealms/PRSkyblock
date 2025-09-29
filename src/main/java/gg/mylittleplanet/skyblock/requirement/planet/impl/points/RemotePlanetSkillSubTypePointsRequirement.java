@@ -37,11 +37,11 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
         final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
                 context.getRemotePlanetData().getPoints().getSource(source);
 
-        int totalCount = 0;
+        double totalCount = 0;
         for (String subType : subTypes) {
             final PointStats pointStats = sourceInstance.getStatForKey(subType);
 
-            final int statCount = switch (dataType) {
+            final double statCount = switch (dataType) {
                 case POINTS -> pointStats.getPoints();
                 case COUNT -> pointStats.getCount();
             };

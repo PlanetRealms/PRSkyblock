@@ -1,0 +1,6 @@
+{
+  "commandName": "store",
+  "actions": [
+    "MESSAGE:<player>:<green>Check out our store!"
+  ]
+}

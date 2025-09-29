@@ -2,3 +2,8 @@ afk-time-millis: 300000 # 5 minutes
 no-momentum-timeout-millis: 5000 # 5 seconds
 tp-request-expiry-millis: 60000 # 1 minute
 back-cmd-expiry-millis: 3600000 # 1 hour
+xp-bottle-item:
+  material: EXPERIENCE_BOTTLE
+  display: "<green><xp> XP"
+  lore:
+    - "<gray>Click to redeem!"
