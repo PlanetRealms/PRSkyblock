@@ -92,21 +92,11 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     @Unmodifiable
     public @Nullable Set<@NotNull UUID> getPlanetMembers(@NotNull UUID planetId, boolean includeOwner) {
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
-        final String remoteServer = plugin.getRemotePlanetManager().getServerByPlanetId(planetId);
-        Set<UUID> planetMembers;
-        if (remoteServer != null) {
-            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remoteServer, planetId);
-            planetMembers = remotePlanetData.getMembersUUIDs(includeOwner);
-        } else {
-            final PlanetData planetData = plugin.getPlanetDataManager().get(planetId, false);
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
 
-            if (planetData == null)
-                return null;
+        if (remotePlanetData == null) return null;
 
-            planetMembers = planetData.getMembersUUIDs(includeOwner);
-        }
-
-        return Set.copyOf(planetMembers);
+        return Set.copyOf(remotePlanetData.getMembersUUIDs(includeOwner));
     }
 
     /**

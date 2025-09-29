@@ -1164,15 +1164,15 @@ public class PlanetCommand extends UsageCommandTree {
                             if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-skill-gui-open", 1500))
                                 return;
 
-                            this.TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID planetId = this.PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-                                final String targetServer = this.REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
+                            TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
+                                final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
 
                                 RemotePlanetData remotePlanetData;
                                 if (targetServer != null) {
-                                    remotePlanetData = this.REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
+                                    remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
                                 } else {
-                                    final PlanetData planetData = this.PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
+                                    final PlanetData planetData = PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
                                     if (planetData == null) {
                                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-skills", 3000);
                                         return;
@@ -1181,7 +1181,7 @@ public class PlanetCommand extends UsageCommandTree {
                                     remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
-                                this.TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         new PlanetSkillsGUI(remotePlanetData).show(sender)
                                 ));
                             }));
@@ -1192,15 +1192,15 @@ public class PlanetCommand extends UsageCommandTree {
                             if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-top-gui-open", 1500))
                                 return;
 
-                            this.TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID planetId = this.PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId());
-                                final String targetServer = this.REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
+                            TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId());
+                                final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
 
                                 RemotePlanetData remotePlanetData;
                                 if (targetServer != null) {
-                                    remotePlanetData = this.REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
+                                    remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
                                 } else {
-                                    final PlanetData planetData = this.PLANET_DATA_MANAGER.get(planetId, false);
+                                    final PlanetData planetData = PLANET_DATA_MANAGER.get(planetId, false);
                                     if (planetData != null) {
                                         remotePlanetData = RemotePlanetData.of(planetData);
                                     } else {
@@ -1208,7 +1208,7 @@ public class PlanetCommand extends UsageCommandTree {
                                     }
                                 }
 
-                                this.TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         new PlanetLeaderboardGUI(remotePlanetData, 0).show(sender)
                                 ));
                             }));
@@ -1222,15 +1222,15 @@ public class PlanetCommand extends UsageCommandTree {
                             if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-history-gui-open", 1500))
                                 return;
 
-                            this.TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-                                final UUID planetId = this.PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId());
-                                final String targetServer = this.REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
+                            TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId());
+                                final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
 
                                 RemotePlanetData remotePlanetData;
                                 if (targetServer != null) {
-                                    remotePlanetData = this.REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
+                                    remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
                                 } else {
-                                    final PlanetData planetData = this.PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
+                                    final PlanetData planetData = PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
                                     if (planetData == null) {
                                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-history", 3000);
                                         return;
@@ -1239,7 +1239,7 @@ public class PlanetCommand extends UsageCommandTree {
                                     remotePlanetData = RemotePlanetData.of(planetData);
                                 }
 
-                                this.TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         new PlanetHistoryGUI(remotePlanetData).show(sender)
                                 ));
                             }));
@@ -1253,7 +1253,7 @@ public class PlanetCommand extends UsageCommandTree {
                             if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-points-gui-open", 1500))
                                 return;
 
-                            this.TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+                            TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
                                 final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(sender.getUniqueId());
 
                                 final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
@@ -1265,7 +1265,7 @@ public class PlanetCommand extends UsageCommandTree {
                                     }
                                 }
 
-                                this.TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
+                                TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                         new PlanetPointsGUI(planetId).show(sender)
                                 ));
                             }));

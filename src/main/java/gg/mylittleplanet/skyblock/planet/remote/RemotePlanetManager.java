@@ -130,6 +130,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
         if (remotePlanetData == null && loadFromDB) {
             final PlanetData planetData = planetDataManager.get(value, false);
+            if (planetData == null) return null;
             return RemotePlanetData.of(planetData);
         }
 
