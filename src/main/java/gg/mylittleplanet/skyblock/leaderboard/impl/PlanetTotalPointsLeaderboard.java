@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import net.kyori.adventure.text.Component;
@@ -21,7 +20,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @Override
     public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
