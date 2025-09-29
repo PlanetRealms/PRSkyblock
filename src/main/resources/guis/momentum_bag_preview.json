@@ -2,7 +2,9 @@
   "title": "<red>Momentum Bag Preview",
   "pattern": [
     "111111111",
-    "111101111",
+    "100000001",
+    "100000001",
+    "100000001",
     "111212111"
   ],
   "buttonMappings": {
