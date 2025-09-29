@@ -46,6 +46,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
         final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
         final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
 
+        // FIXME can be cleaned up
         RemotePlanetData remotePlanetData;
         if (targetServer != null)
             remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);

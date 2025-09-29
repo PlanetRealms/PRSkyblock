@@ -76,7 +76,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         final String ownerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(planetId);
+        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(planetId, true);
 
         final boolean isOnline = playerManager.isOnline(planetId);
 
@@ -109,9 +109,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         final String memberName = PLAYER_MANAGER.getPlayerNameByIdSafe(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(memberId);
-        if (remotePlayerData == null)
-            remotePlayerData = RemotePlayerData.of(playerManager.get(memberId, false));
+        final RemotePlayerData remotePlayerData = playerManager.getRemotePlayerData(memberId, true);
 
         final TagResolver.Single joinedPlaceholder = Placeholder.parsed(
                 "join_date",

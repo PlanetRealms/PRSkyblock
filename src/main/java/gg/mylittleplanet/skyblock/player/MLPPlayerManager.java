@@ -332,13 +332,11 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         if (remotePlayerData == null && this.has(playerId))
             return RemotePlayerData.of(this.getFromCache(playerId));
 
-        if (remotePlayerData == null)
-            return loadFromDB
-                    ?
-                    Optional.ofNullable(this.get(playerId, false))
-                            .map(RemotePlayerData::of)
-                            .orElse(null)
-                    : null;
+        if (remotePlayerData == null && loadFromDB) {
+            final MLPPlayer player = this.get(playerId, false);
+            if (player != null)
+                return RemotePlayerData.of(player);
+        }
 
         return remotePlayerData;
     }
