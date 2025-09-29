@@ -49,6 +49,7 @@ import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetSkillsGUI;
 import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
+import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -71,7 +72,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -88,6 +88,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPCommand
 public class PlanetCommand extends UsageCommandTree {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+    private static final PlanetWorldManager PLANET_WORLD_MANAGER = INSTANCE.getPlanetWorldManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -1792,7 +1793,8 @@ public class PlanetCommand extends UsageCommandTree {
                 planetOwnerName,
                 deferredMessages
         );
-        teleportPlayerAwayFromPlanet(playerId);
+        teleportPlayerAwayFromPlanet(playerId, planetId);
+        closeMemberSettingsGUI(planetId, playerId);
     }
 
     public static void handlePlayerLeavePlanet(PlanetData planetData, UUID playerId) {
@@ -1933,7 +1935,8 @@ public class PlanetCommand extends UsageCommandTree {
                 deferredMessages
         );
 
-        teleportPlayerAwayFromPlanet(targetId);
+        teleportPlayerAwayFromPlanet(targetId, planetId);
+        closeMemberSettingsGUI(planetId, targetId);
     }
 
     public static void handlePlayerKick(
@@ -1962,25 +1965,29 @@ public class PlanetCommand extends UsageCommandTree {
                 members,
                 true
         );
-
-        closeMemberSettingsGUI(planetId, targetId);
     }
 
     public static void closeMemberSettingsGUI(@NotNull UUID planetId, @NotNull UUID playerId) {
         Bukkit.getOnlinePlayers().stream()
                 .map(player -> player.getOpenInventory().getTopInventory())
-                .filter(inv -> inv instanceof PlanetMemberSettingsGUI)
-                .map(inv -> (PlanetMemberSettingsGUI) inv)
+                .filter(inv -> inv.getHolder() instanceof PlanetMemberSettingsGUI)
+                .peek(inv -> System.out.println("Found open inventory: " + inv))
+                .map(inv -> (PlanetMemberSettingsGUI) inv.getHolder())
                 .filter(gui -> gui.getPlanetId().equals(planetId) && gui.getPlanetMemberId().equals(playerId))
-                .forEach(gui -> ((Inventory) gui).close());
+                .peek(gui -> System.out.println("Found planet member settings: " + gui))
+                .forEach(gui ->
+                        TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx ->
+                                gui.getInventory().close()
+                        ))
+                );
     }
 
     // if the player is on the planet, teleport him to the spawn world
-    public static void teleportPlayerAwayFromPlanet(UUID targetId) {
+    public static void teleportPlayerAwayFromPlanet(UUID targetId, UUID planetId) {
         final @Nullable Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;
 
-        if (PLANET_MANAGER.isPlanetWorldOfPlayer(targetId, player.getWorld().getName())) {
+        if (PLANET_WORLD_MANAGER.isPlanetWorld(planetId, player.getWorld().getName())) {
             final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.get());
             player.teleportAsync(spawnWorld.getSpawnLocation());
         }

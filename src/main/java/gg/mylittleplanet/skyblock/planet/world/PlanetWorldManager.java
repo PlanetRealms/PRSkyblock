@@ -330,6 +330,10 @@ public class PlanetWorldManager {
         return worldName.startsWith("planet_");
     }
 
+    public boolean isPlanetWorld(@NotNull UUID planetId, @NotNull String worldName) {
+        return worldName.equals(WORLD_PREFIX + planetId);
+    }
+
     public @Nullable UUID getPlanetOwnerId(@NotNull String worldName) {
         if (!this.isPlanetWorld(worldName)) return null;
         try {
