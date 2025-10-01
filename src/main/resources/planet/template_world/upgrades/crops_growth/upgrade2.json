@@ -1,0 +1,25 @@
+{
+  "tickSpeed": 15,
+  "growthMultiplier": 0.3,
+  "itemBuilder": {
+    "material": "WHEAT",
+    "display": "<color:#ab5641>Upgrade crop growth speed</color>",
+    "lore": [
+      "",
+      "<white><bold>MAXED OUT"
+    ]
+  },
+  "requirements": [
+    {
+      "type": "CONSTANT",
+      "result": "false",
+      "metDescription": "",
+      "notMetDescription": "",
+      "notMetActions": [
+        "MESSAGE:<player>:<red>Planet Crop Growth Speed Upgrade is already maxed out!<reset>"
+      ]
+    }
+  ],
+  "actionsForInitiator": [],
+  "actionsForMembers": []
+}

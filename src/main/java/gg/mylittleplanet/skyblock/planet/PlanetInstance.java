@@ -32,6 +32,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -58,12 +59,22 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
+    private @NotNull BoundingBox regionBox;
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
         this.planetId = planetId;
         this.planetScheduler = new PlanetTaskScheduler();
+        this.setRegionBox();
         this.onLoad();
+    }
+
+    public void setRegionBox() {
+        final int upgrade = this.getPlanetData().getSizeUpgrade();
+        if (upgrade == 0)
+            this.regionBox = this.getPlanetData().getPlanetConfig().defaultBoundingBox().clone();
+        else
+            this.regionBox = this.getPlanetData().getPlanetConfig().upgrades().sizeUpgrades().get(upgrade).boundingBox().clone();
     }
 
     public void onLoad() {
@@ -181,6 +192,7 @@ public class PlanetInstance {
             }
 
             planetData.setSizeUpgrade(planetData.getSizeUpgrade() + 1);
+            this.setRegionBox();
             future.complete(true);
         }));
 

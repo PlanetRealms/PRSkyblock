@@ -6,34 +6,34 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.generator.RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.generator.RemotePlanetPlayerUpgradeGeneratorCooldownEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterGeneratorCooldownReductionUpgrade;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterGeneratorCooldownUpgrade;
 
-@MLPRemoteListener(RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent.class)
-public class RemotePlanetPlayerUpgradeGeneratorCooldownReductionListener implements EventSubscriber<RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent> {
+@MLPRemoteListener(RemotePlanetPlayerUpgradeGeneratorCooldownEvent.class)
+public class RemotePlanetPlayerUpgradeGeneratorCooldownListener implements EventSubscriber<RemotePlanetPlayerUpgradeGeneratorCooldownEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent event) {
+    public void onEvent(@NotNull RemotePlanetPlayerUpgradeGeneratorCooldownEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
         if (event.getRemoteServer().equals(INSTANCE.getServerId())) {
             planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance -> {
                 final PlanetData planetData = planetInstance.getPlanetData();
-                planetData.upgradeGeneratorCooldownReduction();
-                runMemberActionsAfterGeneratorCooldownReductionUpgrade(playerId, RemotePlanetData.of(planetData));
+                planetData.upgradeGeneratorCooldown();
+                runMemberActionsAfterGeneratorCooldownUpgrade(playerId, RemotePlanetData.of(planetData));
             });
             return;
         }
 
         final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-        runMemberActionsAfterGeneratorCooldownReductionUpgrade(playerId, remotePlanetData);
+        runMemberActionsAfterGeneratorCooldownUpgrade(playerId, remotePlanetData);
     }
 }

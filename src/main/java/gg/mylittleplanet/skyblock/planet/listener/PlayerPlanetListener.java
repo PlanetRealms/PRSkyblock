@@ -103,7 +103,7 @@ public class PlayerPlanetListener implements Listener {
         final World playerWorld = player.getWorld();
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet != null) {
-            if (event.getTo().getY() > planet.getPlanetData().getPlanetConfig().voidYLevel()) return;
+            if (event.getTo().getY() > planet.getRegionBox().getMinY()) return;
 
             player.setMetadata("planet-saved-location-reset", new FixedMetadataValue(INSTANCE, true));
             player.setFallDistance(0);

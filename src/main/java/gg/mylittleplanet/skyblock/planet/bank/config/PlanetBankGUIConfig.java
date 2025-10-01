@@ -9,6 +9,7 @@ public record PlanetBankGUIConfig(
         int depositButtonSlot,
         @NotNull ConfigItemBuilder withdrawButton,
         int withdrawButtonSlot,
+        // FIXME add current bank limit placeholder
         @NotNull ConfigItemBuilder infoButton,
         int infoButtonSlot
 ) {

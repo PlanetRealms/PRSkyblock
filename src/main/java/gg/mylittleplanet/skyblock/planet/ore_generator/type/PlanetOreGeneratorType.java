@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.ore_generator.type;
 
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownReductionUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgradeConfig;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -23,9 +23,9 @@ public record PlanetOreGeneratorType(@NotNull String id,
     }
 
     public int cooldown(@NotNull PlanetData planetData) {
-        final int level = planetData.getGeneratorCooldownReductionUpgrade();
+        final int level = planetData.getGeneratorCooldownUpgrade();
         final PlanetConfig planetConfig = planetData.getPlanetConfig();
-        final PlanetGeneratorCooldownReductionUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownReductionUpgrades();
+        final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownUpgrades();
 
         final float multiplier = level == 0 ?
                 upgradeConfig.getDefaultCooldownMultiplier() :

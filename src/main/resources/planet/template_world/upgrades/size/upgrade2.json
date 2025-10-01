@@ -1,0 +1,28 @@
+{
+  "schematic": "/planet/template_world/upgrades/size/planet3.schem",
+  "boundingBox": {
+    "min": {"x": -17, "y": 320, "z": -18},
+    "max": {"x": 15, "y": -64, "z": 14}
+  },
+  "itemBuilder": {
+    "material": "EMERALD_BLOCK",
+    "display": "<color:#ab5641>Upgrade island size</color>",
+    "lore": [
+      "",
+      "<white><bold>MAXED OUT"
+    ]
+  },
+  "requirements": [
+    {
+      "type": "CONSTANT",
+      "result": "false",
+      "metDescription": "",
+      "notMetDescription": "",
+      "notMetActions": [
+        "MESSAGE:<player>:<red>Planet Size Upgrade is already maxed out!<reset>"
+      ]
+    }
+  ],
+  "actionsForInitiator": [],
+  "actionsForMembers": []
+}

@@ -1,0 +1,32 @@
+{
+  "cooldownMultiplier": 0.9,
+  "itemBuilder": {
+    "material": "CLOCK",
+    "display": "<color:#ab5641>Upgrade generator cooldown</color>",
+    "lore": [
+      "",
+      "<requirement_1>",
+      "",
+      "<gray>Click to purchase this upgrade"
+    ]
+  },
+  "requirements": [
+    {
+      "type": "PLANET_POINTS",
+      "amount": 1000,
+      "metDescription": "<green>✔ 1000 Planet Points",
+      "notMetDescription": "<red>✘ 1000 Planet Points",
+      "notMetActions": [
+        "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
+      ]
+    }
+  ],
+  "actionsForInitiator": [
+    "MESSAGE:<player>:<green>Planet Generator Cooldown Reduction Upgrade 1 purchased!<reset>",
+    "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+  ],
+  "actionsForMembers": [
+    "MESSAGE:<player>:<green>Planet Generator Cooldown Reduction Upgrade 1 purchased by <initiator_name>!<reset>",
+    "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
+  ]
+}
