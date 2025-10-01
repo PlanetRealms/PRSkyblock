@@ -31,11 +31,9 @@ public enum MLPEconomyType {
         if (playerManager.getPlayerNameById(uuid) == null)
             return -1;
 
-        if (Bukkit.getPlayer(uuid) == null) {
-            final RemotePlayerData data = playerManager.getRemotePlayerData(uuid, true);
-            if (data != null)
-                return data.getBalance(this);
-        }
+        final RemotePlayerData data = playerManager.getRemotePlayerData(uuid, true);
+        if (data != null)
+            return data.getBalance(this);
 
         return -1;
     }
