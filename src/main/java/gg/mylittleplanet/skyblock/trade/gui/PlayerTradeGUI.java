@@ -15,7 +15,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import lombok.Setter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -78,7 +77,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
             this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
             this.tradeManager.cancelTrade(this.trade);
 
-            this.tradeManager.givePlayerItems(player, trade.getItems());
+            this.tradeManager.givePlayerItems(player, trade.getItems(), false);
         });
 
         this.redraw();

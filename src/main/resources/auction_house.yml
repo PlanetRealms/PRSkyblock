@@ -40,6 +40,8 @@ gui-items:
     lore:
       - "<gray>Click here to view and collect all of"
       - "<gray>the items that have expired."
+      - ""
+      - "<gray>Items: <items>"
   claim-all:
     material: ENDER_CHEST
     display: "<yellow><bold>Claim All"
@@ -93,7 +95,7 @@ auction-cancel-lore:
   - "<gray>------------------"
   - "<red><bold>Click item to cancel auction."
   - ""
-  - "<gold>Price: <yellow><price>"
+  - "<gold>Price: <yellow>$<price>"
   - "<gold>Expire: <yellow><expiry>"
   - "<gray>------------------"
 auction-claim-lore:
@@ -104,6 +106,6 @@ auction-history-lore:
   - "<gray>------------------"
   - "<gold>Seller: <yellow><seller>"
   - "<gold>Buyer: <yellow><buyer>"
-  - "<gold>Price: <yellow><price>"
+  - "<gold>Price: <yellow>$<price>"
   - "<gold>Item sold <time> ago!"
   - "<gray>------------------"

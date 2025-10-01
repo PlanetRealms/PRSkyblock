@@ -63,7 +63,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
                 LeaderboardConfig.PlanetSkill.HOLOGRAM_ENTRY.get()
                         .replace("<place>", place + "")
                         .replace("<entry>", entry.name())
-                        .replace("<points>", entry.value() + "")
+                        .replace("<points>", (int)entry.value() + "")
         );
     }
 

@@ -9,8 +9,12 @@ import org.jetbrains.annotations.NotNull;
 public abstract class PlanetPlayerPointsContext extends PlanetPointsContext {
     private final @NotNull MLPPlayer player;
 
-    public PlanetPlayerPointsContext(int points, int count, @NotNull MLPPlayer player) {
-        super(points, count);
+    public PlanetPlayerPointsContext(double points, int count, @NotNull MLPPlayer player) {
+        super(
+                points * (player.getMomentumData().hasBooster() ? player.getMomentumData().getMomentumBooster().multiplier() : 1.0),
+                count
+        );
+
         this.player = player;
     }
 }

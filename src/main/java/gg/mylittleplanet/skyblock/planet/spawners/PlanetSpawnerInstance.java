@@ -11,10 +11,12 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -64,7 +66,7 @@ public class PlanetSpawnerInstance {
     }
 
     public void resetTime() {
-        this.timeRemaining = this.planetSpawnerType.spawnCooldown();
+        this.timeRemaining = this.planetSpawnerType.spawnCooldown(this.planetInstance.getPlanetData());
     }
 
     public void spawn() {
@@ -73,7 +75,12 @@ public class PlanetSpawnerInstance {
 
         System.out.println("Nearby entities check");
         final EntityType entityType = this.planetSpawnerType.entityType();
-        if (this.location.getNearbyEntitiesByType(entityType.getEntityClass(), this.planetSpawnerType.spawnRadius()).size() >= this.planetSpawnerType.maxNearbyMobs()) return;
+        final Collection<LivingEntity> nearbyEntities = this.location.getNearbyLivingEntities(
+                this.planetSpawnerType.spawnRadius(),
+                entity -> entity.getType() == entityType
+        );
+
+        if (nearbyEntities.size() >= this.planetSpawnerType.maxNearbyMobs()) return;
 
         System.out.println("Location check");
         Location spawnLocation = this.getSpawnLocation();
@@ -86,7 +93,7 @@ public class PlanetSpawnerInstance {
         System.out.println("Spawning");
 
         final int stack = this.planetSpawner.getStack();
-        MobStackerManager.spawnStackedMob(entityType, spawnLocation, stack);
+        MobStackerManager.spawnStackedMob(entityType, nearbyEntities, spawnLocation, stack);
 
         world.spawnParticle(
                 Particle.DUST,

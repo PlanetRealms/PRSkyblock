@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBag;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
+import gg.mylittleplanet.skyblock.player.momentum.bag.gui.MomentumBagPreviewGUI;
 import gg.mylittleplanet.skyblock.player.momentum.bag.pdc.MomentumBagPDC;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -23,7 +24,7 @@ public class MomentumBagListener implements Listener {
     private final MomentumBagManager momentumBagManager = INSTANCE.getMomentumBagManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onMomentumBagClick(PlayerInteractEvent event) {
         if (!event.hasItem()) return;
         if (event.getHand() == EquipmentSlot.OFF_HAND) return;
@@ -38,16 +39,17 @@ public class MomentumBagListener implements Listener {
         final MomentumBag bag = this.momentumBagManager.get(bagId);
         if (bag == null) return;
 
+        event.setCancelled(true);
+        final Player player = event.getPlayer();
         if (event.getAction().isLeftClick()) {
-            // TODO add preview
+            new MomentumBagPreviewGUI(bag).show(player);
             return;
         }
 
-        final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
         bag.redeem(mlpPlayer);
-        event.setCancelled(true);
+
         itemStack.setAmount(itemStack.getAmount() - 1);
     }
 }

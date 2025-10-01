@@ -6,6 +6,6 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public abstract class PlanetPointsContext {
-    private final int points;
+    private final double points;
     private final int count;
 }

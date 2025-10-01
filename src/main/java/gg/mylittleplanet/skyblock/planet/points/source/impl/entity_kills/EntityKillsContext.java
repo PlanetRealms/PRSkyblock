@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 public class EntityKillsContext extends PlanetPlayerPointsContext {
     private final @NotNull EntityType entityType;
 
-    public EntityKillsContext(int points, int count, @NotNull MLPPlayer player, @NotNull EntityType entityType) {
+    public EntityKillsContext(double points, int count, @NotNull MLPPlayer player, @NotNull EntityType entityType) {
         super(points, count, player);
         this.entityType = entityType;
     }

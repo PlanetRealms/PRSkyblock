@@ -25,15 +25,15 @@ public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsCon
     protected abstract @NotNull V updateValue(@NotNull V oldVal, @NotNull C context);
 
     @Override
-    public int getTotalPoints() {
-        return statsMap.values().stream().mapToInt(this::extractPoints).sum();
+    public double getTotalPoints() {
+        return statsMap.values().stream().mapToDouble(this::extractPoints).sum();
     }
 
     public int getTotalCount() {
         return statsMap.values().stream().mapToInt(this::extractCount).sum();
     }
 
-    protected abstract int extractPoints(@NotNull V value);
+    protected abstract double extractPoints(@NotNull V value);
     protected abstract int extractCount(@NotNull V value);
 
     public @NotNull V getStatForKey(@NotNull K key) {

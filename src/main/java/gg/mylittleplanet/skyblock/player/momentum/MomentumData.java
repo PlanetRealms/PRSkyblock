@@ -37,6 +37,10 @@ public class MomentumData {
         this.checkBooster();
     }
 
+    public boolean hasBooster() {
+        return this.momentumBooster != null;
+    }
+    
     private void checkBooster() {
         final MomentumBooster possibleBooster = BOOSTER_MANAGER.getMultiplier(this);
         if (possibleBooster != null)

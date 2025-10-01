@@ -74,6 +74,7 @@ public class PlanetData {
     private int memberLimitUpgrade;
     private int cropsGrowthSpeedUpgrade;
     private int generatorCooldownReductionUpgrade;
+    private int spawnerTimeReductionUpgrade;
     private @NotNull HashSet<@NotNull Booster> boosters;
     private @NotNull HashSet<@NotNull LocationData> crops;
     private @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -100,6 +101,7 @@ public class PlanetData {
         this.memberLimitUpgrade = 0;
         this.cropsGrowthSpeedUpgrade = 0;
         this.generatorCooldownReductionUpgrade = 0;
+        this.spawnerTimeReductionUpgrade = 0;
         this.boosters = new HashSet<>();
         this.crops = new HashSet<>();
         this.seasonalData = new HashMap<>();
@@ -358,6 +360,23 @@ public class PlanetData {
         }
 
         this.setGeneratorCooldownReductionUpgrade(nextUpgrade);
+    }
+
+    public void setSpawnerTimeReductionUpgrade(int spawnerTimeReductionUpgrade) {
+        this.spawnerTimeReductionUpgrade = spawnerTimeReductionUpgrade;
+        this.postRemoteChange();
+    }
+
+    public void upgradeSpawnerTimeReductionUpgrade() {
+        final PlanetConfig config = this.getPlanetConfig();
+        final int nextUpgrade = this.getSpawnerTimeReductionUpgrade() + 1;
+
+        if (nextUpgrade > config.upgrades().spawnerTimeReductionUpgrades().getMaxUpgrade()) {
+            ErrorLog.unexpectedError("Player tried to upgrade spawner time reduction but reached the maximum upgrade level. It should be checked before calling this method.");
+            return;
+        }
+
+        this.setSpawnerTimeReductionUpgrade(nextUpgrade);
     }
 
     public void modifySlots(@NotNull RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {

@@ -30,8 +30,8 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
         final RemotePlanetData data = event.getPlanetData();
         final RemotePlanetData current = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
         if (current != null) {
-            final int previousPoints = current.getPoints().getTotalPoints();
-            final int newPoints = data.getPoints().getTotalPoints();
+            final double previousPoints = current.getPoints().getTotalPoints();
+            final double newPoints = data.getPoints().getTotalPoints();
             if (newPoints != previousPoints) {
                 this.leaderboardManager.modifyEntry(
                         LeaderboardType.PLANET_TOTAL_POINTS,
@@ -43,8 +43,8 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
                     final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
                     if (skillType == null) continue;
 
-                    final int previousSkillPoints = current.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
-                    final int newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
+                    final double previousSkillPoints = current.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
+                    final double newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
                     if (previousSkillPoints == newSkillPoints) continue;
 
                     this.leaderboardManager.modifyEntry(

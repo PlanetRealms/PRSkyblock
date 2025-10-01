@@ -4,11 +4,15 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+
+import java.util.Arrays;
+import java.util.Optional;
 
 @MLPListener
 public class MobStackerDeathListener implements Listener {
@@ -20,8 +24,22 @@ public class MobStackerDeathListener implements Listener {
 
         if (stackedMobs == 1) return;
 
+        final EntityType entityType = entity.getType();
         final World world = entity.getWorld();
         final Location location = event.getEntity().getLocation();
+
+        final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
+                .filter(nearby -> nearby.getType() == entityType)
+                .map(nearby -> (LivingEntity)nearby)
+                .filter(nearby -> MobStackerManager.getStackedMobs(nearby) > 1)
+                .findAny();
+        if (optionalNearby.isPresent()) {
+            final LivingEntity merge = optionalNearby.get();
+            final int stack = MobStackerManager.getStackedMobs(merge) + stackedMobs;
+
+            MobStackerManager.setStackedMobs(merge, stack);
+            return;
+        }
 
         event.getDrops().forEach(itemStack -> world.dropItemNaturally(location,  itemStack));
 

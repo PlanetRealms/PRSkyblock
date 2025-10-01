@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.trade.task;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
+import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeGUI;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -9,11 +9,15 @@ import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 public class PlayerTradeCountdownTask extends AbstractTask {
+
+    private final TradeManager tradeManager = INSTANCE.getTradeManager();
 
     private final @NotNull PlayerTrade trade;
     public PlayerTradeCountdownTask(@NotNull PlayerTrade trade) {
-        super(MLPSkyblock.INSTANCE);
+        super(INSTANCE);
         this.trade = trade;
     }
 
@@ -22,7 +26,7 @@ public class PlayerTradeCountdownTask extends AbstractTask {
         return TaskConfiguration.builder()
                 .timeUnit(CustomTimeUnit.SECONDS)
                 .interval(1L)
-                .continueCondition(this.trade::hasMutualAccept)
+                .continueCondition(() -> this.tradeManager.has(this.trade.getPlayer().getUniqueId()) && this.trade.hasMutualAccept())
                 .duration(5L)
                 .build();
     }
@@ -46,6 +50,6 @@ public class PlayerTradeCountdownTask extends AbstractTask {
             return;
 
 
-        MLPSkyblock.INSTANCE.getTradeManager().tradeSuccess(this.trade);
+        this.tradeManager.tradeSuccess(this.trade);
     }
 }

@@ -21,7 +21,7 @@ public class LeaderboardManager {
     public void loadAction() {
         for (LeaderboardType type : LeaderboardType.values()) {
             final List<LeaderboardEntry> entries = type.getLeaderboard().loadAction();
-            entries.sort(Collections.reverseOrder(Comparator.comparingLong(LeaderboardEntry::value)));
+            entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::value)));
 
             this.leaderboards.putAll(type, entries);
         }
@@ -46,7 +46,7 @@ public class LeaderboardManager {
      * @param currentEntry Current entry. Must be before the change.
      * @param newValue New value.
      */
-    public void modifyEntry(@NotNull LeaderboardType type, @NotNull LeaderboardEntry currentEntry, long newValue) {
+    public void modifyEntry(@NotNull LeaderboardType type, @NotNull LeaderboardEntry currentEntry, double newValue) {
         final LeaderboardEntry newEntry = new LeaderboardEntry(
                 currentEntry.uniqueId(),
                 currentEntry.name(),
@@ -61,7 +61,7 @@ public class LeaderboardManager {
             return;
         }
 
-        final long previousPoints = currentEntry.value();
+        final double previousPoints = currentEntry.value();
         int newPosition = index;
         if (previousPoints < newValue)
             while (true) {
@@ -99,10 +99,7 @@ public class LeaderboardManager {
      */
     public int getIndex(@NotNull LeaderboardType leaderboardType, @NotNull LeaderboardEntry entry) {
         final List<LeaderboardEntry> entries = this.getLeaderboard(leaderboardType);
-        return this.findEntries(entries, entry);
-    }
 
-    private int findEntries(@NotNull List<@NotNull LeaderboardEntry> entries, @NotNull LeaderboardEntry entry) {
         int low = 0;
         int high = entries.size() - 1;
         int result = -1;
@@ -112,7 +109,8 @@ public class LeaderboardManager {
         while (low <= high) {
             final int mid = low + (high - low) / 2;
             final LeaderboardEntry found = entries.get(mid);
-            System.out.println("Comparing entry " + entry.value() + " to found " + found.value());
+            if (leaderboardType == LeaderboardType.PLANET_MINING)
+                System.out.println("Comparing entry " + entry.value() + " to found " + found.value());
             if (found.value() == entry.value()) {
                 result = mid; // Found a match, but keep searching left
                 if (last == -1)
@@ -124,7 +122,8 @@ public class LeaderboardManager {
                 high = mid - 1;
         }
 
-        System.out.println("Found entries! " + result + " and " + last);
+        if (leaderboardType == LeaderboardType.PLANET_MINING)
+            System.out.println("Found entries! " + result + " and " + last);
 
         if (result == -1) return -1;
 

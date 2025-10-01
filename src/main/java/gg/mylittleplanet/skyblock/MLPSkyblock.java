@@ -22,8 +22,8 @@ import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
-import gg.mylittleplanet.skyblock.chat.ChatManager;
 import gg.mylittleplanet.skyblock.cmd.CommandForwardsManager;
+import gg.mylittleplanet.skyblock.cmd.custom.CustomCommandManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
@@ -152,7 +152,6 @@ public final class MLPSkyblock extends JavaPlugin {
     private AuctionHistoryManager auctionHistoryManager;
     private TradeManager tradeManager;
     private TradeRequestManager tradeRequestManager;
-    private ChatManager chatManager;
     private BoosterManager boosterManager;
     private GUIConfigManager GUIConfigManager;
     private PlanetSkillManager planetSkillManager;
@@ -170,6 +169,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MomentumBagManager momentumBagManager;
     private PlayerTeleportManager playerTeleportManager;
     private PlayerTPRequestManager playerTPRequestManager;
+    private CustomCommandManager customCommandManager;
 
     @Override
     public void onLoad() {
@@ -322,7 +322,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.auctionHistoryManager = new AuctionHistoryManager(mongoDatastore);
         this.tradeManager = new TradeManager();
         this.tradeRequestManager = new TradeRequestManager();
-        this.chatManager = new ChatManager();
         this.boosterManager = new BoosterManager(mongoDatastore);
         this.GUIConfigManager = new GUIConfigManager(this, dataSavingManager, gson);
         this.planetSkillManager = new PlanetSkillManager(this, dataSavingManager, gson);
@@ -340,6 +339,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.momentumBagManager = new MomentumBagManager(this, dataSavingManager, gson);
         this.playerTeleportManager = new PlayerTeleportManager(this);
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
+        this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -412,6 +412,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetSpawnerTypeManager.loadAction(true);
         this.momentumBoosterManager.loadAction(true);
         this.kitConfigManager.loadFilesAction();
+        this.customCommandManager.loadFilesAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

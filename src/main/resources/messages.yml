@@ -197,6 +197,8 @@ trade-request-received: "<yellow>Trade request received from <player>. To accept
 trade-cancelled: "<red>The trade has been cancelled."
 trade-successful: "<green>Trade successful!"
 already-trading: "<red>Already trading!"
+trade-summary-received-entry: "<green>+ <item> x<amount>"
+trade-summary-given-entry: "<red>- <item> x<amount>"
 
 no-player-to-reply: "<red>No player to reply to!"
 player-offline: "<red>That player is offline."
@@ -268,3 +270,13 @@ player-tpa-deny-sender-offline: "<red><player> whom sent you the teleport reques
 player-back-no-location: "<red>No previous location found!"
 player-back-success: "<green>You have been teleported back to your previous location before death!"
 
+
+momentum-streak-ended-manually: "<green>Your momentum streak has been ended manually."
+no-momentum-streak: "<red>No momentum streak available."
+
+xp-bottle-redeemed: "<green>XP bottle redeemed! +<xp> XP!"
+xp-bottle-inventory-full: "<red>Your inventory is full!"
+xp-bottle-received: "<green>Condensed <xp> XP into a bottle!"
+xp-bottle-not-enough-xp: "<red>You do not have enough XP."
+
+collection-bin-reminder: "<green>You have <items> items available to collect in your /ah bin."

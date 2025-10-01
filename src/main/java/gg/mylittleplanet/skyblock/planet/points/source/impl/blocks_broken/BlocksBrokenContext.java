@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 public class BlocksBrokenContext extends PlanetPlayerPointsContext {
     private final @NotNull Material material;
 
-    public BlocksBrokenContext(int points, int count, @NotNull MLPPlayer player, @NotNull Material material) {
+    public BlocksBrokenContext(double points, int count, @NotNull MLPPlayer player, @NotNull Material material) {
         super(points, count, player);
         this.material = material;
     }

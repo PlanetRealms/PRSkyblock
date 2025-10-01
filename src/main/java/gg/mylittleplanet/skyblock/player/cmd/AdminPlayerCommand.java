@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -109,7 +110,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             planetInvitesManager.saveAction();
 
                                             try {
-                                                slimeLoader.deleteWorld(targetId.toString());
+                                                slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
                                             } catch (IOException | UnknownWorldException e) {
                                                 sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
                                             }

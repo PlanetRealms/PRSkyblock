@@ -6,6 +6,7 @@ import gg.mylittleplanet.commons.data.SavingDataFilesMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUIConfig;
+import gg.mylittleplanet.skyblock.player.filter.gui.PlayerFilterGUIConfig;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeConfigGUI;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,7 +33,10 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("kits.json", GUIConfig.class),
             Map.entry("planet_bin.json", PlanetBinGUIConfig.class),
             Map.entry("planet_leaderboard.json", LeaderboardGUIConfig.class),
-            Map.entry("player_leaderboard.json", LeaderboardGUIConfig.class)
+            Map.entry("player_leaderboard.json", LeaderboardGUIConfig.class),
+            Map.entry("momentum_bag_preview.json", GUIConfig.class),
+            Map.entry("player_filter.json", PlayerFilterGUIConfig.class),
+            Map.entry("player_filter_selection.json", GUIConfig.class)
     );
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

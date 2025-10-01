@@ -22,6 +22,6 @@ public class TradeQuitListener implements Listener {
         final PlayerTrade trade = this.tradeManager.get(player.getUniqueId());
 
         this.tradeManager.cancelTrade(trade);
-        this.tradeManager.givePlayerItems(player, trade.getItems());
+        this.tradeManager.givePlayerItems(player, trade.getItems(), false);
     }
 }

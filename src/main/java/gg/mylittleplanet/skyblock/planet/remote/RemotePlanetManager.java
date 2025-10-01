@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.generator.RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.spawner.RemotePlanetPlayerUpgradeSpawnerTimeReductionEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -255,5 +256,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void upgradeRemotePlanetGeneratorCooldownReduction(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent(planetId, player.getUniqueId(), remoteServer));
+    }
+
+    public void upgradeRemotePlanetSpawnerTimeReduction(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerUpgradeSpawnerTimeReductionEvent(planetId, player.getUniqueId(), remoteServer));
     }
 }
