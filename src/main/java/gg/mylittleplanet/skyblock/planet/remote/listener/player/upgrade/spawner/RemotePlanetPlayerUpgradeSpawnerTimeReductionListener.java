@@ -25,7 +25,7 @@ public class RemotePlanetPlayerUpgradeSpawnerTimeReductionListener implements Ev
         final UUID planetId = event.getPlanetId();
 
         if (event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            planetManager.resolveLocalPlanetInstanceAsync(planetId).thenAccept(planetInstance -> {
+            planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance -> {
                 final PlanetData planetData = planetInstance.getPlanetData();
                 planetData.upgradeGeneratorCooldownReduction();
                 runMemberActionsAfterSpawnerTimeReductionUpgrade(playerId, RemotePlanetData.of(planetData));

@@ -386,7 +386,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
-                            planetManager.resolveLocalPlanetInstanceAsync(planetId)
+                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeSpawnerTimeReductionUpgrade()
                                     );
