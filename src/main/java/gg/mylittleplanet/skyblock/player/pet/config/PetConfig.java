@@ -14,11 +14,11 @@ import java.util.List;
 
 public class PetConfig extends ConfigPropertyClass {
 
-    public static final ConfigProperty<Integer> MAX_PET_SLOTS = new ConfigProperty<>("max-pet-slots");
-
     public PetConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "pet/pet_global_config.yml")));
     }
+
+    public static final ConfigProperty<Integer> MAX_PET_SLOTS = new ConfigProperty<>("max-pet-slots");
 
     public static class Egg {
         public static final ConfigProperty<BehaviourItem> ITEM = new ConfigProperty<>("egg.item", config ->
@@ -33,7 +33,8 @@ public class PetConfig extends ConfigPropertyClass {
                         .create(BehaviourItemRegistry.DEFAULT)
         );
 
-        public static final ConfigProperty<String> MODEL = new ConfigProperty<>("egg.model");
+        // FIXME add animations and hatch task!
+        public static final ConfigProperty<List<String>> MODELS = new ConfigProperty<>("egg.models");
         public static final ConfigProperty<Integer> HATCH_TIME = new ConfigProperty<>("egg.hatch-time");
 
         public static class Hologram {

@@ -14,6 +14,8 @@ import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
@@ -21,6 +23,7 @@ public class PetEggInstance {
     private final @NotNull PlanetInstance planetInstance;
     private final @NotNull PetEgg petEgg;
     private final @NotNull Location location;
+    // FIXME stop damage for all mobs this type!!
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
@@ -42,10 +45,17 @@ public class PetEggInstance {
         final Mob mob = PetEggEntity.spawnNew(petEgg.locationData().toBukkitLocation());
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(PetConfig.Egg.MODEL.get());
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(getRandomEggModelId());
         modeledEntity.addModel(activeModel, true);
 
         return new PetEggInstance(planetInstance, petEgg, mob, activeModel);
+    }
+
+    public static @NotNull String getRandomEggModelId() {
+        final var models = PetConfig.Egg.MODELS.get();
+        if (models.isEmpty())
+            throw new IllegalStateException("No pet egg models configured");
+        return models.get(ThreadLocalRandom.current().nextInt(models.size()));
     }
 
     public void update() {
