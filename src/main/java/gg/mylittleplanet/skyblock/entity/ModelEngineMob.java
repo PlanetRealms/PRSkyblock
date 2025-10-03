@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.meg;
+package gg.mylittleplanet.skyblock.entity;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.entity.CancelHitEntity;

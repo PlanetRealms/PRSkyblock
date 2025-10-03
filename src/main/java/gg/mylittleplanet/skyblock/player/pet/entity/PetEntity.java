@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.entity;
 
-import gg.mylittleplanet.skyblock.meg.ModelEngineMob;
+import gg.mylittleplanet.skyblock.entity.ModelEngineMob;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
