@@ -82,6 +82,7 @@ public class MLPPlayer {
     private transient final Object lostItemsLock = new Object();
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new ConcurrentHashMap<>();
     private transient @Nullable PlayerPetInstance spawnedPet = null;
+    private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
     private @Nullable LocationData lastSeenLocation= null;
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();

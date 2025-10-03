@@ -230,9 +230,15 @@ public final class MLPSkyblock extends JavaPlugin {
         planetManager.getValues().forEach(planetManager::shutdownPlanet);
         this.saveData();
 
-        remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
-                .map(Entity::getUniqueId)
-                .collect(Collectors.toSet())
+        playerManager.getValues().forEach(player -> {
+            if (player.getSpawnedPet() != null)
+                player.getSpawnedPet().removeMob();
+        });
+
+        remoteEventBus.post(new RemoteServerStopEvent(
+                Bukkit.getOnlinePlayers().stream()
+                        .map(Entity::getUniqueId)
+                        .collect(Collectors.toSet())
         ));
 
         try {

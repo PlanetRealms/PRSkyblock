@@ -26,14 +26,16 @@ import java.util.Arrays;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
-// FIXME not despawned on server stop
 public class PlayerPetInstance {
     private final @NotNull Mob mob;
     private final @NotNull MLPPlayer player;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PlayerPet playerPet;
 
-    public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player, @NotNull PlayerPet pet) {
+    public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player,
+                                                         @NotNull PlayerPet pet,
+                                                         int index,
+                                                         boolean wave) {
         final Mob mob = PetEntity.spawnNew(player.getOnlinePlayer());
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
@@ -47,9 +49,11 @@ public class PlayerPetInstance {
         PetGoals.removeAllGoals(petInstance);
         PetGoals.registerPetGoals(petInstance);
 
-        activeModel.getAnimationHandler().playAnimation("wave", 0, 0, 1, false);
+        if (wave)
+            activeModel.getAnimationHandler().playAnimation("wave", 0, 0, 1, false);
 
         player.setSpawnedPet(petInstance);
+        player.setSpawnedPetSlot(index);
 
         return petInstance;
     }
@@ -76,12 +80,16 @@ public class PlayerPetInstance {
         });
     }
 
-
-    public void kill() {
+    public void removeMob() {
         this.mob.remove();
         activeModel.getModeledEntity().destroy();
-        player.setSpawnedPet(null);
         ModelEngineMob.unregisterEntity(this.mob);
+        player.setSpawnedPet(null);
+    }
+
+    public void kill() {
+        this.removeMob();
+        player.setSpawnedPetSlot(-1);
     }
 
     public void setSkin(@NotNull PetSkinSlot skin, @Nullable PetSkinItem skinItem) {

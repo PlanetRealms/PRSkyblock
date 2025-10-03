@@ -214,7 +214,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                     if (spawnedPet != null)
                         this.killSpawnedPet(spawnedPet, clicker);
 
-                    PlayerPetInstance.newInstance(player, pet);
+                    PlayerPetInstance.newInstance(player, pet, index, true);
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.PLAYER_PET_SUMMON_SUCCESS.get(),
                             Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))

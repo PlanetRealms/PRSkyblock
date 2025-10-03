@@ -28,7 +28,6 @@ public class PetEggInstance {
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
-    private boolean killed = false;
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
@@ -72,13 +71,15 @@ public class PetEggInstance {
                 );
     }
 
-    public void kill() {
-        this.killed = true;
+    public void removeMob() {
         this.mob.remove();
         this.hologram.kill();
         activeModel.getModeledEntity().destroy();
-        planetInstance.getSpawnedPetEggs().remove(this);
         ModelEngineMob.unregisterEntity(this.mob);
+    }
+
+    public void kill() {
+        planetInstance.getSpawnedPetEggs().remove(this);
     }
 
     public void remove() {
