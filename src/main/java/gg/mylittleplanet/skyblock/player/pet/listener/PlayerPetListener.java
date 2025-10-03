@@ -26,15 +26,12 @@ public class PlayerPetListener implements Listener {
     private void onPlayerJoin(@NotNull MLPPlayerJoinEvent event) {
         final MLPPlayer player = event.getPlayer();
         final int petSlot = player.getSpawnedPetSlot();
-        System.out.println("PET SLOT = " + petSlot);
         if (petSlot != -1) {
             final PlayerPet pet = player.getSlottedPets().get(petSlot);
-            System.out.println("PET = " + pet);
             if (pet == null) {
                 player.setSpawnedPetSlot(-1);
                 return;
             }
-            System.out.println("NEW INSTANCE");
 
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                     PlayerPetInstance.newInstance(player, pet, petSlot, false)
@@ -47,10 +44,8 @@ public class PlayerPetListener implements Listener {
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
-        System.out.println("SPAWNED PET ON QUIT: " + petInstance);
         if (petInstance == null) return;
 
-        System.out.println("REMOVED PET MOB");
         petInstance.removeMob();
     }
 }
