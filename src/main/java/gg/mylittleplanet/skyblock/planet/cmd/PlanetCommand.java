@@ -97,12 +97,14 @@ public class PlanetCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("bank"),
                         new LiteralArgument("withdraw"),
+                        // FIXME arg to allow 50k, 1M etc.
                         new LongArgument("amount", 1)
                                 .executesPlayer(new PlanetBankWithdrawCmdExecutor())
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("bank"),
                         new LiteralArgument("deposit"),
+                        // FIXME arg to allow 50k, 1M etc.
                         new LongArgument("amount", 1)
                                 .executesPlayer(new PlanetBankDepositCmdExecutor())
                 )

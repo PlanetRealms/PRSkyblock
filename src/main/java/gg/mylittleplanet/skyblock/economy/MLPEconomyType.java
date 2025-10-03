@@ -26,6 +26,10 @@ public enum MLPEconomyType {
     EXP,
     STARS;
 
+    public @NotNull String getBalanceFormatted(@NotNull UUID uuid) {
+        return INSTANCE.getCompactNumberFormat().format(this.getBalance(uuid));
+    }
+
     public long getBalance(@NotNull UUID uuid) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         if (playerManager.getPlayerNameById(uuid) == null)

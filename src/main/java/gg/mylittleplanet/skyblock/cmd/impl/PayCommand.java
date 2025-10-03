@@ -72,7 +72,7 @@ public class PayCommand extends UsageCommandTree {
             player.sendMessage(ColorUtils.color(
                     MLPMessages.PAYMENT_SENT.get(),
                     Placeholder.parsed("player", targetName),
-                    Placeholder.parsed("amount", amount + "")
+                    Placeholder.parsed("amount", INSTANCE.getCompactNumberFormat().format(amount))
             ));
         }));
     }

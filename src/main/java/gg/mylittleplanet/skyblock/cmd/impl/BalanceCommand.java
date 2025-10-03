@@ -54,11 +54,11 @@ public class BalanceCommand extends UsageCommandTree {
 
         final String finalTargetName = targetName;
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final long balance = MLPEconomyType.MONEY.getBalance(uuid);
+            final String balanceFormatted = MLPEconomyType.MONEY.getBalanceFormatted(uuid);
             sender.sendMessage(ColorUtils.color(
                     MLPMessages.BALANCE_COMMAND_OUTPUT.get(),
                     Placeholder.parsed("target", finalTargetName),
-                    Placeholder.parsed("balance", balance + "")
+                    Placeholder.parsed("balance", balanceFormatted)
             ));
         }));
     }

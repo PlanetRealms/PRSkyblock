@@ -101,7 +101,8 @@
       "material": "BOOK",
       "display": "<gray>Bank Info",
       "lore": [
-        "<gray>Balance: <green><bank_balance>"
+        "<gray>Balance: <green><bank_balance>",
+        "<gray>Limit: <green><bank_limit>"
       ]
     },
     "infoButtonSlot": 22
