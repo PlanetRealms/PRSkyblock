@@ -134,8 +134,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     } catch (PlanetLockedException ignored) {
                         if (initiator != null)
                             initiator.sendMessage(ColorUtils.color(
-                                    // FIXME make configurable
-                                    "<red>This planet is currently being loaded by another server. Please try again later in few seconds..."
+                                    MLPMessages.PLANET_LOADED_BY_OTHER_SERVER.get()
                             ));
                         return null;
                     }

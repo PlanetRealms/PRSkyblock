@@ -52,6 +52,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_SPAWN_TP = new ConfigProperty<>("player-spawn-tp");
     public static final ConfigProperty<String> SPAWN_SET = new ConfigProperty<>("spawn-set");
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>("unknown-planet");
+    public static final ConfigProperty<String> PLANET_LOADED_BY_OTHER_SERVER = new ConfigProperty<>("planet-loaded-by-other-server");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>("planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>("planet-creation-success");
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>("planet-template-not-found");

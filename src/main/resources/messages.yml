@@ -46,6 +46,7 @@ player-tpoffline-sender: "<green>You have been teleported to <player> 's last kn
 player-tpoffline-online: "<red><player> is currently online! Use /tp <player> to teleport to them."
 
 unknown-planet: "<red>Unknown planet! Please make sure to check the correct planet name."
+planet-loaded-by-other-server: "<red>This planet is currently being loaded by another server. Please try again later in few seconds..."
 planet-not-created: "<red>You do not have a planet created yet! Make sure to create one first."
 planet-creation-success: "<green>Your planet has been successfully created! You can now start building and exploring."
 planet-template-not-found: "<red>The specified planet template was not found. Please check the template name and try again."
