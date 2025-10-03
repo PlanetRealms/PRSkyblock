@@ -264,7 +264,10 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 this.fillPetsPane();
                 this.update();
 
-                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.get()));
+                clicker.sendMessage(ColorUtils.color(
+                        MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.get(),
+                        Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+                ));
             }
         });
 

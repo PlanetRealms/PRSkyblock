@@ -82,7 +82,6 @@ public class PlayerPetInstance {
     }
 
     public void setSkin(@NotNull PetSkinSlot skin, @Nullable PetSkinItem skinItem) {
-
         for (String boneName : skin.getBoneNames()) {
             this.activeModel.getBone(boneName)
                     .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
@@ -92,7 +91,7 @@ public class PlayerPetInstance {
                                         ? new ItemStack(org.bukkit.Material.AIR)
                                         : skinItem.items().containsKey(boneName)
                                         ? skinItem.items().get(boneName).build()
-                                        : null
+                                        : new ItemStack(org.bukkit.Material.AIR)
                         );
 
                         System.out.println("PROVIDER SET FOR " + skin.name() + " - " + boneName);

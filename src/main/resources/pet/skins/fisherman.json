@@ -291,7 +291,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_crotch"
+          "itemsAdder": "pet_skin_fisherman_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_basic"
@@ -316,7 +316,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_crotch"
+          "itemsAdder": "pet_skin_fisherman_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_uncommon"
@@ -341,7 +341,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_crotch"
+          "itemsAdder": "pet_skin_fisherman_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_rare"
@@ -366,7 +366,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_crotch"
+          "itemsAdder": "pet_skin_fisherman_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_epic"
@@ -391,7 +391,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_crotch"
+          "itemsAdder": "pet_skin_fisherman_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_exotic"
@@ -416,7 +416,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_crotch"
+          "itemsAdder": "pet_skin_fisherman_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_demon"
