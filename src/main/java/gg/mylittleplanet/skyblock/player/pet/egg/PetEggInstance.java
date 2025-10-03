@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.pet.egg;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
+import gg.mylittleplanet.skyblock.meg.ModelEngineMob;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.entity.PetEggEntity;
@@ -77,6 +78,7 @@ public class PetEggInstance {
         this.hologram.kill();
         activeModel.getModeledEntity().destroy();
         planetInstance.getSpawnedPetEggs().remove(this);
+        ModelEngineMob.unregisterEntity(this.mob);
     }
 
     public void remove() {
