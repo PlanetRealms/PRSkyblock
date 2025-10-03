@@ -144,10 +144,10 @@
           "itemsAdder": "pet_skin_fisherman_torso_cut_basic"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1_basic"
+          "itemsAdder": "pet_skin_fisherman_arm1"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2_basic"
+          "itemsAdder": "pet_skin_fisherman_arm2"
         }
       }
     },
@@ -169,10 +169,10 @@
           "itemsAdder": "pet_skin_fisherman_torso_cut_uncommon"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1_uncommon"
+          "itemsAdder": "pet_skin_fisherman_arm1"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2_uncommon"
+          "itemsAdder": "pet_skin_fisherman_arm2"
         }
       }
     },
@@ -194,10 +194,10 @@
           "itemsAdder": "pet_skin_fisherman_torso_cut_rare"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1_rare"
+          "itemsAdder": "pet_skin_fisherman_arm1"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2_rare"
+          "itemsAdder": "pet_skin_fisherman_arm2"
         }
       }
     },
@@ -219,10 +219,10 @@
           "itemsAdder": "pet_skin_fisherman_torso_cut_epic"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1_epic"
+          "itemsAdder": "pet_skin_fisherman_arm1"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2_epic"
+          "itemsAdder": "pet_skin_fisherman_arm2"
         }
       }
     },
@@ -244,10 +244,10 @@
           "itemsAdder": "pet_skin_fisherman_torso_cut_exotic"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1_exotic"
+          "itemsAdder": "pet_skin_fisherman_arm1"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2_exotic"
+          "itemsAdder": "pet_skin_fisherman_arm2"
         }
       }
     },
@@ -269,10 +269,10 @@
           "itemsAdder": "pet_skin_fisherman_torso_cut_demon"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1_demon"
+          "itemsAdder": "pet_skin_fisherman_arm1"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2_demon"
+          "itemsAdder": "pet_skin_fisherman_arm2"
         }
       }
     },
@@ -291,7 +291,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_cut_basic"
+          "itemsAdder": "pet_skin_fisherman_legs_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_basic"
@@ -316,7 +316,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_cut_uncommon"
+          "itemsAdder": "pet_skin_fisherman_legs_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_uncommon"
@@ -341,7 +341,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_cut_rare"
+          "itemsAdder": "pet_skin_fisherman_legs_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_rare"
@@ -366,7 +366,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_cut_epic"
+          "itemsAdder": "pet_skin_fisherman_legs_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_epic"
@@ -391,7 +391,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_cut_exotic"
+          "itemsAdder": "pet_skin_fisherman_legs_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_exotic"
@@ -416,7 +416,7 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_legs_cut_demon"
+          "itemsAdder": "pet_skin_fisherman_legs_crotch"
         },
         "skin_leg1": {
           "itemsAdder": "pet_skin_fisherman_leg1_demon"

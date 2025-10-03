@@ -184,7 +184,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
         final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_unspawned").itemBuilder().clone()
-                .setMaterial(typeBuilder.getMaterial())
+                .setTypeFrom(typeBuilder)
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
@@ -234,7 +234,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
         final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_spawned").itemBuilder().clone()
-                .setMaterial(typeBuilder.getMaterial())
+                .setTypeFrom(typeBuilder)
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))

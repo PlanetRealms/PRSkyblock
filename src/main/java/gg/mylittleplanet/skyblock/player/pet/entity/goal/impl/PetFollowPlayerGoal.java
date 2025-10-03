@@ -184,8 +184,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
                 if (isMoving) {
                     if (lastSpeed > NORMAL_SPEED)
                         animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-                    else
+                    else {
+                        System.out.println("START WALKING ANIMATION AFTER EXITING WATER");
                         animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
+                    }
                 } else {
                     animationHandler.playAnimation("idle", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                 }
@@ -224,8 +226,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             animationHandler.stopAnimation("walking_sprint");
             if (speed > NORMAL_SPEED)
                 animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-            else
+            else {
+                System.out.println("UPDATE WALKING ANIMATION SPEED");
                 animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
+            }
             lastSpeed = speed;
         }
     }
@@ -377,8 +381,10 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             final double speed = lastSpeed > NORMAL_SPEED ? SPRINT_SPEED : NORMAL_SPEED;
             if (speed > NORMAL_SPEED)
                 animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
-            else
+            else {
+                System.out.println("START WALKING ANIMATION");
                 animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
+            }
             wasMoving = true;
         } else if (!moving && wasMoving) {
             // Stop moving
