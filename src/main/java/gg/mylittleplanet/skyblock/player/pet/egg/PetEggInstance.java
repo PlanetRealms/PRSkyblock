@@ -24,7 +24,6 @@ public class PetEggInstance {
     private final @NotNull PlanetInstance planetInstance;
     private final @NotNull PetEgg petEgg;
     private final @NotNull Location location;
-    // FIXME stop damage for all mobs this type!!
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
