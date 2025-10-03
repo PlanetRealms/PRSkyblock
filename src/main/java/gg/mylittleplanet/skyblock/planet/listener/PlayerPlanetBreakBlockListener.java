@@ -56,6 +56,13 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
+        final Block block = event.getBlock();
+
+        if (!planet.getRegionBox().contains(block.getX(), block.getY(), block.getZ())) {
+            event.setCancelled(true);
+            return;
+        }
+
         final PlanetData planetData = planet.getPlanetData();
         if (!PlanetMemberPermissionCheck.passPermissionCheck(
                 player,
@@ -67,7 +74,6 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         }
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-        final Block block = event.getBlock();
 
         final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, block, event.isDropItems());
         if (!playerEvent.callEvent()) {

@@ -1,8 +1,8 @@
 {
   "schematic": "/planet/template_world/upgrades/size/planet3.schem",
   "boundingBox": {
-    "min": {"x": -17, "y": 320, "z": -18},
-    "max": {"x": 15, "y": -64, "z": 14}
+    "min": {"x": -25, "y": 320, "z": -26},
+    "max": {"x": 23, "y": -64, "z": 22}
   },
   "itemBuilder": {
     "material": "EMERALD_BLOCK",
