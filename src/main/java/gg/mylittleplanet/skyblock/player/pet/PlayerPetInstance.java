@@ -25,6 +25,7 @@ import java.util.Arrays;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
+// FIXME not despawned on server stop
 public class PlayerPetInstance {
     private final @NotNull Mob mob;
     private final @NotNull MLPPlayer player;
