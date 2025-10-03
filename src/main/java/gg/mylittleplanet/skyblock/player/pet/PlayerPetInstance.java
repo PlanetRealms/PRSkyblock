@@ -61,7 +61,6 @@ public class PlayerPetInstance {
     public void applyEquippedSkins() {
         Arrays.stream(PetSkinSlot.values()).forEach(slot -> {
             final SelectedPetSkin selectedPetSkin = this.playerPet.getSkins().get(slot);
-            System.out.println("SELECTED SKIN = " + selectedPetSkin);
 
             if (selectedPetSkin != null) {
                 final PetSkin petSkin = MLPSkyblock.INSTANCE.getPetSkinManager().get(selectedPetSkin.skinId());
@@ -70,12 +69,10 @@ public class PlayerPetInstance {
                 final PetSkinItem petSkinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
                 if (petSkinItem == null) return;
 
-                System.out.println("SET APPLIED SKIN " + petSkin.id() + " - " + petSkinItem.id() + " TO " + slot.name());
                 this.setSkin(slot, petSkinItem);
                 return;
             }
 
-            System.out.println("SET EMPTY SKIN TO " + slot.name());
             this.setSkin(slot, null);
         });
     }
@@ -96,7 +93,7 @@ public class PlayerPetInstance {
         for (String boneName : skin.getBoneNames()) {
             this.activeModel.getBone(boneName)
                     .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))
-                    .ifPresentOrElse(heldItem -> {
+                    .ifPresent(heldItem -> {
                         final HeldItem.ItemStackSupplier provider = new HeldItem.StaticItemStackSupplier(
                                 skinItem == null
                                         ? new ItemStack(org.bukkit.Material.AIR)
@@ -105,9 +102,8 @@ public class PlayerPetInstance {
                                         : new ItemStack(org.bukkit.Material.AIR)
                         );
 
-                        System.out.println("PROVIDER SET FOR " + skin.name() + " - " + boneName);
                         heldItem.setItemProvider(provider);
-                    }, () -> System.out.println("NOT PRESENT FOR " + skin.name() + " - " + boneName));
+                    });
         }
     }
 }
