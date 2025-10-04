@@ -68,6 +68,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (owner == null) return false;
 
         final Mob mob = petInstance.getMob();
+        if (!mob.getWorld().equals(owner.getWorld())) return true; // Different worlds, need to follow
+
         final double distance = mob.getLocation().distance(owner.getLocation());
         return distance > MAX_DISTANCE; // Start following if more than maxDistance blocks away
     }
@@ -76,6 +78,11 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
     public void start() {
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
         final Mob mob = petInstance.getMob();
+
+        if (!mob.getWorld().equals(petInstance.getPlayer().getOnlinePlayer().getWorld())) {
+            // Teleport pet to player if in different worlds
+            mob.teleportAsync(petInstance.getPlayer().getOnlinePlayer().getLocation());
+        }
 
         // Check water state
         isInWater = PetGoals.isEntityInWater(mob);
@@ -100,6 +107,13 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (owner == null) return;
 
         final Mob mob = petInstance.getMob();
+        if (!mob.getWorld().equals(owner.getWorld())) {
+            // Teleport pet to player if in different worlds
+            mob.teleportAsync(owner.getLocation());
+            this.updateAnimationState(false, petInstance.getActiveModel().getAnimationHandler());
+            return;
+        }
+
         final double distance = mob.getLocation().distance(owner.getLocation());
         final AnimationHandler animationHandler = petInstance.getActiveModel().getAnimationHandler();
 

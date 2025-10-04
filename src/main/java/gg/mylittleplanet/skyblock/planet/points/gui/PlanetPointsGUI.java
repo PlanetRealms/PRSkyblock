@@ -90,8 +90,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                     }
 
                     player.sendMessage(ColorUtils.color(MLPMessages.TYPE_AMOUNT_POINTS_PURCHASE.get()));
-                    // FIXME allow usage of numbers like 50k, 1M etc.
-                    new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
+                    new ChatCallback<>(player, ChatCallback.Parser.FORMATTED_LONG)
                             .onCondition(amount -> {
                                 if (amount <= 0) {
                                     player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
