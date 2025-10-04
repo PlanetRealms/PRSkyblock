@@ -4,6 +4,8 @@ positive-number: "<red>Please enter a positive number!"
 not-valid-number: "<red><input> is not a valid number! Please enter a valid number."
 command-incorrect-usage: "<red>Incorrect command usage! Correct usage: /<usage>"
 
+player-cmd-cooldown: "<red>This command is on cooldown! You can use it again in <time>."
+
 player-walkspeed-set: "<green>Your walk speed has been set to <speed>!"
 player-walkspeed-set-sender: "<green><player>'s walk speed has been set to <speed>!"
 player-walkspeed-set-recipient: "<green>Your walk speed has been set to <speed> by <player>!"
@@ -37,6 +39,8 @@ player-gamemode-set-recipient: "<green>Your game mode has been set to <gamemode>
 
 player-repair-hand-no-item: "<red>You are not holding any item!"
 player-repair-hand-target-no-item: "<red><player> is not holding any item!"
+player-repair-hand-no-durability: "<red>The item you are holding does not have durability!"
+player-repair-hand-target-no-durability: "<red>The item <player> is holding does not have durability!"
 player-repair-recipient: "<green>Item(s) have been repaired by <player>!"
 player-repair-sender: "<green>You have repaired item(s) for <player>!"
 player-repair: "<green>Your item(s) have been repaired!"

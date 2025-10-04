@@ -784,6 +784,16 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "player-repair-hand-no-durability": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-repair-hand-target-no-durability": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "player-repair-recipient": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,

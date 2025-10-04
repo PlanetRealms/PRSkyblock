@@ -43,6 +43,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_GAMEMODE_SET_RECIPIENT = new ConfigProperty<>("player-gamemode-set-recipient");
     public static final ConfigProperty<String> PLAYER_REPAIR_HAND_NO_ITEM = new ConfigProperty<>("player-repair-hand-no-item");
     public static final ConfigProperty<String> PLAYER_REPAIR_HAND_TARGET_NO_ITEM = new ConfigProperty<>("player-repair-hand-target-no-item");
+    public static final ConfigProperty<String> PLAYER_REPAIR_HAND_NO_DURABILITY = new ConfigProperty<>("player-repair-hand-no-durability");
+    public static final ConfigProperty<String> PLAYER_REPAIR_HAND_TARGET_NO_DURABILITY = new ConfigProperty<>("player-repair-hand-target-no-durability");
     public static final ConfigProperty<String> PLAYER_REPAIR_RECIPIENT = new ConfigProperty<>("player-repair-recipient");
     public static final ConfigProperty<String> PLAYER_REPAIR_SENDER = new ConfigProperty<>("player-repair-sender");
     public static final ConfigProperty<String> PLAYER_REPAIR = new ConfigProperty<>("player-repair");
