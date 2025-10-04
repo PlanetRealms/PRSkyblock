@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import gg.mylittleplanet.skyblock.planet.points.config.PlanetPointPurchaseConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import org.bukkit.Material;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -15,7 +16,7 @@ import java.util.Map;
  * Represents the configuration for each planet template
  */
 public record PlanetConfig(
-        int voidYLevel,
+        @NotNull BoundingBox defaultBoundingBox,
         int defaultOreGeneratorSlots,
         @NotNull PlanetPointPurchaseConfig pointPurchases,
         @NotNull PlanetBinConfig bin,

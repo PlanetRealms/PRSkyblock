@@ -11,12 +11,12 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownReductionUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeReductionUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
@@ -51,9 +51,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final PlanetSizeUpgrade nextSizeUpgrade;
     private final PlanetBankLimitUpgrade nextBankUpgrade;
     private final PlanetMemberLimitUpgrade nextMemberUpgrade;
-    private final PlanetCropsGrowthSpeedUpgrade nextCropsGrowthSpeedUpgrade;
-    private final PlanetGeneratorCooldownReductionUpgrade nextGeneratorCooldownReductionUpgrade;
-    private final PlanetSpawnerTimeReductionUpgrade nextSpawnerTimeReductionUpgrade;
+    private final PlanetCropsGrowthUpgrade nextCropsGrowthUpgrade;
+    private final PlanetGeneratorCooldownUpgrade nextGeneratorCooldownUpgrade;
+    private final PlanetSpawnerTimeUpgrade nextSpawnerTimeUpgrade;
 
     public PlanetUpgradeGUI(@NotNull MLPPlayer player,
                             @NotNull RemotePlanetData remotePlanetData
@@ -71,9 +71,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.nextSizeUpgrade = upgradesConfig.sizeUpgrades().get(remotePlanetData.getSizeUpgrade() + 1);
         this.nextBankUpgrade = upgradesConfig.bankLimitUpgrades().get(remotePlanetData.getBankLimitUpgrade() + 1);
         this.nextMemberUpgrade = upgradesConfig.memberLimitUpgrades().get(remotePlanetData.getMemberLimitUpgrade() + 1);
-        this.nextCropsGrowthSpeedUpgrade = upgradesConfig.cropsGrowthSpeedUpgrades().get(remotePlanetData.getCropsGrowthSpeedUpgrade() + 1);
-        this.nextGeneratorCooldownReductionUpgrade = upgradesConfig.generatorCooldownReductionUpgrades().get(remotePlanetData.getGeneratorCooldownReductionUpgrade() + 1);
-        this.nextSpawnerTimeReductionUpgrade = upgradesConfig.spawnerTimeReductionUpgrades().get(remotePlanetData.getSpawnerTimerReductionUpgrade() + 1);
+        this.nextCropsGrowthUpgrade = upgradesConfig.cropsGrowthUpgrades().get(remotePlanetData.getCropsGrowthUpgrade() + 1);
+        this.nextGeneratorCooldownUpgrade = upgradesConfig.generatorCooldownUpgrades().get(remotePlanetData.getGeneratorCooldownUpgrade() + 1);
+        this.nextSpawnerTimeUpgrade = upgradesConfig.spawnerTimeUpgrades().get(remotePlanetData.getSpawnerTimerUpgrade() + 1);
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
 
@@ -87,9 +87,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.addItem(this.getSizeUpgradeButton(context), "size");
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
-        this.addItem(this.getCropsGrowthSpeedUpgradeButton(context), "crops");
-        this.addItem(this.getGeneratorCooldownReductionUpgradeButton(context), "generator");
-        this.addItem(this.getSpawnerTimeReductionUpgradeButton(context), "spawner");
+        this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
+        this.addItem(this.getGeneratorCooldownUpgradeButton(context), "generator");
+        this.addItem(this.getSpawnerTimeUpgradeButton(context), "spawner");
 
         this.addPane(staticPane);
     }
@@ -262,12 +262,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         return true;
     }
 
-    private GuiItem getCropsGrowthSpeedUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getCropsGrowthUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
-                nextCropsGrowthSpeedUpgrade.itemBuilder().clone()
+                nextCropsGrowthUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
-                                        nextCropsGrowthSpeedUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        nextCropsGrowthUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
@@ -278,7 +278,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passCropsGrowthSpeedUpgradeChecks()) return;
+                        if (!this.passCropsGrowthSpeedChecks()) return;
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -294,18 +294,18 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         remotePlanetManager.upgradeRemotePlanetCropsGrowthSpeed(bukkitPlayer, targetServer, planetId);
                         // we know it will pass just fine and no callback event will be called. Only event
                         // to the other server to change the data
-                        runInitiatorActionsAfterCropsGrowthSpeedUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterCropsGrowthSpeedUpgrade(playerId, remotePlanetData);
+                        runInitiatorActionsAfterCropsGrowthUpgrade(player, remotePlanetData);
+                        runMemberActionsAfterCropsGrowthUpgrade(playerId, remotePlanetData);
                     }));
                 }
         );
     }
 
-    private boolean passCropsGrowthSpeedUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getCropsGrowthSpeedUpgrade() + 1;
+    private boolean passCropsGrowthSpeedChecks() {
+        final int nextUpgrade = remotePlanetData.getCropsGrowthUpgrade() + 1;
         final PlanetConfig config = remotePlanetData.getPlanetConfig();
         final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetCropsGrowthSpeedUpgrade upgrade = upgradesConfig.cropsGrowthSpeedUpgrades().get(nextUpgrade);
+        final PlanetCropsGrowthUpgrade upgrade = upgradesConfig.cropsGrowthUpgrades().get(nextUpgrade);
 
         if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
             return false;
@@ -313,12 +313,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         return true;
     }
 
-    private GuiItem getGeneratorCooldownReductionUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getGeneratorCooldownUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
-                nextGeneratorCooldownReductionUpgrade.itemBuilder().clone()
+                nextGeneratorCooldownUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
-                                        nextGeneratorCooldownReductionUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        nextGeneratorCooldownUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
@@ -329,7 +329,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passGeneratorCooldownReductionUpgradeChecks()) return;
+                        if (!this.passGeneratorCooldownUpgradeChecks()) return;
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -337,26 +337,26 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
-                                            planetInstance.getPlanetData().upgradeGeneratorCooldownReduction()
+                                            planetInstance.getPlanetData().upgradeGeneratorCooldown()
                                     );
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetGeneratorCooldownReduction(bukkitPlayer, targetServer, planetId);
+                        remotePlanetManager.upgradeRemotePlanetGeneratorCooldown(bukkitPlayer, targetServer, planetId);
                         // we know it will pass just fine and no callback event will be called. Only event
                         // to the other server to change the data
-                        runInitiatorActionsAfterGeneratorCooldownReductionUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterGeneratorCooldownReductionUpgrade(playerId, remotePlanetData);
+                        runInitiatorActionsAfterGeneratorCooldownUpgrade(player, remotePlanetData);
+                        runMemberActionsAfterGeneratorCooldownUpgrade(playerId, remotePlanetData);
                     }));
                 }
         );
     }
 
-    private boolean passGeneratorCooldownReductionUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getGeneratorCooldownReductionUpgrade() + 1;
+    private boolean passGeneratorCooldownUpgradeChecks() {
+        final int nextUpgrade = remotePlanetData.getGeneratorCooldownUpgrade() + 1;
         final PlanetConfig config = remotePlanetData.getPlanetConfig();
         final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetGeneratorCooldownReductionUpgrade upgrade = upgradesConfig.generatorCooldownReductionUpgrades().get(nextUpgrade);
+        final PlanetGeneratorCooldownUpgrade upgrade = upgradesConfig.generatorCooldownUpgrades().get(nextUpgrade);
 
         if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
             return false;
@@ -364,12 +364,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         return true;
     }
 
-    private GuiItem getSpawnerTimeReductionUpgradeButton(RemotePlanetRequirementContext context) {
+    private GuiItem getSpawnerTimeUpgradeButton(RemotePlanetRequirementContext context) {
         return new GuiItem(
-                nextSpawnerTimeReductionUpgrade.itemBuilder().clone()
+                nextSpawnerTimeUpgrade.itemBuilder().clone()
                         .setTagResolvers(
                                 RequirementUtils.parseRequirementPlaceholders(
-                                        nextSpawnerTimeReductionUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        nextSpawnerTimeUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
                                         context
                                 ).toArray(TagResolver[]::new)
                         )
@@ -380,7 +380,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passSpawnerTimeReductionUpgradeChecks()) return;
+                        if (!this.passSpawnerTimeUpgradeChecks()) return;
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -388,26 +388,26 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
-                                            planetInstance.getPlanetData().upgradeSpawnerTimeReductionUpgrade()
+                                            planetInstance.getPlanetData().upgradeSpawnerTimeUpgrade()
                                     );
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetSpawnerTimeReduction(bukkitPlayer, targetServer, planetId);
+                        remotePlanetManager.upgradeRemotePlanetSpawnerTime(bukkitPlayer, targetServer, planetId);
                         // we know it will pass just fine and no callback event will be called. Only event
                         // to the other server to change the data
-                        runInitiatorActionsAfterSpawnerTimeReductionUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterSpawnerTimeReductionUpgrade(playerId, remotePlanetData);
+                        runInitiatorActionsAfterSpawnerTimeUpgrade(player, remotePlanetData);
+                        runMemberActionsAfterSpawnerTimeUpgrade(playerId, remotePlanetData);
                     }));
                 }
         );
     }
 
-    private boolean passSpawnerTimeReductionUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getGeneratorCooldownReductionUpgrade() + 1;
+    private boolean passSpawnerTimeUpgradeChecks() {
+        final int nextUpgrade = remotePlanetData.getGeneratorCooldownUpgrade() + 1;
         final PlanetConfig config = remotePlanetData.getPlanetConfig();
         final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetGeneratorCooldownReductionUpgrade upgrade = upgradesConfig.generatorCooldownReductionUpgrades().get(nextUpgrade);
+        final PlanetGeneratorCooldownUpgrade upgrade = upgradesConfig.generatorCooldownUpgrades().get(nextUpgrade);
 
         if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
             return false;

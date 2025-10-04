@@ -3,10 +3,10 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -15,9 +15,13 @@ import org.bukkit.inventory.meta.Damageable;
 
 import java.util.Arrays;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPCommand
 public class RepairCommand extends UsageCommandTree {
-    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+    private final MLPSounds sounds = INSTANCE.getSounds();
+    // FIXME add cooldown do repair, feed and heal commands
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
 
     public RepairCommand() {
         super("repair");
@@ -27,19 +31,7 @@ public class RepairCommand extends UsageCommandTree {
                 .executesPlayer((sender, args) -> {
                     final String type = args.getOrDefaultUnchecked(0, "hand");
                     switch (type) {
-                        case "hand" -> {
-                            final ItemStack itemStack = !sender.getInventory().getItemInMainHand().isEmpty()
-                                    ? sender.getInventory().getItemInMainHand()
-                                    : sender.getInventory().getItemInOffHand();
-
-                            if (itemStack.isEmpty()) {
-                                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
-                                sounds.get("player-repair-hand-no-item").play(sender);
-                                return;
-                            }
-
-                            this.repairItem(itemStack);
-                        }
+                        case "hand" -> this.handleHandItemRepair(sender);
                         case "all" -> Arrays.stream(sender.getInventory().getContents())
                                 .forEach(this::repairItem);
                     }
@@ -51,19 +43,7 @@ public class RepairCommand extends UsageCommandTree {
                         .executesPlayer((sender, args) -> {
                             final String type = args.getOrDefaultUnchecked(0, "hand");
                             switch (type) {
-                                case "hand" -> {
-                                    final ItemStack itemStack = !sender.getInventory().getItemInMainHand().isEmpty()
-                                            ? sender.getInventory().getItemInMainHand()
-                                            : sender.getInventory().getItemInOffHand();
-
-                                    if (itemStack.isEmpty()) {
-                                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
-                                        sounds.get("player-repair-hand-no-item").play(sender);
-                                        return;
-                                    }
-
-                                    this.repairItem(itemStack);
-                                }
+                                case "hand" -> this.handleHandItemRepair(sender);
                                 case "all" -> Arrays.stream(sender.getInventory().getContents())
                                         .forEach(this::repairItem);
                             }
@@ -95,6 +75,16 @@ public class RepairCommand extends UsageCommandTree {
                                                 return;
                                             }
 
+                                            if (!(itemStack.getItemMeta() instanceof Damageable)) {
+                                                sender.sendMessage(ColorUtils.color(
+                                                        MLPMessages.PLAYER_REPAIR_HAND_TARGET_NO_DURABILITY.get(),
+                                                        Placeholder.parsed("player", target.getName())
+                                                ));
+                                                if (sender instanceof Player player)
+                                                    sounds.get("player-repair-hand-target-no-durability").play(player);
+                                                return;
+                                            }
+
                                             this.repairItem(itemStack);
                                         }
                                         case "all" -> Arrays.stream(target.getInventory().getContents())
@@ -115,6 +105,26 @@ public class RepairCommand extends UsageCommandTree {
                                         sounds.get("player-repair-sender").play(player);
                                 })
                 );
+    }
+
+    private void handleHandItemRepair(Player sender) {
+        final ItemStack itemStack = !sender.getInventory().getItemInMainHand().isEmpty()
+                ? sender.getInventory().getItemInMainHand()
+                : sender.getInventory().getItemInOffHand();
+
+        if (itemStack.isEmpty()) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
+            sounds.get("player-repair-hand-no-item").play(sender);
+            return;
+        }
+
+        if (!(itemStack.getItemMeta() instanceof Damageable damageable)) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_DURABILITY.get()));
+            sounds.get("player-repair-hand-no-durability").play(sender);
+            return;
+        }
+
+        this.repairItem(itemStack);
     }
 
     private void repairItem(ItemStack itemStack) {

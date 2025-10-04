@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterCropsGrowthSpeedUpgrade;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterCropsGrowthUpgrade;
 
 @MLPRemoteListener(RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent.class)
 public class RemotePlanetPlayerUpgradeCropsGrowthSpeedListener implements EventSubscriber<RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent> {
@@ -28,12 +28,12 @@ public class RemotePlanetPlayerUpgradeCropsGrowthSpeedListener implements EventS
             planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance -> {
                 final PlanetData planetData = planetInstance.getPlanetData();
                 planetData.upgradeCropsGrowthSpeed();
-                runMemberActionsAfterCropsGrowthSpeedUpgrade(playerId, RemotePlanetData.of(planetData));
+                runMemberActionsAfterCropsGrowthUpgrade(playerId, RemotePlanetData.of(planetData));
             });
             return;
         }
 
         final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-        runMemberActionsAfterCropsGrowthSpeedUpgrade(playerId, remotePlanetData);
+        runMemberActionsAfterCropsGrowthUpgrade(playerId, remotePlanetData);
     }
 }

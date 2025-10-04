@@ -7,6 +7,6 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public class PlanetGeneratorCooldownReductionUpgradeConfig extends PlanetUpgradeConfig<PlanetGeneratorCooldownReductionUpgrade> {
+public class PlanetGeneratorCooldownUpgradeConfig extends PlanetUpgradeConfig<PlanetGeneratorCooldownUpgrade> {
     private final float defaultCooldownMultiplier;
 }

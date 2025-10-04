@@ -1,0 +1,24 @@
+{
+  "bankLimit": 10000000,
+  "itemBuilder": {
+    "material": "GOLD_BLOCK",
+    "display": "<color:#ab5641>Upgrade bank balance limit</color>",
+    "lore": [
+      "",
+      "<white><bold>MAXED OUT"
+    ]
+  },
+  "requirements": [
+    {
+      "type": "CONSTANT",
+      "result": "false",
+      "metDescription": "",
+      "notMetDescription": "",
+      "notMetActions": [
+        "MESSAGE:<player>:<red>Planet Bank Upgrade is already maxed out!<reset>"
+      ]
+    }
+  ],
+  "actionsForInitiator": [],
+  "actionsForMembers": []
+}

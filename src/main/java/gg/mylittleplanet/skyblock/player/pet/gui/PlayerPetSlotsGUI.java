@@ -184,7 +184,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
         final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_unspawned").itemBuilder().clone()
-                .setMaterial(typeBuilder.getMaterial())
+                .setTypeFrom(typeBuilder)
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
@@ -214,7 +214,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                     if (spawnedPet != null)
                         this.killSpawnedPet(spawnedPet, clicker);
 
-                    PlayerPetInstance.newInstance(player, pet);
+                    PlayerPetInstance.newInstance(player, pet, index, true);
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.PLAYER_PET_SUMMON_SUCCESS.get(),
                             Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
@@ -234,7 +234,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
         final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_spawned").itemBuilder().clone()
-                .setMaterial(typeBuilder.getMaterial())
+                .setTypeFrom(typeBuilder)
                 .setCustomModel(typeBuilder.getCustomModel())
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
@@ -264,7 +264,10 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 this.fillPetsPane();
                 this.update();
 
-                clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.get()));
+                clicker.sendMessage(ColorUtils.color(
+                        MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.get(),
+                        Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+                ));
             }
         });
 

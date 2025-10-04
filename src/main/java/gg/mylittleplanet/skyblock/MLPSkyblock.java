@@ -99,11 +99,9 @@ import org.reflections.util.ConfigurationBuilder;
 
 import java.io.IOException;
 import java.lang.reflect.Modifier;
+import java.text.NumberFormat;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
@@ -118,6 +116,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private final Set<Listener> listeners = new HashSet<>();
     private final MLPEconomy economy = new MLPEconomy();
     private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
+    private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
     private String serverId;
     private Gson gson;
@@ -176,6 +175,8 @@ public final class MLPSkyblock extends JavaPlugin {
         INSTANCE = this;
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
         this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
+        this.compactNumberFormat.setMaximumFractionDigits(3);
+        this.compactNumberFormat.setMinimumFractionDigits(1);
     }
 
     @Override
@@ -230,9 +231,15 @@ public final class MLPSkyblock extends JavaPlugin {
         planetManager.getValues().forEach(planetManager::shutdownPlanet);
         this.saveData();
 
-        remoteEventBus.post(new RemoteServerStopEvent(Bukkit.getOnlinePlayers().stream()
-                .map(Entity::getUniqueId)
-                .collect(Collectors.toSet())
+        playerManager.getValues().forEach(player -> {
+            if (player.getSpawnedPet() != null)
+                player.getSpawnedPet().removeMob();
+        });
+
+        remoteEventBus.post(new RemoteServerStopEvent(
+                Bukkit.getOnlinePlayers().stream()
+                        .map(Entity::getUniqueId)
+                        .collect(Collectors.toSet())
         ));
 
         try {

@@ -17,6 +17,21 @@ import java.util.logging.Level;
  * Each planet template has its own folder containing a `planet_config.json` file.
  */
 public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConfig> {
+    private final List<String> defaultFiles = List.of(
+            "upgrades/bank_limit/upgrade1.json",
+            "upgrades/bank_limit/upgrade2.json",
+            "upgrades/crops_growth/upgrade1.json",
+            "upgrades/crops_growth/upgrade2.json",
+            "upgrades/generator_cooldown/upgrade1.json",
+            "upgrades/generator_cooldown/upgrade2.json",
+            "upgrades/member_limit/upgrade1.json",
+            "upgrades/member_limit/upgrade2.json",
+            "upgrades/size/upgrade1.json",
+            "upgrades/size/upgrade2.json",
+            "upgrades/spawner_time/upgrade1.json",
+            "upgrades/spawner_time/upgrade2.json",
+            "planet_config.json"
+    );
 
     public PlanetConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
@@ -39,9 +54,17 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
         folder.mkdirs();
         if (createDefault) {
             folders.forEach(folder2 -> {
-                if (!folder2.exists())
+                if (!folder2.exists()) {
                     folder2.mkdirs();
-                this.getFileLoader().loadSingleFile(new File(folder2, "planet_config.json"));
+
+                    for (String defaultFile : defaultFiles) {
+                        final File file = new File(folder2, defaultFile);
+                        if (!file.exists()) {
+                            file.getParentFile().mkdirs();
+                            this.getFileLoader().loadSingleFile(file);
+                        }
+                    }
+                }
             });
         }
 

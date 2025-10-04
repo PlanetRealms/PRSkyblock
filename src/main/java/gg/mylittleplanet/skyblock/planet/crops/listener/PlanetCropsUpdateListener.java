@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsGrowthTask;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthSpeedUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpdateEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -19,7 +19,7 @@ public class PlanetCropsUpdateListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
-    private void onCropGrow(PlanetCropsGrowthSpeedUpdateEvent event) {
+    private void onCropGrow(PlanetCropsGrowthUpdateEvent event) {
         final PlanetData planetData = event.getPlanetData();
         final UUID planetId = planetData.getPlanetId();
 

@@ -12,13 +12,13 @@ import java.util.UUID;
  * so that it can handle it accordingly.
  */
 @Getter
-public class RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerUpgradeGeneratorCooldownEvent extends RemotePlanetPlayerEvent {
     // The server the planet is currently loaded on
     private final @NotNull String remoteServer;
 
-    public RemotePlanetPlayerUpgradeGeneratorCooldownReductionEvent(@NotNull UUID planetId,
-                                                                    @NotNull UUID playerId,
-                                                                    @NotNull String remoteServer) {
+    public RemotePlanetPlayerUpgradeGeneratorCooldownEvent(@NotNull UUID planetId,
+                                                           @NotNull UUID playerId,
+                                                           @NotNull String remoteServer) {
         super(planetId, playerId);
         this.remoteServer = remoteServer;
     }

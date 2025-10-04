@@ -34,7 +34,6 @@ public class PetEggHatchTask extends AbstractTask {
         planetManager.getValues().stream()
                 .map(PlanetInstance::getSpawnedPetEggs)
                 .flatMap(Collection::stream)
-                .filter(petEggInstance -> !petEggInstance.isKilled())
                 .forEach(PetEggInstance::update);
     }
 }

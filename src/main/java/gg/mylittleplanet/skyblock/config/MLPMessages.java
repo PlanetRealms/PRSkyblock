@@ -43,6 +43,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_GAMEMODE_SET_RECIPIENT = new ConfigProperty<>("player-gamemode-set-recipient");
     public static final ConfigProperty<String> PLAYER_REPAIR_HAND_NO_ITEM = new ConfigProperty<>("player-repair-hand-no-item");
     public static final ConfigProperty<String> PLAYER_REPAIR_HAND_TARGET_NO_ITEM = new ConfigProperty<>("player-repair-hand-target-no-item");
+    public static final ConfigProperty<String> PLAYER_REPAIR_HAND_NO_DURABILITY = new ConfigProperty<>("player-repair-hand-no-durability");
+    public static final ConfigProperty<String> PLAYER_REPAIR_HAND_TARGET_NO_DURABILITY = new ConfigProperty<>("player-repair-hand-target-no-durability");
     public static final ConfigProperty<String> PLAYER_REPAIR_RECIPIENT = new ConfigProperty<>("player-repair-recipient");
     public static final ConfigProperty<String> PLAYER_REPAIR_SENDER = new ConfigProperty<>("player-repair-sender");
     public static final ConfigProperty<String> PLAYER_REPAIR = new ConfigProperty<>("player-repair");
@@ -52,6 +54,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_SPAWN_TP = new ConfigProperty<>("player-spawn-tp");
     public static final ConfigProperty<String> SPAWN_SET = new ConfigProperty<>("spawn-set");
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>("unknown-planet");
+    public static final ConfigProperty<String> PLANET_LOADED_BY_OTHER_SERVER = new ConfigProperty<>("planet-loaded-by-other-server");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>("planet-not-created");
     public static final ConfigProperty<String> PLANET_CREATION_SUCCESS = new ConfigProperty<>("planet-creation-success");
     public static final ConfigProperty<String> PLANET_TEMPLATE_NOT_FOUND = new ConfigProperty<>("planet-template-not-found");

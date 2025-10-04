@@ -24,6 +24,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.text.NumberFormat;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -39,6 +40,7 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final String SERVER_ID = INSTANCE.getServerId();
+    private static final NumberFormat NUMBER_FORMAT = INSTANCE.getCompactNumberFormat();
 
     @Override
     public void run(Player sender, CommandArguments args)  {
@@ -127,7 +129,7 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
     public static void notEnoughFundsToDepositToBank(@NotNull Player sender, long playerBalance) {
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.get(),
-                Placeholder.parsed("player_balance", String.valueOf(playerBalance))
+                Placeholder.parsed("player_balance", NUMBER_FORMAT.format(playerBalance))
         ));
 
         SOUNDS.get("planet-bank-deposit-not-enough").play(sender);
@@ -145,8 +147,8 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", playerName),
-                Placeholder.parsed("amount", String.valueOf(amount)),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+                Placeholder.parsed("amount", NUMBER_FORMAT.format(amount)),
+                Placeholder.parsed("bank_balance",  NUMBER_FORMAT.format(planetBankBalance))
         );
         final String sound = "planet-bank-deposit-notify-members";
 
@@ -179,8 +181,8 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
     ) {
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_DEPOSIT_SUCCESS.get(),
-                Placeholder.parsed("amount", String.valueOf(amount)),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+                Placeholder.parsed("amount", NUMBER_FORMAT.format(amount)),
+                Placeholder.parsed("bank_balance", NUMBER_FORMAT.format(planetBankBalance))
         ));
 
         SOUNDS.get("planet-bank-deposit-success").play(sender);

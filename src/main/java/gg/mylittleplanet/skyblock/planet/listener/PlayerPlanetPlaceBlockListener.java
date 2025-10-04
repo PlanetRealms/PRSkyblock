@@ -15,10 +15,12 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
 
 import java.util.UUID;
 
@@ -32,17 +34,55 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onPlaceBlock(BlockPlaceEvent event) {
         final Player player = event.getPlayer();
+        final Block block = event.getBlockPlaced();
+        final Block blockAgainst = event.getBlockAgainst();
+        this.handleBlockPlace(player, block, blockAgainst, event);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
+    private void onBucketEmpty(PlayerBucketEmptyEvent event) {
+        final Player player = event.getPlayer();
+        final Block block = event.getBlockClicked().getRelative(event.getBlockFace());
+        final Block blockAgainst = event.getBlockClicked();
+        this.handleBlockPlace(player, block, blockAgainst, event);
+    }
+
+    private void handleBlockPlace(Player player, Block block, Block blockAgainst, Cancellable event) {
         final UUID playerId = player.getUniqueId();
 
         final World playerWorld = player.getWorld();
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet == null) return;
 
+        if (!this.passBlockPlace(player, block))
+            return;
+
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
+
+        if (!new PlayerPlanetBlockPlaceEvent(planet, mlpPlayer, block, blockAgainst).callEvent()) {
+            event.setCancelled(true);
+            return;
+        }
+
+        if (PlanetPlayerOwnableBlocksConfig.BLOCK_LIST.get().contains(block.getType().name()))
+            planet.addPlayerOwnedBlock(block);
+    }
+
+    private boolean passBlockPlace(Player player, Block block) {
+        final UUID playerId = player.getUniqueId();
+
+        final World playerWorld = player.getWorld();
+        final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
+        if (planet == null) return false;
+
         if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.get()));
             INSTANCE.getSounds().get("planet-not-your-planet").play(player);
-            event.setCancelled(true);
-            return;
+            return false;
+        }
+
+        if (!planet.getRegionBox().contains(block.getX(), block.getY(), block.getZ())) {
+            return false;
         }
 
         final PlanetData planetData = planet.getPlanetData();
@@ -51,19 +91,9 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
                 planetData,
                 PlanetMemberSettingImpl.PLACE_BLOCKS
         )) {
-            event.setCancelled(true);
-            return;
+            return false;
         }
 
-        final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
-        final Block block = event.getBlockPlaced();
-
-        if (!new PlayerPlanetBlockPlaceEvent(planet, mlpPlayer, block, event.getBlockAgainst()).callEvent()) {
-            event.setCancelled(true);
-            return;
-        }
-
-        if (PlanetPlayerOwnableBlocksConfig.BLOCK_LIST.get().contains(block.getType().name()))
-            planet.addPlayerOwnedBlock(block);
+        return true;
     }
 }

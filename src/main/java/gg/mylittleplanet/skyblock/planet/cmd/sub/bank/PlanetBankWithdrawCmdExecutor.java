@@ -24,6 +24,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.text.NumberFormat;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -39,6 +40,7 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final String SERVER_ID = INSTANCE.getServerId();
+    private static final NumberFormat NUMBER_FORMAT = INSTANCE.getCompactNumberFormat();
 
     @Override
     public void run(Player sender, CommandArguments args)  {
@@ -118,7 +120,7 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
     public static void notEnoughFundsToWithdrawFromBank(@NotNull Player sender, long planetBankBalance) {
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_WITHDRAW_NOT_ENOUGH.get(),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+                Placeholder.parsed("bank_balance", NUMBER_FORMAT.format(planetBankBalance))
         ));
 
         SOUNDS.get("planet-bank-withdraw-not-enough").play(sender);
@@ -136,8 +138,8 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", playerName),
-                Placeholder.parsed("amount", String.valueOf(amount)),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+                Placeholder.parsed("amount", NUMBER_FORMAT.format(amount)),
+                Placeholder.parsed("bank_balance", NUMBER_FORMAT.format(planetBankBalance))
         );
         final String sound = "planet-bank-withdraw-notify-members";
 
@@ -170,8 +172,8 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
     ) {
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.get(),
-                Placeholder.parsed("amount", String.valueOf(amount)),
-                Placeholder.parsed("bank_balance", String.valueOf(planetBankBalance))
+                Placeholder.parsed("amount", NUMBER_FORMAT.format(amount)),
+                Placeholder.parsed("bank_balance", NUMBER_FORMAT.format(planetBankBalance))
         ));
 
         SOUNDS.get("planet-bank-withdraw-success").play(sender);

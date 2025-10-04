@@ -4,6 +4,8 @@ positive-number: "<red>Please enter a positive number!"
 not-valid-number: "<red><input> is not a valid number! Please enter a valid number."
 command-incorrect-usage: "<red>Incorrect command usage! Correct usage: /<usage>"
 
+player-cmd-cooldown: "<red>This command is on cooldown! You can use it again in <time>."
+
 player-walkspeed-set: "<green>Your walk speed has been set to <speed>!"
 player-walkspeed-set-sender: "<green><player>'s walk speed has been set to <speed>!"
 player-walkspeed-set-recipient: "<green>Your walk speed has been set to <speed> by <player>!"
@@ -37,6 +39,8 @@ player-gamemode-set-recipient: "<green>Your game mode has been set to <gamemode>
 
 player-repair-hand-no-item: "<red>You are not holding any item!"
 player-repair-hand-target-no-item: "<red><player> is not holding any item!"
+player-repair-hand-no-durability: "<red>The item you are holding does not have durability!"
+player-repair-hand-target-no-durability: "<red>The item <player> is holding does not have durability!"
 player-repair-recipient: "<green>Item(s) have been repaired by <player>!"
 player-repair-sender: "<green>You have repaired item(s) for <player>!"
 player-repair: "<green>Your item(s) have been repaired!"
@@ -46,6 +50,7 @@ player-tpoffline-sender: "<green>You have been teleported to <player> 's last kn
 player-tpoffline-online: "<red><player> is currently online! Use /tp <player> to teleport to them."
 
 unknown-planet: "<red>Unknown planet! Please make sure to check the correct planet name."
+planet-loaded-by-other-server: "<red>This planet is currently being loaded by another server. Please try again later in few seconds..."
 planet-not-created: "<red>You do not have a planet created yet! Make sure to create one first."
 planet-creation-success: "<green>Your planet has been successfully created! You can now start building and exploring."
 planet-template-not-found: "<red>The specified planet template was not found. Please check the template name and try again."

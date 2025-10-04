@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 @Getter
 @RequiredArgsConstructor
-public class PlanetCropsGrowthSpeedUpdateEvent extends Event {
+public class PlanetCropsGrowthUpdateEvent extends Event {
     private final @NotNull PlanetData planetData;
 
     private static final HandlerList HANDLERS = new HandlerList();

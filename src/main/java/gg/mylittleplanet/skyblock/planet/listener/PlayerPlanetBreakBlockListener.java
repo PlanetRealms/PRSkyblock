@@ -25,10 +25,12 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
 
 import java.util.UUID;
 
@@ -43,31 +45,17 @@ public class PlayerPlanetBreakBlockListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onBreakBlock(BlockBreakEvent event) {
         final Player player = event.getPlayer();
-        final UUID playerId = player.getUniqueId();
 
         final World playerWorld = player.getWorld();
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet == null) return;
 
-        if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
-            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.get()));
-            MLPSkyblock.INSTANCE.getSounds().get("planet-not-your-planet").play(player);
-            event.setCancelled(true);
+        final Block block = event.getBlock();
+        if (!this.passBlockBreak(player, event, block))
             return;
-        }
 
         final PlanetData planetData = planet.getPlanetData();
-        if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                player,
-                planetData,
-                PlanetMemberSettingImpl.BREAK_BLOCKS
-        )) {
-            event.setCancelled(true);
-            return;
-        }
-
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-        final Block block = event.getBlock();
 
         final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, block, event.isDropItems());
         if (!playerEvent.callEvent()) {
@@ -104,5 +92,52 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                 new CropsFarmedContext(cropConfig.points(), 1, mlpPlayer, material)
         );
         momentumData.renewMomentum(MomentumActionType.FARMING);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
+    private void onBucketFill(PlayerBucketFillEvent event) {
+        final Player player = event.getPlayer();
+        final Block block = event.getBlock();
+        if (!this.passBlockBreak(player, event, block)) return;
+
+        final World blockWorld = block.getWorld();
+        final PlanetInstance planet = this.planetManager.getInstanceFromWorld(blockWorld.getName());
+        if (planet == null) return;
+
+        if (planet.getPlayerOwnedBlocks().contains(block)) {
+            planet.removePlayerOwnedBlock(block);
+            return;
+        }
+    }
+
+    private boolean passBlockBreak(Player player, Cancellable event, Block block) {
+        final UUID playerId = player.getUniqueId();
+
+        final World playerWorld = player.getWorld();
+        final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
+        if (planet == null) return false;
+
+        if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
+            player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.get()));
+            MLPSkyblock.INSTANCE.getSounds().get("planet-not-your-planet").play(player);
+            event.setCancelled(true);
+            return false;
+        }
+
+        if (!planet.getRegionBox().contains(block.getX(), block.getY(), block.getZ())) {
+            event.setCancelled(true);
+            return false;
+        }
+
+        final PlanetData planetData = planet.getPlanetData();
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                player,
+                planetData,
+                PlanetMemberSettingImpl.BREAK_BLOCKS
+        )) {
+            event.setCancelled(true);
+        }
+
+        return true;
     }
 }

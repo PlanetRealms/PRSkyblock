@@ -19,6 +19,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.text.NumberFormat;
+
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetBankGUI extends ChestGui {
@@ -26,9 +28,11 @@ public class PlanetBankGUI extends ChestGui {
 
     private final PlanetBankGUIConfig bankGUIConfig;
     private final long planetBalance;
+    private final long planetBankLimit;
 
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final NumberFormat numberFormat = INSTANCE.getCompactNumberFormat();
 
     public PlanetBankGUI(@NotNull RemotePlanetData remotePlanetData) {
         super(
@@ -40,6 +44,7 @@ public class PlanetBankGUI extends ChestGui {
 
         this.bankGUIConfig = remotePlanetData.getPlanetConfig().bankGUI();
         this.planetBalance = remotePlanetData.getBankBalance();
+        this.planetBankLimit = remotePlanetData.getBankLimit();
 
         this.initialize();
     }
@@ -62,15 +67,17 @@ public class PlanetBankGUI extends ChestGui {
 
                     final Player player = ((Player) event.getWhoClicked());
                     final long playerBalance = MLPEconomyType.MONEY.getBalance(player.getUniqueId());
+                    final String formattedBal = numberFormat.format(playerBalance);
 
                     player.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_BANK_DEPOSIT_PROMPT.get(),
-                            Placeholder.parsed("player_balance", String.valueOf(playerBalance))
+                            Placeholder.parsed("player_balance", formattedBal)
                     ));
                     sounds.get("planet-bank-deposit-prompt").play(player);
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                         // Handle deposit action
+                        // FIXME allow usage of numbers like 50k, 1M etc.
                         new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
                                 .onCondition(amount -> {
                                     if (amount <= 0) {
@@ -81,7 +88,7 @@ public class PlanetBankGUI extends ChestGui {
                                     if (amount > playerBalance) {
                                         player.sendMessage(ColorUtils.color(
                                                 MLPMessages.PLANET_BANK_DEPOSIT_NOT_ENOUGH.get(),
-                                                Placeholder.parsed("player_balance", String.valueOf(playerBalance))
+                                                Placeholder.parsed("player_balance", formattedBal)
                                         ));
                                         sounds.get("planet-bank-deposit-not-enough").play(player);
                                         return false;
@@ -123,12 +130,14 @@ public class PlanetBankGUI extends ChestGui {
 
                     player.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.get(),
-                            Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
+                            Placeholder.parsed("bank_balance", numberFormat.format(planetBalance))
                     ));
                     sounds.get("planet-bank-withdraw-prompt").play(player);
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                         // Handle withdraw action
+
+                        // FIXME allow usage of numbers like 50k, 1M etc.
                         new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
                                 .onCondition(amount -> {
                                     if (amount <= 0) {
@@ -167,7 +176,8 @@ public class PlanetBankGUI extends ChestGui {
         return new GuiItem(
                 bankGUIConfig.infoButton().clone()
                         .setTagResolvers(
-                                Placeholder.parsed("bank_balance", String.valueOf(planetBalance))
+                                Placeholder.parsed("bank_balance", numberFormat.format(planetBalance)),
+                                Placeholder.parsed("bank_limit", numberFormat.format(planetBankLimit))
                         )
                         .build(),
                 event -> event.setCancelled(true)

@@ -1,422 +1,58 @@
 {
-  "voidYLevel": -30,
+  "defaultBoundingBox": {
+    "min": {"x": -9, "y": 319, "z": -10},
+    "max": {"x": 7, "y": -64, "z": 6}
+  },
   "defaultOreGeneratorSlots": 5,
   "pointPurchases": {
     "planetPointPrice": 500,
     "maxPlanetPoints": 5
   },
   "bin": {
-    "yLevel": -60,
+    "yLevel": -63,
     "itemExpiryMillis": 60000
   },
   "upgrades": {
     "sizeUpgrades": {
       "map": {
-        "1": {
-          "schematicFile": "/planet/template_world/upgrade_schems/planet2.schem",
-          "itemBuilder": {
-            "material": "EMERALD_BLOCK",
-            "display": "<color:#ab5641>Upgrade island size</color>",
-            "lore": [
-              "",
-              "<requirement_1>",
-              "<requirement_2>",
-              "<requirement_3>",
-              "",
-              "<gray>Cost: <requirement_4>",
-              "",
-              "<gray>Click to purchase this upgrade"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "PLANET_SKILL_SUBTYPE_POINTS",
-              "source": "ENTITY_KILLS",
-              "subTypes": ["CHICKEN"],
-              "dataType": "COUNT",
-              "amount": 10,
-              "metDescription": "<green>✔ Kill 10 Cows",
-              "notMetDescription": "<red>✘ Kill 10 Cows",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need to kill 10 Cows total to purchase this upgrade!<reset>"
-              ]
-            },
-            {
-              "type": "PLANET_SKILL_SUBTYPE_POINTS",
-              "source": "ENTITY_KILLS",
-              "subTypes": ["COW"],
-              "dataType": "COUNT",
-              "amount": 10,
-              "metDescription": "<green>✔ Kill 10 Chickens",
-              "notMetDescription": "<red>✘ Kill 10 Chickens",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need to kill 10 Chickens total to purchase this upgrade!<reset>"
-              ]
-            },
-            {
-              "type": "PLANET_SKILL_SUBTYPE_POINTS",
-              "source": "BLOCKS_BROKEN",
-              "subTypes": ["COBBLESTONE"],
-              "dataType": "COUNT",
-              "amount": 10,
-              "metDescription": "<green>✔ Mine 10 Cobblestone",
-              "notMetDescription": "<red>✘ Mine 10 Cobblestone",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need to mine 10 Cobblestone total to purchase this upgrade!<reset>"
-              ]
-            },
-            {
-              "type": "PLANET_BANK_BALANCE",
-              "balance": 25000,
-              "metDescription": "<green>✔ 25,000$ in Planet Bank",
-              "notMetDescription": "<red>✘ 25,000$ in Planet Bank",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need 25,000$ in your Planet Bank to purchase this upgrade!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
-            "PLANET_BANK_MODIFY:-25000",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ]
-        },
-        "2": {
-          "schematicFile": "/planet/template_world/upgrade_schems/planet3.schem",
-          "itemBuilder": {
-            "material": "EMERALD_BLOCK",
-            "display": "<color:#ab5641>Upgrade island size</color>",
-            "lore": [
-              "",
-              "<white><bold>MAXED OUT"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "CONSTANT",
-              "result": "false",
-              "metDescription": "",
-              "notMetDescription": "",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>Planet Size Upgrade is already maxed out!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [],
-          "actionsForMembers": []
-        }
+        "1": "/planet/template_world/upgrades/size/upgrade1.json",
+        "2": "/planet/template_world/upgrades/size/upgrade2.json"
       }
     },
     "bankLimitUpgrades": {
       "defaultBankLimit": 5000,
       "map": {
-        "1": {
-          "bankLimit": 1000000,
-          "itemBuilder": {
-            "material": "GOLD_BLOCK",
-            "display": "<color:#ab5641>Upgrade bank balance limit</color>",
-            "lore": [
-              "",
-              "<requirement_1>",
-              "",
-              "<gray>Click to purchase this upgrade"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "PLANET_POINTS",
-              "amount": 1000,
-              "metDescription": "<green>✔ 1000 Planet Points",
-              "notMetDescription": "<red>✘ 1000 Planet Points",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Bank Upgrade 1 purchased!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ]
-        },
-        "2": {
-          "bankLimit": 10000000,
-          "itemBuilder": {
-            "material": "GOLD_BLOCK",
-            "display": "<color:#ab5641>Upgrade bank balance limit</color>",
-            "lore": [
-              "",
-              "<white><bold>MAXED OUT"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "CONSTANT",
-              "result": "false",
-              "metDescription": "",
-              "notMetDescription": "",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>Planet Bank Upgrade is already maxed out!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [],
-          "actionsForMembers": []
-        }
+        "1": "/planet/template_world/upgrades/bank_limit/upgrade1.json",
+        "2": "/planet/template_world/upgrades/bank_limit/upgrade2.json"
       }
     },
     "memberLimitUpgrades": {
       "defaultMemberSize": 3,
       "map": {
-        "1": {
-          "maxMembers": 5,
-          "itemBuilder": {
-            "material": "DIAMOND_BLOCK",
-            "display": "<color:#ab5641>Upgrade member limit</color>",
-            "lore": [
-              "",
-              "<requirement_1>",
-              "",
-              "<gray>Click to purchase this upgrade"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "PLANET_POINTS",
-              "amount": 1000,
-              "metDescription": "<green>✔ 1000 Planet Points",
-              "notMetDescription": "<red>✘ 1000 Planet Points",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Member Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ]
-        },
-        "2": {
-          "maxMembers": 10,
-          "itemBuilder": {
-            "material": "DIAMOND_BLOCK",
-            "display": "<color:#ab5641>Upgrade member limit</color>",
-            "lore": [
-              "",
-              "<white><bold>MAXED OUT"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "CONSTANT",
-              "result": "false",
-              "metDescription": "",
-              "notMetDescription": "",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>Planet Member Upgrade is already maxed out!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [],
-          "actionsForMembers": []
-        }
+        "1": "/planet/template_world/upgrades/member_limit/upgrade1.json",
+        "2": "/planet/template_world/upgrades/member_limit/upgrade2.json"
       }
     },
-    "cropsGrowthSpeedUpgrades": {
+    "cropsGrowthUpgrades": {
       "defaultTickSpeed": 20,
       "defaultGrowthMultiplier": 0,
       "map": {
-        "1": {
-          "tickSpeed": 15,
-          "growthMultiplier": 0.1,
-          "itemBuilder": {
-            "material": "WHEAT",
-            "display": "<color:#ab5641>Upgrade crop growth speed</color>",
-            "lore": [
-              "",
-              "<requirement_1>",
-              "",
-              "<gray>Click to purchase this upgrade"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "PLANET_POINTS",
-              "amount": 1000,
-              "metDescription": "<green>✔ 1000 Planet Points",
-              "notMetDescription": "<red>✘ 1000 Planet Points",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Crop Growth Speed Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ]
-        },
-        "2": {
-          "tickSpeed": 15,
-          "growthMultiplier": 0.3,
-          "itemBuilder": {
-            "material": "WHEAT",
-            "display": "<color:#ab5641>Upgrade crop growth speed</color>",
-            "lore": [
-              "",
-              "<white><bold>MAXED OUT"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "CONSTANT",
-              "result": "false",
-              "metDescription": "",
-              "notMetDescription": "",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>Planet Crop Growth Speed Upgrade is already maxed out!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [],
-          "actionsForMembers": []
-        }
+        "1": "/planet/template_world/upgrades/crops_growth/upgrade1.json",
+        "2": "/planet/template_world/upgrades/crops_growth/upgrade2.json"
       }
     },
-    "generatorCooldownReductionUpgrades": {
+    "generatorCooldownUpgrades": {
       "defaultCooldownMultiplier": 1.0,
       "map": {
-        "1": {
-          "cooldownMultiplier": 0.9,
-          "itemBuilder": {
-            "material": "CLOCK",
-            "display": "<color:#ab5641>Upgrade generator cooldown</color>",
-            "lore": [
-              "",
-              "<requirement_1>",
-              "",
-              "<gray>Click to purchase this upgrade"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "PLANET_POINTS",
-              "amount": 1000,
-              "metDescription": "<green>✔ 1000 Planet Points",
-              "notMetDescription": "<red>✘ 1000 Planet Points",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Generator Cooldown Reduction Upgrade 1 purchased!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Generator Cooldown Reduction Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ]
-        },
-        "2": {
-          "cooldownMultiplier": 0.8,
-          "itemBuilder": {
-            "material": "CLOCK",
-            "display": "<color:#ab5641>Upgrade generator cooldown</color>",
-            "lore": [
-              "",
-              "<white><bold>MAXED OUT"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "CONSTANT",
-              "result": "false",
-              "metDescription": "",
-              "notMetDescription": "",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>Planet Generator Cooldown Reduction Upgrade is already maxed out!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [],
-          "actionsForMembers": []
-        }
+        "1": "/planet/template_world/upgrades/generator_cooldown/upgrade1.json",
+        "2": "/planet/template_world/upgrades/generator_cooldown/upgrade2.json"
       }
     },
-    "spawnerTimeReductionUpgrades": {
+    "spawnerTimeUpgrades": {
       "defaultCooldownMultiplier": 1.0,
       "map": {
-        "1": {
-          "cooldownMultiplier": 0.9,
-          "itemBuilder": {
-            "material": "SPAWNER",
-            "display": "<color:#ab5641>Upgrade spawner time</color>",
-            "lore": [
-              "",
-              "<requirement_1>",
-              "",
-              "<gray>Click to purchase this upgrade"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "PLANET_POINTS",
-              "amount": 1000,
-              "metDescription": "<green>✔ 1000 Planet Points",
-              "notMetDescription": "<red>✘ 1000 Planet Points",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need 1000 Planet Points to purchase this upgrade!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [
-            "MESSAGE:<player>:<green>Planet Spawner Time Reduction Upgrade 1 purchased!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ],
-          "actionsForMembers": [
-            "MESSAGE:<player>:<green>Planet Spawner Time Reduction Upgrade 1 purchased by <initiator_name>!<reset>",
-            "SOUND:false:1.0:1.2:minecraft:entity.player.levelup"
-          ]
-        },
-        "2": {
-          "cooldownMultiplier": 0.8,
-          "itemBuilder": {
-            "material": "CLOCK",
-            "display": "<color:#ab5641>Upgrade spawner time</color>",
-            "lore": [
-              "",
-              "<white><bold>MAXED OUT"
-            ]
-          },
-          "requirements": [
-            {
-              "type": "CONSTANT",
-              "result": "false",
-              "metDescription": "",
-              "notMetDescription": "",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>Planet Spawner Time Reduction Upgrade is already maxed out!<reset>"
-              ]
-            }
-          ],
-          "actionsForInitiator": [],
-          "actionsForMembers": []
-        }
+        "1": "/planet/template_world/upgrades/spawner_time/upgrade1.json",
+        "2": "/planet/template_world/upgrades/spawner_time/upgrade2.json"
       }
     }
   },
@@ -465,7 +101,8 @@
       "material": "BOOK",
       "display": "<gray>Bank Info",
       "lore": [
-        "<gray>Balance: <green><bank_balance>"
+        "<gray>Balance: <green><bank_balance>",
+        "<gray>Limit: <green><bank_limit>"
       ]
     },
     "infoButtonSlot": 22

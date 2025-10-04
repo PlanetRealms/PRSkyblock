@@ -1,0 +1,24 @@
+{
+  "maxMembers": 10,
+  "itemBuilder": {
+    "material": "DIAMOND_BLOCK",
+    "display": "<color:#ab5641>Upgrade member limit</color>",
+    "lore": [
+      "",
+      "<white><bold>MAXED OUT"
+    ]
+  },
+  "requirements": [
+    {
+      "type": "CONSTANT",
+      "result": "false",
+      "metDescription": "",
+      "notMetDescription": "",
+      "notMetActions": [
+        "MESSAGE:<player>:<red>Planet Member Upgrade is already maxed out!<reset>"
+      ]
+    }
+  ],
+  "actionsForInitiator": [],
+  "actionsForMembers": []
+}

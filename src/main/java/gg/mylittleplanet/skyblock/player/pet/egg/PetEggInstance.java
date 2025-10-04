@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.pet.egg;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
+import gg.mylittleplanet.skyblock.entity.ModelEngineMob;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.entity.PetEggEntity;
@@ -23,11 +24,9 @@ public class PetEggInstance {
     private final @NotNull PlanetInstance planetInstance;
     private final @NotNull PetEgg petEgg;
     private final @NotNull Location location;
-    // FIXME stop damage for all mobs this type!!
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
-    private boolean killed = false;
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
@@ -71,11 +70,14 @@ public class PetEggInstance {
                 );
     }
 
-    public void kill() {
-        this.killed = true;
+    public void removeMob() {
         this.mob.remove();
         this.hologram.kill();
         activeModel.getModeledEntity().destroy();
+        ModelEngineMob.unregisterEntity(this.mob);
+    }
+
+    public void kill() {
         planetInstance.getSpawnedPetEggs().remove(this);
     }
 

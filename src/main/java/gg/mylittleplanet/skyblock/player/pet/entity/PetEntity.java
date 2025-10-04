@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.player.pet.entity;
 
+import gg.mylittleplanet.skyblock.entity.ModelEngineMob;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +16,7 @@ public class PetEntity {
         System.out.println("[PetEntity] Spawning new pet for player: " + owner.getName());
         final Location location = getLocation(owner);
         System.out.println("[PetEntity] Final pet location: " + formatLocation(location));
-        return location.getWorld().spawn(location, Pig.class, CreatureSpawnEvent.SpawnReason.CUSTOM, entity -> {
+        return ModelEngineMob.newEntity(location.getWorld(), location, Pig.class, entity -> {
             entity.setAgeLock(true);
             entity.setInvulnerable(true);
             entity.setSilent(true);
