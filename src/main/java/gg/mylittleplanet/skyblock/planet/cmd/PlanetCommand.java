@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankDepositCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankWithdrawCmdExecutor;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 
 /**
@@ -79,15 +80,15 @@ public class PlanetCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("bank"),
                         new LiteralArgument("withdraw"),
-                        // FIXME arg to allow 50k, 1M etc.
-                        new LongArgument("amount", 1)
+                        // FIXME implement > 0 check
+                        new FormattedLongArgument("amount")
                                 .executesPlayer(new PlanetBankWithdrawCmdExecutor())
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("bank"),
                         new LiteralArgument("deposit"),
-                        // FIXME arg to allow 50k, 1M etc.
-                        new LongArgument("amount", 1)
+                        // FIXME implement > 0 check
+                        new FormattedLongArgument("amount")
                                 .executesPlayer(new PlanetBankDepositCmdExecutor())
                 )
                 .then(new LiteralArgument("upgrade")
