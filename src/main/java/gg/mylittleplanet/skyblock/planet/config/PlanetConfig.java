@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * Represents the configuration for each planet template
  */
-// FIXME convert all other upgrades to their own files as well
 public record PlanetConfig(
         @NotNull BoundingBox defaultBoundingBox,
         int defaultOreGeneratorSlots,
