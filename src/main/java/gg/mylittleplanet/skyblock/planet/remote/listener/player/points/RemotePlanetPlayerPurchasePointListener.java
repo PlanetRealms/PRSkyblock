@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutBonusPointsPurchase;
+import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyMembersAboutBonusPointsPurchase;
 
 @MLPRemoteListener(RemotePlanetPlayerPurchasePointEvent.class)
 public class RemotePlanetPlayerPurchasePointListener implements EventSubscriber<RemotePlanetPlayerPurchasePointEvent> {

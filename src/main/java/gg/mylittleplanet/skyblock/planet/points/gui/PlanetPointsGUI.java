@@ -28,7 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutBonusPointsPurchase;
+import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyMembersAboutBonusPointsPurchase;
 
 public class PlanetPointsGUI extends ConfigChestGUI {
 
@@ -39,6 +39,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
 
     private final StaticPane pane;
     private final @NotNull UUID planetId;
+
     public PlanetPointsGUI(@NotNull UUID planetId) {
         super("planet_points");
         this.planetId = planetId;

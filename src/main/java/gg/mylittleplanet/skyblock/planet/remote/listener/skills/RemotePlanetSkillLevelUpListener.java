@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.skills.RemotePlanetSkillLe
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCommand.notifyMembersAboutLevelUp;
+import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyMembersAboutLevelUp;
 
 @MLPRemoteListener(RemotePlanetSkillLevelUpEvent.class)
 public class RemotePlanetSkillLevelUpListener implements EventSubscriber<RemotePlanetSkillLevelUpEvent> {
