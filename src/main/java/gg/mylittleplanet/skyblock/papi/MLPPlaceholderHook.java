@@ -61,6 +61,7 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
             case "exp" -> String.valueOf(mlpPlayer.getCurrency(MLPEconomyType.EXP));
             case "exp_formatted" -> numberFormat.format(mlpPlayer.getCurrency(MLPEconomyType.EXP));
             case "planet_level" -> {
+                // FIXME this means I need to have the planet loaded at all times on at least one server!!
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
                 if (planetData == null)
                     yield "1";

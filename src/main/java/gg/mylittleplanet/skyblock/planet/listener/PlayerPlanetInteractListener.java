@@ -24,7 +24,7 @@ public class PlayerPlanetInteractListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW)
     private void onInteract(PlayerInteractEvent event) {
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
