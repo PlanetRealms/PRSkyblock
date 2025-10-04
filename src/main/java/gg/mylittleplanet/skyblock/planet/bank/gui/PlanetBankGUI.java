@@ -77,8 +77,7 @@ public class PlanetBankGUI extends ChestGui {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                         // Handle deposit action
-                        // FIXME allow usage of numbers like 50k, 1M etc.
-                        new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
+                        new ChatCallback<>(player, ChatCallback.Parser.FORMATTED_LONG)
                                 .onCondition(amount -> {
                                     if (amount <= 0) {
                                         player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
@@ -137,8 +136,7 @@ public class PlanetBankGUI extends ChestGui {
                         player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                         // Handle withdraw action
 
-                        // FIXME allow usage of numbers like 50k, 1M etc.
-                        new ChatCallback<>(player, ChatCallback.Parser.INTEGER)
+                        new ChatCallback<>(player, ChatCallback.Parser.FORMATTED_LONG)
                                 .onCondition(amount -> {
                                     if (amount <= 0) {
                                         player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
