@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -13,6 +13,9 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -22,6 +25,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.net.URL;
 import java.util.UUID;
@@ -38,6 +42,8 @@ public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @EventHandler(priority = EventPriority.LOW)
     private void onPlayerJoin(PlayerJoinEvent event) {
@@ -57,7 +63,12 @@ public class MLPPlayerListener implements Listener {
             final String oldPlayerName = mlpPlayer.getPlayerName();
 
             playerManager.setPlayerName(mlpPlayer, playerName);
+
+            final LocationData previousLocation = mlpPlayer.getLastSeenLocation();
             mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(player.getLocation()));
+
+            final UUID playerPlanetId = playerManager.getPlanetIdForPlayer(playerId);
+            planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
 
             new MLPPlayerJoinEvent(mlpPlayer).callEvent();
             mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
@@ -67,11 +78,26 @@ public class MLPPlayerListener implements Listener {
             // check if player joined the network now or if he just switched servers
             if (playerManager.getOnlinePlayers(true).values().stream()
                     .noneMatch(biMap -> biMap.containsKey(playerId))
-            )
+            ) {
+                this.teleportToLastLoc(mlpPlayer, previousLocation);
+
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
+            }
 
             remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, skinUrl, oldPlayerName));
         }));
+    }
+
+    // FIXME is not teleporting to player's planet last loc
+    private void teleportToLastLoc(MLPPlayer player, @Nullable LocationData lastLoc) {
+        final Player bukkitPlayer = player.getOnlinePlayer();
+        if (lastLoc == null) {
+            bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+            return;
+        }
+
+        // FIXME if teleported to remote planet, this will break load balancing
+        teleportManager.teleportSafely(bukkitPlayer, lastLoc);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

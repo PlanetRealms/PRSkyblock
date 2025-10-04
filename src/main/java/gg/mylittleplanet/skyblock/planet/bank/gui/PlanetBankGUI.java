@@ -104,7 +104,7 @@ public class PlanetBankGUI extends ChestGui {
                                 })
                                 .onCancel(player1 -> {
                                     player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_DEPOSIT_CANCELLED.get()));
-                                    sounds.get("planet-deposit-cancelled").play(player1);
+                                    sounds.get("planet-bank-deposit-cancelled").play(player1);
                                 })
                                 .onSuccess(amount ->
                                         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
@@ -155,7 +155,7 @@ public class PlanetBankGUI extends ChestGui {
                                 })
                                 .onCancel(player1 -> {
                                     player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_WITHDRAW_CANCELLED.get()));
-                                    sounds.get("planet-withdraw-cancelled").play(player1);
+                                    sounds.get("planet-bank-withdraw-cancelled").play(player1);
                                 })
                                 .onSuccess(amount ->
                                         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {

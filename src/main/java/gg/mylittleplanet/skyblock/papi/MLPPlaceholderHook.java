@@ -61,15 +61,14 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
             case "exp" -> String.valueOf(mlpPlayer.getCurrency(MLPEconomyType.EXP));
             case "exp_formatted" -> numberFormat.format(mlpPlayer.getCurrency(MLPEconomyType.EXP));
             case "planet_level" -> {
-                // FIXME this means I need to have the planet loaded at all times on at least one server!!
-                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "1";
                 final int currentLevel = planetData.getSizeUpgrade();
                 yield String.valueOf(currentLevel + 1);
             }
             case "planet_next_level" -> {
-                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "2";
                 final int currentLevel = planetData.getSizeUpgrade();
