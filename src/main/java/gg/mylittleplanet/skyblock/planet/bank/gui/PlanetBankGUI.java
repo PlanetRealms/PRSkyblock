@@ -134,8 +134,8 @@ public class PlanetBankGUI extends ChestGui {
                     sounds.get("planet-bank-withdraw-prompt").play(player);
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-                        // Handle withdraw action
 
+                        // Handle withdraw action
                         new ChatCallback<>(player, ChatCallback.Parser.FORMATTED_LONG)
                                 .onCondition(amount -> {
                                     if (amount <= 0) {
@@ -171,6 +171,8 @@ public class PlanetBankGUI extends ChestGui {
     }
 
     private GuiItem getInfoButton() {
+        System.out.println("BALANCE = " + planetBalance + ", LIMIT = " + planetBankLimit);
+        System.out.println("FORMATTED BALANCE = " + numberFormat.format(planetBalance) + ", FORMATTED LIMIT = " + numberFormat.format(planetBankLimit));
         return new GuiItem(
                 bankGUIConfig.infoButton().clone()
                         .setTagResolvers(
