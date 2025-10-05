@@ -24,7 +24,7 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
 
         jsonObject.addProperty("metDescription", src.getMetDescription());
         jsonObject.addProperty("notMetDescription", src.getNotMetDescription());
-        if (src instanceof ActionRequirement<?> actionRequirement) {
+        if (src instanceof ActionRequirement<?, ?> actionRequirement) {
             jsonObject.add("notMetActions", ctx.serialize(actionRequirement.getNotMetActions()));
         }
 

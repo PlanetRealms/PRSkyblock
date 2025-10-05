@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -12,7 +13,7 @@ import java.util.List;
  * Useful for conditional logic or as placeholders in requirement chains.
  */
 @Getter
-public class ConstantRequirement extends PlayerRequirement {
+public class ConstantRequirement extends PlayerRequirement<Boolean> {
     private final boolean result;
 
     public ConstantRequirement(@NotNull String metDescription,
@@ -26,6 +27,16 @@ public class ConstantRequirement extends PlayerRequirement {
 
     @Override
     public boolean isMet(@NotNull PlayerRequirementContext context) {
+        return result;
+    }
+
+    @Override
+    public float getProgress(@NotNull PlayerRequirementContext object) {
+        return result ? 1.0f : 0.0f;
+    }
+
+    @Override
+    public @Nullable Boolean getCurrentValue(@NotNull PlayerRequirementContext object) {
         return result;
     }
 }

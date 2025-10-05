@@ -9,7 +9,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class PlayerRequirement implements ActionRequirement<PlayerRequirementContext> {
+public abstract class PlayerRequirement<V> implements ActionRequirement<PlayerRequirementContext, V> {
     private final @NotNull String metDescription;
     private final @NotNull String notMetDescription;
     private final @NotNull List<@NotNull String> notMetActions;

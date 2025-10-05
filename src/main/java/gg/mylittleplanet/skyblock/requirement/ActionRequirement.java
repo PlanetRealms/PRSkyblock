@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.requirement;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -10,7 +11,7 @@ import java.util.List;
  *
  * @param <T> the type of object this requirement checks
  */
-public interface ActionRequirement<T extends RequirementContext> extends Requirement<T> {
+public interface ActionRequirement<T extends RequirementContext, V> extends Requirement<T> {
 
     /**
      * Returns the actions that should be run when the requirement is not met but
@@ -18,4 +19,22 @@ public interface ActionRequirement<T extends RequirementContext> extends Require
      * @return the list of actions to run when the requirement is not met
      */
     @NotNull List<@NotNull String> getNotMetActions();
+
+    /**
+     * Gets the progress towards meeting this requirement for the given object.
+     * The progress is represented as a float between 0.0 (not met) and 1.0 (fully met).
+     *
+     * @param object the object to check the progress for
+     * @return a float representing the progress towards meeting the requirement
+     */
+    float getProgress(@NotNull T object);
+
+    /**
+     * Gets the current value related to this requirement for the given object.
+     * This can be used to provide more context about the requirement's status.
+     *
+     * @param object the object to get the current value for
+     * @return the current value related to this requirement, or null if not applicable
+     */
+    @Nullable V getCurrentValue(@NotNull T object);
 }
