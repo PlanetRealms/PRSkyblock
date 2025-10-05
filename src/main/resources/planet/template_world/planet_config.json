@@ -56,57 +56,6 @@
       }
     }
   },
-  "membersGUI": {
-    "memberButton": {
-      "material": "PLAYER_HEAD",
-      "display": "<green><member_name>",
-      "lore": [
-        "",
-        "<gray>Joined: <join_date>",
-        "<gray>Last Seen: <last_seen_date>",
-        "",
-        "<yellow>Click to manage this member"
-      ]
-    },
-    "ownerButton": {
-      "material": "PLAYER_HEAD",
-      "display": "<gold><owner_name>",
-      "lore": [
-        "<gold>Owner",
-        "",
-        "<gray>Last Seen: <last_seen_date>"
-      ]
-    },
-    "dateFormat": "yyyy-MM-dd HH:mm:ss"
-  },
-  "bankGUI": {
-    "title": "<blue>Planet Bank",
-    "depositButton": {
-      "material": "EMERALD",
-      "display": "<green>Deposit",
-      "lore": [
-        "<gray>Click to deposit money into the bank"
-      ]
-    },
-    "depositButtonSlot": 11,
-    "withdrawButton": {
-      "material": "GOLD_INGOT",
-      "display": "<yellow>Withdraw",
-      "lore": [
-        "<gray>Click to withdraw money from the bank"
-      ]
-    },
-    "withdrawButtonSlot": 15,
-    "infoButton": {
-      "material": "BOOK",
-      "display": "<gray>Bank Info",
-      "lore": [
-        "<gray>Balance: <green><bank_balance>",
-        "<gray>Limit: <green><bank_limit>"
-      ]
-    },
-    "infoButtonSlot": 22
-  },
   "crops": {
     "WHEAT": {
       "growthChance": 0.5,
