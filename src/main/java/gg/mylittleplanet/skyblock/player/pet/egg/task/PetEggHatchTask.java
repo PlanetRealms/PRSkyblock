@@ -4,6 +4,7 @@ import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
@@ -24,6 +25,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PetEggHatchTask extends AbstractTask {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     public PetEggHatchTask(@NotNull JavaPlugin plugin) {
         super(plugin);
@@ -60,23 +62,16 @@ public class PetEggHatchTask extends AbstractTask {
                                 : "shaking2";
 
                         animationHandler.playAnimation(animation, 0, 0, 1, false);
-                        // FIXME make configurable
-                        mob.getWorld().playSound(
-                                mob.getLocation(),
-                                "entity.parrot.fly",
-                                3f,
-                                0.01f
-                        );
+                        sounds.get("pet-egg-shake").play(mob.getLocation());
                     }
 
                     // handle egg crack states
-                    // FIXME make times configurable
-                    if (petEggInstance.getSpawnTimestamp() + 25_000 < System.currentTimeMillis()) {
-                        this.changeModel(petEggInstance, 2);
-                    } else if (petEggInstance.getSpawnTimestamp() + 15_000 < System.currentTimeMillis()) {
-                        this.changeModel(petEggInstance, 1);
-                    } else if (petEggInstance.getSpawnTimestamp() + 5_000 < System.currentTimeMillis()) {
-                        this.changeModel(petEggInstance, 0);
+                    for (int i : PetConfig.Egg.CRACK_TIMES.get()) {
+                        if (petEggInstance.getSpawnTimestamp() + i < System.currentTimeMillis()
+                                && petEggInstance.getCrackStage() < PetConfig.Egg.CRACK_TIMES.get().indexOf(i)) {
+                            this.changeModel(petEggInstance, PetConfig.Egg.CRACK_TIMES.get().indexOf(i));
+                            break;
+                        }
                     }
                 });
     }
@@ -91,13 +86,9 @@ public class PetEggHatchTask extends AbstractTask {
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel(modelId);
         modeledEntity.addModel(activeModel, true);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                // FIXME make configurable
-                mob.getWorld().playSound(
-                        mob.getLocation(),
-                        "block.wool.hit",
-                        3f,
-                        0.5f
-                )
+                sounds.get("pet-egg-crack").play(mob.getLocation())
         ));
+
+        instance.setCrackStage(crackedIndex);
     }
 }

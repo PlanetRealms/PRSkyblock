@@ -529,6 +529,16 @@
     "volume": 1.0,
     "pitch": 1.2
   },
+  "pet-egg-shake": {
+    "sound": "entity.parrot.fly",
+    "volume": 3,
+    "pitch": 0.01
+  },
+  "pet-egg-crack": {
+    "sound": "block.wool.hit",
+    "volume": 3,
+    "pitch": 0.5
+  },
   "planet-generator-placed": {
     "sound": "minecraft:block.note_block.bell",
     "volume": 1.0,

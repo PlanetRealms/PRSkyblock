@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.player.pet.egg.entity.PetEggEntity;
 import gg.mylittleplanet.skyblock.player.pet.egg.gui.PetEggGUI;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
@@ -20,6 +21,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
+@Setter
 public class PetEggInstance {
     private final @NotNull PlanetInstance planetInstance;
     private final @NotNull PetEgg petEgg;
@@ -29,6 +31,7 @@ public class PetEggInstance {
     private final @NotNull PetEggHologram hologram;
     private final long spawnTimestamp = System.currentTimeMillis();
     private final @NotNull String modelId;
+    private int crackStage = -1;
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,

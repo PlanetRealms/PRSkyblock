@@ -48,6 +48,7 @@ public class PetConfig extends ConfigPropertyClass {
         });
 
         public static final ConfigProperty<Integer> HATCH_TIME = new ConfigProperty<>("egg.hatch-time");
+        public static final ConfigProperty<List<Integer>> CRACK_TIMES = new ConfigProperty<>("egg.crack-times");
 
         public static class Hologram {
             public static final ConfigProperty<List<String>> HATCHING = new ConfigProperty<>("egg.hologram.hatching");
