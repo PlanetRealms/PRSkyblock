@@ -98,7 +98,7 @@ public class MLPPlayerListener implements Listener {
         }
 
         // FIXME if teleported to remote planet, this will break load balancing
-        teleportManager.teleportSafely(bukkitPlayer, lastLoc);
+        teleportManager.teleportSafely(bukkitPlayer, lastLoc, false);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

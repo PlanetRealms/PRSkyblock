@@ -78,6 +78,7 @@ public class PetEggInstance {
     }
 
     public void kill() {
+        this.removeMob();
         planetInstance.getSpawnedPetEggs().remove(this);
     }
 

@@ -33,7 +33,6 @@ public class PetConfig extends ConfigPropertyClass {
                         .create(BehaviourItemRegistry.DEFAULT)
         );
 
-        // FIXME add animations and hatch task!
         public static final ConfigProperty<List<String>> MODELS = new ConfigProperty<>("egg.models");
         public static final ConfigProperty<Integer> HATCH_TIME = new ConfigProperty<>("egg.hatch-time");
 
