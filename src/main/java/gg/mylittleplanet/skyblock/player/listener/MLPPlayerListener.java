@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URL;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -68,7 +69,7 @@ public class MLPPlayerListener implements Listener {
             mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(player.getLocation()));
 
             final UUID playerPlanetId = playerManager.getPlanetIdForPlayer(playerId);
-            planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
+            final CompletableFuture<Boolean> planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
 
             new MLPPlayerJoinEvent(mlpPlayer).callEvent();
             mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
@@ -76,10 +77,11 @@ public class MLPPlayerListener implements Listener {
             final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
             this.playerManager.setPlayerTexture(mlpPlayer, skinUrl);
             // check if player joined the network now or if he just switched servers
-            if (playerManager.getOnlinePlayers(true).values().stream()
+            if (playerManager.getOnlinePlayers(false).values().stream()
                     .noneMatch(biMap -> biMap.containsKey(playerId))
             ) {
-                this.teleportToLastLoc(mlpPlayer, previousLocation);
+                final MLPPlayer finalMlpPlayer = mlpPlayer;
+                planetLoad.thenAccept(result -> this.teleportToLastLoc(finalMlpPlayer, previousLocation));
 
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
             }
@@ -88,7 +90,6 @@ public class MLPPlayerListener implements Listener {
         }));
     }
 
-    // FIXME is not teleporting to player's planet last loc
     private void teleportToLastLoc(MLPPlayer player, @Nullable LocationData lastLoc) {
         final Player bukkitPlayer = player.getOnlinePlayer();
         if (lastLoc == null) {
