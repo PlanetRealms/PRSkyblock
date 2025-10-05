@@ -15,9 +15,12 @@
       "",
       "<gray>Cost: <requirement_4>",
       "",
+      "<gray>Progress: <yellow><requirements_progress:1,2,3>%",
+      "",
       "<gray>Click to purchase this upgrade"
     ]
   },
+  "progressRequirements": [1, 2, 3],
   "requirements": [
     {
       "type": "PLANET_SKILL_SUBTYPE_POINTS",
@@ -26,7 +29,7 @@
       "dataType": "COUNT",
       "amount": 10,
       "metDescription": "<green>✔ Kill 10 Cows",
-      "notMetDescription": "<red>✘ Kill 10 Cows",
+      "notMetDescription": "<red>✘ Kill 10 Cows (<requirement_amount>/10)",
       "notMetActions": [
         "MESSAGE:<player>:<red>You need to kill 10 Cows total to purchase this upgrade!<reset>"
       ]
@@ -38,7 +41,7 @@
       "dataType": "COUNT",
       "amount": 10,
       "metDescription": "<green>✔ Kill 10 Chickens",
-      "notMetDescription": "<red>✘ Kill 10 Chickens",
+      "notMetDescription": "<red>✘ Kill 10 Chickens (<requirement_amount>/10)",
       "notMetActions": [
         "MESSAGE:<player>:<red>You need to kill 10 Chickens total to purchase this upgrade!<reset>"
       ]
@@ -50,7 +53,7 @@
       "dataType": "COUNT",
       "amount": 10,
       "metDescription": "<green>✔ Mine 10 Cobblestone",
-      "notMetDescription": "<red>✘ Mine 10 Cobblestone",
+      "notMetDescription": "<red>✘ Mine 10 Cobblestone (<requirement_amount>/10)",
       "notMetActions": [
         "MESSAGE:<player>:<red>You need to mine 10 Cobblestone total to purchase this upgrade!<reset>"
       ]

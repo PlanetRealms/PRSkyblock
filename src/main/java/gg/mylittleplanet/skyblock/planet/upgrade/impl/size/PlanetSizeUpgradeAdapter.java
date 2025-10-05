@@ -54,6 +54,7 @@ public class PlanetSizeUpgradeAdapter implements JsonDeserializer<PlanetSizeUpgr
                 new TypeToken<List<Requirement<?>>>() {}.getType()
         );
 
+        final int[] progressRequirements = ctx.deserialize(upgradeJson.get("progressRequirements"), int[].class);
         final List<String> actionsForInitiator = upgradeJson.getAsJsonArray("actionsForInitiator").asList().stream()
                 .map(JsonElement::getAsString)
                 .toList();
@@ -61,6 +62,6 @@ public class PlanetSizeUpgradeAdapter implements JsonDeserializer<PlanetSizeUpgr
                 .map(JsonElement::getAsString)
                 .toList();
 
-        return new PlanetSizeUpgrade(clipboard, boundingBox, itemBuilder, requirements, actionsForInitiator, actionsForMembers);
+        return new PlanetSizeUpgrade(clipboard, boundingBox, itemBuilder, requirements, progressRequirements, actionsForInitiator, actionsForMembers);
     }
 }

@@ -21,7 +21,9 @@ public record PlanetConfig(
         @NotNull PlanetPointPurchaseConfig pointPurchases,
         @NotNull PlanetBinConfig bin,
         @NotNull PlanetUpgradesConfig upgrades,
+        // FIXME can be moved to gui config?
         @NotNull PlanetMembersGUIConfig membersGUI,
+        // FIXME can be moved to gui config?
         @NotNull PlanetBankGUIConfig bankGUI,
         @NotNull Map<@NotNull Material, @NotNull CropData> crops
 ) {
