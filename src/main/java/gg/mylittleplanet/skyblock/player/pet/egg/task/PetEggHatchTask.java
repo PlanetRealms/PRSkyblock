@@ -10,10 +10,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
-import gg.mylittleplanet.toolkit.task.AbstractTask;
-import gg.mylittleplanet.toolkit.task.TaskConfiguration;
-import gg.mylittleplanet.toolkit.task.TaskContext;
-import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.task.*;
 import org.bukkit.entity.Mob;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +23,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PetEggHatchTask extends AbstractTask {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public PetEggHatchTask(@NotNull JavaPlugin plugin) {
         super(plugin);
@@ -62,7 +60,9 @@ public class PetEggHatchTask extends AbstractTask {
                                 : "shaking2";
 
                         animationHandler.playAnimation(animation, 0, 0, 1, false);
-                        sounds.get("pet-egg-shake").play(mob.getLocation());
+                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                sounds.get("pet-egg-shake").play(mob.getLocation())
+                        ));
                     }
 
                     // handle egg crack states
@@ -85,7 +85,7 @@ public class PetEggHatchTask extends AbstractTask {
         final String modelId = PetConfig.Egg.MODELS.get().get(instance.getModelId()).get(crackedIndex);
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel(modelId);
         modeledEntity.addModel(activeModel, true);
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                 sounds.get("pet-egg-crack").play(mob.getLocation())
         ));
 

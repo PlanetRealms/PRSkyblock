@@ -40,7 +40,7 @@ public class PetEggInstance {
                            @NotNull String modelId) {
         this.planetInstance = planetInstance;
         this.petEgg = petEgg;
-        this.location = petEgg.locationData().toBukkitLocation();
+        this.location = petEgg.getLocationData().toBukkitLocation();
         this.mob = mob;
         this.activeModel = activeModel;
         this.modelId = modelId;
@@ -48,7 +48,7 @@ public class PetEggInstance {
     }
 
     public static @NotNull PetEggInstance newInstance(@NotNull PlanetInstance planetInstance, @NotNull PetEgg petEgg) {
-        final Mob mob = PetEggEntity.spawnNew(petEgg.locationData().toBukkitLocation());
+        final Mob mob = PetEggEntity.spawnNew(petEgg.getLocationData().toBukkitLocation());
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
         final String modelId = getRandomEggModelId();
@@ -96,6 +96,6 @@ public class PetEggInstance {
     }
 
     public boolean isHatched() {
-        return System.currentTimeMillis() >= this.petEgg.hatchTimestamp();
+        return System.currentTimeMillis() >= this.petEgg.getHatchTimestamp();
     }
 }
