@@ -37,7 +37,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("player_leaderboard.json", LeaderboardGUIConfig.class),
             Map.entry("momentum_bag_preview.json", GUIConfig.class),
             Map.entry("player_filter.json", PlayerFilterGUIConfig.class),
-            Map.entry("player_filter_selection.json", GUIConfig.class)
+            Map.entry("player_filter_selection.json", GUIConfig.class),
+            Map.entry("planet_bank.json", GUIConfig.class)
     );
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
