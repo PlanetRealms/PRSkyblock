@@ -68,6 +68,11 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement<
         };
     }
 
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
+        return String.valueOf(this.getCurrentValue(object));
+    }
+
     public enum DataType {
         POINTS,
         COUNT

@@ -39,4 +39,9 @@ public class RemotePlanetBankBalanceRequirement extends RemotePlanetRequirement<
     public @Nullable Long getCurrentValue(@NotNull RemotePlanetRequirementContext object) {
         return object.getRemotePlanetData().getBankBalance();
     }
+
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
+        return String.valueOf(this.getCurrentValue(object));
+    }
 }

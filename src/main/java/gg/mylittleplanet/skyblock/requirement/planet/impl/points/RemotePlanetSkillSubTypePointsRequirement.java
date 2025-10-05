@@ -95,4 +95,9 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
 
         return (int) totalCount;
     }
+
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
+        return String.valueOf(this.getCurrentValue(object));
+    }
 }

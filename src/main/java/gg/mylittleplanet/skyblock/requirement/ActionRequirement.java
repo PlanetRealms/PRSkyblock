@@ -37,4 +37,14 @@ public interface ActionRequirement<T extends RequirementContext, V> extends Requ
      * @return the current value related to this requirement, or null if not applicable
      */
     @Nullable V getCurrentValue(@NotNull T object);
+
+    /**
+     * Gets a string representation of the current value related to this requirement
+     * for the given object. This is useful for displaying the current status of the
+     * requirement in a user-friendly format.
+     *
+     * @param object the object to get the current value string for
+     * @return a string representing the current value related to this requirement
+     */
+    @NotNull String getCurrentValueString(@NotNull T object);
 }

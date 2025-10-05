@@ -40,4 +40,9 @@ public class PlayerPermissionRequirement extends PlayerRequirement<Boolean> {
     public @Nullable Boolean getCurrentValue(@NotNull PlayerRequirementContext object) {
         return object.getPlayer().getOnlinePlayer().hasPermission(this.permission);
     }
+
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull PlayerRequirementContext object) {
+        return String.valueOf(this.getCurrentValue(object));
+    }
 }

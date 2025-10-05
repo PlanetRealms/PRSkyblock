@@ -39,4 +39,9 @@ public class ConstantRequirement extends PlayerRequirement<Boolean> {
     public @Nullable Boolean getCurrentValue(@NotNull PlayerRequirementContext object) {
         return result;
     }
+
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull PlayerRequirementContext object) {
+        return String.valueOf(result);
+    }
 }

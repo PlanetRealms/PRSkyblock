@@ -40,4 +40,9 @@ public class RemotePlanetPointsRequirement extends RemotePlanetRequirement<Integ
     public @Nullable Integer getCurrentValue(@NotNull RemotePlanetRequirementContext object) {
         return (int) object.getRemotePlanetData().getPoints().getTotalPoints();
     }
+
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
+        return String.valueOf(this.getCurrentValue(object));
+    }
 }

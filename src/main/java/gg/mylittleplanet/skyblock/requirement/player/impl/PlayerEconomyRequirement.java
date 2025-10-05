@@ -44,4 +44,9 @@ public class PlayerEconomyRequirement extends PlayerRequirement<Long> {
     public @Nullable Long getCurrentValue(@NotNull PlayerRequirementContext object) {
         return economyType.getBalance(object.getPlayer().getPlayerId());
     }
+
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull PlayerRequirementContext object) {
+        return String.valueOf(this.getCurrentValue(object));
+    }
 }
