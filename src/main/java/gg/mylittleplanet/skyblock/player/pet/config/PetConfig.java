@@ -11,6 +11,8 @@ import gg.mylittleplanet.toolkit.item.behaviour.BehaviourItemRegistry;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class PetConfig extends ConfigPropertyClass {
 
@@ -33,7 +35,18 @@ public class PetConfig extends ConfigPropertyClass {
                         .create(BehaviourItemRegistry.DEFAULT)
         );
 
-        public static final ConfigProperty<List<String>> MODELS = new ConfigProperty<>("egg.models");
+        public static final ConfigProperty<Map<String, List<String>>> MODELS = new ConfigProperty<Map<String, List<String>>>("egg.models", config -> {
+            final var section = config.getConfigurationSection("egg.models");
+            if (section == null)
+                throw new IllegalStateException("No pet egg models configured");
+
+            return section.getKeys(false).stream()
+                    .collect(Collectors.toMap(
+                            key -> key,
+                            section::getStringList
+                    ));
+        });
+
         public static final ConfigProperty<Integer> HATCH_TIME = new ConfigProperty<>("egg.hatch-time");
 
         public static class Hologram {

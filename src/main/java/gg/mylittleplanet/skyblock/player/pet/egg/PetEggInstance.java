@@ -27,16 +27,20 @@ public class PetEggInstance {
     private final @NotNull Mob mob;
     private final @NotNull ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
+    private final long spawnTimestamp = System.currentTimeMillis();
+    private final @NotNull String modelId;
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
                            @NotNull Mob mob,
-                           @NotNull ActiveModel activeModel) {
+                           @NotNull ActiveModel activeModel,
+                           @NotNull String modelId) {
         this.planetInstance = planetInstance;
         this.petEgg = petEgg;
         this.location = petEgg.locationData().toBukkitLocation();
         this.mob = mob;
         this.activeModel = activeModel;
+        this.modelId = modelId;
         this.hologram = new PetEggHologram(this);
     }
 
@@ -44,17 +48,18 @@ public class PetEggInstance {
         final Mob mob = PetEggEntity.spawnNew(petEgg.locationData().toBukkitLocation());
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(getRandomEggModelId());
+        final String modelId = getRandomEggModelId();
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(modelId);
         modeledEntity.addModel(activeModel, true);
 
-        return new PetEggInstance(planetInstance, petEgg, mob, activeModel);
+        return new PetEggInstance(planetInstance, petEgg, mob, activeModel, modelId);
     }
 
     public static @NotNull String getRandomEggModelId() {
         final var models = PetConfig.Egg.MODELS.get();
         if (models.isEmpty())
             throw new IllegalStateException("No pet egg models configured");
-        return models.get(ThreadLocalRandom.current().nextInt(models.size()));
+        return models.keySet().toArray(String[]::new)[ThreadLocalRandom.current().nextInt(models.size())];
     }
 
     public void update() {

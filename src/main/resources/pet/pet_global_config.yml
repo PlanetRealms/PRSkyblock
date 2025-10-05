@@ -8,12 +8,31 @@ egg:
       - "<gray>Place this on your planet"
       - "<gray>to hatch it!"
   models:
-    - "pet_egg_blue"
-    - "pet_egg_magenta"
-    - "pet_egg_green"
-    - "pet_egg_black"
-    - "pet_egg_red"
-    - "pet_egg_sandy"
+    pet_egg_blue:
+      - "pet_egg_blue_cracked1"
+      - "pet_egg_blue_cracked2"
+      - "pet_egg_blue_cracked3"
+    pet_egg_magenta:
+      - "pet_egg_magenta_cracked1"
+      - "pet_egg_magenta_cracked2"
+      - "pet_egg_magenta_cracked3"
+    pet_egg_green:
+      - "pet_egg_green_cracked1"
+      - "pet_egg_green_cracked2"
+      - "pet_egg_green_cracked3"
+    pet_egg_black:
+      - "pet_egg_black_cracked1"
+      - "pet_egg_black_cracked2"
+      - "pet_egg_black_cracked3"
+      - "pet_egg_black_cracked4"
+    pet_egg_red:
+      - "pet_egg_red_cracked1"
+      - "pet_egg_red_cracked2"
+      - "pet_egg_red_cracked3"
+    pet_egg_sandy:
+      - "pet_egg_sandy_cracked1"
+      - "pet_egg_sandy_cracked2"
+      - "pet_egg_sandy_cracked3"
   hatch-time: 30000 # in millis
   hologram:
     hatching:

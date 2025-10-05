@@ -1,22 +1,29 @@
 package gg.mylittleplanet.skyblock.player.pet.egg.task;
 
+import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
+import com.ticxo.modelengine.api.model.ActiveModel;
+import com.ticxo.modelengine.api.model.ModeledEntity;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.entity.Mob;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.concurrent.ThreadLocalRandom;
 
-// FIXME add cracking!
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 public class PetEggHatchTask extends AbstractTask {
-    private final PlanetManager planetManager = MLPSkyblock.INSTANCE.getPlanetManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     public PetEggHatchTask(@NotNull JavaPlugin plugin) {
         super(plugin);
@@ -39,6 +46,8 @@ public class PetEggHatchTask extends AbstractTask {
                 .forEach(petEggInstance -> {
                     petEggInstance.update();
 
+                    final Mob mob = petEggInstance.getMob();
+
                     // chance to play shake animation
                     if (ThreadLocalRandom.current().nextDouble() < 0.05) {
                         final AnimationHandler animationHandler = petEggInstance.getActiveModel().getAnimationHandler();
@@ -51,13 +60,44 @@ public class PetEggHatchTask extends AbstractTask {
                                 : "shaking2";
 
                         animationHandler.playAnimation(animation, 0, 0, 1, false);
-                        petEggInstance.getMob().getWorld().playSound(
-                                petEggInstance.getMob().getLocation(),
+                        // FIXME make configurable
+                        mob.getWorld().playSound(
+                                mob.getLocation(),
                                 "entity.parrot.fly",
                                 3f,
                                 0.01f
                         );
                     }
+
+                    // handle egg crack states
+                    // FIXME make times configurable
+                    if (petEggInstance.getSpawnTimestamp() + 25_000 < System.currentTimeMillis()) {
+                        this.changeModel(petEggInstance, 2);
+                    } else if (petEggInstance.getSpawnTimestamp() + 15_000 < System.currentTimeMillis()) {
+                        this.changeModel(petEggInstance, 1);
+                    } else if (petEggInstance.getSpawnTimestamp() + 5_000 < System.currentTimeMillis()) {
+                        this.changeModel(petEggInstance, 0);
+                    }
                 });
+    }
+
+    private void changeModel(PetEggInstance instance, int crackedIndex) {
+        final ModeledEntity modeledEntity = instance.getActiveModel().getModeledEntity();
+        final Mob mob = instance.getMob();
+
+        modeledEntity.getModels().keySet().forEach(modeledEntity::removeModel);
+
+        final String modelId = PetConfig.Egg.MODELS.get().get(instance.getModelId()).get(crackedIndex);
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(modelId);
+        modeledEntity.addModel(activeModel, true);
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                // FIXME make configurable
+                mob.getWorld().playSound(
+                        mob.getLocation(),
+                        "block.wool.hit",
+                        3f,
+                        0.5f
+                )
+        ));
     }
 }
