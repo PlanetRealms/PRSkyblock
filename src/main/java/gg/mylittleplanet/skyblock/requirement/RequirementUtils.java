@@ -95,8 +95,7 @@ public class RequirementUtils {
         final List<TagResolver> resolvers = new ArrayList<>();
 
         if (requirement instanceof ActionRequirement actionRequirement)
-            // FIXME maybe not toString?
-            resolvers.add(Placeholder.parsed("requirement_amount", actionRequirement.getCurrentValue(context).toString()));
+            resolvers.add(Placeholder.parsed("requirement_amount", actionRequirement.getCurrentValueString(context)));
 
         return resolvers.toArray(TagResolver[]::new);
     }
