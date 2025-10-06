@@ -49,9 +49,16 @@ public class RemotePlayerTradeSuccessListener implements EventSubscriber<RemoteP
                             Placeholder.component("item", itemStack.displayName()),
                             Placeholder.parsed("amount", itemStack.getAmount() + ""))
                     );
+
+                    final long localMoney = trade.getLocalMoney();
+                    if (localMoney > 0)
+                        player.sendMessage(ColorUtils.color(
+                                MLPMessages.TRADE_SUMMARY_GIVEN_MONEY.get(),
+                                Placeholder.parsed("amount", localMoney + "")
+                        ));
                 });
 
-                this.tradeManager.givePlayerItems(player, trade.getRemoteItems(), true);
+                this.tradeManager.givePlayerItems(player, trade.getRemoteItems(), trade.getRemoteMoney(), true);
                 this.tradeManager.remove(player.getUniqueId());
             }));
         }));

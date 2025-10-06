@@ -47,6 +47,6 @@ public class PlayerPlanetEntityKillListener implements Listener {
                 PlanetPointsSourceType.ENTITY_KILLS,
                 new EntityKillsContext(config.points(), 1, mlpPlayer, entityType)
         );
-        mlpPlayer.getMomentumData().renewMomentum(MomentumActionType.SLAYING);
+        mlpPlayer.getMomentumData().renewMomentum(MomentumActionType.SLAYING, entityType.name());
     }
 }

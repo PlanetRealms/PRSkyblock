@@ -78,7 +78,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                     PlanetPointsSourceType.BLOCKS_BROKEN,
                     new BlocksBrokenContext(config.points(), 1, mlpPlayer, material)
             );
-            momentumData.renewMomentum(MomentumActionType.MINING);
+            momentumData.renewMomentum(MomentumActionType.MINING, material.name());
         }
 
 
@@ -91,7 +91,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                 PlanetPointsSourceType.CROPS_FARMED,
                 new CropsFarmedContext(cropConfig.points(), 1, mlpPlayer, material)
         );
-        momentumData.renewMomentum(MomentumActionType.FARMING);
+        momentumData.renewMomentum(MomentumActionType.FARMING, material.name());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)

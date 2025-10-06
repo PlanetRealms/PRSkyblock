@@ -1,0 +1,60 @@
+{
+  "title": "Auctions | Collection Bin",
+  "pattern": [
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "111111111"
+  ],
+  "buttonMappings": {},
+  "items": {
+    "return": {
+      "slot": 45,
+      "itemBuilder": {
+        "material": "CHEST",
+        "display": "<yellow><bold>Return to Auction House",
+        "lore": [
+          "<gray>Click here to return to the",
+          "<gray>auction house main menu."
+        ]
+      }
+    },
+    "claim_all": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "ENDER_CHEST",
+        "display": "<yellow><bold>Claim All",
+        "lore": [
+          "<gray>Click here to claim all",
+          "<gray>your Collection Bin items."
+        ]
+      }
+    },
+    "info": {
+      "slot": 53,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<yellow><bold>Auction Info",
+        "lore": [
+          "<gray>Sell items with /ah sell <Price>!"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Previous Page"
+      }
+    },
+    "next_page": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Next Page"
+      }
+    }
+  }
+}

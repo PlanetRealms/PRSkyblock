@@ -21,7 +21,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -40,7 +39,6 @@ public class PlanetSpawnerInteractListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (event.getHand() == EquipmentSlot.OFF_HAND) return;
         if (!event.hasBlock()) return;
 
@@ -75,11 +73,19 @@ public class PlanetSpawnerInteractListener implements Listener {
             block.setType(Material.AIR);
             instance.remove();
             event.setCancelled(true);
+            player.sendMessage(ColorUtils.color(MLPMessages.SPAWNER_PICKED_UP.get()));
 
             return;
         }
 
-        if (!event.hasItem()) return;
+        if (!event.hasItem()) {
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.SPAWNER_CLICK_INFO.get(),
+                    Placeholder.parsed("stack", planetSpawner.getStack() + "")
+            ));
+            event.setCancelled(true);
+            return;
+        }
 
         final ItemStack itemStack = event.getItem();
         final ItemMeta itemMeta = itemStack.getItemMeta();

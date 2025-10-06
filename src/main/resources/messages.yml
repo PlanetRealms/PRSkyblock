@@ -193,7 +193,6 @@ auction-item-sold: "<green>Item sold to <player> for $<price>!"
 auction-item-claimed: "<green>You have claimed this item!"
 auction-claim-failed: "<red>Unable to claim the item. Someone might have already purchased it."
 auction-created: "<green>Auction created for $<price>"
-auction-cannot-buy-own: "<red>Cannot buy from your own auction"
 auction-max-reached: "<red>You have reached the amount of maximum auctions allowed (<max>)"
 auction-invalid-price: "<red>Invalid price!"
 
@@ -278,6 +277,8 @@ player-back-success: "<green>You have been teleported back to your previous loca
 
 momentum-streak-ended-manually: "<green>Your momentum streak has been ended manually."
 no-momentum-streak: "<red>No momentum streak available."
+momentum-streak-end-summary-header: "<gold><bold>Momentum Streak Ended | Summary | <time> elapsed"
+momentum-streak-end-summary-entry: "<gray><key> - <value> times"
 
 xp-bottle-redeemed: "<green>XP bottle redeemed! +<xp> XP!"
 xp-bottle-inventory-full: "<red>Your inventory is full!"
@@ -285,3 +286,8 @@ xp-bottle-received: "<green>Condensed <xp> XP into a bottle!"
 xp-bottle-not-enough-xp: "<red>You do not have enough XP."
 
 collection-bin-reminder: "<green>You have <items> items available to collect in your /ah bin."
+trade-not-enough-money: "<red>You do not have enough money for this offer."
+spawner-picked-up: "<green>Spawner picked up!"
+spawner-click-info: "<yellow>This spawner has <stack> stacked mobs."
+trade-summary-received-money: "<green>+ $<amount>"
+trade-summary-given-money: "<red>- $<amount>"

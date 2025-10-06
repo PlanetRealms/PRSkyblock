@@ -182,7 +182,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> AUCTION_ITEM_CLAIMED = new ConfigProperty<>("auction-item-claimed");
     public static final ConfigProperty<String> AUCTION_CLAIM_FAILED = new ConfigProperty<>("auction-claim-failed");
     public static final ConfigProperty<String> AUCTION_CREATED = new ConfigProperty<>("auction-created");
-    public static final ConfigProperty<String> AUCTION_CANNOT_BUY_OWN = new ConfigProperty<>("auction-cannot-buy-own");
     public static final ConfigProperty<String> AUCTION_MAX_REACHED = new ConfigProperty<>("auction-max-reached");
     public static final ConfigProperty<String> AUCTION_INVALID_PRICE = new ConfigProperty<>("auction-invalid-price");
     public static final ConfigProperty<String> TRADE_REQUEST_SENT = new ConfigProperty<>("trade-request-sent");
@@ -248,4 +247,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> XP_BOTTLE_RECEIVED = new ConfigProperty<>("xp-bottle-received");
     public static final ConfigProperty<String> XP_BOTTLE_NOT_ENOUGH_XP = new ConfigProperty<>("xp-bottle-not-enough-xp");
     public static final ConfigProperty<String> COLLECTION_BIN_REMINDER = new ConfigProperty<>("collection-bin-reminder");
+    public static final ConfigProperty<String> TRADE_NOT_ENOUGH_MONEY = new ConfigProperty<>("trade-not-enough-money");
+    public static final ConfigProperty<String> MOMENTUM_STREAK_END_SUMMARY_HEADER = new ConfigProperty<>("momentum-streak-end-summary-header");
+    public static final ConfigProperty<String> MOMENTUM_STREAK_END_SUMMARY_ENTRY = new ConfigProperty<>("momentum-streak-end-summary-entry");
+    public static final ConfigProperty<String> SPAWNER_PICKED_UP = new ConfigProperty<>("spawner-picked-up");
+    public static final ConfigProperty<String> SPAWNER_CLICK_INFO = new ConfigProperty<>("spawner-click-info");
+    public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_MONEY = new ConfigProperty<>("trade-summary-received-money");
+    public static final ConfigProperty<String> TRADE_SUMMARY_GIVEN_MONEY = new ConfigProperty<>("trade-summary-given-money");
 }

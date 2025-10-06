@@ -32,7 +32,7 @@ public class RemotePlayerTradeCancelListener implements EventSubscriber<RemotePl
 
             player.closeInventory();
 
-            this.tradeManager.givePlayerItems(player, trade.getItems(), false);
+            this.tradeManager.givePlayerItems(player, trade.getItems(), trade.getLocalMoney(), false);
         }));
     }
 }

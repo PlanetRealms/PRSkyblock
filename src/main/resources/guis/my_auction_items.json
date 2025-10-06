@@ -1,0 +1,63 @@
+{
+  "title": "My Auction Items",
+  "pattern": [
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "111111111"
+  ],
+  "buttonMappings": {},
+  "items": {
+    "return": {
+      "slot": 45,
+      "itemBuilder": {
+        "material": "CHEST",
+        "display": "<yellow><bold>Return to Auction House",
+        "lore": [
+          "<gray>Click here to return to the",
+          "<gray>auction house main menu."
+        ]
+      }
+    },
+    "refresh": {
+      "slot": 49,
+      "itemBuilder": {
+        "material": "CHEST",
+        "display": "<yellow><bold>Refresh Auction House"
+      }
+    },
+    "refreshed": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green>Auction House Refreshed"
+      }
+    },
+    "info": {
+      "slot": 53,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<yellow><bold>Auction Info",
+        "lore": [
+          "<gray>Sell items with /ah sell <Price>!"
+        ]
+      }
+    },
+    "previous_page": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Previous Page"
+      }
+    },
+    "next_page": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Next Page"
+      }
+    }
+  }
+}

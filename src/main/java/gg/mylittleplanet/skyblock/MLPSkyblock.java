@@ -38,6 +38,7 @@ import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManage
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
+import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
@@ -169,6 +170,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlayerTeleportManager playerTeleportManager;
     private PlayerTPRequestManager playerTPRequestManager;
     private CustomCommandManager customCommandManager;
+    private MeteorTypeManager meteorTypeManager;
 
     @Override
     public void onLoad() {
@@ -347,6 +349,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerTeleportManager = new PlayerTeleportManager(this);
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
+        this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -420,6 +423,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.momentumBoosterManager.loadAction(true);
         this.kitConfigManager.loadFilesAction();
         this.customCommandManager.loadFilesAction();
+        this.meteorTypeManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

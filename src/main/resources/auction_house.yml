@@ -2,28 +2,13 @@ expire-time: 86400000
 decimal-format: "###,###.##"
 keep-history-time: 604800000
 default-auction-limit: 3
+collection-bin-time: 604800000
 
 gui-titles:
-  auction-history: "Auction History"
-  auction-house: "Auction House"
-  collection-bin: "Expired Items"
   confirm-listing: "Confirm Listing?"
   confirm-purchase: "Confirm Purchase?"
-  my-auction-items: "My Items"
 
 gui-items:
-  return:
-    material: CHEST
-    display: "<yellow><bold>Return to Auction House"
-    lore:
-      - "<gray>Click here to return to the"
-      - "<gray>auction house main menu."
-  my-auctions:
-    material: DIAMOND
-    display: "<yellow><bold>Your Auctions"
-    lore:
-      - "<gray>Click here to view all of the items you"
-      - "<gray>are currently selling on the auction."
   accept-purchase:
     material: LIME_STAINED_GLASS_PANE
     display: "<green><bold>Confirm Purchase"
@@ -34,44 +19,6 @@ gui-items:
     display: "<red><bold>Cancel Purchase"
     lore:
       - "<gray>Click here to cancel this purchase."
-  collection-bin:
-    material: ENDER_CHEST
-    display: "<yellow><bold>Collection Bin"
-    lore:
-      - "<gray>Click here to view and collect all of"
-      - "<gray>the items that have expired."
-      - ""
-      - "<gray>Items: <items>"
-  claim-all:
-    material: ENDER_CHEST
-    display: "<yellow><bold>Claim All"
-    lore:
-      - "<gray>Click here to claim all"
-      - "<gray>your Collection Bin items."
-  next-page:
-    material: PAPER
-    display: "<yellow><bold>Next Page"
-  previous-page:
-    material: PAPER
-    display: "<yellow><bold>Previous Page"
-  refresh:
-    material: CHEST
-    display: "<yellow><bold>Refresh Auction House"
-  filter:
-    material: ANVIL
-    display: "<yellow><bold>Filters"
-    lore:
-      - "<gray>Current Filter: <filter>"
-  history:
-    material: WRITABLE_BOOK
-    display: "<yellow><bold>Auction History"
-    lore:
-      - "<gray>Click here to view all recently sold auctions!"
-  info:
-    material: BOOK
-    display: "<yellow><bold>Auction Info"
-    lore:
-      - "<gray>Sell items with /ah sell <Price>!"
   accept-listing:
     material: LIME_STAINED_GLASS_PANE
     display: "<green><bold>Confirm Listing"
@@ -101,6 +48,8 @@ auction-cancel-lore:
 auction-claim-lore:
   - "<gray>------------------"
   - "<yellow><bold>Click item to claim!"
+  - ""
+  - "<gold>Expire: <yellow><expiry>"
   - "<gray>------------------"
 auction-history-lore:
   - "<gray>------------------"

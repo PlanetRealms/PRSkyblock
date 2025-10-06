@@ -8,5 +8,6 @@ public enum EconomyAction {
     VAULT_CHANGE,
     BANK_DEPOSIT,
     BANK_WITHDRAW,
-    POINTS_PURCHASE
+    POINTS_PURCHASE,
+    PLAYER_TRADE
 }

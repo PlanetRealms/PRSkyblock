@@ -33,7 +33,7 @@ public class RemoteServerStopListener implements EventSubscriber<RemoteServerSto
                             this.tradeManager.remove(player.getUniqueId());
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                            this.tradeManager.givePlayerItems(player, trade.getItems(), false);
+                            this.tradeManager.givePlayerItems(player, trade.getItems(), trade.getLocalMoney(),false);
                         })
         ));
     }

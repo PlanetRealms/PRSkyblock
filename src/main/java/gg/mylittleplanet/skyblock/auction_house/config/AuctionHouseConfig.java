@@ -22,25 +22,10 @@ public class AuctionHouseConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Integer> KEEP_HISTORY_TIME = new ConfigProperty<>("keep-history-time");
     public static final ConfigProperty<String> DECIMAL_FORMAT = new ConfigProperty<>("decimal-format");
     public static final ConfigProperty<Integer> DEFAULT_AUCTION_LIMIT = new ConfigProperty<>("default-auction-limit");
+    public static final ConfigProperty<Integer> COLLECTION_BIN_TIME = new ConfigProperty<>("collection-bin-time");
 
-    public static final ConfigProperty<String> AUCTION_HISTORY_GUI_TITLE = new ConfigProperty<>("gui-titles.auction-history");
-    public static final ConfigProperty<String> AUCTION_HOUSE_GUI_TITLE = new ConfigProperty<>("gui-titles.auction-house");
-    public static final ConfigProperty<String> COLLECTION_BIN_GUI_TITLE = new ConfigProperty<>("gui-titles.collection-bin");
     public static final ConfigProperty<String> CONFIRM_LISTING_GUI_TITLE = new ConfigProperty<>("gui-titles.confirm-listing");
     public static final ConfigProperty<String> CONFIRM_PURCHASE_GUI_TITLE = new ConfigProperty<>("gui-titles.confirm-purchase");
-    public static final ConfigProperty<String> MY_AUCTION_ITEMS_GUI_TITLE = new ConfigProperty<>("gui-titles.my-auction-items");
-
-    public static final ConfigItemBuilderConfigProperty RETURN_ITEM = new ConfigItemBuilderConfigProperty("gui-items.return");
-    public static final ConfigItemBuilderConfigProperty MY_AUCTIONS_ITEM = new ConfigItemBuilderConfigProperty("gui-items.my-auctions");
-    public static final ConfigItemBuilderConfigProperty COLLECTION_BIN_ITEM = new ConfigItemBuilderConfigProperty("gui-items.collection-bin");
-    public static final ConfigItemBuilderConfigProperty CLAIM_ALL_ITEM = new ConfigItemBuilderConfigProperty("gui-items.claim-all");
-    public static final ConfigItemBuilderConfigProperty REFRESH_ITEM = new ConfigItemBuilderConfigProperty("gui-items.refresh");
-    public static final ConfigItemBuilderConfigProperty FILTER_ITEM = new ConfigItemBuilderConfigProperty("gui-items.filter");
-    public static final ConfigItemBuilderConfigProperty HISTORY_ITEM = new ConfigItemBuilderConfigProperty("gui-items.history");
-    public static final ConfigItemBuilderConfigProperty INFO_ITEM = new ConfigItemBuilderConfigProperty("gui-items.info");
-
-    public static final ConfigItemBuilderConfigProperty NEXT_PAGE = new ConfigItemBuilderConfigProperty("gui-items.next-page");
-    public static final ConfigItemBuilderConfigProperty PREVIOUS_PAGE = new ConfigItemBuilderConfigProperty("gui-items.previous-page");
 
     public static final ConfigItemBuilderConfigProperty ACCEPT_PURCHASE = new ConfigItemBuilderConfigProperty("gui-items.accept-purchase");
     public static final ConfigItemBuilderConfigProperty CANCEL_PURCHASE = new ConfigItemBuilderConfigProperty("gui-items.cancel-purchase");

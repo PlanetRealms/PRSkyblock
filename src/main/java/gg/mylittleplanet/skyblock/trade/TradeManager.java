@@ -3,6 +3,9 @@ package gg.mylittleplanet.skyblock.trade;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
+import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
@@ -42,6 +45,13 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         this.postEvent(event, info.playerServer());
     }
 
+    public void changeMoneyOffer(@NotNull PlayerTrade trade, long moneyOffer) {
+        final PlayerTradeInfo info = trade.getTargetInfo();
+
+        final RemotePlayerTradeMoneyOfferEvent event = new RemotePlayerTradeMoneyOfferEvent(info.playerId(), moneyOffer);
+        this.postEvent(event, info.playerServer());
+    }
+
     public void setAccepted(@NotNull PlayerTrade trade) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
@@ -75,16 +85,23 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         );
     }
 
-    public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, boolean notify) {
+    public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, long moneyOffer, boolean notify) {
         items.forEach(remoteItemStack -> {
             final ItemStack itemStack = remoteItemStack.itemStack();
-            if (notify)
+            if (notify) {
                 player.sendMessage(ColorUtils.color(
                         MLPMessages.TRADE_SUMMARY_RECEIVED_ENTRY.get(),
                         Placeholder.component("item", itemStack.displayName()),
                         Placeholder.parsed("amount", itemStack.getAmount() + "")
                 ));
+                if (moneyOffer > 0)
+                    player.sendMessage(ColorUtils.color(
+                            MLPMessages.TRADE_SUMMARY_RECEIVED_MONEY.get(),
+                            Placeholder.parsed("amount", moneyOffer + "")
+                    ));
+            }
 
+            MLPEconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
             final Collection<ItemStack> unAdded = player.getInventory().addItem(itemStack).values();
             if (!unAdded.isEmpty())
                 this.addTradeToLostItems(player, unAdded);

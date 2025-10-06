@@ -1,0 +1,26 @@
+package gg.mylittleplanet.skyblock.meteor.config;
+
+import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
+import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
+
+import java.io.File;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+/**
+ * Configuration for meteors.
+ * This configuration file contains settings that apply to the meteor system.
+ */
+public class MeteorConfig extends ConfigPropertyClass {
+
+    public MeteorConfig() {
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "meteors/config.yml")));
+    }
+
+    public static final ConfigProperty<String> METEOR_WORLD = new ConfigProperty<>("meteor-world");
+    public static final ConfigProperty<Integer> METEOR_MIN_TIME = new ConfigProperty<>("meteor-min-time");
+    public static final ConfigProperty<Integer> METEOR_MAX_TIME = new ConfigProperty<>("meteor-max-time");
+    public static final ConfigProperty<Integer> METEOR_RADIUS = new ConfigProperty<>("meteor-radius");
+    public static final ConfigProperty<Integer> METEOR_SPAWN_HEIGHT = new ConfigProperty<>("meteor-spawn-height");
+    public static final ConfigProperty<Double> METEOR_SPEED = new ConfigProperty<>("meteor-speed");
+}
