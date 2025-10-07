@@ -69,7 +69,7 @@ public class ItemWorthPacketListener {
                 : new ArrayList<>();
         assert newLore != null;
 
-        final int worth = ItemWorthConfig.getMaterialWorth(copy.getType());
+        final int worth = ItemWorthConfig.getWorth(copy);
 
         ItemWorthConfig.LORE.get().forEach(line -> {
             final Component colored = ColorUtils.color(

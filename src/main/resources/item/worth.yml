@@ -6,6 +6,9 @@ material-worth:
   DIRT: 1
   COBBLESTONE: 1
 
+nbt-worth:
+  mlptoolkit:test: 1000
+
 blacklist-material:
   - BEDROCK
 

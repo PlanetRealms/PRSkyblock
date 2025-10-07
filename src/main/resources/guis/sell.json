@@ -1,0 +1,12 @@
+{
+  "title": "<red>To sell (Total: <yellow><total_worth>)",
+  "pattern": [
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000",
+    "000000000"
+  ],
+  "buttonMappings": {},
+  "items": {}
+}

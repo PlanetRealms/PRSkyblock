@@ -81,8 +81,11 @@ public class MLPPlayerListener implements Listener {
                     .noneMatch(biMap -> biMap.containsKey(playerId))
             ) {
                 final MLPPlayer finalMlpPlayer = mlpPlayer;
+                // FIXME this has issue. When you try to switch to another server while on some planet (game1 to game2)
+                //  it moves you back to game1 to the planet
                 planetLoad.thenAccept(result -> this.teleportToLastLoc(finalMlpPlayer, previousLocation));
 
+                // FIXME is this called really at the right time?
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
             }
 

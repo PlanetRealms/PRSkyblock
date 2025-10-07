@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.item.worth;
 
+import com.google.common.collect.Maps;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
@@ -38,6 +39,27 @@ public class ItemWorthConfig extends ConfigPropertyClass {
                 ));
     });
 
+    public static final ConfigProperty<Map<NamespacedKey, Integer>> NBT_WORTH = new ConfigProperty<>("nbt-worth", config -> {
+        final ConfigurationSection section = config.getConfigurationSection("nbt-worth");
+        if (section == null)
+            throw new IllegalStateException("No nbt worth configured");
+
+        return section.getKeys(false).stream()
+                .map(String::toLowerCase)
+                .map(str -> {
+                    final NamespacedKey key = NamespacedKey.fromString(str);
+                    if (key == null)
+                        ErrorLog.unexpectedError("Invalid NamespacedKey in item worth nbt-worth: " + str);
+
+                    return Maps.immutableEntry(key, section.getInt(str));
+                })
+                .filter(entry -> entry.getKey() != null)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+    });
+
     public static final ConfigProperty<List<Material>> BLACKLIST_MATERIAL = new ConfigProperty<>("blacklist-material", config -> {
         final List<String> list = config.getStringList("blacklist-material");
         return list.stream()
@@ -60,8 +82,21 @@ public class ItemWorthConfig extends ConfigPropertyClass {
                 .toList();
     });
 
-    public static int getMaterialWorth(@NotNull Material material) {
-        return MATERIAL_WORTH.get().getOrDefault(material, DEFAULT_WORTH.get());
+    public static int getWorth(@NotNull ItemStack itemStack) {
+        final int worth = NBT_WORTH.get().entrySet().stream()
+                .filter(entry -> {
+                    final NamespacedKey key = entry.getKey();
+                    final var meta = itemStack.getItemMeta();
+                    return meta != null && meta.getPersistentDataContainer().has(key);
+                })
+                .findFirst()
+                .map(Map.Entry::getValue)
+                .orElse(-1);
+
+        if (worth != -1)
+            return worth;
+
+        return MATERIAL_WORTH.get().getOrDefault(itemStack.getType(), DEFAULT_WORTH.get());
     }
 
     public static boolean isBlacklisted(@NotNull ItemStack itemStack) {
