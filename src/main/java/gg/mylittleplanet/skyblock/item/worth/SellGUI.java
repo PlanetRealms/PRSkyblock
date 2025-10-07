@@ -4,6 +4,9 @@ import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -13,6 +16,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -24,6 +28,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class SellGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     private final OutlinePane outlinePane;
     private List<ItemStack> itemsToSell = new ArrayList<>();
@@ -60,11 +65,34 @@ public class SellGUI extends ConfigChestGUI {
         });
 
         this.setOnClose(event -> {
-            System.out.println("ITEMS TO SELL = " + this.itemsToSell);
+            final int totalWorth = this.getTotalWorth();
+            final HumanEntity clicker = event.getPlayer();
+            if (totalWorth <= 0) {
+                clicker.sendMessage(ColorUtils.color(
+                        MLPMessages.SELL_GUI_NOTHING_TO_SELL.get()
+                ));
+                sounds.get("sell-gui-nothing-to-sell").play(clicker);
+                return;
+            }
 
-            // FIXME finish selling of items
+            final MLPPlayer player = playerManager.getFromCache(clicker.getUniqueId());
+            player.setCurrency(MLPEconomyType.MONEY, player.getCurrency(MLPEconomyType.MONEY) + totalWorth);
+
+            clicker.sendMessage(ColorUtils.color(
+                    MLPMessages.SELL_GUI_SOLD.get(),
+                    Placeholder.parsed("item_count", String.valueOf(this.itemsToSell.stream()
+                            .mapToInt(ItemStack::getAmount)
+                            .sum())
+                    ),
+                    Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+            ));
+            sounds.get("sell-gui-sold").play(clicker);
 
             this.itemsToSell.clear();
+
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
+            ));
         });
 
         this.addPane(this.outlinePane);

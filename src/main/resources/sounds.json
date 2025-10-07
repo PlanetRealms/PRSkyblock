@@ -1048,5 +1048,20 @@
     "sound": "minecraft:entity.enderman.teleport",
     "volume": 0.9,
     "pitch": 1.4
+  },
+  "sell-gui-sold": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "sell-gui-nothing-to-sell": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "sell-gui-open": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
   }
 }
