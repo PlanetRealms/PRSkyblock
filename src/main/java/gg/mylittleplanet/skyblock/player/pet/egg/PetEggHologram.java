@@ -12,7 +12,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-// FIXME sometimes gets stuck when taking out the egg from the GUI - IT'S RIGHT WHEN GETTING PLACED. CREATES TWO HOLOS
 public class PetEggHologram extends Hologram {
     private static final IHologramPool<PetEggHologram> POOL = MLPSkyblock.INSTANCE.getHoloEasy().startPool(100, false);
 
