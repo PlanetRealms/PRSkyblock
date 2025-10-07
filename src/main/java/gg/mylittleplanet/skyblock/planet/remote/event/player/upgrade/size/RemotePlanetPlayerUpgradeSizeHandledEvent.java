@@ -12,6 +12,7 @@ import java.util.UUID;
  * on the remote server.
  * It acts as a sort of callback to the original server to inform it of the outcome of the upgrade request.
  */
+// FIXME upgrade events can be reduced to one event with an enum for the type of upgrade. This is a callback event and that can be only one as well
 @Getter
 public class RemotePlanetPlayerUpgradeSizeHandledEvent extends RemotePlanetPlayerEvent {
     // The server the planet is currently loaded on

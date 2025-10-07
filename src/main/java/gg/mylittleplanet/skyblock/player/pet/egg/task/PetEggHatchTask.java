@@ -43,6 +43,8 @@ public class PetEggHatchTask extends AbstractTask {
         planetManager.getValues().stream()
                 .map(PlanetInstance::getSpawnedPetEggs)
                 .flatMap(Collection::stream)
+                // wait at least 1 second before doing anything. This is done to prevent spawning two egg holos at once
+                .filter(petEggInstance -> petEggInstance.getSpawnTimestamp() + 1000 < System.currentTimeMillis())
                 .forEach(petEggInstance -> {
                     petEggInstance.update();
 
