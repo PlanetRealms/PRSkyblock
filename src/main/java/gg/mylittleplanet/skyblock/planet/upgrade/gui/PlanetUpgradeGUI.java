@@ -119,8 +119,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                        // planet is loaded here, so we can normally handle it
-                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                        // planet is not loaded remotely, so we can normally handle it here
+                        if (targetServer == null) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.upgradeIslandSizeAsync(playerId)
@@ -180,8 +180,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                        // planet is loaded here, so we can normally handle it
-                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                        // planet is not loaded remotely, so we can normally handle it here
+                        if (targetServer == null) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeMemberLimit()
@@ -231,8 +231,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                        // planet is loaded here, so we can normally handle it
-                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                        // planet is not loaded remotely, so we can normally handle it here
+                        if (targetServer == null) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeBankLimit()
@@ -282,8 +282,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                        // planet is loaded here, so we can normally handle it
-                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                        // planet is not loaded remotely, so we can normally handle it here
+                        if (targetServer == null) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeCropsGrowthSpeed()
@@ -334,7 +334,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
                         // planet is loaded here, so we can normally handle it
-                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                        if (targetServer == null) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeGeneratorCooldown()
@@ -384,8 +384,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
-                        // planet is loaded here, so we can normally handle it
-                        if (targetServer == null || targetServer.equals(INSTANCE.getServer().getName())) {
+                        // planet is not loaded remotely, so we can normally handle it here
+                        if (targetServer == null) {
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeSpawnerTimeUpgrade()

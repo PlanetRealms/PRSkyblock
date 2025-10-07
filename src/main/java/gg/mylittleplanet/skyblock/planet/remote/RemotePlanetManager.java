@@ -86,7 +86,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * @param value the UUID of the planet
      * @return the server name if found, or null if no server is managing the planet
      */
-    // FIXME does this return the current server name as well or just null?? If so should it be changed??
     public @Nullable String getServerByPlanetId(@NotNull UUID value) {
         return this.getKeys().stream()
                 .filter(key -> this.get(key).stream()
