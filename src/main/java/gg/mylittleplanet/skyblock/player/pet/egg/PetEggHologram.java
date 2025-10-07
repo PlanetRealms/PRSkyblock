@@ -63,14 +63,11 @@ public class PetEggHologram extends Hologram {
     }
 
     public void update() {
-        System.out.println("HOLOS BEFORE = " + POOL.getHolograms().size());
         // is static content, no need to update
         if (this.finishedHatching) return;
 
         // need to update for the time left countdown
         this.replaceLines(this.getNewLines());
-
-        System.out.println("HOLOS TOTAL = " + POOL.getHolograms().size());
     }
 
     public void kill() {
