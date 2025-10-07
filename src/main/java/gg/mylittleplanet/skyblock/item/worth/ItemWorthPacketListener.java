@@ -8,6 +8,7 @@ import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.events.PacketEvent;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -70,13 +71,14 @@ public class ItemWorthPacketListener {
 
         final int worth = ItemWorthConfig.getMaterialWorth(copy.getType());
 
-        ItemWorthConfig.LORE.get().forEach(line ->
-                newLore.add(ColorUtils.color(
-                        line,
-                        Placeholder.parsed("worth", String.valueOf(worth)),
-                        Placeholder.parsed("total_worth", String.valueOf(worth * copy.getAmount()))
-                ))
-        );
+        ItemWorthConfig.LORE.get().forEach(line -> {
+            final Component colored = ColorUtils.color(
+                    line,
+                    Placeholder.parsed("worth", String.valueOf(worth)),
+                    Placeholder.parsed("total_worth", String.valueOf(worth * copy.getAmount()))
+            );
+            newLore.add(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+        });
         copyMeta.lore(newLore);
         copy.setItemMeta(copyMeta);
 
