@@ -128,10 +128,11 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 this.trade.isRemoteAccept() ? "remote_accepted" : "remote_waiting",
-                new TagResolver[] {
+                new TagResolver[]{
                         Placeholder.parsed("player", this.trade.getTargetInfo().playerName())
                 },
-                event -> {}
+                event -> {
+                }
         );
 
         for (@NotNull RemoteItemStack itemStack : new ArrayList<>(this.trade.getItems()))
@@ -143,7 +144,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 "local_money",
-                new TagResolver[] {
+                new TagResolver[]{
                         Placeholder.parsed("money", this.trade.getLocalMoney() + "")
                 },
                 event -> {
@@ -153,35 +154,35 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         this.player.closeInventory();
                         new ChatCallback<>(this.player, ChatCallback.Parser.INTEGER)
-                                .onSuccess(moneyAmount -> {
-                                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
-                                        final long local = this.trade.getLocalMoney();
-                                        if (local != 0)
-                                            MLPEconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), local);
+                                .onSuccess(moneyAmount ->
+                                        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                                            final long local = this.trade.getLocalMoney();
+                                            if (local != 0)
+                                                MLPEconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), local);
 
-                                        final long balance = MLPEconomyType.MONEY.getBalance(this.player.getUniqueId());
-                                        if (moneyAmount > balance) {
-                                            this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_NOT_ENOUGH_MONEY.get()));
+                                            final long balance = MLPEconomyType.MONEY.getBalance(this.player.getUniqueId());
+                                            if (moneyAmount > balance) {
+                                                this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_NOT_ENOUGH_MONEY.get()));
+
+                                                final PlayerTradeGUI gui = this.trade.getInventory();
+                                                gui.setCancelledRemotely(false);
+                                                this.redraw();
+                                                gui.show(this.player);
+
+                                                return;
+                                            }
+
+                                            this.trade.setLocalMoney(moneyAmount);
+                                            this.tradeManager.changeMoneyOffer(this.trade, moneyAmount);
+
+                                            MLPEconomyType.MONEY.withdraw(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyAmount);
 
                                             final PlayerTradeGUI gui = this.trade.getInventory();
                                             gui.setCancelledRemotely(false);
                                             this.redraw();
                                             gui.show(this.player);
-
-                                            return;
-                                        }
-
-                                        this.trade.setLocalMoney(moneyAmount);
-                                        this.tradeManager.changeMoneyOffer(this.trade, moneyAmount);
-
-                                        MLPEconomyType.MONEY.withdraw(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyAmount);
-
-                                        final PlayerTradeGUI gui = this.trade.getInventory();
-                                        gui.setCancelledRemotely(false);
-                                        this.redraw();
-                                        gui.show(this.player);
-                                    }));
-                                })
+                                        }))
+                                )
                                 .onTimeout(this::cancelTrade)
                                 .onCancel(newPlayer -> this.cancelTrade());
                     }));
@@ -191,11 +192,12 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 "remote_money",
-                new TagResolver[] {
+                new TagResolver[]{
                         Placeholder.parsed("money", this.trade.getRemoteMoney() + ""),
                         Placeholder.parsed("player", this.trade.getTargetInfo().playerName())
                 },
-                event -> {}
+                event -> {
+                }
         );
 
         this.update();
@@ -262,7 +264,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
             final Collection<ItemStack> unAdded = this.player.getInventory().addItem(itemStack.itemStack()).values();
             if (!unAdded.isEmpty()) {
                 final MLPPlayer mlpPlayer = this.playerManager.getFromCache(this.player.getUniqueId());
-                mlpPlayer.addLostItems(unAdded.toArray(ItemStack[]::new));
+                mlpPlayer.addLostItems(unAdded);
             }
 
             this.redraw();

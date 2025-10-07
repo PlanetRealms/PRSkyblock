@@ -36,9 +36,9 @@ public class TestCommand extends CommandAPICommand {
            // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 //            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
 
-            planetInstance.getSpawnedPetEggs().forEach(petEggInstance -> {
-                petEggInstance.getActiveModel().getAnimationHandler().playAnimation("shaking", 0, 0, 1, true);
-            });
+//            planetInstance.getSpawnedPetEggs().forEach(petEggInstance -> {
+//                petEggInstance.getActiveModel().getAnimationHandler().playAnimation("shaking", 0, 0, 1, true);
+//            });
         });
     }
 }

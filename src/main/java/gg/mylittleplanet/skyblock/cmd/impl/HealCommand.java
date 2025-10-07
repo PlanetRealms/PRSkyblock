@@ -26,7 +26,7 @@ public class HealCommand extends UsageCommandTree {
 
         this.withPermission("mlp.command.heal")
                 .executesPlayer((sender, args) -> {
-                    if (!this.cooldownManager.handleActionCooldown(sender, "cmd.heal"))
+                    if (this.cooldownManager.handleActionCooldown(sender, "cmd.heal"))
                         return;
 
                     final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.heal.cooldown", 0);

@@ -226,8 +226,8 @@ public class MLPPlayer {
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      * @see #addLostItems(LostItem...)
      */
-    public void addLostItems(@NotNull ItemStack @NotNull ... itemStacks) {
-        this.addLostItems(Arrays.stream(itemStacks)
+    public void addLostItems(@NotNull Collection<@NotNull ItemStack> itemStacks) {
+        this.addLostItems(itemStacks.stream()
                 .map(itemStack -> new LostItem(
                         itemStack,
                         System.currentTimeMillis() + PlayerLostItemsConfig.ITEM_EXPIRY_MILLIS.get()

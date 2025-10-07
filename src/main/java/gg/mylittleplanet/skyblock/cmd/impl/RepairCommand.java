@@ -28,37 +28,20 @@ public class RepairCommand extends UsageCommandTree {
 
         this.withPermission("mlp.command.repair")
                 .withAliases("fix")
-                .executesPlayer((sender, args) -> {
-                    final String type = args.getOrDefaultUnchecked(0, "hand");
-                    switch (type) {
-                        case "hand" -> {
-                            if (!this.handleHandItemRepair(sender)) return;
-                        }
-                        case "all" -> {
-                            if (!this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
-
-                            final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.repair.cooldown", 0);
-                            this.cooldownManager.addActionCooldown(sender, "cmd.repair", cooldownMillis);
-
-                            Arrays.stream(sender.getInventory().getContents())
-                                .forEach(this::repairItem);
-                        }
-                    }
-
-                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
-                    sounds.get("player-repair").play(sender);
-                })
                 .then(new MultiLiteralArgument("item", "hand", "all")
+                        .setOptional(true)
                         .executesPlayer((sender, args) -> {
                             final String type = args.getOrDefaultUnchecked(0, "hand");
                             switch (type) {
                                 case "hand" -> {
-                                    if (!this.handleHandItemRepair(sender)) return;
+                                    if (!this.handleHandItemRepair(sender))
+                                        return;
                                 }
                                 case "all" -> {
+                                    if (this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
+
                                     final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.repair.cooldown", 0);
-                                    if (!this.cooldownManager.addAndHandleActionCooldown(sender, "cmd.repair", cooldownMillis))
-                                        return;
+                                    this.cooldownManager.addActionCooldown(sender, "cmd.repair", cooldownMillis);
                                     Arrays.stream(sender.getInventory().getContents())
                                         .forEach(this::repairItem);
                                 }
@@ -73,7 +56,7 @@ public class RepairCommand extends UsageCommandTree {
                         new PlayerArgument("player")
                                 .withPermission("mlp.admin.command.repair")
                                 .executes((sender, args) -> {
-                                    final String type = args.getOrDefaultUnchecked(0, "hand");
+                                    final String type = args.getUnchecked(0);
                                     final var target = args.getByClass(1, org.bukkit.entity.Player.class);
                                     switch (type) {
                                         case "hand" -> {
@@ -91,7 +74,7 @@ public class RepairCommand extends UsageCommandTree {
                                                 return;
                                             }
 
-                                            if (!(itemStack.getItemMeta() instanceof Damageable)) {
+                                            if (itemStack.getType().getMaxDurability() <= 0) {
                                                 sender.sendMessage(ColorUtils.color(
                                                         MLPMessages.PLAYER_REPAIR_HAND_TARGET_NO_DURABILITY.get(),
                                                         Placeholder.parsed("player", target.getName())
@@ -134,7 +117,7 @@ public class RepairCommand extends UsageCommandTree {
             return false;
         }
 
-        if (!(itemStack.getItemMeta() instanceof Damageable damageable)) {
+        if (itemStack.getType().getMaxDurability() <= 0) {
             sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_DURABILITY.get()));
             sounds.get("player-repair-hand-no-durability").play(sender);
             return false;

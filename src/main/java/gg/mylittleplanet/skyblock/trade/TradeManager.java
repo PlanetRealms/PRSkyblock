@@ -110,6 +110,6 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
 
     public void addTradeToLostItems(@NotNull Player player, @NotNull Collection<@NotNull ItemStack> items) {
         final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
-        mlpPlayer.addLostItems(items.toArray(ItemStack[]::new));
+        mlpPlayer.addLostItems(items);
     }
 }
