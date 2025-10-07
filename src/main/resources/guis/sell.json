@@ -1,5 +1,5 @@
 {
-  "title": "<red>To sell (Total: <yellow><total_worth>)",
+  "title": "<red>To sell (Total: $<total_worth>)",
   "pattern": [
     "000000000",
     "000000000",

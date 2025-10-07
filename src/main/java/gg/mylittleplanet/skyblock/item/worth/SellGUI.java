@@ -26,7 +26,7 @@ public class SellGUI extends ConfigChestGUI {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final OutlinePane outlinePane;
-    private final List<ItemStack> itemsToSell = new ArrayList<>();
+    private List<ItemStack> itemsToSell = new ArrayList<>();
 
     public SellGUI() {
         super("sell", Placeholder.parsed("total_worth", "0"));
@@ -74,7 +74,7 @@ public class SellGUI extends ConfigChestGUI {
         this.outlinePane.clear();
 
         System.out.println("ITEMS BEFORE MERGE = " + this.itemsToSell);
-        ItemStackUtils.merge(this.itemsToSell);
+        this.itemsToSell = ItemStackUtils.merge(this.itemsToSell);
         System.out.println("ITEMS AFTER MERGE = " + this.itemsToSell);
 
         for (final ItemStack item : this.itemsToSell) {
