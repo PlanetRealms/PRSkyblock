@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
-import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
@@ -80,14 +79,12 @@ public class PlanetCommand extends UsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("bank"),
                         new LiteralArgument("withdraw"),
-                        // FIXME implement > 0 check
                         new FormattedLongArgument("amount")
                                 .executesPlayer(new PlanetBankWithdrawCmdExecutor())
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("bank"),
                         new LiteralArgument("deposit"),
-                        // FIXME implement > 0 check
                         new FormattedLongArgument("amount")
                                 .executesPlayer(new PlanetBankDepositCmdExecutor())
                 )

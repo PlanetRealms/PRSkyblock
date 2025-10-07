@@ -27,7 +27,7 @@ public class ShopItemAdapter implements JsonDeserializer<ShopConfig.ShopItem> {
             for (JsonElement requirementElement : requirementsJson) {
                 final JsonObject requirementEntry = requirementElement.getAsJsonObject();
                 final String requirementType = requirementEntry.get("type").getAsString();
-                final ActionRequirement<?> requirement = ctx.deserialize(requirementEntry, Requirement.class);
+                final ActionRequirement<?, ?> requirement = ctx.deserialize(requirementEntry, Requirement.class);
 
                 if (requirement == null) {
                     MLPSkyblock.INSTANCE.getLogger().log(Level.WARNING, "Unknown requirement type: " + requirementType);

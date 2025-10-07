@@ -116,6 +116,26 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     /**
+     * Loads a planet if it is not currently loaded on any server.
+     * This method checks if the planet is managed remotely and if so, it does nothing.
+     * If the planet is not managed remotely, it will attempt to load the planet locally.
+     *
+     * @param planetId The UUID of the planet to load
+     * @return A CompletableFuture that will complete with true if the planet was loaded, or false if it was already loaded or managed remotely.
+     * Can also complete with an exception if an error occurs during loading.
+     */
+    public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID planetId) {
+        if (this.has(planetId)) return CompletableFuture.completedFuture(false);
+
+        final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
+        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+        if (targetServer != null) return CompletableFuture.completedFuture(false);
+
+        return this.resolveLocalPlanetInstanceAsync(null, planetId)
+                .thenCompose(planetInstance -> CompletableFuture.completedFuture(planetInstance != null));
+    }
+
+    /**
      * Checks if a planet with the given ID exists in the cache.
      * If the planet is not in the cache, it will check the database and resolve all the data
      * which are then put into a new instance of PlanetInstance.

@@ -111,7 +111,7 @@ public class PetEggGUI extends ConfigChestGUI {
                 new TagResolver[]{
                         Placeholder.parsed(
                                 "time",
-                                TimeUtils.formatTime((petEggInstance.getPetEgg().hatchTimestamp() - System.currentTimeMillis()) / 1000)
+                                TimeUtils.formatTime((petEggInstance.getPetEgg().getHatchTimestamp() - System.currentTimeMillis()) / 1000)
                         )
                 },
                 event -> event.setCancelled(true)
