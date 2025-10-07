@@ -39,7 +39,7 @@ public class PetEggHologram extends Hologram {
         final List<String> readyLines = PetConfig.Egg.Hologram.READY.get();
 
         final AtomicDouble offsetCounter = new AtomicDouble(0);
-        final long timeLeftSec = (this.petEggInstance.getPetEgg().hatchTimestamp() - System.currentTimeMillis()) / 1000;
+        final long timeLeftSec = (this.petEggInstance.getPetEgg().getHatchTimestamp() - System.currentTimeMillis()) / 1000;
         if (timeLeftSec > 0) {
             this.finishedHatching = false;
             return hatchedLines.stream()

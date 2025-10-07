@@ -9,7 +9,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class DefaultRequirement implements ActionRequirement<EmptyRequirementContext> {
+public abstract class DefaultRequirement<V> implements ActionRequirement<EmptyRequirementContext, V> {
     private final @NotNull String metDescription;
     private final @NotNull String notMetDescription;
     private final @NotNull List<@NotNull String> notMetActions;

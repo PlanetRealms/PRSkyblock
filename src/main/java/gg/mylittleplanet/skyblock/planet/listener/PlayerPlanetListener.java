@@ -8,9 +8,7 @@ import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -73,25 +71,6 @@ public class PlayerPlanetListener implements Listener {
             final PlanetInstance toPlanet = planetManager.get(planetId);
             new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
         }
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerJoin(MLPPlayerJoinEvent event) {
-        final MLPPlayer mlpPlayer = event.getPlayer();
-        final Player player = mlpPlayer.getOnlinePlayer();
-        assert player != null;
-
-        if (mlpPlayer.getLastSeenLocation() == null) {
-            this.teleportToSpawn(player);
-            return;
-        }
-
-        teleportManager.teleportSafely(player, mlpPlayer.getLastSeenLocation())
-                .exceptionally(ex -> {
-                    ErrorLog.unexpectedError(player, "Failed to teleport player " + player.getName() + " to their last seen location", ex);
-                    this.teleportToSpawn(player);
-                    return null;
-                });
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

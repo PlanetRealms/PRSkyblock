@@ -47,6 +47,12 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
         final UUID playerId = sender.getUniqueId();
         final long amount = args.getUnchecked(0);
 
+        if (amount <= 0) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_WITHDRAW_INVALID_AMOUNT.get()));
+            SOUNDS.get("planet-bank-withdraw-invalid-amount").play(sender);
+            return;
+        }
+
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-bank-withdraw", 1500))
             return;
 

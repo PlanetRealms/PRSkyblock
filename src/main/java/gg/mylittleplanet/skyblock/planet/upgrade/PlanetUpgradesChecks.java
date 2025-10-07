@@ -14,7 +14,6 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME add current status of requirements (10/100 Cows killed, etc)
 @UtilityClass
 public class PlanetUpgradesChecks {
 

@@ -152,6 +152,10 @@ public class PlanetInstance {
         return this.getPlanetData().getOnlineMembers(includeOwner);
     }
 
+    public int getSizeUpgradeLimit() {
+        return this.getPlanetData().getPlanetConfig().upgrades().sizeUpgrades().getMaxUpgrade();
+    }
+
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();

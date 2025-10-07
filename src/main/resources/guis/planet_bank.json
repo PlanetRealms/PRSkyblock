@@ -1,0 +1,48 @@
+{
+  "title": "<blue>Planet Bank",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "deposit": {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<green>Deposit",
+        "lore": [
+          "<gray>Click to deposit money into the bank"
+        ]
+      }
+    },
+    "withdraw": {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "GOLD_INGOT",
+        "display": "<yellow>Withdraw",
+        "lore": [
+          "<gray>Click to withdraw money from the bank"
+        ]
+      }
+    },
+    "info": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<gray>Bank Info",
+        "lore": [
+          "<gray>Balance: <green><bank_balance>",
+          "<gray>Limit: <green><bank_limit>"
+        ]
+      }
+    }
+  }
+}

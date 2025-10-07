@@ -33,7 +33,7 @@ public class BackCommand extends UsageCommandTree {
                 return;
             }
 
-            teleportManager.teleportSafely(sender, player.getLastDeathData().deathLocation())
+            teleportManager.teleportSafely(sender, player.getLastDeathData().deathLocation(), true)
                     .thenAccept(result -> {
                         if (!result) {
                             ErrorLog.unexpectedError(sender, "Failed to teleport to last death location");

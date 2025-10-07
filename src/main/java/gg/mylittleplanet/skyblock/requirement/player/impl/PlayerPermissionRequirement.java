@@ -4,11 +4,12 @@ import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 @Getter
-public class PlayerPermissionRequirement extends PlayerRequirement {
+public class PlayerPermissionRequirement extends PlayerRequirement<Boolean> {
     private final @NotNull String permission;
     private final boolean status;
 
@@ -27,5 +28,21 @@ public class PlayerPermissionRequirement extends PlayerRequirement {
     public boolean isMet(@NotNull PlayerRequirementContext context) {
         final boolean hasPermission = context.getPlayer().getOnlinePlayer().hasPermission(this.permission);
         return this.status == hasPermission;
+    }
+
+    @Override
+    public float getProgress(@NotNull PlayerRequirementContext object) {
+        final boolean hasPermission = object.getPlayer().getOnlinePlayer().hasPermission(this.permission);
+        return this.status == hasPermission ? 1.0f : 0.0f;
+    }
+
+    @Override
+    public @Nullable Boolean getCurrentValue(@NotNull PlayerRequirementContext object) {
+        return object.getPlayer().getOnlinePlayer().hasPermission(this.permission);
+    }
+
+    @Override
+    public @NotNull String getCurrentValueString(@NotNull PlayerRequirementContext object) {
+        return String.valueOf(this.getCurrentValue(object));
     }
 }

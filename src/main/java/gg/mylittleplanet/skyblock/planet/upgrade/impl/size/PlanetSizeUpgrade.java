@@ -16,6 +16,7 @@ public record PlanetSizeUpgrade(@NotNull Clipboard schematic,
                                 @NotNull BoundingBox boundingBox,
                                 @NotNull ConfigItemBuilder itemBuilder,
                                 @NotNull List<@NotNull ActionRequirement> requirements,
+                                int @NotNull [] progressRequirements,
                                 @NotNull List<@NotNull String> actionsForInitiator,
                                 @NotNull List<@NotNull String> actionsForMembers
 ) {

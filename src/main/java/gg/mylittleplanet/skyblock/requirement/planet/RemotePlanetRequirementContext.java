@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
-// FIXME need to have requirements which return progress so we can use that
 @Getter
 public class RemotePlanetRequirementContext extends PlayerRequirementContext {
     private final @NotNull RemotePlanetData remotePlanetData;
