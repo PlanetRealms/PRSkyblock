@@ -72,10 +72,7 @@ public class SellGUI extends ConfigChestGUI {
 
     private void setAllItems() {
         this.outlinePane.clear();
-
-        System.out.println("ITEMS BEFORE MERGE = " + this.itemsToSell);
         this.itemsToSell = ItemStackUtils.merge(this.itemsToSell);
-        System.out.println("ITEMS AFTER MERGE = " + this.itemsToSell);
 
         for (final ItemStack item : this.itemsToSell) {
             final GuiItem guiItem = this.getSellItem(item);
