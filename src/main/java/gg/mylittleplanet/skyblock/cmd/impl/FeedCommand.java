@@ -6,13 +6,18 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class FeedCommand extends UsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
 
     public FeedCommand() {
         super("feed");
@@ -20,6 +25,11 @@ public class FeedCommand extends UsageCommandTree {
         this.withPermission("mlp.command.feed")
                 .withAliases("eat")
                 .executesPlayer((sender, args) -> {
+                    if (!this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
+
+                    final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.feed.cooldown", 0);
+                   this.cooldownManager.addActionCooldown(sender, "cmd.feed", cooldownMillis);
+
                     sender.setFoodLevel(20);
                     sender.setSaturation(20f);
 

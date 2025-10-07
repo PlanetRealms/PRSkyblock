@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -20,7 +21,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPCommand
 public class RepairCommand extends UsageCommandTree {
     private final MLPSounds sounds = INSTANCE.getSounds();
-    // FIXME add cooldown do repair, feed and heal commands
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
 
     public RepairCommand() {
@@ -31,9 +31,18 @@ public class RepairCommand extends UsageCommandTree {
                 .executesPlayer((sender, args) -> {
                     final String type = args.getOrDefaultUnchecked(0, "hand");
                     switch (type) {
-                        case "hand" -> this.handleHandItemRepair(sender);
-                        case "all" -> Arrays.stream(sender.getInventory().getContents())
+                        case "hand" -> {
+                            if (!this.handleHandItemRepair(sender)) return;
+                        }
+                        case "all" -> {
+                            if (!this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
+
+                            final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.repair.cooldown", 0);
+                            this.cooldownManager.addActionCooldown(sender, "cmd.repair", cooldownMillis);
+
+                            Arrays.stream(sender.getInventory().getContents())
                                 .forEach(this::repairItem);
+                        }
                     }
 
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
@@ -43,9 +52,16 @@ public class RepairCommand extends UsageCommandTree {
                         .executesPlayer((sender, args) -> {
                             final String type = args.getOrDefaultUnchecked(0, "hand");
                             switch (type) {
-                                case "hand" -> this.handleHandItemRepair(sender);
-                                case "all" -> Arrays.stream(sender.getInventory().getContents())
+                                case "hand" -> {
+                                    if (!this.handleHandItemRepair(sender)) return;
+                                }
+                                case "all" -> {
+                                    final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.repair.cooldown", 0);
+                                    if (!this.cooldownManager.addAndHandleActionCooldown(sender, "cmd.repair", cooldownMillis))
+                                        return;
+                                    Arrays.stream(sender.getInventory().getContents())
                                         .forEach(this::repairItem);
+                                }
                             }
 
                             sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR.get()));
@@ -107,7 +123,7 @@ public class RepairCommand extends UsageCommandTree {
                 );
     }
 
-    private void handleHandItemRepair(Player sender) {
+    private boolean handleHandItemRepair(Player sender) {
         final ItemStack itemStack = !sender.getInventory().getItemInMainHand().isEmpty()
                 ? sender.getInventory().getItemInMainHand()
                 : sender.getInventory().getItemInOffHand();
@@ -115,16 +131,23 @@ public class RepairCommand extends UsageCommandTree {
         if (itemStack.isEmpty()) {
             sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_ITEM.get()));
             sounds.get("player-repair-hand-no-item").play(sender);
-            return;
+            return false;
         }
 
         if (!(itemStack.getItemMeta() instanceof Damageable damageable)) {
             sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_REPAIR_HAND_NO_DURABILITY.get()));
             sounds.get("player-repair-hand-no-durability").play(sender);
-            return;
+            return false;
         }
 
+        if (this.cooldownManager.handleActionCooldown(sender, "cmd.repair"))
+            return false;
+
+        final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.repair.cooldown", 0);
+        this.cooldownManager.addActionCooldown(sender, "cmd.repair", cooldownMillis);
+
         this.repairItem(itemStack);
+        return true;
     }
 
     private void repairItem(ItemStack itemStack) {

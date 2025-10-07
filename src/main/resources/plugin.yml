@@ -106,3 +106,12 @@ permissions:
   mlp.player.vaults.N:
     description: Allows the player to have N vaults. Replace N with a number (e.g., mlp.player.vaults.5).
     default: true
+  mlp.command.repair.cooldown.N:
+    description: How long the player must wait before using the /repair command again, in milliseconds. Replace N with a number (e.g., mlp.command.repair.cooldown.60000 for a 60-second cooldown).
+    default: true
+  mlp.command.feed.cooldown.N:
+    description: How long the player must wait before using the /feed command again, in milliseconds
+    default: true
+  mlp.command.heal.cooldown.N:
+    description: How long the player must wait before using the /heal command again, in milliseconds
+    default: true
