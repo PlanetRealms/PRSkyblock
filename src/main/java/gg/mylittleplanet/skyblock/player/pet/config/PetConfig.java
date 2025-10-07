@@ -18,12 +18,12 @@ public class PetConfig extends ConfigPropertyClass {
 
     public PetConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "pet/pet_global_config.yml")));
+        Egg.ITEM.get(); // need to get it at least once to register the item!
     }
 
     public static final ConfigProperty<Integer> MAX_PET_SLOTS = new ConfigProperty<>("max-pet-slots");
 
     public static class Egg {
-        // FIXME need to get it at least once to register the item!
         public static final ConfigProperty<BehaviourItem> ITEM = new ConfigProperty<>("egg.item", config ->
                 BehaviourItem.builder(
                                 "pet_egg",
