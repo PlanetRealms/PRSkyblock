@@ -5,20 +5,25 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class SellGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final OutlinePane outlinePane;
     private final List<ItemStack> itemsToSell = new ArrayList<>();
@@ -50,8 +55,6 @@ public class SellGUI extends ConfigChestGUI {
                 event.getWhoClicked().getInventory().setItem(event.getSlot(), null);
 
                 this.itemsToSell.add(itemStack);
-                ItemStackUtils.merge(this.itemsToSell);
-
                 this.setAllItems();
             }));
         });
@@ -69,6 +72,11 @@ public class SellGUI extends ConfigChestGUI {
 
     private void setAllItems() {
         this.outlinePane.clear();
+
+        System.out.println("ITEMS BEFORE MERGE = " + this.itemsToSell);
+        ItemStackUtils.merge(this.itemsToSell);
+        System.out.println("ITEMS AFTER MERGE = " + this.itemsToSell);
+
         for (final ItemStack item : this.itemsToSell) {
             final GuiItem guiItem = this.getSellItem(item);
             this.outlinePane.addItem(guiItem);
@@ -77,7 +85,7 @@ public class SellGUI extends ConfigChestGUI {
         this.setTitle(ComponentHolder.of(
                 ColorUtils.color(
                         config.getTitle(),
-                        Placeholder.parsed("total_worth", String.valueOf(this.totalWorth()))
+                        Placeholder.parsed("total_worth", String.valueOf(this.getTotalWorth()))
                 )
         ));
 
@@ -102,14 +110,21 @@ public class SellGUI extends ConfigChestGUI {
                     event.setCancelled(true);
 
                     this.itemsToSell.remove(itemStack);
-                    ItemStackUtils.merge(this.itemsToSell);
+
+                    final HumanEntity clicker = event.getWhoClicked();
+                    final Collection<ItemStack> unAdded = clicker.getInventory().addItem(itemStack).values();
+                    if (!unAdded.isEmpty()) {
+                        final MLPPlayer player = playerManager.getFromCache(clicker.getUniqueId());
+                        player.addLostItems(unAdded);
+                    }
+
                     this.setAllItems();
                 });
     }
 
-    private int totalWorth() {
+    private int getTotalWorth() {
         return this.itemsToSell.stream()
-                .mapToInt(ItemWorthConfig::getWorth)
+                .mapToInt(item -> ItemWorthConfig.getWorth(item) * item.getAmount())
                 .sum();
     }
 }

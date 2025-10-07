@@ -262,7 +262,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
             final Collection<ItemStack> unAdded = this.player.getInventory().addItem(itemStack.itemStack()).values();
             if (!unAdded.isEmpty()) {
                 final MLPPlayer mlpPlayer = this.playerManager.getFromCache(this.player.getUniqueId());
-                mlpPlayer.addLostItems(unAdded.toArray(ItemStack[]::new));
+                mlpPlayer.addLostItems(unAdded);
             }
 
             this.redraw();
