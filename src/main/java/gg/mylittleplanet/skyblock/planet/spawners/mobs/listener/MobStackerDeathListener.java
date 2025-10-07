@@ -1,9 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.spawners.mobs.listener;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
@@ -19,6 +22,9 @@ public class MobStackerDeathListener implements Listener {
 
     @EventHandler
     public void onDeath(EntityDeathEvent event) {
+        // fired when /kill is used
+        if (event.getDamageSource().getDamageType().equals(DamageType.GENERIC_KILL)) return;
+
         final LivingEntity entity = event.getEntity();
         final int stackedMobs = MobStackerManager.getStackedMobs(entity);
 
@@ -26,6 +32,9 @@ public class MobStackerDeathListener implements Listener {
 
         final EntityType entityType = entity.getType();
         final World world = entity.getWorld();
+        final PlanetInstance instance = MLPSkyblock.INSTANCE.getPlanetManager().getInstanceFromWorld(world.getName());
+        if (instance == null) return;
+
         final Location location = event.getEntity().getLocation();
 
         final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
@@ -35,7 +44,10 @@ public class MobStackerDeathListener implements Listener {
                 .findAny();
         if (optionalNearby.isPresent()) {
             final LivingEntity merge = optionalNearby.get();
-            final int stack = MobStackerManager.getStackedMobs(merge) + stackedMobs;
+            final int stack = Math.toIntExact(Math.min(
+                    instance.getMaxMobStack(entityType),
+                    MobStackerManager.getStackedMobs(merge) + stackedMobs - 1
+            ));
 
             MobStackerManager.setStackedMobs(merge, stack);
             return;

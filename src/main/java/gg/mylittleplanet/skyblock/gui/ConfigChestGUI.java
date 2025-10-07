@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.gui;
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
+import gg.mylittleplanet.IF.pane.PaginatedPane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.PatternPane;
 import gg.mylittleplanet.IF.pane.StaticPane;
@@ -10,19 +11,21 @@ import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public abstract class ConfigChestGUI extends ChestGui {
 
     protected final @NotNull GUIConfig config;
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
+    private final @NotNull StaticPane overridePane;
 
     public ConfigChestGUI(@NotNull GUIConfig config, @NotNull TagResolver... resolvers) {
         super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle(), resolvers)));
@@ -40,16 +43,17 @@ public abstract class ConfigChestGUI extends ChestGui {
         }
 
         this.mask = new Mask(maskArray);
+        this.overridePane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.MONITOR);
 
         this.addPane(this.patternPane);
     }
 
     public ConfigChestGUI(@NotNull String configName) {
-        this(MLPSkyblock.INSTANCE.getGUIConfigManager().getOrThrow(configName));
+        this(INSTANCE.getGUIConfigManager().getOrThrow(configName));
     }
 
     public ConfigChestGUI(@NotNull String configName, @NotNull TagResolver... resolver) {
-        this(MLPSkyblock.INSTANCE.getGUIConfigManager().getOrThrow(configName), resolver);
+        this(INSTANCE.getGUIConfigManager().getOrThrow(configName), resolver);
     }
 
     /**
@@ -110,6 +114,8 @@ public abstract class ConfigChestGUI extends ChestGui {
                 )
         );
 
+        this.addPane(this.overridePane);
+
         this.fill();
         this.scheduleTasks();
     }
@@ -117,11 +123,6 @@ public abstract class ConfigChestGUI extends ChestGui {
     protected abstract void fill();
     protected void scheduleTasks() {
         // Designed to be overridden.
-    }
-
-    @Override
-    public void show(@NotNull HumanEntity humanEntity) {
-        super.show(humanEntity);
     }
 
     public void updateDefaults() {
@@ -143,5 +144,51 @@ public abstract class ConfigChestGUI extends ChestGui {
                 ),
                 Slot.fromIndex(button.slot())
         );
+    }
+
+    protected void popupItem(@NotNull String buttonName,
+                             @NotNull TagResolver[] tagResolvers,
+                             @NotNull Slot index,
+                             int time) {
+        final GUIConfig.GUIButton button = this.config.getItems().get(buttonName);
+        this.overridePane.addItem(new GuiItem(button.itemBuilder().clone()
+                        .setTagResolvers(tagResolvers)
+                        .builder()
+                        .hideFlags()
+                        .build()
+                ),
+                index
+        );
+        this.update();
+
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, time * 20L, ctx -> {
+            this.overridePane.removeItem(index);
+            this.update();
+        }));
+    }
+
+    protected void drawPageButtons(@NotNull PaginatedPane paginatedPane,
+                                   @NotNull StaticPane staticPane) {
+        final GUIConfig.GUIButton previousPage = this.config.getItems().get("previous_page");
+        final Slot previousPageSlot = Slot.fromIndex(previousPage.slot());
+        if (paginatedPane.getPage() > 0)
+            staticPane.addItem(new GuiItem(previousPage.itemBuilder().build(), event -> {
+                paginatedPane.setPage(paginatedPane.getPage() - 1);
+                this.drawPageButtons(paginatedPane, staticPane);
+                this.update();
+            }), previousPageSlot);
+        else
+            staticPane.removeItem(previousPageSlot);
+
+        final GUIConfig.GUIButton nextPage = this.config.getItems().get("next_page");
+        final Slot nextPageSlot = Slot.fromIndex(nextPage.slot());
+        if (paginatedPane.getPage() < (paginatedPane.getPages() - 1))
+            staticPane.addItem(new GuiItem(nextPage.itemBuilder().build(), event -> {
+                paginatedPane.setPage(paginatedPane.getPage() + 1);
+                this.drawPageButtons(paginatedPane, staticPane);
+                this.update();
+            }), nextPageSlot);
+        else
+            staticPane.removeItem(nextPageSlot);
     }
 }

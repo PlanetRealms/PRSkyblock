@@ -1,0 +1,31 @@
+package gg.mylittleplanet.skyblock.trade.remote.listener;
+
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.trade.PlayerTrade;
+import gg.mylittleplanet.skyblock.trade.TradeManager;
+import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeGUI;
+import gg.mylittleplanet.skyblock.trade.remote.event.RemotePlayerTradeMoneyOfferEvent;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import org.jetbrains.annotations.NotNull;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPRemoteListener(RemotePlayerTradeMoneyOfferEvent.class)
+public class RemotePlayerTradeMoneyOfferListener implements EventSubscriber<RemotePlayerTradeMoneyOfferEvent> {
+
+    private final TradeManager tradeManager = INSTANCE.getTradeManager();
+
+    @Override
+    public void onEvent(@NotNull RemotePlayerTradeMoneyOfferEvent event) {
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            final PlayerTrade trade = this.tradeManager.get(event.getTargetId());
+            if (trade == null) return;
+
+            final PlayerTradeGUI gui = trade.getInventory();
+            if (gui == null) return;
+
+            gui.modifyRemoteMoneyOffer(event.getMoneyOffer());
+        }));
+    }
+}

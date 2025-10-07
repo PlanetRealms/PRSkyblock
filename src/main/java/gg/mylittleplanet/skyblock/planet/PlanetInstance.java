@@ -31,6 +31,7 @@ import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
@@ -97,6 +98,18 @@ public class PlanetInstance {
         this.planetScheduler.cancelAllTasks();
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
+    }
+
+    /**
+     * Get the maximum amount of mobs allowed in a single stack.
+     * @param entityType Entity type
+     * @return Max mob stack
+     */
+    public long getMaxMobStack(@NotNull EntityType entityType) {
+        return this.activeSpawners.stream()
+                .filter(spawner -> spawner.getPlanetSpawnerType().entityType() == entityType)
+                .mapToLong(spawner -> spawner.getPlanetSpawnerType().maxStack())
+                .sum();
     }
 
     public @NotNull PlanetData getPlanetData() {

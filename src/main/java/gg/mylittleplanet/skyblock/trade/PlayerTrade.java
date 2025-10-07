@@ -24,6 +24,9 @@ public class PlayerTrade {
     private final @NotNull List<@NotNull RemoteItemStack> items = new ArrayList<>();
     private final @NotNull List<@NotNull RemoteItemStack> remoteItems = new ArrayList<>();
 
+    private long localMoney;
+    private long remoteMoney;
+
     private PlayerTradeGUI inventory;
 
     private boolean localAccept;

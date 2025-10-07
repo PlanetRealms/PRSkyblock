@@ -57,6 +57,20 @@
         "display": "<gray>Waiting for <player>"
       }
     },
+    "local_money": {
+      "slot": 1,
+      "itemBuilder": {
+        "material": "EMPTY_MAP",
+        "display": "<gray>Your Money Offer: <money>"
+      }
+    },
+    "remote_money": {
+      "slot": 7,
+      "itemBuilder": {
+        "material": "EMPTY_MAP",
+        "display": "<gray><player>'s Money Offer: <money>"
+      }
+    },
     "countdown": {
       "slot": 4,
       "itemBuilder": {

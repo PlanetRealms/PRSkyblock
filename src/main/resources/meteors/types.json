@@ -1,0 +1,13 @@
+[
+  {
+    "type": "example",
+    "size": 3,
+    "chance": 50,
+    "spawnMessage": "<green>A meteor has spawned at X: <x> Z: <z> in the nether!",
+    "blocks": {
+      "MAGMA_BLOCK": 10,
+      "NETHERRACK": 10,
+      "OBSIDIAN": 5
+    }
+  }
+]

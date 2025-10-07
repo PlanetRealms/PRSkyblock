@@ -1,0 +1,6 @@
+meteor-world: "world"
+meteor-min-time: 30
+meteor-max-time: 300
+meteor-radius: 1000
+meteor-spawn-height: 200
+meteor-speed: 2.0

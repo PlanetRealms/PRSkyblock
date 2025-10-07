@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player;
 
 import com.google.common.collect.Sets;
+import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
 import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -106,6 +107,7 @@ public class MLPPlayer {
     }
 
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
+        item.setExpireTimestamp(System.currentTimeMillis() + AuctionHouseConfig.COLLECTION_BIN_TIME.get());
         if (this.expiredAuctionItems.contains(item)) return;
 
         this.expiredAuctionItems.add(item);
@@ -152,6 +154,7 @@ public class MLPPlayer {
     }
 
     public @NotNull List<AuctionHouseItem> getExpiredAuctionItems() {
+        this.expiredAuctionItems.removeIf(AuctionHouseItem::isExpired);
         return new ArrayList<>(this.expiredAuctionItems);
     }
 
