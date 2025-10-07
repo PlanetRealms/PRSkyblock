@@ -41,7 +41,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("auction_house.json", GUIConfig.class),
             Map.entry("auction_collection_bin.json", GUIConfig.class),
             Map.entry("auction_history.json", GUIConfig.class),
-            Map.entry("my_auction_items.json", GUIConfig.class)
+            Map.entry("my_auction_items.json", GUIConfig.class),
             Map.entry("planet_bank.json", GUIConfig.class)
     );
 
