@@ -10,4 +10,4 @@ blacklist-material:
   - BEDROCK
 
 blacklist-nbt:
-  - "mlpskyblock:test"
+  - "mlptoolkit:IF-uuid"
