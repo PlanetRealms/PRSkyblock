@@ -35,7 +35,7 @@ public class RepairCommand extends UsageCommandTree {
                             if (!this.handleHandItemRepair(sender)) return;
                         }
                         case "all" -> {
-                            if (!this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
+                            if (this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
 
                             final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.repair.cooldown", 0);
                             this.cooldownManager.addActionCooldown(sender, "cmd.repair", cooldownMillis);
@@ -57,7 +57,7 @@ public class RepairCommand extends UsageCommandTree {
                                 }
                                 case "all" -> {
                                     final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.repair.cooldown", 0);
-                                    if (!this.cooldownManager.addAndHandleActionCooldown(sender, "cmd.repair", cooldownMillis))
+                                    if (this.cooldownManager.addAndHandleActionCooldown(sender, "cmd.repair", cooldownMillis))
                                         return;
                                     Arrays.stream(sender.getInventory().getContents())
                                         .forEach(this::repairItem);

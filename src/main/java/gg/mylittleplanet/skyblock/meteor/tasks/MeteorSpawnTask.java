@@ -27,8 +27,8 @@ public class MeteorSpawnTask extends AbstractTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .interval(1L)
-                .timeUnit(CustomTimeUnit.SECONDS)
+                .interval(5L)
+                .timeUnit(CustomTimeUnit.MINUTES)
                 .async(true)
                 .build();
     }

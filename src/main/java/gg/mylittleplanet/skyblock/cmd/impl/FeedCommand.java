@@ -25,7 +25,7 @@ public class FeedCommand extends UsageCommandTree {
         this.withPermission("mlp.command.feed")
                 .withAliases("eat")
                 .executesPlayer((sender, args) -> {
-                    if (!this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
+                    if (this.cooldownManager.handleActionCooldown(sender, "cmd.repair")) return;
 
                     final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.feed.cooldown", 0);
                    this.cooldownManager.addActionCooldown(sender, "cmd.feed", cooldownMillis);

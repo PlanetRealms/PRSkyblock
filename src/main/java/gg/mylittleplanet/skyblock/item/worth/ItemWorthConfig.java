@@ -1,0 +1,82 @@
+package gg.mylittleplanet.skyblock.item.worth;
+
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
+import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.File;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+public class ItemWorthConfig extends ConfigPropertyClass {
+
+    public ItemWorthConfig() {
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "item/worth.yml")));
+    }
+
+    public static final ConfigProperty<Integer> DEFAULT_WORTH = new ConfigProperty<>("default-worth");
+    public static final ConfigProperty<List<String>> LORE = new ConfigProperty<>("lore");
+
+    public static final ConfigProperty<Map<Material, Integer>> MATERIAL_WORTH = new ConfigProperty<>("material-worth", config -> {
+        final ConfigurationSection section = config.getConfigurationSection("material-worth");
+        if (section == null)
+            throw new IllegalStateException("No material worth configured");
+
+        return section.getKeys(false).stream()
+                .collect(Collectors.toMap(
+                        Material::valueOf,
+                        section::getInt
+                ));
+    });
+
+    public static final ConfigProperty<List<Material>> BLACKLIST_MATERIAL = new ConfigProperty<>("blacklist-material", config -> {
+        final List<String> list = config.getStringList("blacklist-material");
+        return list.stream()
+                .map(Material::valueOf)
+                .toList();
+    });
+
+    public static final ConfigProperty<List<NamespacedKey>> BLACKLIST_NBT = new ConfigProperty<>("blacklist-nbt", config -> {
+        final List<String> list = config.getStringList("blacklist-nbt");
+        return list.stream()
+                .map(String::toLowerCase)
+                .map(str -> {
+                    final NamespacedKey key = NamespacedKey.fromString(str);
+                    if (key == null)
+                        ErrorLog.unexpectedError("Invalid NamespacedKey in item worth blacklist-nbt: " + str);
+
+                    return key;
+                })
+                .filter(Objects::nonNull)
+                .toList();
+    });
+
+    public static int getMaterialWorth(@NotNull Material material) {
+        return MATERIAL_WORTH.get().getOrDefault(material, DEFAULT_WORTH.get());
+    }
+
+    public static boolean isBlacklisted(@NotNull ItemStack itemStack) {
+        if (BLACKLIST_MATERIAL.get().contains(itemStack.getType()))
+            return true;
+
+        final var meta = itemStack.getItemMeta();
+        if (meta == null)
+            return false;
+
+        for (NamespacedKey key : BLACKLIST_NBT.get()) {
+            if (meta.getPersistentDataContainer().has(key))
+                return true;
+        }
+
+        return false;
+    }
+}
