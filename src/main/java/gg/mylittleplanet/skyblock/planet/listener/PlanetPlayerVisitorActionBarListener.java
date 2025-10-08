@@ -55,6 +55,7 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
                                 ColorUtils.color("<green>You are visiting " + ownerName + " <red>(PvP Enabled)");
                     };
                 },
+                // FIXME remove action bar straight away!! not fade!
                 p -> p.getWorld().equals(world)
         );
     }
