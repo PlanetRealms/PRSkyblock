@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.settings;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.settings.event.PlanetSettingChangeEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -27,5 +29,20 @@ public class PlanetSettings {
         }
 
         return setting;
+    }
+
+    public void setValueAndCallEvent(@NotNull PlanetInstance planetInstance,
+                                     @NotNull PlanetSettingImpl settingImpl,
+                                     @NotNull AbstractSetting setting,
+                                     @NotNull Object value) {
+        setting.setValue(value);
+        new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
+    }
+
+    public void setNextValueAndCallEvent(@NotNull PlanetInstance planetInstance,
+                                         @NotNull PlanetSettingImpl settingImpl,
+                                         @NotNull AbstractSetting<?> setting) {
+        setting.setNextValue();
+        new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
     }
 }

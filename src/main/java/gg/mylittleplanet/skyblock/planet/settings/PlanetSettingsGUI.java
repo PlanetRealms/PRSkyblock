@@ -6,6 +6,8 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -35,6 +37,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
     private final OutlinePane settingsPane;
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Getter
     private final UUID planetId;
@@ -93,7 +96,11 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                 if (memberPermission != null && !PlanetMemberPermissionCheck.passPermissionCheck(clicker, planetData, memberPermission))
                     return;
 
-                setting.setNextValue();
+                // call event on local planet instance
+                if (planetManager.has(planetId)) {
+                    final PlanetInstance planetInstance = planetManager.get(planetId);
+                    planetInstance.getPlanetData().getSettings().setNextValueAndCallEvent(planetInstance, settingImpl, setting);
+                } else setting.setNextValue();
 
                 final String ownerName = playerManager.getPlayerNameByIdSafe(planetId);
                 clicker.sendMessage(ColorUtils.color(
