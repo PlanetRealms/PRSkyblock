@@ -88,7 +88,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
 
             // If the planet is not loaded on a remote server try to see if it's loaded on this server
             // If the planet is not even here it will load it from the database on this server
-            PLANET_MANAGER.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
+            PLANET_MANAGER.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planet -> {
                 if (planet == null) {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
                     sender.sendMessage(ColorUtils.color(

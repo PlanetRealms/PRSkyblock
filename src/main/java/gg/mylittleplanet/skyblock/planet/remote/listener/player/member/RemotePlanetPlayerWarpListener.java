@@ -74,7 +74,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
 
     private void warpPlayer(@NotNull Player player, @NotNull UUID planetId) {
         // This method is used to warp the player to the specified planet
-        planetManager.resolveLocalPlanetInstanceAsync(player, planetId).thenAccept(planet -> {
+        planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planet -> {
             if (planet == null) return;
 
             final String targetName = playerManager.getPlayerNameByIdSafe(planetId);

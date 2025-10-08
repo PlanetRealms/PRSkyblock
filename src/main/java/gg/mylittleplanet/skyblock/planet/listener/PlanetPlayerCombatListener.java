@@ -24,7 +24,7 @@ public class PlanetPlayerCombatListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onSpread(EntityDamageByEntityEvent event) {
+    private void onDamage(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player attacker)) return;
         if (!(event.getEntity() instanceof Player defender)) return;
 
