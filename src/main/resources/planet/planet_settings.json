@@ -1,5 +1,5 @@
 {
-  "PUBLIC_HOME": {
+  "PUBLIC_WARP": {
     "priority": 100,
     "states": {
       "true": {

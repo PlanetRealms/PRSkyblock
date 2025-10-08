@@ -33,7 +33,7 @@ public class PlanetBoundingBoxListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onExplode(BlockPistonLocationModifyEvent event) {
+    public void onPiston(BlockPistonLocationModifyEvent event) {
         final Block block = event.getBlock();
         final World blockWorld = block.getWorld();
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(blockWorld.getName());
