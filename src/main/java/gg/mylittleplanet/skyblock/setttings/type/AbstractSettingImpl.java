@@ -6,7 +6,8 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum AbstractSettingImpl {
-    BOOLEAN(Boolean.class);
+    BOOLEAN(Boolean.class),
+    ENUM(Enum.class);
 
     private final Class<?> clazz;
 }

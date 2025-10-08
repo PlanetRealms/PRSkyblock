@@ -55,7 +55,8 @@ public class RemotePlayerNetworkJoinListener implements EventSubscriber<RemotePl
         if (memberPlanet != null)
             involvingPlanets.add(memberPlanet);
 
-        Bukkit.getOnlinePlayers().stream()
+        // had concurrency issues, so copying to a new list first
+        List.copyOf(Bukkit.getOnlinePlayers()).stream()
                 .filter(member -> !member.getUniqueId().equals(playerId))
                 .filter(player -> involvingPlanets.contains(playerManager.getPlanetIdForPlayer(player.getUniqueId())))
                 .forEach(memberPlayer -> {

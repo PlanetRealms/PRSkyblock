@@ -15,9 +15,6 @@ import java.util.Objects;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-/**
- * Limits actions to within planet bounding boxes.
- */
 @MLPListener
 public class PlanetFireSpreadListener implements Listener {
 
@@ -31,7 +28,7 @@ public class PlanetFireSpreadListener implements Listener {
         if (planet == null) return;
 
         if (!planet.getRegionBox().contains(block.getX(), block.getY(), block.getZ())
-                || Objects.equals(planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.FIRE_SPREAD).getValue(), true)
+                || Objects.equals(planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.FIRE_SPREAD).getValue(), false)
         )
             event.setCancelled(true);
     }

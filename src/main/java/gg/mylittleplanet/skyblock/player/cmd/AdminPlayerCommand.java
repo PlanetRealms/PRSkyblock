@@ -68,7 +68,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
                                         final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                         if (planetMembers != null) {
-                                            planetManager.getPlanetMembers(targetId, false).forEach(memberId -> {
+                                            planetMembers.forEach(memberId -> {
                                                 final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
                                                 this.kickPlayer(sender, memberId, memberName);
                                             });
@@ -94,6 +94,9 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             }
 
                                             mlpPlayer.getHomes().clear();
+
+                                            // FIXME should also kick all player on the planet world on spawn
+                                            // FIXME and should properly shutdown the planet first
 
                                             playerManager.remove(targetId);
                                             planetManager.remove(targetId);
@@ -214,6 +217,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
     private boolean kickPlayer(CommandSender sender, UUID targetId, String targetName) {
         if (!playerManager.isOnline(targetId)) return true;
+
         if (Bukkit.getOnlinePlayers().isEmpty()) {
             sender.sendMessage(ColorUtils.color(
                     "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
