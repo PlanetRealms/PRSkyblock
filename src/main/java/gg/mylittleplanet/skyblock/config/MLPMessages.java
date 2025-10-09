@@ -262,7 +262,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_MONEY = new ConfigProperty<>("trade-summary-received-money");
     public static final ConfigProperty<String> TRADE_SUMMARY_GIVEN_MONEY = new ConfigProperty<>("trade-summary-given-money");
     public static final ConfigProperty<String> NO_SERVER_FOUND = new ConfigProperty<>("no-server-found");
+
     public static final ConfigProperty<String> SELL_GUI_SOLD = new ConfigProperty<>("sell-gui-sold");
     public static final ConfigProperty<String> SELL_GUI_NOTHING_TO_SELL = new ConfigProperty<>("sell-gui-nothing-to-sell");
-
+    public static final ConfigProperty<String> SELL_HAND_NO_VALUE = new ConfigProperty<>("sell-hand-no-value");
+    public static final ConfigProperty<String> SELL_HAND_SOLD = new ConfigProperty<>("sell-hand-sold");
+    public static final ConfigProperty<String> SELL_ALL_NO_VALUE = new ConfigProperty<>("sell-all-no-value");
+    public static final ConfigProperty<String> SELL_ALL_SOLD = new ConfigProperty<>("sell-all-sold");
 }
