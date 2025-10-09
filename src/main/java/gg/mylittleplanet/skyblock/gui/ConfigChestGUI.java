@@ -161,7 +161,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         );
         this.update();
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, time * 20L, ctx -> {
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, time, ctx -> {
             this.overridePane.removeItem(index);
             this.update();
         }));

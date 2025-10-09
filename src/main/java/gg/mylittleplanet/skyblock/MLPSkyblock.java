@@ -67,6 +67,8 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
@@ -172,6 +174,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlayerTPRequestManager playerTPRequestManager;
     private CustomCommandManager customCommandManager;
     private MeteorTypeManager meteorTypeManager;
+    private RemoteServerManager remoteServerManager;
 
     @Override
     public void onLoad() {
@@ -213,7 +216,9 @@ public final class MLPSkyblock extends JavaPlugin {
 
             CustomBlockData.registerListener(this);
 
-            remoteEventBus.post(new RemoteServerStartEvent());
+            final RemoteServerData remoteServerData = RemoteServerData.build();
+            remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
+
         }).exceptionally(throwable -> {
             ErrorLog.unexpectedError("Failed to initialize message queue", throwable);
             return null;
@@ -355,6 +360,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
+        this.remoteServerManager = new RemoteServerManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

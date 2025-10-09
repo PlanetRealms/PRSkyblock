@@ -39,6 +39,7 @@ public class AdminMLPCommand extends UsageCommandTree {
                             INSTANCE.getKitConfigManager().reload();
                             INSTANCE.getPlanetSpawnerTypeManager().reload(true);
                             INSTANCE.getMomentumBoosterManager().reload(true);
+                            INSTANCE.getMeteorTypeManager().reload(true);
 
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
                         })

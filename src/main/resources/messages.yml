@@ -294,5 +294,6 @@ spawner-click-info: "<yellow>This spawner has <stack> stacked mobs."
 trade-summary-received-money: "<green>+ $<amount>"
 trade-summary-given-money: "<red>- $<amount>"
 
+no-server-found: "<red>No server found to create a planet!"
 sell-gui-sold: "<green>Sold <item_count> items for total of $<total_worth>!"
 sell-gui-nothing-to-sell: "<red>Nothing to sell!"

@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player;
 
 import com.google.common.collect.Sets;
+import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
 import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
@@ -93,6 +94,7 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
     private int currentItemFilter;
     private @Nullable PlayerDeath lastDeathData = null;
+    private @Transient @Nullable String requestedPlanetCreation;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

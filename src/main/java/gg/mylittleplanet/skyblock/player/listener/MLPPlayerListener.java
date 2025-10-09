@@ -1,5 +1,10 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -90,6 +95,28 @@ public class MLPPlayerListener implements Listener {
             }
 
             remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, skinUrl, oldPlayerName));
+
+            final String requestedTemplate = mlpPlayer.getRequestedPlanetCreation();
+            if (requestedTemplate != null) {
+                final PlanetData newPlanetData = new PlanetData(player.getUniqueId(), requestedTemplate);
+
+                // will create the world and the planet instance
+                INSTANCE.getPlanetManager().createNewPlanetInstanceAsync(newPlanetData).thenAccept(planet -> {
+                    // something unexpected happened probably when creating the world
+                    if (planet == null) {
+                        ErrorLog.unexpectedError(player, "Error while creating new planet instance");
+                        return;
+                    }
+
+                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.get()));
+                    INSTANCE.getSounds().get("planet-creation-success").play(player);
+
+                    planet.joinPlayer(player, null);
+                }).exceptionally(throwable -> {
+                    ErrorLog.unexpectedError(player, "Error while creating new planet instance", throwable);
+                    return null;
+                });
+            }
         }));
     }
 

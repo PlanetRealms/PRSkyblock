@@ -1,0 +1,44 @@
+package gg.mylittleplanet.skyblock.server.remote.listener;
+
+import com.google.common.collect.BiMap;
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
+import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerUpdateDataEvent;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPRemoteListener(RemoteServerUpdateDataEvent.class)
+public class RemoteServerUpdateDataListener implements EventSubscriber<RemoteServerUpdateDataEvent> {
+
+    private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
+
+    @Override
+    public void onEvent(@NotNull RemoteServerUpdateDataEvent event) {
+        // First, handle the remote server data.
+        this.remoteServerManager.add(event.getInstanceId(), event.getRemoteServerData());
+
+        // Then, we handle planet data.
+        this.remotePlanetManager.add(event.getInstanceId(), event.getRemotePlanetDataSet());
+
+        // Handle the players now.
+        final BiMap<UUID, RemotePlayerData> playerIdToNameMap = event.getPlayerIdToDataMap();
+        playerIdToNameMap.forEach((playerId, data) -> {
+            this.playerManager.updateCachedDatabasePlayerName(playerId, data.getPlayerName(), null);
+            this.playerManager.addOnlinePlayer(event.getInstanceId(), data);
+        });
+
+        // Finally, handle TPA.
+        event.getPendingRequests().forEach(tpRequestManager::addTPRequest);
+    }
+}

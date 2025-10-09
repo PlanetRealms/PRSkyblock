@@ -40,6 +40,8 @@ public class MeteorSpawnTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
+        if (!MeteorConfig.METEOR_ENABLED.get()) return; // the task is still scheduled to not require a reload if they enable meteors
+
         if (this.nextMeteorTime == 0) {
             this.resetMeteorTime();
             this.meteorTypeManager.getRandomMeteor().spawnMeteorite(this.getRandomLocation());

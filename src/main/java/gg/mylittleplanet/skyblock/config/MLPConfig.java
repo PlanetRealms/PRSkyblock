@@ -13,6 +13,7 @@ public class MLPConfig extends ConfigPropertyClass {
     }
 
     public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>("server-id");
+    public static final ConfigProperty<Boolean> CAN_HOST_PLANETS = new ConfigProperty<>("can-host-planets");
 
     public static class MongoDB {
         public static final ConfigProperty<String> HOST = new ConfigProperty<>("mongodb.host");

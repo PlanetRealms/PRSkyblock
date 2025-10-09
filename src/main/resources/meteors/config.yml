@@ -1,3 +1,4 @@
+meteor-enabled: false
 meteor-world: "world"
 meteor-min-time: 30
 meteor-max-time: 300
