@@ -465,6 +465,9 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         if (owner == null) return false;
 
         final Mob mob = petInstance.getMob();
+
+        if (!mob.getWorld().equals(owner.getWorld())) return true; // Different worlds, need to follow
+
         final double distance = mob.getLocation().distance(owner.getLocation());
         return distance > MIN_DISTANCE || isMoving; // Continue until reaching minimum distance
     }

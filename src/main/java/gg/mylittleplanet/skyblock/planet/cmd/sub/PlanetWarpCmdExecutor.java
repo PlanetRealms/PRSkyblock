@@ -69,7 +69,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
             if (targetServer != null) {
                 final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
 
-                if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
+                if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())) {
                     sender.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
                             Placeholder.parsed("player", targetName)
@@ -88,7 +88,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
 
             // If the planet is not loaded on a remote server try to see if it's loaded on this server
             // If the planet is not even here it will load it from the database on this server
-            PLANET_MANAGER.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
+            PLANET_MANAGER.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planet -> {
                 if (planet == null) {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
                     sender.sendMessage(ColorUtils.color(
@@ -141,7 +141,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
         final PlanetData planetData = planet.getPlanetData();
 
         // planet home is not public
-        if (!Boolean.TRUE.equals(planetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
+        if (!Boolean.TRUE.equals(planetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())) {
             bukkitPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
                     Placeholder.parsed("planet_owner", targetName)

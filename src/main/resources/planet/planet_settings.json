@@ -1,5 +1,5 @@
 {
-  "PUBLIC_HOME": {
+  "PUBLIC_WARP": {
     "priority": 100,
     "states": {
       "true": {
@@ -31,6 +31,96 @@
             "<gray>Allows others to warp to the planet's home</gray>",
             "",
             "<white>Click to set to <green>PUBLIC</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "FIRE_SPREAD": {
+    "priority": 110,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.fire.ambient",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Fire Spread (<green>ENABLED</green>)</color>",
+          "lore": [
+            "<gray>Allows fire to spread on the planet</gray>",
+            "",
+            "<white>Click to set to <red>DISABLED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.fire.extinguish",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Fire Spread (<red>DISABLED</red>)</color>",
+          "lore": [
+            "<gray>Allows fire to spread on the planet</gray>",
+            "",
+            "<white>Click to set to <green>ENABLED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "PVP": {
+    "priority": 120,
+    "states": {
+      "DISABLED": {
+        "sound": {
+          "sound": "minecraft:block.note_block.bass",
+          "volume": 1.0,
+          "pitch": 0.5
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>PvP (<red>DISABLED</red>)</color>",
+          "lore": [
+            "<gray>Player vs Player combat on the planet</gray>",
+            "",
+            "<white>Click to set to <green>MEMBERS_ONLY</green></white>"
+          ]
+        }
+      },
+      "MEMBERS_ONLY": {
+        "sound": {
+          "sound": "minecraft:block.note_block.bass",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "YELLOW_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>PvP (<yellow>MEMBERS_ONLY</yellow>)</color>",
+          "lore": [
+            "<gray>Player vs Player combat on the planet</gray>",
+            "",
+            "<white>Click to set to <green>EVERYONE</green></white>"
+          ]
+        }
+      },
+      "EVERYONE": {
+        "sound": {
+          "sound": "minecraft:block.note_block.bass",
+          "volume": 1.0,
+          "pitch": 1.5
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>PvP (<green>EVERYONE</green>)</color>",
+          "lore": [
+            "<gray>Player vs Player combat on the planet</gray>",
+            "",
+            "<white>Click to set to <red>DISABLED</red></white>"
           ]
         }
       }
