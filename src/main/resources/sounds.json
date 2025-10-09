@@ -1063,5 +1063,25 @@
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "planet-pvp-mode-disabled-actionbar": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-pvp-mode-members-only-actionbar": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-pvp-mode-everyone-actionbar": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-pvp-just-enabled": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

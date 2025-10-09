@@ -129,6 +129,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW = new ConfigProperty<>("planet-pet-egg-cannot-break-block-below");
     public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_INVENTORY_FULL = new ConfigProperty<>("planet-pet-egg-pickup-inventory-full");
     public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_SUCCESS = new ConfigProperty<>("planet-pet-egg-pickup-success");
+    public static final ConfigProperty<String> PLANET_PVP_MODE_DISABLED_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-disabled-actionbar");
+    public static final ConfigProperty<String> PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-members-only-actionbar");
+    public static final ConfigProperty<String> PLANET_PVP_MODE_EVERYONE_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-everyone-actionbar");
+    public static final ConfigProperty<String> PLANET_PVP_JUST_ENABLED = new ConfigProperty<>("planet-pvp-just-enabled");
+
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");
     public static final ConfigProperty<String> PLAYER_PET_SLOT_REMOVE_FULL_INV = new ConfigProperty<>("player-pet-slot-remove-full-inv");
