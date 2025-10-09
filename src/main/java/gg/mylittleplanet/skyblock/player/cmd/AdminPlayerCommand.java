@@ -68,6 +68,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
                                         final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                         if (planetMembers != null) {
+                                            // FIXME members are not kicked and also don't have the planet removed from their data
                                             planetMembers.forEach(memberId -> {
                                                 final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
                                                 this.kickPlayer(sender, memberId, memberName);

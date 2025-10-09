@@ -122,9 +122,9 @@ planet-bank-deposit-cancelled: "<red>Deposit cancelled!"
 planet-bank-deposit-notify-members: "<green><player> has deposited $<amount> into the planet's bank! The planet's bank now has $<bank_balance>."
 planet-bank-limit-exceeded: "<red>Deposit failed! The planet's bank cannot exceed the limit of $<bank_limit>."
 
-planet-pvp-mode-disabled-actionbar: "<green>You are visiting <player_owner>"
-planet-pvp-mode-members-only-actionbar: "<green>You are visiting <player_owner>"
-planet-pvp-mode-everyone-actionbar: "<red>You are visiting <player_owner> - PvP is enabled!"
+planet-pvp-mode-disabled-actionbar: "<green>You are visiting <planet_owner>"
+planet-pvp-mode-members-only-actionbar: "<green>You are visiting <planet_owner>"
+planet-pvp-mode-everyone-actionbar: "<red>You are visiting <planet_owner> - PvP is enabled!"
 planet-pvp-just-enabled: "<red>PvP has just been enabled on this planet! Be careful!"
 
 planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
