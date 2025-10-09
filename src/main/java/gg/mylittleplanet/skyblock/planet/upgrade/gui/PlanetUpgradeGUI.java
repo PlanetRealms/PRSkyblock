@@ -4,11 +4,16 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
@@ -32,16 +37,16 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
-// FIXME upgrades have no fallback. What if on remote it fails??
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final EventBus<RemoteEvent> localEventBus = INSTANCE.getLocalEventBus();
 
     private final MLPPlayer player;
     private final Player bukkitPlayer;
@@ -128,21 +133,16 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                                         if (!upgradeResult) {
                                                             ErrorLog.unexpectedError(
                                                                     player,
-                                                                    "Unexpectedly failed to upgrade island size on a remote server"
+                                                                    "Unexpectedly failed to upgrade island size on a local server"
                                                             );
                                                             return;
                                                         }
-
-                                                        runInitiatorActionsAfterUpgradeSize(player, remotePlanetData);
-                                                        runMemberActionsAfterUpgradeSize(playerId, remotePlanetData);
                                                     })
                                     );
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetSize(clicker, targetServer, planetId);
-                        // if it's on remote we need to wait for a callback event and that's handled in the event listener
-                        // RemotePlanetPlayerUpgradeSizeHandledListener
+                        this.handleUpgrade(targetServer, PlanetUpgrade.SIZE);
                     }));
                 }
         );
@@ -189,11 +189,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetMemberLimit(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterMemberLimitUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterMemberLimitUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.MEMBER_LIMIT);
                     }));
                 }
         );
@@ -240,11 +236,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetBankLimit(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterBankLimitUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterBankLimitUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.BANK_LIMIT);
                     }));
                 }
         );
@@ -291,11 +283,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetCropsGrowthSpeed(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterCropsGrowthUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterCropsGrowthUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.CROPS_GROWTH_SPEED);
                     }));
                 }
         );
@@ -342,11 +330,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetGeneratorCooldown(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterGeneratorCooldownUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterGeneratorCooldownUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.GENERATOR_COOLDOWN);
                     }));
                 }
         );
@@ -393,11 +377,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             return;
                         }
 
-                        remotePlanetManager.upgradeRemotePlanetSpawnerTime(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterSpawnerTimeUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterSpawnerTimeUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.SPAWNER_TIME);
                     }));
                 }
         );
@@ -413,5 +393,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
             return false;
 
         return true;
+    }
+
+    private void handleUpgrade(String targetServer, PlanetUpgrade upgrade) {
+        final var event = new RemotePlanetPlayerUpgradeEvent(planetId, playerId, targetServer, upgrade);
+        localEventBus.post(event);
+        remoteEventBus.post(event);
     }
 }

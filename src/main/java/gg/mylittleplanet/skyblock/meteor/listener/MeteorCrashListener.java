@@ -16,6 +16,6 @@ public class MeteorCrashListener implements Listener {
         if (!MeteorPDC.INSTANCE.has(fallingBlock)) return;
 
         fallingBlock.getWorld().createExplosion(fallingBlock.getLocation(), 1, false, false);
-        // TODO add block tracker
+        // FIXME add block tracker
     }
 }

@@ -1,10 +1,11 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade.size;
+package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.size.RemotePlanetPlayerUpgradeSizeHandledEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeHandledEvent;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -15,22 +16,25 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgradeSize;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgradeSize;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
 
-@MLPRemoteListener(RemotePlanetPlayerUpgradeSizeHandledEvent.class)
-public class RemotePlanetPlayerUpgradeSizeHandledListener implements EventSubscriber<RemotePlanetPlayerUpgradeSizeHandledEvent> {
+@MLPRemoteListener(RemotePlanetPlayerUpgradeHandledEvent.class)
+public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber<RemotePlanetPlayerUpgradeHandledEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerUpgradeSizeHandledEvent event) {
+    public void onEvent(@NotNull RemotePlanetPlayerUpgradeHandledEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
+        final PlanetUpgrade upgrade = event.getUpgrade();
         final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
 
         if (!event.isUpgradeSuccessful()) {
-            ErrorLog.unexpectedError(playerId, "Unexpectedly failed to upgrade island size on a remote server");
+            ErrorLog.unexpectedError(
+                    playerId,
+                    "Unexpectedly failed to execute upgrade " + upgrade + " planet on a remote server"
+            );
             return;
         }
 
@@ -38,9 +42,9 @@ public class RemotePlanetPlayerUpgradeSizeHandledListener implements EventSubscr
         if (bukkitPlayer != null) {
             final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
-            runInitiatorActionsAfterUpgradeSize(mlpPlayer, remotePlanetData);
+            runInitiatorActionsAfterUpgrade(mlpPlayer, remotePlanetData, upgrade);
         }
 
-        runMemberActionsAfterUpgradeSize(playerId, remotePlanetData);
+        runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade);
     }
 }
