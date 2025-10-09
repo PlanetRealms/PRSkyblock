@@ -46,7 +46,6 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
                     final PlanetPVPMode pvpMode = ((PlanetPVPMode) planetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()
                     );
 
-                    // FIXME send msg to visitor on pvp mode change!
                     // FIXME make configurable
                     return switch (pvpMode) {
                         case DISABLED -> ColorUtils.color("<green>You are visiting " + ownerName);
@@ -55,8 +54,8 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
                                 ColorUtils.color("<green>You are visiting " + ownerName + " <red>(PvP Enabled)");
                     };
                 },
-                // FIXME remove action bar straight away!! not fade!
-                p -> p.getWorld().equals(world)
+                p -> p.getWorld().equals(world),
+                false
         );
     }
 
