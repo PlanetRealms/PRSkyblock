@@ -4,12 +4,15 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
+import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.experimental.UtilityClass;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumMap;
 import java.util.List;
 
 @UtilityClass
@@ -99,6 +102,9 @@ public class PlayerPetFactory {
         final PetImplConfig implConfig = MLPSkyblock.INSTANCE.getPetImplConfigManager().get(petId);
         if (implConfig == null) return null;
 
-        return new PlayerPet(petId, petType);
+        final EnumMap<PetSkinSlot, SelectedPetSkin> skins = ((EnumMap<PetSkinSlot, SelectedPetSkin>) PetItem.PDC.SKINS.get(itemMeta));
+        if (skins == null) return null;
+
+        return new PlayerPet(petId, petType, skins);
     }
 }

@@ -199,12 +199,8 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
             final HumanEntity clicker = event.getWhoClicked();
 
-            if (event.isShiftClick()) {
+            if (event.isRightClick()) {
                 this.removePetFromSlot(clicker, guiItem, pet, index);
-            } else if (event.isRightClick()) {
-                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlayerPetManageGUI(player, pet).show(clicker)
-                ));
             } else if (event.isLeftClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                     clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
@@ -249,14 +245,9 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
             event.setCancelled(true);
             final HumanEntity clicker = event.getWhoClicked();
 
-            if (event.isShiftClick()) {
+            if (event.isRightClick()) {
                 this.killSpawnedPet(petInstance, clicker);
                 this.removePetFromSlot(clicker, guiItem, pet, index);
-            } else if (event.isRightClick()) {
-                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlayerPetManageGUI(player, pet).show(clicker)
-                ));
-                sounds.get("pet-manage-gui-open").play(clicker);
             } else if (event.isLeftClick()) {
                 this.killSpawnedPet(petInstance, clicker);
 
@@ -275,7 +266,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     }
 
     private void removePetFromSlot(HumanEntity clicker, GuiItem guiItem, PlayerPet pet, int index) {
-        final ItemStack item = PetItem.getItem(pet.getTypeConfig());
+        final ItemStack item = PetItem.getItem(pet);
 
         if (!InvUtils.canFit(clicker.getInventory(), item)) {
             clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_FULL_INV.get()));

@@ -14,6 +14,7 @@ public record PetImplTypeConfig(
         @NotNull PetImplConfig implConfig,
         @NotNull String model,
         float chance,
+        // FIXME parse skin placeholders
         @NotNull ConfigItemBuilder item,
         @Nullable ConfigSound summonSound,
         @Nullable ConfigSound despawnSound
