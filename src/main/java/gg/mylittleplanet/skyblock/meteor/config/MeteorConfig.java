@@ -17,6 +17,7 @@ public class MeteorConfig extends ConfigPropertyClass {
         super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "meteors/config.yml")));
     }
 
+    public static final ConfigProperty<Boolean> METEOR_ENABLED = new ConfigProperty<>("meteor-enabled");
     public static final ConfigProperty<String> METEOR_WORLD = new ConfigProperty<>("meteor-world");
     public static final ConfigProperty<Integer> METEOR_MIN_TIME = new ConfigProperty<>("meteor-min-time");
     public static final ConfigProperty<Integer> METEOR_MAX_TIME = new ConfigProperty<>("meteor-max-time");

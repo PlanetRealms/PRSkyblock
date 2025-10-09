@@ -18,8 +18,9 @@ public class RemoteServerStopListener implements EventSubscriber<RemoteServerSto
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
 
     @Override
-    public void onEvent(@NotNull RemoteServerStopEvent event) throws Throwable {
+    public void onEvent(@NotNull RemoteServerStopEvent event)  {
         this.handleTradeCancel(event);
+        INSTANCE.getRemoteServerManager().remove(event.getInstanceId());
     }
 
     private void handleTradeCancel(RemoteServerStopEvent event) {

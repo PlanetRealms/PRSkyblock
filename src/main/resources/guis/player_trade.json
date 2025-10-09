@@ -60,14 +60,14 @@
     "local_money": {
       "slot": 1,
       "itemBuilder": {
-        "material": "EMPTY_MAP",
+        "material": "MAP",
         "display": "<gray>Your Money Offer: <money>"
       }
     },
     "remote_money": {
       "slot": 7,
       "itemBuilder": {
-        "material": "EMPTY_MAP",
+        "material": "MAP",
         "display": "<gray><player>'s Money Offer: <money>"
       }
     },

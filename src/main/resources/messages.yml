@@ -291,3 +291,5 @@ spawner-picked-up: "<green>Spawner picked up!"
 spawner-click-info: "<yellow>This spawner has <stack> stacked mobs."
 trade-summary-received-money: "<green>+ $<amount>"
 trade-summary-given-money: "<red>- $<amount>"
+
+no-server-found: "<red>No server found to create a planet!"

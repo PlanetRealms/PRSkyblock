@@ -254,4 +254,5 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> SPAWNER_CLICK_INFO = new ConfigProperty<>("spawner-click-info");
     public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_MONEY = new ConfigProperty<>("trade-summary-received-money");
     public static final ConfigProperty<String> TRADE_SUMMARY_GIVEN_MONEY = new ConfigProperty<>("trade-summary-given-money");
+    public static final ConfigProperty<String> NO_SERVER_FOUND = new ConfigProperty<>("no-server-found");
 }
