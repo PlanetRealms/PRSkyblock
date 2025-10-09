@@ -6,6 +6,7 @@ import gg.mylittleplanet.commons.data.SavingDataFilesMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUIConfig;
+import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import gg.mylittleplanet.skyblock.player.filter.gui.PlayerFilterGUIConfig;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeConfigGUI;
 import org.jetbrains.annotations.NotNull;
@@ -19,7 +20,7 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("player_homes.json", GUIConfig.class),
             Map.entry("home_manage.json", GUIConfig.class),
             Map.entry("planet_member_settings.json", GUIConfig.class),
-            Map.entry("planet_members.json", GUIConfig.class),
+            Map.entry("planet_members.json", PlanetMembersGUIConfig.class),
             Map.entry("player_vault_list.json", GUIConfig.class),
             Map.entry("planet_settings.json", GUIConfig.class),
             Map.entry("planet_upgrades.json", GUIConfig.class),
@@ -40,7 +41,9 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("auction_house.json", GUIConfig.class),
             Map.entry("auction_collection_bin.json", GUIConfig.class),
             Map.entry("auction_history.json", GUIConfig.class),
-            Map.entry("my_auction_items.json", GUIConfig.class)
+            Map.entry("my_auction_items.json", GUIConfig.class),
+            Map.entry("planet_bank.json", GUIConfig.class),
+            Map.entry("sell.json", GUIConfig.class)
     );
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

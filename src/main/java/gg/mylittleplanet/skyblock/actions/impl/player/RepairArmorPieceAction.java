@@ -54,7 +54,11 @@ public class RepairArmorPieceAction extends CustomAction<PlayerActionContext> {
 
         // Find the most damaged piece of armor.
         for (ItemStack item : armorContents) {
-            if (item == null || !repairableMaterials.contains(item.getType()) || !(item.getItemMeta() instanceof Damageable damageable))
+            if (item == null
+                    || !repairableMaterials.contains(item.getType())
+                    || item.getType().getMaxDurability() <= 0
+                    || !(item.getItemMeta() instanceof Damageable damageable)
+            )
                 continue; // Skip null or unrepairable items.
 
             final int itemDamage = damageable.getDamage();

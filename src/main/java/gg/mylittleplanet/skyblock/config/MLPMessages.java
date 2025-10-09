@@ -110,11 +110,13 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_TARGET = new ConfigProperty<>("planet-member-setting-changed-notify-target");
     public static final ConfigProperty<String> PLANET_MEMBER_LIMIT_REACHED = new ConfigProperty<>("planet-member-limit-reached");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOT_ENOUGH = new ConfigProperty<>("planet-bank-withdraw-not-enough");
+    public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_INVALID_AMOUNT = new ConfigProperty<>("planet-bank-withdraw-invalid-amount");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_PROMPT = new ConfigProperty<>("planet-bank-withdraw-prompt");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_SUCCESS = new ConfigProperty<>("planet-bank-withdraw-success");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_CANCELLED = new ConfigProperty<>("planet-bank-withdraw-cancelled");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOTIFY_MEMBERS = new ConfigProperty<>("planet-bank-withdraw-notify-members");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOT_ENOUGH = new ConfigProperty<>("planet-bank-deposit-not-enough");
+    public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_INVALID_AMOUNT = new ConfigProperty<>("planet-bank-deposit-invalid-amount");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_PROMPT = new ConfigProperty<>("planet-bank-deposit-prompt");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_SUCCESS = new ConfigProperty<>("planet-bank-deposit-success");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_CANCELLED = new ConfigProperty<>("planet-bank-deposit-cancelled");
@@ -255,4 +257,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_MONEY = new ConfigProperty<>("trade-summary-received-money");
     public static final ConfigProperty<String> TRADE_SUMMARY_GIVEN_MONEY = new ConfigProperty<>("trade-summary-given-money");
     public static final ConfigProperty<String> NO_SERVER_FOUND = new ConfigProperty<>("no-server-found");
+    public static final ConfigProperty<String> SELL_GUI_SOLD = new ConfigProperty<>("sell-gui-sold");
+    public static final ConfigProperty<String> SELL_GUI_NOTHING_TO_SELL = new ConfigProperty<>("sell-gui-nothing-to-sell");
+
 }

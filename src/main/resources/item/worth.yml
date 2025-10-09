@@ -1,0 +1,16 @@
+default-worth: 0
+lore:
+  - "<green>Worth: <bold>$<worth></bold> (total: <bold>$<total_worth></bold>)</green>"
+
+material-worth:
+  DIRT: 1
+  COBBLESTONE: 1
+
+nbt-worth:
+  mlptoolkit:test: 1000
+
+blacklist-material:
+  - BEDROCK
+
+blacklist-nbt:
+  - "mlptoolkit:IF-uuid"

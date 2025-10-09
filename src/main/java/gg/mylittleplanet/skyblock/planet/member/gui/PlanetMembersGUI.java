@@ -44,8 +44,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         super("planet_members");
 
         this.planetId = planetId;
-        final RemotePlanetData planetData = getPlanetData(planetId);
-        this.formatter = planetData.getPlanetConfig().membersGUI().dateFormat();
+        this.formatter = ((PlanetMembersGUIConfig) this.config).getDateFormat();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.membersPane = new OutlinePane(0, 2, 9, this.getRows());

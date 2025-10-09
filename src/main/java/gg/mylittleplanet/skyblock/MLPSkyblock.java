@@ -32,6 +32,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
+import gg.mylittleplanet.skyblock.item.worth.ItemWorthPacketListener;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
@@ -228,8 +229,12 @@ public final class MLPSkyblock extends JavaPlugin {
         new MLPPlaceholderHook().register();
 
         this.scheduleTasks();
+
+        new ItemWorthPacketListener();
     }
 
+    // FIXME server stopping need to send players over to another server
+    //   and make sure they get sent back to their planets if they were there
     @Override
     public void onDisable() {
         Bukkit.getServicesManager().unregister(Economy.class, economy);

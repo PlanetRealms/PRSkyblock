@@ -26,7 +26,8 @@ public class PlayerTeleportManager {
         this.remotePlayerManager = plugin.getRemotePlayerManager();
     }
 
-    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafely(@NotNull Player player, @NotNull LocationData locationData) {
+    // FIXME add option to not ignore public planet warp!
+    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafely(@NotNull Player player, @NotNull LocationData locationData, boolean sendMsgs) {
         final String worldName = locationData.worldName();
             // this need to make sure that either the planet is loaded (locally or remotely)
             // or needs to preload the planet here
@@ -44,8 +45,9 @@ public class PlayerTeleportManager {
                     remotePlayerManager.teleportToRemoteLocation(remoteServer, player, locationData);
                     return CompletableFuture.completedFuture(true);
                 } else {
+                    final Player initiator = sendMsgs ? player : null;
                     // need to load it here
-                    return planetManager.resolveLocalPlanetInstanceAsync(player, planetId)
+                    return planetManager.resolveLocalPlanetInstanceAsync(initiator, planetId)
                             .thenApply(planetInstance -> {
                                 if (planetInstance == null)
                                     return false;

@@ -354,6 +354,11 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "planet-bank-withdraw-invalid-amount": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-bank-withdraw-prompt": {
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
@@ -380,6 +385,11 @@
     "pitch": 1.2
   },
   "planet-bank-deposit-not-enough": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-bank-deposit-invalid-amount": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
@@ -518,6 +528,16 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "pet-egg-shake": {
+    "sound": "entity.parrot.fly",
+    "volume": 3,
+    "pitch": 0.01
+  },
+  "pet-egg-crack": {
+    "sound": "block.wool.hit",
+    "volume": 3,
+    "pitch": 0.5
   },
   "planet-generator-placed": {
     "sound": "minecraft:block.note_block.bell",
@@ -1028,5 +1048,20 @@
     "sound": "minecraft:entity.enderman.teleport",
     "volume": 0.9,
     "pitch": 1.4
+  },
+  "sell-gui-sold": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "sell-gui-nothing-to-sell": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "sell-gui-open": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
   }
 }

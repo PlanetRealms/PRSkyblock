@@ -11,6 +11,7 @@ import java.util.UUID;
  * This event is used to notify the remote server hosting the planet that a player has upgraded the size of the planet
  * so that it can handle it accordingly.
  */
+// FIXME upgrade events can be reduced to one event with an enum for the type of upgrade
 @Getter
 public class RemotePlanetPlayerUpgradeSizeEvent extends RemotePlanetPlayerEvent {
 

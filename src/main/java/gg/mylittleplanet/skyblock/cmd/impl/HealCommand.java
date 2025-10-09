@@ -6,21 +6,32 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPCommand
 public class HealCommand extends UsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
 
     public HealCommand() {
         super("heal");
 
         this.withPermission("mlp.command.heal")
                 .executesPlayer((sender, args) -> {
+                    if (this.cooldownManager.handleActionCooldown(sender, "cmd.heal"))
+                        return;
+
+                    final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.heal.cooldown", 0);
+                    this.cooldownManager.addActionCooldown(sender, "cmd.heal", cooldownMillis);
+
                     sender.setHealth(sender.getAttribute(Attribute.MAX_HEALTH).getValue());
 
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HEAL.get()));
