@@ -48,9 +48,7 @@ public class PlayerPlanetListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onPlayerSwitchWorld(PlayerTeleportEvent event) {
-        System.out.println("TELEPORT EVENT");
         if (event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
-        System.out.println("HANDLE EVENT");
 
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
@@ -63,7 +61,6 @@ public class PlayerPlanetListener implements Listener {
         // Player is leaving their planet
         if ( planetWorldManager.isPlanetWorld(planetId, fromWorld.getName())) {
             final PlanetInstance fromPlanet = planetManager.get(planetId);
-            System.out.println("LEAVE EVENT");
             new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, event.getFrom().clone()).callEvent();
         }
 
@@ -72,7 +69,6 @@ public class PlayerPlanetListener implements Listener {
         // Player is joining a planet
         if (planetWorldManager.isPlanetWorld(planetId, toWorld.getName())) {
             final PlanetInstance toPlanet = planetManager.get(planetId);
-            System.out.println("JOIN EVENT");
             new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
         }
     }
