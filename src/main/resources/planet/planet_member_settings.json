@@ -110,7 +110,7 @@
       }
     }
   },
-  "PLANET_WARP_VISIBILITY_TOGGLE": {
+  "PLANET_SETTINGS_MANAGE": {
     "priority": 4,
     "states": {
       "true": {
@@ -121,9 +121,9 @@
         },
         "item": {
           "material": "LIME_STAINED_GLASS_PANE",
-          "display": "<color:#ab5641>Toggle Warp Visibility (<green>ALLOWED</green>)</color>",
+          "display": "<color:#ab5641>Manage Planet Settings (<green>ALLOWED</green>)</color>",
           "lore": [
-            "<gray>Allows the member to toggle the planet warp visibility</gray>",
+            "<gray>Allows the member to manage planet settings</gray>",
             "",
             "<white>Click to set to <red>DENIED</red></white>"
           ]
@@ -137,9 +137,9 @@
         },
         "item": {
           "material": "RED_STAINED_GLASS_PANE",
-          "display": "<color:#ab5641>Toggle Warp Visibility (<red>DENIED</red>)</color>",
+          "display": "<color:#ab5641>Manage Planet Settings (<red>DENIED</red>)</color>",
           "lore": [
-            "<gray>Allows the member to toggle the planet warp visibility</gray>",
+            "<gray>Allows the member to manage planet settings</gray>",
             "",
             "<white>Click to set to <green>ALLOWED</green></white>"
           ]

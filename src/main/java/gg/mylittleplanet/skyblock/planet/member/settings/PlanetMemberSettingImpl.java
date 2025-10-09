@@ -14,7 +14,7 @@ public enum PlanetMemberSettingImpl {
     KICK_MEMBERS(() -> new BooleanSettings(false)),
     INVITE_MEMBERS(() -> new BooleanSettings(false)),
     ACCESS_PLANET_BANK(() -> new BooleanSettings(false)),
-    PLANET_WARP_VISIBILITY_TOGGLE(() -> new BooleanSettings(false)),
+    PLANET_SETTINGS_MANAGE(() -> new BooleanSettings(false)),
     PLANET_WARP_LOCATION_SET(() -> new BooleanSettings(false)),
     BREAK_BLOCKS(() -> new BooleanSettings(false)),
     PLACE_BLOCKS(() -> new BooleanSettings(false)),

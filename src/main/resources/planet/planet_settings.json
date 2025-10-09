@@ -88,7 +88,9 @@
           "lore": [
             "<gray>Player vs Player combat on the planet</gray>",
             "",
-            "<white>Click to set to <green>MEMBERS_ONLY</green></white>"
+            "<bold><red>DISABLED</red></bold>",
+            "<gray>MEMBERS_ONLY</gray>",
+            "<gray>EVERYONE</gray>"
           ]
         }
       },
@@ -104,7 +106,9 @@
           "lore": [
             "<gray>Player vs Player combat on the planet</gray>",
             "",
-            "<white>Click to set to <green>EVERYONE</green></white>"
+            "<gray>DISABLED</gray>",
+            "<bold><yellow>MEMBERS_ONLY</yellow></bold>",
+            "<gray>EVERYONE</gray>"
           ]
         }
       },
@@ -120,7 +124,9 @@
           "lore": [
             "<gray>Player vs Player combat on the planet</gray>",
             "",
-            "<white>Click to set to <red>DISABLED</red></white>"
+            "<gray>DISABLED</gray>",
+            "<gray>MEMBERS_ONLY</gray>",
+            "<bold><green>EVERYONE</green></bold>"
           ]
         }
       }

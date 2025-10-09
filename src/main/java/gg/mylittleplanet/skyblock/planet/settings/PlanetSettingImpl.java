@@ -16,19 +16,15 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public enum PlanetSettingImpl {
     PUBLIC_WARP(
-            PlanetMemberSettingImpl.PLANET_WARP_VISIBILITY_TOGGLE,
+            PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
             () -> new BooleanSettings(true)
-    ),
-    // FIXME implement
+    ), 
     FIRE_SPREAD(
-            // FIXME?
-            null,
+            PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
             () -> new BooleanSettings(true)
     ),
-    // FIXME implement
     PVP(
-            // FIXME?
-            null,
+            PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
             () -> new EnumSettings<>(PlanetPVPMode.DISABLED, PlanetPVPMode.class)
     );
 
