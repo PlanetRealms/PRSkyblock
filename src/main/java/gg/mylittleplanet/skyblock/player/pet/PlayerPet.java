@@ -12,7 +12,8 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity
 @Getter
@@ -21,12 +22,12 @@ import java.util.EnumMap;
 public class PlayerPet {
     private @NotNull String impl;
     private @NotNull String type;
-    private @NotNull EnumMap<@NotNull PetSkinSlot, @NotNull SelectedPetSkin> skins;
+    private @NotNull Map<@NotNull PetSkinSlot, @NotNull SelectedPetSkin> skins;
 
     public PlayerPet(@NotNull String impl, @NotNull String type) {
         this.impl = impl;
         this.type = type;
-        this.skins = new EnumMap<>(PetSkinSlot.class);
+        this.skins = new HashMap<>();
     }
 
     public @NotNull PetImplConfig getImplConfig() {

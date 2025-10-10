@@ -12,8 +12,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 @UtilityClass
 public class PlayerPetFactory {
@@ -102,7 +102,7 @@ public class PlayerPetFactory {
         final PetImplConfig implConfig = MLPSkyblock.INSTANCE.getPetImplConfigManager().get(petId);
         if (implConfig == null) return null;
 
-        final EnumMap<PetSkinSlot, SelectedPetSkin> skins = ((EnumMap<PetSkinSlot, SelectedPetSkin>) PetItem.PDC.SKINS.get(itemMeta));
+        final Map<PetSkinSlot, SelectedPetSkin> skins = ((Map<PetSkinSlot, SelectedPetSkin>) PetItem.PDC.SKINS.get(itemMeta));
         if (skins == null) return null;
 
         return new PlayerPet(petId, petType, skins);

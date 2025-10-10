@@ -180,12 +180,11 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 });
     }
 
+    // FIXME make correctly show lore and everything
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
-        final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_unspawned").itemBuilder().clone()
-                .setTypeFrom(typeBuilder)
-                .setCustomModel(typeBuilder.getCustomModel())
+                .setTypeFrom(PetItem.getItem(pet))
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                 )
@@ -225,13 +224,11 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         return guiItem;
     }
 
+    // FIXME make correctly show lore and everything
     private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
-        final PetImplTypeConfig typeConfig = pet.getTypeConfig();
-        final ConfigItemBuilder typeBuilder = typeConfig.item();
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_spawned").itemBuilder().clone()
-                .setTypeFrom(typeBuilder)
-                .setCustomModel(typeBuilder.getCustomModel())
+                .setTypeFrom(PetItem.getItem(pet))
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                 )
