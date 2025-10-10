@@ -21,7 +21,7 @@ import java.util.HashMap;
 public final class PlanetUpgrades {
     private final @NotNull HashMap<@NotNull PlanetUpgrade, @NotNull Integer> upgrades = new HashMap<>();
 
-    // should be embedded by morphia. FIXME TEST!
+    // should be embedded by morphia. FIXME TEST! will most likely need to be done postLoad manually
     private transient @NotNull PlanetData planetData;
 
     public int getUpgradeLevel(@NotNull PlanetUpgrade upgrade) {
