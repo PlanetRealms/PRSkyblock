@@ -20,6 +20,7 @@
         "material": "BARRIER",
         "display": "<pet_display>",
         "lore": [
+          "",
           "<gray>Left-Click to spawn the pet",
           "<gray>Right-Click to remove from this slot"
         ]
@@ -31,6 +32,7 @@
         "material": "BARRIER",
         "display": "<pet_display>",
         "lore": [
+          "",
           "<gray>Left-Click to despawn the pet",
           "<gray>Right-Click to remove from this slot"
         ]

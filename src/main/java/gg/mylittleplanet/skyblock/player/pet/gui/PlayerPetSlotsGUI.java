@@ -24,6 +24,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -31,8 +32,10 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -180,16 +183,21 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 });
     }
 
-    // FIXME make correctly show lore and everything
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
-        final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_unspawned").itemBuilder().clone()
-                .setTypeFrom(PetItem.getItem(pet))
+        final ItemStack petItem = PetItem.getItem(pet);
+        final ConfigItemBuilder itemBuilder = this.config.getItems().get("pet_unspawned").itemBuilder().clone();
+        final GuiItem guiItem = new GuiItem(itemBuilder
+                .setTypeFrom(petItem)
                 .setTagResolvers(
-                        Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+                        Stream.concat(
+                                Arrays.stream(PetItem.getSkinPlaceholders(pet)),
+                                Stream.of(Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName())))
+                        ).toArray(TagResolver[]::new)
                 )
                 .builder()
                 .hideFlags()
+                .prependLore(petItem.lore())
                 .build()
         );
 
@@ -224,17 +232,18 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         return guiItem;
     }
 
-    // FIXME make correctly show lore and everything
     private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
+        final ItemStack petItem = PetItem.getItem(pet);
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_spawned").itemBuilder().clone()
-                .setTypeFrom(PetItem.getItem(pet))
+                .setTypeFrom(petItem)
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                 )
                 .builder()
                 .addEnchantment(Enchantment.UNBREAKING, 1)
                 .hideFlags()
+                .prependLore(petItem.lore())
                 .build()
         );
 
