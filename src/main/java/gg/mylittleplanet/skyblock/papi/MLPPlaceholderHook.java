@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -70,7 +71,7 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
             if (planetData == null)
                 return "0";
 
-            final int currentLevel = planetData.getSizeUpgrade();
+            final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
             final int nextLevel = currentLevel + 1;
             final PlanetSizeUpgradeConfig sizeUpgrades = planetData.getPlanetConfig().upgrades().sizeUpgrades();
             if (nextLevel > sizeUpgrades.getMaxUpgrade())
@@ -109,14 +110,14 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "1";
-                final int currentLevel = planetData.getSizeUpgrade();
+                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
                 yield String.valueOf(currentLevel + 1);
             }
             case "planet_next_level" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "2";
-                final int currentLevel = planetData.getSizeUpgrade();
+                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
                 final int nextLevel = currentLevel + 1;
                 if (nextLevel > planetData.getPlanetConfig().upgrades().sizeUpgrades().getMaxUpgrade())
                     yield "MAX";
@@ -127,7 +128,7 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                 if (planetData == null)
                     yield "0";
 
-                final int currentLevel = planetData.getSizeUpgrade();
+                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
                 final int nextLevel = currentLevel + 1;
                 final PlanetSizeUpgradeConfig sizeUpgrades = planetData.getPlanetConfig().upgrades().sizeUpgrades();
                 if (nextLevel > sizeUpgrades.getMaxUpgrade())

@@ -1,8 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.spawners.type;
 
-import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgradeConfig;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
@@ -23,15 +21,8 @@ public record PlanetSpawnerType(@NotNull EntityType entityType,
                 .build();
     }
 
-    public int spawnCooldown(@NotNull PlanetData planetData) {
-        final int level = planetData.getSpawnerTimeUpgrade();
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
-        final PlanetSpawnerTimeUpgradeConfig upgradeConfig = planetConfig.upgrades().spawnerTimeUpgrades();
-
-        final float multiplier = level == 0 ?
-                upgradeConfig.getDefaultCooldownMultiplier() :
-                upgradeConfig.get(level).cooldownMultiplier();
-
+    public int getSpawnCooldown(@NotNull PlanetData planetData) {
+        final float multiplier = planetData.getUpgrades().getSpawnerTimeMultiplier();
         return (int) (this.spawnCooldown * multiplier);
     }
 }

@@ -5,6 +5,10 @@ public enum PlanetUpgrade {
     MEMBER_LIMIT,
     BANK_LIMIT,
     CROPS_GROWTH_SPEED,
+    // FIXME is this ever used??
     GENERATOR_COOLDOWN,
-    SPAWNER_TIME
+    // FIXME is this ever used??
+    SPAWNER_TIME,
+    // FIXME actually implement
+    FISHING_TIME
 }

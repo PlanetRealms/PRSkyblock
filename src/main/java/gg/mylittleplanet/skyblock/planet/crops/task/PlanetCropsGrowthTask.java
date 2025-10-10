@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.crops.task;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.CropData;
@@ -9,6 +8,7 @@ import gg.mylittleplanet.skyblock.planet.crops.CustomCrop;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCropGrowEvent;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
@@ -34,7 +34,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .interval((long) planetInstance.getPlanetData().getCropsGrowthTickSpeed())
+                .interval((long) planetInstance.getPlanetData().getUpgrades().getCropsGrowthTickSpeed())
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
     }
@@ -43,7 +43,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
     public void execute(@NotNull TaskContext taskContext) {
         final PlanetData planetData = planetInstance.getPlanetData();
         final PlanetConfig planetConfig = planetData.getPlanetConfig();
-        final float growthMultiplier = planetData.getCropsGrowthMultiplier();
+        final float growthMultiplier = planetData.getUpgrades().getCropsGrowthMultiplier();
 
         final Set<CustomCrop> crops = List.copyOf(planetData.getCrops()).stream()
                 .map(LocationData::toBukkitLocation)

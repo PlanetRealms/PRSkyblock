@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
@@ -23,12 +22,9 @@ import gg.mylittleplanet.skyblock.planet.remote.event.generator.RemotePlanetGene
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpdateEvent;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -69,12 +65,7 @@ public class PlanetData {
     private @NotNull PlanetPoints points;
     private @NotNull PlanetSettings settings;
     private long bankBalance;
-    private int sizeUpgrade;
-    private int bankLimitUpgrade;
-    private int memberLimitUpgrade;
-    private int cropsGrowthUpgrade;
-    private int generatorCooldownUpgrade;
-    private int spawnerTimeUpgrade;
+    private @NotNull PlanetUpgrades upgrades;
     private @NotNull HashSet<@NotNull Booster> boosters;
     private @NotNull HashSet<@NotNull LocationData> crops;
     private @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -96,12 +87,7 @@ public class PlanetData {
         this.points = new PlanetPoints();
         this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
-        this.sizeUpgrade = 0;
-        this.bankLimitUpgrade = 0;
-        this.memberLimitUpgrade = 0;
-        this.cropsGrowthUpgrade = 0;
-        this.generatorCooldownUpgrade = 0;
-        this.spawnerTimeUpgrade = 0;
+        this.upgrades = new PlanetUpgrades(this);
         this.boosters = new HashSet<>();
         this.crops = new HashSet<>();
         this.seasonalData = new HashMap<>();
@@ -130,11 +116,6 @@ public class PlanetData {
 
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
         points.addPoints(this, source, context);
-        this.postRemoteChange();
-    }
-
-    public void setSizeUpgrade(int sizeUpgrade) {
-        this.sizeUpgrade = sizeUpgrade;
         this.postRemoteChange();
     }
 
@@ -248,137 +229,6 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
-    public int getMemberLimit() {
-        final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
-
-        if (memberLimitUpgrade == 0)
-            // If no upgrades have been applied, return the default member size limit
-            return upgradeConfig.getDefaultMemberSize();
-
-        return upgradeConfig.get(memberLimitUpgrade).maxMembers();
-    }
-
-    public void setMemberLimitUpgrade(int memberLimitUpgrade) {
-        this.memberLimitUpgrade = memberLimitUpgrade;
-        this.postRemoteChange();
-    }
-
-    public void upgradeMemberLimit() {
-        final PlanetConfig config = this.getPlanetConfig();
-        final int nextUpgrade = this.getMemberLimitUpgrade() + 1;
-
-        if (nextUpgrade > config.upgrades().memberLimitUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError("Player tried to upgrade member limit but reached the maximum upgrade level. It should be checked before calling this method.");
-            return;
-        }
-
-        this.setMemberLimitUpgrade(nextUpgrade);
-    }
-
-    public long getBankLimit() {
-        final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetBankLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().bankLimitUpgrades();
-
-        if (bankLimitUpgrade == 0)
-            // If no upgrades have been applied, return the default bank limit
-            return upgradeConfig.getDefaultBankLimit();
-
-        return upgradeConfig.get(bankLimitUpgrade).bankLimit();
-    }
-
-    public void setBankLimitUpgrade(int bankLimitUpgrade) {
-        this.bankLimitUpgrade = bankLimitUpgrade;
-        this.postRemoteChange();
-    }
-
-    public void upgradeBankLimit() {
-        final PlanetConfig config = this.getPlanetConfig();
-        final int nextUpgrade = this.getBankLimitUpgrade() + 1;
-
-        if (nextUpgrade > config.upgrades().bankLimitUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError("Player tried to upgrade bank limit but reached the maximum upgrade level. It should be checked before calling this method.");
-            return;
-        }
-
-        this.setBankLimitUpgrade(nextUpgrade);
-    }
-
-    public int getCropsGrowthTickSpeed() {
-        final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
-
-        if (cropsGrowthUpgrade == 0)
-            // If no upgrades have been applied, return the default tick speed
-            return upgradeConfig.getDefaultTickSpeed();
-
-        return upgradeConfig.get(cropsGrowthUpgrade).tickSpeed();
-    }
-
-    public float getCropsGrowthMultiplier() {
-        final PlanetConfig planetConfig = this.getPlanetConfig();
-        final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
-
-        if (cropsGrowthUpgrade == 0)
-            // If no upgrades have been applied, return the default growth chance
-            return upgradeConfig.getDefaultGrowthMultiplier();
-
-        return upgradeConfig.get(cropsGrowthUpgrade).growthMultiplier();
-    }
-
-    public void setCropsGrowthUpgrade(int cropsGrowthUpgrade) {
-        this.cropsGrowthUpgrade = cropsGrowthUpgrade;
-
-        this.postRemoteChange();
-        new PlanetCropsGrowthUpdateEvent(this).callEvent();
-    }
-
-    public void upgradeCropsGrowthSpeed() {
-        final PlanetConfig config = this.getPlanetConfig();
-        final int nextUpgrade = this.getCropsGrowthUpgrade() + 1;
-
-        if (nextUpgrade > config.upgrades().cropsGrowthUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError("Player tried to upgrade crops growth speed but reached the maximum upgrade level. It should be checked before calling this method.");
-            return;
-        }
-
-        this.setCropsGrowthUpgrade(nextUpgrade);
-    }
-
-    public void setGeneratorCooldownUpgrade(int generatorCooldownUpgrade) {
-        this.generatorCooldownUpgrade = generatorCooldownUpgrade;
-        this.postRemoteChange();
-    }
-
-    public void upgradeGeneratorCooldown() {
-        final PlanetConfig config = this.getPlanetConfig();
-        final int nextUpgrade = this.getGeneratorCooldownUpgrade() + 1;
-
-        if (nextUpgrade > config.upgrades().generatorCooldownUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError("Player tried to upgrade generator cooldown reduction but reached the maximum upgrade level. It should be checked before calling this method.");
-            return;
-        }
-
-        this.setGeneratorCooldownUpgrade(nextUpgrade);
-    }
-
-    public void setSpawnerTimeUpgrade(int spawnerTimeUpgrade) {
-        this.spawnerTimeUpgrade = spawnerTimeUpgrade;
-        this.postRemoteChange();
-    }
-
-    public void upgradeSpawnerTimeUpgrade() {
-        final PlanetConfig config = this.getPlanetConfig();
-        final int nextUpgrade = this.getSpawnerTimeUpgrade() + 1;
-
-        if (nextUpgrade > config.upgrades().spawnerTimeUpgrades().getMaxUpgrade()) {
-            ErrorLog.unexpectedError("Player tried to upgrade spawner time reduction but reached the maximum upgrade level. It should be checked before calling this method.");
-            return;
-        }
-
-        this.setSpawnerTimeUpgrade(nextUpgrade);
-    }
-
     public void modifySlots(@NotNull RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
         switch (operation) {
             case ADD -> this.oreGeneratorSlots += slots;
@@ -413,6 +263,7 @@ public class PlanetData {
         return planetId.equals(that.planetId);
     }
 
+    @SuppressWarnings("ConstantValue")
     public void postRemoteChange() {
         // Check if the data is valid - this can be null if it's used as part of a projection
         if (this.templateName == null) return;

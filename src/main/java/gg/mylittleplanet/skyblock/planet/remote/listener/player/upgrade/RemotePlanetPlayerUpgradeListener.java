@@ -35,34 +35,18 @@ public class RemotePlanetPlayerUpgradeListener implements EventSubscriber<Remote
                             return;
                         }
                         final PlanetData planetData = planetInstance.getPlanetData();
-                        switch (upgrade) {
-                            case SIZE -> planetInstance.upgradeIslandSizeAsync(playerId).thenAccept(upgradeResult ->
+
+                        if (upgrade == PlanetUpgrade.SIZE) {
+                            planetInstance.upgradeIslandSizeAsync(playerId).thenAccept(upgradeResult ->
                                             this.callCallbackEvent(event, upgradeResult)
                                     )
                                     .exceptionally(ex -> {
                                         this.callCallbackEvent(event, false);
                                         return null;
                                     });
-                            case BANK_LIMIT -> {
-                                planetData.upgradeBankLimit();
-                                this.callCallbackEvent(event, true);
-                            }
-                            case MEMBER_LIMIT -> {
-                                planetData.upgradeMemberLimit();
-                                this.callCallbackEvent(event, true);
-                            }
-                            case SPAWNER_TIME -> {
-                                planetData.upgradeSpawnerTimeUpgrade();
-                                this.callCallbackEvent(event, true);
-                            }
-                            case CROPS_GROWTH_SPEED -> {
-                                planetData.upgradeCropsGrowthSpeed();
-                                this.callCallbackEvent(event, true);
-                            }
-                            case GENERATOR_COOLDOWN -> {
-                                planetData.upgradeGeneratorCooldown();
-                                this.callCallbackEvent(event, true);
-                            }
+                        } else {
+                            final boolean result = planetData.getUpgrades().upgrade(upgrade);
+                            this.callCallbackEvent(event, result);
                         }
                     }
             );

@@ -93,11 +93,12 @@ public class PlanetJoinCmdExecutor implements PlayerCommandExecutor {
             // If the planet is loaded on a remote server, accept the invite there
             if (targetServer != null) {
                 final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
+                final int memberLimit = remotePlanetData.getUpgrades().getMemberLimit();
 
-                if (remotePlanetData.getMemberLimit() <= remotePlanetData.getMembers().size()) {
+                if (memberLimit <= remotePlanetData.getMembers().size()) {
                     sender.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_MEMBER_LIMIT_REACHED.get(),
-                            Placeholder.parsed("limit", String.valueOf(remotePlanetData.getMemberLimit()))
+                            Placeholder.parsed("limit", String.valueOf(memberLimit))
                     ));
                     SOUNDS.get("planet-member-limit-reached").play(sender);
                     return;
@@ -123,10 +124,11 @@ public class PlanetJoinCmdExecutor implements PlayerCommandExecutor {
                 return;
             }
 
-            if (planetData.getMemberLimit() <= planetData.getMembers().size()) {
+            final int memberLimit = planetData.getUpgrades().getMemberLimit();
+            if (memberLimit <= planetData.getMembers().size()) {
                 sender.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_MEMBER_LIMIT_REACHED.get(),
-                        Placeholder.parsed("limit", String.valueOf(planetData.getMemberLimit()))
+                        Placeholder.parsed("limit", String.valueOf(memberLimit))
                 ));
                 SOUNDS.get("planet-member-limit-reached").play(sender);
                 return;
