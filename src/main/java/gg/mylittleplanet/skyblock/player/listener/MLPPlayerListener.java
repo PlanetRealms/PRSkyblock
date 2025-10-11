@@ -1,9 +1,5 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
-import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
@@ -20,7 +16,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -34,7 +29,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URL;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -74,7 +68,7 @@ public class MLPPlayerListener implements Listener {
             mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(player.getLocation()));
 
             final UUID playerPlanetId = playerManager.getPlanetIdForPlayer(playerId);
-            final CompletableFuture<Boolean> planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
+            //final CompletableFuture<Boolean> planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
 
             new MLPPlayerJoinEvent(mlpPlayer).callEvent();
             mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
@@ -88,35 +82,13 @@ public class MLPPlayerListener implements Listener {
                 final MLPPlayer finalMlpPlayer = mlpPlayer;
                 // FIXME this has issue. When you try to switch to another server while on some planet (game1 to game2)
                 //  it moves you back to game1 to the planet
-                planetLoad.thenAccept(result -> this.teleportToLastLoc(finalMlpPlayer, previousLocation));
+                //planetLoad.thenAccept(result -> this.teleportToLastLoc(finalMlpPlayer, previousLocation));
 
                 // FIXME is this called really at the right time?
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
             }
 
             remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, skinUrl, oldPlayerName));
-
-            final String requestedTemplate = mlpPlayer.getRequestedPlanetCreation();
-            if (requestedTemplate != null) {
-                final PlanetData newPlanetData = new PlanetData(player.getUniqueId(), requestedTemplate);
-
-                // will create the world and the planet instance
-                INSTANCE.getPlanetManager().createNewPlanetInstanceAsync(newPlanetData).thenAccept(planet -> {
-                    // something unexpected happened probably when creating the world
-                    if (planet == null) {
-                        ErrorLog.unexpectedError(player, "Error while creating new planet instance");
-                        return;
-                    }
-
-                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.get()));
-                    INSTANCE.getSounds().get("planet-creation-success").play(player);
-
-                    planet.joinPlayer(player, null);
-                }).exceptionally(throwable -> {
-                    ErrorLog.unexpectedError(player, "Error while creating new planet instance", throwable);
-                    return null;
-                });
-            }
         }));
     }
 

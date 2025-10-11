@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -125,7 +126,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * Can also complete with an exception if an error occurs during loading.
      */
     public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID planetId) {
-        if (this.has(planetId)) return CompletableFuture.completedFuture(false);
+        if (!MLPConfig.CAN_HOST_PLANETS.get() || this.has(planetId)) return CompletableFuture.completedFuture(false);
 
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);

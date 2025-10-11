@@ -4,9 +4,13 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardRemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
@@ -21,6 +25,8 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -29,6 +35,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -42,6 +49,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
+    private final ForwardRemotePlanetManager forwardRemotePlanetManager = INSTANCE.getForwardRemotePlanetManager();
 
     private final MLPPlayer player;
     private final Player bukkitPlayer;
@@ -121,6 +130,20 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is not loaded remotely, so we can normally handle it here
                         if (targetServer == null) {
+                            if (!MLPConfig.CAN_HOST_PLANETS.get()) { // host mode is disabled
+                                final Optional<RemoteServerData> server = this.remoteServerManager.findHostModeServer();
+                                if (server.isEmpty()) {
+                                    clicker.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
+                                    return;
+                                }
+
+                                final String serverId = server.get().serverId();
+                                this.forwardRemotePlanetManager.forwardPlanetLoad(serverId, planetId)
+                                        .thenAccept(remotePlanetData ->
+                                                this.remotePlanetManager.upgradeRemotePlanetSize(clicker, serverId, planetId));
+                                return;
+                            }
+
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.upgradeIslandSizeAsync(playerId)
@@ -182,6 +205,24 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is not loaded remotely, so we can normally handle it here
                         if (targetServer == null) {
+                            if (!MLPConfig.CAN_HOST_PLANETS.get()) { // host mode is disabled
+                                final Optional<RemoteServerData> server = this.remoteServerManager.findHostModeServer();
+                                if (server.isEmpty()) {
+                                    bukkitPlayer.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
+                                    return;
+                                }
+
+                                final String serverId = server.get().serverId();
+                                this.forwardRemotePlanetManager.forwardPlanetLoad(serverId, planetId)
+                                        .thenAccept(remotePlanetData -> {
+                                            this.remotePlanetManager.upgradeRemotePlanetMemberLimit(bukkitPlayer, serverId, planetId);
+
+                                            runInitiatorActionsAfterMemberLimitUpgrade(player, remotePlanetData);
+                                            runMemberActionsAfterMemberLimitUpgrade(playerId, remotePlanetData);
+                                        });
+                                return;
+                            }
+
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeMemberLimit()
@@ -233,6 +274,24 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is not loaded remotely, so we can normally handle it here
                         if (targetServer == null) {
+                            if (!MLPConfig.CAN_HOST_PLANETS.get()) { // host mode is disabled
+                                final Optional<RemoteServerData> server = this.remoteServerManager.findHostModeServer();
+                                if (server.isEmpty()) {
+                                    bukkitPlayer.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
+                                    return;
+                                }
+
+                                final String serverId = server.get().serverId();
+                                this.forwardRemotePlanetManager.forwardPlanetLoad(serverId, planetId)
+                                        .thenAccept(remotePlanetData -> {
+                                            remotePlanetManager.upgradeRemotePlanetBankLimit(bukkitPlayer, serverId, planetId);
+
+                                            runInitiatorActionsAfterBankLimitUpgrade(player, remotePlanetData);
+                                            runMemberActionsAfterBankLimitUpgrade(playerId, remotePlanetData);
+                                        });
+                                return;
+                            }
+
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeBankLimit()
@@ -284,6 +343,24 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is not loaded remotely, so we can normally handle it here
                         if (targetServer == null) {
+                            if (!MLPConfig.CAN_HOST_PLANETS.get()) { // host mode is disabled
+                                final Optional<RemoteServerData> server = this.remoteServerManager.findHostModeServer();
+                                if (server.isEmpty()) {
+                                    bukkitPlayer.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
+                                    return;
+                                }
+
+                                final String serverId = server.get().serverId();
+                                this.forwardRemotePlanetManager.forwardPlanetLoad(serverId, planetId)
+                                        .thenAccept(remotePlanetData -> {
+                                            remotePlanetManager.upgradeRemotePlanetCropsGrowthSpeed(bukkitPlayer, serverId, planetId);
+
+                                            runInitiatorActionsAfterCropsGrowthUpgrade(player, remotePlanetData);
+                                            runMemberActionsAfterCropsGrowthUpgrade(playerId, remotePlanetData);
+                                        });
+                                return;
+                            }
+
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeCropsGrowthSpeed()
@@ -335,6 +412,24 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is loaded here, so we can normally handle it
                         if (targetServer == null) {
+                            if (!MLPConfig.CAN_HOST_PLANETS.get()) { // host mode is disabled
+                                final Optional<RemoteServerData> server = this.remoteServerManager.findHostModeServer();
+                                if (server.isEmpty()) {
+                                    bukkitPlayer.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
+                                    return;
+                                }
+
+                                final String serverId = server.get().serverId();
+                                this.forwardRemotePlanetManager.forwardPlanetLoad(serverId, planetId)
+                                        .thenAccept(remotePlanetData -> {
+                                            remotePlanetManager.upgradeRemotePlanetGeneratorCooldown(bukkitPlayer, serverId, planetId);
+
+                                            runInitiatorActionsAfterGeneratorCooldownUpgrade(player, remotePlanetData);
+                                            runMemberActionsAfterGeneratorCooldownUpgrade(playerId, remotePlanetData);
+                                        });
+                                return;
+                            }
+
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeGeneratorCooldown()
@@ -386,6 +481,24 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         // planet is not loaded remotely, so we can normally handle it here
                         if (targetServer == null) {
+                            if (!MLPConfig.CAN_HOST_PLANETS.get()) { // host mode is disabled
+                                final Optional<RemoteServerData> server = this.remoteServerManager.findHostModeServer();
+                                if (server.isEmpty()) {
+                                    bukkitPlayer.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
+                                    return;
+                                }
+
+                                final String serverId = server.get().serverId();
+                                this.forwardRemotePlanetManager.forwardPlanetLoad(serverId, planetId)
+                                        .thenAccept(remotePlanetData -> {
+                                            remotePlanetManager.upgradeRemotePlanetSpawnerTime(bukkitPlayer, serverId, planetId);
+
+                                            runInitiatorActionsAfterSpawnerTimeUpgrade(player, remotePlanetData);
+                                            runMemberActionsAfterSpawnerTimeUpgrade(playerId, remotePlanetData);
+                                        });
+                                return;
+                            }
+
                             planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
                                     .thenAccept(planetInstance ->
                                             planetInstance.getPlanetData().upgradeSpawnerTimeUpgrade()
