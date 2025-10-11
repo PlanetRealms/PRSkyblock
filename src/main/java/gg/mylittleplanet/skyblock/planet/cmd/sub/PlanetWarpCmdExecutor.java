@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -15,6 +16,9 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.skyblock.player.remote.forwarded.ForwardedPlayerAction;
+import gg.mylittleplanet.skyblock.player.remote.forwarded.impl.ForwardedPlanetWarpAction;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -35,6 +39,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
+    private static final RemoteServerManager SERVER_MANAGER = INSTANCE.getRemoteServerManager();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
 
     @Override
@@ -62,7 +67,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
                 return;
             }
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(targetPlayerId);
-
+            
             final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
 
             // If the planet is loaded on a remote server, warp to it there
@@ -83,6 +88,12 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
                         remotePlanetData.getMembersUUIDs(true),
                         sender.getUniqueId()
                 );
+                return;
+            }
+
+            if (!MLPConfig.CAN_HOST_PLANETS.get()) {
+                final ForwardedPlayerAction action = new ForwardedPlanetWarpAction(targetName, planetId);
+                SERVER_MANAGER.forwardPlayerAction(sender, action);
                 return;
             }
 

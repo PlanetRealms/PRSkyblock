@@ -12,14 +12,13 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.player.remote.forwarded.impl.ForwardedCreatePlanetAction;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -41,7 +40,7 @@ public class PlanetCreateCmdExecutor implements PlayerCommandExecutor {
         final UUID playerId = sender.getUniqueId();
 
         final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(playerId);
-        if (mlpPlayer.getRequestedPlanetCreation() != null) return;
+        if (mlpPlayer.getForwardedPlayerAction() != null) return;
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-create", 2500))
             return;
@@ -56,18 +55,8 @@ public class PlanetCreateCmdExecutor implements PlayerCommandExecutor {
             }
 
             if (!MLPConfig.CAN_HOST_PLANETS.get()) {
-                final Optional<RemoteServerData> server = SERVER_MANAGER.getValues()
-                        .stream()
-                        .filter(RemoteServerData::hostMode)
-                        .findAny();
-                if (server.isEmpty()) {
-                    sender.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
-                    return;
-                }
-
-                mlpPlayer.setRequestedPlanetCreation(template); // sets the requested template
-
-                INSTANCE.getPluginMessagingChannel().sendToServer(sender, server.get().serverId());
+                final ForwardedCreatePlanetAction action = new ForwardedCreatePlanetAction(template);
+                SERVER_MANAGER.forwardPlayerAction(sender, action);
                 return;
             }
 

@@ -92,28 +92,6 @@ public class MLPPlayerListener implements Listener {
             }
 
             remoteEventBus.post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, skinUrl, oldPlayerName));
-
-            final String requestedTemplate = mlpPlayer.getRequestedPlanetCreation();
-            if (requestedTemplate != null) {
-                final PlanetData newPlanetData = new PlanetData(player.getUniqueId(), requestedTemplate);
-
-                // will create the world and the planet instance
-                INSTANCE.getPlanetManager().createNewPlanetInstanceAsync(newPlanetData).thenAccept(planet -> {
-                    // something unexpected happened probably when creating the world
-                    if (planet == null) {
-                        ErrorLog.unexpectedError(player, "Error while creating new planet instance");
-                        return;
-                    }
-
-                    player.sendMessage(ColorUtils.color(MLPMessages.PLANET_CREATION_SUCCESS.get()));
-                    INSTANCE.getSounds().get("planet-creation-success").play(player);
-
-                    planet.joinPlayer(player, null);
-                }).exceptionally(throwable -> {
-                    ErrorLog.unexpectedError(player, "Error while creating new planet instance", throwable);
-                    return null;
-                });
-            }
         }));
     }
 
