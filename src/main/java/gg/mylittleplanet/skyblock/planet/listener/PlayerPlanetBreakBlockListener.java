@@ -137,6 +137,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                 PlanetMemberSettingImpl.BREAK_BLOCKS
         )) {
             event.setCancelled(true);
+            return false;
         }
 
         return true;
