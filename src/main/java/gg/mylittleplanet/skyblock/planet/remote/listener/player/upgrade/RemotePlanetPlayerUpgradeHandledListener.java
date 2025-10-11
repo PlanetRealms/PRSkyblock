@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeHandledEvent;
@@ -23,7 +22,6 @@ import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.ru
 @MLPRemoteListener(RemotePlanetPlayerUpgradeHandledEvent.class)
 public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber<RemotePlanetPlayerUpgradeHandledEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
@@ -31,7 +29,6 @@ public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getUpgrade();
-        System.out.println("UPGRADE HANDLED EVENT TARGET = " + event.getRemoteServer() + " | CURRENT = " + INSTANCE.getServerId());
 
         if (!event.isUpgradeSuccessful()) {
             ErrorLog.unexpectedError(
@@ -41,9 +38,7 @@ public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber
             return;
         }
 
-        final RemotePlanetData remotePlanetData = event.getRemoteServer().equals(INSTANCE.getServerId())
-                ? RemotePlanetData.of(planetDataManager.getFromCache(planetId))
-                : remotePlanetManager.getPlanetDataByPlanetId(event.getRemoteServer(), planetId);
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
 
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
         if (bukkitPlayer != null) {

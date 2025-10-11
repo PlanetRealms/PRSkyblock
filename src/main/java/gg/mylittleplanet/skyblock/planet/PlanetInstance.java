@@ -203,6 +203,9 @@ public class PlanetInstance {
 
             final boolean result = planetData.getUpgrades().upgrade(PlanetUpgrade.SIZE);
             this.setRegionBox();
+
+            planetData.postRemoteChange();
+
             future.complete(result);
         }));
 

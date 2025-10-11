@@ -89,6 +89,7 @@ public class PlayerPlanetListener implements Listener {
             this.teleportToSpawn(player);
 
             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+            // FIXME should really be ran??
             new PlayerPlanetDiedEvent(planet, mlpPlayer).callEvent();
         }
     }

@@ -14,7 +14,7 @@
       "",
       "<gray>Cost: <requirement_3>",
       "",
-      "<gray>Progress: <yellow><requirements_progress:1,2,3>%",
+      "<gray>Progress: <yellow><requirements_progress:1,2>%",
       "",
       "<gray>Click to purchase this upgrade"
     ]
@@ -24,7 +24,7 @@
     {
       "type": "PLANET_SKILL_SUBTYPE_POINTS",
       "source": "ENTITY_KILLS",
-      "subTypes": ["COWS"],
+      "subTypes": ["COW"],
       "dataType": "COUNT",
       "amount": 10,
       "metDescription": "<green>✔ Kill 10 Cows",

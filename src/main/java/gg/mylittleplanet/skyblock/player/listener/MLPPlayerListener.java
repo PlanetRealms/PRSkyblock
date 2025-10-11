@@ -173,6 +173,7 @@ public class MLPPlayerListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    // FIXME is this ran on world change? Teleport?
     private void onPlayerMove(PlayerMoveEvent event) {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
         if (mlpPlayer == null) return;

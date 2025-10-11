@@ -59,8 +59,8 @@
       "defaultMinWaitTicks": 40,
       "defaultMaxWaitTicks": 100,
       "map": {
-        "1": "/planet/template_world/upgrades/fishing_time/upgrade1.json",
-        "2": "/planet/template_world/upgrades/fishing_time/upgrade2.json"
+        "1": "/planet/template_world/upgrades/fishing/upgrade1.json",
+        "2": "/planet/template_world/upgrades/fishing/upgrade2.json"
       }
     }
   },
