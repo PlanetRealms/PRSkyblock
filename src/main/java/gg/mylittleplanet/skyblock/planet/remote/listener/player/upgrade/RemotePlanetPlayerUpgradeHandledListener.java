@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeHandledEvent;
@@ -16,11 +17,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgrade;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
 
 @MLPRemoteListener(RemotePlanetPlayerUpgradeHandledEvent.class)
 public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber<RemotePlanetPlayerUpgradeHandledEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
@@ -28,7 +31,9 @@ public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getUpgrade();
-        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+        final RemotePlanetData remotePlanetData = event.getRemoteServer().equals(INSTANCE.getServerId())
+                ? RemotePlanetData.of(planetDataManager.getFromCache(planetId))
+                : remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
 
         if (!event.isUpgradeSuccessful()) {
             ErrorLog.unexpectedError(
@@ -41,6 +46,7 @@ public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
         if (bukkitPlayer != null) {
             final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
+
 
             runInitiatorActionsAfterUpgrade(mlpPlayer, remotePlanetData, upgrade);
         }

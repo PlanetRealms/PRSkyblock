@@ -154,6 +154,7 @@ public class PlanetData {
 
     /**
      * Adds items to the binned items list with an expiration time based on the planet's bin configuration.
+     *
      * @param itemStacks The item stacks to add to the bin.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      * @see #addItemsToBin(BinnedItem...)
@@ -175,6 +176,7 @@ public class PlanetData {
      * Adds items to the binned items list, ensuring that the total number of items does not exceed the maximum limit.
      * If adding the new items would exceed the limit, the oldest items are removed first.
      * This method is synchronized to ensure thread safety when accessing the binned items list.
+     *
      * @param items The items to add to the bin.
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
@@ -200,6 +202,7 @@ public class PlanetData {
     /**
      * Removes expired items from the binned items list.
      * This method is synchronized to ensure thread safety when accessing the binned items list.
+     *
      * @implNote Should be run asynchronously to avoid blocking the main thread.
      */
     public void filterBinnedItems() {
@@ -241,6 +244,10 @@ public class PlanetData {
     void postPlanetLoad() {
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
             this.setPurchasedPointsToday(0);
+
+        // if this is a projection, upgrades can be null
+        if (this.upgrades != null)
+            this.upgrades.setPlanetData(this);
     }
 
     public void purchasePoint(int points) {

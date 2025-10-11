@@ -174,7 +174,7 @@ public class PlanetInstance {
             return CompletableFuture.completedFuture(false);
         }
 
-        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade + 1);
 
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {

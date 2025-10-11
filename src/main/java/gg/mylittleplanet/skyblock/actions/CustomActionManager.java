@@ -9,6 +9,9 @@ import gg.mylittleplanet.skyblock.actions.impl.planet.PlanetBankModifyAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.CommandAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.PlayerAttributeAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.RepairArmorPieceAction;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -20,6 +23,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class CustomActionManager extends DataMapManager<String, CustomAction<? extends ActionContext>> {
     private final Logger logger = INSTANCE.getLogger();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public CustomActionManager() {
         super(new HashMap<>(Map.of(
@@ -37,6 +41,12 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
     public <T extends ActionContext> void runAction(@NotNull T actionContext,
                                                     @NotNull List<@NotNull String> actions,
                                                     @NotNull Map<@NotNull String, @NotNull String> runTimePlaceholders) {
+        // only support sync actions for now
+        if (!Bukkit.isPrimaryThread()) {
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> this.runAction(actionContext, actions, runTimePlaceholders)));
+            return;
+        }
+
         actionContext.addPlaceholders(runTimePlaceholders);
         for (String actionString : actions) {
             final String actionId = actionString.substring(0, actionString.indexOf(":"));

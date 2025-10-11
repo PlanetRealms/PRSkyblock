@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUp
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +22,8 @@ import java.util.HashMap;
 public final class PlanetUpgrades {
     private final @NotNull HashMap<@NotNull PlanetUpgrade, @NotNull Integer> upgrades = new HashMap<>();
 
-    // should be embedded by morphia. FIXME TEST! will most likely need to be done postLoad manually
+    // is set on post load in PlanetData
+    @Setter
     private transient @NotNull PlanetData planetData;
 
     public int getUpgradeLevel(@NotNull PlanetUpgrade upgrade) {
