@@ -87,7 +87,7 @@ public class PlanetData {
         this.points = new PlanetPoints();
         this.settings = new PlanetSettings(new HashMap<>());
         this.bankBalance = 0;
-        this.upgrades = new PlanetUpgrades(this);
+        this.upgrades = new PlanetUpgrades(templateName);
         this.boosters = new HashSet<>();
         this.crops = new HashSet<>();
         this.seasonalData = new HashMap<>();
@@ -246,8 +246,8 @@ public class PlanetData {
             this.setPurchasedPointsToday(0);
 
         // if this is a projection, upgrades can be null
-        if (this.upgrades != null)
-            this.upgrades.setPlanetData(this);
+        if (this.templateName != null)
+            this.upgrades.setTemplateName(templateName);
     }
 
     public void purchasePoint(int points) {

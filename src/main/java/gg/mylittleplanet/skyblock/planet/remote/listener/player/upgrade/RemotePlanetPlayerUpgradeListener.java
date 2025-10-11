@@ -28,6 +28,7 @@ public class RemotePlanetPlayerUpgradeListener implements EventSubscriber<Remote
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getPlanetUpgrade();
 
+        System.out.println("UPGRADE EVENT TARGET = " + event.getRemoteServer() + " | CURRENT = " + INSTANCE.getServerId());
         if (event.getRemoteServer().equals(INSTANCE.getServerId())) {
             planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance -> {
                         if (planetInstance == null) {

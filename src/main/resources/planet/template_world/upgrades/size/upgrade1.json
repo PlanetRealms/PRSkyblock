@@ -11,21 +11,20 @@
       "",
       "<requirement_1>",
       "<requirement_2>",
-      "<requirement_3>",
       "",
-      "<gray>Cost: <requirement_4>",
+      "<gray>Cost: <requirement_3>",
       "",
       "<gray>Progress: <yellow><requirements_progress:1,2,3>%",
       "",
       "<gray>Click to purchase this upgrade"
     ]
   },
-  "progressRequirements": [1, 2, 3],
+  "progressRequirements": [1, 2],
   "requirements": [
     {
       "type": "PLANET_SKILL_SUBTYPE_POINTS",
       "source": "ENTITY_KILLS",
-      "subTypes": ["CHICKEN"],
+      "subTypes": ["COWS"],
       "dataType": "COUNT",
       "amount": 10,
       "metDescription": "<green>✔ Kill 10 Cows",
@@ -36,26 +35,14 @@
     },
     {
       "type": "PLANET_SKILL_SUBTYPE_POINTS",
-      "source": "ENTITY_KILLS",
-      "subTypes": ["COW"],
-      "dataType": "COUNT",
-      "amount": 10,
-      "metDescription": "<green>✔ Kill 10 Chickens",
-      "notMetDescription": "<red>✘ Kill 10 Chickens (<requirement_amount>/10)",
-      "notMetActions": [
-        "MESSAGE:<player>:<red>You need to kill 10 Chickens total to purchase this upgrade!<reset>"
-      ]
-    },
-    {
-      "type": "PLANET_SKILL_SUBTYPE_POINTS",
       "source": "BLOCKS_BROKEN",
-      "subTypes": ["COBBLESTONE"],
+      "subTypes": ["STONE"],
       "dataType": "COUNT",
       "amount": 10,
-      "metDescription": "<green>✔ Mine 10 Cobblestone",
-      "notMetDescription": "<red>✘ Mine 10 Cobblestone (<requirement_amount>/10)",
+      "metDescription": "<green>✔ Mine 10 Stone",
+      "notMetDescription": "<red>✘ Mine 10 Stone (<requirement_amount>/10)",
       "notMetActions": [
-        "MESSAGE:<player>:<red>You need to mine 10 Cobblestone total to purchase this upgrade!<reset>"
+        "MESSAGE:<player>:<red>You need to mine 10 Stone total to purchase this upgrade!<reset>"
       ]
     },
     {

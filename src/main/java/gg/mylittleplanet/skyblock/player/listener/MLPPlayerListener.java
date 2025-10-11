@@ -89,7 +89,7 @@ public class MLPPlayerListener implements Listener {
                 //  it moves you back to game1 to the planet
                 planetLoad.thenAccept(result -> this.teleportToLastLoc(finalMlpPlayer, previousLocation));
 
-                // FIXME is this called really at the right time?
+                // FIXME MOVE THIS TO PROXY
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
             }
 

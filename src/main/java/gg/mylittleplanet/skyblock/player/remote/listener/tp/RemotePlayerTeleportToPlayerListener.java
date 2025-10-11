@@ -5,6 +5,8 @@ import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToPlayerEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
@@ -13,7 +15,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -52,9 +53,9 @@ public class RemotePlayerTeleportToPlayerListener implements Listener, EventSubs
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerJoin(PlayerJoinEvent event) {
-        final Player bukkitPlayer = event.getPlayer();
-        final UUID playerId = bukkitPlayer.getUniqueId();
+    private void onPlayerJoin(MLPPlayerJoinEvent event) {
+        final MLPPlayer player = event.getPlayer();
+        final UUID playerId = player.getPlayerId();
 
         // Check if the player is in the join cache
         final UUID targetId = playerJoinCache.getIfPresent(playerId);
@@ -64,6 +65,6 @@ public class RemotePlayerTeleportToPlayerListener implements Listener, EventSubs
         if (targetPlayer == null || !targetPlayer.isOnline()) return;
 
         final Location location = targetPlayer.getLocation().clone();
-        bukkitPlayer.teleportAsync(location);
+        player.getOnlinePlayer().teleportAsync(location);
     }
 }

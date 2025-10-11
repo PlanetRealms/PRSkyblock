@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
@@ -16,6 +17,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @Entity
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 @RequiredArgsConstructor(access = AccessLevel.PUBLIC)
@@ -24,14 +27,26 @@ public final class PlanetUpgrades {
 
     // is set on post load in PlanetData
     @Setter
-    private transient @NotNull PlanetData planetData;
+    // is not mapped in mongo but will be serialized for json purposes. Thus why the annotation from morphia is used
+    // and not just transient keyword
+    @Transient
+    private @NotNull String templateName;
+
+    public @NotNull PlanetConfig getPlanetConfig() {
+        final PlanetConfigManager planetConfigManager = INSTANCE.getPlanetConfigManager();
+
+        return planetConfigManager.getOrThrow(
+                templateName,
+                () -> new IllegalStateException("Planet config not found for template world: " + templateName)
+        );
+    }
 
     public int getUpgradeLevel(@NotNull PlanetUpgrade upgrade) {
         return this.upgrades.computeIfAbsent(upgrade, k -> 0);
     }
 
     public @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         return switch (upgrade) {
             case SIZE -> planetConfig.upgrades().sizeUpgrades();
             case MEMBER_LIMIT -> planetConfig.upgrades().memberLimitUpgrades();
@@ -74,7 +89,7 @@ public final class PlanetUpgrades {
     }
 
     public @NotNull BoundingBox getPlanetBoundary() {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final int sizeUpgrade = this.getUpgradeLevel(PlanetUpgrade.SIZE);
         if (sizeUpgrade == 0)
             return planetConfig.defaultBoundingBox().clone();
@@ -82,7 +97,7 @@ public final class PlanetUpgrades {
     }
 
     public float getGeneratorCooldownMultiplier() {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final int generatorCooldownUpgrade = this.getUpgradeLevel(PlanetUpgrade.GENERATOR_COOLDOWN);
         final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownUpgrades();
 
@@ -94,7 +109,7 @@ public final class PlanetUpgrades {
     }
 
     public float getSpawnerTimeMultiplier() {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final int spawnerTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.SPAWNER_TIME);
         final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownUpgrades();
 
@@ -106,7 +121,7 @@ public final class PlanetUpgrades {
     }
 
     public int getMemberLimit() {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
         final int memberLimitUpgrade = this.getUpgradeLevel(PlanetUpgrade.MEMBER_LIMIT);
 
@@ -118,13 +133,17 @@ public final class PlanetUpgrades {
     }
 
     public int getBankLimit() {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final int bankLimitUpgrade = this.getUpgradeLevel(PlanetUpgrade.BANK_LIMIT);
+        if (bankLimitUpgrade == 0)
+            // If no upgrades have been applied, return the default bank limit
+            return planetConfig.upgrades().bankLimitUpgrades().getDefaultBankLimit();
+
         return planetConfig.upgrades().bankLimitUpgrades().get(bankLimitUpgrade).bankLimit();
     }
 
     public int getCropsGrowthTickSpeed() {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
         final int cropsGrowthUpgrade = this.getUpgradeLevel(PlanetUpgrade.CROPS_GROWTH_SPEED);
 
@@ -136,7 +155,7 @@ public final class PlanetUpgrades {
     }
 
     public float getCropsGrowthMultiplier() {
-        final PlanetConfig planetConfig = planetData.getPlanetConfig();
+        final PlanetConfig planetConfig = this.getPlanetConfig();
         final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
         final int cropsGrowthUpgrade = this.getUpgradeLevel(PlanetUpgrade.CROPS_GROWTH_SPEED);
 

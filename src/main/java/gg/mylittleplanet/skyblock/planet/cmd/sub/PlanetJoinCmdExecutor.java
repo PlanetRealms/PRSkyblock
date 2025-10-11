@@ -196,7 +196,7 @@ public class PlanetJoinCmdExecutor implements PlayerCommandExecutor {
             ));
             SOUNDS.get("planet-join-success").play(senderBukkitPlayer);
             // teleport to the planet
-            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx ->
+            TASK_SCHEDULER.schedule(Tasks.later(INSTANCE, 20L, ctx ->
                     senderBukkitPlayer.performCommand("planet home")
             ));
         }

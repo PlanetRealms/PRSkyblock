@@ -9,14 +9,15 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -61,15 +62,15 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    private void onPlayerJoin(PlayerJoinEvent event) {
-        final Player bukkitPlayer = event.getPlayer();
-        final UUID playerId = bukkitPlayer.getUniqueId();
+    private void onPlayerJoin(MLPPlayerJoinEvent event) {
+        final MLPPlayer player = event.getPlayer();
+        final UUID playerId = player.getPlayerId();
 
         // Check if the player is in the join cache
         final UUID planetId = playerJoinCache.getIfPresent(playerId);
         if (planetId == null) return;
 
-        this.warpPlayer(bukkitPlayer, planetId);
+        this.warpPlayer(player.getOnlinePlayer(), planetId);
     }
 
     private void warpPlayer(@NotNull Player player, @NotNull UUID planetId) {

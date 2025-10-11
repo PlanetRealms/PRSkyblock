@@ -31,9 +31,7 @@ public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getUpgrade();
-        final RemotePlanetData remotePlanetData = event.getRemoteServer().equals(INSTANCE.getServerId())
-                ? RemotePlanetData.of(planetDataManager.getFromCache(planetId))
-                : remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+        System.out.println("UPGRADE HANDLED EVENT TARGET = " + event.getRemoteServer() + " | CURRENT = " + INSTANCE.getServerId());
 
         if (!event.isUpgradeSuccessful()) {
             ErrorLog.unexpectedError(
@@ -43,10 +41,13 @@ public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber
             return;
         }
 
+        final RemotePlanetData remotePlanetData = event.getRemoteServer().equals(INSTANCE.getServerId())
+                ? RemotePlanetData.of(planetDataManager.getFromCache(planetId))
+                : remotePlanetManager.getPlanetDataByPlanetId(event.getRemoteServer(), planetId);
+
         final Player bukkitPlayer = Bukkit.getPlayer(playerId);
         if (bukkitPlayer != null) {
             final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
-
 
             runInitiatorActionsAfterUpgrade(mlpPlayer, remotePlanetData, upgrade);
         }

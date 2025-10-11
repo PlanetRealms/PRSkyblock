@@ -73,14 +73,15 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         final MomentumData momentumData = mlpPlayer.getMomentumData();
         final Material material = block.getType();
         final PlanetSkillSubtypeConfig config = skillManager.get(PlanetSkillType.MINING).subtypeConfigs().get(material.name());
-        if (config != null) {
-            planetData.addPoints(
-                    PlanetPointsSourceType.BLOCKS_BROKEN,
-                    new BlocksBrokenContext(config.points(), 1, mlpPlayer, material)
-            );
-            momentumData.renewMomentum(MomentumActionType.MINING, material.name());
-        }
+        final int points = config != null
+                ? config.points()
+                : 0;
 
+        planetData.addPoints(
+                PlanetPointsSourceType.BLOCKS_BROKEN,
+                new BlocksBrokenContext(points, 1, mlpPlayer, material)
+        );
+        momentumData.renewMomentum(MomentumActionType.MINING, material.name());
 
         final PlanetSkillSubtypeConfig cropConfig = skillManager.get(PlanetSkillType.FARMING).subtypeConfigs().get(material.name());
         if (cropConfig == null) return;
