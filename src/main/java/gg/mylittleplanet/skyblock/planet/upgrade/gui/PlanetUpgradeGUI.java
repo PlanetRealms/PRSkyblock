@@ -4,24 +4,25 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -32,28 +33,22 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.*;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
-// FIXME upgrades have no fallback. What if on remote it fails??
+// FIXME reload the inv on any upgrade event IF NOT DONE YET??
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+    private final EventBus<RemoteEvent> localEventBus = INSTANCE.getLocalEventBus();
 
     private final MLPPlayer player;
-    private final Player bukkitPlayer;
     private final UUID playerId;
     private final UUID planetId;
     private final RemotePlanetData remotePlanetData;
-    private final PlanetSizeUpgrade nextSizeUpgrade;
-    private final PlanetBankLimitUpgrade nextBankUpgrade;
-    private final PlanetMemberLimitUpgrade nextMemberUpgrade;
-    private final PlanetCropsGrowthUpgrade nextCropsGrowthUpgrade;
-    private final PlanetGeneratorCooldownUpgrade nextGeneratorCooldownUpgrade;
-    private final PlanetSpawnerTimeUpgrade nextSpawnerTimeUpgrade;
+    private final PlanetUpgrades planetUpgrades;
 
     public PlanetUpgradeGUI(@NotNull MLPPlayer player,
                             @NotNull RemotePlanetData remotePlanetData
@@ -61,19 +56,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         super("planet_upgrades");
 
         this.player = player;
-        this.bukkitPlayer = player.getOnlinePlayer();
         this.playerId = player.getPlayerId();
         this.planetId = remotePlanetData.getPlanetId();
         this.remotePlanetData = remotePlanetData;
-
-        final PlanetConfig config = remotePlanetData.getPlanetConfig();
-        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        this.nextSizeUpgrade = upgradesConfig.sizeUpgrades().get(remotePlanetData.getSizeUpgrade() + 1);
-        this.nextBankUpgrade = upgradesConfig.bankLimitUpgrades().get(remotePlanetData.getBankLimitUpgrade() + 1);
-        this.nextMemberUpgrade = upgradesConfig.memberLimitUpgrades().get(remotePlanetData.getMemberLimitUpgrade() + 1);
-        this.nextCropsGrowthUpgrade = upgradesConfig.cropsGrowthUpgrades().get(remotePlanetData.getCropsGrowthUpgrade() + 1);
-        this.nextGeneratorCooldownUpgrade = upgradesConfig.generatorCooldownUpgrades().get(remotePlanetData.getGeneratorCooldownUpgrade() + 1);
-        this.nextSpawnerTimeUpgrade = upgradesConfig.spawnerTimeUpgrades().get(remotePlanetData.getSpawnerTimerUpgrade() + 1);
+        this.planetUpgrades = remotePlanetData.getUpgrades();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
 
@@ -99,6 +85,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSizeUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetSizeUpgrade nextSizeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SIZE);
         return new GuiItem(
                 nextSizeUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -115,52 +102,21 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         final Player clicker = ((Player) event.getWhoClicked());
                         clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passSizeUpgradeChecks()) return;
+                        if (handleFailedRequirements(player, nextSizeUpgrade.requirements(), remotePlanetData)) return;
 
-                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        if (targetServer == null)
+                            targetServer = INSTANCE.getServerId();
 
-                        // planet is not loaded remotely, so we can normally handle it here
-                        if (targetServer == null) {
-                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
-                                    .thenAccept(planetInstance ->
-                                            planetInstance.upgradeIslandSizeAsync(playerId)
-                                                    .thenAccept(upgradeResult -> {
-                                                        if (!upgradeResult) {
-                                                            ErrorLog.unexpectedError(
-                                                                    player,
-                                                                    "Unexpectedly failed to upgrade island size on a remote server"
-                                                            );
-                                                            return;
-                                                        }
-
-                                                        runInitiatorActionsAfterUpgradeSize(player, remotePlanetData);
-                                                        runMemberActionsAfterUpgradeSize(playerId, remotePlanetData);
-                                                    })
-                                    );
-                            return;
-                        }
-
-                        remotePlanetManager.upgradeRemotePlanetSize(clicker, targetServer, planetId);
-                        // if it's on remote we need to wait for a callback event and that's handled in the event listener
-                        // RemotePlanetPlayerUpgradeSizeHandledListener
+                        this.handleUpgrade(targetServer, PlanetUpgrade.SIZE);
                     }));
                 }
         );
     }
 
-    private boolean passSizeUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getSizeUpgrade() + 1;
-        final PlanetConfig config = remotePlanetData.getPlanetConfig();
-        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
-        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
-            return false;
-
-        return true;
-    }
 
     private GuiItem getMemberSizeUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetMemberLimitUpgrade nextMemberUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.MEMBER_LIMIT);
         return new GuiItem(
                 nextMemberUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -176,42 +132,20 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passMemberUpgradeChecks()) return;
+                        if (handleFailedRequirements(player, nextMemberUpgrade.requirements(), remotePlanetData)) return;
 
-                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                       String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        if (targetServer == null)
+                            targetServer = INSTANCE.getServerId();
 
-                        // planet is not loaded remotely, so we can normally handle it here
-                        if (targetServer == null) {
-                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
-                                    .thenAccept(planetInstance ->
-                                            planetInstance.getPlanetData().upgradeMemberLimit()
-                                    );
-                            return;
-                        }
-
-                        remotePlanetManager.upgradeRemotePlanetMemberLimit(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterMemberLimitUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterMemberLimitUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.MEMBER_LIMIT);
                     }));
                 }
         );
     }
 
-    private boolean passMemberUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getMemberLimitUpgrade() + 1;
-        final PlanetConfig config = remotePlanetData.getPlanetConfig();
-        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetMemberLimitUpgrade upgrade = upgradesConfig.memberLimitUpgrades().get(nextUpgrade);
-
-        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
-            return false;
-
-        return true;
-    }
-
     private GuiItem getBankLimitUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetBankLimitUpgrade nextBankUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.BANK_LIMIT);
         return new GuiItem(
                 nextBankUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -227,42 +161,20 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passBankUpgradeChecks()) return;
+                        if (handleFailedRequirements(player, nextBankUpgrade.requirements(), remotePlanetData)) return;
 
-                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        if (targetServer == null)
+                            targetServer = INSTANCE.getServerId();
 
-                        // planet is not loaded remotely, so we can normally handle it here
-                        if (targetServer == null) {
-                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
-                                    .thenAccept(planetInstance ->
-                                            planetInstance.getPlanetData().upgradeBankLimit()
-                                    );
-                            return;
-                        }
-
-                        remotePlanetManager.upgradeRemotePlanetBankLimit(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterBankLimitUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterBankLimitUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.BANK_LIMIT);
                     }));
                 }
         );
     }
 
-    private boolean passBankUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getBankLimitUpgrade() + 1;
-        final PlanetConfig config = remotePlanetData.getPlanetConfig();
-        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetBankLimitUpgrade upgrade = upgradesConfig.bankLimitUpgrades().get(nextUpgrade);
-
-        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
-            return false;
-
-        return true;
-    }
-
     private GuiItem getCropsGrowthUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetCropsGrowthUpgrade nextCropsGrowthUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.CROPS_GROWTH_SPEED);
         return new GuiItem(
                 nextCropsGrowthUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -278,42 +190,20 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passCropsGrowthSpeedChecks()) return;
+                        if (handleFailedRequirements(player, nextCropsGrowthUpgrade.requirements(), remotePlanetData)) return;
 
-                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        if (targetServer == null)
+                            targetServer = INSTANCE.getServerId();
 
-                        // planet is not loaded remotely, so we can normally handle it here
-                        if (targetServer == null) {
-                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
-                                    .thenAccept(planetInstance ->
-                                            planetInstance.getPlanetData().upgradeCropsGrowthSpeed()
-                                    );
-                            return;
-                        }
-
-                        remotePlanetManager.upgradeRemotePlanetCropsGrowthSpeed(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterCropsGrowthUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterCropsGrowthUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.CROPS_GROWTH_SPEED);
                     }));
                 }
         );
     }
 
-    private boolean passCropsGrowthSpeedChecks() {
-        final int nextUpgrade = remotePlanetData.getCropsGrowthUpgrade() + 1;
-        final PlanetConfig config = remotePlanetData.getPlanetConfig();
-        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetCropsGrowthUpgrade upgrade = upgradesConfig.cropsGrowthUpgrades().get(nextUpgrade);
-
-        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
-            return false;
-
-        return true;
-    }
-
     private GuiItem getGeneratorCooldownUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetGeneratorCooldownUpgrade nextGeneratorCooldownUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.GENERATOR_COOLDOWN);
         return new GuiItem(
                 nextGeneratorCooldownUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -329,42 +219,20 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passGeneratorCooldownUpgradeChecks()) return;
+                        if (handleFailedRequirements(player, nextGeneratorCooldownUpgrade.requirements(), remotePlanetData)) return;
 
-                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                       String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        if (targetServer == null)
+                            targetServer = INSTANCE.getServerId();
 
-                        // planet is loaded here, so we can normally handle it
-                        if (targetServer == null) {
-                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
-                                    .thenAccept(planetInstance ->
-                                            planetInstance.getPlanetData().upgradeGeneratorCooldown()
-                                    );
-                            return;
-                        }
-
-                        remotePlanetManager.upgradeRemotePlanetGeneratorCooldown(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterGeneratorCooldownUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterGeneratorCooldownUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.GENERATOR_COOLDOWN);
                     }));
                 }
         );
     }
 
-    private boolean passGeneratorCooldownUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getGeneratorCooldownUpgrade() + 1;
-        final PlanetConfig config = remotePlanetData.getPlanetConfig();
-        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetGeneratorCooldownUpgrade upgrade = upgradesConfig.generatorCooldownUpgrades().get(nextUpgrade);
-
-        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
-            return false;
-
-        return true;
-    }
-
     private GuiItem getSpawnerTimeUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetSpawnerTimeUpgrade nextSpawnerTimeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_TIME);
         return new GuiItem(
                 nextSpawnerTimeUpgrade.itemBuilder().clone()
                         .setTagResolvers(
@@ -380,38 +248,21 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (!this.passSpawnerTimeUpgradeChecks()) return;
+                        if (handleFailedRequirements(player, nextSpawnerTimeUpgrade.requirements(), remotePlanetData)) return;
 
-                        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                        if (targetServer == null)
+                            targetServer = INSTANCE.getServerId();
 
-                        // planet is not loaded remotely, so we can normally handle it here
-                        if (targetServer == null) {
-                            planetManager.resolveLocalPlanetInstanceAsync(bukkitPlayer, planetId)
-                                    .thenAccept(planetInstance ->
-                                            planetInstance.getPlanetData().upgradeSpawnerTimeUpgrade()
-                                    );
-                            return;
-                        }
-
-                        remotePlanetManager.upgradeRemotePlanetSpawnerTime(bukkitPlayer, targetServer, planetId);
-                        // we know it will pass just fine and no callback event will be called. Only event
-                        // to the other server to change the data
-                        runInitiatorActionsAfterSpawnerTimeUpgrade(player, remotePlanetData);
-                        runMemberActionsAfterSpawnerTimeUpgrade(playerId, remotePlanetData);
+                        this.handleUpgrade(targetServer, PlanetUpgrade.SPAWNER_TIME);
                     }));
                 }
         );
     }
 
-    private boolean passSpawnerTimeUpgradeChecks() {
-        final int nextUpgrade = remotePlanetData.getGeneratorCooldownUpgrade() + 1;
-        final PlanetConfig config = remotePlanetData.getPlanetConfig();
-        final PlanetUpgradesConfig upgradesConfig = config.upgrades();
-        final PlanetGeneratorCooldownUpgrade upgrade = upgradesConfig.generatorCooldownUpgrades().get(nextUpgrade);
-
-        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData))
-            return false;
-
-        return true;
+    private void handleUpgrade(String targetServer, PlanetUpgrade upgrade) {
+        final var event = new RemotePlanetPlayerUpgradeEvent(planetId, playerId, targetServer, upgrade);
+        localEventBus.post(event);
+        remoteEventBus.post(event);
     }
 }

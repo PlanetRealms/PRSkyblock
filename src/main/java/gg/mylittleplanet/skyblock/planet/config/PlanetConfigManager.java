@@ -30,6 +30,8 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
             "upgrades/size/upgrade2.json",
             "upgrades/spawner_time/upgrade1.json",
             "upgrades/spawner_time/upgrade2.json",
+            "upgrades/fishing/upgrade1.json",
+            "upgrades/fishing/upgrade2.json",
             "planet_config.json"
     );
 

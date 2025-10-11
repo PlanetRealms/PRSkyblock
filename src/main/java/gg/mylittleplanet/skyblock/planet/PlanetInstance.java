@@ -19,6 +19,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTasks;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
@@ -71,11 +72,7 @@ public class PlanetInstance {
     }
 
     public void setRegionBox() {
-        final int upgrade = this.getPlanetData().getSizeUpgrade();
-        if (upgrade == 0)
-            this.regionBox = this.getPlanetData().getPlanetConfig().defaultBoundingBox().clone();
-        else
-            this.regionBox = this.getPlanetData().getPlanetConfig().upgrades().sizeUpgrades().get(upgrade).boundingBox().clone();
+        this.regionBox = this.getPlanetData().getUpgrades().getPlanetBoundary();
     }
 
     public void onLoad() {
@@ -165,23 +162,19 @@ public class PlanetInstance {
         return this.getPlanetData().getOnlineMembers(includeOwner);
     }
 
-    public int getSizeUpgradeLimit() {
-        return this.getPlanetData().getPlanetConfig().upgrades().sizeUpgrades().getMaxUpgrade();
-    }
-
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
-        final int nextUpgrade = planetData.getSizeUpgrade() + 1;
+        final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
             ErrorLog.unexpectedError(initiatorId, "Player tried to upgrade island size but reached the maximum upgrade level. It should be checked before calling this method.");
             return CompletableFuture.completedFuture(false);
         }
 
-        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade + 1);
 
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
@@ -208,9 +201,12 @@ public class PlanetInstance {
                 }
             }
 
-            planetData.setSizeUpgrade(planetData.getSizeUpgrade() + 1);
+            final boolean result = planetData.getUpgrades().upgrade(PlanetUpgrade.SIZE);
             this.setRegionBox();
-            future.complete(true);
+
+            planetData.postRemoteChange();
+
+            future.complete(result);
         }));
 
         return future;

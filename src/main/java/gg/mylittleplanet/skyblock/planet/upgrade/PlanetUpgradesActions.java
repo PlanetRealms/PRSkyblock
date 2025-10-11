@@ -2,20 +2,14 @@ package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.RemotePlanetActionContext;
-import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import lombok.experimental.UtilityClass;
@@ -29,92 +23,22 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @UtilityClass
 public class PlanetUpgradesActions {
 
-    public static void runInitiatorActionsAfterUpgradeSize(@NotNull MLPPlayer player, @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getSizeUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
-        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+    public static void runInitiatorActionsAfterUpgrade(@NotNull MLPPlayer player,
+                                                       @NotNull RemotePlanetData planetData,
+                                                       @NotNull PlanetUpgrade planetUpgrade) {
+        final PlanetUpgrades planetUpgrades = planetData.getUpgrades();
+        final Object upgradeInstance = planetUpgrades.getCurrentUpgradeInstance(planetUpgrade);
 
-        runInitiatorActions(
-                player,
-                upgrade.actionsForInitiator(),
-                planetData
-        );
-    }
+        final List<@NotNull String> actionsForInitiator = switch (planetUpgrade) {
+            case SIZE -> ((PlanetSizeUpgrade) upgradeInstance).actionsForInitiator();
+            case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForInitiator();
+            case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForInitiator();
+            case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForInitiator();
+            case GENERATOR_COOLDOWN -> ((PlanetGeneratorCooldownUpgrade) upgradeInstance).actionsForInitiator();
+            case SPAWNER_TIME -> ((PlanetSpawnerTimeUpgrade) upgradeInstance).actionsForInitiator();
+            case FISHING_TIME -> ((PlanetFishingTimeUpgrade) upgradeInstance).actionsForInitiator();
+        };
 
-    public static void runInitiatorActionsAfterMemberLimitUpgrade(@NotNull MLPPlayer player,
-                                                                  @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getSizeUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetMemberLimitUpgradeConfig upgradeConfig = config.upgrades().memberLimitUpgrades();
-        final PlanetMemberLimitUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runInitiatorActions(
-                player,
-                upgrade.actionsForInitiator(),
-                planetData
-        );
-    }
-
-    public static void runInitiatorActionsAfterBankLimitUpgrade(@NotNull MLPPlayer player,
-                                                                @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getBankLimitUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetBankLimitUpgradeConfig upgradeConfig = config.upgrades().bankLimitUpgrades();
-        final PlanetBankLimitUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runInitiatorActions(
-                player,
-                upgrade.actionsForInitiator(),
-                planetData
-        );
-    }
-
-    public static void runInitiatorActionsAfterCropsGrowthUpgrade(@NotNull MLPPlayer player,
-                                                                  @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getCropsGrowthUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetCropsGrowthUpgradeConfig upgradeConfig = config.upgrades().cropsGrowthUpgrades();
-        final PlanetCropsGrowthUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runInitiatorActions(
-                player,
-                upgrade.actionsForInitiator(),
-                planetData
-        );
-    }
-
-    public static void runInitiatorActionsAfterGeneratorCooldownUpgrade(@NotNull MLPPlayer player,
-                                                                        @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getGeneratorCooldownUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = config.upgrades().generatorCooldownUpgrades();
-        final PlanetGeneratorCooldownUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runInitiatorActions(
-                player,
-                upgrade.actionsForInitiator(),
-                planetData
-        );
-    }
-
-    public static void runInitiatorActionsAfterSpawnerTimeUpgrade(@NotNull MLPPlayer player,
-                                                                  @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getSpawnerTimerUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSpawnerTimeUpgradeConfig upgradeConfig = config.upgrades().spawnerTimeUpgrades();
-        final PlanetSpawnerTimeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runInitiatorActions(
-                player,
-                upgrade.actionsForInitiator(),
-                planetData
-        );
-    }
-
-    private static void runInitiatorActions(@NotNull MLPPlayer player,
-                                            @NotNull List<@NotNull String> actionsForInitiator,
-                                            @NotNull RemotePlanetData planetData) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
         actionManager.runAction(
                 new RemotePlanetActionContext(player, planetData),
@@ -123,86 +47,25 @@ public class PlanetUpgradesActions {
         );
     }
 
-    public static void runMemberActionsAfterUpgradeSize(@NotNull UUID playerId,
-                                                        @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getSizeUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
-        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
+    public static void runMemberActionsAfterUpgrade(@NotNull UUID playerId,
+                                                    @NotNull RemotePlanetData planetData,
+                                                    @NotNull PlanetUpgrade planetUpgrade) {
+        final PlanetUpgrades planetUpgrades = planetData.getUpgrades();
+        final Object upgradeInstance = planetUpgrades.getCurrentUpgradeInstance(planetUpgrade);
+
+        final List<@NotNull String> actionsForMember = switch (planetUpgrade) {
+            case SIZE -> ((PlanetSizeUpgrade) upgradeInstance).actionsForMembers();
+            case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForMembers();
+            case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForMembers();
+            case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForMembers();
+            case GENERATOR_COOLDOWN -> ((PlanetGeneratorCooldownUpgrade) upgradeInstance).actionsForMembers();
+            case SPAWNER_TIME -> ((PlanetSpawnerTimeUpgrade) upgradeInstance).actionsForMembers();
+            case FISHING_TIME -> ((PlanetFishingTimeUpgrade) upgradeInstance).actionsForMembers();
+        };
 
         runMemberActions(
                 playerId,
-                upgrade.actionsForMembers(),
-                planetData
-        );
-    }
-
-    public static void runMemberActionsAfterMemberLimitUpgrade(@NotNull UUID playerId,
-                                                               @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getMemberLimitUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetMemberLimitUpgradeConfig upgradeConfig = config.upgrades().memberLimitUpgrades();
-        final PlanetMemberLimitUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runMemberActions(
-                playerId,
-                upgrade.actionsForMembers(),
-                planetData
-        );
-    }
-
-    public static void runMemberActionsAfterBankLimitUpgrade(@NotNull UUID playerId,
-                                                             @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getBankLimitUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetBankLimitUpgradeConfig upgradeConfig = config.upgrades().bankLimitUpgrades();
-        final PlanetBankLimitUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runMemberActions(
-                playerId,
-                upgrade.actionsForMembers(),
-                planetData
-        );
-    }
-
-    public static void runMemberActionsAfterCropsGrowthUpgrade(@NotNull UUID playerId,
-                                                               @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getCropsGrowthUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetCropsGrowthUpgradeConfig upgradeConfig = config.upgrades().cropsGrowthUpgrades();
-        final PlanetCropsGrowthUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runMemberActions(
-                playerId,
-                upgrade.actionsForMembers(),
-                planetData
-        );
-    }
-
-    public static void runMemberActionsAfterGeneratorCooldownUpgrade(@NotNull UUID playerId,
-                                                                     @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getGeneratorCooldownUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = config.upgrades().generatorCooldownUpgrades();
-        final PlanetGeneratorCooldownUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runMemberActions(
-                playerId,
-                upgrade.actionsForMembers(),
-                planetData
-        );
-    }
-
-    public static void runMemberActionsAfterSpawnerTimeUpgrade(@NotNull UUID playerId,
-                                                               @NotNull RemotePlanetData planetData) {
-        final int nextUpgrade = planetData.getSpawnerTimerUpgrade() + 1;
-        final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSpawnerTimeUpgradeConfig upgradeConfig = config.upgrades().spawnerTimeUpgrades();
-        final PlanetSpawnerTimeUpgrade upgrade = upgradeConfig.get(nextUpgrade);
-
-        runMemberActions(
-                playerId,
-                upgrade.actionsForMembers(),
+                actionsForMember,
                 planetData
         );
     }

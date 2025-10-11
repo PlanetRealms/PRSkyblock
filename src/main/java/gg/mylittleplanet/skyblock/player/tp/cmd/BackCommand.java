@@ -35,10 +35,7 @@ public class BackCommand extends UsageCommandTree {
 
             teleportManager.teleportSafely(sender, player.getLastDeathData().deathLocation(), true)
                     .thenAccept(result -> {
-                        if (!result) {
-                            ErrorLog.unexpectedError(sender, "Failed to teleport to last death location");
-                            return;
-                        }
+                        if (!result) return;
 
                         sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BACK_SUCCESS.get()));
                         sounds.get("player-back-success").play(sender);

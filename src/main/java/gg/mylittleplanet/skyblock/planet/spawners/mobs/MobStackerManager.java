@@ -61,7 +61,7 @@ public class MobStackerManager {
     }
 
     private static void setEntityName(Entity entity, int stack) {
-        entity.customName(ColorUtils.color("<yellow><mob> <gold><amount>x", // TODO make this configurable
+        entity.customName(ColorUtils.color("<yellow><mob> <gold><amount>x", // FIXME make this configurable
                 Placeholder.parsed("mob", WordUtils.capitalizeFully(entity.getType().name().replace("_"," "))),
                 Placeholder.parsed("amount", stack + ""))
         );

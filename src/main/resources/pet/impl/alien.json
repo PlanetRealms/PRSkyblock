@@ -19,15 +19,18 @@
         "itemsAdder": "pet_alien_white",
         "display": "<white>White Alien Pet</white>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -48,15 +51,18 @@
         "itemsAdder": "pet_alien_red",
         "display": "<red>Red Alien Pet</red>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -77,15 +83,18 @@
         "itemsAdder": "pet_alien_purple",
         "display": "<light_purple>Purple Alien Pet</light_purple>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -106,15 +115,18 @@
         "itemsAdder": "pet_alien_orange",
         "display": "<gold>Orange Alien Pet</gold>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -135,15 +147,18 @@
         "itemsAdder": "pet_alien_magenta",
         "display": "<light_purple>Magenta Alien Pet</light_purple>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -164,15 +179,18 @@
         "itemsAdder": "pet_alien_lime",
         "display": "<green>Lime Alien Pet</green>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -193,15 +211,18 @@
         "itemsAdder": "pet_alien_green",
         "display": "<dark_green>Green Alien Pet</dark_green>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -222,15 +243,18 @@
         "itemsAdder": "pet_alien_gold",
         "display": "<yellow>Gold Alien Pet</yellow>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -251,15 +275,18 @@
         "itemsAdder": "pet_alien_brown",
         "display": "<dark_aqua>Brown Alien Pet</dark_aqua>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -280,15 +307,18 @@
         "itemsAdder": "pet_alien_blue",
         "display": "<blue>Blue Alien Pet</blue>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -309,15 +339,18 @@
         "itemsAdder": "pet_alien_black",
         "display": "<black>Black Alien Pet</black>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     },
@@ -338,15 +371,18 @@
         "itemsAdder": "pet_alien_cyan",
         "display": "<aqua>Cyan Alien Pet</aqua>",
         "lore": [
+          "<white>Head: <skin_head>",
+          "<white>Torso: <skin_torso>",
+          "<white>Legs: <skin_legs>",
+          "<white>Shoes: <skin_shoes>",
+          "",
           "<gray>A friendly alien companion.",
           "",
           "<white>Rarity: <green>Uncommon",
           "<white>Type: <green>Pet",
           "",
           "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining.",
-          "",
-          "<gray>Click to summon your pet!"
+          "<gray>Grants a chance to find extra resources when mining."
         ]
       }
     }

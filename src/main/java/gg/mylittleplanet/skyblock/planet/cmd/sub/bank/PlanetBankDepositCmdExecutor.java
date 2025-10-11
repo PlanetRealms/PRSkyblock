@@ -78,7 +78,8 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
                 )) return;
 
                 final long newBankBalance = remotePlanetData.getBankBalance() + amount;
-                if (handleBankLimitExceeded(sender, remotePlanetData.getBankLimit(), newBankBalance))
+                final long bankLimit = remotePlanetData.getUpgrades().getBankLimit();
+                if (handleBankLimitExceeded(sender, bankLimit, newBankBalance))
                     return;
 
                 REMOTE_PLANET_MANAGER.depositRemotePlanetBank(
@@ -120,7 +121,7 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
             )) return;
 
             final long newBankBalance = planetData.getBankBalance() + amount;
-            if (handleBankLimitExceeded(sender, planetData.getBankLimit(), newBankBalance))
+            if (handleBankLimitExceeded(sender, planetData.getUpgrades().getBankLimit(), newBankBalance))
                 return;
 
             handlePlayerPlanetBankDeposit(

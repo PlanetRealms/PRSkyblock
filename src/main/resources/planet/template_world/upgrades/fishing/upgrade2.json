@@ -1,0 +1,25 @@
+{
+  "minWaitTicks": 20,
+  "maxWaitTicks": 80,
+  "itemBuilder": {
+    "material": "CLOCK",
+    "display": "<color:#ab5641>Upgrade fishing time</color>",
+    "lore": [
+      "",
+      "<white><bold>MAXED OUT"
+    ]
+  },
+  "requirements": [
+    {
+      "type": "CONSTANT",
+      "result": "false",
+      "metDescription": "",
+      "notMetDescription": "",
+      "notMetActions": [
+        "MESSAGE:<player>:<red>Planet Fishing Time Reduction Upgrade is already maxed out!<reset>"
+      ]
+    }
+  ],
+  "actionsForInitiator": [],
+  "actionsForMembers": []
+}

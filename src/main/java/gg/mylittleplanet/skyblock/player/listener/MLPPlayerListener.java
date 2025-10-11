@@ -1,14 +1,12 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -19,6 +17,7 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerNetworkQuitEve
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerNetworkQuitListener;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -90,7 +89,7 @@ public class MLPPlayerListener implements Listener {
                 //  it moves you back to game1 to the planet
                 planetLoad.thenAccept(result -> this.teleportToLastLoc(finalMlpPlayer, previousLocation));
 
-                // FIXME is this called really at the right time?
+                // FIXME MOVE THIS TO PROXY - is called incorrectly anyways
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
             }
 
@@ -128,7 +127,15 @@ public class MLPPlayerListener implements Listener {
         }
 
         // FIXME if teleported to remote planet, this will break load balancing
-        teleportManager.teleportSafely(bukkitPlayer, lastLoc, false);
+        teleportManager.teleportSafely(bukkitPlayer, lastLoc, false)
+                .thenAccept(result -> {
+                    if (!result)
+                        bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+                })
+                .exceptionally(ex -> {
+                    ErrorLog.unexpectedError(bukkitPlayer, "Failed to teleport to last known location " + lastLoc, ex);
+                    return null;
+                });
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -166,6 +173,7 @@ public class MLPPlayerListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    // FIXME is this ran on world change? Teleport?
     private void onPlayerMove(PlayerMoveEvent event) {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
         if (mlpPlayer == null) return;

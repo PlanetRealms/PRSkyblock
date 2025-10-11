@@ -55,6 +55,13 @@
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"
       }
+    },
+    "fishing": {
+      "slot": 31,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<gold>This will get overridden!"
+      }
     }
   }
 }

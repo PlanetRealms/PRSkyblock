@@ -19,6 +19,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -68,6 +69,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
                                         final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                         if (planetMembers != null) {
+                                            // FIXME members are not kicked and also don't have the planet removed from their data
                                             planetMembers.forEach(memberId -> {
                                                 final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
                                                 this.kickPlayer(sender, memberId, memberName);
@@ -86,10 +88,11 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                                 else {
                                                     // is either here or is not loaded anywhere so we can load it here
                                                     final PlanetData planetData = planetDataManager.get(planetId, false);
-                                                    removePlayerFromPlanetData(
-                                                            targetId,
-                                                            planetData
-                                                    );
+                                                    if (planetData != null)
+                                                        removePlayerFromPlanetData(
+                                                                targetId,
+                                                                planetData
+                                                        );
                                                 }
                                             }
 
@@ -176,7 +179,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                             new LiteralArgument(economyType.name().toLowerCase()),
                             new LiteralArgument("set"),
                             new KnownPlayerNameArgument("player", false),
-                            new LongArgument("amount", 0)
+                            new FormattedLongArgument("amount")
                                     .executes((sender, args) -> {
                                         final String targetName = args.getUnchecked(0);
                                         final long balanceToSet = args.getUnchecked(1);

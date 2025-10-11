@@ -1,14 +1,27 @@
 package gg.mylittleplanet.skyblock.item.worth;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME finish!
 @MLPCommand
 public class SellCommand extends UsageCommandTree {
+    private final MLPSounds sounds = INSTANCE.getSounds();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public SellCommand() {
         super("sell");
@@ -17,7 +30,72 @@ public class SellCommand extends UsageCommandTree {
                     INSTANCE.getSounds().get("sell-gui-open").play(player);
                     new SellGUI().show(player);
                 })
-                .then(new LiteralArgument("hand"))
-                .then(new LiteralArgument("all"));
+                .then(new LiteralArgument("hand")
+                        .executesPlayer((player, args) -> {
+                            final ItemStack itemStack = player.getInventory().getItemInMainHand();
+                            if (ItemWorthConfig.getWorth(itemStack) <= 0) {
+                                player.sendMessage(ColorUtils.color(MLPMessages.SELL_HAND_NO_VALUE.get()));
+                                sounds.get("sell-hand-no-value").play(player);
+                                return;
+                            }
+
+                            final List<ItemStack> toSell = Arrays.stream(player.getInventory().getContents())
+                                    .filter(Objects::nonNull)
+                                    .filter(item -> item.isSimilar(itemStack))
+                                    .toList();
+
+                            final int totalWorth = toSell.stream()
+                                    .mapToInt(ItemWorthConfig::getWorth)
+                                    .sum();
+
+                            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+                            mlpPlayer.setCurrency(MLPEconomyType.MONEY, mlpPlayer.getCurrency(MLPEconomyType.MONEY) + totalWorth);
+
+                            player.sendMessage(ColorUtils.color(
+                                    MLPMessages.SELL_HAND_SOLD.get(),
+                                    Placeholder.parsed("item_count", String.valueOf(toSell.stream()
+                                            .mapToInt(ItemStack::getAmount)
+                                            .sum())
+                                    ),
+                                    Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+                            ));
+                            sounds.get("sell-hand-sold").play(player);
+
+                            player.getInventory().removeItem(toSell.toArray(ItemStack[]::new));
+                        })
+                )
+                .then(new LiteralArgument("all")
+                        .executesPlayer((player, args) -> {
+                            final List<ItemStack> toSell = Arrays.stream(player.getInventory().getContents())
+                                    .filter(Objects::nonNull)
+                                    .filter(item -> ItemWorthConfig.getWorth(item) > 0)
+                                    .toList();
+
+                            if (toSell.isEmpty()) {
+                                player.sendMessage(ColorUtils.color(MLPMessages.SELL_ALL_NO_VALUE.get()));
+                                sounds.get("sell-all-no-value").play(player);
+                                return;
+                            }
+
+                            final int totalWorth = toSell.stream()
+                                    .mapToInt(ItemWorthConfig::getWorth)
+                                    .sum();
+
+                            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+                            mlpPlayer.setCurrency(MLPEconomyType.MONEY, mlpPlayer.getCurrency(MLPEconomyType.MONEY) + totalWorth);
+
+                            player.sendMessage(ColorUtils.color(
+                                    MLPMessages.SELL_ALL_SOLD.get(),
+                                    Placeholder.parsed("item_count", String.valueOf(toSell.stream()
+                                            .mapToInt(ItemStack::getAmount)
+                                            .sum())
+                                    ),
+                                    Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+                            ));
+                            sounds.get("sell-all-sold").play(player);
+
+                            player.getInventory().removeItem(toSell.toArray(ItemStack[]::new));
+                        })
+                );
     }
 }

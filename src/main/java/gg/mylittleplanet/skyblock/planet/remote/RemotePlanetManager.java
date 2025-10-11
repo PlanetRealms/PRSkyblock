@@ -3,8 +3,6 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.generator.RemotePlanetPlayerUpgradeGeneratorCooldownEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.spawner.RemotePlanetPlayerUpgradeSpawnerTimeEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -18,10 +16,6 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.bank.RemotePlanetPlayerUpgradeBankLimitEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.crops.RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.member.RemotePlanetPlayerUpgradeMemberLimitEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.size.RemotePlanetPlayerUpgradeSizeEvent;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -230,35 +224,5 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void depositRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerBankDepositEvent(planetId, player.getUniqueId(), amount, remoteServer));
-    }
-
-    public void upgradeRemotePlanetSize(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerUpgradeSizeEvent(planetId, player.getUniqueId()), remoteServer);
-    }
-
-    public void upgradeRemotePlanetMemberLimit(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerUpgradeMemberLimitEvent(planetId, player.getUniqueId(), remoteServer));
-    }
-
-    public void upgradeRemotePlanetBankLimit(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerUpgradeBankLimitEvent(planetId, player.getUniqueId(), remoteServer));
-    }
-
-    public void upgradeRemotePlanetCropsGrowthSpeed(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerUpgradeCropsGrowthSpeedEvent(planetId, player.getUniqueId(), remoteServer));
-    }
-
-    public void upgradeRemotePlanetGeneratorCooldown(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerUpgradeGeneratorCooldownEvent(planetId, player.getUniqueId(), remoteServer));
-    }
-
-    public void upgradeRemotePlanetSpawnerTime(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerUpgradeSpawnerTimeEvent(planetId, player.getUniqueId(), remoteServer));
     }
 }

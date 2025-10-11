@@ -4,13 +4,13 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.UUID;
@@ -25,9 +25,8 @@ public class PlanetInviteListener implements Listener {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
-    private void onPlayerJoin(PlayerJoinEvent event) {
-        final Player player = event.getPlayer();
-        invitesManager.loadInvitesForRecipient(player.getUniqueId());
+    private void onPlayerJoin(MLPPlayerJoinEvent event) {
+        invitesManager.loadInvitesForRecipient(event.getPlayer().getPlayerId());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

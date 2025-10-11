@@ -24,6 +24,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -31,8 +32,10 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -182,15 +185,19 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
-        final ConfigItemBuilder typeBuilder = typeConfig.item();
-        final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_unspawned").itemBuilder().clone()
-                .setTypeFrom(typeBuilder)
-                .setCustomModel(typeBuilder.getCustomModel())
+        final ItemStack petItem = PetItem.getItem(pet);
+        final ConfigItemBuilder itemBuilder = this.config.getItems().get("pet_unspawned").itemBuilder().clone();
+        final GuiItem guiItem = new GuiItem(itemBuilder
+                .setTypeFrom(petItem)
                 .setTagResolvers(
-                        Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+                        Stream.concat(
+                                Arrays.stream(PetItem.getSkinPlaceholders(pet)),
+                                Stream.of(Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName())))
+                        ).toArray(TagResolver[]::new)
                 )
                 .builder()
                 .hideFlags()
+                .prependLore(petItem.lore())
                 .build()
         );
 
@@ -199,12 +206,8 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
             final HumanEntity clicker = event.getWhoClicked();
 
-            if (event.isShiftClick()) {
+            if (event.isRightClick()) {
                 this.removePetFromSlot(clicker, guiItem, pet, index);
-            } else if (event.isRightClick()) {
-                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlayerPetManageGUI(player, pet).show(clicker)
-                ));
             } else if (event.isLeftClick()) {
                 taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                     clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
@@ -231,17 +234,16 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
     private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
-        final PetImplTypeConfig typeConfig = pet.getTypeConfig();
-        final ConfigItemBuilder typeBuilder = typeConfig.item();
+        final ItemStack petItem = PetItem.getItem(pet);
         final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_spawned").itemBuilder().clone()
-                .setTypeFrom(typeBuilder)
-                .setCustomModel(typeBuilder.getCustomModel())
+                .setTypeFrom(petItem)
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
                 )
                 .builder()
                 .addEnchantment(Enchantment.UNBREAKING, 1)
                 .hideFlags()
+                .prependLore(petItem.lore())
                 .build()
         );
 
@@ -249,14 +251,9 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
             event.setCancelled(true);
             final HumanEntity clicker = event.getWhoClicked();
 
-            if (event.isShiftClick()) {
+            if (event.isRightClick()) {
                 this.killSpawnedPet(petInstance, clicker);
                 this.removePetFromSlot(clicker, guiItem, pet, index);
-            } else if (event.isRightClick()) {
-                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new PlayerPetManageGUI(player, pet).show(clicker)
-                ));
-                sounds.get("pet-manage-gui-open").play(clicker);
             } else if (event.isLeftClick()) {
                 this.killSpawnedPet(petInstance, clicker);
 
@@ -275,7 +272,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     }
 
     private void removePetFromSlot(HumanEntity clicker, GuiItem guiItem, PlayerPet pet, int index) {
-        final ItemStack item = PetItem.getItem(pet.getTypeConfig());
+        final ItemStack item = PetItem.getItem(pet);
 
         if (!InvUtils.canFit(clicker.getInventory(), item)) {
             clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_FULL_INV.get()));

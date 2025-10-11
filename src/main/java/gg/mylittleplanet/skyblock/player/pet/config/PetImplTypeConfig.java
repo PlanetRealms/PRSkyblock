@@ -28,7 +28,7 @@ public record PetImplTypeConfig(
     }
 
     @Override
-    public String toString() {
+    public @NotNull String toString() {
         return "PetImplTypeConfig{" +
                 "typeId='" + typeId + '\'' +
                 ", implConfig=" + implConfig.id() +

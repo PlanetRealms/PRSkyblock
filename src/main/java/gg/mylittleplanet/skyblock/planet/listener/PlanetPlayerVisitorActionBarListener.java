@@ -3,6 +3,8 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
@@ -13,6 +15,8 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.actionbar.ActionBarManager;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -25,6 +29,7 @@ import java.util.UUID;
 public class PlanetPlayerVisitorActionBarListener implements Listener {
     private final ActionBarManager actionBarManager = MLPToolkit.INSTANCE.getActionBarManager();
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
+    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     @EventHandler(ignoreCancelled = true)
     private void onPlayerPlanetJoin(PlayerPlanetJoinEvent event) {
@@ -43,20 +48,26 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
                 player.getOnlinePlayer(),
                 10,
                 p -> {
-                    final PlanetPVPMode pvpMode = ((PlanetPVPMode) planetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()
-                    );
+                    final PlanetPVPMode pvpMode = ((PlanetPVPMode) planetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue());
 
-                    // FIXME send msg to visitor on pvp mode change!
-                    // FIXME make configurable
+                    final TagResolver.Single placeholder = Placeholder.parsed("planet_owner", ownerName);
                     return switch (pvpMode) {
-                        case DISABLED -> ColorUtils.color("<green>You are visiting " + ownerName);
-                        case MEMBERS_ONLY -> ColorUtils.color("<green>You are visiting " + ownerName);
-                        case EVERYONE ->
-                                ColorUtils.color("<green>You are visiting " + ownerName + " <red>(PvP Enabled)");
+                        case DISABLED -> ColorUtils.color(
+                                MLPMessages.PLANET_PVP_MODE_DISABLED_ACTIONBAR.get(),
+                                placeholder
+                        );
+                        case MEMBERS_ONLY -> ColorUtils.color(
+                                MLPMessages.PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR.get(),
+                                placeholder
+                        );
+                        case EVERYONE -> ColorUtils.color(
+                                MLPMessages.PLANET_PVP_MODE_EVERYONE_ACTIONBAR.get(),
+                                placeholder
+                        );
                     };
                 },
-                // FIXME remove action bar straight away!! not fade!
-                p -> p.getWorld().equals(world)
+                p -> p.getWorld().equals(world),
+                false
         );
     }
 
@@ -77,9 +88,8 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
         world.getPlayers().stream()
                 .filter(p -> !memberUUIDs.contains(p.getUniqueId()))
                 .forEach(p -> {
-                    // FIXME configurable msg
-                    // FIXME send sound
-                   p.sendMessage(ColorUtils.color("<red>PvP has been enabled on this planet just now!"));
+                    p.sendMessage(ColorUtils.color(MLPMessages.PLANET_PVP_JUST_ENABLED.get()));
+                    sounds.get("planet-pvp-just-enabled").play(p);
                 });
     }
 }

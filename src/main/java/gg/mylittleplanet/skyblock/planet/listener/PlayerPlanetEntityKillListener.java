@@ -40,12 +40,14 @@ public class PlayerPlanetEntityKillListener implements Listener {
 
         final EntityType entityType = entity.getType();
         final PlanetSkillSubtypeConfig config = INSTANCE.getPlanetSkillManager().get(PlanetSkillType.SLAYING).subtypeConfigs().get(entityType.name());
-        if (config == null) return;
 
+        final int points = config != null
+                ? config.points()
+                : 0;
         final PlanetData planetData = planet.getPlanetData();
         planetData.addPoints(
                 PlanetPointsSourceType.ENTITY_KILLS,
-                new EntityKillsContext(config.points(), 1, mlpPlayer, entityType)
+                new EntityKillsContext(points, 1, mlpPlayer, entityType)
         );
         mlpPlayer.getMomentumData().renewMomentum(MomentumActionType.SLAYING, entityType.name());
     }

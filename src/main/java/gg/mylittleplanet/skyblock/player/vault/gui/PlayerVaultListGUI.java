@@ -23,8 +23,9 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     private final @NotNull MLPPlayer player;
+    private final int unlockedVaults;
 
-    public PlayerVaultListGUI(@NotNull MLPPlayer player) {
+    public PlayerVaultListGUI(@NotNull MLPPlayer player, int unlockedVaults) {
         super("player_vault_list");
 
         this.vaultsPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
@@ -32,14 +33,16 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
         this.lockedPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
 
         this.player = player;
+        this.unlockedVaults = unlockedVaults;
 
         this.initialize();
     }
 
     protected void fill() {
-        player.getVaults().entrySet().stream()
-                .map(entry -> this.getVaultButton(entry.getKey(), entry.getValue()))
-                .forEach(vaultsPane::addItem);
+        for (int i = 0; i < unlockedVaults; i++) {
+            final PlayerVault vault = player.getVaults().computeIfAbsent(i + 1, k -> new PlayerVault());
+            vaultsPane.addItem(this.getVaultButton(i + 1, vault));
+        }
 
         final ConfigItemBuilder locked = this.config.getItems().get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR"))

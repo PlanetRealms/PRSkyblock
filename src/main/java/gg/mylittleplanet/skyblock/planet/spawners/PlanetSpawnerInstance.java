@@ -66,7 +66,7 @@ public class PlanetSpawnerInstance {
     }
 
     public void resetTime() {
-        this.timeRemaining = this.planetSpawnerType.spawnCooldown(this.planetInstance.getPlanetData());
+        this.timeRemaining = this.planetSpawnerType.getSpawnCooldown(this.planetInstance.getPlanetData());
     }
 
     public void spawn() {

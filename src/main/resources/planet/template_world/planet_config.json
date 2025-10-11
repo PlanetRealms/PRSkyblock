@@ -20,7 +20,7 @@
       }
     },
     "bankLimitUpgrades": {
-      "defaultBankLimit": 5000,
+      "defaultBankLimit": 30000,
       "map": {
         "1": "/planet/template_world/upgrades/bank_limit/upgrade1.json",
         "2": "/planet/template_world/upgrades/bank_limit/upgrade2.json"
@@ -53,6 +53,14 @@
       "map": {
         "1": "/planet/template_world/upgrades/spawner_time/upgrade1.json",
         "2": "/planet/template_world/upgrades/spawner_time/upgrade2.json"
+      }
+    },
+    "fishingTimeUpgrades": {
+      "defaultMinWaitTicks": 40,
+      "defaultMaxWaitTicks": 100,
+      "map": {
+        "1": "/planet/template_world/upgrades/fishing/upgrade1.json",
+        "2": "/planet/template_world/upgrades/fishing/upgrade2.json"
       }
     }
   },

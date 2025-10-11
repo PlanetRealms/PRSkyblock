@@ -127,7 +127,7 @@ public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
                 );
 
                 // warn the sender about member limit reached
-                if (remotePlanetData.getMembers().size() >= remotePlanetData.getMemberLimit()) {
+                if (remotePlanetData.getMembers().size() >= remotePlanetData.getUpgrades().getMemberLimit()) {
                     sender.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
                     ));
@@ -177,7 +177,7 @@ public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
             handleInviteSend(planetData, invite);
 
             // warn the sender about member limit reached
-            if (planetData.getMembers().size() >= planetData.getMemberLimit()) {
+            if (planetData.getMembers().size() >= planetData.getUpgrades().getMemberLimit()) {
                 sender.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
                 ));

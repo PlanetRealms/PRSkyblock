@@ -129,6 +129,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_PET_EGG_CANNOT_BREAK_BLOCK_BELOW = new ConfigProperty<>("planet-pet-egg-cannot-break-block-below");
     public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_INVENTORY_FULL = new ConfigProperty<>("planet-pet-egg-pickup-inventory-full");
     public static final ConfigProperty<String> PLANET_PET_EGG_PICKUP_SUCCESS = new ConfigProperty<>("planet-pet-egg-pickup-success");
+    public static final ConfigProperty<String> PLANET_PVP_MODE_DISABLED_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-disabled-actionbar");
+    public static final ConfigProperty<String> PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-members-only-actionbar");
+    public static final ConfigProperty<String> PLANET_PVP_MODE_EVERYONE_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-everyone-actionbar");
+    public static final ConfigProperty<String> PLANET_PVP_JUST_ENABLED = new ConfigProperty<>("planet-pvp-just-enabled");
+
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");
     public static final ConfigProperty<String> PLAYER_PET_SLOT_REMOVE_FULL_INV = new ConfigProperty<>("player-pet-slot-remove-full-inv");
@@ -257,7 +262,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_MONEY = new ConfigProperty<>("trade-summary-received-money");
     public static final ConfigProperty<String> TRADE_SUMMARY_GIVEN_MONEY = new ConfigProperty<>("trade-summary-given-money");
     public static final ConfigProperty<String> NO_SERVER_FOUND = new ConfigProperty<>("no-server-found");
+
     public static final ConfigProperty<String> SELL_GUI_SOLD = new ConfigProperty<>("sell-gui-sold");
     public static final ConfigProperty<String> SELL_GUI_NOTHING_TO_SELL = new ConfigProperty<>("sell-gui-nothing-to-sell");
-
+    public static final ConfigProperty<String> SELL_HAND_NO_VALUE = new ConfigProperty<>("sell-hand-no-value");
+    public static final ConfigProperty<String> SELL_HAND_SOLD = new ConfigProperty<>("sell-hand-sold");
+    public static final ConfigProperty<String> SELL_ALL_NO_VALUE = new ConfigProperty<>("sell-all-no-value");
+    public static final ConfigProperty<String> SELL_ALL_SOLD = new ConfigProperty<>("sell-all-sold");
 }

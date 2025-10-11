@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -34,14 +35,7 @@ public final class RemotePlanetData {
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
     private final @NotNull Set<@NotNull UUID> invitedMembers;
     private final long bankBalance;
-    private final long bankLimit;
-    private final int memberLimit;
-    private final int sizeUpgrade;
-    private final int bankLimitUpgrade;
-    private final int memberLimitUpgrade;
-    private final int cropsGrowthUpgrade;
-    private final int generatorCooldownUpgrade;
-    private final int spawnerTimerUpgrade;
+    private final @NotNull PlanetUpgrades upgrades;
     private final @NotNull PlanetPoints points;
     private final @NotNull Set<@NotNull Booster> boosters;
     private final @NotNull Map<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
@@ -73,14 +67,7 @@ public final class RemotePlanetData {
                         .map(PlanetInvite::getRecipientId)
                         .collect(Collectors.toUnmodifiableSet()),
                 planetData.getBankBalance(),
-                planetData.getBankLimit(),
-                planetData.getMemberLimit(),
-                planetData.getSizeUpgrade(),
-                planetData.getBankLimitUpgrade(),
-                planetData.getMemberLimitUpgrade(),
-                planetData.getCropsGrowthUpgrade(),
-                planetData.getGeneratorCooldownUpgrade(),
-                planetData.getSpawnerTimeUpgrade(),
+                planetData.getUpgrades(),
                 planetData.getPoints(),
                 Set.copyOf(planetData.getBoosters()),
                 Map.copyOf(planetData.getSeasonalData()),
