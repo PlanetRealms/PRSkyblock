@@ -49,6 +49,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSett
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCodec;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardRemotePlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.ForwardRemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
@@ -177,6 +178,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private MeteorTypeManager meteorTypeManager;
     private RemoteServerManager remoteServerManager;
     private ForwardRemotePlanetManager forwardRemotePlanetManager;
+    private ForwardRemotePlanetCreateManager forwardRemotePlanetCreateManager;
 
     @Override
     public void onLoad() {
@@ -364,6 +366,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
         this.remoteServerManager = new RemoteServerManager();
         this.forwardRemotePlanetManager = new ForwardRemotePlanetManager();
+        this.forwardRemotePlanetCreateManager = new ForwardRemotePlanetCreateManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

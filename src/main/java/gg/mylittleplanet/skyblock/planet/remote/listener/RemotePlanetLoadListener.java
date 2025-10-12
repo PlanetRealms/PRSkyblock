@@ -19,8 +19,7 @@ public class RemotePlanetLoadListener implements EventSubscriber<RemotePlanetLoa
     public void onEvent(@NotNull RemotePlanetLoadEvent event) {
         final RemotePlanetData planetData = event.getPlanetData();
 
-        System.out.println("Planet load event - deferring!");
         this.remotePlanetManager.add(event.getInstanceId(), planetData);
-        this.forwardRemotePlanetManager.onRemotePlanetLoad(planetData);
+        this.forwardRemotePlanetManager.onRemotePlanetLoad(planetData.getPlanetId(), planetData);
     }
 }
