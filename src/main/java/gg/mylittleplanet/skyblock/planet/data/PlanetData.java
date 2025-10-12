@@ -116,7 +116,6 @@ public class PlanetData {
 
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
         points.addPoints(this, source, context);
-        System.out.println("ADDED POINTS");
         this.postRemoteChange();
     }
 

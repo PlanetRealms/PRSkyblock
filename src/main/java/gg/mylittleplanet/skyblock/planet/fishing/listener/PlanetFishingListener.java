@@ -27,7 +27,6 @@ public class PlanetFishingListener implements Listener {
         final PlanetUpgrades upgrades = planetInstance.getPlanetData().getUpgrades();
 
         final FishHook fishHook = event.getHook();
-        System.out.println("SET TO " + upgrades.getFishingMinWaitTicks() + " - " + upgrades.getFishingMaxWaitTicks());
         fishHook.setWaitTime(upgrades.getFishingMinWaitTicks(), upgrades.getFishingMaxWaitTicks());
     }
 }
