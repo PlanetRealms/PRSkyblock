@@ -18,7 +18,6 @@ import java.util.Optional;
 public class SpawnCommand extends UsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
-    // FIXME on dead teleport to spawn
     public SpawnCommand() {
         super("spawn");
 
