@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import org.bukkit.World;
 import org.bukkit.entity.FishHook;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerFishEvent;
@@ -20,7 +21,11 @@ public class PlanetFishingListener implements Listener {
     private void onPlanetBlockBreak(PlayerFishEvent event) {
         if (event.getState() != PlayerFishEvent.State.FISHING) return;
 
-        final World world = event.getPlayer().getWorld();
+        final Player player = event.getPlayer();
+        final World world = player.getWorld();
+
+        if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), world.getName())) return;
+
         final PlanetInstance planetInstance = planetManager.getInstanceFromWorld(world.getName());
         if (planetInstance == null) return;
 
