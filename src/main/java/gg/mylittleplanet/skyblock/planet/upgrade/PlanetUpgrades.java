@@ -163,4 +163,24 @@ public final class PlanetUpgrades {
 
         return upgradeConfig.get(cropsGrowthUpgrade).growthMultiplier();
     }
+
+    public int getFishingMinWaitTicks() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
+        if (fishingTimeUpgrade == 0)
+            // If no upgrades have been applied, return the default min wait ticks
+            return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMinWaitTicks();
+
+        return planetConfig.upgrades().fishingTimeUpgrades().get(fishingTimeUpgrade).minWaitTicks();
+    }
+
+    public int getFishingMaxWaitTicks() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
+        if (fishingTimeUpgrade == 0)
+            // If no upgrades have been applied, return the default max wait ticks
+            return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMaxWaitTicks();
+
+        return planetConfig.upgrades().fishingTimeUpgrades().get(fishingTimeUpgrade).maxWaitTicks();
+    }
 }
