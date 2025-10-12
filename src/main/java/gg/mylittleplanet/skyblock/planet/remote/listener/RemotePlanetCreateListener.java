@@ -1,21 +1,24 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardRemotePlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPRemoteListener(RemotePlanetCreateEvent.class)
 public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetCreateEvent> {
-    private final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
-    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
+    private final ForwardRemotePlanetCreateManager forwardRemotePlanetCreateManager = INSTANCE.getForwardRemotePlanetCreateManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetCreateEvent event) {
@@ -28,6 +31,7 @@ public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetC
             this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.forPlanetPoints(data, skillType));
         }
 
-        this.remotePlanetManager.add(event.getInstanceId(), event.getPlanetData());
+        this.remotePlanetManager.add(event.getInstanceId(), data);
+        this.forwardRemotePlanetCreateManager.onRemotePlanetCreate(data);
     }
 }
