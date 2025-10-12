@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import lombok.ToString;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -13,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
+@ToString(callSuper = true)
 public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPointsContext>
         extends PlanetPointsPointStatsSource<K, PlayerPointStats, C> {
     private final @NotNull PlanetSkillType skillType;

@@ -14,12 +14,14 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 
 @Entity
 @AllArgsConstructor
+@ToString
 public class PlanetPoints {
     private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
     @Indexed(value = IndexDirection.DESC)

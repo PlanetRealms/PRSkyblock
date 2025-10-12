@@ -4,6 +4,7 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.planet.points.source.PointStats;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import java.util.HashMap;
 @Entity
 @Getter
 @NoArgsConstructor
+@ToString(callSuper = true)
 public class PlayerPointStats extends PointStats {
     public static final PlayerPointStats EMPTY = new PlayerPointStats(new HashMap<>(), new HashMap<>());
     // needs to be String and not UUID for morphia

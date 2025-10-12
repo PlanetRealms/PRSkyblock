@@ -93,6 +93,7 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                     mlpPlayer, planetData
             );
             final float progress = RequirementUtils.getRequirementsProgress(requirements, context);
+            System.out.println("PROGRESS = " + progress);
             final float num = NumberUtils.roundBy(progress * 100, decimalPlaces);
             if (decimalPlaces < 1)
                 return String.valueOf((int) num);
