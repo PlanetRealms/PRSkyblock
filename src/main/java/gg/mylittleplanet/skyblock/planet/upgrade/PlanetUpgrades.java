@@ -73,7 +73,6 @@ public final class PlanetUpgrades {
         return (T) this.getUpgradeConfig(upgrade).get(currentLevel + 1);
     }
 
-    // FIXME actually use boolean
     public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
         final int currentLevel = this.getUpgradeLevel(upgrade);
         final int maxLevel = this.getUpgradeConfig(upgrade).getMaxUpgrade();
