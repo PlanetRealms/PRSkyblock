@@ -6,11 +6,13 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeHandledEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.gui.PlanetUpgradeGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -48,5 +50,17 @@ public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber
         }
 
         runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade);
+
+        Bukkit.getOnlinePlayers().stream()
+                .map(Player::getOpenInventory)
+                .map(InventoryView::getTopInventory)
+                .filter(inv -> inv.getHolder() instanceof PlanetUpgradeGUI)
+                .map(inv -> (PlanetUpgradeGUI) inv.getHolder())
+                .flatMap(gui -> gui.getViewers().stream())
+                .forEach(viewer -> {
+                    final MLPPlayer viewerMlpPlayer = playerManager.getFromCache(viewer.getUniqueId());
+                    // is purposefully showing it again so it will flicker and the player will notice the change
+                    new PlanetUpgradeGUI(viewerMlpPlayer, remotePlanetData).show(viewer);
+                });
     }
 }
