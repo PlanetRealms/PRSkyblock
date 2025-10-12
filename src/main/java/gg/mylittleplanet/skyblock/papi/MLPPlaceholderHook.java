@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-// FIXME does not update progress cross server
 public class MLPPlaceholderHook extends PlaceholderExpansion {
     private final NumberFormat numberFormat;
 

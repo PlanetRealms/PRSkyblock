@@ -58,10 +58,8 @@ public class PlayerPetListener implements Listener {
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         final PlayerPetInstance spawnedPet = mlpPlayer.getSpawnedPet();
-        if (spawnedPet == null || !spawnedPet.getActiveModel().equals(event.getModel())) {
-            System.out.println("NOT MATCHING");
+        if (spawnedPet == null || !spawnedPet.getActiveModel().equals(event.getModel()))
             return;
-        }
 
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                 new PlayerPetManageGUI(mlpPlayer, spawnedPet.getPlayerPet()).show(player)

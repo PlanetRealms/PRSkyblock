@@ -35,7 +35,6 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
-// FIXME reload the inv on any upgrade event IF NOT DONE YET??
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
 

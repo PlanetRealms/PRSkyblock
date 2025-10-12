@@ -2,12 +2,14 @@ package gg.mylittleplanet.skyblock.planet.points.source;
 
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import lombok.Getter;
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Getter
+@ToString(callSuper = true)
 public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsContext> extends PlanetPointsSource<C> {
     protected final @NotNull Map<K, V> statsMap;
 

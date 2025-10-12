@@ -1,9 +1,11 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
+@ToString(callSuper = true)
 public abstract class PlanetPointsPointStatsSource<K, V extends PointStats, C extends PlanetPointsContext>
         extends AbstractPlanetPointsSource<K, V, C> {
 

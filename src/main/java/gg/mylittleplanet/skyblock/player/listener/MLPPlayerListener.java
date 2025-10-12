@@ -26,9 +26,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.*;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URL;
@@ -173,10 +171,18 @@ public class MLPPlayerListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    // FIXME is this ran on world change? Teleport?
     private void onPlayerMove(PlayerMoveEvent event) {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
         if (mlpPlayer == null) return;
+
         mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(event.getTo()));
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerChangedWorld(PlayerTeleportEvent event) {
+        final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
+        if (mlpPlayer == null) return;
+
+        mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(event.getPlayer().getLocation()));
     }
 }

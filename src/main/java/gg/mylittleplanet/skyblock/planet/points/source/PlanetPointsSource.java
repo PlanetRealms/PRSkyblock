@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -15,6 +16,7 @@ import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyM
 
 @RequiredArgsConstructor
 @Getter
+@ToString
 public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
     private final @NotNull PlanetPointsSourceType type;
 

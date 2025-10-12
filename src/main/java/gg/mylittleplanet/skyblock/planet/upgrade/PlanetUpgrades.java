@@ -73,7 +73,6 @@ public final class PlanetUpgrades {
         return (T) this.getUpgradeConfig(upgrade).get(currentLevel + 1);
     }
 
-    // FIXME actually use boolean
     public boolean upgrade(@NotNull PlanetUpgrade upgrade) {
         final int currentLevel = this.getUpgradeLevel(upgrade);
         final int maxLevel = this.getUpgradeConfig(upgrade).getMaxUpgrade();
@@ -162,5 +161,25 @@ public final class PlanetUpgrades {
             return upgradeConfig.getDefaultGrowthMultiplier();
 
         return upgradeConfig.get(cropsGrowthUpgrade).growthMultiplier();
+    }
+
+    public int getFishingMinWaitTicks() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
+        if (fishingTimeUpgrade == 0)
+            // If no upgrades have been applied, return the default min wait ticks
+            return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMinWaitTicks();
+
+        return planetConfig.upgrades().fishingTimeUpgrades().get(fishingTimeUpgrade).minWaitTicks();
+    }
+
+    public int getFishingMaxWaitTicks() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
+        if (fishingTimeUpgrade == 0)
+            // If no upgrades have been applied, return the default max wait ticks
+            return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMaxWaitTicks();
+
+        return planetConfig.upgrades().fishingTimeUpgrades().get(fishingTimeUpgrade).maxWaitTicks();
     }
 }
