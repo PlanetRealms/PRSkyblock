@@ -60,7 +60,7 @@ public class PlayerPlanetListener implements Listener {
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         // Player is leaving their planet
-        if ( planetWorldManager.isPlanetWorld(planetId, fromWorld.getName())) {
+        if (planetWorldManager.isPlanetWorld(planetId, fromWorld.getName())) {
             final PlanetInstance fromPlanet = planetManager.get(planetId);
             new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, event.getFrom().clone()).callEvent();
         }
