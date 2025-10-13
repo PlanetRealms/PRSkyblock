@@ -1,27 +1,27 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetForwardCreateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.PlanetForwardLoadEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class ForwardRemotePlanetCreateManager extends DataMapManager<UUID, CompletableFuture<RemotePlanetData>> {
+public class ForwardPlanetManager extends DataMapManager<UUID, CompletableFuture<RemotePlanetData>> {
 
-    public @NotNull CompletableFuture<@NotNull RemotePlanetData> forwardPlanetCreate(@NotNull String server, @NotNull UUID playerId, @NotNull String template) {
-        final RemotePlanetForwardCreateEvent event = new RemotePlanetForwardCreateEvent(playerId, template);
+    public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@NotNull String server, @NotNull UUID planetId) {
+        final PlanetForwardLoadEvent event = new PlanetForwardLoadEvent(planetId);
         INSTANCE.getRemoteEventBus().postToServer(event, server);
 
         final CompletableFuture<RemotePlanetData> future = new CompletableFuture<>();
-        this.add(playerId, future);
+        this.add(planetId, future);
         return future;
     }
 
-    public void onRemotePlanetCreate(@NotNull RemotePlanetData data) {
-        final UUID planetId = data.getPlanetId();
+    public void onRemotePlanetLoad(@NotNull UUID planetId, @Nullable RemotePlanetData data) {
         final CompletableFuture<RemotePlanetData> future = this.getAndRemove(planetId);
         if (future == null) return;
 

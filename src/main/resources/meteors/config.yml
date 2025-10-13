@@ -5,3 +5,4 @@ meteor-max-time: 300
 meteor-radius: 1000
 meteor-spawn-height: 200
 meteor-speed: 2.0
+lucky-block: SPONGE

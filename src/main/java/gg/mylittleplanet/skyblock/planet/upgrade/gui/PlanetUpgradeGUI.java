@@ -5,6 +5,7 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -23,6 +24,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -30,6 +32,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -105,7 +108,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                         if (targetServer == null)
-                            targetServer = INSTANCE.getServerId();
+                            targetServer = this.findServer();
+
+                        if (targetServer == null) {
+                            // FIXME add an exception here
+                            return;
+                        }
 
                         this.handleUpgrade(targetServer, PlanetUpgrade.SIZE);
                     }));
@@ -135,7 +143,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                        String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                         if (targetServer == null)
-                            targetServer = INSTANCE.getServerId();
+                            targetServer = this.findServer();
+
+                        if (targetServer == null) {
+                            // FIXME add an exception here
+                            return;
+                        }
 
                         this.handleUpgrade(targetServer, PlanetUpgrade.MEMBER_LIMIT);
                     }));
@@ -164,7 +177,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                         if (targetServer == null)
-                            targetServer = INSTANCE.getServerId();
+                            targetServer = this.findServer();
+
+                        if (targetServer == null) {
+                            // FIXME add an exception here
+                            return;
+                        }
 
                         this.handleUpgrade(targetServer, PlanetUpgrade.BANK_LIMIT);
                     }));
@@ -193,7 +211,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                         if (targetServer == null)
-                            targetServer = INSTANCE.getServerId();
+                            targetServer = this.findServer();
+
+                        if (targetServer == null) {
+                            // FIXME add an exception here
+                            return;
+                        }
 
                         this.handleUpgrade(targetServer, PlanetUpgrade.CROPS_GROWTH_SPEED);
                     }));
@@ -222,7 +245,12 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                        String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                         if (targetServer == null)
-                            targetServer = INSTANCE.getServerId();
+                            targetServer = this.findServer();
+
+                        if (targetServer == null) {
+                            // FIXME add an exception here
+                            return;
+                        }
 
                         this.handleUpgrade(targetServer, PlanetUpgrade.GENERATOR_COOLDOWN);
                     }));
@@ -251,7 +279,13 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
                         String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
                         if (targetServer == null)
-                            targetServer = INSTANCE.getServerId();
+                            targetServer = this.findServer();
+
+                        if (targetServer == null) {
+                            // FIXME add an exception here
+                            return;
+                        }
+
 
                         this.handleUpgrade(targetServer, PlanetUpgrade.SPAWNER_TIME);
                     }));
@@ -263,5 +297,13 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         final var event = new RemotePlanetPlayerUpgradeEvent(planetId, playerId, targetServer, upgrade);
         localEventBus.post(event);
         remoteEventBus.post(event);
+    }
+
+    private String findServer() {
+        if (MLPConfig.CAN_HOST_PLANETS.get())
+            return INSTANCE.getServerId();
+
+        final Optional<RemoteServerData> data = INSTANCE.getRemoteServerManager().findHostModeServer();
+        return data.map(RemoteServerData::serverId).orElse(null);
     }
 }

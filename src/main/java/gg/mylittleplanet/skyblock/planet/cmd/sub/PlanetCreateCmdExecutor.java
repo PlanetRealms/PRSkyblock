@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.remote.ForwardRemotePlanetCreateManager;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
@@ -31,7 +31,7 @@ public class PlanetCreateCmdExecutor implements PlayerCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final RemoteServerManager SERVER_MANAGER = INSTANCE.getRemoteServerManager();
-    private static final ForwardRemotePlanetCreateManager CREATE_MANAGER = INSTANCE.getForwardRemotePlanetCreateManager();
+    private static final ForwardPlanetCreateManager CREATE_MANAGER = INSTANCE.getForwardPlanetCreateManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
 
 

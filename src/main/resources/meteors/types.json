@@ -5,9 +5,18 @@
     "chance": 50,
     "spawnMessage": "<green>A meteor has spawned at X: <x> Z: <z> in the nether!",
     "blocks": {
-      "MAGMA_BLOCK": 10,
-      "NETHERRACK": 10,
-      "OBSIDIAN": 5
+      "MAGMA_BLOCK": {
+        "chance": 10,
+        "luckyBlockChance": 0.1
+      },
+      "NETHERRACK": {
+        "chance": 10,
+        "luckyBlockChance": 0.1
+      },
+      "OBSIDIAN": {
+        "chance": 5,
+        "luckyBlockChance": 0.9
+      }
     }
   }
 ]

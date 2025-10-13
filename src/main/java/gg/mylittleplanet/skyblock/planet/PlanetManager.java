@@ -17,6 +17,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -126,11 +128,23 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * Can also complete with an exception if an error occurs during loading.
      */
     public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID planetId) {
-        if (!MLPConfig.CAN_HOST_PLANETS.get() || this.has(planetId)) return CompletableFuture.completedFuture(false);
+        if (this.has(planetId)) return CompletableFuture.completedFuture(false);
 
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
         if (targetServer != null) return CompletableFuture.completedFuture(false);
+
+        if (!MLPConfig.CAN_HOST_PLANETS.get()) {
+            final Optional<RemoteServerData> server = plugin.getRemoteServerManager().findHostModeServer();
+            if (server.isEmpty()) {
+                ErrorLog.unexpectedError("Unable to find an available server for loading a planet.");
+                return CompletableFuture.failedFuture(new PlanetNoRemoteServerException(planetId));
+            }
+
+            final String serverId = server.get().serverId();
+            return plugin.getForwardPlanetManager().forwardPlanetLoad(serverId, planetId)
+                    .thenCompose(remotePlanetData -> CompletableFuture.completedFuture(remotePlanetData != null));
+        }
 
         return this.resolveLocalPlanetInstanceAsync(null, planetId)
                 .thenCompose(planetInstance -> CompletableFuture.completedFuture(planetInstance != null));

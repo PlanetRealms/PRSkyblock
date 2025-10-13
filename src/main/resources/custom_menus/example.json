@@ -1,0 +1,70 @@
+{
+  "title": "Example Menu",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": [
+    {
+      "slot": 22,
+      "priority": 0,
+      "itemBuilder": {
+        "material": "DIAMOND",
+        "display": "<green>You have the permission!"
+      },
+      "viewRequirements": [
+        {
+          "type": "PLAYER_PERMISSION",
+          "permission": "mlp.menus.example",
+          "status": "true",
+          "metDescription": "",
+          "notMetDescription": "",
+          "notMetActions": []
+        }
+      ],
+      "actions": [
+        {
+          "clickTypes": ["LEFT"],
+          "requirements": [],
+          "actions": [
+            "COMMAND:give <player> diamond 1",
+            "CLOSE_INVENTORY"
+          ]
+        },
+        {
+          "clickTypes": ["RIGHT"],
+          "requirements": [],
+          "actions": [
+            "COMMAND:give <player> diamond 64",
+            "CLOSE_INVENTORY"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 22,
+      "priority": 1,
+      "itemBuilder": {
+        "material": "COAL",
+        "display": "<red>You do not have the permission!"
+      },
+      "actions": [
+        {
+          "actions": [
+            "CLOSE_INVENTORY",
+            "MESSAGE:<player>:<red>You are not cool enough to receive a reward!"
+          ]
+        }
+      ]
+    }
+  ]
+}

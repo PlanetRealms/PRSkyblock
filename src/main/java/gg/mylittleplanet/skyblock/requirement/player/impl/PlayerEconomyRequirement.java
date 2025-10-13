@@ -3,16 +3,20 @@ package gg.mylittleplanet.skyblock.requirement.player.impl;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
+import gg.mylittleplanet.toolkit.utils.EnumUtils;
 import lombok.Getter;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 @Getter
 public class PlayerEconomyRequirement extends PlayerRequirement<Long> {
-    private final @NotNull MLPEconomyType economyType;
-    private final long amount;
+    private @NotNull MLPEconomyType economyType;
+    private long amount;
 
     public PlayerEconomyRequirement(@NotNull String metDescription,
                                     @NotNull String notMetDescription,
@@ -48,5 +52,29 @@ public class PlayerEconomyRequirement extends PlayerRequirement<Long> {
     @Override
     public @NotNull String getCurrentValueString(@NotNull PlayerRequirementContext object) {
         return String.valueOf(this.getCurrentValue(object));
+    }
+
+    @Override
+    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
+        return List.of(
+                Placeholder.parsed("economy_type", EnumUtils.getFancyName(economyType)),
+                Placeholder.parsed("amount", amount + "")
+        );
+    }
+
+    @Override
+    public @NotNull Map<@NotNull String, @NotNull Object> getTemplateMap() {
+        return Map.of(
+                "economyType", economyType.name(),
+                "amount", amount
+        );
+    }
+
+    @Override
+    public void setTemplateValue(@NotNull String key, @NotNull Object value) {
+        switch (key) {
+            case "economyType" -> this.economyType = MLPEconomyType.valueOf((String) value);
+            case "amount" -> this.amount = (long) value;
+        }
     }
 }

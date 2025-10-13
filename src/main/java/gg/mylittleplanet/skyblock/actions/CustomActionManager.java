@@ -6,9 +6,7 @@ import gg.mylittleplanet.skyblock.actions.impl.defaults.BroadcastAction;
 import gg.mylittleplanet.skyblock.actions.impl.defaults.MessageAction;
 import gg.mylittleplanet.skyblock.actions.impl.defaults.SoundAction;
 import gg.mylittleplanet.skyblock.actions.impl.planet.PlanetBankModifyAction;
-import gg.mylittleplanet.skyblock.actions.impl.player.CommandAction;
-import gg.mylittleplanet.skyblock.actions.impl.player.PlayerAttributeAction;
-import gg.mylittleplanet.skyblock.actions.impl.player.RepairArmorPieceAction;
+import gg.mylittleplanet.skyblock.actions.impl.player.*;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -33,7 +31,9 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                 "PLAYER_ATTRIBUTE", new PlayerAttributeAction(),
                 "REPAIR_ARMOR_PIECE", new RepairArmorPieceAction(),
                 "BROADCAST", new BroadcastAction(),
-                "PLANET_BANK_MODIFY", new PlanetBankModifyAction()
+                "PLANET_BANK_MODIFY", new PlanetBankModifyAction(),
+                "CLOSE_INVENTORY", new CloseInventoryAction(),
+                "OPEN_INVENTORY", new OpenInventoryAction()
         )));
     }
 
@@ -49,7 +49,11 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
 
         actionContext.addPlaceholders(runTimePlaceholders);
         for (String actionString : actions) {
-            final String actionId = actionString.substring(0, actionString.indexOf(":"));
+            final boolean noArgAction = !actionString.contains(":");
+            final String actionId = noArgAction
+                    ? actionString
+                    : actionString.substring(0, actionString.indexOf(":"));
+
             final CustomAction<?> action = this.get(actionId);
             if (action == null) {
                 logger.warning("Unknown action id: " + actionId);
@@ -61,9 +65,9 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                 return;
             }
 
-            final String[] args = actionString.contains(":")
-                    ? actionString.substring(actionString.indexOf(":") + 1).split(":")
-                    : new String[0];
+            final String[] args = noArgAction
+                    ? new String[0]
+                    : actionString.substring(actionString.indexOf(":") + 1).split(":");
             this.parsePlaceholders(args, runTimePlaceholders);
 
             ((CustomAction<T>) action).runAction(actionContext, args, runTimePlaceholders);

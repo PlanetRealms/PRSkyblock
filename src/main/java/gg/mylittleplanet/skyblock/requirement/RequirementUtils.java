@@ -28,8 +28,8 @@ public class RequirementUtils {
             resolvers.add(Placeholder.component(
                     "requirement_" + (i + 1),
                     requirement.isMet(context)
-                            ? ColorUtils.color(requirements.get(i).getMetDescription(), requirementPlaceholders)
-                            : ColorUtils.color(requirements.get(i).getNotMetDescription(), requirementPlaceholders)
+                            ? ColorUtils.color(requirement.getMetDescription(), requirementPlaceholders)
+                            : ColorUtils.color(requirement.getNotMetDescription(), requirementPlaceholders)
             ));
         }
 
@@ -94,8 +94,10 @@ public class RequirementUtils {
     ) {
         final List<TagResolver> resolvers = new ArrayList<>();
 
-        if (requirement instanceof ActionRequirement actionRequirement)
+        if (requirement instanceof ActionRequirement actionRequirement) {
             resolvers.add(Placeholder.parsed("requirement_amount", actionRequirement.getCurrentValueString(context)));
+            resolvers.addAll(actionRequirement.getTagResolvers());
+        }
 
         return resolvers.toArray(TagResolver[]::new);
     }

@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
-import gg.mylittleplanet.skyblock.planet.remote.ForwardRemotePlanetCreateManager;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
@@ -18,7 +18,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetCreateEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
-    private final ForwardRemotePlanetCreateManager forwardRemotePlanetCreateManager = INSTANCE.getForwardRemotePlanetCreateManager();
+    private final ForwardPlanetCreateManager forwardPlanetCreateManager = INSTANCE.getForwardPlanetCreateManager();
 
     @Override
     public void onEvent(@NotNull RemotePlanetCreateEvent event) {
@@ -32,6 +32,6 @@ public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetC
         }
 
         this.remotePlanetManager.add(event.getInstanceId(), data);
-        this.forwardRemotePlanetCreateManager.onRemotePlanetCreate(data);
+        this.forwardPlanetCreateManager.onRemotePlanetCreate(data);
     }
 }

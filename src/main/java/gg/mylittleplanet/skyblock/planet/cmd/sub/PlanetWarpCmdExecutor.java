@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.ForwardRemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
@@ -41,7 +41,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final RemoteServerManager SERVER_MANAGER = INSTANCE.getRemoteServerManager();
-    private static final ForwardRemotePlanetManager FORWARD_REMOTE_PLANET_MANAGER = INSTANCE.getForwardRemotePlanetManager();
+    private static final ForwardPlanetManager FORWARD_REMOTE_PLANET_MANAGER = INSTANCE.getForwardPlanetManager();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
 
     @Override
@@ -124,7 +124,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
     }
 
     private void handleRemoteWarp(@NotNull Player sender, @NotNull String targetName, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
-        if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_HOME).getValue())) {
+        if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())) {
             sender.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
                     Placeholder.parsed("player", targetName)

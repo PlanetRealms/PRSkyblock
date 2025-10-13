@@ -1,0 +1,14 @@
+{
+  "example": {
+    "type": "PLANET_SKILL_SUBTYPE_POINTS",
+    "source": "ENTITY_KILLS",
+    "subTypes": ["COW"],
+    "dataType": "COUNT",
+    "amount": 10,
+    "metDescription": "<green>✔ Kill <amount> <sub_types>",
+    "notMetDescription": "<red>✘ Kill <amount> <sub_types> (<requirement_amount>/<amount>)",
+    "notMetActions": [
+      "MESSAGE:<player>:<red>You do not meet the requirements for this!<reset>"
+    ]
+  }
+}

@@ -1,6 +1,9 @@
 package gg.mylittleplanet.skyblock.requirement;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 /**
  * Represents a requirement that can be checked against an object of type T.
@@ -31,4 +34,6 @@ public interface Requirement<T extends RequirementContext> {
      * @return a string describing the requirement when it is not met
      */
     @NotNull String getNotMetDescription();
+
+    @NotNull List<@NotNull TagResolver> getTagResolvers();
 }

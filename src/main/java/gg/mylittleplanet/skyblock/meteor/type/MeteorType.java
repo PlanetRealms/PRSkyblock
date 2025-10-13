@@ -26,12 +26,12 @@ public record MeteorType(@NotNull String type,
                          int size,
                          double chance,
                          @NotNull String spawnMessage,
-                         @NotNull Map<@NotNull Material, @NotNull Double> blocks) {
+                         @NotNull Map<@NotNull Material, @NotNull RandomBlockData> blocks) {
 
     public @NotNull RandomCollection<@NotNull Material> randomBlocks() {
         final RandomCollection<Material> randomBlocks = new RandomCollection<>();
-        for (Map.Entry<Material, Double> entry : this.blocks.entrySet())
-            randomBlocks.add(entry.getValue(), entry.getKey());
+        for (Map.Entry<Material, RandomBlockData> entry : this.blocks.entrySet())
+            randomBlocks.add(entry.getValue().chance(), entry.getKey());
 
         return randomBlocks;
     }
@@ -95,4 +95,6 @@ public record MeteorType(@NotNull String type,
 
         return circleBlocks;
     }
+
+    public record RandomBlockData(double chance, double luckyBlockChance) {}
 }

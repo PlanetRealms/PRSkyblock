@@ -1103,5 +1103,10 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "found-lucky-block": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 0.5,
+    "pitch": 1.0
   }
 }

@@ -3,14 +3,17 @@ package gg.mylittleplanet.skyblock.requirement.planet.impl;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import lombok.Getter;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 @Getter
 public class RemotePlanetBankBalanceRequirement extends RemotePlanetRequirement<Long> {
-    private final long balance;
+    private long balance;
 
     public RemotePlanetBankBalanceRequirement(@NotNull String metDescription,
                                               @NotNull String notMetDescription,
@@ -43,5 +46,25 @@ public class RemotePlanetBankBalanceRequirement extends RemotePlanetRequirement<
     @Override
     public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
         return String.valueOf(this.getCurrentValue(object));
+    }
+
+    @Override
+    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
+        return List.of(
+                Placeholder.parsed("balance", balance + "")
+        );
+    }
+
+    @Override
+    public @NotNull Map<@NotNull String, @NotNull Object> getTemplateMap() {
+        return Map.of(
+                "balance", this.balance
+        );
+    }
+
+    @Override
+    public void setTemplateValue(@NotNull String key, @NotNull Object value) {
+        if (key.equals("balance"))
+            this.balance = (long) value;
     }
 }
