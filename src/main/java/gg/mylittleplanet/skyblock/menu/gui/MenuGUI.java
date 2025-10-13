@@ -15,11 +15,8 @@ import gg.mylittleplanet.skyblock.menu.config.MenuConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
-import me.clip.placeholderapi.PlaceholderAPI;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.tag.Tag;
+import gg.mylittleplanet.toolkit.utils.PlaceholderUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,6 +31,7 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class MenuGUI extends ChestGui {
+
     private final PatternPane patternPane;
     private final StaticPane staticPane;
 
@@ -41,18 +39,20 @@ public class MenuGUI extends ChestGui {
 
     private final MLPPlayer player;
     private final MenuConfig config;
+    private final TagResolver placeholderTag;
 
     public MenuGUI(@NotNull MLPPlayer player, @NotNull MenuConfig config) {
         super(
                 config.pattern().length,
                 ComponentHolder.of(ColorUtils.color(
                         config.title(),
-                        getPlaceholderTag(player.getOnlinePlayer())
+                        PlaceholderUtils.getPlaceholderAPITag(player.getOnlinePlayer())
                 ))
         );
 
         this.player = player;
         this.config = config;
+        this.placeholderTag = PlaceholderUtils.getPlaceholderAPITag(player.getOnlinePlayer());
 
         final int rows = config.pattern().length;
 
@@ -71,7 +71,7 @@ public class MenuGUI extends ChestGui {
                         key,
                         new GuiItem(
                                 value.setTagResolvers(
-                                                getPlaceholderTag(bukkitPlayer)
+                                                this.placeholderTag
                                         )
                                         .build(),
                                 event -> event.setCancelled(true)
@@ -102,7 +102,7 @@ public class MenuGUI extends ChestGui {
         return new GuiItem(
                 item.itemBuilder().clone()
                         .setTagResolvers(
-                                getPlaceholderTag(player.getOnlinePlayer())
+                                this.placeholderTag
                         )
                         .build(),
                 event -> {
@@ -136,27 +136,5 @@ public class MenuGUI extends ChestGui {
                             });
                 }
         );
-    }
-
-    /**
-     * Creates a tag resolver capable of resolving PlaceholderAPI tags for a given player.
-     *
-     * @param player the player
-     * @return the tag resolver
-     */
-    private static @NotNull TagResolver getPlaceholderTag(@NotNull Player player) {
-        return TagResolver.resolver("papi", (argumentQueue, context) -> {
-            // Get the string placeholder that they want to use.
-            final String papiPlaceholder = argumentQueue.popOr("papi tag requires an argument").value();
-
-            // Then get PAPI to parse the placeholder for the given player.
-            final String parsedPlaceholder = PlaceholderAPI.setPlaceholders(player, '%' + papiPlaceholder + '%');
-
-            // We need to turn this ugly legacy string into a nice component.
-            final Component componentPlaceholder = LegacyComponentSerializer.legacySection().deserialize(parsedPlaceholder);
-
-            // Finally, return the tag instance to insert the placeholder!
-            return Tag.selfClosingInserting(componentPlaceholder);
-        });
     }
 }

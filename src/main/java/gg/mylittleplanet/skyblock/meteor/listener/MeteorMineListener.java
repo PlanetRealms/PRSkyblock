@@ -11,7 +11,6 @@ import gg.mylittleplanet.skyblock.meteor.pdc.MeteorPDC;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorType;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -47,7 +46,7 @@ public class MeteorMineListener implements Listener {
         if (Math.random() > luckyChance) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-            block.setType(Material.getMaterial(MeteorConfig.LUCKY_BLOCK.get()));
+            block.setType(MeteorConfig.LUCKY_BLOCK.get());
             customBlockData.remove(key);
             customBlockData.set(LuckyBlockPDC.INSTANCE.getNamespace(), PersistentDataType.BOOLEAN, true);
             player.sendMessage(ColorUtils.color(MLPMessages.FOUND_LUCKY_BLOCK.get()));

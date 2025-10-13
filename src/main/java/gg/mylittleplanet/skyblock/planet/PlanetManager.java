@@ -127,7 +127,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @return A CompletableFuture that will complete with true if the planet was loaded, or false if it was already loaded or managed remotely.
      * Can also complete with an exception if an error occurs during loading.
      */
-    public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID planetId) {
+    public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID planetId) throws PlanetNoRemoteServerException {
         if (this.has(planetId)) return CompletableFuture.completedFuture(false);
 
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
@@ -135,11 +135,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (targetServer != null) return CompletableFuture.completedFuture(false);
 
         if (!MLPConfig.CAN_HOST_PLANETS.get()) {
-            final Optional<RemoteServerData> server = plugin.getRemoteServerManager().findHostModeServer();
-            if (server.isEmpty()) {
-                ErrorLog.unexpectedError("Unable to find an available server for loading a planet.");
-                return CompletableFuture.failedFuture(new PlanetNoRemoteServerException(planetId));
-            }
+            final Optional<RemoteServerData> server = plugin.getRemoteServerManager().findHostModeServer(false);
+            if (server.isEmpty())
+                throw new PlanetNoRemoteServerException(planetId);
 
             final String serverId = server.get().serverId();
             return plugin.getForwardPlanetManager().forwardPlanetLoad(serverId, planetId)

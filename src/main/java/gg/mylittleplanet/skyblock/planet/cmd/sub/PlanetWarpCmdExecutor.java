@@ -80,7 +80,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
             }
 
             if (!MLPConfig.CAN_HOST_PLANETS.get()) {
-                final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer();
+                final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
                     sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
                     ErrorLog.unexpectedError("Unable to find an available server for creating a planet.");

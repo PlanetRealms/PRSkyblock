@@ -4,8 +4,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public class PlanetForwardLoadEvent extends RemotePlanetEvent {
-    public PlanetForwardLoadEvent(@NotNull UUID planetId) {
+public class ForwardPlanetLoadEvent extends RemotePlanetEvent {
+    public ForwardPlanetLoadEvent(@NotNull UUID planetId) {
         super(planetId);
     }
 }

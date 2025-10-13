@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.PlanetForwardCreateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -12,7 +12,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class ForwardPlanetCreateManager extends DataMapManager<UUID, CompletableFuture<RemotePlanetData>> {
 
     public @NotNull CompletableFuture<@NotNull RemotePlanetData> forwardPlanetCreate(@NotNull String server, @NotNull UUID playerId, @NotNull String template) {
-        final PlanetForwardCreateEvent event = new PlanetForwardCreateEvent(playerId, template);
+        final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
         INSTANCE.getRemoteEventBus().postToServer(event, server);
 
         final CompletableFuture<RemotePlanetData> future = new CompletableFuture<>();

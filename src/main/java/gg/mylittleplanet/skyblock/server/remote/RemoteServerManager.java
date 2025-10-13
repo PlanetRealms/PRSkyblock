@@ -2,8 +2,10 @@ package gg.mylittleplanet.skyblock.server.remote;
 
 import com.google.common.collect.BiMap;
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -13,7 +15,10 @@ public class RemoteServerManager extends DataMapManager<String, RemoteServerData
 
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    public Optional<RemoteServerData> findHostModeServer() {
+    public @NotNull Optional<@NotNull RemoteServerData> findHostModeServer(boolean includeLocal) {
+        if (includeLocal && MLPConfig.CAN_HOST_PLANETS.get())
+            return Optional.of(RemoteServerData.build());
+
         final List<RemoteServerData> available = new ArrayList<>(this.getValues()
                 .stream()
                 .filter(RemoteServerData::hostMode)

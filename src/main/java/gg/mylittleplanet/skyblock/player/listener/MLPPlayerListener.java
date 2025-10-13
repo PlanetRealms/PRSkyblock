@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.PlanetNoRemoteServerException;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -71,7 +71,14 @@ public class MLPPlayerListener implements Listener {
             mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(player.getLocation()));
 
             final UUID playerPlanetId = playerManager.getPlanetIdForPlayer(playerId);
-            final CompletableFuture<Boolean> planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
+
+            CompletableFuture<Boolean> planetLoad = null;
+            try {
+                planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
+            } catch (PlanetNoRemoteServerException e) {
+                player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
+                ErrorLog.unexpectedError("Unable to find an available server for loading a planet.", e);
+            }
 
             new MLPPlayerJoinEvent(mlpPlayer).callEvent();
             mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);

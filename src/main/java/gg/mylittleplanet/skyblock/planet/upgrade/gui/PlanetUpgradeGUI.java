@@ -5,7 +5,6 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.event.bus.EventBus;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -300,10 +299,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private String findServer() {
-        if (MLPConfig.CAN_HOST_PLANETS.get())
-            return INSTANCE.getServerId();
-
-        final Optional<RemoteServerData> data = INSTANCE.getRemoteServerManager().findHostModeServer();
+        final Optional<RemoteServerData> data = INSTANCE.getRemoteServerManager().findHostModeServer(true);
         return data.map(RemoteServerData::serverId).orElse(null);
     }
 }
