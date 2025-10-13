@@ -128,7 +128,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * Can also complete with an exception if an error occurs during loading.
      */
     public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID planetId) {
-        if (!MLPConfig.CAN_HOST_PLANETS.get() || this.has(planetId)) return CompletableFuture.completedFuture(false);
+        if (this.has(planetId)) return CompletableFuture.completedFuture(false);
 
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
