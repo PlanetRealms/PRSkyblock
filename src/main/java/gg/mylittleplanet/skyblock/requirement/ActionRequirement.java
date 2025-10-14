@@ -3,6 +3,8 @@ package gg.mylittleplanet.skyblock.requirement;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +22,26 @@ public interface ActionRequirement<T extends RequirementContext, V> extends Requ
      * @return the list of actions to run when the requirement is not met
      */
     @NotNull List<@NotNull String> getNotMetActions();
+
+    default @NotNull List<@NotNull String> getParsedNotMetActions() {
+        final Map<String, String> resolvers = new HashMap<>();
+        for (Map.Entry<String, String> entry : this.getPlaceholders().entrySet()) {
+            resolvers.put(
+                    "<" + entry.getKey() + ">", entry.getValue()
+            );
+        }
+
+        final List<String> newActions = new ArrayList<>(this.getNotMetActions());
+        newActions.replaceAll(action -> {
+            for (Map.Entry<String, String> entry : resolvers.entrySet()) {
+                action = action.replace(entry.getKey(), entry.getValue());
+            }
+
+            return action;
+        });
+
+        return newActions;
+    }
 
     /**
      * Gets the progress towards meeting this requirement for the given object.
@@ -49,6 +71,11 @@ public interface ActionRequirement<T extends RequirementContext, V> extends Requ
      */
     @NotNull String getCurrentValueString(@NotNull T object);
 
+    /**
+     * Gets a map of overridable keys, along with an object.
+     * This object should be the type being used for that key.
+     * @return template key->object map
+     */
     @NotNull Map<@NotNull String, @NotNull Object> getTemplateMap();
 
     /**

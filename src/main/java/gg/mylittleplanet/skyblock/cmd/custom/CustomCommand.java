@@ -36,7 +36,7 @@ public class CustomCommand extends CommandAPICommand {
             failedRequirements.forEach(actionRequirement ->
                     INSTANCE.getCustomActionManager().runAction(
                             actionContext,
-                            actionRequirement.getNotMetActions(),
+                            actionRequirement.getParsedNotMetActions(),
                             new HashMap<>()
                     )
             );

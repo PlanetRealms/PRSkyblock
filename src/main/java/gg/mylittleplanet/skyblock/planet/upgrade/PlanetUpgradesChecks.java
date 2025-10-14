@@ -37,7 +37,7 @@ public class PlanetUpgradesChecks {
                 anyNotMet = true;
                 actionManager.runAction(
                         new RemotePlanetActionContext(player, planetData),
-                        requirement.getNotMetActions(),
+                        requirement.getParsedNotMetActions(),
                         new HashMap<>()
                 );
             }

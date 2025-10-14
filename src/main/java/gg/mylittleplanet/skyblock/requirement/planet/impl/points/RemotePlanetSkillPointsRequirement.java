@@ -6,8 +6,6 @@ import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.toolkit.utils.EnumUtils;
 import lombok.Getter;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,11 +76,11 @@ public class RemotePlanetSkillPointsRequirement extends RemotePlanetRequirement<
     }
 
     @Override
-    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
-        return List.of(
-                Placeholder.parsed("source", EnumUtils.getFancyName(source)),
-                Placeholder.parsed("amount", amount + ""),
-                Placeholder.parsed("data_type", EnumUtils.getFancyName(dataType))
+    public @NotNull Map<@NotNull String, @NotNull String> getPlaceholders() {
+        return Map.of(
+                "source", EnumUtils.getFancyName(source),
+                "amount", amount + "",
+                "data_type", EnumUtils.getFancyName(dataType)
         );
     }
 
