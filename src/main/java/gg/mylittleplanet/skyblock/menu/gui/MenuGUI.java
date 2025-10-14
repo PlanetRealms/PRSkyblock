@@ -20,10 +20,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -118,13 +115,14 @@ public class MenuGUI extends ChestGui {
                                 final PlayerActionContext actionContext = new PlayerActionContext(player);
 
                                 if (!failedRequirements.isEmpty()) {
-                                    failedRequirements.forEach(actionRequirement ->
-                                            this.actionManager.runAction(
-                                                    actionContext,
-                                                    actionRequirement.getNotMetActions(),
-                                                    new HashMap<>()
-                                            )
-                                    );
+                                    failedRequirements.forEach(actionRequirement -> {
+                                        this.actionManager.runAction(
+                                                actionContext,
+                                                actionRequirement.getParsedNotMetActions(),
+                                                new HashMap<>()
+                                        );
+                                    });
+
                                     return;
                                 }
 

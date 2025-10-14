@@ -113,7 +113,7 @@ public class ShopGUI extends ChestGui {
                         failedRequirements.forEach(actionRequirement ->
                                 actionManager.runAction(
                                         actionContext,
-                                        actionRequirement.getNotMetActions(),
+                                        actionRequirement.getParsedNotMetActions(),
                                         new HashMap<>()
                                 )
                         );

@@ -1,9 +1,8 @@
 package gg.mylittleplanet.skyblock.requirement;
 
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.Map;
 
 /**
  * Represents a requirement that can be checked against an object of type T.
@@ -35,5 +34,9 @@ public interface Requirement<T extends RequirementContext> {
      */
     @NotNull String getNotMetDescription();
 
-    @NotNull List<@NotNull TagResolver> getTagResolvers();
+    /**
+     * Gets a key-value pair of placeholders to replace for actions, lore, and more.
+     * @return Map of placeholders
+     */
+    @NotNull Map<@NotNull String, String> getPlaceholders();
 }

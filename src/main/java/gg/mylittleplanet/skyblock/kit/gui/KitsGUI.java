@@ -122,7 +122,7 @@ public class KitsGUI extends ConfigChestGUI {
                         failedRequirements.forEach(actionRequirement ->
                                 actionManager.runAction(
                                         actionContext,
-                                        actionRequirement.getNotMetActions(),
+                                        actionRequirement.getParsedNotMetActions(),
                                         new HashMap<>()
                                 )
                         );

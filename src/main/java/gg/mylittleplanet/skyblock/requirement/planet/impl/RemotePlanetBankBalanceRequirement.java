@@ -3,8 +3,6 @@ package gg.mylittleplanet.skyblock.requirement.planet.impl;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import lombok.Getter;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,9 +47,9 @@ public class RemotePlanetBankBalanceRequirement extends RemotePlanetRequirement<
     }
 
     @Override
-    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
-        return List.of(
-                Placeholder.parsed("balance", balance + "")
+    public @NotNull Map<@NotNull String, @NotNull String> getPlaceholders() {
+        return Map.of(
+                "balance", balance + ""
         );
     }
 

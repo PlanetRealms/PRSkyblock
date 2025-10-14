@@ -42,22 +42,14 @@ public class MobStackerManager {
     }
 
     public static void setStackedMobs(@NotNull Entity entity, int stack) {
-        MobStackerPDC.INSTANCE.set(entity, stack);
-        setEntityName(entity, stack);
-    }
-
-    public static void decreaseMobStacking(@NotNull LivingEntity entity) {
-        int currentMobs = getStackedMobs(entity);
-        currentMobs--;
-
-        if (currentMobs == 1) {
+        if (stack <= 1) {
             MobStackerPDC.INSTANCE.remove(entity);
             entity.customName(null);
             return;
         }
 
-        MobStackerPDC.INSTANCE.set(entity, currentMobs);
-        setEntityName(entity, currentMobs);
+        MobStackerPDC.INSTANCE.set(entity, stack);
+        setEntityName(entity, stack);
     }
 
     private static void setEntityName(Entity entity, int stack) {

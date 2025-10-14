@@ -8,7 +8,7 @@
     "metDescription": "<green>✔ Kill <amount> <sub_types>",
     "notMetDescription": "<red>✘ Kill <amount> <sub_types> (<requirement_amount>/<amount>)",
     "notMetActions": [
-      "MESSAGE:<player>:<red>You do not meet the requirements for this!<reset>"
+      "MESSAGE:<player>:<red>You need to kill <amount> <sub_types> total to purchase this upgrade!<reset>"
     ]
   }
 }

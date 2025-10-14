@@ -10,7 +10,9 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @UtilityClass
 public class RequirementUtils {
@@ -96,7 +98,10 @@ public class RequirementUtils {
 
         if (requirement instanceof ActionRequirement actionRequirement) {
             resolvers.add(Placeholder.parsed("requirement_amount", actionRequirement.getCurrentValueString(context)));
-            resolvers.addAll(actionRequirement.getTagResolvers());
+            for (Object entry : actionRequirement.getPlaceholders().entrySet()) {
+                final Map.Entry<String, String> mapEntry = (Map.Entry<String, String>) entry;
+                resolvers.add(Placeholder.parsed(mapEntry.getKey(), mapEntry.getValue()));
+            }
         }
 
         return resolvers.toArray(TagResolver[]::new);
