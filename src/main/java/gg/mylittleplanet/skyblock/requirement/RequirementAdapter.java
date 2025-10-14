@@ -15,9 +15,13 @@ import gg.mylittleplanet.skyblock.requirement.player.impl.PlayerPermissionRequir
 
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Map;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPJsonAdapter(value = Requirement.class, hierarchy = true)
 public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonDeserializer<Requirement<?>> {
+
     @Override
     public JsonElement serialize(Requirement<?> src, Type typeOfSrc, JsonSerializationContext ctx) {
         final JsonObject jsonObject = new JsonObject();
@@ -66,6 +70,22 @@ public class RequirementAdapter implements JsonSerializer<Requirement<?>>, JsonD
     @Override
     public Requirement<?> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
+        if (jsonObject.has("template")) {
+            final String templateToUse = jsonObject.get("template").getAsString();
+            final ActionRequirement<?, ?> requirement = INSTANCE.getRequirementTemplateManager().get(templateToUse);
+
+            for (Map.Entry<String, Object> entry : requirement.getTemplateMap().entrySet()) {
+                final String key = entry.getKey();
+                if (!jsonObject.has(key)) continue;
+
+                final Object value = entry.getValue();
+
+                final Object valueToSet = ctx.deserialize(jsonObject.get(key), value.getClass());
+                requirement.setTemplateValue(key, valueToSet);
+            }
+
+            return requirement;
+        }
 
         final String type = jsonObject.get("type").getAsString();
         final String metDescription = jsonObject.get("metDescription").getAsString();

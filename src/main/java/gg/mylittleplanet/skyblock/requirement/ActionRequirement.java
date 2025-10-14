@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Represents a requirement that can be checked against an object of type T,
@@ -47,4 +48,14 @@ public interface ActionRequirement<T extends RequirementContext, V> extends Requ
      * @return a string representing the current value related to this requirement
      */
     @NotNull String getCurrentValueString(@NotNull T object);
+
+    @NotNull Map<@NotNull String, @NotNull Object> getTemplateMap();
+
+    /**
+     * Sets the template value related to this requirement for the given object.
+     * This is used for templates.
+     *
+     * @param value The value to set
+     */
+    void setTemplateValue(@NotNull String key, @NotNull Object value);
 }

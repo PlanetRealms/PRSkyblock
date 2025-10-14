@@ -36,9 +36,11 @@ import gg.mylittleplanet.skyblock.item.worth.ItemWorthPacketListener;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
+import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
+import gg.mylittleplanet.skyblock.meteor.loot.LuckyBlockLootManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -49,6 +51,8 @@ import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSett
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCodec;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
@@ -66,6 +70,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
@@ -175,6 +180,11 @@ public final class MLPSkyblock extends JavaPlugin {
     private CustomCommandManager customCommandManager;
     private MeteorTypeManager meteorTypeManager;
     private RemoteServerManager remoteServerManager;
+    private ForwardPlanetManager forwardPlanetManager;
+    private ForwardPlanetCreateManager forwardPlanetCreateManager;
+    private RequirementTemplateManager requirementTemplateManager;
+    private MenuConfigManager menuConfigManager;
+    private LuckyBlockLootManager luckyBlockLootManager;
 
     @Override
     public void onLoad() {
@@ -361,6 +371,11 @@ public final class MLPSkyblock extends JavaPlugin {
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
         this.remoteServerManager = new RemoteServerManager();
+        this.forwardPlanetManager = new ForwardPlanetManager();
+        this.forwardPlanetCreateManager = new ForwardPlanetCreateManager();
+        this.requirementTemplateManager = new RequirementTemplateManager(this, dataSavingManager, gson);
+        this.menuConfigManager = new MenuConfigManager(this, dataSavingManager, gson);
+        this.luckyBlockLootManager = new LuckyBlockLootManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -423,6 +438,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void loadData() {
         this.sounds.loadAction(true);
+        this.requirementTemplateManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
         this.shopConfigManager.loadFilesAction();
@@ -435,6 +451,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.kitConfigManager.loadFilesAction();
         this.customCommandManager.loadFilesAction();
         this.meteorTypeManager.loadAction(true);
+        this.menuConfigManager.loadFilesAction();
+        this.luckyBlockLootManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

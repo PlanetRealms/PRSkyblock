@@ -9,8 +9,8 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
@@ -31,7 +31,9 @@ public class PlanetCreateCmdExecutor implements PlayerCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final RemoteServerManager SERVER_MANAGER = INSTANCE.getRemoteServerManager();
-    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final ForwardPlanetCreateManager CREATE_MANAGER = INSTANCE.getForwardPlanetCreateManager();
+    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
+
 
     @Override
     public void run(Player sender, CommandArguments args)  {
@@ -39,9 +41,6 @@ public class PlanetCreateCmdExecutor implements PlayerCommandExecutor {
         assert template != null;
 
         final UUID playerId = sender.getUniqueId();
-
-        final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(playerId);
-        if (mlpPlayer.getRequestedPlanetCreation() != null) return;
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-create", 2500))
             return;
@@ -56,18 +55,19 @@ public class PlanetCreateCmdExecutor implements PlayerCommandExecutor {
             }
 
             if (!MLPConfig.CAN_HOST_PLANETS.get()) {
-                final Optional<RemoteServerData> server = SERVER_MANAGER.getValues()
-                        .stream()
-                        .filter(RemoteServerData::hostMode)
-                        .findAny();
+                final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
-                    sender.sendMessage(ColorUtils.color(MLPMessages.NO_SERVER_FOUND.get()));
+                    sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
+                    ErrorLog.unexpectedError("Unable to find an available server for creating a planet.");
                     return;
                 }
 
-                mlpPlayer.setRequestedPlanetCreation(template); // sets the requested template
+                final String serverId = server.get().serverId();
+                CREATE_MANAGER.forwardPlanetCreate(serverId, playerId, template)
+                        .thenAccept(remotePlanetData ->
+                                REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, serverId, remotePlanetData.getPlanetId(), null)
+                        );
 
-                INSTANCE.getPluginMessagingChannel().sendToServer(sender, server.get().serverId());
                 return;
             }
 

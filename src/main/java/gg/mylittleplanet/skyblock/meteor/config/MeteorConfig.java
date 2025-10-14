@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.meteor.config;
 
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
+import org.bukkit.Material;
 
 import java.io.File;
 
@@ -24,4 +25,7 @@ public class MeteorConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Integer> METEOR_RADIUS = new ConfigProperty<>("meteor-radius");
     public static final ConfigProperty<Integer> METEOR_SPAWN_HEIGHT = new ConfigProperty<>("meteor-spawn-height");
     public static final ConfigProperty<Double> METEOR_SPEED = new ConfigProperty<>("meteor-speed");
+    public static final ConfigProperty<Material> LUCKY_BLOCK = new ConfigProperty<>("lucky-block", config ->
+            Material.getMaterial(config.getString("lucky-block"))
+    );
 }

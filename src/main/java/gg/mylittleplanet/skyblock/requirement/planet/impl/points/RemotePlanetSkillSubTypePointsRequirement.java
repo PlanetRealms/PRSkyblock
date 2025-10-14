@@ -6,18 +6,25 @@ import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPoints
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
+import gg.mylittleplanet.toolkit.utils.EnumUtils;
 import lombok.Getter;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Getter
 public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequirement<Integer> {
-    private final @NotNull PlanetPointsSourceType source;
-    private final int amount;
-    private final @NotNull DataType dataType;
-    private final @NotNull String @NotNull [] subTypes;
+    private @NotNull PlanetPointsSourceType source;
+    private int amount;
+    private @NotNull DataType dataType;
+    private @NotNull String @NotNull [] subTypes;
 
     public RemotePlanetSkillSubTypePointsRequirement(@NotNull String metDescription,
                                                      @NotNull String notMetDescription,
@@ -99,5 +106,38 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
     @Override
     public @NotNull String getCurrentValueString(@NotNull RemotePlanetRequirementContext object) {
         return String.valueOf(this.getCurrentValue(object));
+    }
+
+    @Override
+    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
+        return List.of(
+                Placeholder.parsed("source", EnumUtils.getFancyName(source)),
+                Placeholder.parsed("amount", amount + ""),
+                Placeholder.parsed("data_type", EnumUtils.getFancyName(dataType)),
+                Placeholder.parsed("sub_types", Arrays.stream(this.subTypes)
+                        .map(name -> WordUtils.capitalizeFully(name.replace("_", " ")))
+                        .collect(Collectors.joining(", "))
+                )
+        );
+    }
+
+    @Override
+    public @NotNull Map<@NotNull String, @NotNull Object> getTemplateMap() {
+        return Map.of(
+                "source", source.name(),
+                "amount", amount,
+                "dataType", dataType.name(),
+                "subTypes", subTypes
+        );
+    }
+
+    @Override
+    public void setTemplateValue(@NotNull String key, @NotNull Object value) {
+        switch (key) {
+            case "source" -> this.source = PlanetPointsSourceType.valueOf((String) value);
+            case "amount" -> this.amount = (int) value;
+            case "dataType" -> this.dataType = DataType.valueOf((String) value);
+            case "subTypes" -> this.subTypes = (String[]) value;
+        }
     }
 }
