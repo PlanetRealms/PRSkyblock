@@ -75,12 +75,12 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
             final int nextLevel = currentLevel + 1;
             final PlanetSizeUpgradeConfig sizeUpgrades = planetData.getPlanetConfig().upgrades().sizeUpgrades();
             if (nextLevel > sizeUpgrades.getMaxUpgrade())
-                return "1";
+                return "100";
 
             final PlanetSizeUpgrade sizeUpgrade = sizeUpgrades.get(nextLevel);
             final int[] progressRequirements = sizeUpgrade.progressRequirements();
             if (progressRequirements.length == 0)
-                return "1";
+                return "100";
 
             final List<Requirement> requirements = new ArrayList<>();
             for (int reqIndex : progressRequirements) {
