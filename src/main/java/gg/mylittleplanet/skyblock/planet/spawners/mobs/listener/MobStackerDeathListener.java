@@ -59,13 +59,10 @@ public class MobStackerDeathListener implements Listener {
             final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var context = new KillStackedAbilityContext(petInstance, killEvent);
-                System.out.println("KILLS BEFORE ABILITY: " + killEvent.getNewStack());
                 PetSkinAbilities.KILL_STACKED.handle(context);
                 killEvent.setNewStack(Math.max(1, killEvent.getNewStack() - context.getMobsToKill()));
-                System.out.println("KILLS AFTER ABILITY: " + killEvent.getNewStack());
             }
         }
-
 
         final int newStack = killEvent.getNewStack();
 
@@ -75,18 +72,12 @@ public class MobStackerDeathListener implements Listener {
                 .filter(nearby -> MobStackerManager.getStackedMobs(nearby) > 1)
                 .findAny();
         if (optionalNearby.isPresent()) {
-            // FIXME custom event
-            // FIXME modify amount to reduce the stack by
-
             final LivingEntity merge = optionalNearby.get();
             final int stack = Math.toIntExact(Math.min(
                     instance.getMaxMobStack(entityType),
                     MobStackerManager.getStackedMobs(merge) + newStack
             ));
 
-            System.out.println("STACKED: " + MobStackerManager.getStackedMobs(merge));
-            System.out.println("NEW STACK: " + newStack);
-            System.out.println("SET STACKED MOBS ON MERGE: " + stack);
             MobStackerManager.setStackedMobs(merge, stack);
             return;
         }
@@ -96,7 +87,6 @@ public class MobStackerDeathListener implements Listener {
         final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
         orb.setExperience(event.getDroppedExp());
 
-        System.out.println("SET STACKED MOBS: " + newStack);
         MobStackerManager.setStackedMobs(entity, newStack);
 
         if (event.shouldPlayDeathSound())
