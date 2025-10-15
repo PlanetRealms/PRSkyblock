@@ -5,8 +5,6 @@ import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
 import gg.mylittleplanet.toolkit.utils.EnumUtils;
 import lombok.Getter;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,10 +53,10 @@ public class PlayerEconomyRequirement extends PlayerRequirement<Long> {
     }
 
     @Override
-    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
-        return List.of(
-                Placeholder.parsed("economy_type", EnumUtils.getFancyName(economyType)),
-                Placeholder.parsed("amount", amount + "")
+    public @NotNull Map<@NotNull String, @NotNull String> getPlaceholders() {
+        return Map.of(
+                "economy_type", EnumUtils.getFancyName(economyType),
+                "amount", amount + ""
         );
     }
 

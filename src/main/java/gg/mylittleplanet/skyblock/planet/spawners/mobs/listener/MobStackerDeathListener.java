@@ -1,21 +1,25 @@
 package gg.mylittleplanet.skyblock.planet.spawners.mobs.listener;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
+import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 
 import java.util.Arrays;
 import java.util.Optional;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class MobStackerDeathListener implements Listener {
@@ -32,10 +36,23 @@ public class MobStackerDeathListener implements Listener {
 
         final EntityType entityType = entity.getType();
         final World world = entity.getWorld();
-        final PlanetInstance instance = MLPSkyblock.INSTANCE.getPlanetManager().getInstanceFromWorld(world.getName());
+        final PlanetInstance instance = INSTANCE.getPlanetManager().getInstanceFromWorld(world.getName());
         if (instance == null) return;
 
         final Location location = event.getEntity().getLocation();
+
+        final Player possibleKiller = event.getEntity().getKiller();
+        final MLPPlayer possibleMlpKiller = possibleKiller == null
+                ? null
+                : INSTANCE.getPlayerManager().getFromCache(possibleKiller.getUniqueId());
+
+        final MobStackKillEvent killEvent = new MobStackKillEvent(possibleMlpKiller, entity, stackedMobs, stackedMobs - 1);
+        if (!killEvent.callEvent()) {
+            event.setCancelled(true);
+            return;
+        }
+
+        final int newStack = killEvent.getNewStack();
 
         final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
                 .filter(nearby -> nearby.getType() == entityType)
@@ -49,7 +66,7 @@ public class MobStackerDeathListener implements Listener {
             final LivingEntity merge = optionalNearby.get();
             final int stack = Math.toIntExact(Math.min(
                     instance.getMaxMobStack(entityType),
-                    MobStackerManager.getStackedMobs(merge) + stackedMobs - 1
+                    MobStackerManager.getStackedMobs(merge) + newStack
             ));
 
             MobStackerManager.setStackedMobs(merge, stack);
@@ -61,7 +78,7 @@ public class MobStackerDeathListener implements Listener {
         final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
         orb.setExperience(event.getDroppedExp());
 
-        MobStackerManager.decreaseMobStacking(entity);
+        MobStackerManager.setStackedMobs(entity, newStack);
 
         if (event.shouldPlayDeathSound())
             location.getWorld().playSound(

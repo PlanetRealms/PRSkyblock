@@ -8,8 +8,6 @@ import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementCont
 import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
 import gg.mylittleplanet.toolkit.utils.EnumUtils;
 import lombok.Getter;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -109,14 +107,14 @@ public class RemotePlanetSkillSubTypePointsRequirement extends RemotePlanetRequi
     }
 
     @Override
-    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
-        return List.of(
-                Placeholder.parsed("source", EnumUtils.getFancyName(source)),
-                Placeholder.parsed("amount", amount + ""),
-                Placeholder.parsed("data_type", EnumUtils.getFancyName(dataType)),
-                Placeholder.parsed("sub_types", Arrays.stream(this.subTypes)
+    public @NotNull Map<@NotNull String, @NotNull String> getPlaceholders() {
+        return Map.of(
+                "source", EnumUtils.getFancyName(source),
+                "amount", amount + "",
+                "data_type", EnumUtils.getFancyName(dataType),
+                "sub_types", Arrays.stream(this.subTypes)
                         .map(name -> WordUtils.capitalizeFully(name.replace("_", " ")))
-                        .collect(Collectors.joining(", "))
+                        .collect(Collectors.joining(", ")
                 )
         );
     }

@@ -3,8 +3,6 @@ package gg.mylittleplanet.skyblock.requirement.player.impl;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirement;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
 import lombok.Getter;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,10 +48,10 @@ public class PlayerPermissionRequirement extends PlayerRequirement<Boolean> {
     }
 
     @Override
-    public @NotNull List<@NotNull TagResolver> getTagResolvers() {
-        return List.of(
-                Placeholder.parsed("permission", this.permission),
-                Placeholder.parsed("status", this.status + "")
+    public @NotNull Map<@NotNull String, @NotNull String> getPlaceholders() {
+        return Map.of(
+                "permission", this.permission,
+                "status", this.status + ""
         );
     }
 
