@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 public class KillStackedAbilityHandler extends PetSkinAbilityHandler<KillStackedAbility, KillStackedAbilityContext> {
 
     @Override
-    public void handleIfChancePass(@NotNull KillStackedAbility ability, @NotNull KillStackedAbilityContext context) {
+    public void handle(@NotNull KillStackedAbility ability, @NotNull KillStackedAbilityContext context) {
         context.setMobsToKill(context.getMobsToKill() + ability.getAmount());
     }
 }

@@ -1,23 +1,35 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-public class PetSkinAbilityExecutor {
-    private final PetSkinManager petSkinManager;
+import java.util.Objects;
 
-    public void handle(@NotNull PlayerPetInstance petInstance) {
-        // FIXME retrieve the skin items and run for each.
-        //  Each overriding handler should apply it to the object using the context
-        // FIXME then the events or whatever will handle it or it will be applied to the player object and used when needed
-        petInstance.getPlayerPet().getSkins().values().stream()
-                .forEach(selectedSkin -> {
-                    final PetSkin petSkin = petSkinManager.get(selectedSkin.skinId());
-                    if (petSkin == null) return;
+@RequiredArgsConstructor
+public class PetSkinAbilityExecutor<T extends PetSkinAbility<T>, C extends PetSkinAbilityContext<T>> {
+    private final PetSkinAbilityHandler<T, C> handler;
 
-                    petSkin.getSkinItem(selectedSkin.skinItemId()).abilities();
+    public void handle(@NotNull C context) {
+        System.out.println("HANDLE EXECUTION OF PET SKIN ABILITIES FOR " + context.getAbilityClass().getSimpleName());
+        System.out.println("ABILITIES ON PET: " + context.getPetInstance().getPlayerPet().getEquippedSkinItems().values().stream()
+                .filter(Objects::nonNull)
+                .flatMap(item -> item.abilities().stream())
+                .map(ability -> ability.getClass().getSimpleName())
+                .toList()
+        );
+        context.getPetInstance().getPlayerPet().getEquippedSkinItems().values().stream()
+                .filter(Objects::nonNull)
+                .flatMap(item -> item.abilities().stream())
+                .filter(ability -> context.getAbilityClass().isAssignableFrom(ability.getClass()))
+                .map(ability -> (T) ability)
+                .filter(PetSkinAbility::shouldActivate)
+                // only run the best ability of its type
+                // if we want to run all the abilities some day, we can remove this line,
+                // and it should still work because the handlers handle the context properly
+                .reduce((a, b) -> a.isBetterThan(b) ? a : b)
+                .ifPresent(bestAbility -> {
+                    System.out.println("Executing best pet skin ability: " + bestAbility.getClass().getSimpleName());
+                    handler.handle(bestAbility, context);
                 });
     }
 }

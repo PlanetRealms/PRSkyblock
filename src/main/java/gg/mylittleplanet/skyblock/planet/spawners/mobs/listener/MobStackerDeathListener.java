@@ -5,6 +5,9 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.KillStackedAbilityContext;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.damage.DamageType;
@@ -52,6 +55,18 @@ public class MobStackerDeathListener implements Listener {
             return;
         }
 
+        if (possibleMlpKiller != null) {
+            final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
+            if (petInstance != null) {
+                final var context = new KillStackedAbilityContext(petInstance, killEvent);
+                System.out.println("KILLS BEFORE ABILITY: " + killEvent.getNewStack());
+                PetSkinAbilities.KILL_STACKED.handle(context);
+                killEvent.setNewStack(Math.max(1, killEvent.getNewStack() - context.getMobsToKill()));
+                System.out.println("KILLS AFTER ABILITY: " + killEvent.getNewStack());
+            }
+        }
+
+
         final int newStack = killEvent.getNewStack();
 
         final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
@@ -69,6 +84,9 @@ public class MobStackerDeathListener implements Listener {
                     MobStackerManager.getStackedMobs(merge) + newStack
             ));
 
+            System.out.println("STACKED: " + MobStackerManager.getStackedMobs(merge));
+            System.out.println("NEW STACK: " + newStack);
+            System.out.println("SET STACKED MOBS ON MERGE: " + stack);
             MobStackerManager.setStackedMobs(merge, stack);
             return;
         }
@@ -78,6 +96,7 @@ public class MobStackerDeathListener implements Listener {
         final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
         orb.setExperience(event.getDroppedExp());
 
+        System.out.println("SET STACKED MOBS: " + newStack);
         MobStackerManager.setStackedMobs(entity, newStack);
 
         if (event.shouldPlayDeathSound())
