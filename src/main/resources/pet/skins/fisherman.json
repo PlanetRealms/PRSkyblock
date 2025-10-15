@@ -31,6 +31,12 @@
         "skin_head": {
           "itemsAdder": "pet_skin_fisherman_head_basic"
         }
+      },
+      "abilities": {
+        "KILL_STACKED": {
+          "amount": 2,
+          "chance": 30
+        }
       }
     },
     {

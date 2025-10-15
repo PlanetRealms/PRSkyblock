@@ -43,6 +43,9 @@ public class MobStackerDeathListener implements Listener {
                 .filter(nearby -> MobStackerManager.getStackedMobs(nearby) > 1)
                 .findAny();
         if (optionalNearby.isPresent()) {
+            // FIXME custom event
+            // FIXME modify amount to reduce the stack by
+
             final LivingEntity merge = optionalNearby.get();
             final int stack = Math.toIntExact(Math.min(
                     instance.getMaxMobStack(entityType),
