@@ -31,14 +31,14 @@ public class PlayerPetInstance {
     private final @NotNull MLPPlayer player;
     private ActiveModel activeModel;
     private final @NotNull PlayerPet playerPet;
+    private int index;
 
     public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player,
                                                          @NotNull PlayerPet pet,
                                                          int index,
                                                          boolean wave) {
-        final PlayerPetInstance petInstance = new PlayerPetInstance(null, player, null, pet);
+        final PlayerPetInstance petInstance = new PlayerPetInstance(null, player, null, pet, index);
         petInstance.spawn();
-        player.setSpawnedPet(petInstance);
         player.setSpawnedPetSlot(index);
 
         if (wave)
@@ -93,6 +93,9 @@ public class PlayerPetInstance {
 
         PetGoals.removeAllGoals(this);
         PetGoals.registerPetGoals(this);
+
+        player.setSpawnedPet(this);
+        player.setSpawnedPetSlot(index);
     }
 
     public void kill() {

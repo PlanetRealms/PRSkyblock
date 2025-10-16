@@ -32,16 +32,6 @@
           "<gray>Click on skin in your inventory to apply it to your pet."
         ]
       }
-    },
-    "back": {
-      "slot": 22,
-      "itemBuilder": {
-        "material": "RED_BED",
-        "display": "<red>Back",
-        "lore": [
-          "<gray>Return to the pet slots"
-        ]
-      }
     }
   }
 }
