@@ -4,8 +4,6 @@ import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
-import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.*;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -16,12 +14,12 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PetEggHatchTask extends AbstractTask {
+public class PetEggHatchingTask extends AbstractTask {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    public PetEggHatchTask(@NotNull JavaPlugin plugin) {
+    public PetEggHatchingTask(@NotNull JavaPlugin plugin) {
         super(plugin);
     }
 
@@ -60,30 +58,6 @@ public class PetEggHatchTask extends AbstractTask {
                                 sounds.get("pet-egg-shake").play(petEggInstance.getLocation())
                         ));
                     }
-
-                    // handle egg crack states
-                    for (int i : PetConfig.Egg.CRACK_TIMES.get()) {
-                        final int crackedIndex = PetConfig.Egg.CRACK_TIMES.get().indexOf(i);
-                        if (crackedIndex <= petEggInstance.getCrackStage())
-                            continue; // already cracked to this stage
-
-                        if (petEggInstance.getSpawnTimestamp() + i < System.currentTimeMillis()
-                                && petEggInstance.getCrackStage() < crackedIndex) {
-
-                            this.changeModel(petEggInstance, crackedIndex);
-                            break;
-                        }
-                    }
                 });
-    }
-
-    private void changeModel(PetEggInstance instance, int crackedIndex) {
-        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-            instance.removeEntity();
-            instance.spawnEntity();
-            sounds.get("pet-egg-crack").play(instance.getLocation());
-        }));
-
-        instance.setCrackStage(crackedIndex);
     }
 }

@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.planet.data.tasks.PlanetDataTimeCheckTask;
 import gg.mylittleplanet.skyblock.planet.ore_generator.tasks.PlanetOreGeneratorTask;
 import gg.mylittleplanet.skyblock.planet.spawners.tasks.PlanetSpawnerTask;
 import gg.mylittleplanet.skyblock.player.momentum.task.MomentumTask;
-import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchTask;
+import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchingTask;
 import lombok.experimental.UtilityClass;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -18,7 +18,7 @@ public class TickBalancedTasks {
 
     public static void scheduleAll() {
         scheduler.schedule(new PlanetCropsValidityTask(INSTANCE), 1);
-        scheduler.schedule(new PetEggHatchTask(INSTANCE), 3);
+        scheduler.schedule(new PetEggHatchingTask(INSTANCE), 3);
         scheduler.schedule(new PlanetOreGeneratorTask(INSTANCE), 5);
         scheduler.schedule(new AuctionHouseItemExpiryTask(), 1);
         scheduler.schedule(new PlanetDataTimeCheckTask(), 1);
