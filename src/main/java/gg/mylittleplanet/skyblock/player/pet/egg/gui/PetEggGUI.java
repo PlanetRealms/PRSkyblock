@@ -73,7 +73,7 @@ public class PetEggGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    petEggInstance.remove();
+                    petEggInstance.delete();
 
                     clicker.sendMessage(ColorUtils.color(
                             MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
@@ -90,7 +90,9 @@ public class PetEggGUI extends ConfigChestGUI {
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                 event.setCancelled(true);
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-                petEggInstance.remove();
+
+                // FIXME play pet egg hatch animation task here and only then remove the egg and give the item
+                petEggInstance.delete();
 
                 final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(1);
                 if (!clicker.getInventory().addItem(itemStack).isEmpty()) {

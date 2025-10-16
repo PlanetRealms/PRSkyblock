@@ -1,9 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.egg.task;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -11,7 +8,6 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.*;
-import org.bukkit.entity.Mob;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,10 +44,8 @@ public class PetEggHatchTask extends AbstractTask {
                 .forEach(petEggInstance -> {
                     petEggInstance.update();
 
-                    final Mob mob = petEggInstance.getMob();
-
                     // chance to play shake animation
-                    if (ThreadLocalRandom.current().nextDouble() < 0.05) {
+                    if (!petEggInstance.isHatched() && ThreadLocalRandom.current().nextDouble() < 0.05) {
                         final AnimationHandler animationHandler = petEggInstance.getActiveModel().getAnimationHandler();
 
                         if (animationHandler.isPlayingAnimation("shaking") || animationHandler.isPlayingAnimation("shaking2"))
@@ -63,15 +57,20 @@ public class PetEggHatchTask extends AbstractTask {
 
                         animationHandler.playAnimation(animation, 0, 0, 1, false);
                         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                sounds.get("pet-egg-shake").play(mob.getLocation())
+                                sounds.get("pet-egg-shake").play(petEggInstance.getLocation())
                         ));
                     }
 
                     // handle egg crack states
                     for (int i : PetConfig.Egg.CRACK_TIMES.get()) {
+                        final int crackedIndex = PetConfig.Egg.CRACK_TIMES.get().indexOf(i);
+                        if (crackedIndex <= petEggInstance.getCrackStage())
+                            continue; // already cracked to this stage
+
                         if (petEggInstance.getSpawnTimestamp() + i < System.currentTimeMillis()
-                                && petEggInstance.getCrackStage() < PetConfig.Egg.CRACK_TIMES.get().indexOf(i)) {
-                            this.changeModel(petEggInstance, PetConfig.Egg.CRACK_TIMES.get().indexOf(i));
+                                && petEggInstance.getCrackStage() < crackedIndex) {
+
+                            this.changeModel(petEggInstance, crackedIndex);
                             break;
                         }
                     }
@@ -79,17 +78,11 @@ public class PetEggHatchTask extends AbstractTask {
     }
 
     private void changeModel(PetEggInstance instance, int crackedIndex) {
-        final ModeledEntity modeledEntity = instance.getActiveModel().getModeledEntity();
-        final Mob mob = instance.getMob();
-
-        modeledEntity.getModels().keySet().forEach(modeledEntity::removeModel);
-
-        final String modelId = PetConfig.Egg.MODELS.get().get(instance.getModelId()).get(crackedIndex);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(modelId);
-        modeledEntity.addModel(activeModel, true);
-        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                sounds.get("pet-egg-crack").play(mob.getLocation())
-        ));
+        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+            instance.removeEntity();
+            instance.spawnEntity();
+            sounds.get("pet-egg-crack").play(instance.getLocation());
+        }));
 
         instance.setCrackStage(crackedIndex);
     }

@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class PetEggHologram extends Hologram {
-    private static final IHologramPool<PetEggHologram> POOL = MLPSkyblock.INSTANCE.getHoloEasy().startPool(100, false);
+    public static final IHologramPool<PetEggHologram> POOL = MLPSkyblock.INSTANCE.getHoloEasy().startPool(100, false);
 
     private final @NotNull PetEggInstance petEggInstance;
     private boolean finishedHatching;
@@ -21,12 +21,11 @@ public class PetEggHologram extends Hologram {
     public PetEggHologram(@NotNull PetEggInstance petEggInstance) {
         super(
                 MLPSkyblock.INSTANCE.getHoloEasy(),
-                petEggInstance.getMob().getLocation().clone()
+                petEggInstance.getLocation().clone()
         );
         this.petEggInstance = petEggInstance;
 
         this.initialize();
-        this.show(POOL);
     }
 
     private void initialize() {
