@@ -80,8 +80,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         final Mob mob = petInstance.getMob();
 
         if (!mob.getWorld().equals(petInstance.getPlayer().getOnlinePlayer().getWorld())) {
-            // Teleport pet to player if in different worlds
-            mob.teleportAsync(petInstance.getPlayer().getOnlinePlayer().getLocation());
+            petInstance.removeMob();
+            petInstance.spawn();
         }
 
         // Check water state
@@ -108,8 +108,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         final Mob mob = petInstance.getMob();
         if (!mob.getWorld().equals(owner.getWorld())) {
-            // Teleport pet to player if in different worlds
-            mob.teleportAsync(owner.getLocation());
+            petInstance.removeMob();
+            petInstance.spawn();
             this.updateAnimationState(false, petInstance.getActiveModel().getAnimationHandler());
             return;
         }

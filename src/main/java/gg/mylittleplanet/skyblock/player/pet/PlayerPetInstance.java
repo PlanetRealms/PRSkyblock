@@ -15,8 +15,8 @@ import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Mob;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -24,36 +24,25 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public class PlayerPetInstance {
-    private final @NotNull Mob mob;
+    private Mob mob;
     private final @NotNull MLPPlayer player;
-    private final @NotNull ActiveModel activeModel;
+    private ActiveModel activeModel;
     private final @NotNull PlayerPet playerPet;
 
     public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player,
                                                          @NotNull PlayerPet pet,
                                                          int index,
                                                          boolean wave) {
-        final Mob mob = PetEntity.spawnNew(player.getOnlinePlayer());
-
-        final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(pet.getTypeConfig().model());
-
-        modeledEntity.addModel(activeModel, true);
-
-        final PlayerPetInstance petInstance = new PlayerPetInstance(mob, player, activeModel, pet);
-        petInstance.applyEquippedSkins();
-
-        PetGoals.removeAllGoals(petInstance);
-        PetGoals.registerPetGoals(petInstance);
-
-        if (wave)
-            activeModel.getAnimationHandler().playAnimation("wave", 0, 0, 1, false);
-
+        final PlayerPetInstance petInstance = new PlayerPetInstance(null, player, null, pet);
+        petInstance.spawn();
         player.setSpawnedPet(petInstance);
         player.setSpawnedPetSlot(index);
+
+        if (wave)
+            petInstance.getActiveModel().getAnimationHandler().playAnimation("wave", 0, 0, 1, false);
 
         return petInstance;
     }
@@ -81,7 +70,29 @@ public class PlayerPetInstance {
         this.mob.remove();
         activeModel.getModeledEntity().destroy();
         ModelEngineMob.unregisterEntity(this.mob);
+        this.mob = null;
+        this.activeModel = null;
         player.setSpawnedPet(null);
+    }
+
+    public void spawn() {
+        if (this.mob != null && !this.mob.isDead())
+            this.removeMob();
+
+        final Mob mob = PetEntity.spawnNew(player.getOnlinePlayer());
+
+        final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(playerPet.getTypeConfig().model());
+
+        modeledEntity.addModel(activeModel, true);
+
+        this.mob = mob;
+        this.activeModel = activeModel;
+
+        this.applyEquippedSkins();
+
+        PetGoals.removeAllGoals(this);
+        PetGoals.registerPetGoals(this);
     }
 
     public void kill() {
