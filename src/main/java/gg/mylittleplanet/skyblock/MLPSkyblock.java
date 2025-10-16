@@ -244,8 +244,6 @@ public final class MLPSkyblock extends JavaPlugin {
         new ItemWorthPacketListener();
     }
 
-    // FIXME server stopping need to send players over to another server
-    //   and make sure they get sent back to their planets if they were there
     @Override
     public void onDisable() {
         Bukkit.getServicesManager().unregister(Economy.class, economy);
