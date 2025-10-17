@@ -1,4 +1,5 @@
 {
+  "skillType": "FARMING",
   "item": {
     "material": "DIAMOND_HOE",
     "display": "<yellow><bold>Farming"

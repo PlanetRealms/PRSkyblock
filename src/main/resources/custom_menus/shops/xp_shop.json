@@ -1,0 +1,59 @@
+{
+  "title": "<bold><green>XP Shop</green></bold>",
+  "pattern": [
+    "232323232",
+    "111111111",
+    "100000001",
+    "111111111",
+    "232323232"
+  ],
+  "buttonMappings": {
+    "3": {
+      "material": "LIME_STAINED_GLASS_PANE",
+      "display": ""
+    },
+    "2": {
+      "material": "GREEN_STAINED_GLASS_PANE",
+      "display": ""
+    },
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": [
+    {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "DIAMOND",
+        "display": "<color:#ab5641>Test item</color>",
+        "lore": [
+          "<color:#ab5641>Test item lore line 1</color>",
+          "<color:#ab5641>Test item lore line 2</color>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "actions": [
+        {
+          "requirements": [
+            {
+              "type": "PLAYER_ECONOMY",
+              "economyType": "EXP",
+              "amount": 1000,
+              "metDescription": "<green>✔ 1000 XP",
+              "notMetDescription": "<red>✘ 1000 XP",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need 1000 XP to buy this item."
+              ]
+            }
+          ],
+          "actions": [
+            "COMMAND:give <player> diamond 1",
+            "COMMAND:adminplayer exp remove <player> 1000"
+          ]
+        }
+      ]
+    }
+  ]
+}

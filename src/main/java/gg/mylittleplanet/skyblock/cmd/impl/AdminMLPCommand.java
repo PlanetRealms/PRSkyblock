@@ -33,7 +33,6 @@ public class AdminMLPCommand extends UsageCommandTree {
                             INSTANCE.getPlanetOreGeneratorTypeManager().reload(true);
                             INSTANCE.getPlanetMemberSettingsConfigManager().reload(true);
                             INSTANCE.getPlanetSettingsConfigManager().reload(true);
-                            INSTANCE.getShopConfigManager().reload();
                             INSTANCE.getCommandForwardsManager().reload(true);
                             INSTANCE.getSounds().reload(true);
                             INSTANCE.getKitConfigManager().reload();

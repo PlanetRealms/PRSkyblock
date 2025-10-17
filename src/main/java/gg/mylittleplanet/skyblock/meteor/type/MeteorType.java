@@ -25,6 +25,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public record MeteorType(@NotNull String type,
                          int size,
                          double chance,
+                         int duration,
+                         int minLuckyBlocks,
+                         int maxLuckyBlocks,
                          @NotNull String spawnMessage,
                          @NotNull Map<@NotNull Material, @NotNull RandomBlockData> blocks) {
 
@@ -53,9 +56,12 @@ public record MeteorType(@NotNull String type,
 
                 final FallingBlock fallingMeteor = world.spawn(location, FallingBlock.class, fallingBlock -> {
                     fallingBlock.setBlockData(blockData);
-                    fallingBlock.setDropItem(false);
                     fallingBlock.setHurtEntities(false);
-                    MeteorPDC.INSTANCE.set(fallingBlock, this.type);
+                    MeteorPDC.TYPE.set(fallingBlock, this.type);
+
+                    System.out.println(location.getBlock() + " == " + origin.getBlock());
+                    if (location.getBlock().equals(origin.getBlock()))
+                        MeteorPDC.ORIGIN.set(fallingBlock, true);
                 });
                 fallingMeteor.setVelocity(vector);
             }

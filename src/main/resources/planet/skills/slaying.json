@@ -1,4 +1,5 @@
 {
+  "skillType": "SLAYING",
   "item": {
     "material": "DIAMOND_SWORD",
     "display": "<yellow><bold>Slaying"
