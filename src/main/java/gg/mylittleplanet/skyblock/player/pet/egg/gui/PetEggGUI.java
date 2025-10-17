@@ -7,6 +7,7 @@ import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
@@ -81,7 +82,12 @@ public class PetEggGUI extends ConfigChestGUI {
                         return;
                     }
 
-                    // FIXME stop listening for pet egg clicks at this point
+                    final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
+
+                    // stop listening for pet egg clicks at this point
+                    planetInstance.getPlanetData().getPetEggs().remove(petEggInstance.getPetEgg());
+                    planetInstance.getSpawnedPetEggs().remove(petEggInstance);
+
                     taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
                         petEggInstance.delete();
 
