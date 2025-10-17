@@ -47,7 +47,7 @@ public class PlayerPlanetListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    // FIXME ANY REASON WE ARE USING TELEPORT EVENT AND NOT WORLD CHANGE EVENT?
+    // We are using the TeleportEvent instead of the ChangedWorldEvent to save the last player location properly
     private void onPlayerSwitchWorld(PlayerTeleportEvent event) {
         if (event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
 
