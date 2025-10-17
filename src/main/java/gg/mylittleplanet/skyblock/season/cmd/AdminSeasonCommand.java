@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.season.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
@@ -22,6 +23,9 @@ public class AdminSeasonCommand extends UsageCommandTree {
     }
 
     private void onEnd(CommandSender sender, CommandArguments args) {
-        this.seasonManager.endCurrentSeason();
+        if (!this.seasonManager.endCurrentSeason())
+            sender.sendMessage(ColorUtils.color(
+                    "<red>Unable to finish current season. Next seasonal data not found."
+            ));
     }
 }

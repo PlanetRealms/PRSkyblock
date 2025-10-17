@@ -1,4 +1,5 @@
 {
+  "skillType": "MINING",
   "item": {
     "material": "DIAMOND_PICKAXE",
     "display": "<yellow><bold>Mining"
