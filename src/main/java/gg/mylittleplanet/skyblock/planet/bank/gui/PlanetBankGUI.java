@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.toolkit.chat.ChatCallback;
+import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -65,15 +65,11 @@ public class PlanetBankGUI extends ConfigChestGUI {
         final long playerBalance = MLPEconomyType.MONEY.getBalance(player.getUniqueId());
         final String formattedBal = numberFormat.format(playerBalance);
 
-        player.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BANK_DEPOSIT_PROMPT.get(),
-                Placeholder.parsed("player_balance", formattedBal)
-        ));
         sounds.get("planet-bank-deposit-prompt").play(player);
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
             // Handle deposit action
-            new ChatCallback<>(player, ChatCallback.Parser.FORMATTED_LONG)
+            new ChatCallback<>(ChatCallback.Parser.FORMATTED_LONG, player)
                     .onCondition(amount -> {
                         if (amount <= 0) {
                             player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
@@ -98,9 +94,9 @@ public class PlanetBankGUI extends ConfigChestGUI {
                         ));
                         sounds.get("not-valid-number").play(player);
                     })
-                    .onCancel(player1 -> {
-                        player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_DEPOSIT_CANCELLED.get()));
-                        sounds.get("planet-bank-deposit-cancelled").play(player1);
+                    .onCancel(() -> {
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_DEPOSIT_CANCELLED.get()));
+                        sounds.get("planet-bank-deposit-cancelled").play(player);
                     })
                     .onSuccess(amount ->
                             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
@@ -109,7 +105,14 @@ public class PlanetBankGUI extends ConfigChestGUI {
                                         player.performCommand("planet bank")
                                 ));
                             }))
-                    );
+                    )
+                    .withPromptMessage(
+                            ColorUtils.color(
+                                    MLPMessages.PLANET_BANK_DEPOSIT_PROMPT.get(),
+                                    Placeholder.parsed("player_balance", formattedBal)
+                            )
+                    )
+                    .display();
         }));
     }
 
@@ -119,16 +122,12 @@ public class PlanetBankGUI extends ConfigChestGUI {
 
         final Player player = ((Player) event.getWhoClicked());
 
-        player.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.get(),
-                Placeholder.parsed("bank_balance", numberFormat.format(planetBalance))
-        ));
         sounds.get("planet-bank-withdraw-prompt").play(player);
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
             // Handle withdraw action
-            new ChatCallback<>(player, ChatCallback.Parser.FORMATTED_LONG)
+            new ChatCallback<>(ChatCallback.Parser.FORMATTED_LONG, player)
                     .onCondition(amount -> {
                         if (amount <= 0) {
                             player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
@@ -145,9 +144,9 @@ public class PlanetBankGUI extends ConfigChestGUI {
                         ));
                         sounds.get("not-valid-number").play(player);
                     })
-                    .onCancel(player1 -> {
-                        player1.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_WITHDRAW_CANCELLED.get()));
-                        sounds.get("planet-bank-withdraw-cancelled").play(player1);
+                    .onCancel(() -> {
+                        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_BANK_WITHDRAW_CANCELLED.get()));
+                        sounds.get("planet-bank-withdraw-cancelled").play(player);
                     })
                     .onSuccess(amount ->
                             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
@@ -156,7 +155,14 @@ public class PlanetBankGUI extends ConfigChestGUI {
                                         player.performCommand("planet bank")
                                 ));
                             }))
-                    );
+                    )
+                    .withPromptMessage(
+                            ColorUtils.color(
+                                    MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.get(),
+                                    Placeholder.parsed("bank_balance", numberFormat.format(planetBalance))
+                            )
+                    )
+                    .display();
         }));
     }
 }

@@ -34,21 +34,25 @@
           "<requirement_1>"
         ]
       },
-      "requirements": [
+      "actions": [
         {
-          "type": "PLAYER_ECONOMY",
-          "economyType": "STARS",
-          "amount": 1000,
-          "metDescription": "<green>✔ 1000 Stars",
-          "notMetDescription": "<red>✘ 1000 Stars",
-          "notMetActions": [
-            "MESSAGE:<player>:<red>You need 1000 Stars to buy this item."
+          "requirements": [
+            {
+              "type": "PLAYER_ECONOMY",
+              "economyType": "STARS",
+              "amount": 1000,
+              "metDescription": "<green>✔ 1000 Stars",
+              "notMetDescription": "<red>✘ 1000 Stars",
+              "notMetActions": [
+                "MESSAGE:<player>:<red>You need 1000 Stars to buy this item."
+              ]
+            }
+          ],
+          "actions": [
+            "COMMAND:give <player> diamond 1",
+            "COMMAND:adminplayer stars remove <player> 1000"
           ]
         }
-      ],
-      "actions": [
-        "COMMAND:give <player> diamond 1",
-        "COMMAND:adminplayer <player> stars remove 1000"
       ]
     }
   ]

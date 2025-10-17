@@ -18,7 +18,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
-import gg.mylittleplanet.toolkit.chat.ChatCallback;
+import gg.mylittleplanet.toolkit.callback.SignCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Setter;
@@ -29,6 +29,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.UUID;
 
@@ -153,7 +154,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                     this.cancelledRemotely = true;
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         this.player.closeInventory();
-                        new ChatCallback<>(this.player, ChatCallback.Parser.INTEGER)
+                        new SignCallback<>(SignCallback.Parser.INTEGER, this.player)
                                 .onSuccess(moneyAmount ->
                                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                             final long local = this.trade.getLocalMoney();
@@ -183,8 +184,16 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                                             gui.show(this.player);
                                         }))
                                 )
+                                .withReadIndex(0)
+                                .withSignLines(Arrays.asList(
+                                        "",
+                                        "----------",
+                                        "Type the amount",
+                                        "to trade!"
+                                ))
                                 .onTimeout(this::cancelTrade)
-                                .onCancel(newPlayer -> this.cancelTrade());
+                                .onCancel(this::cancelTrade)
+                                .display();
                     }));
                 }
         );

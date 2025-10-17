@@ -1,0 +1,14 @@
+[
+  {
+    "season": 1,
+    "amplifiers": [
+      {
+        "skill": "MINING",
+        "multiplier": 1.5,
+        "subtypes": [
+          "COBBLESTONE"
+        ]
+      }
+    ]
+  }
+]

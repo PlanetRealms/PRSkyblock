@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
-import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -39,11 +38,11 @@ public class PlayerPlanetEntityKillListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(killer.getUniqueId());
 
         final EntityType entityType = entity.getType();
-        final PlanetSkillSubtypeConfig config = INSTANCE.getPlanetSkillManager().get(PlanetSkillType.SLAYING).subtypeConfigs().get(entityType.name());
 
-        final int points = config != null
-                ? config.points()
-                : 0;
+        final double points = INSTANCE.getPlanetSkillManager()
+                .get(PlanetSkillType.SLAYING)
+                .getPointsFromSubtype(entityType.name());
+
         final PlanetData planetData = planet.getPlanetData();
         planetData.addPoints(
                 PlanetPointsSourceType.ENTITY_KILLS,
