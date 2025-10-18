@@ -27,6 +27,7 @@ public class MenuItemAdapter implements JsonDeserializer<MenuConfig.MenuItem> {
         final ConfigItemBuilder itemBuilder = ctx.deserialize(jsonObject.get("itemBuilder"), ConfigItemBuilder.class);
 
         final List<ActionRequirement> viewRequirements = this.getActionRequirement(ctx, jsonObject.getAsJsonArray("viewRequirements"));
+        final List<ActionRequirement> globalRequirements = this.getActionRequirement(ctx, jsonObject.getAsJsonArray("globalRequirements"));
 
         final Set<MenuConfig.MenuActionData> actionData = new HashSet<>();
 
@@ -60,7 +61,7 @@ public class MenuItemAdapter implements JsonDeserializer<MenuConfig.MenuItem> {
         }
 
 
-        return new MenuConfig.MenuItem(priority, slot, itemBuilder, viewRequirements, actionData);
+        return new MenuConfig.MenuItem(priority, slot, itemBuilder, viewRequirements, globalRequirements, actionData);
     }
 
     private List<ActionRequirement> getActionRequirement(@NotNull JsonDeserializationContext ctx, @Nullable JsonArray requirementsJson) {

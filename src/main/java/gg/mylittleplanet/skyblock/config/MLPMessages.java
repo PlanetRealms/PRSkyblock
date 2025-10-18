@@ -270,4 +270,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> SELL_HAND_SOLD = new ConfigProperty<>("sell-hand-sold");
     public static final ConfigProperty<String> SELL_ALL_NO_VALUE = new ConfigProperty<>("sell-all-no-value");
     public static final ConfigProperty<String> SELL_ALL_SOLD = new ConfigProperty<>("sell-all-sold");
+
+    public static final ConfigProperty<String> PLAYER_NETHER_TP = new ConfigProperty<>("player-nether-tp");
+    public static final ConfigProperty<String> NETHER_SET = new ConfigProperty<>("nether-set");
+    public static final ConfigProperty<String> TELEPORTED_NETHER_SPAWN_SAFETY = new ConfigProperty<>("teleported-nether-spawn-safety");
 }

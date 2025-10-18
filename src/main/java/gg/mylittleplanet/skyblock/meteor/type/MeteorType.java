@@ -59,7 +59,6 @@ public record MeteorType(@NotNull String type,
                     fallingBlock.setHurtEntities(false);
                     MeteorPDC.TYPE.set(fallingBlock, this.type);
 
-                    System.out.println(location.getBlock() + " == " + origin.getBlock());
                     if (location.getBlock().equals(origin.getBlock()))
                         MeteorPDC.ORIGIN.set(fallingBlock, true);
                 });
