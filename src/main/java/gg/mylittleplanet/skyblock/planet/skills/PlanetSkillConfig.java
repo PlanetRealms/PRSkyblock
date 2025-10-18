@@ -16,8 +16,6 @@ public record PlanetSkillConfig(@NotNull PlanetSkillType skillType,
         if (!this.subtypeConfigs.containsKey(key)) return 0;
 
         final @NotNull Table<@NotNull PlanetSkillType, @NotNull String, @NotNull Double> amplifiedSkills = INSTANCE.getGlobalSeasonManager().getSeasonInfo().amplifiedSkills();
-        System.out.println(amplifiedSkills);
-        System.out.println("sk");
         final double multiplier = amplifiedSkills.contains(this.skillType, key) ?
                 amplifiedSkills.get(this.skillType, key) :
                 1.0;

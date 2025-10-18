@@ -1,10 +1,13 @@
 package gg.mylittleplanet.skyblock.meteor;
 
 import gg.mylittleplanet.commons.random.RandomCollection;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.meteor.pdc.MeteorPDC;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorType;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,6 +16,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -31,6 +36,7 @@ public class Meteor {
     private final @NotNull World world;
     private final @NotNull MeteorType meteorType;
     private final @NotNull List<@NotNull MeteorBlockData> blockData;
+    private final @NotNull BoundingBox boundingBox;
     private int secondsLeft;
     private int luckyBlocksLeft;
 
@@ -43,6 +49,14 @@ public class Meteor {
             for (MeteorBlockData data : this.blockData) {
                 final Block block = this.world.getBlockAt(data.x(), data.y(), data.z());
                 block.setType(data.material());
+            }
+
+            for (Player player : this.world.getPlayers()) {
+                if (!this.boundingBox.contains(player.getLocation().toVector())) continue;
+
+                player.sendMessage(ColorUtils.color(MLPMessages.TELEPORTED_NETHER_SPAWN_SAFETY.get()));
+                player.teleportAsync(WorldManagerConfig.NETHER_LOCATION.get());
+                INSTANCE.getSounds().get("player-nether-tp").play(player);
             }
         }));
     }
@@ -64,9 +78,18 @@ public class Meteor {
 
         final List<MeteorBlockData> blockData = new ArrayList<>();
 
-        for (int x = centerX - radius; x <= centerX + radius; x++) {
-            for (int y = centerY - radius; y <= centerY + radius; y++) {
-                for (int z = centerZ - radius; z <= centerZ + radius; z++) {
+        final int lowX = centerX - radius;
+        final int highX = centerX + radius;
+
+        final int lowY = centerY - radius;
+        final int highY = centerY + radius;
+
+        final int lowZ = centerZ - radius;
+        final int highZ = centerZ + radius;
+
+        for (int x = lowX; x <= highX; x++) {
+            for (int y = lowY; y <= highY; y++) {
+                for (int z = lowZ; z <= highZ; z++) {
                     // Calculate distance from the center
                     final Block block = world.getBlockAt(x, y, z);
                     final double distance = block.getLocation().distanceSquared(center);
@@ -81,10 +104,12 @@ public class Meteor {
             }
         }
 
+        final BoundingBox box = new BoundingBox(lowX, lowY, lowZ, highX, highY, highZ);
+
         final int luckyBlocksLeft = ThreadLocalRandom.current().nextInt(meteorType.minLuckyBlocks(), meteorType.maxLuckyBlocks() + 1);
         final int duration = meteorType.duration();
 
-        return new Meteor(uuid, world, meteorType, blockData, luckyBlocksLeft, duration);
+        return new Meteor(uuid, world, meteorType, blockData, box, luckyBlocksLeft, duration);
     }
 
     record MeteorBlockData(int x, int y, int z, @NotNull Material material) {}

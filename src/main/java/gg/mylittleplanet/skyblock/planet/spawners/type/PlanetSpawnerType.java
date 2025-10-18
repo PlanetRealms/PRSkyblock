@@ -9,7 +9,6 @@ import org.jetbrains.annotations.NotNull;
 public record PlanetSpawnerType(@NotNull EntityType entityType,
                                 int spawnCooldown,
                                 int spawnRadius,
-                                int activationRadius,
                                 int maxStack,
                                 int maxNearbyMobs,
                                 @NotNull ConfigItemBuilder item) {

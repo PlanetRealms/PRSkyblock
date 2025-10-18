@@ -67,6 +67,9 @@ permissions:
   mlp.admin.command.spawn.set:
     description: Allows the player to use the /spawn set command.
     default: op
+  mlp.admin.command.nether.set:
+    description: Allows the player to use the /nether set command.
+    default: op
   mlp.admin.command.tpoffline:
     description: Allows the player to use the /tpoffline command.
     default: op

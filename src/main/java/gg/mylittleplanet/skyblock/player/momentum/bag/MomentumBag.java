@@ -40,9 +40,9 @@ public record MomentumBag(
     public void redeem(@NotNull MLPPlayer player) {
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
         for (MomentumBagTier tier : this.tiers) {
-            final int amount = tier.getItemsToGive();
+            final int amount = tier.itemsToGive();
             for (int i = 0; i < amount; i++) {
-                final MomentumBagReward reward = tier.getRandomCollection().next();
+                final MomentumBagReward reward = tier.randomCollection().next();
                 actionManager.runAction(
                         new PlayerActionContext(player),
                         reward.actions(),

@@ -23,6 +23,7 @@ public record MenuConfig(
             int slot,
             @NotNull ConfigItemBuilder itemBuilder,
             @NotNull List<@NotNull ActionRequirement> viewRequirements,
+            @NotNull List<@NotNull ActionRequirement> globalRequirements,
             @NotNull Set<@NotNull MenuActionData> actions
     ) {
 

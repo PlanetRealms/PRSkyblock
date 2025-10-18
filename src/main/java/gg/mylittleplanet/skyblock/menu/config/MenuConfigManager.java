@@ -12,7 +12,10 @@ import java.util.List;
 
 public class MenuConfigManager extends SavingDataFilesMapManager<String, MenuConfig> {
     private static final List<String> DEFAULT_FILES = List.of(
-            "example.json"
+            "example.json",
+            "shops/star_shop.json",
+            "shops/xp_shop.json",
+            "shops/main_shop.json"
     );
 
     public MenuConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

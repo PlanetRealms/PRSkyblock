@@ -9,12 +9,12 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
+import gg.mylittleplanet.skyblock.planet.spawners.gui.ConfirmSpawnerPickupGUI;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypePDC;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -64,17 +64,11 @@ public class PlanetSpawnerInteractListener implements Listener {
         }
 
         final PlanetSpawnerInstance instance = optional.get();
+
         final PlanetSpawner planetSpawner = instance.getPlanetSpawner();
         if (player.isSneaking()) {
-            final ItemStack itemStack = instance.getPlanetSpawnerType().toItemStack();
-            itemStack.setAmount(planetSpawner.getStack());
-
-            player.getInventory().addItem(itemStack);
-            block.setType(Material.AIR);
-            instance.remove();
+            new ConfirmSpawnerPickupGUI(player, instance).show(player);
             event.setCancelled(true);
-            player.sendMessage(ColorUtils.color(MLPMessages.SPAWNER_PICKED_UP.get()));
-
             return;
         }
 
