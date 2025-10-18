@@ -21,7 +21,6 @@ public class PlanetFishingListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
-    // FIXME run custom events??
     @EventHandler(ignoreCancelled = true)
     private void onPlanetBlockBreak(PlayerFishEvent event) {
         if (event.getState() != PlayerFishEvent.State.FISHING) return;
