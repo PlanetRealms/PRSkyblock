@@ -67,13 +67,15 @@ public class PetEggHatchedPickupTask extends AbstractTask {
 //        instance.spawnEntity();
 
         var list = PetConfig.Egg.MODELS.get().get(instance.getModelId());
+        final String previousEggModelId = instance.getCrackStage() < 0
+                ? instance.getModelId()
+                : list.get(instance.getCrackStage());
         final String eggModelId = list.get(newCrackedIndex);
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel(eggModelId);
         final ModeledEntity modeledEntity = ModelEngineAPI.getModeledEntity(instance.getMob());
-        modeledEntity.removeModel(instance.getModelId());
-        list.forEach(modeledEntity::removeModel);
 
         modeledEntity.addModel(activeModel, true);
+        modeledEntity.removeModel(previousEggModelId).ifPresent(ActiveModel::destroy);
         instance.setActiveModel(activeModel);
 
         sounds.get("pet-egg-crack").play(instance.getLocation());
