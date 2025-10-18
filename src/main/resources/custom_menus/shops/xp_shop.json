@@ -34,20 +34,20 @@
           "<requirement_1>"
         ]
       },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "EXP",
+          "amount": 1000,
+          "metDescription": "<green>✔ 1000 XP",
+          "notMetDescription": "<red>✘ 1000 XP",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need 1000 XP to buy this item."
+          ]
+        }
+      ],
       "actions": [
         {
-          "requirements": [
-            {
-              "type": "PLAYER_ECONOMY",
-              "economyType": "EXP",
-              "amount": 1000,
-              "metDescription": "<green>✔ 1000 XP",
-              "notMetDescription": "<red>✘ 1000 XP",
-              "notMetActions": [
-                "MESSAGE:<player>:<red>You need 1000 XP to buy this item."
-              ]
-            }
-          ],
           "actions": [
             "COMMAND:give <player> diamond 1",
             "COMMAND:adminplayer exp remove <player> 1000"

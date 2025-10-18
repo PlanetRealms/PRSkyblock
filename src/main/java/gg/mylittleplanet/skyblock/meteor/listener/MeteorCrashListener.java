@@ -45,7 +45,6 @@ public class MeteorCrashListener implements Listener {
     }
 
     private void createMeteor(FallingBlock fallingBlock, Block block) {
-        System.out.println("Is this even fired?");
         final MeteorType meteorType = this.meteorTypeManager.get(MeteorPDC.TYPE.getString(fallingBlock));
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Meteor meteor = Meteor.createMeteor(block.getLocation(), meteorType);

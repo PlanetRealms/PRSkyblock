@@ -14,6 +14,8 @@ import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
+import gg.mylittleplanet.skyblock.requirement.Requirement;
+import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
 import gg.mylittleplanet.toolkit.utils.PlaceholderUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -96,10 +98,16 @@ public class MenuGUI extends ChestGui {
     private GuiItem getMenuItemButton(@NotNull MenuConfig.MenuItem item) {
         final PlayerRequirementContext context = new PlayerRequirementContext(player);
 
+        final List<TagResolver> resolvers = new ArrayList<>(RequirementUtils.parseRequirementPlaceholders(
+                item.globalRequirements().stream().map(r -> (Requirement) r).toList(),
+                context
+        ));
+        resolvers.add(this.placeholderTag);
+
         return new GuiItem(
                 item.itemBuilder().clone()
                         .setTagResolvers(
-                                this.placeholderTag
+                                resolvers.toArray(TagResolver[]::new)
                         )
                         .build(),
                 event -> {
@@ -108,9 +116,12 @@ public class MenuGUI extends ChestGui {
                     item.actions().stream()
                             .filter(menuActionData -> menuActionData.clickTypes().contains(event.getClick()))
                             .forEach(menuActionData -> {
-                                final List<ActionRequirement> failedRequirements = menuActionData.requirements().stream()
+                                final List<ActionRequirement> failedRequirements = new ArrayList<>(menuActionData.requirements().stream()
                                         .filter(requirement -> !requirement.isMet(context))
-                                        .toList();
+                                        .toList());
+                                failedRequirements.addAll(item.globalRequirements().stream()
+                                        .filter(requirement -> !requirement.isMet(context))
+                                        .toList());
 
                                 final PlayerActionContext actionContext = new PlayerActionContext(player);
 

@@ -109,8 +109,6 @@ public class LeaderboardManager {
         while (low <= high) {
             final int mid = low + (high - low) / 2;
             final LeaderboardEntry found = entries.get(mid);
-            if (leaderboardType == LeaderboardType.PLANET_MINING)
-                System.out.println("Comparing entry " + entry.value() + " to found " + found.value());
             if (found.value() == entry.value()) {
                 result = mid; // Found a match, but keep searching left
                 if (last == -1)
@@ -121,9 +119,6 @@ public class LeaderboardManager {
             else
                 high = mid - 1;
         }
-
-        if (leaderboardType == LeaderboardType.PLANET_MINING)
-            System.out.println("Found entries! " + result + " and " + last);
 
         if (result == -1) return -1;
 
