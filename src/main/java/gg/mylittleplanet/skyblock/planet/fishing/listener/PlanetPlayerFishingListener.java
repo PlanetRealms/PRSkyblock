@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
-import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenContext;
+import gg.mylittleplanet.skyblock.planet.points.source.impl.fish_caught.FishCaughtContext;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
@@ -64,13 +64,13 @@ public class PlanetPlayerFishingListener implements Listener {
         // FIXME change to new way after PR is merged
         final PlanetSkillSubtypeConfig config = skillManager.get(PlanetSkillType.FISHING).subtypeConfigs().get(material.name());
         final int points = config != null
-                ? config.points()
+                ? config.points() * fish.getAmount()
                 : 0;
 
         // FIXME this won't work on lava fishing!
         planetData.addPoints(
                 PlanetPointsSourceType.FISH_CAUGHT,
-                new BlocksBrokenContext(points, 1, mlpPlayer, material)
+                new FishCaughtContext(points, fish.getAmount(), mlpPlayer, fish.getType())
         );
     }
 }
