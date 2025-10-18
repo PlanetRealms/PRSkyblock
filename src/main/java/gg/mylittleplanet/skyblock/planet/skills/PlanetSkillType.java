@@ -12,7 +12,8 @@ import org.jetbrains.annotations.Nullable;
 public enum PlanetSkillType {
     FARMING(PlanetPointsSourceType.CROPS_FARMED),
     SLAYING(PlanetPointsSourceType.ENTITY_KILLS),
-    MINING(PlanetPointsSourceType.BLOCKS_BROKEN);
+    MINING(PlanetPointsSourceType.BLOCKS_BROKEN),
+    FISHING(PlanetPointsSourceType.FISH_CAUGHT);
 
     private final @NotNull PlanetPointsSourceType sourceType;
 
