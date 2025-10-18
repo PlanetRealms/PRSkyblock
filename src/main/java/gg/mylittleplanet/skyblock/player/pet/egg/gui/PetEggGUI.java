@@ -7,13 +7,18 @@ import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
+import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchedPickupTask;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
@@ -21,6 +26,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -31,6 +38,8 @@ public class PetEggGUI extends ConfigChestGUI {
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
     private boolean wasHatched;
 
     public PetEggGUI(@NotNull PetEggInstance petEggInstance) {
@@ -67,19 +76,30 @@ public class PetEggGUI extends ConfigChestGUI {
 
                     final PetImplTypeConfig typeConfig = playerPet.getTypeConfig();
                     final ItemStack petItem = typeConfig.getItemStack();
-                    if (!clicker.getInventory().addItem(petItem).isEmpty()) {
+                    if (!InvUtils.canFit(clicker.getInventory(), petItem)) {
                         clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
                         sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
                         return;
                     }
 
-                    petEggInstance.remove();
+                    final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
 
-                    clicker.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
-                            Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
-                    ));
-                    sounds.get("planet-pet-egg-pickup-success").play(clicker);
+                    // stop listening for pet egg clicks at this point
+                    planetInstance.getPlanetData().getPetEggs().remove(petEggInstance.getPetEgg());
+                    planetInstance.getSpawnedPetEggs().remove(petEggInstance);
+
+                    taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
+                        petEggInstance.delete();
+
+                        final MLPPlayer mlpPlayer = playerManager.getFromCache(clicker.getUniqueId());
+                        clicker.getInventory().addItem(petItem).values().forEach(item -> mlpPlayer.addLostItems(List.of(item)));
+
+                        clicker.sendMessage(ColorUtils.color(
+                                MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
+                                Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
+                        ));
+                        sounds.get("planet-pet-egg-pickup-success").play(clicker);
+                    }));
                 }));
             });
         else this.setHatchingButton();
@@ -90,7 +110,8 @@ public class PetEggGUI extends ConfigChestGUI {
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                 event.setCancelled(true);
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
-                petEggInstance.remove();
+
+                petEggInstance.delete();
 
                 final ItemStack itemStack = PetConfig.Egg.ITEM.get().getItemStack(1);
                 if (!clicker.getInventory().addItem(itemStack).isEmpty()) {

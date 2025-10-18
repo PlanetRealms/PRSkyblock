@@ -108,11 +108,6 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomeIconPickerGUI(player, home).show(clicker)));
         }), Slot.fromIndex(button.slot()));
 
-        this.setButton(this.pane, "back", new TagResolver[0], event -> {
-            final HumanEntity clicker = event.getWhoClicked();
-            this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomesGUI(player, clicker).show(clicker)));
-        });
-
         this.addPane(pane);
     }
 }

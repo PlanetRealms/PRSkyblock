@@ -5,6 +5,9 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.KillStackedAbilityContext;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.damage.DamageType;
@@ -50,6 +53,15 @@ public class MobStackerDeathListener implements Listener {
         if (!killEvent.callEvent()) {
             event.setCancelled(true);
             return;
+        }
+
+        if (possibleMlpKiller != null) {
+            final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
+            if (petInstance != null) {
+                final var context = new KillStackedAbilityContext(petInstance, killEvent);
+                PetSkinAbilities.KILL_STACKED.handle(context);
+                killEvent.setNewStack(Math.max(1, killEvent.getNewStack() - context.getMobsToKill()));
+            }
         }
 
         final int newStack = killEvent.getNewStack();

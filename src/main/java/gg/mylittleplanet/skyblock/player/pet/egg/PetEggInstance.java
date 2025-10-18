@@ -26,8 +26,8 @@ public class PetEggInstance {
     private final @NotNull PlanetInstance planetInstance;
     private final @NotNull PetEgg petEgg;
     private final @NotNull Location location;
-    private final @NotNull Mob mob;
-    private final @NotNull ActiveModel activeModel;
+    private Mob mob;
+    private ActiveModel activeModel;
     private final @NotNull PetEggHologram hologram;
     private final long spawnTimestamp = System.currentTimeMillis();
     private final @NotNull String modelId;
@@ -35,8 +35,8 @@ public class PetEggInstance {
 
     private PetEggInstance(@NotNull PlanetInstance planetInstance,
                            @NotNull PetEgg petEgg,
-                           @NotNull Mob mob,
-                           @NotNull ActiveModel activeModel,
+                           Mob mob,
+                           ActiveModel activeModel,
                            @NotNull String modelId) {
         this.planetInstance = planetInstance;
         this.petEgg = petEgg;
@@ -48,14 +48,15 @@ public class PetEggInstance {
     }
 
     public static @NotNull PetEggInstance newInstance(@NotNull PlanetInstance planetInstance, @NotNull PetEgg petEgg) {
-        final Mob mob = PetEggEntity.spawnNew(petEgg.getLocationData().toBukkitLocation());
-
-        final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
-        final String modelId = getRandomEggModelId();
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(modelId);
-        modeledEntity.addModel(activeModel, true);
-
-        return new PetEggInstance(planetInstance, petEgg, mob, activeModel, modelId);
+        final PetEggInstance petEggInstance = new PetEggInstance(
+                planetInstance,
+                petEgg,
+                null,
+                null,
+                getRandomEggModelId()
+        );
+        petEggInstance.spawnEntity();
+        return petEggInstance;
     }
 
     public static @NotNull String getRandomEggModelId() {
@@ -78,7 +79,29 @@ public class PetEggInstance {
                 );
     }
 
-    public void removeMob() {
+    public void spawnEntity() {
+        final Mob mob = PetEggEntity.spawnNew(petEgg.getLocationData().toBukkitLocation());
+
+        final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
+
+        final int crackedIndex = this.getCrackStage();
+        String eggModelId;
+        if (crackedIndex == -1) {
+            eggModelId = this.modelId;
+        } else {
+            var list = PetConfig.Egg.MODELS.get().get(modelId);
+            eggModelId = list.get(crackedIndex);
+        }
+
+        final ActiveModel activeModel = ModelEngineAPI.createActiveModel(eggModelId);
+        modeledEntity.addModel(activeModel, true);
+
+        this.mob = mob;
+        this.activeModel = activeModel;
+        this.hologram.show(PetEggHologram.POOL);
+    }
+
+    public void removeEntity() {
         this.mob.remove();
         this.hologram.kill();
         activeModel.getModeledEntity().destroy();
@@ -86,13 +109,13 @@ public class PetEggInstance {
     }
 
     public void kill() {
-        this.removeMob();
         planetInstance.getSpawnedPetEggs().remove(this);
+        this.removeEntity();
     }
 
-    public void remove() {
-        this.kill();
+    public void delete() {
         planetInstance.getPlanetData().getPetEggs().remove(petEgg);
+        this.kill();
     }
 
     public boolean isHatched() {

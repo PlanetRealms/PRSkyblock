@@ -80,8 +80,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
         final Mob mob = petInstance.getMob();
 
         if (!mob.getWorld().equals(petInstance.getPlayer().getOnlinePlayer().getWorld())) {
-            // Teleport pet to player if in different worlds
-            mob.teleportAsync(petInstance.getPlayer().getOnlinePlayer().getLocation());
+            petInstance.removeMob();
+            petInstance.spawn();
         }
 
         // Check water state
@@ -108,8 +108,8 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
 
         final Mob mob = petInstance.getMob();
         if (!mob.getWorld().equals(owner.getWorld())) {
-            // Teleport pet to player if in different worlds
-            mob.teleportAsync(owner.getLocation());
+            petInstance.removeMob();
+            petInstance.spawn();
             this.updateAnimationState(false, petInstance.getActiveModel().getAnimationHandler());
             return;
         }
@@ -199,7 +199,6 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
                     if (lastSpeed > NORMAL_SPEED)
                         animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                     else {
-                        System.out.println("START WALKING ANIMATION AFTER EXITING WATER");
                         animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
                     }
                 } else {
@@ -241,7 +240,6 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             if (speed > NORMAL_SPEED)
                 animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             else {
-                System.out.println("UPDATE WALKING ANIMATION SPEED");
                 animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             }
             lastSpeed = speed;
@@ -396,7 +394,6 @@ public class PetFollowPlayerGoal implements Goal<@NotNull Mob> {
             if (speed > NORMAL_SPEED)
                 animationHandler.playAnimation("walking_sprint", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             else {
-                System.out.println("START WALKING ANIMATION");
                 animationHandler.playAnimation("walking", ANIMATION_TRANSITION_TIME, ANIMATION_TRANSITION_TIME, 1, false);
             }
             wasMoving = true;

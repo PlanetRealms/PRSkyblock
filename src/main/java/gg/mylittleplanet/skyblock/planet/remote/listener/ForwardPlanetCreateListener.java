@@ -16,7 +16,6 @@ public class ForwardPlanetCreateListener implements EventSubscriber<ForwardPlane
     @Override
     public void onEvent(@NotNull ForwardPlanetCreateEvent event) {
         final PlanetData newPlanetData = new PlanetData(event.getPlayerId(), event.getTemplate());
-        this.planetManager.createNewPlanetInstanceAsync(newPlanetData)
-                .thenAccept(ignored -> {});
+        this.planetManager.createNewPlanetInstanceAsync(newPlanetData);
     }
 }

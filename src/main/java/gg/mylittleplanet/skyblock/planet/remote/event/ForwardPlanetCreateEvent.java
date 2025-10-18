@@ -10,7 +10,6 @@ import java.util.UUID;
 @Getter
 @RequiredArgsConstructor
 public class ForwardPlanetCreateEvent extends RemoteEvent {
-
     private final @NotNull UUID playerId;
     private final @NotNull String template;
 }

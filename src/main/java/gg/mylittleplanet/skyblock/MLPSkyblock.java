@@ -215,21 +215,22 @@ public final class MLPSkyblock extends JavaPlugin {
         UsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
         // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
-        this.initializeMessageQueue().thenAccept(unused -> {
-            this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
+        this.initializeMessageQueue().thenAccept(unused ->
+                taskScheduler.schedule(Tasks.sync(this, ctx -> {
+                    this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
 
-            this.commandForwardsManager.loadAction(true);
+                    this.commandForwardsManager.loadAction(true);
 
-            // automatically puts the bukkit listeners into the listeners set
-            // and the remote listeners into the local event registry
-            MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
+                    // automatically puts the bukkit listeners into the listeners set
+                    // and the remote listeners into the local event registry
+                    MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
-            CustomBlockData.registerListener(this);
+                    CustomBlockData.registerListener(this);
 
-            final RemoteServerData remoteServerData = RemoteServerData.build();
-            remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
-
-        }).exceptionally(throwable -> {
+                    final RemoteServerData remoteServerData = RemoteServerData.build();
+                    remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
+                }))
+        ).exceptionally(throwable -> {
             ErrorLog.unexpectedError("Failed to initialize message queue", throwable);
             return null;
         });
@@ -243,8 +244,6 @@ public final class MLPSkyblock extends JavaPlugin {
         new ItemWorthPacketListener();
     }
 
-    // FIXME server stopping need to send players over to another server
-    //   and make sure they get sent back to their planets if they were there
     @Override
     public void onDisable() {
         Bukkit.getServicesManager().unregister(Economy.class, economy);

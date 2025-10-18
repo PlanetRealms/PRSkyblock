@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.pet.skin.item;
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTier;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -14,6 +15,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 
 public record PetSkinItem(
@@ -21,8 +23,9 @@ public record PetSkinItem(
         @NotNull PetSkinSlot slot,
         @NotNull PetSkinTier tier,
         @NotNull ConfigItemBuilder displayItem,
-        @NotNull Map<@NotNull String, @NotNull ConfigItemBuilder> items
-) {
+        @NotNull Map<@NotNull String, @NotNull ConfigItemBuilder> items,
+        @NotNull List<@NotNull PetSkinAbility<?>> abilities
+        ) {
 
     public @NotNull String getDisplayName() {
         return displayItem.getDisplay();
