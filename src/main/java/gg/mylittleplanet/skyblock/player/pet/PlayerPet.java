@@ -24,8 +24,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 @RequiredArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
-// FIXME when the pet is loaded it should invalide all unknown skins, not only in the pet skin guis!
-//   needs to work for auction house and all other places as well and should notify player
 public class PlayerPet {
     private @NotNull String impl;
     private @NotNull String type;

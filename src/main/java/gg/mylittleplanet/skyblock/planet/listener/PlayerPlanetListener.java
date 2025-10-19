@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetDiedEvent;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
@@ -88,10 +87,6 @@ public class PlayerPlanetListener implements Listener {
             player.setMetadata("planet-saved-location-reset", new FixedMetadataValue(INSTANCE, true));
             player.setFallDistance(0);
             this.teleportToSpawn(player);
-
-            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-            // FIXME should really be ran??
-            new PlayerPlanetDiedEvent(planet, mlpPlayer).callEvent();
         }
     }
 

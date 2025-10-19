@@ -312,7 +312,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.codecRegistry = MongoHandler.getCodecRegistry(codecs -> CodecRegistries.fromCodecs(
                 new PlayerPointStatsCodec(),
                 new ItemStackCodec(),
-                new PlanetPointsSourceCodec<>(),
+                new PlanetPointsSourceCodec(),
                 new AbstractSettingCodec(codecs)
         ));
 

@@ -11,6 +11,7 @@ public abstract class PlanetPlayerPointsContext extends PlanetPointsContext {
 
     public PlanetPlayerPointsContext(double points, int count, @NotNull MLPPlayer player) {
         super(
+                // FIXME do this in the method instead. Can override it
                 points * (player.getMomentumData().hasBooster() ? player.getMomentumData().getMomentumBooster().multiplier() : 1.0),
                 count
         );

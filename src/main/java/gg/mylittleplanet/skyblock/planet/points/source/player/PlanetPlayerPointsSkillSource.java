@@ -1,8 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.points.source.player;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsPointStatsSource;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -76,7 +78,19 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
         );
     }
 
-    public abstract @Nullable PlanetSkillLevelManager getSkillLevelManager(@NotNull K key);
+    /**
+     * Gets the skill level manager for the given key.
+     *
+     * @param key The key.
+     * @return The skill level manager, or null if not found.
+     * @implNote If key is not string, this method should be overridden!
+     */
+    public @Nullable PlanetSkillLevelManager getSkillLevelManager(@NotNull K key) {
+        final PlanetSkillSubtypeConfig config = MLPSkyblock.INSTANCE.getPlanetSkillManager().get(skillType).subtypeConfigs().get(key);
+        if (config == null)
+            return null;
+        return config.levelManager();
+    }
 
     public abstract @NotNull String getSubtype(@NotNull K key, @NotNull C context);
 }
