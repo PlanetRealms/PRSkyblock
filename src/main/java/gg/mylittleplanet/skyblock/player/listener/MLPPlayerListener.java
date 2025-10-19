@@ -55,6 +55,7 @@ public class MLPPlayerListener implements Listener {
             final UUID playerId = player.getUniqueId();
             // this will also preload the player data
             MLPPlayer mlpPlayer = playerManager.get(playerId, true);
+            final boolean firstJoin = mlpPlayer == null;
 
             // if the player is not in the database, create a new MLPPlayer instance
             if (mlpPlayer == null) {
@@ -80,7 +81,7 @@ public class MLPPlayerListener implements Listener {
                 ErrorLog.unexpectedError("Unable to find an available server for loading a planet.", e);
             }
 
-            new MLPPlayerJoinEvent(mlpPlayer).callEvent();
+            new MLPPlayerJoinEvent(mlpPlayer, firstJoin).callEvent();
             mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
 
             final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();

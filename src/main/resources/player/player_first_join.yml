@@ -1,0 +1,2 @@
+console-commands:
+  - "adminpet give alien black <player> 1"
