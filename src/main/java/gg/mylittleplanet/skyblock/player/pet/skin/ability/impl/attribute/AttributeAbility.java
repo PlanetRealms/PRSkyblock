@@ -6,6 +6,8 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.jetbrains.annotations.NotNull;
 
+// FIXME needs a comparable but also a method to differentiate between different attributes
+//  (if they match and should even check for better or they are different and both should apply)
 @Getter
 public class AttributeAbility extends PetSkinAbility {
     private final @NotNull Attribute attribute;
