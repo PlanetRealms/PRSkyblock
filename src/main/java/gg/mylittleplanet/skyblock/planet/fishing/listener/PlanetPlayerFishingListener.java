@@ -67,7 +67,7 @@ public class PlanetPlayerFishingListener implements Listener {
                 ? config.points() * fish.getAmount()
                 : 0;
 
-        // FIXME this won't work on lava fishing!
+        // FIXME this won't work on lava fishing! We might need some way to add planet points even if not loaded here (remotely)
         planetData.addPoints(
                 PlanetPointsSourceType.FISH_CAUGHT,
                 new FishCaughtContext(points, fish.getAmount(), mlpPlayer, fish.getType())
