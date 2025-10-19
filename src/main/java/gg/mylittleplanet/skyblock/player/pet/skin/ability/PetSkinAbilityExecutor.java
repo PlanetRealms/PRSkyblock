@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Objects;
 
+// FIXME need some way to unapply abilities after they were applied
 @RequiredArgsConstructor
 public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinAbilityContext<T>> {
     private final @NotNull PetSkinAbilityHandler<T, C> handler;
