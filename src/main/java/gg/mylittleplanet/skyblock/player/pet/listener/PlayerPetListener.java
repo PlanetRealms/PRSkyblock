@@ -62,7 +62,7 @@ public class PlayerPetListener implements Listener {
             return;
 
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                new PlayerPetManageGUI(mlpPlayer, spawnedPet.getPlayerPet()).show(player)
+                new PlayerPetManageGUI(mlpPlayer, spawnedPet).show(player)
         ));
         sounds.get("pet-manage-gui-open").play(player);
     }

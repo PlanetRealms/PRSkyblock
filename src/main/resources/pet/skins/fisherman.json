@@ -37,6 +37,13 @@
           "type": "KILL_STACKED",
           "chance": 30,
           "amount": 2
+        },
+        {
+          "type": "CUSTOM_ACTION",
+          "chance": 100,
+          "actions": [
+            "MESSAGE:<player>:test msg from fisherman hat!"
+          ]
         }
       ]
     },

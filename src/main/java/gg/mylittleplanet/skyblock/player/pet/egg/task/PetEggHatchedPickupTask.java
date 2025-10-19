@@ -75,6 +75,7 @@ public class PetEggHatchedPickupTask extends AbstractTask {
         final ModeledEntity modeledEntity = ModelEngineAPI.getModeledEntity(instance.getMob());
 
         modeledEntity.addModel(activeModel, true);
+        // FIXME maybe remove tick later to prevent the flicker?
         modeledEntity.removeModel(previousEggModelId).ifPresent(ActiveModel::destroy);
         instance.setActiveModel(activeModel);
 

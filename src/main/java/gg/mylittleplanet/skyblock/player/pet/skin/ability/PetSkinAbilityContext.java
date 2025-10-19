@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class PetSkinAbilityContext<T extends PetSkinAbility<T>> {
+public abstract class PetSkinAbilityContext<T extends PetSkinAbility> {
     private final @NotNull Class<T> abilityClass;
     private final @NotNull PlayerPetInstance petInstance;
 }

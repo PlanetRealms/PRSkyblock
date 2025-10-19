@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl;
+package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked;
 
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
 import org.jetbrains.annotations.NotNull;
