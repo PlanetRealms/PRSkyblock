@@ -17,7 +17,6 @@ public class CustomActionAbility extends PetSkinAbility {
 
     @Override
     public boolean isSimilar(@NotNull PetSkinAbility ability) {
-        // FIXME are we sure??
-        return ability instanceof CustomActionAbility;
+        return false;
     }
 }

@@ -19,4 +19,9 @@ public class KillStackedAbilityHandler extends PetSkinAbilityHandler<KillStacked
     public boolean isComparable() {
         return true;
     }
+
+    @Override
+    public boolean isApplyOnEquip() {
+        return false;
+    }
 }

@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
-import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
@@ -32,7 +31,7 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
         );
 
         attributeInstance.addModifier(modifier);
-        context.getAppliedModifiers().computeIfAbsent(ability, k -> new ArrayList<>()).add(modifier);
+        context.getAppliedValues().computeIfAbsent(ability, k -> new ArrayList<>()).add(modifier);
     }
 
     @Override
@@ -41,10 +40,9 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
         final Player player = mlpPlayer.getOnlinePlayer();
         final var attributeInstance = player.getAttribute(ability.getAttribute());
 
-        final var appliedModifiers = context.getAppliedModifiers();
+        final var appliedModifiers = context.getAppliedValues();
         if (!appliedModifiers.containsKey(ability)) return;
 
-        // FIXME could be null
         if (appliedModifiers.get(ability).isEmpty())
             return;
 
@@ -75,5 +73,10 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
             case ADD_SCALAR -> ability.getAmount() * baseValue;
             case MULTIPLY_SCALAR_1 -> ability.getAmount() * (baseValue + 1);
         };
+    }
+
+    @Override
+    public boolean isApplyOnEquip() {
+        return true;
     }
 }

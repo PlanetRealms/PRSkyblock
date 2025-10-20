@@ -1,11 +1,12 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.listener;
 
+import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.*;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinEquipEvent;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinUnEquipEvent;
 import org.bukkit.event.EventHandler;
@@ -23,31 +24,47 @@ public class PetSkinEquipListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onSkinEquip(PetSkinEquipEvent event) {
         final PlayerPetInstance petInstance = event.getPetInstance();
-        final MLPPlayer player = petInstance.getPlayer();
-//        PetSkinAbilities.CUSTOM_ACTION.handle(new CustomActionAbilityContext(
-//                petInstance,
-//                new ArrayList<>(),
-//                new PlayerActionContext(event.getPlayer())
-//        ));
+        PetSkinAbilities.CUSTOM_ACTION.handle(new CustomActionAbilityContext(
+                petInstance,
+                new ArrayList<>(),
+                new PlayerActionContext(event.getPlayer())
+        ));
 
-        PetSkinAbilities.ATTRIBUTE.getAppliedAbilities(player.getPlayerId())
-                .forEach(PetSkinAbilities.ATTRIBUTE::unHandleAll);
-        PetSkinAbilities.ATTRIBUTE.handle(new AttributeAbilityContext(petInstance));
+        this.handleApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onSkinUnEquip(PetSkinUnEquipEvent event) {
         final PlayerPetInstance petInstance = event.getPetInstance();
-        final MLPPlayer player = petInstance.getPlayer();
+        this.handleUnApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
+    }
 
-        final Map<AttributeAbilityContext, List<AttributeAbility>> entries = new HashMap<>();
-        PetSkinAbilities.ATTRIBUTE.getAppliedAbilities(player.getPlayerId()).keySet().stream()
-                .map(attributeAbilities -> Map.entry(attributeAbilities, attributeAbilities.getAppliedModifiers().keySet()))
+    private <
+            T extends PetSkinAbility,
+            C extends PetSkinAbilityContext<T>
+            >
+    void handleApply(PetSkinAbilityExecutor<T, C> executor, C context) {
+        final MLPPlayer player = context.getPetInstance().getPlayer();
+
+        executor.getAppliedAbilities(player.getPlayerId())
+                .forEach(executor::unHandleAll);
+        executor.handle(context);
+    }
+
+    private <
+            T extends PetSkinAbility,
+            C extends PetSkinAbilityContext<T> & TrackedValueContext<T, ?>
+            >
+    void handleUnApply(PetSkinAbilityExecutor<T, C> executor, C context) {
+        final MLPPlayer player = context.getPetInstance().getPlayer();
+        final Map<C, List<T>> entries = new HashMap<>();
+        executor.getAppliedAbilities(player.getPlayerId()).keySet().stream()
+                .map(attributeAbilities -> Map.entry(attributeAbilities, attributeAbilities.getAppliedValues().keySet()))
                 .forEach(entry ->
                         entries.computeIfAbsent(entry.getKey(), k -> new ArrayList<>()).addAll(entry.getValue())
                 );
 
-        entries.forEach(PetSkinAbilities.ATTRIBUTE::unHandleAll);
-        PetSkinAbilities.ATTRIBUTE.handle(new AttributeAbilityContext(petInstance));
+        entries.forEach(executor::unHandleAll);
+        executor.handle(context);
     }
 }

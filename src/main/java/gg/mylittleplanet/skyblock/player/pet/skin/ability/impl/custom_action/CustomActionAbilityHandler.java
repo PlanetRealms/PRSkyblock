@@ -29,4 +29,9 @@ public class CustomActionAbilityHandler extends PetSkinAbilityHandler<CustomActi
     public int compare(@NotNull CustomActionAbilityContext context, @NotNull CustomActionAbility ability, @NotNull CustomActionAbility other) {
         return 0;
     }
+
+    @Override
+    public boolean isApplyOnEquip() {
+        return false;
+    }
 }

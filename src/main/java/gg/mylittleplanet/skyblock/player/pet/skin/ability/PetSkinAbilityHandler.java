@@ -11,4 +11,5 @@ public abstract class PetSkinAbilityHandler<T extends PetSkinAbility, C extends 
 
     public abstract int compare(@NotNull C context, @NotNull T ability, @NotNull T other);
     public abstract boolean isComparable();
+    public abstract boolean isApplyOnEquip();
 }

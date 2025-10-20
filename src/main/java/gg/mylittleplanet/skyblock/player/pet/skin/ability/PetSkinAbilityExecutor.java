@@ -10,7 +10,6 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-// FIXME need some way to unapply abilities after they were applied
 @RequiredArgsConstructor
 public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinAbilityContext<T>> {
     private final @NotNull PetSkinAbilityHandler<T, C> handler;
@@ -19,12 +18,9 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
     @Unmodifiable
     public @NotNull List<@NotNull T> handle(@NotNull C context) {
         final var list = this.getFilteredAbilities(context);
-        list.forEach(ability -> {
-            System.out.println("Executing best pet skin ability: " + ability.getClass().getSimpleName());
-            handler.apply(ability, context);
-        });
-        // FIXME adding all abilities even instant ones that shouldn't be tracked
-        appliedAbilities.put(context, list);
+        list.forEach(ability -> handler.apply(ability, context));
+        if (handler.isApplyOnEquip())
+            appliedAbilities.put(context, list);
         return List.copyOf(list);
     }
 
@@ -51,6 +47,8 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
 
     protected @NotNull List<T> getFilteredAbilities(@NotNull C context) {
         final Queue<T> abilities = new ArrayDeque<>(this.getAbilitiesToExecute(context));
+
+        // FIXME improve grouping
         final Multimap<Integer, T> groups = HashMultimap.create();
 
         final AtomicInteger index = new AtomicInteger();
