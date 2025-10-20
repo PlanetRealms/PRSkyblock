@@ -56,6 +56,10 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
         this.setButton(this.pane, "rename", new TagResolver[0], event -> {
             final Player clicker = (Player) event.getWhoClicked();
 
+            clicker.sendMessage(ColorUtils.color(
+                    MLPMessages.PLAYER_HOME_RENAME_PROMPT.get(),
+                    Placeholder.parsed("home_name", home.getName())
+            ));
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
@@ -90,12 +94,6 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
                                     new PlayerHomesGUI(player, clicker).show(clicker)
                             ));
                         })
-                        .withPromptMessage(
-                                ColorUtils.color(
-                                        MLPMessages.PLAYER_HOME_RENAME_PROMPT.get(),
-                                        Placeholder.parsed("home_name", home.getName())
-                                )
-                        )
                         .display();
             }));
         });

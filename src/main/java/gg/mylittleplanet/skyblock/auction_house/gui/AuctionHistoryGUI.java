@@ -93,6 +93,7 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                 },
                 event -> {
                     final Player clicker = (Player) event.getWhoClicked();
+                    clicker.sendMessage(ColorUtils.color(MLPMessages.AUCTION_TYPE_FILTER.get()));
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
@@ -100,7 +101,6 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                             .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                                     new AuctionHistoryGUI(this.player, text).show(clicker)
                             )))
-                            .withPromptMessage(ColorUtils.color(MLPMessages.AUCTION_TYPE_FILTER.get()))
                             .display();
                 }
         );

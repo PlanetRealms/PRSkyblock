@@ -4,7 +4,9 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -305,6 +307,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     }
 
     private void fireUpgradeError() {
-        ErrorLog.unexpectedError(this.player, "Unable to find an available server for upgrading a planet.");
+        final Player bukkitPlayer = this.player.getOnlinePlayer();
+        bukkitPlayer.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
+        ErrorLog.unexpectedError("Unable to find an available server for upgrading a planet.");
     }
 }
