@@ -53,7 +53,7 @@ public class PetSkinEquipListener implements Listener {
 
     private <
             T extends PetSkinAbility,
-            C extends PetSkinAbilityContext<T> & TrackedValueContext<T, ?>
+            C extends PetSkinAbilityContext<T> & AppliedValueTracker<T, ?>
             >
     void handleUnApply(PetSkinAbilityExecutor<T, C> executor, C context) {
         final MLPPlayer player = context.getPetInstance().getPlayer();

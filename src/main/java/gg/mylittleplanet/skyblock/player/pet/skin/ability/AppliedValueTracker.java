@@ -6,6 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 // FIXME name better
-public interface TrackedValueContext<T extends PetSkinAbility, V> {
+public interface AppliedValueTracker<T extends PetSkinAbility, V> {
     @NotNull Map<@NotNull T, @NotNull List<V>> getAppliedValues();
 }
