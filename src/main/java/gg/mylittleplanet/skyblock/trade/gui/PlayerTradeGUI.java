@@ -17,6 +17,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
+import gg.mylittleplanet.skyblock.trade.config.TradeConfig;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.toolkit.callback.SignCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -28,10 +29,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.IntStream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -151,10 +150,16 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 event -> {
                     if (this.trade.isLocalAccept()) return;
 
+                    final List<String> lines = TradeConfig.MONEY_OFFER_SIGN_LINES.get();
+                    final int index = IntStream.range(0, 4)
+                            .filter(i -> lines.get(i).isEmpty())
+                            .findFirst()
+                            .orElse(0);
+
                     this.cancelledRemotely = true;
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         this.player.closeInventory();
-                        new SignCallback<>(SignCallback.Parser.INTEGER, this.player)
+                        new SignCallback<>(SignCallback.Parser.FORMATTED_LONG, this.player)
                                 .onSuccess(moneyAmount ->
                                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                             final long local = this.trade.getLocalMoney();
@@ -184,13 +189,8 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                                             gui.show(this.player);
                                         }))
                                 )
-                                .withReadIndex(0)
-                                .withSignLines(Arrays.asList(
-                                        "",
-                                        "----------",
-                                        "Type the amount",
-                                        "to trade!"
-                                ))
+                                .withReadIndex(index)
+                                .withSignLines(lines)
                                 .onTimeout(this::cancelTrade)
                                 .onCancel(this::cancelTrade)
                                 .display();

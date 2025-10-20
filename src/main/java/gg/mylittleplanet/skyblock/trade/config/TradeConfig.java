@@ -5,6 +5,7 @@ import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * Configuration for trade.
@@ -18,4 +19,5 @@ public class TradeConfig extends ConfigPropertyClass {
     }
 
     public static final ConfigProperty<Integer> TRADE_REQUEST_TIME = new ConfigProperty<>("trade-request-time");
+    public static final ConfigProperty<List<String>> MONEY_OFFER_SIGN_LINES = new ConfigProperty<>("money-offer-sign-lines");
 }

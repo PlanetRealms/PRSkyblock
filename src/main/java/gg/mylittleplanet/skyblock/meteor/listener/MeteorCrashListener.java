@@ -28,7 +28,7 @@ public class MeteorCrashListener implements Listener {
         if (!MeteorPDC.TYPE.has(fallingBlock)) return;
 
         if (MeteorPDC.ORIGIN.has(fallingBlock))
-            createMeteor(fallingBlock, fallingBlock.getLocation().getBlock());
+            this.createMeteor(fallingBlock, fallingBlock.getLocation().getBlock());
 
         event.setCancelled(true);
         fallingBlock.remove();
@@ -41,7 +41,7 @@ public class MeteorCrashListener implements Listener {
 
         event.setCancelled(true);
         if (MeteorPDC.ORIGIN.has(fallingBlock))
-            createMeteor(fallingBlock, fallingBlock.getLocation().getBlock());
+            this.createMeteor(fallingBlock, fallingBlock.getLocation().getBlock());
     }
 
     private void createMeteor(FallingBlock fallingBlock, Block block) {
