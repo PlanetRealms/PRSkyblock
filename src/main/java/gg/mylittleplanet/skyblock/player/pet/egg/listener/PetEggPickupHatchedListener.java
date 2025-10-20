@@ -45,7 +45,6 @@ public class PetEggPickupHatchedListener implements Listener {
                 .findFirst()
                 .orElse(null);
         if (petEggInstance == null) {
-            // FIXME pet egg already spawned hatched lost after spawn to planet go again
             System.out.println("NO EGG");
             return;
         }
