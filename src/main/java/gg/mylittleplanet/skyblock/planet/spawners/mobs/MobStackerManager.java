@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.spawners.mobs;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.planet.spawners.config.SpawnerConfig;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -54,10 +55,9 @@ public class MobStackerManager {
 
     private static void setEntityName(Entity entity, int stack) {
         entity.customName(ColorUtils.color(
-                        "<yellow><mob> <gold><amount>x", // FIXME make this configurable
-                        Placeholder.parsed("mob", WordUtils.capitalizeFully(entity.getType().name().replace("_", " "))),
-                        Placeholder.parsed("amount", stack + "")
-                )
+                SpawnerConfig.STACKED_MOB_NAME.get(),
+                Placeholder.parsed("mob", WordUtils.capitalizeFully(entity.getType().name().replace("_"," "))),
+                Placeholder.parsed("amount", stack + ""))
         );
     }
 

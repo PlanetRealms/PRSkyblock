@@ -1,0 +1,67 @@
+package gg.mylittleplanet.skyblock.loot.custom.listener;
+
+import gg.mylittleplanet.skyblock.actions.CustomActionManager;
+import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.loot.LootTable;
+import gg.mylittleplanet.skyblock.loot.custom.CustomLootAction;
+import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
+import gg.mylittleplanet.skyblock.loot.custom.LootActionType;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+
+import java.util.HashMap;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPListener
+public class CustomLootListener implements Listener {
+
+    private final CustomLootActionManager lootActionManager = INSTANCE.getCustomLootActionManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    public void onBreak(BlockBreakEvent event) {
+        final Block block = event.getBlock();
+        final String name = block.getType().name();
+        final Player player = event.getPlayer();
+        this.fireLoot(player, LootActionType.MINING, name);
+
+        if (block.getBlockData() instanceof Ageable ageable && ageable.getAge() != ageable.getMaximumAge()) return;
+
+        this.fireLoot(player, LootActionType.FARMING, name);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    public void onEntityKill(EntityDeathEvent event) {
+        if (!(event.getEntity().getKiller() instanceof Player killer)) return;
+
+        this.fireLoot(killer, LootActionType.SLAYING, event.getEntity().getType().name());
+    }
+
+    private void fireLoot(Player player, LootActionType actionType, String name) {
+        final CustomLootAction action = this.lootActionManager.get(actionType);
+        if (action == null) return;
+
+        final LootTable lootTable = action.lootTable().get(name);
+        if (lootTable == null) return;
+
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        final PlayerActionContext context = new PlayerActionContext(mlpPlayer);
+
+        this.actionManager.runAction(
+                context,
+                lootTable.weightedTable().next().actions(),
+                new HashMap<>()
+        );
+    }
+}

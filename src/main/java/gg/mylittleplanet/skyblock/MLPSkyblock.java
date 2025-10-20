@@ -36,12 +36,13 @@ import gg.mylittleplanet.skyblock.item.worth.ItemWorthPacketListener;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
+import gg.mylittleplanet.skyblock.loot.LootTableManager;
+import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
 import gg.mylittleplanet.skyblock.meteor.MeteorManager;
-import gg.mylittleplanet.skyblock.meteor.loot.LuckyBlockLootManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -71,6 +72,8 @@ import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.proxy.event.ProxyPlayerNetworkJoinEvent;
+import gg.mylittleplanet.skyblock.proxy.event.ProxyPlayerNetworkQuitEvent;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
@@ -109,6 +112,7 @@ import org.reflections.util.ConfigurationBuilder;
 
 import java.io.IOException;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Type;
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.util.*;
@@ -139,6 +143,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private RabbitManager rabbitManager;
     private EventBus<RemoteEvent> localEventBus;
     private RemoteEventBus remoteEventBus;
+    private RemoteEventBus proxyEventBus;
     private RemoteListener rabbitListener;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
@@ -184,9 +189,10 @@ public final class MLPSkyblock extends JavaPlugin {
     private ForwardPlanetCreateManager forwardPlanetCreateManager;
     private RequirementTemplateManager requirementTemplateManager;
     private MenuConfigManager menuConfigManager;
-    private LuckyBlockLootManager luckyBlockLootManager;
     private MeteorManager meteorManager;
     private SeasonInfoManager seasonInfoManager;
+    private LootTableManager lootTableManager;
+    private CustomLootActionManager customLootActionManager;
 
     @Override
     public void onLoad() {
@@ -376,8 +382,9 @@ public final class MLPSkyblock extends JavaPlugin {
         this.forwardPlanetCreateManager = new ForwardPlanetCreateManager();
         this.requirementTemplateManager = new RequirementTemplateManager(this, dataSavingManager, gson);
         this.menuConfigManager = new MenuConfigManager(this, dataSavingManager, gson);
-        this.luckyBlockLootManager = new LuckyBlockLootManager(this, dataSavingManager, gson);
         this.meteorManager = new MeteorManager();
+        this.lootTableManager = new LootTableManager(this, dataSavingManager, gson);
+        this.customLootActionManager = new CustomLootActionManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -402,12 +409,18 @@ public final class MLPSkyblock extends JavaPlugin {
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
             this.remoteEventBus = new RemoteEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
+            this.proxyEventBus = new RemoteEventBus(RabbitMQ.PROXY_EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
+
             this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
+
+            // maybe add an annotation?
+            this.registerEventConstructor("player_network_join", ProxyPlayerNetworkJoinEvent.class);
+            this.registerEventConstructor("player_network_quit", ProxyPlayerNetworkQuitEvent.class);
+
             try {
-                final String queueName = serverId + ".events";
-                this.rabbitManager.declareAndBindEphemeralQueue(queueName, RabbitMQ.EVENTS_EXCHANGE.get());
-                // all events will also be run asynchronously in their respective listeners
-                this.rabbitListener.startListening(queueName);
+                this.registerQueue(serverId + ".events", RabbitMQ.EVENTS_EXCHANGE.get());
+                this.registerQueue(serverId + ".proxy_events", RabbitMQ.PROXY_EVENTS_EXCHANGE.get());
+
                 future.complete(null);
             } catch (IOException e) {
                 ErrorLog.unexpectedError("Failed to initialize RabbitMQ listener", e);
@@ -416,6 +429,18 @@ public final class MLPSkyblock extends JavaPlugin {
         }));
 
         return future;
+    }
+
+    private void registerEventConstructor(String eventId, Type type) {
+        this.rabbitListener.registerEventConstructor(eventId, data ->
+                this.gson.fromJson(data, type)
+        );
+    }
+
+    private void registerQueue(String queueName, String exchange) throws IOException {
+        this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange);
+        // all events will also be run asynchronously in their respective listeners
+        this.rabbitListener.startListening(queueName);
     }
 
     public void registerCommand(@NotNull ExecutableCommand<?, ?> command) {
@@ -453,8 +478,9 @@ public final class MLPSkyblock extends JavaPlugin {
         this.customCommandManager.loadFilesAction();
         this.meteorTypeManager.loadAction(true);
         this.menuConfigManager.loadFilesAction();
-        this.luckyBlockLootManager.loadAction(true);
         this.seasonInfoManager.loadAction(true);
+        this.lootTableManager.loadAction(true);
+        this.customLootActionManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

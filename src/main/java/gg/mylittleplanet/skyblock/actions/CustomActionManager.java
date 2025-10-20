@@ -51,6 +51,7 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
 
         actionContext.addPlaceholders(runTimePlaceholders);
         for (String actionString : actions) {
+            actionString = this.parseRandomPlaceholders(actionString); // parse random placeholders before anything else
             final boolean noArgAction = !actionString.contains(":");
             final String actionId = noArgAction
                     ? actionString
@@ -71,7 +72,6 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                     ? new String[0]
                     : actionString.substring(actionString.indexOf(":") + 1).split(":");
             this.parsePlaceholders(args, runTimePlaceholders);
-            this.parseRandomPlaceholders(args);
 
             ((CustomAction<T>) action).runAction(actionContext, args, runTimePlaceholders);
         }
@@ -89,25 +89,21 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
     }
 
     // this could also be replaced by a PAPI extension, but then we would need to handle PAPI in all actions...
-    private void parseRandomPlaceholders(String[] args) {
-        for (int i = 0; i < args.length; i++) {
-            String arg = args[i];
+    private String parseRandomPlaceholders(String arg) {
+        String[] availableSplits = StringUtils.substringsBetween(arg, "<random:", ">");
+        if (availableSplits != null) {
+            for (String random : availableSplits) {
+                final String[] split = random.split("-");
 
-            String[] availableSplits = StringUtils.substringsBetween(arg, "<random:", ">");
-            if (availableSplits != null) {
-                for (String random : availableSplits) {
-                    final String[] split = random.split("-");
+                if (split.length != 2) continue;
 
-                    if (split.length != 2) continue;
+                final int min = Integer.parseInt(split[0]);
+                final int max = Integer.parseInt(split[1]);
 
-                    final int min = Integer.parseInt(split[0]);
-                    final int max = Integer.parseInt(split[1]);
-
-                    arg = arg.replace("<random:" + random + ">", Integer.toString(ThreadLocalRandom.current().nextInt(min, max)));
-                }
+                arg = arg.replace("<random:" + random + ">", Integer.toString(ThreadLocalRandom.current().nextInt(min, max)));
             }
-
-            args[i] = arg;
         }
+
+        return arg;
     }
 }

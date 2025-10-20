@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingRemoveEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
@@ -34,6 +35,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class MyAuctionItemsGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
@@ -67,9 +69,11 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "return",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new AuctionHouseGUI(this.player, null).show(event.getWhoClicked())
-                ))
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(player);
+                    new AuctionHouseGUI(this.player, null).show(event.getWhoClicked());
+                }))
         );
 
         this.setButton(
@@ -87,9 +91,10 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                             "refreshed",
                             new TagResolver[0],
                             Slot.fromIndex(event.getSlot()),
-                            3
+                            60
                     );
 
+                    this.sounds.get("auction-house-click").play(event.getWhoClicked());
                     this.updateDefaults();
                 });
 
@@ -105,7 +110,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {
             final Player player = (Player) event.getWhoClicked();
-
+            this.sounds.get("auction-house-click").play(player);
             if (!InvUtils.canFit(player.getInventory(), item.getItemStack())) {
                 player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
                 return;

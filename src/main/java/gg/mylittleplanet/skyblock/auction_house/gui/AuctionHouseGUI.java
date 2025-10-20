@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
@@ -33,6 +34,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
@@ -41,7 +43,12 @@ public class AuctionHouseGUI extends ConfigChestGUI {
     private final @Nullable String searchTerm;
 
     public AuctionHouseGUI(@NotNull MLPPlayer player, @Nullable String searchTerm) {
-        super("auction_house");
+        super("auction_house", Placeholder.parsed("search_term",
+                        searchTerm == null ?
+                                AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get() :
+                                searchTerm
+                )
+        );
         this.player = player;
         this.searchTerm = searchTerm;
         this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
@@ -63,6 +70,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 items.add(this.getItemButton(item));
         }
 
+        this.itemsPane.clear();
         this.itemsPane.populateWithGuiItems(items, this.mask);
         this.addPane(this.itemsPane);
 
@@ -70,9 +78,11 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "my_auctions",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new MyAuctionItemsGUI(this.player).show(event.getWhoClicked())
-                ))
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(player);
+                    new MyAuctionItemsGUI(this.player).show(player);
+                }))
         );
 
         this.setButton(
@@ -81,9 +91,11 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 new TagResolver[] {
                         Placeholder.parsed("items", this.player.getExpiredAuctionItems().size() + "")
                 },
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new AuctionCollectionBinGUI(this.player).show(event.getWhoClicked())
-                ))
+                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(player);
+                    new AuctionCollectionBinGUI(this.player).show(player);
+                }))
         );
 
         this.setButton(this.optionsPane,
@@ -97,6 +109,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                             3
                     );
 
+                    this.sounds.get("auction-house-click").play(event.getWhoClicked());
                     this.updateDefaults();
                 });
 
@@ -105,11 +118,13 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 "filter",
                 new TagResolver[] {
                         Placeholder.parsed("filter", this.searchTerm == null
-                                ? "None"
-                                : this.searchTerm)
+                                ? AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()
+                                : this.searchTerm
+                        )
                 },
                 event -> {
                     final Player clicker = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(clicker);
                     clicker.sendMessage(ColorUtils.color(MLPMessages.AUCTION_TYPE_FILTER.get()));
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
@@ -127,9 +142,11 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 "history",
                 new TagResolver[0],
                 event -> {
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                            new AuctionHistoryGUI(this.player, null).show(event.getWhoClicked())
-                    ));
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        final Player player = (Player) event.getWhoClicked();
+                        this.sounds.get("auction-house-click").play(player);
+                        new AuctionHistoryGUI(this.player, null).show(event.getWhoClicked());
+                    }));
                 }
         );
 
@@ -159,6 +176,8 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 .build(),
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(player);
+
                     final UUID sellerId = item.getSellerId();
                     if (sellerId.equals(player.getUniqueId())) {
                         this.popupItem(

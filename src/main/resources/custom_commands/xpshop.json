@@ -1,7 +1,7 @@
 {
   "commandName": "xpshop",
   "actions": [
-    "OPEN_INVENTORY:xp_shop"
+    "OPEN_GUI:xp_shop"
   ],
   "requirements": []
 }

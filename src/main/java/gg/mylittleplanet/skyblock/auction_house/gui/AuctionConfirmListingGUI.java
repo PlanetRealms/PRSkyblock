@@ -70,7 +70,7 @@ public class AuctionConfirmListingGUI extends ChestGui {
                             this.getRandomId(),
                             player.getUniqueId(),
                             this.price,
-                            clone,
+                            item.clone(),
                             System.currentTimeMillis() + AuctionHouseConfig.EXPIRE_TIME.get()
                     );
 
@@ -87,6 +87,7 @@ public class AuctionConfirmListingGUI extends ChestGui {
                 AuctionHouseConfig.CANCEL_LISTING.get().build(),
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
+                    this.sound.get("auction-house-click").play(player);
                     this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));

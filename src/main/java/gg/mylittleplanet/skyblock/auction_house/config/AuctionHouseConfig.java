@@ -23,6 +23,7 @@ public class AuctionHouseConfig extends ConfigPropertyClass {
     public static final ConfigProperty<String> DECIMAL_FORMAT = new ConfigProperty<>("decimal-format");
     public static final ConfigProperty<Integer> DEFAULT_AUCTION_LIMIT = new ConfigProperty<>("default-auction-limit");
     public static final ConfigProperty<Integer> COLLECTION_BIN_TIME = new ConfigProperty<>("collection-bin-time");
+    public static final ConfigProperty<String> NO_SEARCH_FILTER_PLACEHOLDER = new ConfigProperty<>("no-search-filter-placeholder");
 
     public static final ConfigProperty<String> CONFIRM_LISTING_GUI_TITLE = new ConfigProperty<>("gui-titles.confirm-listing");
     public static final ConfigProperty<String> CONFIRM_PURCHASE_GUI_TITLE = new ConfigProperty<>("gui-titles.confirm-purchase");

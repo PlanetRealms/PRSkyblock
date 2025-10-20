@@ -141,6 +141,7 @@ public class AuctionConfirmPurchaseGUI extends ChestGui {
                 new GuiItem(AuctionHouseConfig.CANCEL_PURCHASE.get().build(),
                         event -> {
                             final Player player = (Player) event.getWhoClicked();
+                            this.sound.get("auction-house-click").play(player);
                             this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                                     player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                             ));

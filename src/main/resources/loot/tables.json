@@ -1,0 +1,31 @@
+[
+  {
+    "id": "lucky_block",
+    "rewards": [
+      {
+        "chance": 0.5,
+        "actions": [
+          "MESSAGE:<player>:<green>You found a good action!"
+        ]
+      },
+      {
+        "chance": 0.1,
+        "actions": [
+          "MESSAGE:<player>:<red>You found a bad action!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cobblestone",
+    "rewards": [
+      {
+        "chance": 1.0,
+        "actions": [
+          "COMMAND:adminplayer exp add <player> <random:5-15>",
+          "SOUND:false:1.0:1.2:minecraft:entity.experience_orb.pickup"
+        ]
+      }
+    ]
+  }
+]
