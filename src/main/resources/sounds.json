@@ -1108,5 +1108,10 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "player-nether-tp": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.4
   }
 }

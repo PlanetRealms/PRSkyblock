@@ -2,27 +2,28 @@ package gg.mylittleplanet.skyblock.player.momentum.bag.tier;
 
 import gg.mylittleplanet.commons.random.RandomCollection;
 import gg.mylittleplanet.skyblock.player.momentum.bag.reward.MomentumBagReward;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
-@Getter
-@RequiredArgsConstructor
-public final class MomentumBagTier {
-    private final int itemsToGive;
-    private final @NotNull Set<@NotNull MomentumBagReward> rewards;
+public record MomentumBagTier(int itemsToGive,
+                              @NotNull Map<@NotNull MomentumBagReward, @NotNull Double> rewards,
+                              @NotNull RandomCollection<@NotNull MomentumBagReward> randomCollection
+) {
 
-    private transient RandomCollection<@NotNull MomentumBagReward> randomCollection;
+    public MomentumBagTier(int itemsToGive,
+                           @NotNull Set<@NotNull MomentumBagReward> rewards) {
+        this(itemsToGive, new HashMap<>(), new RandomCollection<>());
 
-    public @NotNull RandomCollection<@NotNull MomentumBagReward> getRandomCollection() {
-        if (this.randomCollection == null) {
-            this.randomCollection = new RandomCollection<>();
-            for (MomentumBagReward reward : rewards)
-                this.randomCollection.add(reward.chance(), reward);
-        } // workaround cuz gson doesn't use the constructor
+        final double sum = rewards.stream()
+                .mapToDouble(MomentumBagReward::chance)
+                .sum();
 
-        return this.randomCollection;
+        for (MomentumBagReward reward : rewards) {
+            this.rewards.put(reward, (reward.chance() / sum) * 100);
+            this.randomCollection.add(reward.chance(), reward);
+        }
     }
 }

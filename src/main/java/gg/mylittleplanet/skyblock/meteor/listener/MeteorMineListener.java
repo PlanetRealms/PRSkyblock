@@ -2,14 +2,15 @@ package gg.mylittleplanet.skyblock.meteor.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
+import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.meteor.Meteor;
+import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
 import gg.mylittleplanet.skyblock.meteor.loot.LuckyBlockPDC;
 import gg.mylittleplanet.skyblock.meteor.pdc.MeteorPDC;
-import gg.mylittleplanet.skyblock.meteor.type.MeteorType;
-import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
@@ -25,7 +26,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class MeteorMineListener implements Listener {
 
     private final MLPSounds sounds = INSTANCE.getSounds();
-    private final MeteorTypeManager meteorTypeManager = INSTANCE.getMeteorTypeManager();
+    private final MeteorManager meteorManager = INSTANCE.getMeteorManager();
 
     @EventHandler(ignoreCancelled = true)
     public void onMine(BlockBreakEvent event) {
@@ -34,15 +35,15 @@ public class MeteorMineListener implements Listener {
         if (!MeteorConfig.METEOR_WORLD.get().equals(block.getWorld().getName())) return;
 
         final CustomBlockData customBlockData = new CustomBlockData(block, INSTANCE);
-        final NamespacedKey key = MeteorPDC.INSTANCE.getNamespace();
+        final NamespacedKey key = MeteorPDC.ID.getNamespace();
         if (!customBlockData.has(key)) return;
 
+        final Meteor meteor = this.meteorManager.get(customBlockData.get(key, DataType.UUID));
+        if (meteor == null) return;
 
-        final MeteorType meteorType = this.meteorTypeManager.get(customBlockData.get(key, PersistentDataType.STRING));
-        if (meteorType == null) return;
+        if (meteor.getLuckyBlocksLeft() <= 0) return;
 
-
-        final double luckyChance = meteorType.blocks().get(block.getType()).luckyBlockChance();
+        final double luckyChance = meteor.getMeteorType().blocks().get(block.getType()).luckyBlockChance();
         if (Math.random() > luckyChance) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
@@ -51,6 +52,7 @@ public class MeteorMineListener implements Listener {
             customBlockData.set(LuckyBlockPDC.INSTANCE.getNamespace(), PersistentDataType.BOOLEAN, true);
             player.sendMessage(ColorUtils.color(MLPMessages.FOUND_LUCKY_BLOCK.get()));
             this.sounds.get("found-lucky-block").play(player);
+            meteor.setLuckyBlocksLeft(meteor.getLuckyBlocksLeft() - 1);
         }));
     }
 }

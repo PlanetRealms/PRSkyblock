@@ -34,7 +34,7 @@
           "<requirement_1>"
         ]
       },
-      "requirements": [
+      "globalRequirements": [
         {
           "type": "PLAYER_ECONOMY",
           "economyType": "STARS",
@@ -47,8 +47,12 @@
         }
       ],
       "actions": [
-        "COMMAND:give <player> diamond 1",
-        "COMMAND:adminplayer <player> stars remove 1000"
+        {
+          "actions": [
+            "COMMAND:give <player> diamond 1",
+            "COMMAND:adminplayer stars remove <player> 1000"
+          ]
+        }
       ]
     }
   ]

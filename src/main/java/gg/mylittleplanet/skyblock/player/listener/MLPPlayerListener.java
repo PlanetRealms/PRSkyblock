@@ -5,8 +5,12 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.PlanetNoRemoteServerException;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -47,6 +51,8 @@ public class MLPPlayerListener implements Listener {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @EventHandler(priority = EventPriority.LOW)
     private void onPlayerJoin(PlayerJoinEvent event) {
@@ -170,5 +176,36 @@ public class MLPPlayerListener implements Listener {
         if (mlpPlayer == null) return;
 
         mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(event.getPlayer().getLocation()));
+    }
+
+    @EventHandler
+    public void onPortal(PlayerPortalEvent event) {
+        final Player player = event.getPlayer();
+        final String worldName = player.getWorld().getName();
+
+        if (WorldManagerConfig.SPAWN_WORLD_NAME.get().equals(worldName)) {
+            event.setCancelled(true);
+
+            final UUID playerId = player.getUniqueId();
+            final UUID playerPlanetId = this.playerManager.getPlanetIdForPlayer(playerId);
+            final String targetServer = this.remotePlanetManager.getServerByPlanetId(playerPlanetId);
+            if (targetServer == null) {
+                final PlanetData planetData = this.planetDataManager.get(playerId, false);
+                if (planetData == null) {
+                    // No planet found, we can execute /planet create.
+                    // TODO add a GUI here for selecting templates. Need to discuss it.
+                    return;
+                }
+            }
+
+            player.performCommand("planet go");
+            return;
+        }
+
+        final PlanetInstance planet = this.planetManager.getInstanceFromWorld(player.getWorld().getName());
+        if (planet != null) {
+            player.performCommand("nether");
+            event.setCancelled(true);
+        }
     }
 }

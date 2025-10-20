@@ -24,6 +24,7 @@ import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -110,7 +111,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             targetServer = this.findServer();
 
                         if (targetServer == null) {
-                            // FIXME add an exception here
+                            this.fireUpgradeError();
                             return;
                         }
 
@@ -145,7 +146,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             targetServer = this.findServer();
 
                         if (targetServer == null) {
-                            // FIXME add an exception here
+                            this.fireUpgradeError();
                             return;
                         }
 
@@ -179,7 +180,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             targetServer = this.findServer();
 
                         if (targetServer == null) {
-                            // FIXME add an exception here
+                            this.fireUpgradeError();
                             return;
                         }
 
@@ -213,7 +214,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             targetServer = this.findServer();
 
                         if (targetServer == null) {
-                            // FIXME add an exception here
+                            this.fireUpgradeError();
                             return;
                         }
 
@@ -247,7 +248,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             targetServer = this.findServer();
 
                         if (targetServer == null) {
-                            // FIXME add an exception here
+                            this.fireUpgradeError();
                             return;
                         }
 
@@ -281,7 +282,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             targetServer = this.findServer();
 
                         if (targetServer == null) {
-                            // FIXME add an exception here
+                            this.fireUpgradeError();
                             return;
                         }
 
@@ -301,5 +302,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private String findServer() {
         final Optional<RemoteServerData> data = INSTANCE.getRemoteServerManager().findHostModeServer(true);
         return data.map(RemoteServerData::serverId).orElse(null);
+    }
+
+    private void fireUpgradeError() {
+        ErrorLog.unexpectedError(this.player, "Unable to find an available server for upgrading a planet.");
     }
 }

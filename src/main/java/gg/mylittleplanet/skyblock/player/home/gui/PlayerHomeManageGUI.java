@@ -11,7 +11,7 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
-import gg.mylittleplanet.toolkit.chat.ChatCallback;
+import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -59,12 +59,8 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                 clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                clicker.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_HOME_RENAME_PROMPT.get(),
-                        Placeholder.parsed("home_name", home.getName())
-                ));
                 sounds.get("player-home-rename-prompt").play(clicker);
-                new ChatCallback<>(clicker, ChatCallback.Parser.STRING)
+                new ChatCallback<>(ChatCallback.Parser.STRING, clicker)
                         .onCondition(str -> {
                                     boolean nameAlreadyUsed = player.getHomes().stream()
                                             .anyMatch(home -> home.getName().equals(str));
@@ -78,7 +74,7 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
                                     return !nameAlreadyUsed;
                                 }
                         )
-                        .onCancel(ignored -> {
+                        .onCancel(() -> {
                             sounds.get("player-home-rename-cancel").play(clicker);
                             clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HOME_RENAME_CANCEL.get()));
                         })
@@ -93,7 +89,14 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
                             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                                     new PlayerHomesGUI(player, clicker).show(clicker)
                             ));
-                        });
+                        })
+                        .withPromptMessage(
+                                ColorUtils.color(
+                                        MLPMessages.PLAYER_HOME_RENAME_PROMPT.get(),
+                                        Placeholder.parsed("home_name", home.getName())
+                                )
+                        )
+                        .display();
             }));
         });
 
