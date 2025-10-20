@@ -2,34 +2,67 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
-public class PetSkinAbilityExecutor<T extends PetSkinAbility<T>, C extends PetSkinAbilityContext<T>> {
-    private final PetSkinAbilityHandler<T, C> handler;
+public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinAbilityContext<T>> {
+    private final @NotNull PetSkinAbilityHandler<T, C> handler;
+    private final @NotNull Map<@NotNull C, @NotNull List<@NotNull T>> appliedAbilities = new HashMap<>();
 
-    public void handle(@NotNull C context) {
-        System.out.println("HANDLE EXECUTION OF PET SKIN ABILITIES FOR " + context.getAbilityClass().getSimpleName());
-        System.out.println("ABILITIES ON PET: " + context.getPetInstance().getPlayerPet().getEquippedSkinItems().values().stream()
-                .filter(Objects::nonNull)
-                .flatMap(item -> item.abilities().stream())
-                .map(ability -> ability.getClass().getSimpleName())
-                .toList()
-        );
-        context.getPetInstance().getPlayerPet().getEquippedSkinItems().values().stream()
+    @Unmodifiable
+    public @NotNull List<@NotNull T> handle(@NotNull C context) {
+        final var list = this.getFilteredAbilities(context);
+        list.forEach(ability -> handler.apply(ability, context));
+        if (handler.isApplyOnEquip())
+            appliedAbilities.put(context, list);
+        return List.copyOf(list);
+    }
+
+    public @NotNull Map<@NotNull C, @NotNull List<@NotNull T>> getAppliedAbilities(@NotNull UUID playerId) {
+        return appliedAbilities.entrySet().stream()
+                .filter(entry -> entry.getKey().getPetInstance().getPlayer().getPlayerId().equals(playerId))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    public void unHandleAll(@NotNull C context, @NotNull List<@NotNull T> abilities) {
+        abilities.forEach(ability -> handler.unApply(ability, context));
+        appliedAbilities.remove(context);
+    }
+
+    protected @NotNull List<T> getAbilitiesToExecute(@NotNull C context) {
+        return context.getPetInstance().getEquippedSkinItems().values().stream()
                 .filter(Objects::nonNull)
                 .flatMap(item -> item.abilities().stream())
                 .filter(ability -> context.getAbilityClass().isAssignableFrom(ability.getClass()))
                 .map(ability -> (T) ability)
                 .filter(PetSkinAbility::shouldActivate)
-                // only run the best ability of its type
-                // if we want to run all the abilities some day, we can remove this line,
-                // and it should still work because the handlers handle the context properly
-                .reduce((a, b) -> a.isBetterThan(b) ? a : b)
-                .ifPresent(bestAbility -> {
-                    System.out.println("Executing best pet skin ability: " + bestAbility.getClass().getSimpleName());
-                    handler.handle(bestAbility, context);
-                });
+                .toList();
+    }
+
+    protected @NotNull List<T> getFilteredAbilities(@NotNull C context) {
+        final List<T> abilities = this.getAbilitiesToExecute(context);
+
+        // If handler isn't comparable, return all abilities as-is
+        if (!handler.isComparable()) return abilities;
+
+        // Create a custom grouping collector that groups by similarity
+        return abilities.stream()
+                .collect(Collectors.groupingBy(
+                        ability -> abilities.stream()
+                                .filter(ability::isSimilar)
+                                .findFirst()
+                                .orElse(ability),
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ))
+                .values().stream()
+                .map(group -> group.stream()
+                        .max((a, b) -> handler.compare(context, a, b))
+                        .orElseThrow()
+                )
+                .collect(Collectors.toList());
     }
 }

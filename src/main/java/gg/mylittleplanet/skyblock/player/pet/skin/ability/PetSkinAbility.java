@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
-public abstract class PetSkinAbility<T extends PetSkinAbility<T>> implements Listener {
+public abstract class PetSkinAbility implements Listener {
     private final float chance;
 
     public PetSkinAbility(float chance) {
@@ -19,5 +19,5 @@ public abstract class PetSkinAbility<T extends PetSkinAbility<T>> implements Lis
         return Math.random() <= chance;
     }
 
-    public abstract boolean isBetterThan(@NotNull T otherAbility);
+    public abstract boolean isSimilar(@NotNull PetSkinAbility other);
 }

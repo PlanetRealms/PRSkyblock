@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.KillStackedAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.damage.DamageType;

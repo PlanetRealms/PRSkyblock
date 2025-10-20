@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -63,9 +64,6 @@ public class PetEggHatchedPickupTask extends AbstractTask {
     }
 
     private void changeModel(PetEggInstance instance, int newCrackedIndex) {
-//        instance.removeEntity();
-//        instance.spawnEntity();
-
         var list = PetConfig.Egg.MODELS.get().get(instance.getModelId());
         final String previousEggModelId = instance.getCrackStage() < 0
                 ? instance.getModelId()
@@ -75,7 +73,10 @@ public class PetEggHatchedPickupTask extends AbstractTask {
         final ModeledEntity modeledEntity = ModelEngineAPI.getModeledEntity(instance.getMob());
 
         modeledEntity.addModel(activeModel, true);
-        modeledEntity.removeModel(previousEggModelId).ifPresent(ActiveModel::destroy);
+        // prevent flicker from changing the model. This will kind of hide it inside the new model before destroying the previous one
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 3, ctx ->
+                modeledEntity.removeModel(previousEggModelId).ifPresent(ActiveModel::destroy)
+        ));
         instance.setActiveModel(activeModel);
 
         sounds.get("pet-egg-crack").play(instance.getLocation());

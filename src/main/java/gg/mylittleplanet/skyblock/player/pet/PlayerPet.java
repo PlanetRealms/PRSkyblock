@@ -3,17 +3,13 @@ package gg.mylittleplanet.skyblock.player.pet;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,26 +36,6 @@ public class PlayerPet {
                 impl,
                 () -> new IllegalStateException("No pet impl config found for impl: " + impl)
         );
-    }
-
-    public @NotNull Map<@NotNull PetSkinSlot, @Nullable PetSkinItem> getEquippedSkinItems() {
-        final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
-        final Map<@NotNull PetSkinSlot, @Nullable PetSkinItem> equippedSkinItems = new HashMap<>();
-
-        this.skins.forEach((slot, selectedSkin) -> {
-            final PetSkin petSkin = petSkinManager.get(selectedSkin.skinId());
-            if (petSkin == null) {
-                equippedSkinItems.put(slot, null);
-                return;
-            }
-            final PetSkinItem skinItem = petSkin.getSkinItem(selectedSkin.skinItemId());
-            if (skinItem == null) {
-                equippedSkinItems.put(slot, null);
-                return;
-            }
-            equippedSkinItems.put(slot, skinItem);
-        });
-        return equippedSkinItems;
     }
 
     public @NotNull PetImplTypeConfig getTypeConfig() {

@@ -12,7 +12,10 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.entity.PetEntity;
 import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
+import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinEquipEvent;
+import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinUnEquipEvent;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
@@ -25,6 +28,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -51,33 +56,44 @@ public class PlayerPetInstance {
         return petInstance;
     }
 
-    public void applyEquippedSkins() {
-        Arrays.stream(PetSkinSlot.values()).forEach(slot -> {
-            final SelectedPetSkin selectedPetSkin = this.playerPet.getSkins().get(slot);
+    public @NotNull Map<@NotNull PetSkinSlot, @Nullable PetSkinItem> getEquippedSkinItems() {
+        final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
+        final Map<@NotNull PetSkinSlot, @Nullable PetSkinItem> equippedSkinItems = new HashMap<>();
 
-            if (selectedPetSkin != null) {
-                final PetSkin petSkin = INSTANCE.getPetSkinManager().get(selectedPetSkin.skinId());
-                if (petSkin == null) {
-                    this.handleAboutRemovedSkin(slot);
-                    return;
-                }
+        Arrays.stream(PetSkinSlot.values())
+                .forEach(slot -> {
+                    final var selectedSkin = this.playerPet.getSkins().get(slot);
+                    if (selectedSkin == null) {
+                        equippedSkinItems.put(slot, null);
+                        return;
+                    }
 
-                final PetSkinItem petSkinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
-                if (petSkinItem == null) {
-                    this.handleAboutRemovedSkin(slot);
-                    return;
-                }
+                    final PetSkin petSkin = petSkinManager.get(selectedSkin.skinId());
+                    if (petSkin == null) {
+                        equippedSkinItems.put(slot, null);
+                        this.handleAboutRemovedSkin(slot);
+                        return;
+                    }
 
-                this.setSkin(slot, petSkinItem);
-                return;
-            }
+                    final PetSkinItem skinItem = petSkin.getSkinItem(selectedSkin.skinItemId());
+                    if (skinItem == null) {
+                        equippedSkinItems.put(slot, null);
+                        this.handleAboutRemovedSkin(slot);
+                        return;
+                    }
+                    equippedSkinItems.put(slot, skinItem);
+                });
 
-            this.setSkin(slot, null);
-        });
+        return equippedSkinItems;
     }
 
-    private void handleAboutRemovedSkin(PetSkinSlot slot) {
-        this.playerPet.getSkins().remove(slot);
+    public void applyEquippedSkins() {
+        this.getPlayerPet().getSkins().forEach(this::setSkin);
+    }
+
+    public void handleAboutRemovedSkin(@Nullable PetSkinSlot slot) {
+        if (slot != null)
+            this.playerPet.getSkins().remove(slot);
 
         final Player bukkitPlayer = player.getOnlinePlayer();
         bukkitPlayer.sendMessage(ColorUtils.color(
@@ -87,6 +103,10 @@ public class PlayerPetInstance {
     }
 
     public void removeMob() {
+        this.getEquippedSkinItems().forEach((slot, skinItem) -> {
+            if (skinItem == null) return;
+            new PetSkinUnEquipEvent(player, this, skinItem).callEvent();
+        });
         this.mob.remove();
         activeModel.getModeledEntity().destroy();
         ModelEngineMob.unregisterEntity(this.mob);
@@ -123,7 +143,40 @@ public class PlayerPetInstance {
         player.setSpawnedPetSlot(-1);
     }
 
-    public void setSkin(@NotNull PetSkinSlot skin, @Nullable PetSkinItem skinItem) {
+    private @Nullable PetSkinItem getSkinItem(@NotNull PetSkinSlot skin, @Nullable SelectedPetSkin selectedPetSkin) {
+        final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
+        final PetSkinItem skinItem;
+        if (selectedPetSkin == null) {
+            skinItem = null;
+        } else {
+            final PetSkin petSkin = petSkinManager.get(selectedPetSkin.skinId());
+            if (petSkin == null) {
+                this.handleAboutRemovedSkin(skin);
+                return null;
+            }
+
+            skinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
+            if (skinItem == null) {
+                this.handleAboutRemovedSkin(skin);
+                return null;
+            }
+        }
+        return skinItem;
+    }
+
+    public void setSkin(@NotNull PetSkinSlot skin, @Nullable SelectedPetSkin selectedPetSkin) {
+        final PetSkinItem skinItem = this.getSkinItem(skin, selectedPetSkin);
+
+        if (skinItem == null) {
+            final SelectedPetSkin skinOnSlot = playerPet.getSkins().remove(skin);
+            final PetSkinItem removedSkinItem = this.getSkinItem(skin, skinOnSlot);
+            if (removedSkinItem != null)
+                new PetSkinUnEquipEvent(player, this, removedSkinItem).callEvent();
+        } else {
+            playerPet.getSkins().put(skin, selectedPetSkin);
+            new PetSkinEquipEvent(player, this, skinItem).callEvent();
+        }
+
         for (String boneName : skin.getBoneNames()) {
             this.activeModel.getBone(boneName)
                     .flatMap(bone -> bone.getBoneBehavior(BoneBehaviorTypes.ITEM))

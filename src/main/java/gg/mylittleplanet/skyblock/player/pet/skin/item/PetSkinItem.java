@@ -24,7 +24,7 @@ public record PetSkinItem(
         @NotNull PetSkinTier tier,
         @NotNull ConfigItemBuilder displayItem,
         @NotNull Map<@NotNull String, @NotNull ConfigItemBuilder> items,
-        @NotNull List<@NotNull PetSkinAbility<?>> abilities
+        @NotNull List<@NotNull PetSkinAbility> abilities
         ) {
 
     public @NotNull String getDisplayName() {

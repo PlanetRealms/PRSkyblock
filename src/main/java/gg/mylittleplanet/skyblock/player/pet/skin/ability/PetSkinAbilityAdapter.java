@@ -1,16 +1,24 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
+import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.KillStackedAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 
 import java.lang.reflect.Type;
+import java.util.List;
 
 @MLPJsonAdapter(value = PetSkinAbility.class, hierarchy = true)
-public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility<?>> {
+public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
 
     @Override
-    public PetSkinAbility<?> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+    public PetSkinAbility deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
         final String type = jsonObject.get("type").getAsString();
         final float chance = jsonObject.get("chance").getAsFloat() / 100f;
@@ -19,6 +27,16 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility<?>
             case "KILL_STACKED" -> {
                 final int amount = jsonObject.get("amount").getAsInt();
                 yield new KillStackedAbility(chance, amount);
+            }
+            case "CUSTOM_ACTION" -> {
+                final List<String> actions = ctx.deserialize(jsonObject.get("actions"), new TypeToken<List<String>>() {}.getType());
+                yield new CustomActionAbility(chance, actions);
+            }
+            case "ATTRIBUTE" -> {
+                final Attribute attribute = Registry.ATTRIBUTE.getOrThrow(NamespacedKey.minecraft(jsonObject.get("attribute").getAsString()));
+                final AttributeModifier.Operation operation = AttributeModifier.Operation.valueOf(jsonObject.get("operation").getAsString());
+                final float amount = jsonObject.get("amount").getAsFloat();
+                yield new AttributeAbility(chance, attribute, operation, amount);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
