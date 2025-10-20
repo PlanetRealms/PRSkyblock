@@ -139,7 +139,7 @@ public class PlayerPetInstance {
         player.setSpawnedPetSlot(-1);
     }
 
-    public void setSkin(@NotNull PetSkinSlot skin, @Nullable SelectedPetSkin selectedPetSkin) {
+    private @Nullable PetSkinItem getSkinItem(@NotNull PetSkinSlot skin, @Nullable SelectedPetSkin selectedPetSkin) {
         final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
         final PetSkinItem skinItem;
         if (selectedPetSkin == null) {
@@ -148,19 +148,27 @@ public class PlayerPetInstance {
             final PetSkin petSkin = petSkinManager.get(selectedPetSkin.skinId());
             if (petSkin == null) {
                 this.handleAboutRemovedSkin(skin);
-                return;
+                return null;
             }
 
             skinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
             if (skinItem == null) {
                 this.handleAboutRemovedSkin(skin);
-                return;
+                return null;
             }
         }
+        return skinItem;
+    }
+
+    public void setSkin(@NotNull PetSkinSlot skin, @Nullable SelectedPetSkin selectedPetSkin) {
+        final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
+        final PetSkinItem skinItem = this.getSkinItem(skin, selectedPetSkin);
 
         if (skinItem == null) {
-            playerPet.getSkins().remove(skin);
-            new PetSkinUnEquipEvent(player, this, skinItem).callEvent();
+            final SelectedPetSkin skinOnSlot = playerPet.getSkins().remove(skin);
+            final PetSkinItem removedSkinItem = this.getSkinItem(skin, skinOnSlot);
+            if (removedSkinItem != null)
+                new PetSkinUnEquipEvent(player, this, removedSkinItem).callEvent();
         } else {
             playerPet.getSkins().put(skin, selectedPetSkin);
             new PetSkinEquipEvent(player, this, skinItem).callEvent();

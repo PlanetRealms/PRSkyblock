@@ -10,7 +10,7 @@ import java.util.HashMap;
 public class CustomActionAbilityHandler extends PetSkinAbilityHandler<CustomActionAbility, CustomActionAbilityContext> {
 
     @Override
-    public void handle(@NotNull CustomActionAbility ability, @NotNull CustomActionAbilityContext context) {
+    public void apply(@NotNull CustomActionAbility ability, @NotNull CustomActionAbilityContext context) {
         final CustomActionManager actionManager = MLPSkyblock.INSTANCE.getCustomActionManager();
 
         actionManager.runAction(
