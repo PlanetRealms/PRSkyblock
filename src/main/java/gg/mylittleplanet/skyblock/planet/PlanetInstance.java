@@ -83,7 +83,7 @@ public class PlanetInstance {
         planetData.getSpawners().forEach(this::activateSpawner);
 
         this.playerOwnedBlocks.addAll(
-                this.getPlanetData().getPlayerOwnedBlocks().stream()
+                planetData.getPlayerOwnedBlocks().stream()
                         .map(locationData -> locationData.toBukkitLocation().getBlock())
                         .collect(Collectors.toSet())
         );
