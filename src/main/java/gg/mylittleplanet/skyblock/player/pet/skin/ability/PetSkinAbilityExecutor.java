@@ -46,36 +46,35 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
     }
 
     protected @NotNull List<T> getFilteredAbilities(@NotNull C context) {
-        final Queue<T> abilities = new ArrayDeque<>(this.getAbilitiesToExecute(context));
+        final List<T> abilities = this.getAbilitiesToExecute(context);
 
-        // FIXME improve grouping
-        final Multimap<Integer, T> groups = HashMultimap.create();
+        if (!handler.isComparable())
+            return abilities;
 
-        final AtomicInteger index = new AtomicInteger();
-        while (!abilities.isEmpty()) {
-            final T ability = abilities.remove();
+        // Use a list to maintain order and track processed abilities
+        final List<T> result = new ArrayList<>();
+        final Set<T> processed = new HashSet<>();
 
-            final int value = index.getAndIncrement();
-            groups.put(value, ability);
+        for (T ability : abilities) {
+            if (processed.contains(ability)) continue;
 
-            if (!handler.isComparable()) continue;
+            // Collect all similar abilities in this group
+            final List<T> group = new ArrayList<>();
+            for (T other : abilities) {
+                if (!processed.contains(other) && (ability == other || ability.isSimilar(other))) {
+                    group.add(other);
+                    processed.add(other);
+                }
+            }
 
-            abilities.removeIf(other -> {
-                final boolean result = ability.isSimilar(other);
-                if (result)
-                    groups.put(value, other);
+            // Find the best ability in the group
+            final T best = group.stream()
+                    .max((a, b) -> handler.compare(context, a, b))
+                    .orElseThrow(() -> new IllegalStateException("Group cannot be empty"));
 
-                return result;
-            });
+            result.add(best);
         }
 
-        final List<T> sorted = groups.asMap().values().stream()
-                .map(group -> group.stream()
-                        .max((a, b) -> handler.compare(context, a, b))
-                        .orElseThrow()
-                )
-                .collect(Collectors.toList());
-
-        return sorted;
+        return result;
     }
 }
