@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.fish_caught.FishCaughtContext;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
-import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -61,11 +60,7 @@ public class PlanetPlayerFishingListener implements Listener {
 
         final ItemStack fish = event.getCaughtItem();
         final Material material = fish.getType();
-        // FIXME change to new way after PR is merged
-        final PlanetSkillSubtypeConfig config = skillManager.get(PlanetSkillType.FISHING).subtypeConfigs().get(material.name());
-        final int points = config != null
-                ? config.points() * fish.getAmount()
-                : 0;
+        final double points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
 
         // FIXME this won't work on lava fishing! We might need some way to add planet points even if not loaded here (remotely)
         planetData.addPoints(
