@@ -40,6 +40,7 @@ import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
+import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.loot.LuckyBlockLootManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
@@ -72,12 +73,12 @@ import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
+import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
-import gg.mylittleplanet.skyblock.shop.config.ShopConfigManager;
 import gg.mylittleplanet.skyblock.task.TickBalancedTasks;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
@@ -154,7 +155,6 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemotePlanetManager remotePlanetManager;
     private PlayerDeferredMessagesManager playerDeferredMessagesManager;
     private AuctionHouseManager auctionHouseManager;
-    private ShopConfigManager shopConfigManager;
     private CommandForwardsManager commandForwardsManager;
     private RemotePlayerManager remotePlayerManager;
     private AuctionHistoryManager auctionHistoryManager;
@@ -185,6 +185,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private RequirementTemplateManager requirementTemplateManager;
     private MenuConfigManager menuConfigManager;
     private LuckyBlockLootManager luckyBlockLootManager;
+    private MeteorManager meteorManager;
+    private SeasonInfoManager seasonInfoManager;
 
     @Override
     public void onLoad() {
@@ -345,7 +347,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.remotePlanetManager = new RemotePlanetManager(pluginMessagingChannel);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
-        this.shopConfigManager = new ShopConfigManager(this, dataSavingManager, gson);
         this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
         this.auctionHistoryManager = new AuctionHistoryManager(mongoDatastore);
         this.tradeManager = new TradeManager();
@@ -356,6 +357,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.leaderboardManager = new LeaderboardManager();
         this.leaderboardHologramManager = new LeaderboardHologramManager(this, dataSavingManager, gson);
         this.playerAFKManager = new PlayerAFKManager();
+        this.seasonInfoManager = new SeasonInfoManager(this, dataSavingManager, gson);
         this.globalSeasonManager = new GlobalSeasonManager(mongoDatastore);
         this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
         this.petImplConfigManager = new PetImplConfigManager(this, dataSavingManager, gson);
@@ -375,6 +377,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.requirementTemplateManager = new RequirementTemplateManager(this, dataSavingManager, gson);
         this.menuConfigManager = new MenuConfigManager(this, dataSavingManager, gson);
         this.luckyBlockLootManager = new LuckyBlockLootManager(this, dataSavingManager, gson);
+        this.meteorManager = new MeteorManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -440,7 +443,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.requirementTemplateManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
-        this.shopConfigManager.loadFilesAction();
         this.GUIConfigManager.loadFilesAction();
         this.planetSkillManager.loadFilesAction();
         this.globalSeasonManager.loadAction();
@@ -452,6 +454,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.meteorTypeManager.loadAction(true);
         this.menuConfigManager.loadFilesAction();
         this.luckyBlockLootManager.loadAction(true);
+        this.seasonInfoManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

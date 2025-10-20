@@ -14,7 +14,7 @@ import java.util.logging.Level;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class OpenInventoryAction extends CustomAction<PlayerActionContext> {
+public class OpenGUIAction extends CustomAction<PlayerActionContext> {
 
     @Override
     public boolean runAction(@NotNull PlayerActionContext contextType,

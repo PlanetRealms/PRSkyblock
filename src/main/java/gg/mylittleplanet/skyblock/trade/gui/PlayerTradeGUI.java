@@ -17,8 +17,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
+import gg.mylittleplanet.skyblock.trade.config.TradeConfig;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
-import gg.mylittleplanet.toolkit.chat.ChatCallback;
+import gg.mylittleplanet.toolkit.callback.SignCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Setter;
@@ -28,9 +29,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.IntStream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -150,10 +150,16 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 event -> {
                     if (this.trade.isLocalAccept()) return;
 
+                    final List<String> lines = TradeConfig.MONEY_OFFER_SIGN_LINES.get();
+                    final int index = IntStream.range(0, 4)
+                            .filter(i -> lines.get(i).isEmpty())
+                            .findFirst()
+                            .orElse(0);
+
                     this.cancelledRemotely = true;
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         this.player.closeInventory();
-                        new ChatCallback<>(this.player, ChatCallback.Parser.INTEGER)
+                        new SignCallback<>(SignCallback.Parser.FORMATTED_LONG, this.player)
                                 .onSuccess(moneyAmount ->
                                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                             final long local = this.trade.getLocalMoney();
@@ -183,8 +189,11 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                                             gui.show(this.player);
                                         }))
                                 )
+                                .withReadIndex(index)
+                                .withSignLines(lines)
                                 .onTimeout(this::cancelTrade)
-                                .onCancel(newPlayer -> this.cancelTrade());
+                                .onCancel(this::cancelTrade)
+                                .display();
                     }));
                 }
         );

@@ -12,7 +12,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
-import gg.mylittleplanet.toolkit.chat.ChatCallback;
+import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.gui.pane.PaginatedMaskPane;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -114,10 +114,11 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
-                    new ChatCallback<>(clicker, ChatCallback.Parser.STRING)
+                    new ChatCallback<>(ChatCallback.Parser.STRING, clicker)
                             .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                                     new AuctionHouseGUI(this.player, text).show(clicker)
-                            )));
+                            )))
+                            .display();
                 }
         );
 

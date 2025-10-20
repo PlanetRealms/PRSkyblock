@@ -18,5 +18,14 @@ spawn-location:
   pitch: -2.863592
   yaw: 103.41409
 
+nether-location:
+  ==: org.bukkit.Location
+  world: world
+  x: 250.0
+  y: 128.0
+  z: -250.0
+  pitch: -2.863592
+  yaw: 103.41409
+
 template-world-names:
   - "template_world"

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.task;
 
 import gg.mylittleplanet.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
 import gg.mylittleplanet.skyblock.meteor.tasks.MeteorSpawnTask;
+import gg.mylittleplanet.skyblock.meteor.tasks.MeteorTickTask;
 import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsValidityTask;
 import gg.mylittleplanet.skyblock.planet.data.tasks.PlanetDataTimeCheckTask;
 import gg.mylittleplanet.skyblock.planet.ore_generator.tasks.PlanetOreGeneratorTask;
@@ -25,6 +26,7 @@ public class TickBalancedTasks {
         scheduler.schedule(new PlanetSpawnerTask(INSTANCE), 5);
         scheduler.schedule(new MomentumTask(), 1);
         scheduler.schedule(new MeteorSpawnTask(), 2);
+        scheduler.schedule(new MeteorTickTask(), 3);
     }
 
     public static void cancelAll() {

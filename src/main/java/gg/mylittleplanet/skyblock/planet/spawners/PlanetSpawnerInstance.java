@@ -70,10 +70,8 @@ public class PlanetSpawnerInstance {
     }
 
     public void spawn() {
-        System.out.println("Nearby players check");
-        if (this.location.getNearbyPlayers(this.planetSpawnerType.activationRadius()).isEmpty()) return;
+        if (this.location.getWorld().getPlayers().isEmpty()) return;
 
-        System.out.println("Nearby entities check");
         final EntityType entityType = this.planetSpawnerType.entityType();
         final Collection<LivingEntity> nearbyEntities = this.location.getNearbyLivingEntities(
                 this.planetSpawnerType.spawnRadius(),
@@ -82,15 +80,12 @@ public class PlanetSpawnerInstance {
 
         if (nearbyEntities.size() >= this.planetSpawnerType.maxNearbyMobs()) return;
 
-        System.out.println("Location check");
         Location spawnLocation = this.getSpawnLocation();
         if (spawnLocation == null) return;
 
         spawnLocation = spawnLocation.add(0.5, 0, 0.5);
 
         final World world = spawnLocation.getWorld();
-
-        System.out.println("Spawning");
 
         final int stack = this.planetSpawner.getStack();
         MobStackerManager.spawnStackedMob(entityType, nearbyEntities, spawnLocation, stack);

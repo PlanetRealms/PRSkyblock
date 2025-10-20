@@ -10,6 +10,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
+import gg.mylittleplanet.skyblock.season.info.SeasonInfo;
+import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
 import gg.mylittleplanet.skyblock.season.remote.event.RemoteSeasonEndEvent;
 import gg.mylittleplanet.skyblock.season.remote.event.RemoteSeasonStartEvent;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -19,11 +21,14 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Objects;
+
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeasonData> {
 
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final SeasonInfoManager seasonInfoManager = INSTANCE.getSeasonInfoManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     @Getter
     @Setter
@@ -41,8 +46,19 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
         return this.getMap().size() + 1;
     }
 
-    public void endCurrentSeason() {
+    public @NotNull SeasonInfo getSeasonInfo() {
+        return Objects.requireNonNull(this.seasonInfoManager.get(this.getCurrentSeason()));
+    }
+
+    /**
+     * Ends the current season.
+     * @return Whether season end was successful.
+     */
+    public boolean endCurrentSeason() {
         final int currentSeason = this.getCurrentSeason();
+        final int newSeason = currentSeason + 1;
+        final SeasonInfo info = this.seasonInfoManager.get(newSeason);
+        if (info == null) return false;
 
         final GlobalSeasonData seasonData = new GlobalSeasonData(currentSeason, System.currentTimeMillis());
         this.add(currentSeason, seasonData);
@@ -78,6 +94,8 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
             this.switchingSeasons = false;
             eventBus.post(new RemoteSeasonStartEvent());
         }));
+
+        return true;
     }
 
     @Override

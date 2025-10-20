@@ -12,11 +12,16 @@ import gg.mylittleplanet.toolkit.gui.pane.PaginatedMaskPane;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class MomentumBagPreviewGUI extends ConfigChestGUI {
 
+    private final NumberFormat numberFormat = INSTANCE.getCompactNumberFormat();
     private final PaginatedMaskPane itemsPane;
     private final StaticPane staticPane;
 
@@ -33,9 +38,12 @@ public class MomentumBagPreviewGUI extends ConfigChestGUI {
     protected void fill() {
         final List<GuiItem> items = new ArrayList<>();
         for (MomentumBagTier tier : this.momentumBag.tiers())
-            for (MomentumBagReward reward : tier.getRewards())
-                items.add(new GuiItem(reward.previewItem().build()));
-
+            for (Map.Entry<MomentumBagReward, Double> reward : tier.rewards().entrySet())
+                items.add(new GuiItem(reward.getKey().previewItem()
+                        .setTagResolvers(
+                                Placeholder.parsed("chance", this.numberFormat.format(reward.getValue()))
+                        )
+                        .build()));
 
         this.itemsPane.populateWithGuiItems(items, this.mask);
         this.updateButtons();

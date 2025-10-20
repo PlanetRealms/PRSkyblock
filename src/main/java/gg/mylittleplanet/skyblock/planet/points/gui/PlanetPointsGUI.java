@@ -17,7 +17,7 @@ import gg.mylittleplanet.skyblock.planet.points.config.PlanetPointPurchaseConfig
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.points.RemotePlanetPlayerPurchasePointEvent;
-import gg.mylittleplanet.toolkit.chat.ChatCallback;
+import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -90,7 +90,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                     }
 
                     player.sendMessage(ColorUtils.color(MLPMessages.TYPE_AMOUNT_POINTS_PURCHASE.get()));
-                    new ChatCallback<>(player, ChatCallback.Parser.FORMATTED_LONG)
+                    new ChatCallback<>(ChatCallback.Parser.FORMATTED_LONG, player)
                             .onCondition(amount -> {
                                 if (amount <= 0) {
                                     player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
@@ -159,7 +159,8 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                                 Placeholder.parsed("points", finalAmount + "")
                                         ));
                                     }))
-                            );
+                            )
+                            .display();
                 });
 
         this.addPane(this.pane);

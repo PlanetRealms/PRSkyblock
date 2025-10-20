@@ -13,7 +13,10 @@ import java.util.Set;
 public class CustomCommandManager extends SavingDataFilesMapManager<String, CustomCommandData> {
     private static final Set<String> DEFAULT_FILES = Set.of(
             "discord.json",
-            "store.json"
+            "store.json",
+            "shop.json",
+            "starshop.json",
+            "xpshop.json"
     );
 
     public CustomCommandManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {

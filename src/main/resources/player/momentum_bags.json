@@ -1,10 +1,10 @@
 [
   {
-    "id": "tier1",
-    "requiredStreak": 15,
+    "id": "basic",
+    "requiredStreak": 100,
     "item": {
       "material": "PAPER",
-      "display": "<green>Tier 1 Bag",
+      "display": "<green>Basic Momentum Bag",
       "lore": [
         "",
         "<gray>Streak maintained for <time>",
@@ -17,49 +17,49 @@
         "itemsToGive": 1,
         "rewards": [
           {
+            "id": "money",
             "previewItem": {
               "material": "EMERALD",
-              "display": "<green>Example Rare Reward"
+              "display": "<green>$500",
+              "lore": [
+                "<gray>Chance: <gold><chance>%"
+              ]
             },
             "actions": [
-              "MESSAGE:<player>:<green>You have gotten the rare reward #1!"
+              "MESSAGE:<player>:<green>You have received $500 from this loot bag!",
+              "COMMAND:adminplayer money add <player> 500"
             ],
             "chance": 0.5
           },
           {
+            "id": "stars",
             "previewItem": {
-              "material": "DIAMOND",
-              "display": "<green>Example Rare Reward #2"
+              "material": "NETHER_STAR",
+              "display": "<green>25 Stars",
+              "lore": [
+                "<gray>Chance: <gold><chance>%"
+              ]
             },
             "actions": [
-              "MESSAGE:<player>:<green>You have gotten the rare reward #2!"
+              "MESSAGE:<player>:<green>You have received 50 Stars from this loot bag!",
+              "COMMAND:adminplayer stars add <player> 500"
             ],
-            "chance": 0.5
-          }
-        ]
-      },
-      {
-        "itemsToGive": 1,
-        "rewards": [
-          {
-            "previewItem": {
-              "material": "EMERALD",
-              "display": "<green>Example Common Reward"
-            },
-            "actions": [
-              "MESSAGE:<player>:<green>You have gotten the common reward #1!"
-            ],
-            "chance": 0.5
+            "chance": 0.1
           },
           {
+            "id": "xp",
             "previewItem": {
-              "material": "DIAMOND",
-              "display": "<green>Example Common Reward #2"
+              "material": "EXPERIENCE_BOTTLE",
+              "display": "<green>250 XP",
+              "lore": [
+                "<gray>Chance: <gold><chance>%"
+              ]
             },
             "actions": [
-              "MESSAGE:<player>:<green>You have gotten the common reward #2!"
+              "MESSAGE:<player>:<green>You have received $500 from this loot bag!",
+              "COMMAND:adminplayer exp add <player> 500"
             ],
-            "chance": 0.5
+            "chance": 0.25
           }
         ]
       }
