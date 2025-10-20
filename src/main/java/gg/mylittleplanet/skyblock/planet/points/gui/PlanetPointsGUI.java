@@ -89,6 +89,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                         return;
                     }
 
+                    player.sendMessage(ColorUtils.color(MLPMessages.TYPE_AMOUNT_POINTS_PURCHASE.get()));
                     new ChatCallback<>(ChatCallback.Parser.FORMATTED_LONG, player)
                             .onCondition(amount -> {
                                 if (amount <= 0) {
@@ -159,7 +160,6 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         ));
                                     }))
                             )
-                            .withPromptMessage(ColorUtils.color(MLPMessages.TYPE_AMOUNT_POINTS_PURCHASE.get()))
                             .display();
                 });
 

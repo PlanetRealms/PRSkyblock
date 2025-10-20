@@ -66,6 +66,11 @@ public class PlanetBankGUI extends ConfigChestGUI {
         final String formattedBal = numberFormat.format(playerBalance);
 
         sounds.get("planet-bank-deposit-prompt").play(player);
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_BANK_DEPOSIT_PROMPT.get(),
+                Placeholder.parsed("player_balance", formattedBal)
+        ));
+
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
             // Handle deposit action
@@ -106,12 +111,6 @@ public class PlanetBankGUI extends ConfigChestGUI {
                                 ));
                             }))
                     )
-                    .withPromptMessage(
-                            ColorUtils.color(
-                                    MLPMessages.PLANET_BANK_DEPOSIT_PROMPT.get(),
-                                    Placeholder.parsed("player_balance", formattedBal)
-                            )
-                    )
                     .display();
         }));
     }
@@ -123,6 +122,11 @@ public class PlanetBankGUI extends ConfigChestGUI {
         final Player player = ((Player) event.getWhoClicked());
 
         sounds.get("planet-bank-withdraw-prompt").play(player);
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.get(),
+                Placeholder.parsed("bank_balance", numberFormat.format(planetBalance))
+        ));
+
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
@@ -155,12 +159,6 @@ public class PlanetBankGUI extends ConfigChestGUI {
                                         player.performCommand("planet bank")
                                 ));
                             }))
-                    )
-                    .withPromptMessage(
-                            ColorUtils.color(
-                                    MLPMessages.PLANET_BANK_WITHDRAW_PROMPT.get(),
-                                    Placeholder.parsed("bank_balance", numberFormat.format(planetBalance))
-                            )
                     )
                     .display();
         }));
