@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
 import lombok.Getter;
 import org.bukkit.event.Listener;
+import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -17,4 +18,6 @@ public abstract class PetSkinAbility implements Listener {
     public boolean shouldActivate() {
         return Math.random() <= chance;
     }
+
+    public abstract boolean isSimilar(@NotNull PetSkinAbility other);
 }

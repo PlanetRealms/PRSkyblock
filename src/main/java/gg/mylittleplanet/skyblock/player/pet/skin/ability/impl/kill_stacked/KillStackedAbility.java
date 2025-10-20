@@ -5,7 +5,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
-public class KillStackedAbility extends PetSkinAbility implements Comparable<KillStackedAbility> {
+public class KillStackedAbility extends PetSkinAbility {
     private final int amount;
 
     public KillStackedAbility(float chance, int amount) {
@@ -14,7 +14,7 @@ public class KillStackedAbility extends PetSkinAbility implements Comparable<Kil
     }
 
     @Override
-    public int compareTo(@NotNull KillStackedAbility o) {
-        return Integer.compare(this.amount, o.amount);
+    public boolean isSimilar(@NotNull PetSkinAbility ability) {
+        return ability instanceof KillStackedAbility;
     }
 }

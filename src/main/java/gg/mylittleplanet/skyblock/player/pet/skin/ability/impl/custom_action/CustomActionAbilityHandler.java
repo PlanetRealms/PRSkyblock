@@ -19,4 +19,14 @@ public class CustomActionAbilityHandler extends PetSkinAbilityHandler<CustomActi
                 new HashMap<>()
         );
     }
+
+    @Override
+    public boolean isComparable() {
+        return true;
+    }
+
+    @Override
+    public int compare(@NotNull CustomActionAbilityContext context, @NotNull CustomActionAbility ability, @NotNull CustomActionAbility other) {
+        return 0;
+    }
 }

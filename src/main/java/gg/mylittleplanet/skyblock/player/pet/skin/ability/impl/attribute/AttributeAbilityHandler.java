@@ -2,7 +2,9 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
+import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -66,5 +68,28 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
         }
         appliedModifiers.remove(ability);
         Bukkit.getLogger().severe("UNAPPLY END");
+    }
+
+    @Override
+    public int compare(@NotNull AttributeAbilityContext context, @NotNull AttributeAbility ability, @NotNull AttributeAbility other) {
+        final Attribute attribute = ability.getAttribute();
+        final Player player = context.getPetInstance().getPlayer().getOnlinePlayer();
+
+        final double baseValue = player.getAttribute(attribute).getBaseValue();
+
+        return Double.compare(this.getValue(ability, baseValue), this.getValue(other, baseValue));
+    }
+
+    @Override
+    public boolean isComparable() {
+        return true;
+    }
+
+    private double getValue(@NotNull AttributeAbility ability, double baseValue) {
+        return switch (ability.getOperation()) {
+            case ADD_NUMBER -> ability.getAmount();
+            case ADD_SCALAR -> ability.getAmount() * baseValue;
+            case MULTIPLY_SCALAR_1 -> ability.getAmount() * (baseValue + 1);
+        };
     }
 }

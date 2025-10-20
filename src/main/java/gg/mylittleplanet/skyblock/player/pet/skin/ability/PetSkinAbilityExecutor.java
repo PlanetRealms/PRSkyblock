@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -48,19 +50,38 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
     }
 
     protected @NotNull List<T> getFilteredAbilities(@NotNull C context) {
-        final List<T> abilities = this.getAbilitiesToExecute(context);
+        final Queue<T> abilities = new ArrayDeque<>(this.getAbilitiesToExecute(context));
+        // System.out.println("ABILITIES TO EXEC: " + abilities);
+        final Multimap<Integer, T> groups = HashMultimap.create();
 
-        // check if class is comparable
-        if (context.getAbilityClass().isAssignableFrom(Comparable.class)) {
-            return abilities.stream()
-                    // only run the best ability of its type
-                    // if we want to run all the abilities some day, we can remove this line,
-                    // and it should still work because the handlers handle the context properly
-                    .max((a, b) -> ((Comparable<T>) a).compareTo(b))
-                    .map(List::of)
-                    .orElse(List.of());
+        final AtomicInteger index = new AtomicInteger();
+        while (!abilities.isEmpty()) {
+            final T ability = abilities.remove();
+
+            final int value = index.getAndIncrement();
+            groups.put(value, ability);
+
+            if (!handler.isComparable()) continue;
+
+            abilities.removeIf(other -> {
+                final boolean result = ability.isSimilar(other);
+                if (result)
+                    groups.put(value, other);
+
+                return result;
+            });
         }
 
-        return abilities;
+        // System.out.println("GROUPS = " + groups.asMap());
+
+        final List<T> sorted = groups.asMap().values().stream()
+                .map(group -> group.stream()
+                        .max((a, b) -> handler.compare(context, a, b))
+                        .orElseThrow()
+                )
+                .collect(Collectors.toList());
+
+        // System.out.println("SORTED = " + sorted);
+        return sorted;
     }
 }

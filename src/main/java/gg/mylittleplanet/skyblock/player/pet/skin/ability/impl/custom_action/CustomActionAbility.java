@@ -14,4 +14,10 @@ public class CustomActionAbility extends PetSkinAbility {
         super(chance);
         this.actions = actions;
     }
+
+    @Override
+    public boolean isSimilar(@NotNull PetSkinAbility ability) {
+        // FIXME are we sure??
+        return ability instanceof CustomActionAbility;
+    }
 }
