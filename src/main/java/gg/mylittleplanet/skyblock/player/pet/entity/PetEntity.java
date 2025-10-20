@@ -137,8 +137,7 @@ public class PetEntity {
 
         // Check that the Y difference from player isn't too extreme
         double yDiff = Math.abs(location.getY() - owner.getLocation().getY());
-        boolean acceptableYDiff = yDiff <= 5;
-        return acceptableYDiff;
+        return yDiff <= 5;
     }
 
     private static float calculateYawToFaceLocation(Location from, Location to) {
