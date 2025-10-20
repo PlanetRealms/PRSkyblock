@@ -106,7 +106,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                             "refreshed",
                             new TagResolver[0],
                             Slot.fromIndex(event.getSlot()),
-                            3
+                            60
                     );
 
                     this.sounds.get("auction-house-click").play(event.getWhoClicked());
@@ -184,7 +184,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                                 "own_listing",
                                 new TagResolver[0],
                                 Slot.fromIndex(event.getSlot()),
-                                3
+                                60
                         );
 
                         return;
