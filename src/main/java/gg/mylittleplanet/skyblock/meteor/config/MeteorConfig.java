@@ -28,4 +28,5 @@ public class MeteorConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Material> LUCKY_BLOCK = new ConfigProperty<>("lucky-block", config ->
             Material.getMaterial(config.getString("lucky-block"))
     );
+    public static final ConfigProperty<String> LUCKY_BLOCK_LOOT_TABLE = new ConfigProperty<>("lucky-block-loot-table");
 }

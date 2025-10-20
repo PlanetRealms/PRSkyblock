@@ -7,6 +7,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
@@ -33,6 +34,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PaginatedMaskPane itemsPane;
     private final StaticPane optionsPane;
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     private final @NotNull MLPPlayer player;
 
@@ -57,9 +59,13 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "return",
                 new TagResolver[0],
-                event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                        new AuctionHouseGUI(this.player, null).show(event.getWhoClicked())
-                ))
+                event -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(player);
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                            new AuctionHouseGUI(this.player, null).show(player)
+                    ));
+                }
         );
 
         this.setButton(
@@ -69,6 +75,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
 
+                    this.sounds.get("auction-house-click").play(player);
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
                     final List<AuctionHouseItem> expiredItems = this.player.getExpiredAuctionItems();
                     if (expiredItems.isEmpty()) {
@@ -109,6 +116,8 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
         return new GuiItem(new ItemBuilder(item.getItemStack())
                 .appendLore(lore).build(), event -> {
             final Player player = (Player) event.getWhoClicked();
+            this.sounds.get("auction-house-click").play(player);
+
             final PlayerInventory inventory = player.getInventory();
             final ItemStack itemStack = item.getItemStack();
             if (!InvUtils.canFit(inventory, itemStack)) {

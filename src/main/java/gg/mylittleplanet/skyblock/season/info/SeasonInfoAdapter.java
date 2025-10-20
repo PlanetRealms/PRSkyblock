@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import java.lang.reflect.Type;
 import java.util.*;
 
-// FIXME untested
 @MLPJsonAdapter(SeasonInfo.class)
 public class SeasonInfoAdapter implements JsonDeserializer<SeasonInfo> {
 
@@ -18,7 +17,6 @@ public class SeasonInfoAdapter implements JsonDeserializer<SeasonInfo> {
         final JsonObject jsonObject = json.getAsJsonObject();
 
         final int seasonNumber = jsonObject.get("season").getAsInt();
-
 
         final Table<PlanetSkillType, String, Double> amplifiedSkills = HashBasedTable.create();
         final JsonArray infoArray = jsonObject.getAsJsonArray("amplifiers");

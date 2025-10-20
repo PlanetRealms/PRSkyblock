@@ -3,6 +3,7 @@ decimal-format: "###,###.##"
 keep-history-time: 604800000
 default-auction-limit: 3
 collection-bin-time: 604800000
+no-search-filter-placeholder: ""
 
 gui-titles:
   confirm-listing: "Confirm Listing?"

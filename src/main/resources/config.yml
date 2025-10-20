@@ -16,3 +16,4 @@ rabbitmq:
   username: guest
   password: guest
   events-exchange: mylittleplanet.events
+  proxy-events-exchange: mylittleplanet.proxy.events

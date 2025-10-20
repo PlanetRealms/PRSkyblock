@@ -1,7 +1,7 @@
 {
   "commandName": "starshop",
   "actions": [
-    "OPEN_INVENTORY:star_shop"
+    "OPEN_GUI:star_shop"
   ],
   "requirements": []
 }

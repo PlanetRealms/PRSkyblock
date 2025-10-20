@@ -37,6 +37,10 @@ public class AuctionHistoryItem {
 
     private long soldTimestamp;
 
+    public @NotNull ItemStack getItemStack() {
+        return this.itemStack.clone();
+    }
+
     public boolean isExpired() {
         return System.currentTimeMillis() - this.soldTimestamp > EXPIRE_TIME;
     }

@@ -1,7 +1,7 @@
 {
   "commandName": "shop",
   "actions": [
-    "OPEN_INVENTORY:main_shop"
+    "OPEN_GUI:main_shop"
   ],
   "requirements": []
 }
