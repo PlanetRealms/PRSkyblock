@@ -1,0 +1,615 @@
+{
+  "id": "farmer",
+  "item": {
+    "itemsAdder": "pet_skin_farmer_head_basic",
+    "display": "<color:#ffee70>Farmer Skin Set</color>",
+    "lore": [
+      "<gray>A skin set featuring a farmer outfit.",
+      "",
+      "<gray>Includes:",
+      "<gray> - Hat",
+      "<gray> - Shirt",
+      "<gray> - Pants",
+      "<gray> - Boots"
+    ]
+  },
+  "skinItems": [
+    {
+      "id": "farmer_hat_basic",
+      "slot": "HEAD",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_head_basic",
+        "display": "<color:#ffee70>Farmer Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_farmer_head_basic"
+        }
+      },
+      "abilities": [
+        {
+          "type": "KILL_STACKED",
+          "chance": 30,
+          "amount": 2
+        },
+        {
+          "type": "CUSTOM_ACTION",
+          "chance": 100,
+          "actions": [
+            "MESSAGE:<player>:test msg from farmer hat!"
+          ]
+        },
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "max_health",
+          "operation": "ADD_NUMBER",
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "id": "farmer_hat_uncommon",
+      "slot": "HEAD",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_head_uncommon",
+        "display": "<color:#ffee70>Farmer Hat</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_farmer_head_uncommon"
+        }
+      }
+    },
+    {
+      "id": "farmer_hat_rare",
+      "slot": "HEAD",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_head_rare",
+        "display": "<color:#ffee70>Farmer Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_farmer_head_rare"
+        }
+      }
+    },
+    {
+      "id": "farmer_hat_epic",
+      "slot": "HEAD",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_head_epic",
+        "display": "<color:#ffee70>Farmer Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "item": {
+        "itemsAdder": "pet_skin_farmer_head_epic"
+      }
+    },
+    {
+      "id": "farmer_hat_exotic",
+      "slot": "HEAD",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_head_exotic",
+        "display": "<color:#ffee70>Farmer Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_farmer_head_exotic"
+        }
+      }
+    },
+    {
+      "id": "farmer_hat_demon",
+      "slot": "HEAD",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_head_demon",
+        "display": "<color:#ffee70>Farmer Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_farmer_head_demon"
+        }
+      }
+    },
+    {
+      "id": "farmer_shirt_basic",
+      "slot": "TORSO",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_torso_basic",
+        "display": "<color:#ffee70>Farmer Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_farmer_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_farmer_arm1_basic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_farmer_arm2_basic"
+        }
+      },
+      "abilities": [
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "max_health",
+          "operation": "ADD_NUMBER",
+          "amount": 10
+        },
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "armor",
+          "operation": "ADD_NUMBER",
+          "amount": 1.2
+        }
+      ]
+    },
+    {
+      "id": "farmer_shirt_uncommon",
+      "slot": "TORSO",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_torso_uncommon",
+        "display": "<color:#ffee70>Farmer Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_farmer_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_farmer_arm1_uncommon"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_farmer_arm2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "farmer_shirt_rare",
+      "slot": "TORSO",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_torso_rare",
+        "display": "<color:#ffee70>Farmer Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_farmer_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_farmer_arm1_rare"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_farmer_arm2_rare"
+        }
+      }
+    },
+    {
+      "id": "farmer_shirt_epic",
+      "slot": "TORSO",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_torso_epic",
+        "display": "<color:#ffee70>Farmer Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_farmer_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_farmer_arm1_epic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_farmer_arm2_epic"
+        }
+      }
+    },
+    {
+      "id": "farmer_shirt_exotic",
+      "slot": "TORSO",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_torso_exotic",
+        "display": "<color:#ffee70>Farmer Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_farmer_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_farmer_arm1_exotic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_farmer_arm2_exotic"
+        }
+      }
+    },
+    {
+      "id": "farmer_shirt_demon",
+      "slot": "TORSO",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_torso_demon",
+        "display": "<color:#ffee70>Farmer Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_farmer_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_farmer_arm1_demon"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_farmer_arm2_demon"
+        }
+      }
+    },
+    {
+      "id": "farmer_pants_basic",
+      "slot": "LEGS",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_legs_basic",
+        "display": "<color:#ffee70>Farmer Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_farmer_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_farmer_leg1_basic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_farmer_leg2_basic"
+        }
+      },
+      "abilities": [
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "max_health",
+          "operation": "ADD_NUMBER",
+          "amount": 5
+        },
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "armor",
+          "operation": "ADD_NUMBER",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "farmer_pants_uncommon",
+      "slot": "LEGS",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_legs_uncommon",
+        "display": "<color:#ffee70>Farmer Pants</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_farmer_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_farmer_leg1_uncommon"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_farmer_leg2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "farmer_pants_rare",
+      "slot": "LEGS",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_legs_rare",
+        "display": "<color:#ffee70>Farmer Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_farmer_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_farmer_leg1_rare"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_farmer_leg2_rare"
+        }
+      }
+    },
+    {
+      "id": "farmer_pants_epic",
+      "slot": "LEGS",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_legs_epic",
+        "display": "<color:#ffee70>Farmer Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#ff8aed>Epic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_farmer_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_farmer_leg1_epic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_farmer_leg2_epic"
+        }
+      }
+    },
+    {
+      "id": "farmer_pants_exotic",
+      "slot": "LEGS",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_legs_exotic",
+        "display": "<color:#ffee70>Farmer Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_farmer_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_farmer_leg1_exotic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_farmer_leg2_exotic"
+        }
+      }
+    },
+    {
+      "id": "farmer_pants_demon",
+      "slot": "LEGS",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_legs_demon",
+        "display": "<color:#ffee70>Farmer Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_farmer_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_farmer_leg1_demon"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_farmer_leg2_demon"
+        }
+      }
+    },
+    {
+      "id": "farmer_boots_basic",
+      "slot": "SHOES",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_shoes_basic",
+        "display": "<color:#ffee70>Farmer Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_farmer_shoe1_basic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_farmer_shoe2_basic"
+        }
+      }
+    },
+    {
+      "id": "farmer_boots_uncommon",
+      "slot": "SHOES",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_shoes_uncommon",
+        "display": "<color:#ffee70>Farmer Boots</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_farmer_shoe1_uncommon"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_farmer_shoe2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "farmer_boots_rare",
+      "slot": "SHOES",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_shoes_rare",
+        "display": "<color:#ffee70>Farmer Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_farmer_shoe1_rare"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_farmer_shoe2_rare"
+        }
+      }
+    },
+    {
+      "id": "farmer_boots_epic",
+      "slot": "SHOES",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_shoes_epic",
+        "display": "<color:#ffee70>Farmer Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_farmer_shoe1_epic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_farmer_shoe2_epic"
+        }
+      }
+    },
+    {
+      "id": "farmer_boots_exotic",
+      "slot": "SHOES",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_shoes_exotic",
+        "display": "<color:#ffee70>Farmer Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_farmer_shoe1_exotic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_farmer_shoe2_exotic"
+        }
+      }
+    },
+    {
+      "id": "farmer_boots_demon",
+      "slot": "SHOES",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_farmer_shoes_demon",
+        "display": "<color:#ffee70>Farmer Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Farmer Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_farmer_shoe1_demon"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_farmer_shoe2_demon"
+        }
+      }
+    }
+  ]
+}
