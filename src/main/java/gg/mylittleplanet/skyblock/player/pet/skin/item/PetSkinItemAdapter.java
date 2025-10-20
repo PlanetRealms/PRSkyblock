@@ -36,8 +36,10 @@ public class PetSkinItemAdapter implements JsonDeserializer<PetSkinItem> {
         final Map<String, ConfigItemBuilder> items = ctx.deserialize(jsonObject.get("items"), new TypeToken<Map<String, ConfigItemBuilder>>() {
         }.getType());
 
-        final List<PetSkinAbility> abilities = ctx.deserialize(jsonObject.get("abilities"), new TypeToken<List<PetSkinAbility>>() {
-        }.getType());
+        final List<PetSkinAbility> abilities = jsonObject.has("abilities")
+                ? ctx.deserialize(jsonObject.get("abilities"), new TypeToken<List<PetSkinAbility>>() {
+        }.getType())
+                : List.of();
 
         return new PetSkinItem(id, slot, tier, displayItem, items, abilities);
     }
