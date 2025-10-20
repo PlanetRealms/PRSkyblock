@@ -103,6 +103,10 @@ public class PlayerPetInstance {
     }
 
     public void removeMob() {
+        this.getEquippedSkinItems().forEach((slot, skinItem) -> {
+            if (skinItem == null) return;
+            new PetSkinUnEquipEvent(player, this, skinItem).callEvent();
+        });
         this.mob.remove();
         activeModel.getModeledEntity().destroy();
         ModelEngineMob.unregisterEntity(this.mob);
@@ -161,7 +165,6 @@ public class PlayerPetInstance {
     }
 
     public void setSkin(@NotNull PetSkinSlot skin, @Nullable SelectedPetSkin selectedPetSkin) {
-        final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
         final PetSkinItem skinItem = this.getSkinItem(skin, selectedPetSkin);
 
         if (skinItem == null) {
