@@ -15,7 +15,7 @@ public record MomentumBagReward(
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || this.getClass() != o.getClass()) return false;
         final MomentumBagReward that = (MomentumBagReward) o;
         return Objects.equals(id, that.id);
     }

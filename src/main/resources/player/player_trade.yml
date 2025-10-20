@@ -1,1 +1,6 @@
 trade-request-time: 60 #in seconds
+money-offer-sign-lines:
+  - ""
+  - "-----------"
+  - "Type the amount"
+  - "to trade!"
