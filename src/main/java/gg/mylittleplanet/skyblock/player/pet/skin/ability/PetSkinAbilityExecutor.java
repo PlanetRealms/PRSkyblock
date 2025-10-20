@@ -51,7 +51,6 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
 
     protected @NotNull List<T> getFilteredAbilities(@NotNull C context) {
         final Queue<T> abilities = new ArrayDeque<>(this.getAbilitiesToExecute(context));
-        // System.out.println("ABILITIES TO EXEC: " + abilities);
         final Multimap<Integer, T> groups = HashMultimap.create();
 
         final AtomicInteger index = new AtomicInteger();
@@ -72,8 +71,6 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
             });
         }
 
-        // System.out.println("GROUPS = " + groups.asMap());
-
         final List<T> sorted = groups.asMap().values().stream()
                 .map(group -> group.stream()
                         .max((a, b) -> handler.compare(context, a, b))
@@ -81,7 +78,6 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
                 )
                 .collect(Collectors.toList());
 
-        // System.out.println("SORTED = " + sorted);
         return sorted;
     }
 }

@@ -30,15 +30,9 @@ public class PetSkinEquipListener implements Listener {
 //                new PlayerActionContext(event.getPlayer())
 //        ));
 
-        System.out.println("ON EQUIP UNHANDLE");
-        // System.out.println("APPLIED ABILITIES = " + PetSkinAbilities.ATTRIBUTE.getAppliedAbilities(player.getPlayerId()));
         PetSkinAbilities.ATTRIBUTE.getAppliedAbilities(player.getPlayerId())
                 .forEach(PetSkinAbilities.ATTRIBUTE::unHandleAll);
-        System.out.println("AFTER EQUIP UNHANDLE");
-
-        System.out.println("ON EQUIP HANDLE");
         PetSkinAbilities.ATTRIBUTE.handle(new AttributeAbilityContext(petInstance));
-        System.out.println("AFTER EQUIP HANDLE");
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
@@ -46,31 +40,14 @@ public class PetSkinEquipListener implements Listener {
         final PlayerPetInstance petInstance = event.getPetInstance();
         final MLPPlayer player = petInstance.getPlayer();
 
-        var abilities = event.getPetSkinItem().abilities().stream()
-                .filter(ability -> ability instanceof AttributeAbility)
-                .map(ability -> (AttributeAbility) ability)
-                .toList();
-
-        System.out.println("ON UNEQUIP UNHANDLE");
         final Map<AttributeAbilityContext, List<AttributeAbility>> entries = new HashMap<>();
         PetSkinAbilities.ATTRIBUTE.getAppliedAbilities(player.getPlayerId()).keySet().stream()
-                .map(attributeAbilities -> Map.entry(attributeAbilities, attributeAbilities.getAppliedModifiers()
-                                .keySet().stream()
-                                .filter(abilities::contains)
-                                .toList()
-                        )
-                )
+                .map(attributeAbilities -> Map.entry(attributeAbilities, attributeAbilities.getAppliedModifiers().keySet()))
                 .forEach(entry ->
                         entries.computeIfAbsent(entry.getKey(), k -> new ArrayList<>()).addAll(entry.getValue())
                 );
 
-        System.out.println("APPLIED ABILITIES = " + PetSkinAbilities.ATTRIBUTE.getAppliedAbilities(player.getPlayerId()));
-        System.out.println("ENTRIES = " + entries);
         entries.forEach(PetSkinAbilities.ATTRIBUTE::unHandleAll);
-        System.out.println("AFTER UNEQUIP UNHANDLE");
-
-        System.out.println("ON UNEQUIP HANDLE");
         PetSkinAbilities.ATTRIBUTE.handle(new AttributeAbilityContext(petInstance));
-        System.out.println("AFTER UNEQUIP HANDLE");
     }
 }
