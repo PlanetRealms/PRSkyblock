@@ -12,6 +12,9 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMin
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityHandler;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -20,4 +23,6 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<GridMineAbility, GridMineAbilityContext> GRID_MINE = new PetSkinAbilityExecutor<>(new GridMineAbilityHandler());
     public static final PetSkinAbilityExecutor<CustomActionAbility, CustomActionAbilityContext> CUSTOM_ACTION = new PetSkinAbilityExecutor<>(new CustomActionAbilityHandler());
     public static final PetSkinAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetSkinAbilityExecutor<>(new AttributeAbilityHandler());
+    public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
+
 }

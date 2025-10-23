@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
@@ -30,7 +31,8 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 yield new KillStackedAbility(chance, amount);
             }
             case "CUSTOM_ACTION" -> {
-                final List<String> actions = ctx.deserialize(jsonObject.get("actions"), new TypeToken<List<String>>() {}.getType());
+                final List<String> actions = ctx.deserialize(jsonObject.get("actions"), new TypeToken<List<String>>() {
+                }.getType());
                 yield new CustomActionAbility(chance, actions);
             }
             case "ATTRIBUTE" -> {
@@ -45,6 +47,7 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 final int depth = jsonObject.get("depth").getAsInt();
                 yield new GridMineAbility(chance, width, height, depth);
             }
+            case "SMELT" -> new SmeltAbility(chance);
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }

@@ -51,6 +51,10 @@
           "width": 2,
           "height": 2,
           "depth": 2
+        },
+        {
+          "type": "SMELT",
+          "chance": 100
         }
       ]
     },

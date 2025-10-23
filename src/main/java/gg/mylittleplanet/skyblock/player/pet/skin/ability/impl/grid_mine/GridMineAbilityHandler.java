@@ -170,10 +170,7 @@ public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbilit
         int cmp = Integer.compare(otherVol, vol);
         if (cmp != 0) return cmp;
 
-        cmp = Integer.compare(other.getDepth(), ability.getDepth());
-        if (cmp != 0) return cmp;
-
-        return Float.compare(other.getChance(), ability.getChance());
+        return Integer.compare(other.getDepth(), ability.getDepth());
     }
 
     @Override
