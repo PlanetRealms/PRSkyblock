@@ -3,17 +3,18 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine;
 import gg.mylittleplanet.skyblock.block.BlockHardnessConfig;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
 import net.minecraft.world.level.block.state.BlockState;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.util.CraftMagicNumbers;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbility, GridMineAbilityContext> {
 
-    // Directional grid (extends forward from player's facing)
     @Override
     public void apply(@NotNull GridMineAbility ability, @NotNull GridMineAbilityContext context) {
         final int width = Math.max(1, ability.getWidth());
@@ -30,10 +31,58 @@ public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbilit
         // Calculate direction vectors
         int xDir = 0, zDir = 0;
         switch (facing) {
-            case NORTH: zDir = -1; break;
-            case SOUTH: zDir = 1; break;
-            case EAST: xDir = 1; break;
-            case WEST: xDir = -1; break;
+            case NORTH:
+                zDir = -1;
+                break;
+            case SOUTH:
+                zDir = 1;
+                break;
+            case EAST:
+                xDir = 1;
+                break;
+            case WEST:
+                xDir = -1;
+                break;
+        }
+
+        // Get player's exact look direction for determining bias on even numbers
+        final Location playerLoc = player.getEyeLocation();
+        final Vector lookDir = playerLoc.getDirection();
+
+        // Calculate grid bounds with proper handling for even/odd numbers
+        final int horizontalMin, horizontalMax;
+        final int verticalMin, verticalMax;
+
+        if (width % 2 == 1) {
+            // Odd width: center around 0
+            horizontalMin = -(width / 2);
+            horizontalMax = width / 2;
+        } else {
+            // Even width: bias based on look direction
+            if (shouldBiasPositive(lookDir, facing, true)) {
+                horizontalMin = -(width / 2 - 1);
+                horizontalMax = width / 2;
+            } else {
+                horizontalMin = -(width / 2);
+                horizontalMax = width / 2 - 1;
+            }
+        }
+
+        if (height % 2 == 1) {
+            // Odd height: center around 0
+            verticalMin = -(height / 2);
+            verticalMax = height / 2;
+        } else {
+            // Even height: bias based on vertical look direction
+            if (lookDir.getY() > 0) {
+                // Looking up: bias upward
+                verticalMin = -(height / 2 - 1);
+                verticalMax = height / 2;
+            } else {
+                // Looking down or level: bias downward
+                verticalMin = -(height / 2);
+                verticalMax = height / 2 - 1;
+            }
         }
 
         final var hardnessMap = BlockHardnessConfig.LIST.get();
@@ -41,11 +90,10 @@ public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbilit
 
         // Create grid extending in the facing direction
         for (int forward = 0; forward < depth; forward++) {
-            for (int horizontal = -(width/2); horizontal <= width/2; horizontal++) {
-                for (int vertical = -(height/2); vertical <= height/2; vertical++) {
+            for (int horizontal = horizontalMin; horizontal <= horizontalMax; horizontal++) {
+                for (int vertical = verticalMin; vertical <= verticalMax; vertical++) {
                     // Skip origin block
                     if (forward == 0 && horizontal == 0 && vertical == 0) continue;
-
 
                     int blockX = originBlock.getX();
                     int blockY = originBlock.getY() + vertical;
@@ -57,7 +105,7 @@ public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbilit
 
                     // Apply horizontal offset (perpendicular to facing)
                     blockX += (zDir != 0 ? horizontal : 0);
-                    blockZ += (xDir != 0 ? horizontal : 0);
+                    blockZ += (xDir != 0 ? -horizontal : 0); // Note: negative for EAST/WEST
 
                     final Block block = originBlock.getWorld().getBlockAt(blockX, blockY, blockZ);
 
@@ -68,7 +116,7 @@ public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbilit
                         continue;
                     }
 
-                    // check block hardness against the origin block hardness
+                    // Check block hardness against the origin block hardness
                     final String blockName = block.getType().name();
                     if (hardnessMap.containsKey(blockName)) {
                         final int blockHardness = hardnessMap.get(blockName);
@@ -82,6 +130,29 @@ public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbilit
                 }
             }
         }
+    }
+
+    /**
+     * Determines whether to bias toward positive or negative side for even-numbered grids
+     * based on the player's exact look direction
+     */
+    private boolean shouldBiasPositive(Vector lookDir, BlockFace facing, boolean horizontal) {
+        if (!horizontal)
+            // For vertical, bias up if looking up
+            return lookDir.getY() > 0;
+
+        // For horizontal, check the perpendicular component
+        return switch (facing) {
+            case NORTH, SOUTH ->
+                // When facing north/south, horizontal offset is on X axis
+                // Positive bias means right side (positive X)
+                    lookDir.getX() > 0;
+            case EAST, WEST ->
+                // When facing east/west, horizontal offset is on Z axis
+                // Positive bias means right side relative to facing
+                    lookDir.getZ() > 0;
+            default -> true;
+        };
     }
 
     private boolean isCorrectTool(@NotNull Block block, @NotNull ItemStack tool) {

@@ -28,7 +28,7 @@ public class PlayerBlockBreakEvent implements Listener {
         final Block block = event.getBlock();
 
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
-        if (petInstance != null) {
+        if (petInstance != null && !block.hasMetadata("grid_mine")) {
             final var context = new GridMineAbilityContext(petInstance, block, new HashSet<>());
             PetSkinAbilities.GRID_MINE.handle(context);
             final ItemStack tool = player.getInventory().getItemInMainHand();
