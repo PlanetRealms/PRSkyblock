@@ -6,6 +6,9 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityHandler;
@@ -14,6 +17,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<KillStackedAbility, KillStackedAbilityContext> KILL_STACKED = new PetSkinAbilityExecutor<>(new KillStackedAbilityHandler());
+    public static final PetSkinAbilityExecutor<GridMineAbility, GridMineAbilityContext> GRID_MINE = new PetSkinAbilityExecutor<>(new GridMineAbilityHandler());
     public static final PetSkinAbilityExecutor<CustomActionAbility, CustomActionAbilityContext> CUSTOM_ACTION = new PetSkinAbilityExecutor<>(new CustomActionAbilityHandler());
     public static final PetSkinAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetSkinAbilityExecutor<>(new AttributeAbilityHandler());
 }

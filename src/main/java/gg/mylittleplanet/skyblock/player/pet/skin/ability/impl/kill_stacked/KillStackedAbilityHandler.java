@@ -12,7 +12,13 @@ public class KillStackedAbilityHandler extends PetSkinAbilityHandler<KillStacked
 
     @Override
     public int compare(@NotNull KillStackedAbilityContext context, @NotNull KillStackedAbility ability, @NotNull KillStackedAbility other) {
-        return Integer.compare(ability.getAmount(), other.getAmount());
+        final double chanceA = ability.getChance() > 1.0f ? ability.getChance() / 100.0 : ability.getChance();
+        final double chanceB = other.getChance() > 1.0f ? other.getChance() / 100.0 : other.getChance();
+
+        final double expectedA = ability.getAmount() * chanceA;
+        final double expectedB = other.getAmount() * chanceB;
+
+        return Double.compare(expectedA, expectedB);
     }
 
     @Override

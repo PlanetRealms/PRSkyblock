@@ -31,7 +31,28 @@
         "skin_head": {
           "itemsAdder": "pet_skin_farmer_head_basic"
         }
-      }
+      },
+      "abilities": [
+        {
+          "type": "KILL_STACKED",
+          "chance": 30,
+          "amount": 2
+        },
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "block_interaction_range",
+          "operation": "ADD_NUMBER",
+          "amount": 2.5
+        },
+        {
+          "type": "GRID_MINE",
+          "chance": 100,
+          "width": 2,
+          "height": 2,
+          "depth": 2
+        }
+      ]
     },
     {
       "id": "hat_uncommon",
