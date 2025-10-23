@@ -31,28 +31,7 @@
         "skin_head": {
           "itemsAdder": "pet_skin_farmer_head_basic"
         }
-      },
-      "abilities": [
-        {
-          "type": "KILL_STACKED",
-          "chance": 30,
-          "amount": 2
-        },
-        {
-          "type": "CUSTOM_ACTION",
-          "chance": 100,
-          "actions": [
-            "MESSAGE:<player>:test msg from farmer hat!"
-          ]
-        },
-        {
-          "type": "ATTRIBUTE",
-          "chance": 100,
-          "attribute": "max_health",
-          "operation": "ADD_NUMBER",
-          "amount": 20
-        }
-      ]
+      }
     },
     {
       "id": "hat_uncommon",
@@ -170,23 +149,7 @@
         "skin_arm2": {
           "itemsAdder": "pet_skin_farmer_arm2_basic"
         }
-      },
-      "abilities": [
-        {
-          "type": "ATTRIBUTE",
-          "chance": 100,
-          "attribute": "max_health",
-          "operation": "ADD_NUMBER",
-          "amount": 10
-        },
-        {
-          "type": "ATTRIBUTE",
-          "chance": 100,
-          "attribute": "armor",
-          "operation": "ADD_NUMBER",
-          "amount": 1.2
-        }
-      ]
+      }
     },
     {
       "id": "shirt_uncommon",
@@ -336,23 +299,7 @@
         "skin_leg2": {
           "itemsAdder": "pet_skin_farmer_leg2_basic"
         }
-      },
-      "abilities": [
-        {
-          "type": "ATTRIBUTE",
-          "chance": 100,
-          "attribute": "max_health",
-          "operation": "ADD_NUMBER",
-          "amount": 5
-        },
-        {
-          "type": "ATTRIBUTE",
-          "chance": 100,
-          "attribute": "armor",
-          "operation": "ADD_NUMBER",
-          "amount": 2
-        }
-      ]
+      }
     },
     {
       "id": "pants_uncommon",
