@@ -1,0 +1,615 @@
+{
+  "id": "miner",
+  "item": {
+    "itemsAdder": "pet_skin_miner_head_basic",
+    "display": "<color:#ff8f4a>Miner Skin Set</color>",
+    "lore": [
+      "<gray>A skin set featuring a miner outfit.",
+      "",
+      "<gray>Includes:",
+      "<gray> - Hat",
+      "<gray> - Shirt",
+      "<gray> - Pants",
+      "<gray> - Boots"
+    ]
+  },
+  "skinItems": [
+    {
+      "id": "hat_basic",
+      "slot": "HEAD",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_head_basic",
+        "display": "<color:#ff8f4a>Miner Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_miner_head_basic"
+        }
+      },
+      "abilities": [
+        {
+          "type": "KILL_STACKED",
+          "chance": 30,
+          "amount": 2
+        },
+        {
+          "type": "CUSTOM_ACTION",
+          "chance": 100,
+          "actions": [
+            "MESSAGE:<player>:test msg from miner hat!"
+          ]
+        },
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "max_health",
+          "operation": "ADD_NUMBER",
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "id": "hat_uncommon",
+      "slot": "HEAD",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_head_uncommon",
+        "display": "<color:#ff8f4a>Miner Hat</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_miner_head_uncommon"
+        }
+      }
+    },
+    {
+      "id": "hat_rare",
+      "slot": "HEAD",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_head_rare",
+        "display": "<color:#ff8f4a>Miner Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_miner_head_rare"
+        }
+      }
+    },
+    {
+      "id": "hat_epic",
+      "slot": "HEAD",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_head_epic",
+        "display": "<color:#ff8f4a>Miner Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "item": {
+        "itemsAdder": "pet_skin_miner_head_epic"
+      }
+    },
+    {
+      "id": "hat_exotic",
+      "slot": "HEAD",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_head_exotic",
+        "display": "<color:#ff8f4a>Miner Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_miner_head_exotic"
+        }
+      }
+    },
+    {
+      "id": "hat_demon",
+      "slot": "HEAD",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_head_demon",
+        "display": "<color:#ff8f4a>Miner Hat</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_head": {
+          "itemsAdder": "pet_skin_miner_head_demon"
+        }
+      }
+    },
+    {
+      "id": "shirt_basic",
+      "slot": "TORSO",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_torso_basic",
+        "display": "<color:#ff8f4a>Miner Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_miner_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_miner_arm1_basic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_miner_arm2_basic"
+        }
+      },
+      "abilities": [
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "max_health",
+          "operation": "ADD_NUMBER",
+          "amount": 10
+        },
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "armor",
+          "operation": "ADD_NUMBER",
+          "amount": 1.2
+        }
+      ]
+    },
+    {
+      "id": "shirt_uncommon",
+      "slot": "TORSO",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_torso_uncommon",
+        "display": "<color:#ff8f4a>Miner Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_miner_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_miner_arm1_uncommon"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_miner_arm2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "shirt_rare",
+      "slot": "TORSO",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_torso_rare",
+        "display": "<color:#ff8f4a>Miner Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_miner_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_miner_arm1_rare"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_miner_arm2_rare"
+        }
+      }
+    },
+    {
+      "id": "shirt_epic",
+      "slot": "TORSO",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_torso_epic",
+        "display": "<color:#ff8f4a>Miner Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_miner_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_miner_arm1_epic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_miner_arm2_epic"
+        }
+      }
+    },
+    {
+      "id": "shirt_exotic",
+      "slot": "TORSO",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_torso_exotic",
+        "display": "<color:#ff8f4a>Miner Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_miner_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_miner_arm1_exotic"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_miner_arm2_exotic"
+        }
+      }
+    },
+    {
+      "id": "shirt_demon",
+      "slot": "TORSO",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_torso_demon",
+        "display": "<color:#ff8f4a>Miner Shirt</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_torso": {
+          "itemsAdder": "pet_skin_miner_torso_cut"
+        },
+        "skin_arm1": {
+          "itemsAdder": "pet_skin_miner_arm1_demon"
+        },
+        "skin_arm2": {
+          "itemsAdder": "pet_skin_miner_arm2_demon"
+        }
+      }
+    },
+    {
+      "id": "pants_basic",
+      "slot": "LEGS",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_legs_basic",
+        "display": "<color:#ff8f4a>Miner Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_miner_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_miner_leg1_basic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_miner_leg2_basic"
+        }
+      },
+      "abilities": [
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "max_health",
+          "operation": "ADD_NUMBER",
+          "amount": 5
+        },
+        {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "armor",
+          "operation": "ADD_NUMBER",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "pants_uncommon",
+      "slot": "LEGS",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_legs_uncommon",
+        "display": "<color:#ff8f4a>Miner Pants</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_miner_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_miner_leg1_uncommon"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_miner_leg2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "pants_rare",
+      "slot": "LEGS",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_legs_rare",
+        "display": "<color:#ff8f4a>Miner Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_miner_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_miner_leg1_rare"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_miner_leg2_rare"
+        }
+      }
+    },
+    {
+      "id": "pants_epic",
+      "slot": "LEGS",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_legs_epic",
+        "display": "<color:#ff8f4a>Miner Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#ff8aed>Epic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_miner_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_miner_leg1_epic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_miner_leg2_epic"
+        }
+      }
+    },
+    {
+      "id": "pants_exotic",
+      "slot": "LEGS",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_legs_exotic",
+        "display": "<color:#ff8f4a>Miner Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_miner_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_miner_leg1_exotic"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_miner_leg2_exotic"
+        }
+      }
+    },
+    {
+      "id": "pants_demon",
+      "slot": "LEGS",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_legs_demon",
+        "display": "<color:#ff8f4a>Miner Pants</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_crotch": {
+          "itemsAdder": "pet_skin_miner_crotch"
+        },
+        "skin_leg1": {
+          "itemsAdder": "pet_skin_miner_leg1_demon"
+        },
+        "skin_leg2": {
+          "itemsAdder": "pet_skin_miner_leg2_demon"
+        }
+      }
+    },
+    {
+      "id": "boots_basic",
+      "slot": "SHOES",
+      "tier": "basic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_shoes_basic",
+        "display": "<color:#ff8f4a>Miner Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#878787>Basic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_miner_shoe1_basic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_miner_shoe2_basic"
+        }
+      }
+    },
+    {
+      "id": "boots_uncommon",
+      "slot": "SHOES",
+      "tier": "uncommon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_shoes_uncommon",
+        "display": "<color:#ff8f4a>Miner Boots</color>",
+        "lore": [
+          "<gray>Rarity: <white>Uncommon</white>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_miner_shoe1_uncommon"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_miner_shoe2_uncommon"
+        }
+      }
+    },
+    {
+      "id": "boots_rare",
+      "slot": "SHOES",
+      "tier": "rare",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_shoes_rare",
+        "display": "<color:#ff8f4a>Miner Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#edff7a>Rare</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_miner_shoe1_rare"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_miner_shoe2_rare"
+        }
+      }
+    },
+    {
+      "id": "boots_epic",
+      "slot": "SHOES",
+      "tier": "epic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_shoes_epic",
+        "display": "<color:#ff8f4a>Miner Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#800080>Epic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_miner_shoe1_epic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_miner_shoe2_epic"
+        }
+      }
+    },
+    {
+      "id": "boots_exotic",
+      "slot": "SHOES",
+      "tier": "exotic",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_shoes_exotic",
+        "display": "<color:#ff8f4a>Miner Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FFA500>Exotic</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_miner_shoe1_exotic"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_miner_shoe2_exotic"
+        }
+      }
+    },
+    {
+      "id": "boots_demon",
+      "slot": "SHOES",
+      "tier": "demon",
+      "displayItem": {
+        "itemsAdder": "pet_skin_miner_shoes_demon",
+        "display": "<color:#ff8f4a>Miner Boots</color>",
+        "lore": [
+          "<gray>Rarity: <color:#FF0000>Demon</color>",
+          "",
+          "<gray>Part of the Miner Skin Set."
+        ]
+      },
+      "items": {
+        "skin_shoe1": {
+          "itemsAdder": "pet_skin_miner_shoe1_demon"
+        },
+        "skin_shoe2": {
+          "itemsAdder": "pet_skin_miner_shoe2_demon"
+        }
+      }
+    }
+  ]
+}

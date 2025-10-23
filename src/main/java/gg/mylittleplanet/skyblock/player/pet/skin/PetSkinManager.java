@@ -18,7 +18,7 @@ public class PetSkinManager extends SavingDataFilesMapManager<String, PetSkin> {
                 dataSavingManager,
                 gson,
                 new File(plugin.getDataFolder(), "pet/skins"),
-                List.of("fisherman.json", "farmer.json"),
+                List.of("fisherman.json", "farmer.json", "miner.json"),
                 false
         );
     }

@@ -15,7 +15,7 @@
   },
   "skinItems": [
     {
-      "id": "farmer_hat_basic",
+      "id": "hat_basic",
       "slot": "HEAD",
       "tier": "basic",
       "displayItem": {
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "id": "farmer_hat_uncommon",
+      "id": "hat_uncommon",
       "slot": "HEAD",
       "tier": "uncommon",
       "displayItem": {
@@ -74,7 +74,7 @@
       }
     },
     {
-      "id": "farmer_hat_rare",
+      "id": "hat_rare",
       "slot": "HEAD",
       "tier": "rare",
       "displayItem": {
@@ -93,7 +93,7 @@
       }
     },
     {
-      "id": "farmer_hat_epic",
+      "id": "hat_epic",
       "slot": "HEAD",
       "tier": "epic",
       "displayItem": {
@@ -110,7 +110,7 @@
       }
     },
     {
-      "id": "farmer_hat_exotic",
+      "id": "hat_exotic",
       "slot": "HEAD",
       "tier": "exotic",
       "displayItem": {
@@ -129,7 +129,7 @@
       }
     },
     {
-      "id": "farmer_hat_demon",
+      "id": "hat_demon",
       "slot": "HEAD",
       "tier": "demon",
       "displayItem": {
@@ -148,7 +148,7 @@
       }
     },
     {
-      "id": "farmer_shirt_basic",
+      "id": "shirt_basic",
       "slot": "TORSO",
       "tier": "basic",
       "displayItem": {
@@ -189,7 +189,7 @@
       ]
     },
     {
-      "id": "farmer_shirt_uncommon",
+      "id": "shirt_uncommon",
       "slot": "TORSO",
       "tier": "uncommon",
       "displayItem": {
@@ -214,7 +214,7 @@
       }
     },
     {
-      "id": "farmer_shirt_rare",
+      "id": "shirt_rare",
       "slot": "TORSO",
       "tier": "rare",
       "displayItem": {
@@ -239,7 +239,7 @@
       }
     },
     {
-      "id": "farmer_shirt_epic",
+      "id": "shirt_epic",
       "slot": "TORSO",
       "tier": "epic",
       "displayItem": {
@@ -264,7 +264,7 @@
       }
     },
     {
-      "id": "farmer_shirt_exotic",
+      "id": "shirt_exotic",
       "slot": "TORSO",
       "tier": "exotic",
       "displayItem": {
@@ -289,7 +289,7 @@
       }
     },
     {
-      "id": "farmer_shirt_demon",
+      "id": "shirt_demon",
       "slot": "TORSO",
       "tier": "demon",
       "displayItem": {
@@ -314,7 +314,7 @@
       }
     },
     {
-      "id": "farmer_pants_basic",
+      "id": "pants_basic",
       "slot": "LEGS",
       "tier": "basic",
       "displayItem": {
@@ -355,7 +355,7 @@
       ]
     },
     {
-      "id": "farmer_pants_uncommon",
+      "id": "pants_uncommon",
       "slot": "LEGS",
       "tier": "uncommon",
       "displayItem": {
@@ -380,7 +380,7 @@
       }
     },
     {
-      "id": "farmer_pants_rare",
+      "id": "pants_rare",
       "slot": "LEGS",
       "tier": "rare",
       "displayItem": {
@@ -405,7 +405,7 @@
       }
     },
     {
-      "id": "farmer_pants_epic",
+      "id": "pants_epic",
       "slot": "LEGS",
       "tier": "epic",
       "displayItem": {
@@ -430,7 +430,7 @@
       }
     },
     {
-      "id": "farmer_pants_exotic",
+      "id": "pants_exotic",
       "slot": "LEGS",
       "tier": "exotic",
       "displayItem": {
@@ -455,7 +455,7 @@
       }
     },
     {
-      "id": "farmer_pants_demon",
+      "id": "pants_demon",
       "slot": "LEGS",
       "tier": "demon",
       "displayItem": {
@@ -480,7 +480,7 @@
       }
     },
     {
-      "id": "farmer_boots_basic",
+      "id": "boots_basic",
       "slot": "SHOES",
       "tier": "basic",
       "displayItem": {
@@ -502,7 +502,7 @@
       }
     },
     {
-      "id": "farmer_boots_uncommon",
+      "id": "boots_uncommon",
       "slot": "SHOES",
       "tier": "uncommon",
       "displayItem": {
@@ -524,7 +524,7 @@
       }
     },
     {
-      "id": "farmer_boots_rare",
+      "id": "boots_rare",
       "slot": "SHOES",
       "tier": "rare",
       "displayItem": {
@@ -546,7 +546,7 @@
       }
     },
     {
-      "id": "farmer_boots_epic",
+      "id": "boots_epic",
       "slot": "SHOES",
       "tier": "epic",
       "displayItem": {
@@ -568,7 +568,7 @@
       }
     },
     {
-      "id": "farmer_boots_exotic",
+      "id": "boots_exotic",
       "slot": "SHOES",
       "tier": "exotic",
       "displayItem": {
@@ -590,7 +590,7 @@
       }
     },
     {
-      "id": "farmer_boots_demon",
+      "id": "boots_demon",
       "slot": "SHOES",
       "tier": "demon",
       "displayItem": {

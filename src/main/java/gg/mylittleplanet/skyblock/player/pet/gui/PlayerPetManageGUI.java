@@ -19,7 +19,6 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -52,13 +51,6 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        this.setButton(this.pane, "back", new TagResolver[0], event -> {
-            final HumanEntity clicker = event.getWhoClicked();
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                    new PlayerPetSlotsGUI(player, clicker).show(clicker)
-            ));
-        });
-
         final var equipped = petInstance.getPlayerPet().getSkins();
         final PetSkinSlot[] slots = PetSkinSlot.values();
         for (int i = 0; i < slots.length; i++) {
