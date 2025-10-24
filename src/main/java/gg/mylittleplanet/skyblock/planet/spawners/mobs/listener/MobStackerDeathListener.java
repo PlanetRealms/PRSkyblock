@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -18,8 +19,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -64,11 +68,13 @@ public class MobStackerDeathListener implements Listener {
             }
         }
 
+        final int oldStack = killEvent.getPreviousStack();
         final int newStack = killEvent.getNewStack();
+        final int mobsToDrop = oldStack - newStack;
 
         final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
                 .filter(nearby -> nearby.getType() == entityType)
-                .map(nearby -> (LivingEntity)nearby)
+                .map(nearby -> (LivingEntity) nearby)
                 .filter(nearby -> MobStackerManager.getStackedMobs(nearby) > 1)
                 .findAny();
         if (optionalNearby.isPresent()) {
@@ -82,10 +88,29 @@ public class MobStackerDeathListener implements Listener {
             return;
         }
 
-        event.getDrops().forEach(itemStack -> world.dropItemNaturally(location,  itemStack));
+        final List<ItemStack> drops = new ArrayList<>();
+        final int expToDrop = event.getDroppedExp() * mobsToDrop;
+        for (int i = 0; i < mobsToDrop; i++) {
+            drops.addAll(event.getDrops());
+        }
+
+        boolean dropsHandled = false;
+        if (possibleMlpKiller != null) {
+            final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
+            if (petInstance != null) {
+                final var dropsToInvContext = new EntityDropToInvAbilityContext(petInstance, entity, drops);
+                // if not executed we need to drop the custom drops ourselves
+                // FIXME needs to work for unstacked mob as well
+                if (!PetSkinAbilities.ENTITY_DROP_TO_INV.handle(dropsToInvContext).isEmpty())
+                    dropsHandled = true;
+            }
+        }
+
+        if (!dropsHandled)
+            drops.forEach(itemStack -> world.dropItemNaturally(location, itemStack));
 
         final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
-        orb.setExperience(event.getDroppedExp());
+        orb.setExperience(expToDrop);
 
         MobStackerManager.setStackedMobs(entity, newStack);
 

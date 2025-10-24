@@ -35,7 +35,7 @@
       "abilities": [
         {
           "type": "KILL_STACKED",
-          "chance": 30,
+          "chance": 100,
           "amount": 2
         },
         {
@@ -57,7 +57,11 @@
           "chance": 100
         },
         {
-          "type": "DROP_TO_INV",
+          "type": "BLOCK_DROP_TO_INV",
+          "chance": 100
+        },
+        {
+          "type": "ENTITY_DROP_TO_INV",
           "chance": 100
         }
       ]

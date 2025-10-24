@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import net.minecraft.core.BlockPos;
@@ -24,7 +24,6 @@ import org.bukkit.metadata.FixedMetadataValue;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 
@@ -39,11 +38,12 @@ public class PlayerBlockBreakListener implements Listener {
         final Block block = event.getBlock();
         final ItemStack tool = player.getInventory().getItemInMainHand();
 
+        final boolean dropItems = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
         final List<ItemStack> customDrops = new ArrayList<>();
 
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance != null) {
-            if (event.isDropItems() && player.getGameMode() != GameMode.CREATIVE) {
+            if (dropItems) {
                 final var smeltContext = new SmeltAbilityContext(petInstance, block.getDrops(tool, player), new ArrayList<>());
 
                 // check if was executed
@@ -62,29 +62,18 @@ public class PlayerBlockBreakListener implements Listener {
                     b.setMetadata("blockbreakevent-ignore", new FixedMetadataValue(MLPSkyblock.INSTANCE, true));
 
                     final var newEvent = new BlockBreakEvent(b, player);
-                    if (newEvent.callEvent()) {
-                        final boolean dropItems = newEvent.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
+                    if (newEvent.callEvent())
                         this.destroyBlockUsingNMS(player, b, dropItems);
-                    }
 
                     b.removeMetadata("blockbreakevent-ignore", MLPSkyblock.INSTANCE);
                 });
             }
 
-            final var dropsToInvContext = new DropToInvAbilityContext(petInstance);
-            // check if was executed
-            if (!PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty()) {
-                if (customDrops.isEmpty())
-                    customDrops.addAll(block.getDrops(tool, player));
-
-                event.setDropItems(false);
-                customDrops.forEach(drop -> {
-                    final Collection<ItemStack> unAdded = player.getInventory().addItem(drop).values();
-                    if (!unAdded.isEmpty())
-                        mlpPlayer.addLostItems(unAdded);
-                });
-            } else if (!customDrops.isEmpty()) {
-                customDrops.forEach(drop -> block.getWorld().dropItemNaturally(block.getLocation(), drop));
+            if (dropItems) {
+                final var dropsToInvContext = new BlockDropToInvAbilityContext(petInstance, event, new ArrayList<>());
+                // if not executed we need to drop the custom drops ourselves
+                if (PetSkinAbilities.BLOCK_DROP_TO_INV.handle(dropsToInvContext).isEmpty() && !customDrops.isEmpty())
+                    customDrops.forEach(drop -> block.getWorld().dropItemNaturally(block.getLocation(), drop));
             }
         }
     }
