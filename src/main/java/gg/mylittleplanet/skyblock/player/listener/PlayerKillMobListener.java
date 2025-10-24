@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -13,6 +14,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+
+import java.util.ArrayList;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -32,6 +35,15 @@ public class PlayerKillMobListener implements Listener {
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
 
         if (petInstance != null && !event.getDrops().isEmpty()) {
+            final var smeltContext = new SmeltAbilityContext(petInstance, event.getDrops(), new ArrayList<>());
+
+            // check if was executed
+            // FIXME this will make it work for block break as well
+            if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+                event.getDrops().clear();
+                event.getDrops().addAll(smeltContext.getProcessedDrops());
+            }
+
             final var dropsToInvContext = new EntityDropToInvAbilityContext(petInstance, entity, event.getDrops());
             if (!PetSkinAbilities.ENTITY_DROP_TO_INV.handle(dropsToInvContext).isEmpty())
                 event.getDrops().clear();
