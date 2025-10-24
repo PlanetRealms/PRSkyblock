@@ -6,9 +6,18 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityHandler;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -16,4 +25,7 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<KillStackedAbility, KillStackedAbilityContext> KILL_STACKED = new PetSkinAbilityExecutor<>(new KillStackedAbilityHandler());
     public static final PetSkinAbilityExecutor<CustomActionAbility, CustomActionAbilityContext> CUSTOM_ACTION = new PetSkinAbilityExecutor<>(new CustomActionAbilityHandler());
     public static final PetSkinAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetSkinAbilityExecutor<>(new AttributeAbilityHandler());
+    public static final PetSkinAbilityExecutor<PotionAbility, PotionAbilityContext> POTION = new PetSkinAbilityExecutor<>(new PotionAbilityHandler());
+    public static final PetSkinAbilityExecutor<MomentumTimeAbility, MomentumTimeAbilityContext> MOMENTUM_TIME = new PetSkinAbilityExecutor<>(new MomentumTimeAbilityHandler());
+    public static final PetSkinAbilityExecutor<DoubleLootAbility, DoubleLootAbilityContext> DOUBLE_LOOT = new PetSkinAbilityExecutor<>(new DoubleLootAbilityHandler());
 }

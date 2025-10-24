@@ -7,8 +7,12 @@ import gg.mylittleplanet.skyblock.loot.LootTable;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootAction;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.loot.custom.LootActionType;
+import gg.mylittleplanet.skyblock.loot.custom.event.CustomLootActionFireEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbilityContext;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
@@ -56,11 +60,24 @@ public class CustomLootListener implements Listener {
         if (lootTable == null) return;
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        final PlayerActionContext context = new PlayerActionContext(mlpPlayer);
+        final CustomLootActionFireEvent event = new CustomLootActionFireEvent(mlpPlayer, actionType, name, lootTable);
+
+        event.callEvent();
+
+        final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
+        if (petInstance != null) {
+            final var context = new DoubleLootAbilityContext(petInstance, event);
+            PetSkinAbilities.DOUBLE_LOOT.handle(context);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCustomLoot(CustomLootActionFireEvent event) {
+        final PlayerActionContext context = new PlayerActionContext(event.getPlayer());
 
         this.actionManager.runAction(
                 context,
-                lootTable.weightedTable().next().actions(),
+                event.getLootTable().weightedTable().next().actions(),
                 new HashMap<>()
         );
     }

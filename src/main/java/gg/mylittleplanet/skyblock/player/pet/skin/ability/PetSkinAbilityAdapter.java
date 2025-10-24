@@ -3,13 +3,18 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.skyblock.loot.custom.LootActionType;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.potion.PotionEffectType;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -37,6 +42,22 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 final AttributeModifier.Operation operation = AttributeModifier.Operation.valueOf(jsonObject.get("operation").getAsString());
                 final float amount = jsonObject.get("amount").getAsFloat();
                 yield new AttributeAbility(chance, attribute, operation, amount);
+            }
+            case "POTION" -> {
+                final PotionEffectType effectType = Registry.POTION_EFFECT_TYPE.getOrThrow(NamespacedKey.minecraft(jsonObject.get("effect").getAsString()));
+                final int amplifier = jsonObject.get("amplifier").getAsInt();
+
+                yield new PotionAbility(chance, effectType, amplifier);
+            }
+            case "MOMENTUM_TIME" -> {
+                final float multiplier = jsonObject.get("multiplier").getAsFloat();
+
+                yield new MomentumTimeAbility(chance, multiplier);
+            }
+            case "DOUBLE_LOOT" -> {
+                final LootActionType lootActionType = LootActionType.valueOf(jsonObject.get("loot-type").getAsString());
+
+                yield new DoubleLootAbility(chance, lootActionType);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };

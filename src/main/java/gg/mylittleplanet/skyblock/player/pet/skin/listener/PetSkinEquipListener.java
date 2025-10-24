@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.*;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinEquipEvent;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinUnEquipEvent;
 import org.bukkit.event.EventHandler;
@@ -31,12 +32,14 @@ public class PetSkinEquipListener implements Listener {
         ));
 
         this.handleApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
+        this.handleApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onSkinUnEquip(PetSkinUnEquipEvent event) {
         final PlayerPetInstance petInstance = event.getPetInstance();
         this.handleUnApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
+        this.handleUnApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
     }
 
     private <

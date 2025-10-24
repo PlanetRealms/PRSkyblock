@@ -32,7 +32,7 @@ public class MomentumData {
     private static final MomentumBagManager BAG_MANAGER = INSTANCE.getMomentumBagManager();
 
     private @Nullable MomentumActionType currentActionType;
-    private long startTimestamp;
+    private long streakTime;
     private long lastTimestamp;
     private Map<String, Integer> streakInfo = new HashMap<>();
 
@@ -73,7 +73,7 @@ public class MomentumData {
 
     public void resetMomentumData() {
         final long timestamp = System.currentTimeMillis();
-        final long streakTime = (timestamp - this.startTimestamp) / 1000L;
+        final long streakTime = this.streakTime / 1000L;
 
         final MomentumBag possibleBag = BAG_MANAGER.getBagFromStreak(this);
         if (this.momentumBossBar.getPlayers().isEmpty()) return;
@@ -97,7 +97,7 @@ public class MomentumData {
             player.getInventory().addItem(possibleBag.itemStack(player, streakTime));
 
         this.streakInfo.clear();
-        this.setStartTimestamp(timestamp);
+        this.setStreakTime(0);
         this.setLastTimestamp(timestamp);
         this.setMomentumBooster(null);
     }
