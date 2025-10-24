@@ -5,6 +5,7 @@ import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
@@ -48,6 +49,7 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 yield new GridMineAbility(chance, width, height, depth);
             }
             case "SMELT" -> new SmeltAbility(chance);
+            case "DROP_TO_INV" -> new DropToInvAbility(chance);
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }

@@ -48,12 +48,16 @@
         {
           "type": "GRID_MINE",
           "chance": 100,
-          "width": 2,
-          "height": 2,
-          "depth": 2
+          "width": 3,
+          "height": 3,
+          "depth": 3
         },
         {
           "type": "SMELT",
+          "chance": 100
+        },
+        {
+          "type": "DROP_TO_INV",
           "chance": 100
         }
       ]

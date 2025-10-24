@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,9 @@ import org.bukkit.metadata.FixedMetadataValue;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 
 @MLPListener
 public class PlayerBlockBreakListener implements Listener {
@@ -36,19 +39,19 @@ public class PlayerBlockBreakListener implements Listener {
         final Block block = event.getBlock();
         final ItemStack tool = player.getInventory().getItemInMainHand();
 
+        final List<ItemStack> customDrops = new ArrayList<>();
+
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance != null) {
             if (event.isDropItems() && player.getGameMode() != GameMode.CREATIVE) {
                 final var smeltContext = new SmeltAbilityContext(petInstance, block.getDrops(tool, player), new ArrayList<>());
-                final boolean executed = !PetSkinAbilities.SMELT.handle(smeltContext).isEmpty();
 
-                if (executed) {
+                // check if was executed
+                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
                     final var newDrops = smeltContext.getProcessedDrops();
 
                     event.setDropItems(false);
-                    newDrops.forEach(drop ->
-                            block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), drop)
-                    );
+                    customDrops.addAll(newDrops);
                 }
             }
 
@@ -67,6 +70,22 @@ public class PlayerBlockBreakListener implements Listener {
                     b.removeMetadata("blockbreakevent-ignore", MLPSkyblock.INSTANCE);
                 });
             }
+
+            final var dropsToInvContext = new DropToInvAbilityContext(petInstance);
+            // check if was executed
+            if (!PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty()) {
+                if (customDrops.isEmpty())
+                    customDrops.addAll(block.getDrops(tool, player));
+
+                event.setDropItems(false);
+                customDrops.forEach(drop -> {
+                    final Collection<ItemStack> unAdded = player.getInventory().addItem(drop).values();
+                    if (!unAdded.isEmpty())
+                        mlpPlayer.addLostItems(unAdded);
+                });
+            } else if (!customDrops.isEmpty()) {
+                customDrops.forEach(drop -> block.getWorld().dropItemNaturally(block.getLocation(), drop));
+            }
         }
     }
 
@@ -75,14 +94,4 @@ public class PlayerBlockBreakListener implements Listener {
         final BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
         level.destroyBlock(pos, dropBlock, ((CraftPlayer) player).getHandle());
     }
-
-//    private int getExpToDrop(@NotNull Block block, @NotNull ItemStack tool) {
-//        final ServerLevel level = ((CraftWorld) block.getWorld()).getHandle();
-//        final BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
-//        final net.minecraft.world.level.block.Block nmsBlock = level.getBlockIfLoaded(pos);
-//        final net.minecraft.world.item.ItemStack nmsTool = CraftItemStack.asNMSCopy(tool);
-//        System.out.println("BLOCK = " + nmsBlock);
-//        System.out.println("TYPE = " + nmsBlock.defaultBlockState().getBlock().asItem().getName().getString());
-//        return nmsBlock.getExpDrop(nmsBlock.defaultBlockState(), level, pos, nmsTool, true);
-//    }
 }
