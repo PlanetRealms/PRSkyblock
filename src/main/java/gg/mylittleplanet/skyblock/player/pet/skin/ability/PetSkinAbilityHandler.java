@@ -9,7 +9,10 @@ public abstract class PetSkinAbilityHandler<T extends PetSkinAbility, C extends 
     public void unApply(@NotNull T ability, @NotNull C context) {
     }
 
-    public abstract int compare(@NotNull C context, @NotNull T ability, @NotNull T other);
+    public int compare(@NotNull C context, @NotNull T ability, @NotNull T other) {
+        return 0;
+    }
+
     public abstract boolean isComparable();
     public abstract boolean isApplyOnEquip();
 }
