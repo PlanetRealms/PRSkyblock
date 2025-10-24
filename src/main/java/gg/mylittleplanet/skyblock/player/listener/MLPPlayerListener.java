@@ -193,7 +193,7 @@ public class MLPPlayerListener implements Listener {
                 final PlanetData planetData = this.planetDataManager.get(playerId, false);
                 if (planetData == null) {
                     // No planet found, we can execute /planet create.
-                    // TODO add a GUI here for selecting templates. Need to discuss it.
+                    // FIXME add a GUI here for selecting templates. Need to discuss it.
                     return;
                 }
             }

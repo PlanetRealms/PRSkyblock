@@ -2,9 +2,11 @@ package gg.mylittleplanet.skyblock.planet.spawners.mobs.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
@@ -28,10 +30,13 @@ import java.util.Optional;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME even if I kill 10 stacked mobs and the stack has 7 it will still keep the one original entity living
 @MLPListener
 public class MobStackerDeathListener implements Listener {
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         // fired when /kill is used
         if (event.getDamageSource().getDamageType().equals(DamageType.GENERIC_KILL)) return;
@@ -43,7 +48,7 @@ public class MobStackerDeathListener implements Listener {
 
         final EntityType entityType = entity.getType();
         final World world = entity.getWorld();
-        final PlanetInstance instance = INSTANCE.getPlanetManager().getInstanceFromWorld(world.getName());
+        final PlanetInstance instance = planetManager.getInstanceFromWorld(world.getName());
         if (instance == null) return;
 
         final Location location = event.getEntity().getLocation();
@@ -51,7 +56,7 @@ public class MobStackerDeathListener implements Listener {
         final Player possibleKiller = event.getEntity().getKiller();
         final MLPPlayer possibleMlpKiller = possibleKiller == null
                 ? null
-                : INSTANCE.getPlayerManager().getFromCache(possibleKiller.getUniqueId());
+                : playerManager.getFromCache(possibleKiller.getUniqueId());
 
         final MobStackKillEvent killEvent = new MobStackKillEvent(possibleMlpKiller, entity, stackedMobs, stackedMobs - 1);
         if (!killEvent.callEvent()) {
@@ -90,6 +95,7 @@ public class MobStackerDeathListener implements Listener {
 
         final List<ItemStack> drops = new ArrayList<>();
         final int expToDrop = event.getDroppedExp() * mobsToDrop;
+        // FIXME this has an issue that it copies the same drops but we need to rerun the loot table logic each time
         for (int i = 0; i < mobsToDrop; i++) {
             drops.addAll(event.getDrops());
         }
@@ -100,7 +106,7 @@ public class MobStackerDeathListener implements Listener {
             if (petInstance != null) {
                 final var dropsToInvContext = new EntityDropToInvAbilityContext(petInstance, entity, drops);
                 // if not executed we need to drop the custom drops ourselves
-                // FIXME needs to work for unstacked mob as well
+                // is handled for unstacked mobs in a separate listener
                 if (!PetSkinAbilities.ENTITY_DROP_TO_INV.handle(dropsToInvContext).isEmpty())
                     dropsHandled = true;
             }
