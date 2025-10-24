@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -28,7 +28,7 @@ public class PlayerPet {
     public PlayerPet(@NotNull String impl, @NotNull String type) {
         this.impl = impl;
         this.type = type;
-        this.skins = new HashMap<>();
+        this.skins = new ConcurrentHashMap<>();
     }
 
     public @NotNull PetImplConfig getImplConfig() {
