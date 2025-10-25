@@ -19,6 +19,7 @@ import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
@@ -33,7 +34,7 @@ import java.util.List;
 public class PlayerBlockBreakListener implements Listener {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onBlockBreak(BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());

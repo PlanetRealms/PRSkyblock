@@ -14,6 +14,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 
@@ -27,7 +28,7 @@ public class LuckyBlockMineListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onMine(BlockBreakEvent event) {
         final Block block = event.getBlock();
         final Player player = event.getPlayer();
