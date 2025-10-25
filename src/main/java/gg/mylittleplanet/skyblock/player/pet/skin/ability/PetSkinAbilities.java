@@ -18,6 +18,12 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.Momentum
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityHandler;
@@ -39,5 +45,6 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<MomentumTimeAbility, MomentumTimeAbilityContext> MOMENTUM_TIME = new PetSkinAbilityExecutor<>(new MomentumTimeAbilityHandler());
     public static final PetSkinAbilityExecutor<DoubleLootAbility, DoubleLootAbilityContext> DOUBLE_LOOT = new PetSkinAbilityExecutor<>(new DoubleLootAbilityHandler());
     public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
-
+    public static final PetSkinAbilityExecutor<BlockDropToInvAbility, BlockDropToInvAbilityContext> BLOCK_DROP_TO_INV = new PetSkinAbilityExecutor<>(new BlockDropToInvAbilityHandler());
+    public static final PetSkinAbilityExecutor<EntityDropToInvAbility, EntityDropToInvAbilityContext> ENTITY_DROP_TO_INV = new PetSkinAbilityExecutor<>(new EntityDropToInvAbilityHandler());
 }

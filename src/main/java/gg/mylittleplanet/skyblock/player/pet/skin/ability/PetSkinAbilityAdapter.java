@@ -10,6 +10,8 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.Doubl
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
@@ -70,6 +72,8 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 yield new GridMineAbility(chance, width, height, depth);
             }
             case "SMELT" -> new SmeltAbility(chance);
+            case "BLOCK_DROP_TO_INV" -> new BlockDropToInvAbility(chance);
+            case "ENTITY_DROP_TO_INV" -> new EntityDropToInvAbility(chance);
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }
