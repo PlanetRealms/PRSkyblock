@@ -78,6 +78,13 @@
           "type": "DROP_TO_INV",
           "chance": 100,
           "dropType": "ENTITY_DROPS"
+        },
+        {
+          "type": "CUSTOM_ATTRIBUTE",
+          "chance": 100,
+          "attribute": "FISH_TIME",
+          "operation": "ADD_NUMBER",
+          "amount": -5
         }
       ]
     },
