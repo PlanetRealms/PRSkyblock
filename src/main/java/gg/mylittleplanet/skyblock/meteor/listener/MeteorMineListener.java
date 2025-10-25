@@ -16,6 +16,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.persistence.PersistentDataType;
@@ -28,7 +29,7 @@ public class MeteorMineListener implements Listener {
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final MeteorManager meteorManager = INSTANCE.getMeteorManager();
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onMine(BlockBreakEvent event) {
         final Block block = event.getBlock();
         if (block.hasMetadata("blockbreakevent-ignore")) return;

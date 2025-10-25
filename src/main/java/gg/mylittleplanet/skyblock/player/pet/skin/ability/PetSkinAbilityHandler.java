@@ -15,4 +15,8 @@ public abstract class PetSkinAbilityHandler<T extends PetSkinAbility, C extends 
 
     public abstract boolean isComparable();
     public abstract boolean isApplyOnEquip();
+
+    public boolean isCorrectType(@NotNull C context, @NotNull T ability) {
+        return true;
+    }
 }

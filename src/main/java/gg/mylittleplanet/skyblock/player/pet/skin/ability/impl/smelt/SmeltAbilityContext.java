@@ -13,13 +13,16 @@ import java.util.List;
 @Setter
 @Getter
 public class SmeltAbilityContext extends PetSkinAbilityContext<SmeltAbility> {
+    private final @NotNull SmeltAbility.DropType dropType;
     private final @NotNull Collection<@NotNull ItemStack> originalDrops;
     private final @NotNull List<@NotNull ItemStack> processedDrops;
 
     public SmeltAbilityContext(@NotNull PlayerPetInstance petInstance,
+                               @NotNull SmeltAbility.DropType dropType,
                                @NotNull Collection<@NotNull ItemStack> originalDrops,
                                @NotNull List<@NotNull ItemStack> processedDrops) {
         super(SmeltAbility.class, petInstance);
+        this.dropType = dropType;
         this.originalDrops = originalDrops;
         this.processedDrops = processedDrops;
     }

@@ -9,8 +9,10 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -31,6 +33,7 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
@@ -48,7 +51,7 @@ public class MobStackerDeathListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     public void onDeath(EntityDeathEvent event) {
         // fired when /kill is used
         if (event.getDamageSource().getDamageType().equals(DamageType.GENERIC_KILL)) return;
@@ -118,16 +121,26 @@ public class MobStackerDeathListener implements Listener {
         if (possibleMlpKiller != null) {
             final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
             if (petInstance != null) {
-                final var smeltContext = new SmeltAbilityContext(petInstance, drops, new ArrayList<>());
+                final var smeltContext = new SmeltAbilityContext(
+                        petInstance,
+                        SmeltAbility.DropType.ENTITY_DROPS,
+                        drops,
+                        new ArrayList<>()
+                );
                 if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
                     drops.clear();
                     drops.addAll(smeltContext.getProcessedDrops());
                 }
 
-                final var dropsToInvContext = new EntityDropToInvAbilityContext(petInstance, entity, drops);
+                final var dropsToInvContext = new DropToInvAbilityContext(
+                        petInstance,
+                        DropToInvAbility.Type.ENTITY_DROPS,
+                        entity.getLocation(),
+                        drops
+                );
                 // if not executed we need to drop the custom drops ourselves
                 // is handled for unstacked mobs in a separate listener
-                if (!PetSkinAbilities.ENTITY_DROP_TO_INV.handle(dropsToInvContext).isEmpty())
+                if (!PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty())
                     dropsHandled = true;
             }
         }

@@ -24,6 +24,9 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityHandler;
@@ -45,6 +48,6 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<MomentumTimeAbility, MomentumTimeAbilityContext> MOMENTUM_TIME = new PetSkinAbilityExecutor<>(new MomentumTimeAbilityHandler());
     public static final PetSkinAbilityExecutor<DoubleOreAbility, DoubleOreAbilityContext> DOUBLE_ORE = new PetSkinAbilityExecutor<>(new DoubleOreAbilityHandler());
     public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
-    public static final PetSkinAbilityExecutor<BlockDropToInvAbility, BlockDropToInvAbilityContext> BLOCK_DROP_TO_INV = new PetSkinAbilityExecutor<>(new BlockDropToInvAbilityHandler());
-    public static final PetSkinAbilityExecutor<EntityDropToInvAbility, EntityDropToInvAbilityContext> ENTITY_DROP_TO_INV = new PetSkinAbilityExecutor<>(new EntityDropToInvAbilityHandler());
+
+    public static final PetSkinAbilityExecutor<DropToInvAbility, DropToInvAbilityContext> DROP_TO_INV = new PetSkinAbilityExecutor<>(new DropToInvAbilityHandler());
 }

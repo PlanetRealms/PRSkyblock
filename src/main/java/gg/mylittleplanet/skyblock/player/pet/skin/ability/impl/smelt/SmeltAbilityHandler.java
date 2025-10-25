@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 
-// FIXME need to distinguish between killing a mob and mining a block
 public class SmeltAbilityHandler extends PetSkinAbilityHandler<SmeltAbility, SmeltAbilityContext> {
     private static final @NotNull Map<@NotNull Material, @NotNull ItemStack> SMELT_MAP = new HashMap<>();
 
@@ -42,5 +41,10 @@ public class SmeltAbilityHandler extends PetSkinAbilityHandler<SmeltAbility, Sme
     @Override
     public boolean isApplyOnEquip() {
         return false;
+    }
+
+    @Override
+    public boolean isCorrectType(@NotNull SmeltAbilityContext context, @NotNull SmeltAbility ability) {
+        return ability.getDropType() == context.getDropType();
     }
 }
