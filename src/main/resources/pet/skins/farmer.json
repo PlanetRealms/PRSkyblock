@@ -35,7 +35,7 @@
       "abilities": [
         {
           "type": "KILL_STACKED",
-          "chance": 30,
+          "chance": 100,
           "amount": 2
         },
         {
@@ -48,12 +48,20 @@
         {
           "type": "GRID_MINE",
           "chance": 100,
-          "width": 2,
-          "height": 2,
-          "depth": 2
+          "width": 3,
+          "height": 3,
+          "depth": 3
         },
         {
           "type": "SMELT",
+          "chance": 100
+        },
+        {
+          "type": "BLOCK_DROP_TO_INV",
+          "chance": 100
+        },
+        {
+          "type": "ENTITY_DROP_TO_INV",
           "chance": 100
         }
       ]
