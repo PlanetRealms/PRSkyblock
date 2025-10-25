@@ -16,7 +16,7 @@ import java.util.Map;
 @Getter
 public class AttributeAbilityContext extends PetSkinAbilityContext<AttributeAbility>
         implements AppliedValueTracker<AttributeAbility, AttributeModifier> {
-    private final @NotNull Map<@NotNull AttributeAbility, @NotNull List<AttributeModifier>> appliedValues = new HashMap<>();
+    private final @NotNull Map<@NotNull AttributeAbility, @NotNull AttributeModifier> appliedValues = new HashMap<>();
 
     public AttributeAbilityContext(@NotNull PlayerPetInstance petInstance) {
         super(AttributeAbility.class, petInstance);

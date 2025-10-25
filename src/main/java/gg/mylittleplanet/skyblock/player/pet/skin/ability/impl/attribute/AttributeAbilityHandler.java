@@ -8,7 +8,6 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -32,7 +31,7 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
         );
 
         attributeInstance.addModifier(modifier);
-        context.getAppliedValues().computeIfAbsent(ability, k -> new ArrayList<>()).add(modifier);
+        context.getAppliedValues().put(ability, modifier);
     }
 
     @Override
@@ -42,14 +41,10 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
         final var attributeInstance = player.getAttribute(ability.getAttribute());
 
         final var appliedModifiers = context.getAppliedValues();
-        if (!appliedModifiers.containsKey(ability)) return;
+        final var modifier = appliedModifiers.get(ability);
+        if (modifier == null) return;
 
-        if (appliedModifiers.get(ability).isEmpty())
-            return;
-
-        for (AttributeModifier modifier : appliedModifiers.get(ability))
-            attributeInstance.removeModifier(modifier);
-
+        attributeInstance.removeModifier(modifier);
         appliedModifiers.remove(ability);
     }
 
