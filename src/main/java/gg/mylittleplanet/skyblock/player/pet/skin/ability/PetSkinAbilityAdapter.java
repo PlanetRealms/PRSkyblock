@@ -49,7 +49,10 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 final int depth = jsonObject.get("depth").getAsInt();
                 yield new GridMineAbility(chance, width, height, depth);
             }
-            case "SMELT" -> new SmeltAbility(chance);
+            case "SMELT" -> {
+                final SmeltAbility.Type[] types = ctx.deserialize(jsonObject.get("types"), SmeltAbility.Type[].class);
+                yield new SmeltAbility(chance, types);
+            }
             case "BLOCK_DROP_TO_INV" -> new BlockDropToInvAbility(chance);
             case "ENTITY_DROP_TO_INV" -> new EntityDropToInvAbility(chance);
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);

@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -44,10 +45,15 @@ public class PlayerBlockBreakListener implements Listener {
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance != null) {
             if (dropItems) {
-                final var smeltContext = new SmeltAbilityContext(petInstance, block.getDrops(tool, player), new ArrayList<>());
+                final var smeltContext = new SmeltAbilityContext(
+                        petInstance,
+                        SmeltAbility.Type.BLOCK_DROPS,
+                        block.getDrops(tool, player),
+                        new ArrayList<>()
+                );
 
                 // check if was executed
-                if (!PetSkinAbilities.SMELT_BLOCK_DROPS.handle(smeltContext).isEmpty()) {
+                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
                     final var newDrops = smeltContext.getProcessedDrops();
 
                     event.setDropItems(false);

@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
@@ -35,10 +36,15 @@ public class PlayerKillMobListener implements Listener {
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
 
         if (petInstance != null && !event.getDrops().isEmpty()) {
-            final var smeltContext = new SmeltAbilityContext(petInstance, event.getDrops(), new ArrayList<>());
+            final var smeltContext = new SmeltAbilityContext(
+                    petInstance,
+                    SmeltAbility.Type.ENTITY_DROPS,
+                    event.getDrops(),
+                    new ArrayList<>()
+            );
 
             // check if was executed
-            if (!PetSkinAbilities.SMELT_ENTITY_DROPS.handle(smeltContext).isEmpty()) {
+            if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
                 event.getDrops().clear();
                 event.getDrops().addAll(smeltContext.getProcessedDrops());
             }

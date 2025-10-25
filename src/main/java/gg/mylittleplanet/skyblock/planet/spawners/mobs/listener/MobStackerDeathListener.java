@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -119,8 +120,13 @@ public class MobStackerDeathListener implements Listener {
         if (possibleMlpKiller != null) {
             final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
             if (petInstance != null) {
-                final var smeltContext = new SmeltAbilityContext(petInstance, drops, new ArrayList<>());
-                if (!PetSkinAbilities.SMELT_ENTITY_DROPS.handle(smeltContext).isEmpty()) {
+                final var smeltContext = new SmeltAbilityContext(
+                        petInstance,
+                        SmeltAbility.Type.ENTITY_DROPS,
+                        drops,
+                        new ArrayList<>()
+                );
+                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
                     drops.clear();
                     drops.addAll(smeltContext.getProcessedDrops());
                 }

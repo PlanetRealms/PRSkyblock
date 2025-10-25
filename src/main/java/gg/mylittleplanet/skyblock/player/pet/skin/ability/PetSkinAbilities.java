@@ -29,8 +29,7 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<GridMineAbility, GridMineAbilityContext> GRID_MINE = new PetSkinAbilityExecutor<>(new GridMineAbilityHandler());
     public static final PetSkinAbilityExecutor<CustomActionAbility, CustomActionAbilityContext> CUSTOM_ACTION = new PetSkinAbilityExecutor<>(new CustomActionAbilityHandler());
     public static final PetSkinAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetSkinAbilityExecutor<>(new AttributeAbilityHandler());
-    public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT_BLOCK_DROPS = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
-    public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT_ENTITY_DROPS = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
+    public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
 
     public static final PetSkinAbilityExecutor<BlockDropToInvAbility, BlockDropToInvAbilityContext> BLOCK_DROP_TO_INV = new PetSkinAbilityExecutor<>(new BlockDropToInvAbilityHandler());
     public static final PetSkinAbilityExecutor<EntityDropToInvAbility, EntityDropToInvAbilityContext> ENTITY_DROP_TO_INV = new PetSkinAbilityExecutor<>(new EntityDropToInvAbilityHandler());
