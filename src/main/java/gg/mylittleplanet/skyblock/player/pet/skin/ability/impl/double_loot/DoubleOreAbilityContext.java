@@ -10,8 +10,8 @@ import org.jetbrains.annotations.NotNull;
 @Setter
 @Getter
 public class DoubleOreAbilityContext extends PetSkinAbilityContext<DoubleOreAbility> {
-
     private final @NotNull BlockBreakEvent event;
+
     public DoubleOreAbilityContext(@NotNull PlayerPetInstance petInstance, @NotNull BlockBreakEvent event) {
         super(DoubleOreAbility.class, petInstance);
         this.event = event;

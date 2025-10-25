@@ -9,10 +9,10 @@ import org.jetbrains.annotations.NotNull;
 
 @Getter
 public class CustomLootActionFireEvent extends MLPPlayerEvent {
-
     private final @NotNull LootActionType actionType;
     private final @NotNull String key;
     private final @NotNull LootTable lootTable;
+
     public CustomLootActionFireEvent(@NotNull MLPPlayer player, @NotNull LootActionType actionType, @NotNull String key, @NotNull LootTable lootTable) {
         super(player);
         this.actionType = actionType;
