@@ -75,7 +75,7 @@ public class PetItem {
     public enum PDC implements IPDCKey {
         ID("pet_id", DataType.STRING),
         TYPE("pet_type", DataType.STRING),
-        SKINS("pet_skins", DataType.asMap(
+        SKINS("pet_skins", DataType.asConcurrentHashMap(
                 CustomDataType.enumDataType(PetSkinSlot.class),
                 SelectedPetSkin.DataType.INSTANCE
         ));

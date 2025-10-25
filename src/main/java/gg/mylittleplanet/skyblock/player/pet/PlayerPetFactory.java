@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @UtilityClass
 public class PlayerPetFactory {
@@ -102,7 +102,7 @@ public class PlayerPetFactory {
         final PetImplConfig implConfig = MLPSkyblock.INSTANCE.getPetImplConfigManager().get(petId);
         if (implConfig == null) return null;
 
-        final Map<PetSkinSlot, SelectedPetSkin> skins = ((Map<PetSkinSlot, SelectedPetSkin>) PetItem.PDC.SKINS.get(itemMeta));
+        final ConcurrentHashMap<PetSkinSlot, SelectedPetSkin> skins = ((ConcurrentHashMap<PetSkinSlot, SelectedPetSkin>) PetItem.PDC.SKINS.get(itemMeta));
         if (skins == null) return null;
 
         return new PlayerPet(petId, petType, skins);
