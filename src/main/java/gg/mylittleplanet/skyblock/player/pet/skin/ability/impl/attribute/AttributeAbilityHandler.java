@@ -59,8 +59,12 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
 
         final double baseValue = player.getAttribute(attribute).getBaseValue();
 
-        return Double.compare(this.getValue(ability, baseValue), this.getValue(other, baseValue));
+        final double valueA = this.getValue(ability, baseValue);
+        final double valueB = this.getValue(other, baseValue);
+
+        return Double.compare(valueB, valueA);
     }
+
 
     @Override
     public boolean isComparable() {
