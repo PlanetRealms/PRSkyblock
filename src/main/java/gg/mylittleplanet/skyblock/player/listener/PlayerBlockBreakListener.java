@@ -47,7 +47,7 @@ public class PlayerBlockBreakListener implements Listener {
                 final var smeltContext = new SmeltAbilityContext(petInstance, block.getDrops(tool, player), new ArrayList<>());
 
                 // check if was executed
-                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+                if (!PetSkinAbilities.SMELT_BLOCK_DROPS.handle(smeltContext).isEmpty()) {
                     final var newDrops = smeltContext.getProcessedDrops();
 
                     event.setDropItems(false);

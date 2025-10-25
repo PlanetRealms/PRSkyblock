@@ -38,8 +38,7 @@ public class PlayerKillMobListener implements Listener {
             final var smeltContext = new SmeltAbilityContext(petInstance, event.getDrops(), new ArrayList<>());
 
             // check if was executed
-            // FIXME this will make it work for block break as well
-            if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+            if (!PetSkinAbilities.SMELT_ENTITY_DROPS.handle(smeltContext).isEmpty()) {
                 event.getDrops().clear();
                 event.getDrops().addAll(smeltContext.getProcessedDrops());
             }

@@ -31,6 +31,7 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
@@ -48,7 +49,7 @@ public class MobStackerDeathListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     public void onDeath(EntityDeathEvent event) {
         // fired when /kill is used
         if (event.getDamageSource().getDamageType().equals(DamageType.GENERIC_KILL)) return;
@@ -119,7 +120,7 @@ public class MobStackerDeathListener implements Listener {
             final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var smeltContext = new SmeltAbilityContext(petInstance, drops, new ArrayList<>());
-                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+                if (!PetSkinAbilities.SMELT_ENTITY_DROPS.handle(smeltContext).isEmpty()) {
                     drops.clear();
                     drops.addAll(smeltContext.getProcessedDrops());
                 }
