@@ -44,9 +44,12 @@ public class PlanetPlayerFishingListener implements Listener {
 
         final FishHook fishHook = event.getBukkitEvent().getHook();
 
-        System.out.println("CUSTOM ATTRIBUTE = " + mlpPlayer.getAttributes().get(PlayerAttribute.FISH_TIME).getFinalAmount());
+        final var attribute = mlpPlayer.getAttributes().get(PlayerAttribute.FISH_TIME_MULTIPLIER);
+        final double fishingSpeedBonus = attribute.getFinalAmount().doubleValue();
+        final int minWait = (int) (upgrades.getFishingMinWaitTicks() / fishingSpeedBonus);
+        final int maxWait = (int) (upgrades.getFishingMaxWaitTicks() / fishingSpeedBonus);
 
-        fishHook.setWaitTime(upgrades.getFishingMinWaitTicks(), upgrades.getFishingMaxWaitTicks());
+        fishHook.setWaitTime(minWait, maxWait);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)

@@ -82,9 +82,9 @@
         {
           "type": "CUSTOM_ATTRIBUTE",
           "chance": 100,
-          "attribute": "FISH_TIME",
+          "attribute": "FISH_TIME_MULTIPLIER",
           "operation": "ADD_NUMBER",
-          "amount": -5
+          "amount": 1
         }
       ]
     },
