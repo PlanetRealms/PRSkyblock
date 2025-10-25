@@ -7,7 +7,9 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 @Getter
 public enum PlayerAttribute {
-    FISH_TIME(0);
+    FISH_TIME_MULTIPLIER(1d),
+    // FIXME implement (should increase chance to catch better fish)
+    FISH_LUCK_MULTIPLIER(1d);
 
     private final @NotNull Number defaultValue;
 

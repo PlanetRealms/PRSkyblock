@@ -20,9 +20,6 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
             case ADD_NUMBER -> amount.addAdditionalAmount(abilityAmount);
             case ADD_MULTIPLIER -> amount.addMultiplier(abilityAmount);
         }
-
-        System.out.println("APPLIED CUSTOM ATTRIBUTE: " + ability.getAttribute() + " AMOUNT: " + abilityAmount);
-        System.out.println(mlpPlayer.getAttributes());
     }
 
     @Override
@@ -38,8 +35,6 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
             case ADD_NUMBER -> amount.addAdditionalAmount(-appliedValue.doubleValue());
             case ADD_MULTIPLIER -> amount.removeMultiplier(appliedValue);
         }
-
-        System.out.println("REMOVED CUSTOM ATTRIBUTE: " + ability.getAttribute() + " AMOUNT: " + appliedValue);
     }
 
     @Override
@@ -47,7 +42,7 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
         final PlayerAttribute attribute = ability.getAttribute();
         final MLPPlayer player = context.getPetInstance().getPlayer();
 
-        final double baseValue = player.getAttributes().get(attribute).getBaseAmount().doubleValue();
+        final double baseValue = player.getAttributes().get(attribute).getFinalAmount().doubleValue();
 
         final double valueA = this.getValue(ability, baseValue);
         final double valueB = this.getValue(other, baseValue);

@@ -88,7 +88,7 @@ public class PlanetCommand extends UsageCommandTree {
                         new FormattedLongArgument("amount")
                                 .executesPlayer(new PlanetBankDepositCmdExecutor())
                 )
-                .then(new LiteralArgument("upgrade")
+                .then(new LiteralArgument("upgrades")
                         .executesPlayer(new PlanetUpgradeCmdExecutor())
                 )
                 .then(new LiteralArgument("skills")
