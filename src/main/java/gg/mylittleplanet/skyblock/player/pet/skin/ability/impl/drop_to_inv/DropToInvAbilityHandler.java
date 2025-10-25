@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
-import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -36,6 +35,6 @@ public class DropToInvAbilityHandler extends PetSkinAbilityHandler<DropToInvAbil
 
     @Override
     public boolean isCorrectType(@NotNull DropToInvAbilityContext context, @NotNull DropToInvAbility ability) {
-        return ArrayUtils.contains(ability.getTypes(), context.getType());
+        return ability.getType() == context.getType();
     }
 }

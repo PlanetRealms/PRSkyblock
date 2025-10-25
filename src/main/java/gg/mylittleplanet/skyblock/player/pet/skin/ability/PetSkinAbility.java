@@ -19,5 +19,7 @@ public abstract class PetSkinAbility implements Listener {
         return Math.random() <= chance;
     }
 
-    public abstract boolean isSimilar(@NotNull PetSkinAbility other);
+    public boolean isSimilar(@NotNull PetSkinAbility other) {
+        return this.getClass().equals(other.getClass());
+    }
 }

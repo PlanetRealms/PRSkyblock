@@ -7,16 +7,17 @@ import org.jetbrains.annotations.NotNull;
 
 @Getter
 public class DropToInvAbility extends PetSkinAbility {
-    private final @NotNull Type @NotNull [] types;
+    private final @NotNull Type type;
 
-    public DropToInvAbility(float chance, @NotNull Type @NotNull [] types) {
+    public DropToInvAbility(float chance, @NotNull Type type) {
         super(chance);
-        this.types = types;
+        this.type = type;
     }
 
     @Override
-    public boolean isSimilar(@NotNull PetSkinAbility ability) {
-        return ability instanceof DropToInvAbility;
+    public boolean isSimilar(@NotNull PetSkinAbility other) {
+        if (!(other instanceof DropToInvAbility otherDrop)) return false;
+        return this.type == otherDrop.type;
     }
 
     public enum Type {

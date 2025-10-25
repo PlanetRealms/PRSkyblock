@@ -49,12 +49,12 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 yield new GridMineAbility(chance, width, height, depth);
             }
             case "SMELT" -> {
-                final SmeltAbility.Type[] types = ctx.deserialize(jsonObject.get("types"), SmeltAbility.Type[].class);
-                yield new SmeltAbility(chance, types);
+                final SmeltAbility.DropType enumDropType = ctx.deserialize(jsonObject.get("dropType"), SmeltAbility.DropType.class);
+                yield new SmeltAbility(chance, enumDropType);
             }
             case "DROP_TO_INV" -> {
-                final DropToInvAbility.Type[] types = ctx.deserialize(jsonObject.get("types"), DropToInvAbility.Type[].class);
-                yield new DropToInvAbility(chance, types);
+                final DropToInvAbility.Type enumType = ctx.deserialize(jsonObject.get("dropType"), DropToInvAbility.Type.class);
+                yield new DropToInvAbility(chance, enumType);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };

@@ -6,19 +6,20 @@ import org.jetbrains.annotations.NotNull;
 
 @Getter
 public class SmeltAbility extends PetSkinAbility {
-    private final @NotNull Type @NotNull [] types;
+    private final @NotNull SmeltAbility.DropType dropType;
 
-    public SmeltAbility(float chance, @NotNull Type @NotNull [] types) {
+    public SmeltAbility(float chance, @NotNull SmeltAbility.DropType dropType) {
         super(chance);
-        this.types = types;
+        this.dropType = dropType;
     }
 
     @Override
-    public boolean isSimilar(@NotNull PetSkinAbility ability) {
-        return ability instanceof SmeltAbility;
+    public boolean isSimilar(@NotNull PetSkinAbility other) {
+        if (!(other instanceof SmeltAbility otherSmelt)) return false;
+        return this.dropType == otherSmelt.dropType;
     }
 
-    public enum Type {
+    public enum DropType {
         BLOCK_DROPS,
         ENTITY_DROPS
     }

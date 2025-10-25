@@ -123,7 +123,7 @@ public class MobStackerDeathListener implements Listener {
             if (petInstance != null) {
                 final var smeltContext = new SmeltAbilityContext(
                         petInstance,
-                        SmeltAbility.Type.ENTITY_DROPS,
+                        SmeltAbility.DropType.ENTITY_DROPS,
                         drops,
                         new ArrayList<>()
                 );

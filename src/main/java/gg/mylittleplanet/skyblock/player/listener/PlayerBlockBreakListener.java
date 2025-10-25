@@ -50,7 +50,7 @@ public class PlayerBlockBreakListener implements Listener {
             if (dropItems) {
                 final var smeltContext = new SmeltAbilityContext(
                         petInstance,
-                        SmeltAbility.Type.BLOCK_DROPS,
+                        SmeltAbility.DropType.BLOCK_DROPS,
                         block.getDrops(tool, player),
                         new ArrayList<>()
                 );

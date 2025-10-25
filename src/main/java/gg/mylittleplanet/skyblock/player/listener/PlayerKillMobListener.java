@@ -39,7 +39,7 @@ public class PlayerKillMobListener implements Listener {
         if (petInstance != null && !event.getDrops().isEmpty()) {
             final var smeltContext = new SmeltAbilityContext(
                     petInstance,
-                    SmeltAbility.Type.ENTITY_DROPS,
+                    SmeltAbility.DropType.ENTITY_DROPS,
                     event.getDrops(),
                     new ArrayList<>()
             );

@@ -62,18 +62,22 @@
         {
           "type": "SMELT",
           "chance": 100,
-          "types": [
-            "BLOCK_DROPS",
-            "ENTITY_DROPS"
-          ]
+          "types": "BLOCK_DROPS"
+        },
+        {
+          "type": "SMELT",
+          "chance": 100,
+          "dropType": "ENTITY_DROPS"
         },
         {
           "type": "DROP_TO_INV",
           "chance": 100,
-          "types": [
-            "BLOCK_DROPS",
-            "ENTITY_DROPS"
-          ]
+          "dropType": "BLOCK_DROPS"
+        },
+        {
+          "type": "DROP_TO_INV",
+          "chance": 100,
+          "dropType": "ENTITY_DROPS"
         }
       ]
     },
