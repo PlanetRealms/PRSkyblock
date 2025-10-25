@@ -5,7 +5,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
@@ -35,17 +37,26 @@ public class PlayerKillMobListener implements Listener {
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
 
         if (petInstance != null && !event.getDrops().isEmpty()) {
-            final var smeltContext = new SmeltAbilityContext(petInstance, event.getDrops(), new ArrayList<>());
+            final var smeltContext = new SmeltAbilityContext(
+                    petInstance,
+                    SmeltAbility.DropType.ENTITY_DROPS,
+                    event.getDrops(),
+                    new ArrayList<>()
+            );
 
             // check if was executed
-            // FIXME this will make it work for block break as well
             if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
                 event.getDrops().clear();
                 event.getDrops().addAll(smeltContext.getProcessedDrops());
             }
 
-            final var dropsToInvContext = new EntityDropToInvAbilityContext(petInstance, entity, event.getDrops());
-            if (!PetSkinAbilities.ENTITY_DROP_TO_INV.handle(dropsToInvContext).isEmpty())
+            final var dropsToInvContext = new DropToInvAbilityContext(
+                    petInstance,
+                    DropToInvAbility.Type.ENTITY_DROPS,
+                    entity.getLocation(),
+                    event.getDrops()
+            );
+            if (!PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty())
                 event.getDrops().clear();
         }
     }

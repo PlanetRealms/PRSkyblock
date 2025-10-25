@@ -9,12 +9,13 @@ import gg.mylittleplanet.toolkit.utils.CropUtils;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 @MLPListener
 public class PlanetCropsListener implements Listener {
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlanetBlockBreak(PlayerPlanetBlockBreakEvent event) {
         final Block block = event.getBlock();
         if (!CropUtils.isCrop(block.getType())) return;

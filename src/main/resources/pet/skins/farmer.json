@@ -46,6 +46,13 @@
           "amount": 2.5
         },
         {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "entity_interaction_range",
+          "operation": "ADD_NUMBER",
+          "amount": 30
+        },
+        {
           "type": "GRID_MINE",
           "chance": 100,
           "width": 3,
@@ -54,15 +61,23 @@
         },
         {
           "type": "SMELT",
-          "chance": 100
+          "chance": 100,
+          "types": "BLOCK_DROPS"
         },
         {
-          "type": "BLOCK_DROP_TO_INV",
-          "chance": 100
+          "type": "SMELT",
+          "chance": 100,
+          "dropType": "ENTITY_DROPS"
         },
         {
-          "type": "ENTITY_DROP_TO_INV",
-          "chance": 100
+          "type": "DROP_TO_INV",
+          "chance": 100,
+          "dropType": "BLOCK_DROPS"
+        },
+        {
+          "type": "DROP_TO_INV",
+          "chance": 100,
+          "dropType": "ENTITY_DROPS"
         }
       ]
     },

@@ -38,6 +38,7 @@ public class PetSkinAbilityExecutor<T extends PetSkinAbility, C extends PetSkinA
                 .flatMap(item -> item.abilities().stream())
                 .filter(ability -> context.getAbilityClass().isAssignableFrom(ability.getClass()))
                 .map(ability -> (T) ability)
+                .filter(ability -> handler.isCorrectType(context, ability))
                 .filter(PetSkinAbility::shouldActivate)
                 .toList();
     }
