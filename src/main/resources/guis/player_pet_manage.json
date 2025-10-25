@@ -12,6 +12,13 @@
     }
   },
   "items": {
+    "back": {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "RED_BED",
+        "display": "<red>Back"
+      }
+    },
     "skin_applied": {
       "slot": -1,
       "itemBuilder": {

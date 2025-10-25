@@ -19,7 +19,7 @@ public class MomentumTask extends AbstractTask {
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
                 .interval(1L)
-                .timeUnit(CustomTimeUnit.SECONDS)
+                .timeUnit(CustomTimeUnit.TICKS)
                 .build();
     }
 
@@ -30,5 +30,6 @@ public class MomentumTask extends AbstractTask {
             if (data.isExpired())
                 data.resetMomentumData();
         });
+
     }
 }

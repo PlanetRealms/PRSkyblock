@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBag;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBooster;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBoosterManager;
+import gg.mylittleplanet.skyblock.player.momentum.booster.TemporaryMomentumBooster;
 import lombok.Data;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.apache.commons.lang.WordUtils;
@@ -20,8 +21,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -32,10 +32,12 @@ public class MomentumData {
     private static final MomentumBagManager BAG_MANAGER = INSTANCE.getMomentumBagManager();
 
     private @Nullable MomentumActionType currentActionType;
-    private long startTimestamp;
+    private long streakTime;
     private long lastTimestamp;
     private Map<String, Integer> streakInfo = new HashMap<>();
 
+    private transient long lastTick = System.currentTimeMillis();
+    private transient @NotNull Set<@NotNull TemporaryMomentumBooster> temporaryMomentumBoosters = new HashSet<>();
     private transient @Nullable MomentumBooster momentumBooster = null;
     private transient final BossBar momentumBossBar;
 
@@ -45,10 +47,27 @@ public class MomentumData {
         this.checkBooster();
     }
 
+    public @NotNull TemporaryMomentumBooster createTemporaryBooster(double multiplier) {
+        final TemporaryMomentumBooster booster = new TemporaryMomentumBooster(UUID.randomUUID(), multiplier);
+        this.temporaryMomentumBoosters.add(booster);
+
+        return booster;
+    }
+
+    public void removeTemporaryBooster(@NotNull UUID boosterId) {
+        this.temporaryMomentumBoosters.removeIf(booster -> booster.boosterId().equals(boosterId));
+    }
+
+    public double getTemporaryBooster() {
+        return 1.0 + this.temporaryMomentumBoosters.stream()
+                .mapToDouble(TemporaryMomentumBooster::multiplier)
+                .sum();
+    }
+
     public boolean hasBooster() {
         return this.momentumBooster != null;
     }
-    
+
     private void checkBooster() {
         final MomentumBooster possibleBooster = BOOSTER_MANAGER.getMultiplier(this);
         if (possibleBooster != null)
@@ -67,13 +86,21 @@ public class MomentumData {
         }
 
         this.streakInfo.put(info, this.streakInfo.getOrDefault(info, 0) + 1);
-        this.setLastTimestamp(System.currentTimeMillis());
+
+        final long currentTimestamp = System.currentTimeMillis();
+        final long timeToAdd = (long) ((currentTimestamp - this.lastTick) * this.getTemporaryBooster());
+
+        this.setStreakTime(this.getStreakTime() + timeToAdd);
+        System.out.println(this.getStreakTime() + " STREAK TIME WITH MULTIPLIER " + this.getTemporaryBooster());
+        this.setLastTimestamp(currentTimestamp);
         this.checkBooster();
+
+        this.lastTick = currentTimestamp;
     }
 
     public void resetMomentumData() {
         final long timestamp = System.currentTimeMillis();
-        final long streakTime = (timestamp - this.startTimestamp) / 1000L;
+        final long streakTime = this.streakTime / 1000L;
 
         final MomentumBag possibleBag = BAG_MANAGER.getBagFromStreak(this);
         if (this.momentumBossBar.getPlayers().isEmpty()) return;
@@ -96,8 +123,9 @@ public class MomentumData {
         if (possibleBag != null)
             player.getInventory().addItem(possibleBag.itemStack(player, streakTime));
 
+        this.lastTick = timestamp;
         this.streakInfo.clear();
-        this.setStartTimestamp(timestamp);
+        this.setStreakTime(0);
         this.setLastTimestamp(timestamp);
         this.setMomentumBooster(null);
     }

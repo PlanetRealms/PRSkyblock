@@ -27,11 +27,9 @@ public class MomentumBoosterManager extends SavingDataManager<MomentumBooster> {
     }
 
     public @Nullable MomentumBooster getMultiplier(@NotNull MomentumData momentumData) {
-        if (momentumData.getStartTimestamp() == 0) return null;
-
         MomentumBooster highestMultiplier = null;
         for (MomentumBooster booster : this.getSet()) {
-            final long time = (System.currentTimeMillis() - momentumData.getStartTimestamp()) / 1000L;
+            long time = momentumData.getStreakTime();
             if (time > booster.requiredDuration())
                 highestMultiplier = booster;
         }

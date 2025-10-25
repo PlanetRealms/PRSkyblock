@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
@@ -72,6 +73,9 @@ public class PlayerBlockBreakListener implements Listener {
             }
 
             if (!block.hasMetadata("blockbreakevent-ignore")) {
+                final var oreContext = new DoubleOreAbilityContext(petInstance, event);
+                PetSkinAbilities.DOUBLE_ORE.handle(oreContext);
+
                 final var context = new GridMineAbilityContext(petInstance, block, new HashSet<>());
                 PetSkinAbilities.GRID_MINE.handle(context);
                 context.getBlocksToBreak().forEach(b -> {
