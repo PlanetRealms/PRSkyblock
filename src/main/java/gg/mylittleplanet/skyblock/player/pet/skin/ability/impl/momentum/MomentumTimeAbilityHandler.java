@@ -6,8 +6,6 @@ import gg.mylittleplanet.skyblock.player.momentum.booster.TemporaryMomentumBoost
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-
 public class MomentumTimeAbilityHandler extends PetSkinAbilityHandler<MomentumTimeAbility, MomentumTimeAbilityContext> {
 
     @Override
@@ -16,7 +14,7 @@ public class MomentumTimeAbilityHandler extends PetSkinAbilityHandler<MomentumTi
         final MomentumData momentumData = mlpPlayer.getMomentumData();
 
         final TemporaryMomentumBooster booster = momentumData.createTemporaryBooster(ability.getMultiplier());
-        context.getAppliedValues().computeIfAbsent(ability, k -> new ArrayList<>()).add(booster);
+        context.getAppliedValues().put(ability, booster);
     }
 
     @Override
@@ -27,8 +25,8 @@ public class MomentumTimeAbilityHandler extends PetSkinAbilityHandler<MomentumTi
         final var appliedBoosters = context.getAppliedValues();
         if (!appliedBoosters.containsKey(ability)) return;
 
-        for (TemporaryMomentumBooster booster : appliedBoosters.remove(ability))
-            momentumData.removeTemporaryBooster(booster.boosterId());
+        final var appliedBooster = appliedBoosters.get(ability);
+        momentumData.removeTemporaryBooster(appliedBooster.boosterId());
     }
 
     @Override

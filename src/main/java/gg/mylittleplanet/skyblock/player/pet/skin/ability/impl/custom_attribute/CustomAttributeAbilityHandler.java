@@ -21,14 +21,13 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
             case ADD_MULTIPLIER -> amount.addMultiplier(abilityAmount);
         }
 
-        final var appliedModifiers = context.getAppliedValues();
-        appliedModifiers.put(ability, abilityAmount);
+        System.out.println("APPLIED CUSTOM ATTRIBUTE: " + ability.getAttribute() + " AMOUNT: " + abilityAmount);
+        System.out.println(mlpPlayer.getAttributes());
     }
 
     @Override
     public void unApply(@NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbilityContext context) {
-        final var appliedValue = context.getAppliedValues().get(ability);
-        if (appliedValue == null) return;
+        final var appliedValue = ability.getAmount();
 
         final MLPPlayer mlpPlayer = context.getPetInstance().getPlayer();
         final var attribute = ability.getAttribute();
@@ -40,8 +39,7 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
             case ADD_MULTIPLIER -> amount.removeMultiplier(appliedValue);
         }
 
-        final var appliedModifiers = context.getAppliedValues();
-        appliedModifiers.remove(ability);
+        System.out.println("REMOVED CUSTOM ATTRIBUTE: " + ability.getAttribute() + " AMOUNT: " + appliedValue);
     }
 
     @Override

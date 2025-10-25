@@ -95,7 +95,7 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
     private int currentItemFilter;
     private @Nullable PlayerDeath lastDeathData = null;
-    private final @NotNull ConcurrentHashMap<@NotNull PlayerAttribute, @NotNull ModifiableAmount<?>> attributes = new ConcurrentHashMap<>();
+    private transient final @NotNull ConcurrentHashMap<@NotNull PlayerAttribute, @NotNull ModifiableAmount<?>> attributes = new ConcurrentHashMap<>();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
