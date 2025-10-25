@@ -6,9 +6,9 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityHandler;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityHandler;
@@ -27,5 +27,5 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetSkinAbilityExecutor<>(new AttributeAbilityHandler());
     public static final PetSkinAbilityExecutor<PotionAbility, PotionAbilityContext> POTION = new PetSkinAbilityExecutor<>(new PotionAbilityHandler());
     public static final PetSkinAbilityExecutor<MomentumTimeAbility, MomentumTimeAbilityContext> MOMENTUM_TIME = new PetSkinAbilityExecutor<>(new MomentumTimeAbilityHandler());
-    public static final PetSkinAbilityExecutor<DoubleLootAbility, DoubleLootAbilityContext> DOUBLE_LOOT = new PetSkinAbilityExecutor<>(new DoubleLootAbilityHandler());
+    public static final PetSkinAbilityExecutor<DoubleOreAbility, DoubleOreAbilityContext> DOUBLE_ORE = new PetSkinAbilityExecutor<>(new DoubleOreAbilityHandler());
 }

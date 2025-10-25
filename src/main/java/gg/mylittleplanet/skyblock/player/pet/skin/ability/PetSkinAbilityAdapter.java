@@ -3,10 +3,9 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.loot.custom.LootActionType;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
@@ -54,11 +53,7 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
 
                 yield new MomentumTimeAbility(chance, multiplier);
             }
-            case "DOUBLE_LOOT" -> {
-                final LootActionType lootActionType = LootActionType.valueOf(jsonObject.get("loot-type").getAsString());
-
-                yield new DoubleLootAbility(chance, lootActionType);
-            }
+            case "DOUBLE_ORE" -> new DoubleOreAbility(chance);
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }

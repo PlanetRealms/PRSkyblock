@@ -10,9 +10,6 @@ import gg.mylittleplanet.skyblock.loot.custom.LootActionType;
 import gg.mylittleplanet.skyblock.loot.custom.event.CustomLootActionFireEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleLootAbilityContext;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
@@ -63,12 +60,6 @@ public class CustomLootListener implements Listener {
         final CustomLootActionFireEvent event = new CustomLootActionFireEvent(mlpPlayer, actionType, name, lootTable);
 
         event.callEvent();
-
-        final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
-        if (petInstance != null) {
-            final var context = new DoubleLootAbilityContext(petInstance, event);
-            PetSkinAbilities.DOUBLE_LOOT.handle(context);
-        }
     }
 
     @EventHandler(ignoreCancelled = true)

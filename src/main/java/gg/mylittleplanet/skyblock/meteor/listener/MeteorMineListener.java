@@ -31,6 +31,8 @@ public class MeteorMineListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onMine(BlockBreakEvent event) {
         final Block block = event.getBlock();
+        if (block.hasMetadata("blockbreakevent-ignore")) return;
+
         final Player player = event.getPlayer();
         if (!MeteorConfig.METEOR_WORLD.get().equals(block.getWorld().getName())) return;
 

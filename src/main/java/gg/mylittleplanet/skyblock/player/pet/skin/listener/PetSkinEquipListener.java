@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.*;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinEquipEvent;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinUnEquipEvent;
@@ -33,6 +34,7 @@ public class PetSkinEquipListener implements Listener {
 
         this.handleApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
         this.handleApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
+        this.handleApply(PetSkinAbilities.MOMENTUM_TIME, new MomentumTimeAbilityContext(petInstance));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
@@ -40,6 +42,7 @@ public class PetSkinEquipListener implements Listener {
         final PlayerPetInstance petInstance = event.getPetInstance();
         this.handleUnApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
         this.handleUnApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
+        this.handleUnApply(PetSkinAbilities.MOMENTUM_TIME, new MomentumTimeAbilityContext(petInstance));
     }
 
     private <
@@ -56,16 +59,23 @@ public class PetSkinEquipListener implements Listener {
 
     private <
             T extends PetSkinAbility,
-            C extends PetSkinAbilityContext<T> & AppliedValueTracker<T, ?>
+            C extends PetSkinAbilityContext<T>
             >
     void handleUnApply(PetSkinAbilityExecutor<T, C> executor, C context) {
         final MLPPlayer player = context.getPetInstance().getPlayer();
         final Map<C, List<T>> entries = new HashMap<>();
-        executor.getAppliedAbilities(player.getPlayerId()).keySet().stream()
-                .map(attributeAbilities -> Map.entry(attributeAbilities, attributeAbilities.getAppliedValues().keySet()))
-                .forEach(entry ->
-                        entries.computeIfAbsent(entry.getKey(), k -> new ArrayList<>()).addAll(entry.getValue())
-                );
+
+        if (context instanceof AppliedValueTracker) {
+            // THIS IS SO UGLY BUT IDK WHETHER TO MAKE A NEW METHOD JUST FOR THIS
+            executor.getAppliedAbilities(player.getPlayerId()).keySet().stream()
+                    .map(attributeAbilities -> Map.entry(attributeAbilities, ((AppliedValueTracker<T, ?>) attributeAbilities).getAppliedValues().keySet()))
+                    .forEach(entry ->
+                            entries.computeIfAbsent(entry.getKey(), k -> new ArrayList<>()).addAll(entry.getValue())
+                    );
+            System.out.println("Unhandling this context: " + context);
+        }else{
+            entries.putAll(executor.getAppliedAbilities(player.getPlayerId()));
+        }
 
         entries.forEach(executor::unHandleAll);
         executor.handle(context);
