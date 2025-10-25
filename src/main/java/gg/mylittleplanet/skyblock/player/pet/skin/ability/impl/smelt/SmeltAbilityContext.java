@@ -4,7 +4,6 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityContext;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,11 +21,7 @@ public class SmeltAbilityContext extends PetSkinAbilityContext<SmeltAbility> {
                                @NotNull SmeltAbility.Type type,
                                @NotNull Collection<@NotNull ItemStack> originalDrops,
                                @NotNull List<@NotNull ItemStack> processedDrops) {
-        super(
-                SmeltAbility.class,
-                ability -> ArrayUtils.contains(ability.getTypes(), type),
-                petInstance
-        );
+        super(SmeltAbility.class, petInstance);
         this.type = type;
         this.originalDrops = originalDrops;
         this.processedDrops = processedDrops;

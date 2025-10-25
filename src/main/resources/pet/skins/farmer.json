@@ -46,6 +46,13 @@
           "amount": 2.5
         },
         {
+          "type": "ATTRIBUTE",
+          "chance": 100,
+          "attribute": "entity_interaction_range",
+          "operation": "ADD_NUMBER",
+          "amount": 30
+        },
+        {
           "type": "GRID_MINE",
           "chance": 100,
           "width": 3,
@@ -61,12 +68,12 @@
           ]
         },
         {
-          "type": "BLOCK_DROP_TO_INV",
-          "chance": 100
-        },
-        {
-          "type": "ENTITY_DROP_TO_INV",
-          "chance": 100
+          "type": "DROP_TO_INV",
+          "chance": 100,
+          "types": [
+            "BLOCK_DROPS",
+            "ENTITY_DROPS"
+          ]
         }
       ]
     },

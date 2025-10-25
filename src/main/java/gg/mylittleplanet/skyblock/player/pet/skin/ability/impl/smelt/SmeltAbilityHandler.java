@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt;
 
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
+import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.FurnaceRecipe;
@@ -41,5 +42,10 @@ public class SmeltAbilityHandler extends PetSkinAbilityHandler<SmeltAbility, Sme
     @Override
     public boolean isApplyOnEquip() {
         return false;
+    }
+
+    @Override
+    public boolean isCorrectType(@NotNull SmeltAbilityContext context, @NotNull SmeltAbility ability) {
+        return ArrayUtils.contains(ability.getTypes(), context.getType());
     }
 }

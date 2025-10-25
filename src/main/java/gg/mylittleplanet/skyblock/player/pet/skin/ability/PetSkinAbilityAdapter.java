@@ -5,8 +5,7 @@ import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
@@ -53,8 +52,10 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 final SmeltAbility.Type[] types = ctx.deserialize(jsonObject.get("types"), SmeltAbility.Type[].class);
                 yield new SmeltAbility(chance, types);
             }
-            case "BLOCK_DROP_TO_INV" -> new BlockDropToInvAbility(chance);
-            case "ENTITY_DROP_TO_INV" -> new EntityDropToInvAbility(chance);
+            case "DROP_TO_INV" -> {
+                final DropToInvAbility.Type[] types = ctx.deserialize(jsonObject.get("types"), DropToInvAbility.Type[].class);
+                yield new DropToInvAbility(chance, types);
+            }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }
