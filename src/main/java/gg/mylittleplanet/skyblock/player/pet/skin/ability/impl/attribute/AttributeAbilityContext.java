@@ -21,11 +21,4 @@ public class AttributeAbilityContext extends PetSkinAbilityContext<AttributeAbil
     public AttributeAbilityContext(@NotNull PlayerPetInstance petInstance) {
         super(AttributeAbility.class, petInstance);
     }
-
-    @Override
-    public String toString() {
-        return "AttributeAbilityContext{" +
-                "appliedValues=" + appliedValues +
-                '}';
-    }
 }

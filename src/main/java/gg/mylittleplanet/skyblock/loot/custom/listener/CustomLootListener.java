@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.loot.LootTable;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootAction;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.loot.custom.LootActionType;
-import gg.mylittleplanet.skyblock.loot.custom.event.CustomLootActionFireEvent;
+import gg.mylittleplanet.skyblock.loot.custom.event.CustomLootActionEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.block.Block;
@@ -57,13 +57,11 @@ public class CustomLootListener implements Listener {
         if (lootTable == null) return;
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
-        final CustomLootActionFireEvent event = new CustomLootActionFireEvent(mlpPlayer, actionType, name, lootTable);
-
-        event.callEvent();
+        new CustomLootActionEvent(mlpPlayer, actionType, name, lootTable).callEvent();
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void onCustomLoot(CustomLootActionFireEvent event) {
+    public void onCustomLoot(CustomLootActionEvent event) {
         final PlayerActionContext context = new PlayerActionContext(event.getPlayer());
 
         this.actionManager.runAction(

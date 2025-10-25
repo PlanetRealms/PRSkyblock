@@ -17,22 +17,20 @@ public class DoubleOreAbilityHandler extends PetSkinAbilityHandler<DoubleOreAbil
         final Block block = event.getBlock();
         block.setMetadata("blockbreakevent-ignore", new FixedMetadataValue(INSTANCE, true));
 
-        event.callEvent(); // call it again to get double break events
-
         final Player player = event.getPlayer();
+
+        final BlockBreakEvent newEvent = new BlockBreakEvent(block, player);
+        if (!newEvent.callEvent()) return; // call it again to get double break events
+
+        block.removeMetadata("blockbreakevent-ignore", INSTANCE);
         block.getDrops(player.getInventory().getItemInMainHand(), player).forEach(itemStack ->
                 block.getWorld().dropItemNaturally(block.getLocation(), itemStack)
         );
     }
 
     @Override
-    public int compare(@NotNull DoubleOreAbilityContext context, @NotNull DoubleOreAbility ability, @NotNull DoubleOreAbility other) {
-        return Float.compare(ability.getChance(), other.getChance());
-    }
-
-    @Override
     public boolean isComparable() {
-        return true;
+        return false;
     }
 
     @Override
