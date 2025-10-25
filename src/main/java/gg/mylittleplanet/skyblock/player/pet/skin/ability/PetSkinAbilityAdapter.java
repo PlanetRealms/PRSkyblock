@@ -3,17 +3,16 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.block_drop_to_inv.BlockDropToInvAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.entity_drop_to_inv.EntityDropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_attribute.CustomAttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -74,6 +73,12 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
             case "DROP_TO_INV" -> {
                 final DropToInvAbility.Type enumType = ctx.deserialize(jsonObject.get("dropType"), DropToInvAbility.Type.class);
                 yield new DropToInvAbility(chance, enumType);
+            }
+            case "CUSTOM_ATTRIBUTE" -> {
+                final PlayerAttribute attribute = ctx.deserialize(jsonObject.get("attribute"), PlayerAttribute.class);
+                final PlayerAttribute.Operation operation = ctx.deserialize(jsonObject.get("operation"), PlayerAttribute.Operation.class);
+                final Number amount = jsonObject.get("amount").getAsNumber();
+                yield new CustomAttributeAbility(chance, attribute, operation, amount);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };

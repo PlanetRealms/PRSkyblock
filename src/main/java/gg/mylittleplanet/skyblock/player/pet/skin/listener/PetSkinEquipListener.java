@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_attribute.CustomAttributeAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinEquipEvent;
 import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinUnEquipEvent;
 import org.bukkit.event.EventHandler;
@@ -35,6 +36,7 @@ public class PetSkinEquipListener implements Listener {
         this.handleApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
         this.handleApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
         this.handleApply(PetSkinAbilities.MOMENTUM_TIME, new MomentumTimeAbilityContext(petInstance));
+        this.handleApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(petInstance));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
@@ -43,6 +45,7 @@ public class PetSkinEquipListener implements Listener {
         this.handleUnApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
         this.handleUnApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
         this.handleUnApply(PetSkinAbilities.MOMENTUM_TIME, new MomentumTimeAbilityContext(petInstance));
+        this.handleUnApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(petInstance));
     }
 
     private <

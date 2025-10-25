@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import org.bukkit.Material;
@@ -29,7 +30,8 @@ public class PlanetPlayerFishingListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerStartFishing(PlayerStartFishingEvent event) {
-        final Player player = event.getPlayer().getOnlinePlayer();
+        final MLPPlayer mlpPlayer = event.getPlayer();
+        final Player player = mlpPlayer.getOnlinePlayer();
         if (player == null) return;
 
         final String worldName = player.getWorld().getName();
@@ -41,6 +43,9 @@ public class PlanetPlayerFishingListener implements Listener {
         final PlanetUpgrades upgrades = planetInstance.getPlanetData().getUpgrades();
 
         final FishHook fishHook = event.getBukkitEvent().getHook();
+
+        System.out.println("CUSTOM ATTRIBUTE = " + mlpPlayer.getAttributes().get(PlayerAttribute.FISH_TIME).getFinalAmount());
+
         fishHook.setWaitTime(upgrades.getFishingMinWaitTicks(), upgrades.getFishingMaxWaitTicks());
     }
 

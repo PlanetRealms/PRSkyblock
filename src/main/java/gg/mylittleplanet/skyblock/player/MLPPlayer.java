@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.player;
 
 import com.google.common.collect.Sets;
+import gg.mylittleplanet.commons.modifier.ModifiableAmount;
+import gg.mylittleplanet.morphia.annotations.PostLoad;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
 import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
@@ -93,6 +95,7 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
     private int currentItemFilter;
     private @Nullable PlayerDeath lastDeathData = null;
+    private transient final @NotNull ConcurrentHashMap<@NotNull PlayerAttribute, @NotNull ModifiableAmount<?>> attributes = new ConcurrentHashMap<>();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -100,6 +103,15 @@ public class MLPPlayer {
         this.skinTexture = null; // will also be set on join
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
+        // FIXME make sure is not ran twice. Idk if post load runs automatically? Probs not but make sure
+        this.postLoad();
+    }
+
+    @PostLoad
+    void postLoad() {
+        // Ensure that all attributes have a ModifiableAmount instance
+        for (PlayerAttribute attribute : PlayerAttribute.values())
+            this.attributes.putIfAbsent(attribute, new ModifiableAmount<>(attribute.getDefaultValue()));
     }
 
     public @Nullable PlayerFilter getCurrentFilter() {
