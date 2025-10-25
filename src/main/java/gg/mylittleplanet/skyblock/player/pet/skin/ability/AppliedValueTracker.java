@@ -6,5 +6,5 @@ import java.util.List;
 import java.util.Map;
 
 public interface AppliedValueTracker<T extends PetSkinAbility, V> {
-    @NotNull Map<@NotNull T, @NotNull List<V>> getAppliedValues();
+    @NotNull Map<@NotNull T, @NotNull V> getAppliedValues();
 }
