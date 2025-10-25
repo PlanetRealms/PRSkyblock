@@ -20,9 +20,12 @@ public class DoubleOreAbilityHandler extends PetSkinAbilityHandler<DoubleOreAbil
         final Player player = event.getPlayer();
 
         final BlockBreakEvent newEvent = new BlockBreakEvent(block, player);
-        if (!newEvent.callEvent()) return; // call it again to get double break events
-
+        final boolean result = newEvent.callEvent();
         block.removeMetadata("blockbreakevent-ignore", INSTANCE);
+
+        if (!result) return;
+
+
         block.getDrops(player.getInventory().getItemInMainHand(), player).forEach(itemStack ->
                 block.getWorld().dropItemNaturally(block.getLocation(), itemStack)
         );
