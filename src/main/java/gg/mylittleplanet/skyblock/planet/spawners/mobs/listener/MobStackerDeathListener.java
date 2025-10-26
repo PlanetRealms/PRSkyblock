@@ -1,12 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.spawners.mobs.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.loot.nms.MobDrops;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
@@ -14,24 +16,14 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropT
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
-import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.craftbukkit.damage.CraftDamageType;
-import org.bukkit.craftbukkit.entity.CraftEntity;
-import org.bukkit.craftbukkit.entity.CraftLivingEntity;
-import org.bukkit.craftbukkit.inventory.CraftItemStack;
-import org.bukkit.craftbukkit.util.CraftLocation;
-import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
-import org.bukkit.entity.*;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ExperienceOrb;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -112,9 +104,33 @@ public class MobStackerDeathListener implements Listener {
         final int expToDrop = event.getDroppedExp() * mobsToDrop;
 
         for (int i = 0; i < mobsToDrop; i++) {
-            // we need to use this NMS garbage because otherwise the drops will be the same every time,
-            // but we want to simulate multiple mob deaths with random drops
-            drops.addAll(this.getMobDrops(entity, event.getDamageSource()));
+            // FIXME need to move this to normal kill event as well
+            //   SO CREATE SOMETHING MORE UNIVERSAL FOR THIS!
+            // FIXME will need to do the same logic for fortune for blocks too
+            int savedLootingLevel = -1;
+            if (possibleMlpKiller != null) {
+                final int lootingLevel = possibleMlpKiller.getAttributes().get(PlayerAttribute.ADDITIONAL_LOOTING).getFinalAmount().intValue();
+                if (lootingLevel > 0) {
+                    final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
+                    final int currentLevel = weapon.getEnchantmentLevel(Enchantment.LOOTING);
+                    weapon.editMeta(meta ->
+                        meta.addEnchant(Enchantment.LOOTING, currentLevel + lootingLevel, true)
+                    );
+                    savedLootingLevel = currentLevel;
+                }
+            }
+            drops.addAll(MobDrops.getMobDrops(entity, event.getDamageSource()));
+            if (savedLootingLevel != -1) {
+                final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
+                final int finalSavedLootingLevel = savedLootingLevel;
+                weapon.editMeta(meta -> {
+                    if (finalSavedLootingLevel == 0) {
+                        meta.removeEnchant(Enchantment.LOOTING);
+                    } else {
+                        meta.addEnchant(Enchantment.LOOTING, finalSavedLootingLevel, true);
+                    }
+                });
+            }
         }
 
         boolean dropsHandled = false;
@@ -164,58 +180,4 @@ public class MobStackerDeathListener implements Listener {
         event.setCancelled(true);
     }
 
-    private List<ItemStack> getMobDrops(LivingEntity bukkitEntity, DamageSource bukkitDamageSource) {
-        final net.minecraft.world.damagesource.DamageSource damageSource = this.buildFromBukkit(
-                bukkitDamageSource.getDamageType(),
-                bukkitDamageSource.getCausingEntity(),
-                bukkitDamageSource.getDirectEntity(),
-                bukkitDamageSource.getDamageLocation()
-        );
-        final net.minecraft.world.entity.LivingEntity entity = ((CraftLivingEntity) bukkitEntity).getHandle();
-        final ServerLevel level = (ServerLevel) entity.level();
-
-        final List<ItemStack> drops = new ArrayList<>();
-
-        final Optional<ResourceKey<LootTable>> lootTable = entity.getLootTable();
-        if (lootTable.isPresent()) {
-            final LootTable lootTable1 = level.getServer().reloadableRegistries().getLootTable(lootTable.get());
-            LootParams.Builder builder = new LootParams.Builder(level)
-                    .withParameter(LootContextParams.THIS_ENTITY, entity)
-                    .withParameter(LootContextParams.ORIGIN, entity.position())
-                    .withParameter(LootContextParams.DAMAGE_SOURCE, damageSource)
-                    .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity())
-                    .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
-
-            final boolean playerKill = entity.getLastHurtByPlayerTime() > 0;
-            if (playerKill && entity.lastHurtByPlayer != null) {
-                builder = builder
-                        .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, entity.lastHurtByPlayer)
-                        .withLuck(entity.lastHurtByPlayer.getLuck());
-            }
-
-            final LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
-            lootTable1.getRandomItems(
-                    lootParams,
-                    entity.getLootTableSeed(),
-                    stack -> drops.add(CraftItemStack.asBukkitCopy(stack))
-            );
-        }
-
-        return drops;
-
-    }
-
-    public net.minecraft.world.damagesource.DamageSource buildFromBukkit(org.bukkit.damage.DamageType damageType, Entity causingEntity, Entity directEntity, Location damageLocation) {
-        final Holder<net.minecraft.world.damagesource.DamageType> holderDamageType = CraftDamageType.bukkitToMinecraftHolder(damageType);
-        net.minecraft.world.entity.Entity nmsCausingEntity = null;
-        if (causingEntity instanceof CraftEntity craftCausingEntity)
-            nmsCausingEntity = craftCausingEntity.getHandle();
-
-        net.minecraft.world.entity.Entity nmsDirectEntity = null;
-        if (directEntity instanceof CraftEntity craftDirectEntity)
-            nmsDirectEntity = craftDirectEntity.getHandle();
-
-        final Vec3 sourcePos = damageLocation == null ? null : CraftLocation.toVec3D(damageLocation);
-        return new net.minecraft.world.damagesource.DamageSource(holderDamageType, nmsDirectEntity, nmsCausingEntity, sourcePos);
-    }
 }

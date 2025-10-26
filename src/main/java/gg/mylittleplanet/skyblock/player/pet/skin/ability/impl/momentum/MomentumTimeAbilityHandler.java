@@ -14,7 +14,7 @@ public class MomentumTimeAbilityHandler extends PetSkinAbilityHandler<MomentumTi
         final MomentumData momentumData = mlpPlayer.getMomentumData();
 
         final TemporaryMomentumBooster booster = momentumData.createTemporaryBooster(ability.getMultiplier());
-        context.getAppliedValues().put(ability, booster);
+        context.trackAppliedValue(ability, booster);
     }
 
     @Override
@@ -22,11 +22,9 @@ public class MomentumTimeAbilityHandler extends PetSkinAbilityHandler<MomentumTi
         final MLPPlayer mlpPlayer = context.getPetInstance().getPlayer();
         final MomentumData momentumData = mlpPlayer.getMomentumData();
 
-        final var appliedBoosters = context.getAppliedValues();
-        if (!appliedBoosters.containsKey(ability)) return;
-
-        final var appliedBooster = appliedBoosters.get(ability);
+        final var appliedBooster = context.getAppliedValue(ability);
         momentumData.removeTemporaryBooster(appliedBooster.boosterId());
+        context.unTrackAppliedValue(ability);
     }
 
     @Override

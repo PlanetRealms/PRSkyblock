@@ -31,7 +31,7 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
         );
 
         attributeInstance.addModifier(modifier);
-        context.getAppliedValues().put(ability, modifier);
+        context.trackAppliedValue(ability, modifier);
     }
 
     @Override
@@ -40,12 +40,10 @@ public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbil
         final Player player = mlpPlayer.getOnlinePlayer();
         final var attributeInstance = player.getAttribute(ability.getAttribute());
 
-        final var appliedModifiers = context.getAppliedValues();
-        final var modifier = appliedModifiers.get(ability);
-        if (modifier == null) return;
+        final var modifier = context.getAppliedValue(ability);
 
         attributeInstance.removeModifier(modifier);
-        appliedModifiers.remove(ability);
+        context.unTrackAppliedValue(ability);
     }
 
     @Override

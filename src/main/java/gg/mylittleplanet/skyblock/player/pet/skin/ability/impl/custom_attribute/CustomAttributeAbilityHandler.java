@@ -6,6 +6,8 @@ import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.player.pet.skin.ability.item.FakeItemPetSkinBonusApplier.SOURCE;
+
 public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomAttributeAbility, CustomAttributeAbilityContext> {
 
     @Override
@@ -16,25 +18,23 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
         final var operation = ability.getOperation();
         final var abilityAmount = ability.getAmount();
 
-        switch (operation) {
-            case ADD_NUMBER -> amount.addAdditionalAmount(abilityAmount);
-            case ADD_MULTIPLIER -> amount.addMultiplier(abilityAmount);
-        }
+        final var modifier = switch (operation) {
+            case ADD_NUMBER -> amount.addFlatAmount(SOURCE, abilityAmount);
+            case ADD_MULTIPLIER -> amount.addMultiplier(SOURCE, abilityAmount);
+        };
+        context.trackAppliedValue(ability, modifier);
     }
 
     @Override
     public void unApply(@NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbilityContext context) {
-        final var appliedValue = ability.getAmount();
+        final var modifier = context.getAppliedValue(ability);
+        if (modifier == null) return;
 
         final MLPPlayer mlpPlayer = context.getPetInstance().getPlayer();
         final var attribute = ability.getAttribute();
-        final var amount = mlpPlayer.getAttributes().get(attribute);
 
-        final var operation = ability.getOperation();
-        switch (operation) {
-            case ADD_NUMBER -> amount.addAdditionalAmount(-appliedValue.doubleValue());
-            case ADD_MULTIPLIER -> amount.removeMultiplier(appliedValue);
-        }
+        mlpPlayer.getAttributes().get(attribute).removeModifier(modifier);
+        context.unTrackAppliedValue(ability);
     }
 
     @Override
