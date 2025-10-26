@@ -85,6 +85,13 @@
           "attribute": "FISH_TIME_MULTIPLIER",
           "operation": "ADD_NUMBER",
           "amount": 1
+        },
+        {
+          "type": "CUSTOM_ATTRIBUTE",
+          "chance": 100,
+          "attribute": "ADDITIONAL_LOOTING",
+          "operation": "ADD_NUMBER",
+          "amount": 100
         }
       ]
     },

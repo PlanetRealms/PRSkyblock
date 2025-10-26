@@ -46,3 +46,22 @@ egg:
       - "<gold><bold>Hatched Egg"
       - "<green>Click to hatch!"
 
+pet:
+  affected-item-bonus-lore:
+    header:
+      - ""
+      - "<white><bold>Pet Bonus"
+    entry:
+      - "<gray>+<value> <stat>"
+    footer:
+      - ""
+
+skin:
+  affected-item-bonus-lore:
+    header:
+      - ""
+      - "<white><bold>Pet Skin Bonus"
+    entry:
+      - "<gray>+<value> <stat>"
+    footer:
+      - ""
