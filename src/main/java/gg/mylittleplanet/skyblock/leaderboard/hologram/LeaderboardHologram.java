@@ -22,11 +22,6 @@ public class LeaderboardHologram extends Hologram {
 
     private double offset = 0.0;
 
-    @Override
-    public @NotNull UUID getId() {
-        return super.getId();
-    }
-
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
         super(INSTANCE.getHoloEasy(), data.locationData().toBukkitLocation());
         this.hologramData = data;
