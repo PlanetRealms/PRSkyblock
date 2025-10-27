@@ -4,6 +4,8 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBag;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
@@ -47,23 +49,6 @@ public class MomentumData {
         this.checkBooster();
     }
 
-    public @NotNull TemporaryMomentumBooster createTemporaryBooster(double multiplier) {
-        final TemporaryMomentumBooster booster = new TemporaryMomentumBooster(UUID.randomUUID(), multiplier);
-        this.temporaryMomentumBoosters.add(booster);
-
-        return booster;
-    }
-
-    public void removeTemporaryBooster(@NotNull UUID boosterId) {
-        this.temporaryMomentumBoosters.removeIf(booster -> booster.boosterId().equals(boosterId));
-    }
-
-    public double getTemporaryBooster() {
-        return 1.0 + this.temporaryMomentumBoosters.stream()
-                .mapToDouble(TemporaryMomentumBooster::multiplier)
-                .sum();
-    }
-
     public boolean hasBooster() {
         return this.momentumBooster != null;
     }
@@ -76,9 +61,11 @@ public class MomentumData {
 
     /**
      * Renew momentum for an action type.
+     * @param player MLPPlayer instance
      * @param actionType Momentum action type
+     * @param info Information about this renewal (eg, block type)
      */
-    public void renewMomentum(@NotNull MomentumActionType actionType, @NotNull String info) {
+    public void renewMomentum(@NotNull MLPPlayer player, @NotNull MomentumActionType actionType, @NotNull String info) {
         if (this.getCurrentActionType() != actionType) {
             this.setCurrentActionType(actionType);
             this.resetMomentumData();
@@ -88,10 +75,11 @@ public class MomentumData {
         this.streakInfo.put(info, this.streakInfo.getOrDefault(info, 0) + 1);
 
         final long currentTimestamp = System.currentTimeMillis();
-        final long timeToAdd = (long) ((currentTimestamp - this.lastTick) * this.getTemporaryBooster());
+        final double multiplier = player.getAttributes().get(PlayerAttribute.MOMENTUM_TIME_MULTIPLIER).getFinalAmount().doubleValue();
+        final long timeToAdd = (long) ((currentTimestamp - this.lastTick) * multiplier);
 
         this.setStreakTime(this.getStreakTime() + timeToAdd);
-        System.out.println(this.getStreakTime() + " STREAK TIME WITH MULTIPLIER " + this.getTemporaryBooster());
+        System.out.println(this.getStreakTime() + " STREAK TIME WITH MULTIPLIER " + multiplier);
         this.setLastTimestamp(currentTimestamp);
         this.checkBooster();
 

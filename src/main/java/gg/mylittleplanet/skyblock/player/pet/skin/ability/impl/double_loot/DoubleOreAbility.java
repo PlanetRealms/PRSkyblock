@@ -5,8 +5,10 @@ import lombok.Getter;
 
 @Getter
 public class DoubleOreAbility extends PetSkinAbility {
+    private final int amount;
 
-    public DoubleOreAbility(float chance) {
+    public DoubleOreAbility(float chance, int amount) {
         super(chance);
+        this.amount = amount;
     }
 }

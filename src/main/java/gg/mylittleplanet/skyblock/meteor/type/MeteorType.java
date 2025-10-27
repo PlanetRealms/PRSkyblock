@@ -24,7 +24,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public record MeteorType(@NotNull String type,
                          int size,
-                         double chance,
+                         double weight,
                          int duration,
                          int minLuckyBlocks,
                          int maxLuckyBlocks,
@@ -34,7 +34,7 @@ public record MeteorType(@NotNull String type,
     public @NotNull RandomCollection<@NotNull Material> randomBlocks() {
         final RandomCollection<Material> randomBlocks = new RandomCollection<>();
         for (Map.Entry<Material, RandomBlockData> entry : this.blocks.entrySet())
-            randomBlocks.add(entry.getValue().chance(), entry.getKey());
+            randomBlocks.add(entry.getValue().weight(), entry.getKey());
 
         return randomBlocks;
     }
@@ -101,5 +101,5 @@ public record MeteorType(@NotNull String type,
         return circleBlocks;
     }
 
-    public record RandomBlockData(double chance, double luckyBlockChance) {}
+    public record RandomBlockData(double weight, double luckyBlockChance) {}
 }

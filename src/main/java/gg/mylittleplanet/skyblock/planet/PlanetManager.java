@@ -132,6 +132,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+        System.out.println("Finding target server: " + targetServer);
         if (targetServer != null) return CompletableFuture.completedFuture(false);
 
         if (!MLPConfig.CAN_HOST_PLANETS.get()) {
@@ -273,6 +274,18 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         logger.info("Shut down planet with ID: " + planetId);
     }
 
+    public void addOnlineMemberToPlanet(@NotNull UUID playerId) {
+        final Set<PlanetData> planetDataList = this.planetDataManager.getLoadedPlanetsInvolvingPlayer(playerId);
+
+        for (PlanetData planetData : planetDataList) {
+            final UUID planetId = planetData.getPlanetId();
+            final PlanetInstance planetInstance = this.get(planetId);
+            if (planetInstance == null) continue;
+
+            planetInstance.getOnlineMembers().add(planetId);
+        }
+    }
+
     /**
      * Shuts down all planets which involve the given player and are no longer in use.
      * Planets are considered no longer in use if there are no online members left except the player in question.
@@ -288,7 +301,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            if (!planetInstance.isPlanetActive(playerId))
+            planetInstance.getOnlineMembers().remove(playerId);
+            if (!planetInstance.isPlanetActive())
                 this.shutdownPlanet(planetInstance);
         }
     }

@@ -10,7 +10,7 @@ public record MomentumBagReward(
         @NotNull String id,
         @NotNull ConfigItemBuilder previewItem,
         @NotNull List<@NotNull String> actions,
-        double chance
+        double weight
 ) {
 
     @Override

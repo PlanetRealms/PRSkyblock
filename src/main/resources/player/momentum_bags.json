@@ -29,7 +29,7 @@
               "MESSAGE:<player>:<green>You have received $500 from this loot bag!",
               "COMMAND:adminplayer money add <player> 500"
             ],
-            "chance": 0.5
+            "weight": 0.5
           },
           {
             "id": "stars",
@@ -44,7 +44,7 @@
               "MESSAGE:<player>:<green>You have received 50 Stars from this loot bag!",
               "COMMAND:adminplayer stars add <player> 500"
             ],
-            "chance": 0.1
+            "weight": 0.1
           },
           {
             "id": "xp",
@@ -59,7 +59,7 @@
               "MESSAGE:<player>:<green>You have received $500 from this loot bag!",
               "COMMAND:adminplayer exp add <player> 500"
             ],
-            "chance": 0.25
+            "weight": 0.25
           }
         ]
       }

@@ -46,7 +46,7 @@ public class MeteorMineListener implements Listener {
 
         if (meteor.getLuckyBlocksLeft() <= 0) return;
 
-        final double luckyChance = meteor.getMeteorType().blocks().get(block.getType()).luckyBlockChance();
+        final double luckyChance = meteor.getMeteorType().blocks().get(block.getType()).luckyBlockChance() / 100;
         if (Math.random() > luckyChance) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {

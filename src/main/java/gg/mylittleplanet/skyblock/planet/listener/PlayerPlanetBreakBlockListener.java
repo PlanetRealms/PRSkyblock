@@ -79,7 +79,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                 new BlocksBrokenContext(points, 1, mlpPlayer, material)
         );
         if (points > 0)
-            momentumData.renewMomentum(MomentumActionType.MINING, material.name());
+            momentumData.renewMomentum(mlpPlayer, MomentumActionType.MINING, material.name());
 
         final double cropPoints = this.skillManager.get(PlanetSkillType.FARMING)
                 .getPointsFromSubtype(material.name());
@@ -92,7 +92,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         );
 
         if (cropPoints > 0)
-            momentumData.renewMomentum(MomentumActionType.FARMING, material.name());
+            momentumData.renewMomentum(mlpPlayer, MomentumActionType.FARMING, material.name());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)

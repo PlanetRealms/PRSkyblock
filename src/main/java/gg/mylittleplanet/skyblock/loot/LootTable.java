@@ -14,6 +14,6 @@ public record LootTable(@NotNull String id,
                      @NotNull Set<@NotNull LootReward> rewards) {
         this(id, rewards, new RandomCollection<>());
 
-        rewards.forEach(reward -> this.weightedTable.add(reward.chance(), reward));
+        rewards.forEach(reward -> this.weightedTable.add(reward.weight(), reward));
     }
 }

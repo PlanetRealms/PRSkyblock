@@ -19,27 +19,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -58,27 +58,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -97,27 +97,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -136,27 +136,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -175,27 +175,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -214,27 +214,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -253,27 +253,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -292,27 +292,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -331,27 +331,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }
@@ -370,27 +370,27 @@
       },
       "levels": {
         "0": {
-          "xp": 0,
+          "points": 0,
           "actions": []
         },
         "1": {
-          "xp": 25,
+          "points": 25,
           "actions": []
         },
         "2": {
-          "xp": 50,
+          "points": 50,
           "actions": []
         },
         "3": {
-          "xp": 75,
+          "points": 75,
           "actions": []
         },
         "4": {
-          "xp": 100,
+          "points": 100,
           "actions": []
         },
         "5": {
-          "xp": 125,
+          "points": 125,
           "actions": []
         }
       }

@@ -8,7 +8,6 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_attribute.CustomAttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
@@ -54,12 +53,11 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
 
                 yield new PotionAbility(chance, effectType, amplifier);
             }
-            case "MOMENTUM_TIME" -> {
-                final float multiplier = jsonObject.get("multiplier").getAsFloat();
+            case "DOUBLE_ORE" -> {
+                final int amount = jsonObject.get("amount").getAsInt();
 
-                yield new MomentumTimeAbility(chance, multiplier);
+                yield new DoubleOreAbility(chance, amount);
             }
-            case "DOUBLE_ORE" -> new DoubleOreAbility(chance);
             case "GRID_MINE" -> {
                 final int width = jsonObject.get("width").getAsInt();
                 final int height = jsonObject.get("height").getAsInt();

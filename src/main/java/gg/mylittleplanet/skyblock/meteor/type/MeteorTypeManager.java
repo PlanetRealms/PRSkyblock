@@ -38,7 +38,7 @@ public class MeteorTypeManager extends SavingDataMapManager<String, MeteorType> 
         final MeteorType[] meteorTypes = (MeteorType[]) object;
         Arrays.stream(meteorTypes).forEach(meteorType -> {
             this.add(meteorType.type(), meteorType);
-            this.randomMeteors.add(meteorType.chance(), meteorType);
+            this.randomMeteors.add(meteorType.weight(), meteorType);
         });
     }
 }

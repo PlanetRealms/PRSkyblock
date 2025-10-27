@@ -10,6 +10,7 @@ import org.holoeasy.hologram.Hologram;
 import org.holoeasy.line.Line;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.UUID;
 import java.util.function.Function;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -20,6 +21,11 @@ public class LeaderboardHologram extends Hologram {
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     private double offset = 0.0;
+
+    @Override
+    public @NotNull UUID getId() {
+        return super.getId();
+    }
 
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
         super(INSTANCE.getHoloEasy(), data.locationData().toBukkitLocation());

@@ -55,6 +55,7 @@ public class PlayerTeleportManager {
                 return CompletableFuture.completedFuture(false);
             }
 
+            System.out.println("Checking if planet is here");
             if (planetManager.has(planetId)) {
                 // planet is loaded here
                 player.teleportAsync(locationData.toBukkitLocation());

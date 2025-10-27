@@ -18,12 +18,12 @@ public record MomentumBagTier(int itemsToGive,
         this(itemsToGive, new HashMap<>(), new RandomCollection<>());
 
         final double sum = rewards.stream()
-                .mapToDouble(MomentumBagReward::chance)
+                .mapToDouble(MomentumBagReward::weight)
                 .sum();
 
         for (MomentumBagReward reward : rewards) {
-            this.rewards.put(reward, (reward.chance() / sum) * 100);
-            this.randomCollection.add(reward.chance(), reward);
+            this.rewards.put(reward, (reward.weight() / sum) * 100);
+            this.randomCollection.add(reward.weight(), reward);
         }
     }
 }

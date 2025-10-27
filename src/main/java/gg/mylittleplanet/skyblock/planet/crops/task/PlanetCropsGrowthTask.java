@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.planet.crops.CropManager;
 import gg.mylittleplanet.skyblock.planet.crops.CustomCrop;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCropGrowEvent;
+import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -20,6 +21,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetCropsGrowthTask extends AbstractTask {
     public static final String TASK_ID = "crops_growth";
@@ -54,10 +57,18 @@ public class PlanetCropsGrowthTask extends AbstractTask {
                 .filter(crop -> crop.getAge() < crop.getMaximumAge())
                 .collect(Collectors.toSet());
 
+        final double booster = this.planetInstance.getWorldInstance()
+                .getBukkitWorld()
+                .getPlayers()
+                .stream()
+                .map(player -> INSTANCE.getPlayerManager().getFromCache(player.getUniqueId()))
+                .mapToDouble(player -> player.getAttributes().get(PlayerAttribute.CROP_TIME_BONUS).getFinalAmount().doubleValue())
+                .sum();
+
         for (CustomCrop entry : crops) {
             final CropData cropData = planetData.getPlanetConfig().crops().get(entry.getType());
             final float chance = cropData.growthChance() / 100;
-            final float finalChance = chance * (growthMultiplier + 1);
+            final double finalChance = chance * (growthMultiplier + 1) * (booster + 1);
 
             if (Math.random() <= finalChance && new PlanetCropGrowEvent(this.planetInstance, entry).callEvent())
                 entry.setAge(entry.getAge() + 1);
