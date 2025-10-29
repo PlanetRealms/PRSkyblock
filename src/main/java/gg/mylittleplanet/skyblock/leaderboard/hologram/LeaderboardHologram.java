@@ -10,6 +10,7 @@ import org.holoeasy.hologram.Hologram;
 import org.holoeasy.line.Line;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.UUID;
 import java.util.function.Function;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;

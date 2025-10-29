@@ -35,7 +35,8 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                 "BROADCAST", new BroadcastAction(),
                 "PLANET_BANK_MODIFY", new PlanetBankModifyAction(),
                 "CLOSE_INVENTORY", new CloseInventoryAction(),
-                "OPEN_GUI", new OpenGUIAction()
+                "OPEN_GUI", new OpenGUIAction(),
+                "PLAYER_COMMAND", new PlayerCommandAction()
         )));
     }
 

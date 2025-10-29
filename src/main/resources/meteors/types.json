@@ -2,23 +2,23 @@
   {
     "type": "example",
     "size": 3,
-    "chance": 50,
+    "weight": 50,
     "duration": 30,
     "minLuckyBlocks": 10,
     "maxLuckyBlocks": 15,
     "spawnMessage": "<green>A meteor has spawned at X: <x> Z: <z> in the nether!",
     "blocks": {
       "MAGMA_BLOCK": {
-        "chance": 10,
-        "luckyBlockChance": 0.1
+        "weight": 10,
+        "luckyBlockChance": 10
       },
       "NETHERRACK": {
-        "chance": 10,
-        "luckyBlockChance": 0.1
+        "weight": 10,
+        "luckyBlockChance": 10
       },
       "OBSIDIAN": {
-        "chance": 5,
-        "luckyBlockChance": 0.9
+        "weight": 5,
+        "luckyBlockChance": 90
       }
     }
   }

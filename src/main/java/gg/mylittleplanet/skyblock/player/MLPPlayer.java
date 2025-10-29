@@ -2,15 +2,12 @@ package gg.mylittleplanet.skyblock.player;
 
 import com.google.common.collect.Sets;
 import gg.mylittleplanet.commons.modifier.ModifiableAmount;
-import gg.mylittleplanet.morphia.annotations.PostLoad;
+import gg.mylittleplanet.morphia.annotations.*;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
 import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.morphia.annotations.Entity;
-import gg.mylittleplanet.morphia.annotations.Id;
-import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.booster.Booster;
@@ -95,7 +92,7 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
     private int currentItemFilter;
     private @Nullable PlayerDeath lastDeathData = null;
-    private transient final @NotNull ConcurrentHashMap<@NotNull PlayerAttribute, @NotNull ModifiableAmount<?>> attributes = new ConcurrentHashMap<>();
+    private @Transient final @NotNull ConcurrentHashMap<@NotNull PlayerAttribute, @NotNull ModifiableAmount<?>> attributes = new ConcurrentHashMap<>();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -109,6 +106,7 @@ public class MLPPlayer {
 
     @PostLoad
     void postLoad() {
+        System.out.println("Attributes loaded!");
         // Ensure that all attributes have a ModifiableAmount instance
         for (PlayerAttribute attribute : PlayerAttribute.values())
             this.attributes.putIfAbsent(attribute, new ModifiableAmount<>(attribute.getDefaultValue()));

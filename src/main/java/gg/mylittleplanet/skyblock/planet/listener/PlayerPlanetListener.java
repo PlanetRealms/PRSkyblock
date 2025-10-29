@@ -41,8 +41,6 @@ public class PlayerPlanetListener implements Listener {
             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
             new PlayerPlanetLeaveEvent(planet, mlpPlayer, player.getLocation().clone()).callEvent();
         }
-
-        planetManager.shutdownPlanetsForPlayer(player.getUniqueId());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

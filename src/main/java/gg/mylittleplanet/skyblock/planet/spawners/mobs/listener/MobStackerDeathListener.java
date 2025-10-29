@@ -37,7 +37,6 @@ import java.util.Optional;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME even if I kill 10 stacked mobs and the stack has 7 it will still keep the one original entity living
 @MLPListener
 public class MobStackerDeathListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -76,28 +75,31 @@ public class MobStackerDeathListener implements Listener {
             if (petInstance != null) {
                 final var context = new KillStackedAbilityContext(petInstance, killEvent);
                 PetSkinAbilities.KILL_STACKED.handle(context);
-                killEvent.setNewStack(Math.max(1, killEvent.getNewStack() - context.getMobsToKill()));
+                killEvent.setNewStack(killEvent.getNewStack() - context.getMobsToKill());
             }
         }
 
         final int oldStack = killEvent.getPreviousStack();
         final int newStack = killEvent.getNewStack();
-        final int mobsToDrop = oldStack - newStack;
+        final int mobsToDrop = oldStack - Math.max(0, newStack);
+        final boolean shouldStack = newStack >= 1;
 
-        final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
-                .filter(nearby -> nearby.getType() == entityType)
-                .map(nearby -> (LivingEntity) nearby)
-                .filter(nearby -> MobStackerManager.getStackedMobs(nearby) > 1)
-                .findAny();
-        if (optionalNearby.isPresent()) {
-            final LivingEntity merge = optionalNearby.get();
-            final int stack = Math.toIntExact(Math.min(
-                    instance.getMaxMobStack(entityType),
-                    MobStackerManager.getStackedMobs(merge) + newStack
-            ));
+        if (shouldStack) {
+            final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
+                    .filter(nearby -> nearby.getType() == entityType)
+                    .map(nearby -> (LivingEntity) nearby)
+                    .filter(nearby -> MobStackerManager.getStackedMobs(nearby) > 1)
+                    .findAny();
+            if (optionalNearby.isPresent()) {
+                final LivingEntity merge = optionalNearby.get();
+                final int stack = Math.toIntExact(Math.min(
+                        instance.getMaxMobStack(entityType),
+                        MobStackerManager.getStackedMobs(merge) + newStack
+                ));
 
-            MobStackerManager.setStackedMobs(merge, stack);
-            return;
+                MobStackerManager.setStackedMobs(merge, stack);
+                return;
+            }
         }
 
         final List<ItemStack> drops = new ArrayList<>();
@@ -167,17 +169,19 @@ public class MobStackerDeathListener implements Listener {
         final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
         orb.setExperience(expToDrop);
 
-        MobStackerManager.setStackedMobs(entity, newStack);
+        if (shouldStack) {
+            MobStackerManager.setStackedMobs(entity, newStack);
 
-        if (event.shouldPlayDeathSound())
-            location.getWorld().playSound(
-                    location,
-                    event.getDeathSound(),
-                    event.getDeathSoundVolume(),
-                    event.getDeathSoundPitch()
-            );
+            if (event.shouldPlayDeathSound())
+                location.getWorld().playSound(
+                        location,
+                        event.getDeathSound(),
+                        event.getDeathSoundVolume(),
+                        event.getDeathSoundPitch()
+                );
 
-        event.setCancelled(true);
+            event.setCancelled(true);
+        }
     }
 
 }

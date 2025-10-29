@@ -23,6 +23,7 @@ import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.AccessLevel;
@@ -140,6 +141,21 @@ public class PlanetData {
             if (owner != null)
                 onlineMembers.add(owner);
         }
+        return onlineMembers;
+    }
+
+    public @NotNull Set<@NotNull UUID> getRemoteOnlineMembers(boolean includeOwner) {
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+        final Set<UUID> onlineMembers = new HashSet<>();
+        for (UUID memberId : this.getMembersUUIDs(includeOwner))
+            if (playerManager.isOnline(memberId))
+                onlineMembers.add(memberId);
+
+        if (includeOwner)
+            if (playerManager.isOnline(this.planetId))
+                onlineMembers.add(this.planetId);
+
         return onlineMembers;
     }
 

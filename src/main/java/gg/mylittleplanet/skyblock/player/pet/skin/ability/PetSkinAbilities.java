@@ -12,9 +12,6 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.Doubl
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityHandler;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.momentum.MomentumTimeAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityHandler;
@@ -40,7 +37,6 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetSkinAbilityExecutor<>(new AttributeAbilityHandler());
     public static final PetSkinAbilityExecutor<CustomAttributeAbility, CustomAttributeAbilityContext> CUSTOM_ATTRIBUTE = new PetSkinAbilityExecutor<>(new CustomAttributeAbilityHandler());
     public static final PetSkinAbilityExecutor<PotionAbility, PotionAbilityContext> POTION = new PetSkinAbilityExecutor<>(new PotionAbilityHandler());
-    public static final PetSkinAbilityExecutor<MomentumTimeAbility, MomentumTimeAbilityContext> MOMENTUM_TIME = new PetSkinAbilityExecutor<>(new MomentumTimeAbilityHandler());
     public static final PetSkinAbilityExecutor<DoubleOreAbility, DoubleOreAbilityContext> DOUBLE_ORE = new PetSkinAbilityExecutor<>(new DoubleOreAbilityHandler());
     public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
     public static final PetSkinAbilityExecutor<DropToInvAbility, DropToInvAbilityContext> DROP_TO_INV = new PetSkinAbilityExecutor<>(new DropToInvAbilityHandler());

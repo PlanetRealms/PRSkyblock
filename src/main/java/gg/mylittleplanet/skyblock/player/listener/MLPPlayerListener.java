@@ -4,10 +4,13 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.menu.config.MenuConfig;
+import gg.mylittleplanet.skyblock.menu.gui.MenuGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.PlanetNoRemoteServerException;
+import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -99,7 +102,15 @@ public class MLPPlayerListener implements Listener {
                 final MLPPlayer finalMlpPlayer = mlpPlayer;
                 // FIXME this has issue. When you try to switch to another server while on some planet (game1 to game2)
                 //  it moves you back to game1 to the planet
-                planetLoad.thenAccept(result -> this.teleportToLastLoc(finalMlpPlayer, previousLocation));
+                planetLoad.thenAccept(result -> {
+                    if (result)
+                        // initial load of this planet, so therefore we need to add the player here
+                        // network join event fires too early for the planet to be loaded in time
+                        this.planetManager.get(playerPlanetId).getOnlineMembers().add(playerId);
+
+
+                    this.teleportToLastLoc(finalMlpPlayer, previousLocation);
+                });
 
                 // FIXME MOVE THIS TO PROXY - is called incorrectly anyways
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();
@@ -193,7 +204,11 @@ public class MLPPlayerListener implements Listener {
                 final PlanetData planetData = this.planetDataManager.get(playerId, false);
                 if (planetData == null) {
                     // No planet found, we can execute /planet create.
-                    // FIXME add a GUI here for selecting templates. Need to discuss it.
+                    final MenuConfig menuConfig = INSTANCE.getMenuConfigManager().getOrThrow(PlanetGlobalConfig.PLANET_CREATION_MENU.get());
+                    final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
+
+                    player.teleport(WorldManagerConfig.SPAWN_LOCATION.get());
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
                     return;
                 }
             }

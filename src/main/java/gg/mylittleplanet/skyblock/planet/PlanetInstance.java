@@ -61,6 +61,7 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
+    private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
     private @NotNull BoundingBox regionBox;
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
@@ -99,6 +100,7 @@ public class PlanetInstance {
 
     /**
      * Get the maximum amount of mobs allowed in a single stack.
+     *
      * @param entityType Entity type
      * @return Max mob stack
      */
@@ -160,6 +162,16 @@ public class PlanetInstance {
 
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
         return this.getPlanetData().getOnlineMembers(includeOwner);
+    }
+
+    /**
+     * Gets a set of online members in all servers.
+     *
+     * @param includeOwner whether to include the owner
+     * @return Set of online members
+     */
+    public @NotNull Set<@NotNull UUID> getRemoteOnlineMembers(boolean includeOwner) {
+        return this.getPlanetData().getRemoteOnlineMembers(includeOwner);
     }
 
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
@@ -263,17 +275,6 @@ public class PlanetInstance {
     }
 
     public boolean isPlanetActive() {
-        return !this.getOnlineMembers(true).isEmpty();
-    }
-
-    /**
-     * Checks if the planet is active, excluding a specific player by their UUID.
-     *
-     * @param excludePlayerId The UUID of the player to exclude from the check.
-     * @return true if there are other online members on the planet, false otherwise.
-     */
-    public boolean isPlanetActive(@NotNull UUID excludePlayerId) {
-        return this.getOnlineMembers(true).stream()
-                .anyMatch(player -> !player.getUniqueId().equals(excludePlayerId));
+        return !this.getOnlineMembers().isEmpty() || !this.worldInstance.getBukkitWorld().getPlayers().isEmpty();
     }
 }

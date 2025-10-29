@@ -89,6 +89,7 @@ import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
+import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -145,6 +146,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private RemoteEventBus remoteEventBus;
     private RemoteEventBus proxyEventBus;
     private RemoteListener rabbitListener;
+    private PluginMessageBroker pluginMessageBroker;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
     private PlanetConfigManager planetConfigManager;
@@ -212,6 +214,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.initializeConfigClasses();
         this.serverId = MLPConfig.SERVER_ID.get();
         this.holoEasy = new HoloEasy(this);
+        this.pluginMessageBroker = new PluginMessageBroker(this, "BungeeCord", "BungeeCord");
 
         this.initializeSlimeWorldManager();
         this.initializeMongoDatastore();
