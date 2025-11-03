@@ -11,7 +11,7 @@
         "material": "WHEAT",
         "display": "<yellow><bold>Wheat",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -50,7 +50,7 @@
         "material": "CARROT",
         "display": "<yellow><bold>Wheat",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -89,7 +89,7 @@
         "material": "CACTUS",
         "display": "<yellow><bold>Cactus",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -128,7 +128,7 @@
         "material": "BEETROOT_SEEDS",
         "display": "<yellow><bold>Beetroot",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -167,7 +167,7 @@
         "material": "MELON_SLICE",
         "display": "<yellow><bold>Melon",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -206,7 +206,7 @@
         "material": "PUMPKIN",
         "display": "<yellow><bold>Pumpkin",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -245,7 +245,7 @@
         "material": "POTATO",
         "display": "<yellow><bold>Potato",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -284,7 +284,7 @@
         "material": "COCOA_BEANS",
         "display": "<yellow><bold>Cocoa Beans",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -323,7 +323,7 @@
         "material": "SUGAR_CANE",
         "display": "<yellow><bold>Sugar Cane",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -362,7 +362,7 @@
         "material": "SWEET_BERRIES",
         "display": "<yellow><bold>Sweet Berries",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -401,7 +401,7 @@
         "material": "BAMBOO",
         "display": "<yellow><bold>Bamboo",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -440,7 +440,7 @@
         "material": "NETHER_WART",
         "display": "<yellow><bold>Nether Wart",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"

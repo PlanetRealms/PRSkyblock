@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.spawners.listener;
 
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
-import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
@@ -25,19 +24,15 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.Optional;
-import java.util.Set;
-
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class PlanetSpawnerPlaceListener implements Listener {
-
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlanetSpawnerTypeManager planetSpawnerTypeManager = INSTANCE.getPlanetSpawnerTypeManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void onPlace(BlockPlaceEvent event) {
         final ItemStack itemStack = event.getItemInHand();
         final ItemMeta itemMeta = itemStack.getItemMeta();
@@ -62,15 +57,6 @@ public class PlanetSpawnerPlaceListener implements Listener {
                 planet.getPlanetData(),
                 PlanetMemberSettingImpl.PLACE_AND_BREAK_SPAWNERS
         )) {
-            event.setCancelled(true);
-            return;
-        }
-
-        final Optional<PlanetSpawnerInstance> optionalAgainst = Set.copyOf(planet.getActiveSpawners())
-                .stream()
-                .filter(planetSpawner -> planetSpawner.getLocation().getBlock().equals(event.getBlockAgainst()))
-                .findFirst();
-        if (optionalAgainst.isPresent()) {
             event.setCancelled(true);
             return;
         }

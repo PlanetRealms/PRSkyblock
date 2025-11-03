@@ -11,7 +11,7 @@
         "material": "FEATHER",
         "display": "<yellow><bold>Chicken",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -50,7 +50,7 @@
         "material": "LEATHER",
         "display": "<yellow><bold>Cow",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -89,7 +89,7 @@
         "material": "PORKCHOP",
         "display": "<yellow><bold>Pig",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -128,7 +128,7 @@
         "material": "BONE",
         "display": "<yellow><bold>Skeleton",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -167,7 +167,7 @@
         "material": "SPIDER_EYE",
         "display": "<yellow><bold>Spider",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -206,7 +206,7 @@
         "material": "ROTTEN_FLESH",
         "display": "<yellow><bold>Zombie",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -245,7 +245,7 @@
         "material": "CAVE_SPIDER_SPAWN_EGG",
         "display": "<yellow><bold>Cave Spider",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -284,7 +284,7 @@
         "material": "BLAZE_ROD",
         "display": "<yellow><bold>Blaze",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -323,7 +323,7 @@
         "material": "COAL",
         "display": "<yellow><bold>Wither Skeleton",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -362,7 +362,7 @@
         "material": "BREEZE_ROD",
         "display": "<yellow><bold>Breeze",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -401,7 +401,7 @@
         "material": "PRISMARINE_SHARD",
         "display": "<yellow><bold>Guardian",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -440,7 +440,7 @@
         "material": "GLOW_INK_SAC",
         "display": "<yellow><bold>Glow Squid",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"

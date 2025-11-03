@@ -72,7 +72,6 @@ public class FakeItemPacketHandler {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return item;
 
-        System.out.println("APPLY FAKE DATA TO ITEM: " + item);
         FakeItemStackHandler.applyFakeData(mlpPlayer, copy);
 
         return copy;

@@ -125,7 +125,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return false;
         }
 
-        if (!planet.getRegionBox().contains(block.getX(), block.getY(), block.getZ())) {
+        if (!planet.contains(block)) {
             event.setCancelled(true);
             return false;
         }

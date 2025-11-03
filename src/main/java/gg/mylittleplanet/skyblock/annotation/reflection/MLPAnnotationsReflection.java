@@ -4,10 +4,7 @@ import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.annotation.*;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import lombok.experimental.UtilityClass;
 import org.bukkit.event.Listener;
@@ -81,6 +78,22 @@ public class MLPAnnotationsReflection {
                 else builder.registerTypeAdapter(type, adapter);
             } catch (Exception e) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to register gson adapter annotation: " + clazz.getName(), e);
+            }
+        }
+    }
+
+    public static void registerProxyEvents(@NotNull MLPSkyblock plugin, @NotNull String packageName) {
+        final Reflections reflections = new Reflections(packageName);
+        final Set<Class<?>> adapterClasses = reflections.getTypesAnnotatedWith(MLPProxyEvent.class);
+
+        for (Class<?> clazz : adapterClasses) {
+            try {
+                MLPProxyEvent annotation = clazz.getAnnotation(MLPProxyEvent.class);
+                final String eventId = annotation.value();
+
+                plugin.registerEventConstructor(eventId, clazz);
+            } catch (Exception e) {
+                plugin.getLogger().log(Level.SEVERE, "Failed to register proxy event annotation: " + clazz.getName(), e);
             }
         }
     }

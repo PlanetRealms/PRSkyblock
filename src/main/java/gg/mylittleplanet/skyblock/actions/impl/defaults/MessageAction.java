@@ -17,7 +17,7 @@ public class MessageAction extends CustomAction<ActionContext> {
                              @NotNull String @NotNull [] args,
                              @NotNull Map<@NotNull String, @NotNull String> runtimePlaceholders) {
         final String targetName = args[0];
-        String message = String.join("<newline>", Arrays.copyOfRange(args, 1, args.length));
+        String message = String.join("", Arrays.copyOfRange(args, 1, args.length));
 
         final Player target = Bukkit.getPlayer(targetName);
         if (target == null || !target.isOnline()) return false;

@@ -43,9 +43,7 @@ public class PlayerPlanetInteractListener implements Listener {
         final Location loc = event.getInteractionPoint();
         if (loc == null) return;
 
-        if (!planet.getRegionBox().contains(loc.getX(), loc.getY(), loc.getZ())) {
+        if (!planet.contains(loc))
             event.setCancelled(true);
-            return;
-        }
     }
 }

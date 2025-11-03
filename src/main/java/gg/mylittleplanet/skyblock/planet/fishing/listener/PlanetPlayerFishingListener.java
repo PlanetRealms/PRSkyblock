@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
+import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
 import org.bukkit.Material;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
@@ -75,5 +76,6 @@ public class PlanetPlayerFishingListener implements Listener {
                 PlanetPointsSourceType.FISH_CAUGHT,
                 new FishCaughtContext(points, fish.getAmount(), mlpPlayer, fish.getType())
         );
+        mlpPlayer.getMomentumData().renewMomentum(mlpPlayer, MomentumActionType.FISHING, material.name());
     }
 }

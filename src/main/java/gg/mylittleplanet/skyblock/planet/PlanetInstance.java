@@ -11,10 +11,14 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
@@ -35,6 +39,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -76,6 +81,30 @@ public class PlanetInstance {
         this.regionBox = this.getPlanetData().getUpgrades().getPlanetBoundary();
     }
 
+    /**
+     * Checks whether this vector is contained in the planet region box.
+     * This accounts for minimum and maximum bounds as exclusive.
+     * @param vector Vector to check
+     * @return Whether this vector is contained or not
+     */
+    public boolean contains(@NotNull Vector vector) {
+        final double x = vector.getX();
+        final double y = vector.getY();
+        final double z = vector.getZ();
+
+        return x > this.regionBox.getMinX() && x < this.regionBox.getMaxX()
+                && y > this.regionBox.getMinY() && y < this.regionBox.getMaxY()
+                && z > this.regionBox.getMinZ() && z < this.regionBox.getMaxZ();
+    }
+
+    public boolean contains(@NotNull Location location) {
+        return this.contains(location.toVector());
+    }
+
+    public boolean contains(@NotNull Block block) {
+        return this.contains(new Vector(block.getX(), block.getY(), block.getZ()));
+    }
+
     public void onLoad() {
         final PlanetData planetData = this.getPlanetData();
 
@@ -96,6 +125,10 @@ public class PlanetInstance {
         this.planetScheduler.cancelAllTasks();
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
+
+        new PlanetShutdownEvent(this).callEvent();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
     }
 
     /**

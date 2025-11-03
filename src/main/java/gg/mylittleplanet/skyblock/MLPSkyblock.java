@@ -72,8 +72,8 @@ import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.proxy.event.ProxyPlayerNetworkJoinEvent;
-import gg.mylittleplanet.skyblock.proxy.event.ProxyPlayerNetworkQuitEvent;
+import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.server.ProxyServerShutdownEvent;
+import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.server.ProxyServerStartupEvent;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
@@ -240,6 +240,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
                     final RemoteServerData remoteServerData = RemoteServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
+                    proxyEventBus.post(new ProxyServerStartupEvent(remoteServerData));
                 }))
         ).exceptionally(throwable -> {
             ErrorLog.unexpectedError("Failed to initialize message queue", throwable);
@@ -268,11 +269,12 @@ public final class MLPSkyblock extends JavaPlugin {
                 player.getSpawnedPet().removeMob();
         });
 
-        remoteEventBus.post(new RemoteServerStopEvent(
-                Bukkit.getOnlinePlayers().stream()
-                        .map(Entity::getUniqueId)
-                        .collect(Collectors.toSet())
-        ));
+        final Set<UUID> players = Bukkit.getOnlinePlayers().stream()
+                .map(Entity::getUniqueId)
+                .collect(Collectors.toSet());
+
+        remoteEventBus.post(new RemoteServerStopEvent(players));
+        proxyEventBus.post(new ProxyServerShutdownEvent(players));
 
         try {
             rabbitManager.shutdown();
@@ -416,13 +418,11 @@ public final class MLPSkyblock extends JavaPlugin {
 
             this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
 
-            // maybe add an annotation?
-            this.registerEventConstructor("player_network_join", ProxyPlayerNetworkJoinEvent.class);
-            this.registerEventConstructor("player_network_quit", ProxyPlayerNetworkQuitEvent.class);
+            MLPAnnotationsReflection.registerProxyEvents(this, this.getClass().getPackageName());
 
             try {
                 this.registerQueue(serverId + ".events", RabbitMQ.EVENTS_EXCHANGE.get());
-                this.registerQueue(serverId + ".proxy_events", RabbitMQ.PROXY_EVENTS_EXCHANGE.get());
+                this.registerQueue(serverId + ".backend_events", RabbitMQ.PROXY_EVENTS_EXCHANGE.get());
 
                 future.complete(null);
             } catch (IOException e) {
@@ -434,7 +434,7 @@ public final class MLPSkyblock extends JavaPlugin {
         return future;
     }
 
-    private void registerEventConstructor(String eventId, Type type) {
+    public void registerEventConstructor(String eventId, Type type) {
         this.rabbitListener.registerEventConstructor(eventId, data ->
                 this.gson.fromJson(data, type)
         );
