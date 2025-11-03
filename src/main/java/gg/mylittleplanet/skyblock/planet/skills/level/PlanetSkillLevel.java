@@ -4,6 +4,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public record PlanetSkillLevel(int xp,
+public record PlanetSkillLevel(int amount,
                                @NotNull List<@NotNull String> actions) {
 }

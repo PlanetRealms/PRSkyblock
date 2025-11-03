@@ -10,7 +10,7 @@
         "material": "RAW_COD",
         "display": "<yellow><bold>Cod",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -49,7 +49,7 @@
         "material": "RAW_SALMON",
         "display": "<yellow><bold>Salmon",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"

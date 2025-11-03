@@ -20,17 +20,18 @@ public class FlySpeedCommand extends UsageCommandTree {
         super("flyspeed");
 
         this.withPermission("mlp.command.flyspeed")
-                .executesPlayer((sender, args) -> {
-                    final int speed = args.getByClass(0, Integer.class);
-                    final float flySpeed = getRealFlySpeed(speed);
-                    sender.setFlySpeed(flySpeed);
+                .then(new IntegerArgument("speed", 1, 10)
+                        .executesPlayer((sender, args) -> {
+                            final int speed = args.getByClass(0, Integer.class);
+                            final float flySpeed = getRealFlySpeed(speed);
+                            sender.setFlySpeed(flySpeed);
 
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_FLYSPEED_SET.get(),
-                            Placeholder.parsed("speed", String.valueOf(speed))
-                    ));
-                    sounds.get("player-flyspeed-set").play(sender);
-                })
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_FLYSPEED_SET.get(),
+                                    Placeholder.parsed("speed", String.valueOf(speed))
+                            ));
+                            sounds.get("player-flyspeed-set").play(sender);
+                        }))
                 .thenNestedWithUsage(
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")

@@ -11,7 +11,7 @@
         "material": "COBBLESTONE",
         "display": "<yellow><bold>Cobblestone",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -50,7 +50,7 @@
         "material": "COAL",
         "display": "<yellow><bold>Coal",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -89,7 +89,7 @@
         "material": "IRON_INGOT",
         "display": "<yellow><bold>Iron",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -128,7 +128,7 @@
         "material": "COPPER_INGOT",
         "display": "<yellow><bold>Copper",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -167,7 +167,7 @@
         "material": "GOLD_INGOT",
         "display": "<yellow><bold>Golden Ingot",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -206,7 +206,7 @@
         "material": "REDSTONE",
         "display": "<yellow><bold>Redstone",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -245,7 +245,7 @@
         "material": "LAPIS_LAZULI",
         "display": "<yellow><bold>Lapis",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -284,7 +284,7 @@
         "material": "DIAMOND",
         "display": "<yellow><bold>Diamond",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -323,7 +323,7 @@
         "material": "QUARTZ",
         "display": "<yellow><bold>Quartz",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"
@@ -362,7 +362,7 @@
         "material": "EMERALD",
         "display": "<yellow><bold>Emerald",
         "lore": [
-          "<gray>Points: <points>/<next_points> (<count>)",
+          "<gray>Collected: <count>/<next_amount> (<points> Points)",
           "<gray>Level: <level>",
           "",
           "<gray><bar>"

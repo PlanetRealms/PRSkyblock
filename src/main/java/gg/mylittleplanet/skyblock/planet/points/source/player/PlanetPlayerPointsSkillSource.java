@@ -57,17 +57,17 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
 
     protected void handleLevelUp(@NotNull PlanetData data, @NotNull C context) {
         final K key = this.getKeyFromContext(context);
-        final double points = context.getPoints();
+        final int amount = context.getCount();
 
         final PlanetSkillLevelManager levelManager = this.getSkillLevelManager(key);
         if (levelManager == null) return;
 
         final PlayerPointStats stats = this.statsMap.getOrDefault(key, PlayerPointStats.EMPTY);
-        final double previous = stats.getPoints();
+        final int previous = stats.getCount();
         final int previousLevel = levelManager.getLevel(previous).level();
 
-        final double newXp = previous + points;
-        final int newLevel = levelManager.getLevel(newXp).level();
+        final int newAmount = previous + amount;
+        final int newLevel = levelManager.getLevel(newAmount).level();
 
         this.tryLevelUp(
                 data,

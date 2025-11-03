@@ -1,9 +1,9 @@
-package gg.mylittleplanet.skyblock.proxy.listener;
+package gg.mylittleplanet.skyblock.proxy.backend_bound.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.proxy.event.ProxyPlayerNetworkQuitEvent;
+import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkQuitEvent;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;

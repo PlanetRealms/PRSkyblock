@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -102,7 +103,12 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             // FIXME and should properly shutdown the planet first
 
                                             playerManager.remove(targetId);
-                                            planetManager.remove(targetId);
+                                            final PlanetInstance instance = planetManager.getAndRemove(targetId);
+                                            if (instance != null) {
+                                                instance.shutdown();
+                                                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx3 -> Bukkit.unloadWorld(instance.getWorldInstance().getName(), false)));
+                                            }
+
                                             planetDataManager.remove(targetId);
                                             planetInvitesManager.getInvitesForSender(targetId).forEach(invite ->
                                                     planetInvitesManager.removeValue(invite.getPlanetId(), invite)
@@ -119,6 +125,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                                 slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
                                             } catch (IOException | UnknownWorldException e) {
                                                 sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
+                                                e.printStackTrace();
                                             }
 
                                             sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));

@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberRemoveEvent;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
@@ -76,6 +77,8 @@ public class PlanetCmdUtils {
     ) {
         planetData.getMembers().keySet().removeIf(member -> member.equals(playerId));
         PLANET_DATA_MANAGER.saveValue(planetData);
+
+        new PlanetMemberRemoveEvent(planetData, playerId).callEvent();
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         // the planet data has changed, we need to notify other servers about it

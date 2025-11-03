@@ -20,17 +20,18 @@ public class WalkSpeedCommand extends UsageCommandTree {
         super("walkspeed");
 
         this.withPermission("mlp.command.walkspeed")
-                .executesPlayer((sender, args) -> {
-                    final int speed = args.getByClass(0, Integer.class);
-                    final float walkSpeed = getRealWalkSpeed(speed);
-                    sender.setWalkSpeed(walkSpeed);
+                .then(new IntegerArgument("speed", 1, 10)
+                        .executesPlayer((sender, args) -> {
+                            final int speed = args.getByClass(0, Integer.class);
+                            final float walkSpeed = getRealWalkSpeed(speed);
+                            sender.setWalkSpeed(walkSpeed);
 
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_WALKSPEED_SET.get(),
-                            Placeholder.parsed("speed", String.valueOf(speed))
-                    ));
-                    sounds.get("player-walkspeed-set").play(sender);
-                })
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_WALKSPEED_SET.get(),
+                                    Placeholder.parsed("speed", String.valueOf(speed))
+                            ));
+                            sounds.get("player-walkspeed-set").play(sender);
+                        }))
                 .thenNestedWithUsage(
                         new IntegerArgument("speed", 1, 10),
                         new PlayerArgument("player")

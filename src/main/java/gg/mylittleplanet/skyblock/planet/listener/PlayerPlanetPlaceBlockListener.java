@@ -54,8 +54,10 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
         if (planet == null) return;
 
-        if (!this.passBlockPlace(player, block))
+        if (!this.passBlockPlace(player, block)) {
+            event.setCancelled(true);
             return;
+        }
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
@@ -81,19 +83,13 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return false;
         }
 
-        if (!planet.getRegionBox().contains(block.getX(), block.getY(), block.getZ())) {
-            return false;
-        }
+        if (!planet.contains(block)) return false;
 
         final PlanetData planetData = planet.getPlanetData();
-        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+        return PlanetMemberPermissionCheck.passPermissionCheck(
                 player,
                 planetData,
                 PlanetMemberSettingImpl.PLACE_BLOCKS
-        )) {
-            return false;
-        }
-
-        return true;
+        );
     }
 }

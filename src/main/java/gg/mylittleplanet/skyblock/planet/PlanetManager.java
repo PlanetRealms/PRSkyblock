@@ -5,16 +5,13 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetLockedException;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
-import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
@@ -254,9 +251,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     public void shutdownPlanet(@NotNull PlanetInstance planetInstance) {
         final UUID planetId = planetInstance.getPlanetId();
         planetInstance.shutdown();
-        new PlanetShutdownEvent(planetInstance).callEvent();
-        final RemoteEventBus remoteEventBus = plugin.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(planetInstance)));
 
         final PlanetData planetData = planetInstance.getPlanetData();
         planetData.setLockedBy(null);

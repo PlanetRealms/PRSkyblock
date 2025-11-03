@@ -27,7 +27,7 @@ public class PlanetFireSpreadListener implements Listener {
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(blockWorld.getName());
         if (planet == null) return;
 
-        if (!planet.getRegionBox().contains(block.getX(), block.getY(), block.getZ())
+        if (!planet.contains(block)
                 || Objects.equals(planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.FIRE_SPREAD).getValue(), false)
         )
             event.setCancelled(true);

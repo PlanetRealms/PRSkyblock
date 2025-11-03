@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberAddEvent;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
@@ -254,6 +255,9 @@ public class PlanetJoinCmdExecutor implements PlayerCommandExecutor {
                 planetId,
                 true
         );
+
+        // call this event locally
+        new PlanetMemberAddEvent(planetData, invite.getRecipientId()).callEvent();
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches

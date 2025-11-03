@@ -25,12 +25,12 @@ public class PlanetSkillSubtypeConfigAdapter implements JsonDeserializer<PlanetS
                 for (Map.Entry<String, JsonElement> element : object.get("levels").getAsJsonObject().entrySet()) {
                     final JsonObject levelObject = element.getValue().getAsJsonObject();
 
-                    final int xp = levelObject.get("points").getAsInt();
+                    final int amount = levelObject.get("points").getAsInt();
                     final List<String> actions = levelObject.getAsJsonArray("actions").asList().stream()
                             .map(JsonElement::getAsString)
                             .toList();
 
-                    this.add(Integer.parseInt(element.getKey()), new PlanetSkillLevel(xp, actions));
+                    this.add(Integer.parseInt(element.getKey()), new PlanetSkillLevel(amount, actions));
                 }
             }
         };

@@ -25,16 +25,8 @@ public class FakeItemStackHandler {
     private static final Map<String, FakeItemMetaApplier> META_APPLIERS = new ConcurrentHashMap<>();
 
     static {
-        registerItemApplier("worth", new FakeItemWorthApplier()
-                .andThen((mlpPlayer, itemStack) ->
-                        System.out.println("Applied worth applier to item: " + itemStack)
-                )
-        );
-        registerMetaApplier("pet_skin_ability", new FakeItemPetSkinBonusApplier()
-                .andThen((mlpPlayer, itemMeta) ->
-                        System.out.println("Applied pet skin ability applier to item meta: " + itemMeta)
-                )
-        );
+        registerItemApplier("worth", new FakeItemWorthApplier());
+        registerMetaApplier("pet_skin_ability", new FakeItemPetSkinBonusApplier());
     }
 
     public static void registerItemApplier(@NotNull String id, @NotNull FakeItemStackApplier applier) {
@@ -50,8 +42,6 @@ public class FakeItemStackHandler {
         List<String> appliedList = (List<String>) PDC.INSTANCE.get(itemStack.getItemMeta());
         if (appliedList == null)
             appliedList = List.of();
-
-        System.out.println("APPLIED LIST: " + appliedList);
 
         final List<String> finalAppliedList = appliedList;
         META_APPLIERS.entrySet().stream()

@@ -10,9 +10,9 @@ player-walkspeed-set: "<green>Your walk speed has been set to <speed>!"
 player-walkspeed-set-sender: "<green><player>'s walk speed has been set to <speed>!"
 player-walkspeed-set-recipient: "<green>Your walk speed has been set to <speed> by <player>!"
 
-player-flyspeed-set: "<green>Your walk speed has been set to <speed>!"
-player-flyspeed-set-sender: "<green><player>'s walk speed has been set to <speed>!"
-player-flyspeed-set-recipient: "<green>Your walk speed has been set to <speed> by <player>!"
+player-flyspeed-set: "<green>Your fly speed has been set to <speed>!"
+player-flyspeed-set-sender: "<green><player>'s fly speed has been set to <speed>!"
+player-flyspeed-set-recipient: "<green>Your fly speed has been set to <speed> by <player>!"
 
 player-fly-on: "<green>You can now fly!"
 player-fly-off: "<green>You can no longer fly!"
