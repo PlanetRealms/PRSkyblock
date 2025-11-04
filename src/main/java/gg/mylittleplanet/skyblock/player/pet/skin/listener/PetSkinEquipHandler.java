@@ -73,6 +73,5 @@ public class PetSkinEquipHandler {
         }
 
         entries.forEach(executor::unHandleAll);
-        executor.handle(context);
     }
 }
