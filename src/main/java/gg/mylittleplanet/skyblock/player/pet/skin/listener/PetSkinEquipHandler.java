@@ -21,7 +21,6 @@ import java.util.Map;
 public class PetSkinEquipHandler {
 
     public void onSkinEquip(@NotNull PlayerPetInstance petInstance, @NotNull PetSkinItem item) {
-        System.out.println("SKIN EQUIP HANDLE");
         PetSkinAbilities.CUSTOM_ACTION.handle(new CustomActionAbilityContext(
                 petInstance,
                 new ArrayList<>(),
@@ -34,7 +33,6 @@ public class PetSkinEquipHandler {
     }
 
     public void onSkinUnEquip(@NotNull PlayerPetInstance petInstance, @NotNull PetSkinItem item) {
-        System.out.println("SKIN UNEQUIP HANDLE");
         handleUnApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
         handleUnApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
         handleUnApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(petInstance));
