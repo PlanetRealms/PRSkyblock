@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 public enum PlayerAttribute {
     FISH_TIME_MULTIPLIER(1d),
     // FIXME implement (should increase chance to catch better fish)
+    //   can just become additional luck ench
     FISH_LUCK_MULTIPLIER(1d),
     ADDITIONAL_LOOTING(0),
     CROP_TIME_BONUS(0d),
