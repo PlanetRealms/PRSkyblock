@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.listener;
 
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.*;
@@ -9,40 +8,36 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_attribute.CustomAttributeAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinEquipEvent;
-import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinUnEquipEvent;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
+import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
+import lombok.experimental.UtilityClass;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@MLPListener
-public class PetSkinEquipListener implements Listener {
+@UtilityClass
+public class PetSkinEquipHandler {
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onSkinEquip(PetSkinEquipEvent event) {
-        final PlayerPetInstance petInstance = event.getPetInstance();
+    public void onSkinEquip(@NotNull PlayerPetInstance petInstance, @NotNull PetSkinItem item) {
+        System.out.println("SKIN EQUIP HANDLE");
         PetSkinAbilities.CUSTOM_ACTION.handle(new CustomActionAbilityContext(
                 petInstance,
                 new ArrayList<>(),
-                new PlayerActionContext(event.getPlayer())
+                new PlayerActionContext(petInstance.getPlayer())
         ));
 
-        this.handleApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
-        this.handleApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
-        this.handleApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(petInstance));
+        handleApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
+        handleApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
+        handleApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(petInstance));
     }
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onSkinUnEquip(PetSkinUnEquipEvent event) {
-        final PlayerPetInstance petInstance = event.getPetInstance();
-        this.handleUnApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
-        this.handleUnApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
-        this.handleUnApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(petInstance));
+    public void onSkinUnEquip(@NotNull PlayerPetInstance petInstance, @NotNull PetSkinItem item) {
+        System.out.println("SKIN UNEQUIP HANDLE");
+        handleUnApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(petInstance));
+        handleUnApply(PetSkinAbilities.POTION, new PotionAbilityContext(petInstance));
+        handleUnApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(petInstance));
     }
 
     private <

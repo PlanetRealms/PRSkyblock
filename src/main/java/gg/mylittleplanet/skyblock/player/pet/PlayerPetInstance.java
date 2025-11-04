@@ -14,9 +14,8 @@ import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinEquipEvent;
-import gg.mylittleplanet.skyblock.player.pet.skin.event.PetSkinUnEquipEvent;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
+import gg.mylittleplanet.skyblock.player.pet.skin.listener.PetSkinEquipHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -105,7 +104,7 @@ public class PlayerPetInstance {
     public void removeMob() {
         this.getEquippedSkinItems().forEach((slot, skinItem) -> {
             if (skinItem == null) return;
-            new PetSkinUnEquipEvent(player, this, skinItem).callEvent();
+            PetSkinEquipHandler.onSkinUnEquip(this, skinItem);
         });
         this.mob.remove();
         activeModel.getModeledEntity().destroy();
@@ -171,10 +170,10 @@ public class PlayerPetInstance {
             final SelectedPetSkin skinOnSlot = playerPet.getSkins().remove(skin);
             final PetSkinItem removedSkinItem = this.getSkinItem(skin, skinOnSlot);
             if (removedSkinItem != null)
-                new PetSkinUnEquipEvent(player, this, removedSkinItem).callEvent();
+                PetSkinEquipHandler.onSkinUnEquip(this, removedSkinItem);
         } else {
             playerPet.getSkins().put(skin, selectedPetSkin);
-            new PetSkinEquipEvent(player, this, skinItem).callEvent();
+            PetSkinEquipHandler.onSkinEquip(this, skinItem);
         }
 
         for (String boneName : skin.getBoneNames()) {
