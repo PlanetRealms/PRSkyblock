@@ -83,7 +83,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return false;
         }
 
-        if (!planet.getRegionBox().contains(block.getLocation().toVector())) {
+        if (!planet.contains(block)) {
             System.out.println("NOT CONTAINED: " + block.getLocation());
             return false;
         }

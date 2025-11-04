@@ -39,6 +39,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,6 +79,35 @@ public class PlanetInstance {
 
     public void setRegionBox() {
         this.regionBox = this.getPlanetData().getUpgrades().getPlanetBoundary();
+    }
+
+    /**
+     * Checks if the given vector is within the planet's region box.
+     *
+     * @param vector    The vector to check.
+     * @param inclusive Whether the check is inclusive (i.e., includes the boundaries).
+     * @return True if the vector is within the region box, false otherwise.
+     */
+    public boolean contains(@NotNull Vector vector, boolean inclusive) {
+        final double x = vector.getX();
+        final double y = vector.getY();
+        final double z = vector.getZ();
+
+        if (inclusive) {
+            // Fully inclusive on both ends: [min, max]
+            return x >= this.regionBox.getMinX() && x <= this.regionBox.getMaxX()
+                    && y >= this.regionBox.getMinY() && y <= this.regionBox.getMaxY()
+                    && z >= this.regionBox.getMinZ() && z <= this.regionBox.getMaxZ();
+        } else {
+            // Fully exclusive on both ends: (min, max)
+            return x > this.regionBox.getMinX() && x < this.regionBox.getMaxX()
+                    && y > this.regionBox.getMinY() && y < this.regionBox.getMaxY()
+                    && z > this.regionBox.getMinZ() && z < this.regionBox.getMaxZ();
+        }
+    }
+
+    public boolean contains(@NotNull Block block) {
+        return this.regionBox.contains(block.getLocation().toVector());
     }
 
     public void onLoad() {

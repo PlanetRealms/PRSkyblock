@@ -30,7 +30,7 @@ public class PlanetBoundingBoxListener implements Listener {
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(blockWorld.getName());
         if (planet == null) return;
 
-        if (!planet.getRegionBox().contains(block.getLocation().toVector()))
+        if (!planet.contains(block))
             event.setCancelled(true);
     }
 
@@ -43,7 +43,7 @@ public class PlanetBoundingBoxListener implements Listener {
 
         final Block toBlock = event.getNewBlock();
 
-        if (!planet.getRegionBox().contains(toBlock.getLocation().toVector()))
+        if (!planet.contains(toBlock))
             event.setCancelled(true);
     }
 
@@ -62,7 +62,7 @@ public class PlanetBoundingBoxListener implements Listener {
                 direction.getModZ()
         );
 
-        if (!planet.getRegionBox().contains(newLocation.getBlock().getLocation().toVector()))
+        if (!planet.contains(newLocation.getBlock()))
             event.setCancelled(true);
     }
 }
