@@ -106,7 +106,6 @@ public class MLPPlayer {
 
     @PostLoad
     void postLoad() {
-        System.out.println("Attributes loaded!");
         // Ensure that all attributes have a ModifiableAmount instance
         for (PlayerAttribute attribute : PlayerAttribute.values())
             this.attributes.putIfAbsent(attribute, new ModifiableAmount<>(attribute.getDefaultValue()));
