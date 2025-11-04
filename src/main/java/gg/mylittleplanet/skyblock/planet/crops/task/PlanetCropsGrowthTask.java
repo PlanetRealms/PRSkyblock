@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.planet.crops.CropManager;
 import gg.mylittleplanet.skyblock.planet.crops.CustomCrop;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCropGrowEvent;
-import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -62,7 +61,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
                 .getPlayers()
                 .stream()
                 .map(player -> INSTANCE.getPlayerManager().getFromCache(player.getUniqueId()))
-                .mapToDouble(player -> player.getAttributes().get(PlayerAttribute.CROP_TIME_BONUS).getFinalAmount().doubleValue())
+                .mapToDouble(player -> player.getAttributes().getCropTimeBonus().getValue().getFinalAmount())
                 .sum();
 
         for (CustomCrop entry : crops) {

@@ -32,7 +32,6 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
-import gg.mylittleplanet.skyblock.item.FakeItemPacketHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
@@ -252,8 +251,6 @@ public final class MLPSkyblock extends JavaPlugin {
         new MLPPlaceholderHook().register();
 
         this.scheduleTasks();
-
-        new FakeItemPacketHandler();
     }
 
     @Override

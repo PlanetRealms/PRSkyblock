@@ -8,7 +8,6 @@ import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
@@ -111,7 +110,9 @@ public class MobStackerDeathListener implements Listener {
             // FIXME will need to do the same logic for fortune for blocks too
             int savedLootingLevel = -1;
             if (possibleMlpKiller != null) {
-                final int lootingLevel = possibleMlpKiller.getAttributes().get(PlayerAttribute.ADDITIONAL_LOOTING).getFinalAmount().intValue();
+                final int lootingLevel = possibleMlpKiller.getAttributes().getEnchantmentBonus().getValue()
+                        .getBonus(Enchantment.LOOTING)
+                        .getFinalAmount();
                 if (lootingLevel > 0) {
                     final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
                     final int currentLevel = weapon.getEnchantmentLevel(Enchantment.LOOTING);

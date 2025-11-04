@@ -39,7 +39,9 @@ public class FakeItemStackHandler {
 
     public static void applyFakeData(@NotNull MLPPlayer player, @NotNull ItemStack itemStack) {
         final ItemMeta meta = itemStack.getItemMeta();
+        // FIXME maybe pdc is not needed at all?
         List<String> appliedList = (List<String>) PDC.INSTANCE.get(itemStack.getItemMeta());
+        //List<String> appliedList = null;
         if (appliedList == null)
             appliedList = List.of();
 
