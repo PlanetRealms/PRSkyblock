@@ -1,21 +1,13 @@
 package gg.mylittleplanet.skyblock.item;
 
-import gg.mylittleplanet.morepersistentdatatypes.DataType;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.item.worth.FakeItemWorthApplier;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.item.FakeItemPetSkinBonusApplier;
-import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -39,30 +31,10 @@ public class FakeItemStackHandler {
 
     public static void applyFakeData(@NotNull MLPPlayer player, @NotNull ItemStack itemStack) {
         final ItemMeta meta = itemStack.getItemMeta();
-        // FIXME maybe pdc is not needed at all?
-        List<String> appliedList = (List<String>) PDC.INSTANCE.get(itemStack.getItemMeta());
-        //List<String> appliedList = null;
-        if (appliedList == null)
-            appliedList = List.of();
 
-        final List<String> finalAppliedList = appliedList;
-        META_APPLIERS.entrySet().stream()
-                .filter(entry -> !finalAppliedList.contains(entry.getKey()))
-                .forEach(entry -> entry.getValue().accept(player, meta));
+        META_APPLIERS.forEach((key, value) -> value.accept(player, meta));
 
         itemStack.setItemMeta(meta);
-        ITEM_APPLIERS.entrySet().stream()
-                .filter(entry -> !finalAppliedList.contains(entry.getKey()))
-                .forEach(entry -> entry.getValue().accept(player, itemStack));
-    }
-
-    @Getter
-    @RequiredArgsConstructor
-    public static class PDC implements IPDCKey {
-        public static final PDC INSTANCE = new PDC();
-
-        private final String key = "applied_fake_lores";
-        private final PersistentDataType<?, ?> type = DataType.asList(DataType.STRING);
-        private final JavaPlugin instance = MLPSkyblock.INSTANCE;
+        ITEM_APPLIERS.forEach((key, value) -> value.accept(player, itemStack));
     }
 }
