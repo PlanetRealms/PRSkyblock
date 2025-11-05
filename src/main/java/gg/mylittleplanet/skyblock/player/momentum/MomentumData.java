@@ -5,7 +5,6 @@ import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBag;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
@@ -75,7 +74,7 @@ public class MomentumData {
         this.streakInfo.put(info, this.streakInfo.getOrDefault(info, 0) + 1);
 
         final long currentTimestamp = System.currentTimeMillis();
-        final double multiplier = player.getAttributes().get(PlayerAttribute.MOMENTUM_TIME_MULTIPLIER).getFinalAmount().doubleValue();
+        final double multiplier = player.getAttributes().getMomentumTimeMultiplier().getValue().getFinalAmount();
         final long timeToAdd = (long) ((currentTimestamp - this.lastTick) * multiplier);
 
         this.setStreakTime(this.getStreakTime() + timeToAdd);

@@ -82,27 +82,32 @@ public class PlanetInstance {
     }
 
     /**
-     * Checks whether this vector is contained in the planet region box.
-     * This accounts for minimum and maximum bounds as exclusive.
-     * @param vector Vector to check
-     * @return Whether this vector is contained or not
+     * Checks if the given vector is within the planet's region box.
+     *
+     * @param vector    The vector to check.
+     * @param inclusive Whether the check is inclusive (i.e., includes the boundaries).
+     * @return True if the vector is within the region box, false otherwise.
      */
-    public boolean contains(@NotNull Vector vector) {
+    public boolean contains(@NotNull Vector vector, boolean inclusive) {
         final double x = vector.getX();
         final double y = vector.getY();
         final double z = vector.getZ();
 
-        return x > this.regionBox.getMinX() && x < this.regionBox.getMaxX()
-                && y > this.regionBox.getMinY() && y < this.regionBox.getMaxY()
-                && z > this.regionBox.getMinZ() && z < this.regionBox.getMaxZ();
-    }
-
-    public boolean contains(@NotNull Location location) {
-        return this.contains(location.toVector());
+        if (inclusive) {
+            // Fully inclusive on both ends: [min, max]
+            return x >= this.regionBox.getMinX() && x <= this.regionBox.getMaxX()
+                    && y >= this.regionBox.getMinY() && y <= this.regionBox.getMaxY()
+                    && z >= this.regionBox.getMinZ() && z <= this.regionBox.getMaxZ();
+        } else {
+            // Fully exclusive on both ends: (min, max)
+            return x > this.regionBox.getMinX() && x < this.regionBox.getMaxX()
+                    && y > this.regionBox.getMinY() && y < this.regionBox.getMaxY()
+                    && z > this.regionBox.getMinZ() && z < this.regionBox.getMaxZ();
+        }
     }
 
     public boolean contains(@NotNull Block block) {
-        return this.contains(new Vector(block.getX(), block.getY(), block.getZ()));
+        return this.regionBox.contains(block.getLocation().toVector());
     }
 
     public void onLoad() {

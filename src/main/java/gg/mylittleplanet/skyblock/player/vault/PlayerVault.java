@@ -13,5 +13,5 @@ import java.util.HashMap;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PlayerVault {
-    private HashMap<Integer, ItemStack> contents;
+    private HashMap<Integer, ItemStack> contents = new HashMap<>();
 }

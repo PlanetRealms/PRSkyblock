@@ -29,7 +29,7 @@ public class MeteorMineListener implements Listener {
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final MeteorManager meteorManager = INSTANCE.getMeteorManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void onMine(BlockBreakEvent event) {
         final Block block = event.getBlock();
         if (block.hasMetadata("blockbreakevent-ignore")) return;

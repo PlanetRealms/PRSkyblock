@@ -28,7 +28,11 @@ public class SmeltAbilityHandler extends PetSkinAbilityHandler<SmeltAbility, Sme
     @Override
     public void apply(@NotNull SmeltAbility ability, @NotNull SmeltAbilityContext context) {
         for (ItemStack originalDrop : context.getOriginalDrops()) {
-            final ItemStack smeltedDrop = SMELT_MAP.get(originalDrop.getType());
+           ItemStack smeltedDrop = SMELT_MAP.get(originalDrop.getType());
+            if (smeltedDrop != null) {
+                smeltedDrop = smeltedDrop.clone();
+                smeltedDrop.setAmount(originalDrop.getAmount());
+            }
             context.getProcessedDrops().add(smeltedDrop != null ? smeltedDrop : originalDrop);
         }
     }

@@ -45,7 +45,7 @@ public class SellCommand extends UsageCommandTree {
                                     .toList();
 
                             final int totalWorth = toSell.stream()
-                                    .mapToInt(ItemWorthConfig::getWorth)
+                                    .mapToInt(i -> ItemWorthConfig.getWorth(i) * i.getAmount())
                                     .sum();
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
@@ -78,7 +78,7 @@ public class SellCommand extends UsageCommandTree {
                             }
 
                             final int totalWorth = toSell.stream()
-                                    .mapToInt(ItemWorthConfig::getWorth)
+                                    .mapToInt(i -> ItemWorthConfig.getWorth(i) * i.getAmount())
                                     .sum();
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());

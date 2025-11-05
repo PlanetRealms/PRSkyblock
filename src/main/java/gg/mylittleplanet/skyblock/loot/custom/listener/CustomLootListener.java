@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.loot.custom.CustomLootAction;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.loot.custom.LootActionType;
 import gg.mylittleplanet.skyblock.loot.custom.event.CustomLootActionEvent;
+import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.block.Block;
@@ -17,7 +18,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
 
 import java.util.HashMap;
 
@@ -43,7 +43,7 @@ public class CustomLootListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    public void onEntityKill(EntityDeathEvent event) {
+    public void onEntityKill(StackableMobKillEvent event) {
         if (!(event.getEntity().getKiller() instanceof Player killer)) return;
 
         this.fireLoot(killer, LootActionType.SLAYING, event.getEntity().getType().name());

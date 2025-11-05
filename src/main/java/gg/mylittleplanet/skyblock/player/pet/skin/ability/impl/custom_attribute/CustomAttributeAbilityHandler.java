@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_attribute
 
 import gg.mylittleplanet.commons.modifier.ModifiableAmount;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,14 +12,14 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
     @Override
     public void apply(@NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbilityContext context) {
         final MLPPlayer mlpPlayer = context.getPetInstance().getPlayer();
-        final var attribute = ability.getAttribute();
-        final ModifiableAmount<?> amount = mlpPlayer.getAttributes().get(attribute);
-        final var operation = ability.getOperation();
+        final var attributeName = ability.getAttribute();
+        final ModifiableAmount<?> amount = mlpPlayer.getAttributes().getValue(attributeName);
+        final var operation = ability.getModifierType();
         final var abilityAmount = ability.getAmount();
 
         final var modifier = switch (operation) {
-            case ADD_NUMBER -> amount.addFlatAmount(SOURCE, abilityAmount);
-            case ADD_MULTIPLIER -> amount.addMultiplier(SOURCE, abilityAmount);
+            case FLAT -> amount.addFlatAmount(SOURCE, abilityAmount);
+            case MULTIPLICATIVE -> amount.addMultiplier(SOURCE, abilityAmount);
         };
         context.trackAppliedValue(ability, modifier);
     }
@@ -31,18 +30,20 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
         if (modifier == null) return;
 
         final MLPPlayer mlpPlayer = context.getPetInstance().getPlayer();
-        final var attribute = ability.getAttribute();
+        final var attributeName = ability.getAttribute();
+        final ModifiableAmount<?> amount = mlpPlayer.getAttributes().getValue(attributeName);
 
-        mlpPlayer.getAttributes().get(attribute).removeModifier(modifier);
+        amount.removeModifier(modifier);
         context.unTrackAppliedValue(ability);
     }
 
     @Override
     public int compare(@NotNull CustomAttributeAbilityContext context, @NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbility other) {
-        final PlayerAttribute attribute = ability.getAttribute();
+        final String attributeName = ability.getAttribute();
         final MLPPlayer player = context.getPetInstance().getPlayer();
 
-        final double baseValue = player.getAttributes().get(attribute).getFinalAmount().doubleValue();
+        final ModifiableAmount<?> amount = player.getAttributes().getValue(attributeName);
+        final double baseValue = amount.getBaseAmount().doubleValue();
 
         final double valueA = this.getValue(ability, baseValue);
         final double valueB = this.getValue(other, baseValue);
@@ -57,9 +58,9 @@ public class CustomAttributeAbilityHandler extends PetSkinAbilityHandler<CustomA
     }
 
     private double getValue(@NotNull CustomAttributeAbility ability, double baseValue) {
-        return switch (ability.getOperation()) {
-            case ADD_NUMBER -> ability.getAmount().doubleValue();
-            case ADD_MULTIPLIER -> baseValue * ability.getAmount().doubleValue();
+        return switch (ability.getModifierType()) {
+            case FLAT -> ability.getAmount().doubleValue();
+            case MULTIPLICATIVE -> baseValue * ability.getAmount().doubleValue();
         };
     }
 

@@ -10,7 +10,6 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
@@ -45,8 +44,8 @@ public class PlanetPlayerFishingListener implements Listener {
 
         final FishHook fishHook = event.getBukkitEvent().getHook();
 
-        final var attribute = mlpPlayer.getAttributes().get(PlayerAttribute.FISH_TIME_MULTIPLIER);
-        final double fishingSpeedBonus = attribute.getFinalAmount().doubleValue();
+        final var attribute = mlpPlayer.getAttributes().getFishTimeMultiplier().getValue();
+        final double fishingSpeedBonus = attribute.getFinalAmount();
         final int minWait = (int) (upgrades.getFishingMinWaitTicks() / fishingSpeedBonus);
         final int maxWait = (int) (upgrades.getFishingMaxWaitTicks() / fishingSpeedBonus);
 

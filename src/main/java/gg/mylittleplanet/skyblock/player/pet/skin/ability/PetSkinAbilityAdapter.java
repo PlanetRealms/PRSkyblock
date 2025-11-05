@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
+import gg.mylittleplanet.commons.modifier.ModifierType;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.player.PlayerAttribute;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbility;
@@ -73,8 +73,8 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 yield new DropToInvAbility(chance, enumType);
             }
             case "CUSTOM_ATTRIBUTE" -> {
-                final PlayerAttribute attribute = ctx.deserialize(jsonObject.get("attribute"), PlayerAttribute.class);
-                final PlayerAttribute.Operation operation = ctx.deserialize(jsonObject.get("operation"), PlayerAttribute.Operation.class);
+                final String attribute = jsonObject.get("attribute").getAsString();
+                final ModifierType operation = ctx.deserialize(jsonObject.get("operation"), ModifierType.class);
                 final Number amount = jsonObject.get("amount").getAsNumber();
                 yield new CustomAttributeAbility(chance, attribute, operation, amount);
             }

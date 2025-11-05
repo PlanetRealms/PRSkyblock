@@ -102,15 +102,18 @@ public class MLPPlayerListener implements Listener {
                 final MLPPlayer finalMlpPlayer = mlpPlayer;
                 // FIXME this has issue. When you try to switch to another server while on some planet (game1 to game2)
                 //  it moves you back to game1 to the planet
-                planetLoad.thenAccept(result -> {
-                    if (result)
-                        // initial load of this planet, so therefore we need to add the player here
-                        // network join event fires too early for the planet to be loaded in time
-                        this.planetManager.get(playerPlanetId).getOnlineMembers().add(playerId);
+                if (planetLoad != null) {
+                    planetLoad.thenAccept(result -> {
+                        if (result) {
+                            final PlanetInstance planetInstance = this.planetManager.get(playerPlanetId);
+                            // initial load of this planet, so therefore we need to add the player here
+                            // network join event fires too early for the planet to be loaded in time
+                            planetInstance.getOnlineMembers().add(playerId);
+                        }
 
-
-                    this.teleportToLastLoc(finalMlpPlayer, previousLocation);
-                });
+                        this.teleportToLastLoc(finalMlpPlayer, previousLocation);
+                    });
+                }
 
                 // FIXME MOVE THIS TO PROXY - is called incorrectly anyways
                 new PlayerNetworkJoinEvent(mlpPlayer).callEvent();

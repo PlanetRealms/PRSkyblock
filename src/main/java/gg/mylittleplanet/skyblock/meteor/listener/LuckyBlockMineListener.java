@@ -28,7 +28,7 @@ public class LuckyBlockMineListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void onMine(BlockBreakEvent event) {
         final Block block = event.getBlock();
         final Player player = event.getPlayer();

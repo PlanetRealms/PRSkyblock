@@ -12,7 +12,6 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME doesn't seem to properly unapply on server stop for players
 public class AttributeAbilityHandler extends PetSkinAbilityHandler<AttributeAbility, AttributeAbilityContext> {
 
     @Override

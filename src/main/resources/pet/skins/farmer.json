@@ -62,7 +62,7 @@
         {
           "type": "SMELT",
           "chance": 100,
-          "types": "BLOCK_DROPS"
+          "dropType": "BLOCK_DROPS"
         },
         {
           "type": "SMELT",
@@ -82,15 +82,15 @@
         {
           "type": "CUSTOM_ATTRIBUTE",
           "chance": 100,
-          "attribute": "FISH_TIME_MULTIPLIER",
-          "operation": "ADD_NUMBER",
+          "attribute": "fish_time_multiplier",
+          "operation": "FLAT",
           "amount": 1
         },
         {
           "type": "CUSTOM_ATTRIBUTE",
           "chance": 100,
-          "attribute": "ADDITIONAL_LOOTING",
-          "operation": "ADD_NUMBER",
+          "attribute": "enchantment_bonus:looting",
+          "operation": "FLAT",
           "amount": 100
         }
       ]

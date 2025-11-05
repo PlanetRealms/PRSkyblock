@@ -44,7 +44,7 @@ public class PvCommand extends UsageCommandTree {
                     }
 
                     final PlayerVault vault = player.getVaults()
-                            .computeIfAbsent(vaultNumber, k -> new PlayerVault(new HashMap<>()));
+                            .computeIfAbsent(vaultNumber, k -> new PlayerVault());
 
                     new PlayerVaultGUI(vault, vaultNumber, sender);
                 })
