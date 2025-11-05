@@ -45,8 +45,6 @@ public class EntityDeathHandler {
         final PlanetInstance instance = PLANET_MANAGER.getInstanceFromWorld(world.getName());
         if (instance == null) return;
 
-        System.out.println("1");
-
         final Location location = event.getEntity().getLocation();
 
         final Player possibleKiller = event.getEntity().getKiller();
@@ -54,15 +52,11 @@ public class EntityDeathHandler {
                 ? null
                 : PLAYER_MANAGER.getFromCache(possibleKiller.getUniqueId());
 
-        System.out.println("2");
-
         final StackableMobKillEvent killEvent = new StackableMobKillEvent(possibleMlpKiller, entity, stackedMobs, stackedMobs - 1);
         if (!killEvent.callEvent()) {
             event.setCancelled(true);
             return;
         }
-
-        System.out.println("3");
 
         if (possibleMlpKiller != null) {
             final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
@@ -72,8 +66,6 @@ public class EntityDeathHandler {
                 killEvent.setNewStack(killEvent.getNewStack() - context.getMobsToKill());
             }
         }
-
-        System.out.println("4");
 
         final int oldStack = killEvent.getPreviousStack();
         final int newStack = killEvent.getNewStack();
@@ -97,13 +89,10 @@ public class EntityDeathHandler {
             }
         }
 
-        System.out.println("5");
-
         final List<ItemStack> drops = new ArrayList<>();
         // FIXME this has no randomization like normal mob experience drops have
         final int expToDrop = event.getDroppedExp() * mobsToDrop;
 
-        System.out.println("MOBS TO DROP: " + mobsToDrop);
         for (int i = 0; i < mobsToDrop; i++) {
             if (possibleMlpKiller != null) {
                 final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
@@ -113,8 +102,6 @@ public class EntityDeathHandler {
                         );
             } else drops.addAll(MobDrops.getMobDrops(entity, event.getDamageSource()));
         }
-
-        System.out.println("UNPARSED DROPS: " + drops);
 
         boolean dropsHandled = false;
         if (possibleMlpKiller != null) {

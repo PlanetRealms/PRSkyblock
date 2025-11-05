@@ -41,7 +41,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetSkillManager skillManager = INSTANCE.getPlanetSkillManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onBreakBlock(BlockBreakEvent event) {
         final Player player = event.getPlayer();
 

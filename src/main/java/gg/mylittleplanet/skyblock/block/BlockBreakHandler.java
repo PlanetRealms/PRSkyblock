@@ -1,0 +1,109 @@
+package gg.mylittleplanet.skyblock.block;
+
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbilityTask;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
+import gg.mylittleplanet.skyblock.utils.NMSUtils;
+import lombok.experimental.UtilityClass;
+import org.bukkit.GameMode;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.metadata.FixedMetadataValue;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@UtilityClass
+public class BlockBreakHandler {
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+
+    public static void handleBlockBreak(@NotNull BlockBreakEvent event) {
+        final Player player = event.getPlayer();
+        final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
+        final Block block = event.getBlock();
+        final ItemStack tool = player.getInventory().getItemInMainHand();
+
+        final boolean dropItems = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
+        boolean smelted;
+        final List<ItemStack> customDrops = new ArrayList<>();
+
+        final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
+        if (petInstance != null) {
+            if (dropItems) {
+                final var smeltContext = new SmeltAbilityContext(
+                        petInstance,
+                        SmeltAbility.DropType.BLOCK_DROPS,
+                        block.getDrops(tool, player),
+                        new ArrayList<>()
+                );
+
+                // check if was executed
+                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+                    final var newDrops = smeltContext.getProcessedDrops();
+
+                    System.out.println("SMELT EXECUTED: " + newDrops);
+                    event.setDropItems(false);
+                    customDrops.addAll(newDrops);
+                    smelted = true;
+                } else {
+                    smelted = false;
+                    System.out.println("SMELT NOT EXECUTED");
+                }
+            } else {
+                smelted = false;
+            }
+
+            if (!block.hasMetadata("blockbreakevent-ignore")) {
+                final var oreContext = new DoubleOreAbilityContext(petInstance, event);
+                PetSkinAbilities.DOUBLE_ORE.handle(oreContext);
+
+                final var context = new GridMineAbilityContext(petInstance, block, new HashSet<>());
+                PetSkinAbilities.GRID_MINE.handle(context);
+
+                final int amountOfExtraBreaks = oreContext.getBlocksBroken();
+                if (amountOfExtraBreaks > 0)
+                    INSTANCE.getTaskScheduler().schedule(new DoubleOreAbilityTask(player, context.getBlocksToBreak(), amountOfExtraBreaks));
+
+                context.getBlocksToBreak().forEach(b -> {
+                    b.setMetadata("blockbreakevent-ignore", new FixedMetadataValue(INSTANCE, true));
+
+                    final var newEvent = new BlockBreakEvent(b, player);
+                    if (newEvent.callEvent())
+                        NMSUtils.destroyBlock(player, b, dropItems && !smelted);
+
+                    b.removeMetadata("blockbreakevent-ignore", INSTANCE);
+                });
+            }
+
+            if (dropItems) {
+                final var dropsToInvContext = new DropToInvAbilityContext(
+                        petInstance,
+                        DropToInvAbility.Type.BLOCK_DROPS,
+                        block.getLocation(),
+                        smelted
+                                ? customDrops
+                                : block.getDrops(tool, player)
+                );
+                // if not executed we need to drop the custom drops ourselves
+                if (!PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty())
+                    event.setDropItems(false);
+                else
+                    customDrops.forEach(drop -> block.getWorld().dropItemNaturally(block.getLocation(), drop));
+            }
+        }
+    }
+}

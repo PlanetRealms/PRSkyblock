@@ -83,10 +83,7 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return false;
         }
 
-        if (!planet.contains(block)) {
-            System.out.println("NOT CONTAINED: " + block.getLocation());
-            return false;
-        }
+        if (!planet.contains(block)) return false;
 
         final PlanetData planetData = planet.getPlanetData();
         return PlanetMemberPermissionCheck.passPermissionCheck(

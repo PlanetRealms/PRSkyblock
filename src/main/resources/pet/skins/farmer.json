@@ -62,7 +62,7 @@
         {
           "type": "SMELT",
           "chance": 100,
-          "types": "BLOCK_DROPS"
+          "dropType": "BLOCK_DROPS"
         },
         {
           "type": "SMELT",

@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.ability.item;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.commons.utils.ComponentUtils;
 import gg.mylittleplanet.skyblock.item.FakeItemMetaApplier;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
@@ -54,14 +53,6 @@ public class FakeItemPetSkinBonusApplier implements FakeItemMetaApplier {
                 .getBonus(enchantment)
                 .getTotalFromSource(SOURCE);
 
-        System.out.println("ATTRIBUTE FINAL VAL = " + mlpPlayer.getAttributes().getEnchantmentBonus().getValue()
-                .getBonus(enchantment)
-                .getFinalAmount()
-        );
-        System.out.println("Attribute: " +
-                ComponentUtils.toColoredLegacy(EnchantmentUtils.getEnchantmentDisplayName(enchantment))
-                + ", Value: " + value
-        );
         if (value <= 0) return;
 
         ColorUtils.color(
