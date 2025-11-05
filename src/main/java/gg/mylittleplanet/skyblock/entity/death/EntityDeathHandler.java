@@ -1,11 +1,10 @@
-package gg.mylittleplanet.skyblock.planet.spawners.mobs.listener;
+package gg.mylittleplanet.skyblock.entity.death;
 
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.loot.nms.MobDrops;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
-import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.MobStackKillEvent;
+import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
@@ -15,19 +14,14 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropT
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
+import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.damage.DamageType;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.ExperienceOrb;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
+import org.bukkit.entity.*;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,38 +30,39 @@ import java.util.Optional;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPListener
-public class MobStackerDeathListener implements Listener {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+@UtilityClass
+public class EntityDeathHandler {
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
-    public void onDeath(EntityDeathEvent event) {
-        // fired when /kill is used
-        if (event.getDamageSource().getDamageType().equals(DamageType.GENERIC_KILL)) return;
-
+    public static void handleEntityDeath(@NotNull EntityDeathEvent event) {
+        System.out.println("HANDLE DROPS");
         final LivingEntity entity = event.getEntity();
         final int stackedMobs = MobStackerManager.getStackedMobs(entity);
 
-        if (stackedMobs == 1) return;
-
         final EntityType entityType = entity.getType();
         final World world = entity.getWorld();
-        final PlanetInstance instance = planetManager.getInstanceFromWorld(world.getName());
+        final PlanetInstance instance = PLANET_MANAGER.getInstanceFromWorld(world.getName());
         if (instance == null) return;
+
+        System.out.println("1");
 
         final Location location = event.getEntity().getLocation();
 
         final Player possibleKiller = event.getEntity().getKiller();
         final MLPPlayer possibleMlpKiller = possibleKiller == null
                 ? null
-                : playerManager.getFromCache(possibleKiller.getUniqueId());
+                : PLAYER_MANAGER.getFromCache(possibleKiller.getUniqueId());
 
-        final MobStackKillEvent killEvent = new MobStackKillEvent(possibleMlpKiller, entity, stackedMobs, stackedMobs - 1);
+        System.out.println("2");
+
+        final StackableMobKillEvent killEvent = new StackableMobKillEvent(possibleMlpKiller, entity, stackedMobs, stackedMobs - 1);
         if (!killEvent.callEvent()) {
             event.setCancelled(true);
             return;
         }
+
+        System.out.println("3");
 
         if (possibleMlpKiller != null) {
             final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
@@ -77,6 +72,8 @@ public class MobStackerDeathListener implements Listener {
                 killEvent.setNewStack(killEvent.getNewStack() - context.getMobsToKill());
             }
         }
+
+        System.out.println("4");
 
         final int oldStack = killEvent.getPreviousStack();
         final int newStack = killEvent.getNewStack();
@@ -97,44 +94,27 @@ public class MobStackerDeathListener implements Listener {
                 ));
 
                 MobStackerManager.setStackedMobs(merge, stack);
-                return;
             }
         }
+
+        System.out.println("5");
 
         final List<ItemStack> drops = new ArrayList<>();
+        // FIXME this has no randomization like normal mob experience drops have
         final int expToDrop = event.getDroppedExp() * mobsToDrop;
 
+        System.out.println("MOBS TO DROP: " + mobsToDrop);
         for (int i = 0; i < mobsToDrop; i++) {
-            // FIXME need to move this to normal kill event as well
-            //   SO CREATE SOMETHING MORE UNIVERSAL FOR THIS!
-            // FIXME will need to do the same logic for fortune for blocks too
-            int savedLootingLevel = -1;
             if (possibleMlpKiller != null) {
-                final int lootingLevel = possibleMlpKiller.getAttributes().getEnchantmentBonus().getValue()
-                        .getBonus(Enchantment.LOOTING)
-                        .getFinalAmount();
-                if (lootingLevel > 0) {
-                    final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
-                    final int currentLevel = weapon.getEnchantmentLevel(Enchantment.LOOTING);
-                    weapon.editMeta(meta ->
-                        meta.addEnchant(Enchantment.LOOTING, currentLevel + lootingLevel, true)
-                    );
-                    savedLootingLevel = currentLevel;
-                }
-            }
-            drops.addAll(MobDrops.getMobDrops(entity, event.getDamageSource()));
-            if (savedLootingLevel != -1) {
                 final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
-                final int finalSavedLootingLevel = savedLootingLevel;
-                weapon.editMeta(meta -> {
-                    if (finalSavedLootingLevel == 0) {
-                        meta.removeEnchant(Enchantment.LOOTING);
-                    } else {
-                        meta.addEnchant(Enchantment.LOOTING, finalSavedLootingLevel, true);
-                    }
-                });
-            }
+                possibleMlpKiller.getAttributes().getEnchantmentBonus().getValue()
+                        .runWithBonus(weapon, Enchantment.LOOTING, modifiedItemStack ->
+                                drops.addAll(MobDrops.getMobDrops(entity, event.getDamageSource()))
+                        );
+            } else drops.addAll(MobDrops.getMobDrops(entity, event.getDamageSource()));
         }
+
+        System.out.println("UNPARSED DROPS: " + drops);
 
         boolean dropsHandled = false;
         if (possibleMlpKiller != null) {
@@ -164,12 +144,6 @@ public class MobStackerDeathListener implements Listener {
             }
         }
 
-        if (!dropsHandled)
-            drops.forEach(itemStack -> world.dropItemNaturally(location, itemStack));
-
-        final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
-        orb.setExperience(expToDrop);
-
         if (shouldStack) {
             MobStackerManager.setStackedMobs(entity, newStack);
 
@@ -181,8 +155,20 @@ public class MobStackerDeathListener implements Listener {
                         event.getDeathSoundPitch()
                 );
 
+            if (!dropsHandled)
+                drops.forEach(drop -> location.getWorld().dropItemNaturally(location, drop));
+
+            final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
+            orb.setExperience(expToDrop);
+
             event.setCancelled(true);
+        } else {
+            if (!dropsHandled) {
+                event.getDrops().clear();
+                event.getDrops().addAll(drops);
+            }
+
+            event.setDroppedExp(expToDrop);
         }
     }
-
 }

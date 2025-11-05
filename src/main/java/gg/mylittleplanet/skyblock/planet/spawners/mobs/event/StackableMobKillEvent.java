@@ -12,17 +12,20 @@ import org.jetbrains.annotations.Nullable;
 
 @Getter
 @Setter
-public class MobStackKillEvent extends Event implements Cancellable {
-
+public class StackableMobKillEvent extends Event implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
 
     private final @Nullable MLPPlayer killer;
     private final @NotNull LivingEntity entity;
     private final int previousStack;
+    // can be 0 if the mob was fully killed
     private int newStack;
     private boolean cancelled = false;
 
-    public MobStackKillEvent(@Nullable MLPPlayer killer, @NotNull LivingEntity entity, int previousStack, int newStack) {
+    public StackableMobKillEvent(@Nullable MLPPlayer killer,
+                                 @NotNull LivingEntity entity,
+                                 int previousStack,
+                                 int newStack) {
         this.killer = killer;
         this.entity = entity;
         this.previousStack = previousStack;
