@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.entity.death;
 
+import gg.mylittleplanet.skyblock.loot.nms.ExpDrops;
 import gg.mylittleplanet.skyblock.loot.nms.MobDrops;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -90,8 +92,10 @@ public class EntityDeathHandler {
         }
 
         final List<ItemStack> drops = new ArrayList<>();
-        // FIXME this has no randomization like normal mob experience drops have
-        final int expToDrop = event.getDroppedExp() * mobsToDrop;
+        // using NMS to calculate exp to drop per mob with the internal randomness
+        final int expToDrop = IntStream.range(0, mobsToDrop)
+                .map(i -> ExpDrops.getExpToDrop(entity, event.getDamageSource().getCausingEntity()))
+                .sum();
 
         for (int i = 0; i < mobsToDrop; i++) {
             if (possibleMlpKiller != null) {
