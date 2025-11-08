@@ -25,12 +25,12 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class CustomLootListener implements Listener {
-
     private final CustomLootActionManager lootActionManager = INSTANCE.getCustomLootActionManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    // FIXME doesn't work with multiloot ability and internal block break events
     public void onBreak(BlockBreakEvent event) {
         final Block block = event.getBlock();
         final String name = block.getType().name();
@@ -42,11 +42,13 @@ public class CustomLootListener implements Listener {
         this.fireLoot(player, LootActionType.FARMING, name);
     }
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+    // FIXME doesn't work with multiloot ability
     public void onEntityKill(StackableMobKillEvent event) {
-        if (!(event.getEntity().getKiller() instanceof Player killer)) return;
+        final var killer = event.getKiller();
+        if (killer == null) return;
 
-        this.fireLoot(killer, LootActionType.SLAYING, event.getEntity().getType().name());
+        this.fireLoot(killer.getOnlinePlayer(), LootActionType.SLAYING, event.getEntity().getType().name());
     }
 
     private void fireLoot(Player player, LootActionType actionType, String name) {
@@ -57,6 +59,7 @@ public class CustomLootListener implements Listener {
         if (lootTable == null) return;
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
+
         new CustomLootActionEvent(mlpPlayer, actionType, name, lootTable).callEvent();
     }
 

@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine;
 
-import gg.mylittleplanet.skyblock.utils.NMSUtils;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -62,7 +61,8 @@ public class MultiMineAbilityTask extends AbstractTask {
 
     private void breakBlocks() {
         for (Block block : this.blocks) {
-            NMSUtils.destroyBlock(this.player, block, true);
+            // FIXME add
+            //NMSBlock.destroyBlock(this.player, block, true);
             block.removeMetadata("blockbreakevent-ignore", INSTANCE);
         }
     }

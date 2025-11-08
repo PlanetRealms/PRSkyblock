@@ -60,6 +60,24 @@
           "depth": 3
         },
         {
+          "type": "MULTI_LOOT",
+          "chance": 100,
+          "lootType": "BLOCK",
+          "amount": 1
+        },
+        {
+          "type": "MULTI_LOOT",
+          "chance": 100,
+          "lootType": "ENTITY",
+          "amount": 1
+        },
+        {
+          "type": "MULTI_LOOT",
+          "chance": 100,
+          "lootType": "CROP",
+          "amount": 1
+        },
+        {
           "type": "SMELT",
           "chance": 100,
           "dropType": "BLOCK_DROPS"

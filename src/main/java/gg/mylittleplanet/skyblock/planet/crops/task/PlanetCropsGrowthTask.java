@@ -56,6 +56,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
                 .filter(crop -> crop.getAge() < crop.getMaximumAge())
                 .collect(Collectors.toSet());
 
+        // FIXME this is incorrect!!! It should be applied per player after he breaks the previous crop
         final double booster = this.planetInstance.getWorldInstance()
                 .getBukkitWorld()
                 .getPlayers()

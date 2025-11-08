@@ -28,6 +28,7 @@ public class PlanetCropsListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     private void onPlanetBlockPlace(PlayerPlanetBlockPlaceEvent event) {
         final Block block = event.getBlock();
+        // FIXME still valid workaround??
         if (!CropUtils.isCrop(block.getType()) && block.getType() != Material.BAMBOO_SAPLING) return; // temporary workaround
 
         final PlanetInstance planetInstance = event.getPlanetInstance();
