@@ -1,15 +1,14 @@
 package gg.mylittleplanet.skyblock.player;
 
 import com.google.common.collect.Sets;
-import gg.mylittleplanet.morphia.annotations.*;
-import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
-import gg.mylittleplanet.skyblock.player.attribute.PlayerAttributes;
-import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
-import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.morphia.annotations.Id;
+import gg.mylittleplanet.morphia.annotations.Indexed;
+import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
+import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.booster.BoosterType;
@@ -18,8 +17,11 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.player.attribute.PlayerAttributes;
+import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.lost_items.LostItem;
 import gg.mylittleplanet.skyblock.player.lost_items.PlayerLostItemsConfig;
@@ -29,6 +31,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import lombok.*;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -84,7 +87,7 @@ public class MLPPlayer {
     private transient @Nullable PlayerPetInstance spawnedPet = null;
     private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
-    private @Nullable LocationData lastSeenLocation= null;
+    private @Nullable LocationData lastSeenLocation = null;
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
     private boolean spying;
     private boolean paymentsEnabled = true;
@@ -92,7 +95,8 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
     private int currentItemFilter;
     private @Nullable PlayerDeath lastDeathData = null;
-    private @Transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
+    private @Transient
+    final @NotNull PlayerAttributes attributes = new PlayerAttributes();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -143,8 +147,8 @@ public class MLPPlayer {
         );
     }
 
+    // Notify the remote event bus about the update
     public void postRemoteChange() {
-        // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }

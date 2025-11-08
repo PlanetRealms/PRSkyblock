@@ -413,8 +413,20 @@ public final class MLPSkyblock extends JavaPlugin {
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
-            this.remoteEventBus = new RemoteEventBus(RabbitMQ.EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
-            this.proxyEventBus = new RemoteEventBus(RabbitMQ.PROXY_EVENTS_EXCHANGE.get(), gson, rabbitManager.getChannel(), serverId);
+            this.remoteEventBus = new RemoteEventBus(
+                    this,
+                    RabbitMQ.EVENTS_EXCHANGE.get(),
+                    gson,
+                    rabbitManager.getChannel(),
+                    serverId
+            );
+            this.proxyEventBus = new RemoteEventBus(
+                    this,
+                    RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
+                    gson,
+                    rabbitManager.getChannel(),
+                    serverId
+            );
 
             this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
 

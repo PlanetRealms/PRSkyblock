@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.block.BlockBreakHandler;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.meteor.Meteor;
@@ -29,7 +30,11 @@ public class MeteorMineListener implements Listener {
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final MeteorManager meteorManager = INSTANCE.getMeteorManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    {
+        BlockBreakHandler.registerInternalHandler(EventPriority.HIGH, this::onMine);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onMine(BlockBreakEvent event) {
         final Block block = event.getBlock();
         if (block.hasMetadata("blockbreakevent-ignore")) return;
