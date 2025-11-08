@@ -61,7 +61,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         final PlanetData planetData = planet.getPlanetData();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
 
-        // FIXME might need to do internally if it becomes a performance issue
+        // might need to do internally if it becomes a performance issue bcs of additional event calls
         final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, block, event.isDropItems());
         if (!playerEvent.callEvent()) {
             event.setCancelled(true);
