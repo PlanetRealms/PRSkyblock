@@ -54,7 +54,7 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
 
                 yield new PotionAbility(chance, effectType, amplifier);
             }
-            case "DOUBLE_ORE" -> {
+            case "MULTI_MINE" -> {
                 final int amount = jsonObject.get("amount").getAsInt();
                 final List<Material> blacklist = ctx.deserialize(jsonObject.get("blacklist"), new TypeToken<List<Material>>() {}.getType());
                 final List<Material> whitelist = ctx.deserialize(jsonObject.get("whitelist"), new TypeToken<List<Material>>() {}.getType());
