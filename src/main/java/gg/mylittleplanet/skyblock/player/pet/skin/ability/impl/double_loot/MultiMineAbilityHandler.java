@@ -5,12 +5,12 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class DoubleOreAbilityHandler extends PetSkinAbilityHandler<DoubleOreAbility, DoubleOreAbilityContext> {
+public class MultiMineAbilityHandler extends PetSkinAbilityHandler<MultiMineAbility, MultiMineAbilityContext> {
 
     @Override
-    public void apply(@NotNull DoubleOreAbility ability, @NotNull DoubleOreAbilityContext context) {
+    public void apply(@NotNull MultiMineAbility ability, @NotNull MultiMineAbilityContext context) {
         context.setBlocksBroken(ability.getAmount());
-        INSTANCE.getTaskScheduler().schedule(new DoubleOreAbilityTask(ability, context));
+        INSTANCE.getTaskScheduler().schedule(new MultiMineAbilityTask(ability, context));
     }
 
     @Override

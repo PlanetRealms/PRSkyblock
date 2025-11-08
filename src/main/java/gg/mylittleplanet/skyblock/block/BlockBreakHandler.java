@@ -4,8 +4,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbilityTask;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.MultiMineAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.MultiMineAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.MultiMineAbilityTask;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
@@ -24,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -68,15 +70,22 @@ public class BlockBreakHandler {
             }
 
             if (!block.hasMetadata("blockbreakevent-ignore")) {
-                final var oreContext = new DoubleOreAbilityContext(petInstance, event);
-                PetSkinAbilities.DOUBLE_ORE.handle(oreContext);
+                final var oreContext = new MultiMineAbilityContext(petInstance, event);
+                final List<MultiMineAbility> abilities = PetSkinAbilities.DOUBLE_ORE.handle(oreContext);
 
                 final var context = new GridMineAbilityContext(petInstance, block, new HashSet<>());
                 PetSkinAbilities.GRID_MINE.handle(context);
 
                 final int amountOfExtraBreaks = oreContext.getBlocksBroken();
                 if (amountOfExtraBreaks > 0)
-                    INSTANCE.getTaskScheduler().schedule(new DoubleOreAbilityTask(player, context.getBlocksToBreak(), amountOfExtraBreaks));
+                    INSTANCE.getTaskScheduler().schedule(new MultiMineAbilityTask(
+                            player,
+                            context.getBlocksToBreak().stream()
+                                    .filter(multiBlock -> abilities.stream()
+                                            .anyMatch(ability -> ability.isViableBlock(block)))
+                                    .collect(Collectors.toSet()),
+                            amountOfExtraBreaks)
+                    );
 
                 context.getBlocksToBreak().forEach(b -> {
                     b.setMetadata("blockbreakevent-ignore", new FixedMetadataValue(INSTANCE, true));

@@ -18,13 +18,13 @@ import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class DoubleOreAbilityTask extends AbstractTask {
+public class MultiMineAbilityTask extends AbstractTask {
     private final @NotNull Set<@NotNull Block> blocks;
     private final @NotNull Map<@NotNull Location, @NotNull Material> materialMap;
     private final @NotNull Player player;
     private final int amount;
 
-    public DoubleOreAbilityTask(@NotNull Player player, @NotNull Set<@NotNull Block> blocksToBreak, int amount) {
+    public MultiMineAbilityTask(@NotNull Player player, @NotNull Set<@NotNull Block> blocksToBreak, int amount) {
         super(INSTANCE);
 
         this.blocks = blocksToBreak;
@@ -33,7 +33,7 @@ public class DoubleOreAbilityTask extends AbstractTask {
         this.amount = amount;
     }
 
-    public DoubleOreAbilityTask(@NotNull DoubleOreAbility ability, @NotNull DoubleOreAbilityContext context) {
+    public MultiMineAbilityTask(@NotNull MultiMineAbility ability, @NotNull MultiMineAbilityContext context) {
         this(context.getEvent().getPlayer(), Set.of(context.getEvent().getBlock()), ability.getAmount());
     }
 
