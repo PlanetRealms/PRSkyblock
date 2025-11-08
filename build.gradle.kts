@@ -60,7 +60,7 @@ dependencies {
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
     compileOnly("com.comphenix.protocol:ProtocolLib:5.3.0")
     compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.15")
-    compileOnly("com.github.retrooper:packetevents-spigot:2.9.3")
+   // compileOnly("com.github.retrooper:packetevents-spigot:2.9.3")
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.8")
 }
 

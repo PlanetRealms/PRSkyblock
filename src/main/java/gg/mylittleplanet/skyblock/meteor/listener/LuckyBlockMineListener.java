@@ -4,6 +4,7 @@ import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.block.BlockBreakHandler;
 import gg.mylittleplanet.skyblock.loot.LootReward;
 import gg.mylittleplanet.skyblock.loot.LootTable;
 import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
@@ -24,11 +25,14 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class LuckyBlockMineListener implements Listener {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    {
+        BlockBreakHandler.registerInternalHandler(EventPriority.HIGH, this::onMine);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onMine(BlockBreakEvent event) {
         final Block block = event.getBlock();
         final Player player = event.getPlayer();

@@ -10,7 +10,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 @MLPListener
 public class PlayerBlockBreakListener implements Listener {
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onBlockBreak(BlockBreakEvent event) {
         BlockBreakHandler.handleBlockBreak(event);
     }

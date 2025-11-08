@@ -12,6 +12,9 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.Doubl
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbilityHandler;
@@ -40,4 +43,5 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<DoubleOreAbility, DoubleOreAbilityContext> DOUBLE_ORE = new PetSkinAbilityExecutor<>(new DoubleOreAbilityHandler());
     public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
     public static final PetSkinAbilityExecutor<DropToInvAbility, DropToInvAbilityContext> DROP_TO_INV = new PetSkinAbilityExecutor<>(new DropToInvAbilityHandler());
+    public static final PetSkinAbilityExecutor<MultiLootAbility, MultiLootAbilityContext> MULTI_LOOT = new PetSkinAbilityExecutor<>(new MultiLootAbilityHandler());
 }

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.block.BlockBreakHandler;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -41,6 +42,10 @@ public class PlayerPlanetBreakBlockListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetSkillManager skillManager = INSTANCE.getPlanetSkillManager();
 
+    {
+        BlockBreakHandler.registerInternalHandler(EventPriority.HIGH, this::onBreakBlock);
+    }
+
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onBreakBlock(BlockBreakEvent event) {
         final Player player = event.getPlayer();
@@ -56,6 +61,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         final PlanetData planetData = planet.getPlanetData();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
 
+        // FIXME might need to do internally if it becomes a performance issue
         final PlayerPlanetBlockBreakEvent playerEvent = new PlayerPlanetBlockBreakEvent(planet, mlpPlayer, block, event.isDropItems());
         if (!playerEvent.callEvent()) {
             event.setCancelled(true);

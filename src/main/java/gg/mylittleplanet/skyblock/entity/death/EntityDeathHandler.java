@@ -1,28 +1,34 @@
 package gg.mylittleplanet.skyblock.entity.death;
 
-import gg.mylittleplanet.skyblock.loot.nms.ExpDrops;
-import gg.mylittleplanet.skyblock.loot.nms.MobDrops;
+import gg.mylittleplanet.skyblock.entity.NMSEntity;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.enchantment.EnchantmentBonuses.AppliedEnchantmentBonus;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.*;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ExperienceOrb;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,7 +44,6 @@ public class EntityDeathHandler {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
     public static void handleEntityDeath(@NotNull EntityDeathEvent event) {
-        System.out.println("HANDLE DROPS");
         final LivingEntity entity = event.getEntity();
         final int stackedMobs = MobStackerManager.getStackedMobs(entity);
 
@@ -92,20 +97,39 @@ public class EntityDeathHandler {
         }
 
         final List<ItemStack> drops = new ArrayList<>();
-        // using NMS to calculate exp to drop per mob with the internal randomness
-        final int expToDrop = IntStream.range(0, mobsToDrop)
-                .map(i -> ExpDrops.getExpToDrop(entity, event.getDamageSource().getCausingEntity()))
+
+        @Nullable AppliedEnchantmentBonus bonus = null;
+
+        int lootLoops = mobsToDrop;
+        if (possibleMlpKiller != null) {
+            final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
+            bonus = possibleMlpKiller.getAttributes().getEnchantmentBonus().getValue()
+                    .runWithBonus(weapon, Enchantment.LOOTING);
+
+            final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
+            if (petInstance != null) {
+                final var context = new MultiLootAbilityContext(
+                        petInstance,
+                        MultiLootAbility.LootType.ENTITY,
+                        lootLoops
+                );
+                PetSkinAbilities.MULTI_LOOT.handle(context);
+                lootLoops = context.getNewLootLoops();
+            }
+        }
+
+        // using NMS to calculate exp to drop per mob (loot loop cause of multipliers) with the internal randomness
+        final int expToDrop = IntStream.range(0, lootLoops)
+                .map(i -> NMSEntity.getExpToDrop(entity, event.getDamageSource().getCausingEntity()))
                 .sum();
 
-        for (int i = 0; i < mobsToDrop; i++) {
-            if (possibleMlpKiller != null) {
-                final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
-                possibleMlpKiller.getAttributes().getEnchantmentBonus().getValue()
-                        .runWithBonus(weapon, Enchantment.LOOTING, modifiedItemStack ->
-                                drops.addAll(MobDrops.getMobDrops(entity, event.getDamageSource()))
-                        );
-            } else drops.addAll(MobDrops.getMobDrops(entity, event.getDamageSource()));
-        }
+        for (int i = 0; i < lootLoops; i++)
+            // we need to use this NMS garbage because otherwise the drops will be the same every time,
+            // but we want to simulate multiple mob deaths with random drops
+            drops.addAll(NMSEntity.getDrops(entity, event.getDamageSource()));
+
+        if (bonus != null)
+            bonus.remove();
 
         boolean dropsHandled = false;
         if (possibleMlpKiller != null) {

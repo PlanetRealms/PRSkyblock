@@ -12,7 +12,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 public class PlayerKillMobListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onBlockBreak(EntityDeathEvent event) {
+    private void onMobKill(EntityDeathEvent event) {
         // is run on /kill cmd, and we don't want and need to handle those
         if (event.getDamageSource().getDamageType().equals(DamageType.GENERIC_KILL)) return;
 

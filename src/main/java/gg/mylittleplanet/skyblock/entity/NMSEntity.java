@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.loot.nms;
+package gg.mylittleplanet.skyblock.entity;
 
 import lombok.experimental.UtilityClass;
 import net.minecraft.core.Holder;
@@ -21,18 +21,24 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @UtilityClass
-public class MobDrops {
+public class NMSEntity {
 
-    // we need to use this NMS garbage because otherwise the drops will be the same every time,
-    // but we want to simulate multiple mob deaths with random drops
-    public static @NotNull List<@NotNull ItemStack> getMobDrops(@NotNull LivingEntity bukkitEntity,
-                                                                @NotNull DamageSource bukkitDamageSource) {
+    public static int getExpToDrop(@NotNull LivingEntity bukkitEntity, @Nullable Entity bukkitKiller) {
+        final var killer = bukkitKiller == null ? null : ((CraftEntity) bukkitKiller).getHandle();
+        final var entity = ((CraftLivingEntity) bukkitEntity).getHandle();
+        return entity.getExperienceReward(((ServerLevel) entity.level()), killer);
+    }
+
+
+    public static @NotNull List<@NotNull ItemStack> getDrops(@NotNull LivingEntity bukkitEntity,
+                                                             @NotNull DamageSource bukkitDamageSource) {
         final net.minecraft.world.damagesource.DamageSource damageSource = buildFromBukkit(
                 bukkitDamageSource.getDamageType(),
                 bukkitDamageSource.getCausingEntity(),
