@@ -14,11 +14,11 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 @NoArgsConstructor
 public class PlayerAttributes {
-    private PlayerAttribute<ModifiableAmount<Double>> fishTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
-    private PlayerAttribute<ModifiableAmount<Double>> cropTimeBonus = new PlayerAttribute<>(new ModifiableAmount<>(0.0));
-    private PlayerAttribute<ModifiableAmount<Double>> momentumTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
-    // FIXME implement (looting, fortune, luck)
-    private PlayerAttribute<EnchantmentBonuses> enchantmentBonus = new PlayerAttribute<>(new EnchantmentBonuses());
+    private final PlayerAttribute<ModifiableAmount<Double>> fishTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
+    private final PlayerAttribute<ModifiableAmount<Double>> cropTimeBonus = new PlayerAttribute<>(new ModifiableAmount<>(0.0));
+    private final PlayerAttribute<ModifiableAmount<Double>> momentumTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
+    // FIXME implement (luck)
+    private final PlayerAttribute<EnchantmentBonuses> enchantmentBonus = new PlayerAttribute<>(new EnchantmentBonuses());
 
 
     public @NotNull PlayerAttribute<?> get(final @NotNull String attribute) {
