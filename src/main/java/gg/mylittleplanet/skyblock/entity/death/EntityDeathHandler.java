@@ -114,7 +114,7 @@ public class EntityDeathHandler {
                         lootLoops
                 );
                 PetSkinAbilities.MULTI_LOOT.handle(context);
-                lootLoops = context.getNewLootLoops();
+                lootLoops *= context.getNewLootLoops();
             }
         }
 

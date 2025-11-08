@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiL
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
+import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
@@ -33,6 +34,7 @@ public class BlockBreakHandler {
     private static final Map<Integer, List<Consumer<BlockBreakEvent>>> HANDLERS = new TreeMap<>();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
+    // FIXME hook into MULTI_BREAK ability!
     public static void handleBlockBreak(@NotNull BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
@@ -50,20 +52,23 @@ public class BlockBreakHandler {
         final @Nullable var bonus = mlpPlayer.getAttributes().getEnchantmentBonus().getValue()
                 .runWithBonus(tool, Enchantment.FORTUNE);
 
-        // FIXME hook into MULTI_BREAK ability!
         int lootLoops = 1;
         final List<ItemStack> drops = new ArrayList<>();
 
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance != null) {
             if (dropItems) {
+                final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
+                        ? MultiLootAbility.LootType.CROP
+                        : MultiLootAbility.LootType.BLOCK;
+
                 final var context = new MultiLootAbilityContext(
                         petInstance,
-                        MultiLootAbility.LootType.BLOCK,
+                        lootType,
                         lootLoops
                 );
                 PetSkinAbilities.MULTI_LOOT.handle(context);
-                lootLoops = context.getNewLootLoops();
+                lootLoops += context.getNewLootLoops();
 
                 for (int i = 0; i < lootLoops; i++)
                     drops.addAll(block.getDrops(tool, player));
