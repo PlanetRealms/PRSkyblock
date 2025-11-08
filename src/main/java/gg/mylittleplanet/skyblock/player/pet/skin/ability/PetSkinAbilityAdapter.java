@@ -6,7 +6,7 @@ import gg.mylittleplanet.commons.modifier.ModifierType;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.MultiMineAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_attribute.CustomAttributeAbility;

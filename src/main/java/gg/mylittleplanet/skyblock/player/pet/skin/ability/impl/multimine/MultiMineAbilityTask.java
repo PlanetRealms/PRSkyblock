@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot;
+package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine;
 
 import gg.mylittleplanet.skyblock.utils.NMSUtils;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;

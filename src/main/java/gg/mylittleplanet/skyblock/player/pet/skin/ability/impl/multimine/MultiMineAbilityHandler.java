@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot;
+package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine;
 
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
 import org.jetbrains.annotations.NotNull;
@@ -9,6 +9,8 @@ public class MultiMineAbilityHandler extends PetSkinAbilityHandler<MultiMineAbil
 
     @Override
     public void apply(@NotNull MultiMineAbility ability, @NotNull MultiMineAbilityContext context) {
+        if (!ability.isViableBlock(context.getEvent().getBlock())) return;
+
         context.setBlocksBroken(ability.getAmount());
         INSTANCE.getTaskScheduler().schedule(new MultiMineAbilityTask(ability, context));
     }
