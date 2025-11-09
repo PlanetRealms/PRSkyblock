@@ -11,7 +11,6 @@ public class CancelDamageAbility extends PetSkinAbility {
 
     public CancelDamageAbility(float chance, @NotNull EntityDamageEvent.DamageCause damageCause) {
         super(chance);
-
         this.damageCause = damageCause;
     }
 
