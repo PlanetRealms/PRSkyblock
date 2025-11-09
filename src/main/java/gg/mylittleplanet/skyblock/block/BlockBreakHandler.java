@@ -154,6 +154,7 @@ public class BlockBreakHandler {
                                 damageable.setDamage(damageable.getDamage() + 1);
                         });
                     }
+
                     for (int i = 0; i < additionalBreaks; i++) {
                         multiMineBlocks.forEach((multiBlock, originalMaterial) -> {
                             NMSBlock.setBlockInstantly(multiBlock, originalMaterial);

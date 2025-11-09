@@ -115,6 +115,11 @@
           "attribute": "enchantment_bonus:looting",
           "operation": "FLAT",
           "amount": 100
+        },
+        {
+          "type": "CANCEL_DAMAGE",
+          "chance": 100,
+          "damageCause": "FALL"
         }
       ]
     },
