@@ -9,8 +9,8 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropT
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
@@ -39,6 +39,7 @@ public class BlockBreakHandler {
     private static final Map<Integer, List<Consumer<BlockBreakEvent>>> HANDLERS = new TreeMap<>();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
+    // FIXME need to not do some abilities for player placed blocks! multi-loot, multi-mine
     public static void handleBlockBreak(@NotNull BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();

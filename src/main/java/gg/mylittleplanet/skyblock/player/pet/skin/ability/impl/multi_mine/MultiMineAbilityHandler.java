@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine;
+package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine;
 
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityHandler;
 import org.jetbrains.annotations.NotNull;
