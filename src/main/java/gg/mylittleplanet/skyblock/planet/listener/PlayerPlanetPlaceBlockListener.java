@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.config.PlanetPlayerOwnableBlocksConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockPlaceEvent;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -66,8 +65,8 @@ public class PlayerPlanetPlaceBlockListener implements Listener {
             return;
         }
 
-        if (PlanetPlayerOwnableBlocksConfig.BLOCK_LIST.get().contains(block.getType().name()))
-            planet.addPlayerOwnedBlock(block);
+        System.out.println("ADD PLAYER OWNED BLOCK: " + block.getType() + " at " + block.getLocation());
+        planet.addPlayerOwnedBlock(block);
     }
 
     private boolean passBlockPlace(Player player, Block block) {

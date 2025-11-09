@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.block;
 
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
@@ -18,6 +20,7 @@ import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Ageable;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -38,14 +41,17 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class BlockBreakHandler {
     private static final Map<Integer, List<Consumer<BlockBreakEvent>>> HANDLERS = new TreeMap<>();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PlanetManager PLANET_WORLD_MANAGER = INSTANCE.getPlanetManager();
 
-    // FIXME need to not do some abilities for player placed blocks! multi-loot, multi-mine
+    // FIXME doesn't work correctly with crops (bamboo, sugar cane, cactus)
     public static void handleBlockBreak(@NotNull BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
 
         final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
         final ItemStack tool = player.getInventory().getItemInMainHand();
+
+        final boolean playerPlaced = !isValidForBonus(block);
 
         final boolean dropItems = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
         boolean smelted;
@@ -63,17 +69,24 @@ public class BlockBreakHandler {
             event.setDropItems(false);
 
             if (dropItems) {
-                final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
-                        ? MultiLootAbility.LootType.CROP
-                        : MultiLootAbility.LootType.BLOCK;
+                System.out.println("PLAYER PLACED: " + playerPlaced);
+//                System.out.println("PLAYER PLACED BLOCKS = " + (planetInstance != null
+//                        ? planetInstance.getPlayerOwnedBlocks()
+//                        : "NO PLANET"
+//                ));
+                if (!playerPlaced) {
+                    final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
+                            ? MultiLootAbility.LootType.CROP
+                            : MultiLootAbility.LootType.BLOCK;
 
-                final var context = new MultiLootAbilityContext(
-                        petInstance,
-                        lootType,
-                        lootLoops
-                );
-                PetSkinAbilities.MULTI_LOOT.handle(context);
-                lootLoops *= context.getNewLootLoops();
+                    final var context = new MultiLootAbilityContext(
+                            petInstance,
+                            lootType,
+                            lootLoops
+                    );
+                    PetSkinAbilities.MULTI_LOOT.handle(context);
+                    lootLoops *= context.getNewLootLoops();
+                }
 
                 for (int i = 0; i < lootLoops; i++)
                     drops.addAll(block.getDrops(tool, player));
@@ -114,6 +127,12 @@ public class BlockBreakHandler {
 
                     multiMineBlocks = blocksToBreak.stream()
                             .filter(multiBlock -> abilities.stream()
+                                    /*
+                                     only allow to break the block multiple times if we track if it is player placed or not
+                                     otherwise players could just keep placing and breaking the same block to exploit
+                                     multi-mine or multi loot abilities. Or if the crops are fully grown they are fine to break.
+                                    */
+                                    .filter(ability -> isValidForBonus(multiBlock))
                                     .anyMatch(ability -> ability.isViableBlock(block))
                             )
                             .collect(Collectors.toMap(
@@ -128,6 +147,8 @@ public class BlockBreakHandler {
                     if (multiMineBlocks.containsKey(block)) {
                         // need to do the durability adjustment ourselves as we already broke the original block
                         // so the durability reduction won't happen automatically for the first (original) block
+                        // FIXME causes issues when planting seeds (adds damage to the stack!)
+                        //  maybe first we can check if previously the tool was damaged and damage it only in that case?
                         tool.editMeta(meta -> {
                             if (meta instanceof Damageable damageable)
                                 damageable.setDamage(damageable.getDamage() + 1);
@@ -153,8 +174,11 @@ public class BlockBreakHandler {
                                 : drops
                 );
                 // if not executed we need to drop the custom drops ourselves
-                if (PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty())
-                    customDrops.forEach(drop -> block.getWorld().dropItemNaturally(block.getLocation(), drop).isValid());
+                if (PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty()) {
+                    dropsToInvContext.getItemsToDrop().forEach(drop ->
+                            block.getWorld().dropItemNaturally(block.getLocation(), drop).isValid()
+                    );
+                }
             }
         }
 
@@ -168,9 +192,16 @@ public class BlockBreakHandler {
             for (List<Consumer<BlockBreakEvent>> handlers : HANDLERS.values())
                 for (Consumer<BlockBreakEvent> handler : handlers)
                     handler.accept(newEvent);
-            handleBlockBreak(newEvent);
         });
         block.removeMetadata("blockbreakevent-ignore", INSTANCE);
+    }
+
+    private static boolean isValidForBonus(@NotNull Block block) {
+        final PlanetInstance planetInstance = PLANET_WORLD_MANAGER.getInstanceFromWorld(block.getWorld().getName());
+        if (planetInstance != null)
+            return !planetInstance.getPlayerOwnedBlocks().contains(block)
+                    || (block.getBlockData() instanceof Ageable ageable && ageable.getAge() >= ageable.getMaximumAge());
+        return false;
     }
 
     public static void registerInternalHandler(@NotNull EventPriority priority, @NotNull Consumer<@NotNull BlockBreakEvent> handler) {
