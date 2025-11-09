@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 public class MultiMineAbilityContext extends PetSkinAbilityContext<MultiMineAbility> {
     private final @NotNull BlockBreakEvent event;
-    private int blocksBroken;
+    private int timesBroken;
 
     public MultiMineAbilityContext(@NotNull PlayerPetInstance petInstance, @NotNull BlockBreakEvent event) {
         super(MultiMineAbility.class, petInstance);

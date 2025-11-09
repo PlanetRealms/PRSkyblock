@@ -78,6 +78,11 @@
           "amount": 1
         },
         {
+          "type": "MULTI_MINE",
+          "chance": 100,
+          "amount": 1
+        },
+        {
           "type": "SMELT",
           "chance": 100,
           "dropType": "BLOCK_DROPS"
