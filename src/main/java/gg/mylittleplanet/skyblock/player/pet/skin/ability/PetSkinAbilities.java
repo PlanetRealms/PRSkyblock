@@ -6,9 +6,9 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.Attribu
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityHandler;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityHandler;
