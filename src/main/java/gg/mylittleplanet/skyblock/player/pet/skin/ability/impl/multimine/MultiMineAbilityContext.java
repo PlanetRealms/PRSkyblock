@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot;
+package gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine;
 
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityContext;
@@ -9,12 +9,12 @@ import org.jetbrains.annotations.NotNull;
 
 @Setter
 @Getter
-public class DoubleOreAbilityContext extends PetSkinAbilityContext<DoubleOreAbility> {
+public class MultiMineAbilityContext extends PetSkinAbilityContext<MultiMineAbility> {
     private final @NotNull BlockBreakEvent event;
-    private int blocksBroken;
+    private int timesBroken;
 
-    public DoubleOreAbilityContext(@NotNull PlayerPetInstance petInstance, @NotNull BlockBreakEvent event) {
-        super(DoubleOreAbility.class, petInstance);
+    public MultiMineAbilityContext(@NotNull PlayerPetInstance petInstance, @NotNull BlockBreakEvent event) {
+        super(MultiMineAbility.class, petInstance);
         this.event = event;
     }
 }

@@ -6,13 +6,15 @@ import gg.mylittleplanet.commons.modifier.ModifierType;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.double_loot.DoubleOreAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_attribute.CustomAttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
@@ -53,10 +55,16 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
 
                 yield new PotionAbility(chance, effectType, amplifier);
             }
-            case "DOUBLE_ORE" -> {
+            case "MULTI_MINE" -> {
                 final int amount = jsonObject.get("amount").getAsInt();
+                final List<Material> blacklist = jsonObject.has("blacklist")
+                        ? ctx.deserialize(jsonObject.get("blacklist"), new TypeToken<List<Material>>() {}.getType())
+                        : List.of();
+                final List<Material> whitelist = jsonObject.has("whitelist")
+                        ? ctx.deserialize(jsonObject.get("whitelist"), new TypeToken<List<Material>>() {}.getType())
+                        : List.of();
 
-                yield new DoubleOreAbility(chance, amount);
+                yield new MultiMineAbility(chance, amount, whitelist, blacklist);
             }
             case "GRID_MINE" -> {
                 final int width = jsonObject.get("width").getAsInt();
@@ -77,6 +85,11 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 final ModifierType operation = ctx.deserialize(jsonObject.get("operation"), ModifierType.class);
                 final Number amount = jsonObject.get("amount").getAsNumber();
                 yield new CustomAttributeAbility(chance, attribute, operation, amount);
+            }
+            case "MULTI_LOOT" -> {
+                final MultiLootAbility.LootType lootType = ctx.deserialize(jsonObject.get("lootType"), MultiLootAbility.LootType.class);
+                final int amount = jsonObject.get("amount").getAsInt();
+                yield new MultiLootAbility(chance, lootType, amount);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };

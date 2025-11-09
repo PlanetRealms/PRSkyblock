@@ -80,6 +80,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         final double points = this.skillManager.get(PlanetSkillType.MINING)
                         .getPointsFromSubtype(material.name());
 
+        System.out.println("ADD POINTS FOR BREAKING BLOCK: " + material.name() + " POINTS: " + points);
         planetData.addPoints(
                 PlanetPointsSourceType.BLOCKS_BROKEN,
                 new BlocksBrokenContext(points, 1, mlpPlayer, material)

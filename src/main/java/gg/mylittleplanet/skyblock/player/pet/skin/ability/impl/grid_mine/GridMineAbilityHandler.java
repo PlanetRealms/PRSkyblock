@@ -111,10 +111,7 @@ public class GridMineAbilityHandler extends PetSkinAbilityHandler<GridMineAbilit
 
                     if (block.isEmpty() || block.isLiquid()) continue;
 
-                    if (!this.isCorrectTool(block, tool)) {
-                        System.out.println("INCORRECT TOOL FOR BLOCK: " + block.getType().name());
-                        continue;
-                    }
+                    if (!this.isCorrectTool(block, tool)) continue;
 
                     // Check block hardness against the origin block hardness
                     final String blockName = block.getType().name();

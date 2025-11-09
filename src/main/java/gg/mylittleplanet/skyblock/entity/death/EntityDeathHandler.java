@@ -111,7 +111,7 @@ public class EntityDeathHandler {
                 final var context = new MultiLootAbilityContext(
                         petInstance,
                         MultiLootAbility.LootType.ENTITY,
-                        lootLoops
+                        1
                 );
                 PetSkinAbilities.MULTI_LOOT.handle(context);
                 lootLoops *= context.getNewLootLoops();

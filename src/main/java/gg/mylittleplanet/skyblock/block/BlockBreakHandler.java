@@ -9,23 +9,28 @@ import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropT
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multimine.MultiMineAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -34,7 +39,6 @@ public class BlockBreakHandler {
     private static final Map<Integer, List<Consumer<BlockBreakEvent>>> HANDLERS = new TreeMap<>();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
-    // FIXME hook into MULTI_BREAK ability!
     public static void handleBlockBreak(@NotNull BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
@@ -44,8 +48,6 @@ public class BlockBreakHandler {
 
         final boolean dropItems = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
         boolean smelted;
-
-        event.setDropItems(false);
 
         final List<ItemStack> customDrops = new ArrayList<>();
 
@@ -57,6 +59,8 @@ public class BlockBreakHandler {
 
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance != null) {
+            event.setDropItems(false);
+
             if (dropItems) {
                 final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
                         ? MultiLootAbility.LootType.CROP
@@ -68,7 +72,7 @@ public class BlockBreakHandler {
                         lootLoops
                 );
                 PetSkinAbilities.MULTI_LOOT.handle(context);
-                lootLoops += context.getNewLootLoops();
+                lootLoops *= context.getNewLootLoops();
 
                 for (int i = 0; i < lootLoops; i++)
                     drops.addAll(block.getDrops(tool, player));
@@ -84,33 +88,58 @@ public class BlockBreakHandler {
                 if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
                     final var newDrops = smeltContext.getProcessedDrops();
 
-                    System.out.println("SMELT EXECUTED: " + newDrops);
                     customDrops.addAll(newDrops);
                     smelted = true;
                 } else {
                     smelted = false;
-                    System.out.println("SMELT NOT EXECUTED");
                 }
             } else {
                 smelted = false;
             }
 
             if (!block.hasMetadata("blockbreakevent-ignore")) {
+                final var multiMineContext = new MultiMineAbilityContext(petInstance, event);
+                final List<MultiMineAbility> abilities = PetSkinAbilities.MULTI_MINE.handle(multiMineContext);
+
                 final var context = new GridMineAbilityContext(petInstance, block, new HashSet<>());
                 PetSkinAbilities.GRID_MINE.handle(context);
 
-                context.getBlocksToBreak().forEach(b -> {
-                    b.setMetadata("blockbreakevent-ignore", new FixedMetadataValue(INSTANCE, true));
+                final int additionalBreaks = multiMineContext.getTimesBroken();
+                Map<Block, Material> multiMineBlocks = null;
+                if (additionalBreaks > 0) {
+                    final List<Block> blocksToBreak = new ArrayList<>(context.getBlocksToBreak());
+                    // make sure the original block is included
+                    blocksToBreak.add(block);
 
-                    NMSBlock.destroyBlock(player, b, newEvent -> {
-                        for (List<Consumer<BlockBreakEvent>> handlers : HANDLERS.values())
-                            for (Consumer<BlockBreakEvent> handler : handlers)
-                                handler.accept(newEvent);
-                        handleBlockBreak(newEvent);
-                    });
+                    multiMineBlocks = blocksToBreak.stream()
+                            .filter(multiBlock -> abilities.stream()
+                                    .anyMatch(ability -> ability.isViableBlock(block))
+                            )
+                            .collect(Collectors.toMap(
+                                    b -> b,
+                                    Block::getType
+                            ));
+                }
 
-                    b.removeMetadata("blockbreakevent-ignore", INSTANCE);
-                });
+                context.getBlocksToBreak().forEach(b -> destroyBlock(player, b));
+
+                if (multiMineBlocks != null && !multiMineBlocks.isEmpty()) {
+                    if (multiMineBlocks.containsKey(block)) {
+                        // need to do the durability adjustment ourselves as we already broke the original block
+                        // so the durability reduction won't happen automatically for the first (original) block
+                        tool.editMeta(meta -> {
+                            if (meta instanceof Damageable damageable)
+                                damageable.setDamage(damageable.getDamage() + 1);
+                        });
+                    }
+                    for (int i = 0; i < additionalBreaks; i++) {
+                        multiMineBlocks.forEach((multiBlock, originalMaterial) -> {
+                            NMSBlock.setBlockInstantly(multiBlock, originalMaterial);
+
+                            destroyBlock(player, multiBlock);
+                        });
+                    }
+                }
             }
 
             if (dropItems) {
@@ -130,6 +159,17 @@ public class BlockBreakHandler {
 
         if (bonus != null)
             bonus.remove();
+    }
+
+    private static void destroyBlock(@NotNull Player player, @NotNull Block block) {
+        block.setMetadata("blockbreakevent-ignore", new FixedMetadataValue(INSTANCE, true));
+        NMSBlock.destroyBlock(player, block, newEvent -> {
+            for (List<Consumer<BlockBreakEvent>> handlers : HANDLERS.values())
+                for (Consumer<BlockBreakEvent> handler : handlers)
+                    handler.accept(newEvent);
+            handleBlockBreak(newEvent);
+        });
+        block.removeMetadata("blockbreakevent-ignore", INSTANCE);
     }
 
     public static void registerInternalHandler(@NotNull EventPriority priority, @NotNull Consumer<@NotNull BlockBreakEvent> handler) {

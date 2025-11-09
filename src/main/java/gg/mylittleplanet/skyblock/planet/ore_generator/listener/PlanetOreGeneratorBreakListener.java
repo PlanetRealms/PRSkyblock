@@ -21,7 +21,6 @@ public class PlanetOreGeneratorBreakListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onBreak(PlayerPlanetBlockBreakEvent event) {
         final Block block = event.getBlock();
-        if (block.hasMetadata("blockbreakevent-ignore")) return;
 
         final PlanetInstance instance = event.getPlanetInstance();
 

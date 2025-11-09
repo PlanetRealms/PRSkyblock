@@ -34,7 +34,6 @@ public class PetEggBreakBlockBelowListener implements Listener {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
         final Block block = event.getBlock();
-        if (block.hasMetadata("blockbreakevent-ignore")) return;
 
         final PlanetInstance planetInstance = event.getPlanetInstance();
         if (isBlockBelowPetEgg(planetInstance, block)) {
