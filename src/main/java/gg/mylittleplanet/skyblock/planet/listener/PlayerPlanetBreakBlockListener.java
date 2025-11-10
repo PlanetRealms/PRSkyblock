@@ -71,6 +71,7 @@ public class PlayerPlanetBreakBlockListener implements Listener {
         event.setDropItems(playerEvent.isDropItems());
 
         if (planet.getPlayerOwnedBlocks().contains(block)) {
+            System.out.println("REMOVE PLAYER OWNED BLOCK ON BREAK: " + block.getType() + " at " + block.getLocation());
             planet.removePlayerOwnedBlock(block);
             return;
         }

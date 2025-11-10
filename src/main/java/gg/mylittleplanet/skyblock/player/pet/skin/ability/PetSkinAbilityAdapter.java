@@ -5,6 +5,7 @@ import com.google.gson.*;
 import gg.mylittleplanet.commons.modifier.ModifierType;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.cancel_damage.CancelDamageAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbility;
@@ -19,6 +20,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.reflect.Type;
@@ -90,6 +92,10 @@ public class PetSkinAbilityAdapter implements JsonDeserializer<PetSkinAbility> {
                 final MultiLootAbility.LootType lootType = ctx.deserialize(jsonObject.get("lootType"), MultiLootAbility.LootType.class);
                 final int amount = jsonObject.get("amount").getAsInt();
                 yield new MultiLootAbility(chance, lootType, amount);
+            }
+            case "CANCEL_DAMAGE" -> {
+                final EntityDamageEvent.DamageCause damageCause = EntityDamageEvent.DamageCause.valueOf(jsonObject.get("damageCause").getAsString());
+                yield new CancelDamageAbility(chance, damageCause);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
