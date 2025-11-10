@@ -28,7 +28,7 @@ public class RemotePlayerCurrencyModifyListener implements EventSubscriber<Remot
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
 
         final MLPEconomyType economyType = event.getEconomyType();
-        final long value = event.getValue();
+        final long value = event.getNewValue();
 
         mlpPlayer.setCurrency(economyType, value);
 
@@ -38,7 +38,7 @@ public class RemotePlayerCurrencyModifyListener implements EventSubscriber<Remot
                 player.sendMessage(ColorUtils.color(
                         MLPMessages.PAYMENT_RECEIVED.get(),
                         Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(economyContext.getSourceId())),
-                        Placeholder.parsed("amount", value + "")
+                        Placeholder.parsed("amount", (event.getNewValue() - event.getPreviousValue()) + "")
                 ));
         }
     }

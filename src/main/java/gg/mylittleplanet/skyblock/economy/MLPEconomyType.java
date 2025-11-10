@@ -47,10 +47,12 @@ public enum MLPEconomyType {
         if (playerManager.getPlayerNameById(uuid) == null)
             return false;
 
+        final long prevValue = this.getBalance(uuid);
+
         final String targetServer = playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, this, context, value), targetServer);
+            remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, this, context, prevValue, value), targetServer);
             return true;
         }
 
@@ -66,7 +68,7 @@ public enum MLPEconomyType {
             bPlayer.sendMessage(ColorUtils.color(
                     MLPMessages.PAYMENT_RECEIVED.get(),
                     Placeholder.parsed("player", playerManager.getPlayerNameByIdSafe(paymentEconomyContext.getSourceId())),
-                    Placeholder.parsed("amount", value + "")
+                    Placeholder.parsed("amount", (value - prevValue) + "")
             ));
 
         return true;
