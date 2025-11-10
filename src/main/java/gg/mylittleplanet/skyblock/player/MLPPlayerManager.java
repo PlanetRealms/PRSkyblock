@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
+import com.google.common.collect.Maps;
 import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
@@ -21,6 +22,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
@@ -38,6 +40,8 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     private final Map<UUID, String> playerToSkin = new HashMap<>();
     @Getter
     private final Map<UUID, UUID> playerToPlanetId = new HashMap<>();
+    @Getter
+    private final Map<UUID, CompletableFuture<Player>> waitingForPlayer = Maps.newConcurrentMap(); // Used when the player isn't yet available, forwarding for example
 
     public MLPPlayerManager(
             @NotNull MLPSkyblock plugin,
@@ -255,6 +259,10 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         serverPlayers.remove(playerId);
         if (serverPlayers.isEmpty())
             this.onlinePlayers.remove(serverName);
+    }
+
+    public void removeFromNetwork(@NotNull UUID playerId) {
+        this.onlinePlayers.values().removeIf(map -> map.containsKey(playerId));
     }
 
     /**

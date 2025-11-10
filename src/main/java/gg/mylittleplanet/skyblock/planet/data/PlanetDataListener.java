@@ -18,10 +18,14 @@ public class PlanetDataListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     private void onPlanetLeave(PlayerPlanetLeaveEvent event) {
         final MLPPlayer player = event.getPlayer();
+        final PlanetInstance planet = event.getPlanetInstance();
+
+        planet.getPlayersInWorld().remove(player.getPlayerId());
+
         final Player bukkitPlayer = player.getOnlinePlayer();
         if (bukkitPlayer == null) return;
 
-        final PlanetInstance planet = event.getPlanetInstance();
+
         final PlanetData planetData = planet.getPlanetData();
 
         // If the player has the metadata set, we do not save their location

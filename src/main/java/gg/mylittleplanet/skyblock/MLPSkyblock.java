@@ -46,6 +46,8 @@ import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.advertisement.PlanetAdvertisementManager;
+import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
@@ -195,6 +197,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private SeasonInfoManager seasonInfoManager;
     private LootTableManager lootTableManager;
     private CustomLootActionManager customLootActionManager;
+    private PlanetAdvertisementManager planetAdvertisementManager;
+    private PlanetAdvertisementBidManager planetAdvertisementBidManager;
 
     @Override
     public void onLoad() {
@@ -390,6 +394,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.meteorManager = new MeteorManager();
         this.lootTableManager = new LootTableManager(this, dataSavingManager, gson);
         this.customLootActionManager = new CustomLootActionManager(this, dataSavingManager, gson);
+        this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
+        this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -496,6 +502,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.seasonInfoManager.loadAction(true);
         this.lootTableManager.loadAction(true);
         this.customLootActionManager.loadAction(true);
+        this.planetAdvertisementManager.loadAction();
+        this.planetAdvertisementBidManager.loadAction();
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

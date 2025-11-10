@@ -1,0 +1,43 @@
+{
+  "title": "Planet Advertisement",
+  "pattern": [
+    "111111111",
+    "120000021",
+    "120000021",
+    "122222221",
+    "111111111",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "planet_entry": {
+      "slot": 0,
+      "itemBuilder": {
+        "material": "NAME_TAG",
+        "display": "<green><name>",
+        "lore": [
+          "<gray>This planet won the bid with $<bid>",
+          "<gray>Click to teleport!"
+        ]
+      }
+    },
+    "bid": {
+      "slot": 40,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<yellow><bold>Bid",
+        "lore": [
+          "<gray>Your Current Bid: <green>$<current_bid>",
+          "<gray>Top Bid: <green>$<top_bid>",
+          "",
+          "<gray>Time Remaining: <yellow><time>"
+        ]
+      }
+    }
+  }
+}

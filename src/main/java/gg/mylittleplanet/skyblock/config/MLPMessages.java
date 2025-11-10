@@ -274,4 +274,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_NETHER_TP = new ConfigProperty<>("player-nether-tp");
     public static final ConfigProperty<String> NETHER_SET = new ConfigProperty<>("nether-set");
     public static final ConfigProperty<String> TELEPORTED_NETHER_SPAWN_SAFETY = new ConfigProperty<>("teleported-nether-spawn-safety");
+
+    public static final ConfigProperty<String> BIDS_NOT_ACTIVE = new ConfigProperty<>("bids-not-active");
+    public static final ConfigProperty<String> ENTER_A_BID_INCREMENT = new ConfigProperty<>("enter-a-bid-increment");
+    public static final ConfigProperty<String> NOT_ENOUGH_MONEY_TO_BID = new ConfigProperty<>("not-enough-money-to-bid");
+    public static final ConfigProperty<String> BID_CANCELLED = new ConfigProperty<>("bid-cancelled");
 }

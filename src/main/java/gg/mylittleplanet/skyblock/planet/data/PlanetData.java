@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
@@ -68,7 +69,6 @@ public class PlanetData {
     private long bankBalance;
     private @NotNull PlanetUpgrades upgrades;
     private @NotNull HashSet<@NotNull Booster> boosters;
-    private @NotNull HashSet<@NotNull LocationData> crops;
     private @NotNull HashMap<@NotNull Integer, @NotNull SeasonalPlanetData> seasonalData;
     private @NotNull HashSet<@NotNull PetEgg> petEggs;
     private @NotNull HashSet<@NotNull PlanetOreGenerator> oreGenerators;
@@ -77,6 +77,7 @@ public class PlanetData {
     private long purchasePointTimestamp;
     private @NotNull HashSet<@NotNull LocationData> playerOwnedBlocks;
     private @NotNull HashSet<@NotNull PlanetSpawner> spawners;
+    private @NotNull HashSet<@NotNull PlanetCrop> crops;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -97,6 +98,7 @@ public class PlanetData {
         this.oreGeneratorSlots = this.getPlanetConfig().defaultOreGeneratorSlots();
         this.playerOwnedBlocks = new HashSet<>();
         this.spawners = new HashSet<>();
+        this.crops = new HashSet<>();
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

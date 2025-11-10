@@ -5,7 +5,6 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
-import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
@@ -95,8 +94,7 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
     private int currentItemFilter;
     private @Nullable PlayerDeath lastDeathData = null;
-    private @Transient
-    final @NotNull PlayerAttributes attributes = new PlayerAttributes();
+    private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

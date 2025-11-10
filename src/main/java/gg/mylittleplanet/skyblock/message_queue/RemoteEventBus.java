@@ -6,6 +6,7 @@ import gg.mylittleplanet.event.impl.rabbitmq.RabbitEventBus;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -28,11 +29,21 @@ public class RemoteEventBus extends RabbitEventBus<RemoteEvent> {
 
     @Override
     public void postToServer(@NotNull RemoteEvent event, @NotNull String targetInstance) {
+        if (Bukkit.isStopping()) {
+            super.postToServer(event, targetInstance);
+            return;
+        }
+
         taskScheduler.schedule(Tasks.async(plugin, ctx -> super.postToServer(event, targetInstance)));
     }
 
     @Override
     public void post(@NotNull RemoteEvent event) {
+        if (Bukkit.isStopping()) {
+            super.post(event);
+            return;
+        }
+
         taskScheduler.schedule(Tasks.async(plugin, ctx -> super.post(event)));
     }
 }

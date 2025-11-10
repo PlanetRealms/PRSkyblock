@@ -8,8 +8,6 @@ import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import gg.mylittleplanet.commons.json.adapter.BiMapAdapter;
 import gg.mylittleplanet.commons.json.adapter.ComponentAdapter;
 import gg.mylittleplanet.commons.json.adapter.DateTimeFormatterAdapter;
-import gg.mylittleplanet.commons.json.adapter.ModifiableAmountAdapter;
-import gg.mylittleplanet.commons.modifier.ModifiableAmount;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -52,7 +50,6 @@ public class GsonHandler {
                 .registerTypeHierarchyAdapter(Sign.class, new SignAdapter())
                 .registerTypeAdapter(ProtectedRegion.class, new WGRegionAdapter())
                 .registerTypeHierarchyAdapter(World.class, new WorldAdapter())
-                .registerTypeAdapter(ModifiableAmount.class, new ModifiableAmountAdapter())
                 .registerTypeAdapter(
                         TypeToken.getParameterized(BiMap.class, UUID.class, RemotePlayerData.class).getType(),
                         new BiMapAdapter<>(HashBiMap::create, UUID.class, RemotePlayerData.class)

@@ -1,0 +1,131 @@
+package gg.mylittleplanet.skyblock.planet.advertisement.bid;
+
+import gg.mylittleplanet.commons.mongo.single.MongoSingleDataManager;
+import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.skyblock.planet.advertisement.PlanetAdvertisementEntry;
+import gg.mylittleplanet.skyblock.planet.advertisement.PlanetAdvertisementManager;
+import gg.mylittleplanet.skyblock.planet.advertisement.config.PlanetAdvertisementConfig;
+import gg.mylittleplanet.skyblock.planet.remote.event.advertisement.RemotePlanetAdvertisementUpdateEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.task.Tasks;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.*;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+public class PlanetAdvertisementBidManager extends MongoSingleDataManager<PlanetAdvertisementBidData> {
+
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetAdvertisementManager advertisementManager = INSTANCE.getPlanetAdvertisementManager();
+
+    public PlanetAdvertisementBidManager(@NotNull Datastore datastore) {
+        super(
+                datastore,
+                PlanetAdvertisementBidData.class
+        );
+    }
+
+    public long getTopBid() {
+        final PlanetAdvertisementBidData data = this.getData();
+        if (data == null) return -1L;
+
+        return data.getBids()
+                .values()
+                .stream()
+                .mapToLong(Long::longValue)
+                .max()
+                .orElse(0);
+    }
+
+    public long getRemainingTime() {
+        final PlanetAdvertisementBidData data = this.getData();
+        if (data == null) return -1L;
+
+        return data.getEndTimestamp() - System.currentTimeMillis();
+    }
+
+    public boolean isActive() {
+        return this.getData() != null;
+    }
+
+    public void placeBid(@NotNull UUID planetId, long bid) {
+        // This is ALWAYS done in sync, to avoid concurrency issues.
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            final PlanetAdvertisementBidData data = this.getData();
+            if (data == null) return;
+
+            final Map<UUID, Long> bids = data.getBids();
+            bids.put(planetId, bids.getOrDefault(planetId, 0L) + bid);
+        }));
+    }
+
+    public long getCurrentBid(@NotNull UUID planetId) {
+        final PlanetAdvertisementBidData data = this.getData();
+        if (data == null) return -1L;
+
+        return data.getBids().getOrDefault(planetId, 0L);
+    }
+
+    public void tick() {
+        PlanetAdvertisementBidData data = this.getData();
+        if (data == null) return;
+
+        if (System.currentTimeMillis() >= data.getEndTimestamp())
+            this.finishBids();
+    }
+
+    public void finishBids() {
+        final PlanetAdvertisementBidData data = this.getData();
+        if (data == null) return;
+        final Map<UUID, Long> bids = new HashMap<>(data.getBids()); // clone the map
+        this.set(null); // we delete the data locally until it's available again
+        // don't sort until we confirm that we got the deletion, saves performance
+        this.delete().thenAccept(result -> {
+            if (!result)
+                return; // we didn't get the deletion, therefore do nothing and await for the server that got it to send its data
+
+            final List<PlanetAdvertisementEntry> entries = bids.entrySet()
+                    .stream()
+                    .sorted(Map.Entry.comparingByValue(Collections.reverseOrder(Comparator.comparingLong(Long::longValue))))
+                    .limit(PlanetAdvertisementConfig.MAX_AD_SPOTS.get())
+                    .map(entry -> new PlanetAdvertisementEntry(
+                            entry.getKey(),
+                            this.playerManager.getPlayerNameByIdSafe(entry.getKey()),
+                            entry.getValue()
+                    ))
+                    .toList();
+
+            this.advertisementManager.replace(entries);
+
+            final PlanetAdvertisementBidData newData = this.createNewData();
+            INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
+                    newData.getEndTimestamp(),
+                    entries
+            ));
+
+            this.set(newData);
+        });
+    }
+
+    @Override
+    public boolean loadAction() {
+        final boolean result = super.loadAction();
+        if (this.getData() != null) return result;
+
+        final PlanetAdvertisementBidData newData = this.createNewData();
+        this.createIfNotExists(newData).thenAccept(createResult -> {
+           if (createResult)
+               INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
+                       newData.getEndTimestamp(),
+                       Collections.emptyList()
+               ));
+        });
+
+        return result;
+    }
+
+    private PlanetAdvertisementBidData createNewData() {
+        return new PlanetAdvertisementBidData(System.currentTimeMillis() + PlanetAdvertisementConfig.AD_TIME.get());
+    }
+}
