@@ -3,6 +3,9 @@ package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.attribute.AttributeAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.cancel_damage.CancelDamageAbility;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.cancel_damage.CancelDamageAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.cancel_damage.CancelDamageAbilityHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.custom_action.CustomActionAbilityHandler;
@@ -44,4 +47,5 @@ public class PetSkinAbilities {
     public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
     public static final PetSkinAbilityExecutor<DropToInvAbility, DropToInvAbilityContext> DROP_TO_INV = new PetSkinAbilityExecutor<>(new DropToInvAbilityHandler());
     public static final PetSkinAbilityExecutor<MultiLootAbility, MultiLootAbilityContext> MULTI_LOOT = new PetSkinAbilityExecutor<>(new MultiLootAbilityHandler());
+    public static final PetSkinAbilityExecutor<CancelDamageAbility, CancelDamageAbilityContext> CANCEL_DAMAGE = new PetSkinAbilityExecutor<>(new CancelDamageAbilityHandler());
 }
