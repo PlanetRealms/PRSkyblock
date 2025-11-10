@@ -1,12 +1,13 @@
 package gg.mylittleplanet.skyblock.player.vault.gui;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.skyblock.player.vault.config.PlayerVaultConfig;
 import gg.mylittleplanet.toolkit.gui.impl.StorageGUI;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,8 +24,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerVaultGUI extends StorageGUI implements Listener {
     private final PlayerVault playerVault;
+    private final MLPPlayer mlpPlayer;
 
-    public PlayerVaultGUI(@NotNull PlayerVault playerVault, int vaultNum, @NotNull HumanEntity entity) {
+    public PlayerVaultGUI(@NotNull PlayerVault playerVault, int vaultNum, @NotNull MLPPlayer mlpPlayer) {
         super(
                 INSTANCE,
                 INSTANCE.getTaskScheduler(),
@@ -34,12 +36,13 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                         PlayerVaultConfig.GUI.TITLE.get(),
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 ),
-                entity
+                mlpPlayer.getOnlinePlayer()
         );
 
         this.playerVault = playerVault;
+        this.mlpPlayer = mlpPlayer;
 
-        INSTANCE.getSounds().get("player-vault-open").play(entity);
+        INSTANCE.getSounds().get("player-vault-open").play(mlpPlayer.getOnlinePlayer());
         this.initialize();
     }
 
@@ -81,5 +84,8 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
         final Player player = (Player) event.getPlayer();
         INSTANCE.getSounds().get("player-vault-close").play(player);
         super.onInvClose(event);
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                new PlayerVaultListGUI(mlpPlayer).show(player)
+        ));
     }
 }
