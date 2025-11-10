@@ -46,8 +46,6 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
 
     @Override
     public void run(Player sender, CommandArguments args)  {
-        final UUID senderId = sender.getUniqueId();
-
         final String targetName = args.getUnchecked(0);
         assert targetName != null;
 
@@ -69,61 +67,12 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
                 return;
             }
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(targetPlayerId);
-            
-            final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
 
-            // If the planet is loaded on a remote server, warp to it there
-            if (targetServer != null) {
-                final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
-                this.handleRemoteWarp(sender, targetName, targetServer, remotePlanetData);
-                return;
-            }
-
-            if (!MLPConfig.CAN_HOST_PLANETS.get()) {
-                final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
-                if (server.isEmpty()) {
-                    sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
-                    ErrorLog.unexpectedError("Unable to find an available server for creating a planet.");
-                    return;
-                }
-
-                final String serverId = server.get().serverId();
-                FORWARD_REMOTE_PLANET_MANAGER.forwardPlanetLoad(serverId, planetId)
-                        .thenAccept(remotePlanetData ->
-                                this.handleRemoteWarp(sender, targetName, serverId, remotePlanetData)
-                        );
-                return;
-            }
-
-            // If the planet is not loaded on a remote server try to see if it's loaded on this server
-            // If the planet is not even here it will load it from the database on this server
-            PLANET_MANAGER.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planet -> {
-                if (planet == null) {
-                    COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_PLANET_NOT_FOUND.get(),
-                            Placeholder.parsed("player", targetName)
-                    ));
-                    SOUNDS.get("player-planet-not-found").play(sender);
-                    return;
-                }
-
-                if (handlePlayerWarp(sender, planet, targetName)) {
-                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                    remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
-                            planetId,
-                            senderId,
-                            SERVER_ID
-                    ));
-                }
-            }).exceptionally(throwable -> {
-                ErrorLog.unexpectedError(sender, "Error while warping to planet", throwable);
-                return null;
-            });
+            warpToPlanet(sender, planetId, targetName);
         }));
     }
 
-    private void handleRemoteWarp(@NotNull Player sender, @NotNull String targetName, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
+    private static void handleRemoteWarp(@NotNull Player sender, @NotNull String targetName, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
         if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())) {
             sender.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
@@ -138,6 +87,63 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
                 remotePlanetData.getMembersUUIDs(true),
                 sender.getUniqueId()
         );
+    }
+
+    public static void warpToPlanet(
+            @NotNull Player sender,
+            @NotNull UUID planetId,
+            @NotNull String targetName
+    ) {
+        final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
+
+        // If the planet is loaded on a remote server, warp to it there
+        if (targetServer != null) {
+            final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
+            handleRemoteWarp(sender, targetName, targetServer, remotePlanetData);
+            return;
+        }
+
+        if (!MLPConfig.CAN_HOST_PLANETS.get()) {
+            final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
+            if (server.isEmpty()) {
+                sender.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
+                ErrorLog.unexpectedError("Unable to find an available server for creating a planet.");
+                return;
+            }
+
+            final String serverId = server.get().serverId();
+            FORWARD_REMOTE_PLANET_MANAGER.forwardPlanetLoad(serverId, planetId)
+                    .thenAccept(remotePlanetData ->
+                            handleRemoteWarp(sender, targetName, serverId, remotePlanetData)
+                    );
+            return;
+        }
+
+        // If the planet is not loaded on a remote server try to see if it's loaded on this server
+        // If the planet is not even here it will load it from the database on this server
+        PLANET_MANAGER.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planet -> {
+            if (planet == null) {
+                COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
+                sender.sendMessage(ColorUtils.color(
+                        MLPMessages.PLAYER_PLANET_NOT_FOUND.get(),
+                        Placeholder.parsed("player", targetName)
+                ));
+                SOUNDS.get("player-planet-not-found").play(sender);
+                return;
+            }
+
+            if (handlePlayerWarp(sender, planet, targetName)) {
+                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
+                        planetId,
+                        sender.getUniqueId(),
+                        SERVER_ID
+                ));
+            }
+        }).exceptionally(throwable -> {
+            ErrorLog.unexpectedError(sender, "Error while warping to planet", throwable);
+            return null;
+        });
     }
 
     public static void notifyMembersAboutWarpUse(

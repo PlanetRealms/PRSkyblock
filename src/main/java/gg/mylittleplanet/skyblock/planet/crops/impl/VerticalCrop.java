@@ -1,57 +1,90 @@
 package gg.mylittleplanet.skyblock.planet.crops.impl;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.crops.CustomCrop;
-import lombok.RequiredArgsConstructor;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
+import gg.mylittleplanet.skyblock.planet.crops.data.CropData;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 
-@RequiredArgsConstructor
-public class VerticalCrop implements CustomCrop {
+import java.util.HashSet;
+import java.util.Set;
 
-    private final @NotNull PlanetInstance planetInstance;
+public class VerticalCrop extends PlanetCropInstance {
     private final @NotNull Block baseBlock;
+    private final @NotNull Material originalMaterial;
+    private final @NotNull Set<@NotNull Block> blocks = new HashSet<>();
 
-    @Override
-    public int getMaximumAge() {
-        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.getType()).maxAge();
+    public VerticalCrop(@NotNull PlanetInstance planetInstance,
+                        @NotNull PlanetCrop planetCrop) {
+        super(planetInstance, planetCrop);
+        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
+        this.originalMaterial = this.baseBlock.getType();
     }
 
     @Override
-    public void setAge(int age) {
-        final int currentAge = this.getAge();
-        if (age < currentAge)
-            throw new IllegalArgumentException("Cannot set the age to be lower than the current age");
+    public void initialize() {
+        this.blocks.add(this.baseBlock);
 
-        final int diff = age - currentAge;
-        final Material material = this.baseBlock.getType();
-
-
-        Block currentBlock = this.baseBlock.getRelative(0, currentAge, 0);
-        for (int i = 0; i < diff; i++) {
-            if (!currentBlock.getType().isAir()) break;
-
-            currentBlock.setType(material);
-            currentBlock = currentBlock.getRelative(BlockFace.UP);
-        }
-    }
-
-    @Override
-    public int getAge() {
-        int age = 1;
         Block block = this.baseBlock.getRelative(BlockFace.UP);
-        while (block.getType() == this.baseBlock.getType()) {
-            age++;
+        while (block.getType() == this.originalMaterial) {
+            this.blocks.add(block);
             block = block.getRelative(BlockFace.UP);
         }
-
-        return age;
     }
 
     @Override
-    public @NotNull Material getType() {
-        return this.baseBlock.getType();
+    public void onBreak(@NotNull Block block) {
+        this.blocks.remove(block);
+
+        Block nextBlock = block.getRelative(BlockFace.UP);
+        while (nextBlock.getType() == this.originalMaterial) {
+            this.blocks.remove(nextBlock);
+            nextBlock = nextBlock.getRelative(BlockFace.UP);
+        }
+    }
+
+    @Override
+    public void grow() {
+        final int currentAge = this.getAge();
+        final Material material = this.baseBlock.getType();
+
+        Block currentBlock = this.baseBlock.getRelative(0, currentAge, 0);
+        if (!currentBlock.getType().isAir()) return;
+
+        currentBlock.setType(material);
+        this.blocks.add(currentBlock);
+    }
+
+    @Override
+    public boolean canGrow() {
+        return this.getAge() < this.getMaximumAge();
+    }
+
+    @Override
+    public @NotNull CropData getCropData() {
+        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.baseBlock.getType());
+    }
+
+    @Override
+    public boolean isValid() {
+        if (this.blocks.isEmpty()) return false;
+
+        return this.baseBlock.getType() == this.originalMaterial;
+    }
+
+    @Override
+    public boolean isPartOf(@NotNull Block block) {
+        return this.blocks.contains(block);
+    }
+
+    private int getMaximumAge() {
+        return this.getCropData().maxAge();
+    }
+
+    private int getAge() {
+        return this.blocks.size();
     }
 }

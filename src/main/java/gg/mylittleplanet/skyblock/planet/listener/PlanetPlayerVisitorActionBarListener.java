@@ -35,6 +35,9 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
     private void onPlayerPlanetJoin(PlayerPlanetJoinEvent event) {
         final MLPPlayer player = event.getPlayer();
         final PlanetInstance planetInstance = event.getPlanetInstance();
+
+        planetInstance.getPlayersInWorld().add(player.getPlayerId());
+
         final PlanetData planetData = planetInstance.getPlanetData();
 
         // don't send action bar to planet members

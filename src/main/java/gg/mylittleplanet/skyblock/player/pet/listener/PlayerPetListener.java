@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.gui.PlayerPetManageGUI;
@@ -15,7 +16,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -44,9 +44,8 @@ public class PlayerPetListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onPlayerQuit(@NotNull PlayerQuitEvent event) {
-        final Player player = event.getPlayer();
-        final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+    private void onPlayerQuit(@NotNull MLPPlayerQuitEvent event) {
+        final MLPPlayer mlpPlayer = event.getPlayer();
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance == null) return;
 

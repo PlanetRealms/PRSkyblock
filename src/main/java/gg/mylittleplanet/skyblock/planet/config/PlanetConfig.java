@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
-import gg.mylittleplanet.skyblock.planet.crops.CropData;
+import gg.mylittleplanet.skyblock.planet.crops.data.CropData;
 import gg.mylittleplanet.skyblock.planet.points.config.PlanetPointPurchaseConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
 import org.bukkit.Material;

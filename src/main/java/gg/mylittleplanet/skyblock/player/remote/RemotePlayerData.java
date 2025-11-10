@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Map;
@@ -27,6 +28,7 @@ public final class RemotePlayerData {
 
     private final @NotNull Map<@NotNull MLPEconomyType, @NotNull Long> currencies;
 
+    private final @Nullable UUID memberPlanet;
     private final @NotNull Set<@NotNull UUID> blockedPlayers;
     private final boolean paymentsEnabled;
     private final boolean tpaEnabled;
@@ -45,6 +47,7 @@ public final class RemotePlayerData {
                 MLPSkyblock.INSTANCE.getPlayerManager().getPlanetIdForPlayer(playerId),
                 player.getPlayerName(),
                 player.getCurrencies(),
+                player.getMemberPlanet(),
                 player.getBlockedPlayers(),
                 player.isPaymentsEnabled(),
                 player.isTpaEnabled(),

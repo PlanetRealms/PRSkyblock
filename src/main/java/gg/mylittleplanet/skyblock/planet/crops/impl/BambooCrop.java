@@ -1,46 +1,67 @@
 package gg.mylittleplanet.skyblock.planet.crops.impl;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.crops.CustomCrop;
-import lombok.RequiredArgsConstructor;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
+import gg.mylittleplanet.skyblock.planet.crops.data.CropData;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Bamboo;
 import org.jetbrains.annotations.NotNull;
 
-@RequiredArgsConstructor
-public class BambooCrop implements CustomCrop {
-    private final @NotNull PlanetInstance planetInstance;
-    private final @NotNull Block baseBlock;
+import java.util.HashSet;
+import java.util.Set;
 
-    @Override
-    public int getMaximumAge() {
-        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.getType()).maxAge();
+public class BambooCrop extends PlanetCropInstance {
+    private final @NotNull Block baseBlock;
+    private final @NotNull Set<@NotNull Block> blocks = new HashSet<>();
+
+    public BambooCrop(@NotNull PlanetInstance planetInstance,
+                      @NotNull PlanetCrop planetCrop) {
+        super(planetInstance, planetCrop);
+        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
     }
 
     @Override
-    public void setAge(int age) {
-        final int currentAge = this.getAge();
-        if (age < currentAge)
-            throw new IllegalArgumentException("Cannot set the age to be lower than the current age");
+    public void initialize() {
+        this.blocks.add(this.baseBlock);
 
-        if (age == 1) {
-            this.baseBlock.setType(Material.BAMBOO_SAPLING);
-            return;
+        Block block = this.baseBlock.getRelative(BlockFace.UP);
+        while (block.getType() == Material.BAMBOO || block.getType() == Material.BAMBOO_SAPLING) {
+            this.blocks.add(block);
+            block = block.getRelative(BlockFace.UP);
         }
+    }
 
-        final int bambooAge = age > 2 ? 1 : 0;
+    @Override
+    public void onBreak(@NotNull Block block) {
+        this.blocks.remove(block);
+
+        Block nextBlock = block.getRelative(BlockFace.UP);
+        while (nextBlock.getType() == Material.BAMBOO || nextBlock.getType() == Material.BAMBOO_SAPLING) {
+            this.blocks.remove(nextBlock);
+            nextBlock = nextBlock.getRelative(BlockFace.UP);
+        }
+    }
+
+    @Override
+    public void grow() {
+        final int newAge = this.getAge() + 1;
+        final int bambooAge = newAge > 2 ? 1 : 0;
+
+        this.blocks.clear();
+        this.blocks.add(this.baseBlock);
 
         Block currentBlock = this.baseBlock.getRelative(BlockFace.UP);
-        for (int i = 0; i < age; i++) {
+        for (int i = 0; i < newAge - 1; i++) {
             final Material type = currentBlock.getType();
             if (type != Material.BAMBOO && !type.isAir()) break;
 
             currentBlock.setType(Material.BAMBOO);
 
             final Bamboo bamboo = (Bamboo) currentBlock.getBlockData();
-            final int remaining = (age - i) - 1;
+            final int remaining = (newAge - i) - 1;
             if (remaining < 3)
                 bamboo.setLeaves(Bamboo.Leaves.LARGE);
             else
@@ -49,24 +70,41 @@ public class BambooCrop implements CustomCrop {
             bamboo.setAge(bambooAge);
             currentBlock.setBlockData(bamboo);
 
+            this.blocks.add(currentBlock);
+
             currentBlock = currentBlock.getRelative(BlockFace.UP);
         }
     }
 
     @Override
-    public int getAge() {
-        int age = 1;
-        Block block = this.baseBlock.getRelative(BlockFace.UP);
-        while (block.getType() == Material.BAMBOO || block.getType() == Material.BAMBOO_SAPLING) {
-            age++;
-            block = block.getRelative(BlockFace.UP);
-        }
-
-        return age;
+    public boolean canGrow() {
+        return this.getAge() < this.getMaximumAge();
     }
 
     @Override
-    public @NotNull Material getType() {
-        return this.baseBlock.getType();
+    public @NotNull CropData getCropData() {
+        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(Material.BAMBOO);
+    }
+
+    @Override
+    public boolean isValid() {
+        if (this.blocks.isEmpty()) return false;
+
+        final Material material = this.baseBlock.getType();
+        return material == Material.BAMBOO ||
+                material == Material.BAMBOO_SAPLING;
+    }
+
+    @Override
+    public boolean isPartOf(@NotNull Block block) {
+        return this.blocks.contains(block);
+    }
+
+    private int getAge() {
+        return this.blocks.size();
+    }
+
+    private int getMaximumAge() {
+        return this.getCropData().maxAge();
     }
 }

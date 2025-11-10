@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -16,7 +17,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 
@@ -31,16 +31,14 @@ public class PlayerPlanetListener implements Listener {
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
-    private void onPlayerQuit(PlayerQuitEvent event) {
-        final Player player = event.getPlayer();
+    private void onPlayerQuit(MLPPlayerQuitEvent event) {
+        final MLPPlayer player = event.getPlayer();
+        final Player bukkitPlayer = player.getOnlinePlayer();
 
-        final World playerWorld = player.getWorld();
+        final World playerWorld = bukkitPlayer.getWorld();
         final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
-        if (planet != null) {
-            // Player is leaving their planet
-            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-            new PlayerPlanetLeaveEvent(planet, mlpPlayer, player.getLocation().clone()).callEvent();
-        }
+        if (planet != null)
+            new PlayerPlanetLeaveEvent(planet, player, bukkitPlayer.getLocation().clone()).callEvent();
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

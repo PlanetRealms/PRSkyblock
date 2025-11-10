@@ -311,3 +311,8 @@ sell-all-sold: "<green>Sold <item_count> items for total of $<total_worth>!"
 player-nether-tp: "<green>Teleported to the nether!"
 nether-set: "<green>Nether spawn set!"
 teleported-nether-spawn-safety: "<green>Teleported to nether spawn because you were inside of a despawning meteor."
+
+bids-not-active: "<red>Bids currently not active. Please try again later."
+enter-a-bid-increment: "<yellow>Please enter a bid increment. Your current planet bid is $<current_bid>, and the top bid is $<top_bid>."
+not-enough-money-to-bid: "<red>Not enough money to bid. You have $<player_balance>."
+bid-cancelled: "<yellow>Bid cancelled."

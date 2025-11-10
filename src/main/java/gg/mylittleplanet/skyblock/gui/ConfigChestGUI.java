@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.gui;
 
+import com.google.common.collect.ObjectArrays;
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
@@ -16,16 +17,20 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME find a way to merge tag resolvers
 public abstract class ConfigChestGUI extends ChestGui {
 
     protected final @NotNull GUIConfig config;
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
     private final @NotNull StaticPane overridePane;
+    private final @NotNull Set<@NotNull TagResolver> resolvers = new HashSet<>();
 
     public ConfigChestGUI(@NotNull GUIConfig config, @NotNull TagResolver... resolvers) {
         super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle(), resolvers)));
@@ -54,6 +59,10 @@ public abstract class ConfigChestGUI extends ChestGui {
 
     public ConfigChestGUI(@NotNull String configName, @NotNull TagResolver... resolver) {
         this(INSTANCE.getGUIConfigManager().getOrThrow(configName), resolver);
+    }
+
+    public void addResolver(@NotNull TagResolver resolver) {
+        this.resolvers.add(resolver);
     }
 
     /**
@@ -134,9 +143,14 @@ public abstract class ConfigChestGUI extends ChestGui {
                              @NotNull String buttonName,
                              @NotNull TagResolver[] tagResolvers,
                              @NotNull Consumer<@NotNull InventoryClickEvent> consumer) {
+        final TagResolver[] allResolvers = ObjectArrays.concat(
+                tagResolvers,
+                this.resolvers.toArray(new TagResolver[0]),
+                TagResolver.class
+        );
         final GUIConfig.GUIButton button = this.config.getItems().get(buttonName);
         pane.addItem(new GuiItem(button.itemBuilder().clone()
-                        .setTagResolvers(tagResolvers)
+                        .setTagResolvers(allResolvers)
                         .builder()
                         .hideFlags()
                         .build(),
@@ -150,9 +164,15 @@ public abstract class ConfigChestGUI extends ChestGui {
                              @NotNull TagResolver[] tagResolvers,
                              @NotNull Slot index,
                              int time) {
+        final TagResolver[] allResolvers = ObjectArrays.concat(
+                tagResolvers,
+                this.resolvers.toArray(new TagResolver[0]),
+                TagResolver.class
+        );
+
         final GUIConfig.GUIButton button = this.config.getItems().get(buttonName);
         this.overridePane.addItem(new GuiItem(button.itemBuilder().clone()
-                        .setTagResolvers(tagResolvers)
+                        .setTagResolvers(allResolvers)
                         .builder()
                         .hideFlags()
                         .build()

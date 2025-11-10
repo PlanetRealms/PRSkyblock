@@ -13,6 +13,8 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
@@ -22,7 +24,6 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
-import gg.mylittleplanet.skyblock.planet.task.PlanetTasks;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
@@ -66,8 +67,11 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
+    private final @NotNull Set<@NotNull PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
+    private final @NotNull Set<@NotNull UUID> playersInWorld = Sets.newConcurrentHashSet(); // this is used cuz network events timing is inconsistent
     private @NotNull BoundingBox regionBox;
+    private int remainingCropTicks;
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -116,6 +120,7 @@ public class PlanetInstance {
         planetData.getPetEggs().forEach(this::spawnPetEgg);
         planetData.getOreGenerators().forEach(this::activateGenerator);
         planetData.getSpawners().forEach(this::activateSpawner);
+        planetData.getCrops().forEach(this::activateCrop);
 
         this.playerOwnedBlocks.addAll(
                 planetData.getPlayerOwnedBlocks().stream()
@@ -123,17 +128,37 @@ public class PlanetInstance {
                         .collect(Collectors.toSet())
         );
 
-        PlanetTasks.scheduleOnPlanetLoad(planetScheduler, this);
+        this.resetCropTickTimer();
     }
 
     public void shutdown() {
         this.planetScheduler.cancelAllTasks();
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
+        Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);
+        Set.copyOf(this.activeCrops).forEach(PlanetCropInstance::save);
 
         new PlanetShutdownEvent(this).callEvent();
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
+    }
+
+    private void resetCropTickTimer() {
+        this.remainingCropTicks = this.getPlanetData().getUpgrades().getCropsGrowthTickSpeed();
+    }
+
+    /**
+     * Ticks the internal crop timer.
+     * @return Whether we should attempt a crop growth
+     */
+    public boolean tickCrops() {
+        this.remainingCropTicks--;
+        if (this.remainingCropTicks == 0) {
+            this.resetCropTickTimer();
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -277,6 +302,12 @@ public class PlanetInstance {
         this.activeSpawners.add(instance);
     }
 
+    public void activateCrop(@NotNull PlanetCrop crop) {
+        final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
+        instance.initialize();
+        this.activeCrops.add(instance);
+    }
+
     public void addNewPetEgg(@NotNull PetEgg petEgg) {
         this.spawnPetEgg(petEgg);
 
@@ -300,6 +331,13 @@ public class PlanetInstance {
         planetData.getSpawners().add(planetSpawner);
     }
 
+    public void addNewCrop(@NotNull PlanetCrop crop) {
+        this.activateCrop(crop);
+
+        final PlanetData planetData = this.getPlanetData();
+        planetData.getCrops().add(crop);
+    }
+
     public void addPlayerOwnedBlock(@NotNull Block block) {
         this.getPlanetData().getPlayerOwnedBlocks().add(LocationData.fromBukkitLocation(block.getLocation()));
         this.playerOwnedBlocks.add(block);
@@ -313,6 +351,6 @@ public class PlanetInstance {
     }
 
     public boolean isPlanetActive() {
-        return !this.getOnlineMembers().isEmpty() || !this.worldInstance.getBukkitWorld().getPlayers().isEmpty();
+        return !this.onlineMembers.isEmpty() || !this.playersInWorld.isEmpty();
     }
 }

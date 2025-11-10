@@ -102,6 +102,9 @@ public class PlanetCommand extends UsageCommandTree {
                 )
                 .then(new LiteralArgument("points")
                         .executesPlayer(new PlanetPointsCmdExecutor())
+                )
+                .then(new MultiLiteralArgument("ad", "ad", "bid", "advertisement")
+                        .executesPlayer(new PlanetAdCmdExecutor())
                 );
     }
 }

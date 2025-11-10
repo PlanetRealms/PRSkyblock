@@ -2,9 +2,7 @@ package gg.mylittleplanet.skyblock.player.deferred_messages;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -23,7 +21,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * This listener preloads player data on login and saves it on logout.
  */
 @MLPListener
-@MLPRemoteListener(RemotePlayerJoinEvent.class)
 public class PlayerDeferredMessagesListener implements Listener {
     private final PlayerDeferredMessagesManager deferredMessagesManager = INSTANCE.getPlayerDeferredMessagesManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
