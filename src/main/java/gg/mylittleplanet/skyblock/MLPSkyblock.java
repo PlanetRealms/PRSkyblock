@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock;
 import com.google.gson.Gson;
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
+import gg.mylittleplanet.commandapi.CommandAPI;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
@@ -232,6 +233,8 @@ public final class MLPSkyblock extends JavaPlugin {
         // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
         this.initializeMessageQueue().thenAccept(unused ->
                 taskScheduler.schedule(Tasks.sync(this, ctx -> {
+                    CommandAPI.unregister("gamemode");
+
                     this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
 
                     this.commandForwardsManager.loadAction(true);
