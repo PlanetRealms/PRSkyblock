@@ -21,7 +21,7 @@ public enum PlanetSettingImpl {
     ), 
     FIRE_SPREAD(
             PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
-            () -> new BooleanSettings(true)
+            () -> new BooleanSettings(false)
     ),
     PVP(
             PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
