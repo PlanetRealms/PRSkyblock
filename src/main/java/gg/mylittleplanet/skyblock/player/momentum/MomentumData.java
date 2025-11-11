@@ -10,7 +10,6 @@ import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBag;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBooster;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBoosterManager;
-import gg.mylittleplanet.skyblock.player.momentum.booster.TemporaryMomentumBooster;
 import lombok.Data;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.apache.commons.lang.WordUtils;
@@ -38,7 +37,6 @@ public class MomentumData {
     private Map<String, Integer> streakInfo = new HashMap<>();
 
     private transient long lastTick = System.currentTimeMillis();
-    private transient @NotNull Set<@NotNull TemporaryMomentumBooster> temporaryMomentumBoosters = new HashSet<>();
     private transient @Nullable MomentumBooster momentumBooster = null;
     private transient final BossBar momentumBossBar;
 
