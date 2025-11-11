@@ -13,8 +13,9 @@ public class BlockLootDropEvent extends LootDropEvent {
     private final @NotNull Block block;
 
     public BlockLootDropEvent(@NotNull MLPPlayer player,
+                              @NotNull DropCause dropCause,
                               @NotNull List<@NotNull ItemStack> drops,
                               @NotNull Block block) {
-        super(player, DropCause.MINING, drops);
+        super(player, dropCause, drops);
         this.block = block;
     }}

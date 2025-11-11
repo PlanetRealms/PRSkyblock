@@ -91,8 +91,10 @@ public class BlockBreakHandler {
 
                 for (int i = 0; i < lootLoops; i++) {
                     final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(tool, player));
-                    // FIXME could be FARMING as well!
-                    new BlockLootDropEvent(mlpPlayer, loopDrops, block).callEvent();
+                    final var dropCause = CropUtils.isCrop(block.getType())
+                            ? BlockLootDropEvent.DropCause.FARMING
+                            : BlockLootDropEvent.DropCause.MINING;
+                    new BlockLootDropEvent(mlpPlayer, dropCause, loopDrops, block).callEvent();
                     drops.addAll(loopDrops);
                 }
 
