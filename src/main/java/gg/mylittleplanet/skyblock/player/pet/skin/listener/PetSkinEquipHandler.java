@@ -10,8 +10,8 @@ import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
-import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
-import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecutor;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilityExecutor;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +27,7 @@ public class PetSkinEquipHandler {
         final var mlpPlayer = petInstance.getPlayer();
         final var player = mlpPlayer.getOnlinePlayer();
 
-        PetAbilities.CUSTOM_ACTION.handle(new PetAbilityExecution<>(
+        PetSkinAbilities.CUSTOM_ACTION.handle(new PetAbilityExecution<>(
                 new CustomActionAbilityContext(
                         new ArrayList<>(),
                         new PlayerActionContext(petInstance.getPlayer())
@@ -35,22 +35,22 @@ public class PetSkinEquipHandler {
                 petInstance
         ));
 
-        handleApply(PetAbilities.ATTRIBUTE, new AttributeAbilityContext(player), petInstance);
-        handleApply(PetAbilities.POTION, new PotionAbilityContext(player), petInstance);
-        handleApply(PetAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(mlpPlayer), petInstance);
+        handleApply(PetSkinAbilities.ATTRIBUTE, new AttributeAbilityContext(player), petInstance);
+        handleApply(PetSkinAbilities.POTION, new PotionAbilityContext(player), petInstance);
+        handleApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityContext(mlpPlayer), petInstance);
     }
 
     public void onSkinUnEquip(@NotNull PlayerPetInstance petInstance, @NotNull PetSkinItem item) {
-        handleUnApply(PetAbilities.ATTRIBUTE, petInstance);
-        handleUnApply(PetAbilities.POTION, petInstance);
-        handleUnApply(PetAbilities.CUSTOM_ATTRIBUTE, petInstance);
+        handleUnApply(PetSkinAbilities.ATTRIBUTE, petInstance);
+        handleUnApply(PetSkinAbilities.POTION, petInstance);
+        handleUnApply(PetSkinAbilities.CUSTOM_ATTRIBUTE, petInstance);
     }
 
     private <
             T extends BaseAbility,
             C extends BaseAbilityContext<T>
             >
-    void handleApply(PetAbilityExecutor<T, C> executor, C context, PlayerPetInstance petInstance) {
+    void handleApply(PetSkinAbilityExecutor<T, C> executor, C context, PlayerPetInstance petInstance) {
         final MLPPlayer player = petInstance.getPlayer();
 
         executor.getAppliedAbilities(player.getPlayerId())
@@ -62,7 +62,7 @@ public class PetSkinEquipHandler {
             T extends BaseAbility,
             C extends BaseAbilityContext<T>
             >
-    void handleUnApply(PetAbilityExecutor<T, C> executor, PlayerPetInstance petInstance) {
+    void handleUnApply(PetSkinAbilityExecutor<T, C> executor, PlayerPetInstance petInstance) {
         final MLPPlayer player = petInstance.getPlayer();
         final Map<PetAbilityExecution<T, C>, List<T>> entries = Map.copyOf(executor.getAppliedAbilities(player.getPlayerId()));
         entries.forEach(executor::unHandleAll);

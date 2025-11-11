@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.ability;
+package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbilityContext;
@@ -36,16 +36,16 @@ import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityHandler;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
-public class PetAbilities {
-    public static final PetAbilityExecutor<KillStackedAbility, KillStackedAbilityContext> KILL_STACKED = new PetAbilityExecutor<>(new KillStackedAbilityHandler());
-    public static final PetAbilityExecutor<GridMineAbility, GridMineAbilityContext> GRID_MINE = new PetAbilityExecutor<>(new GridMineAbilityHandler());
-    public static final PetAbilityExecutor<CustomActionAbility, CustomActionAbilityContext> CUSTOM_ACTION = new PetAbilityExecutor<>(new CustomActionAbilityHandler());
-    public static final PetAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetAbilityExecutor<>(new AttributeAbilityHandler());
-    public static final PetAbilityExecutor<CustomAttributeAbility, CustomAttributeAbilityContext> CUSTOM_ATTRIBUTE = new PetAbilityExecutor<>(new CustomAttributeAbilityHandler());
-    public static final PetAbilityExecutor<PotionAbility, PotionAbilityContext> POTION = new PetAbilityExecutor<>(new PotionAbilityHandler());
-    public static final PetAbilityExecutor<MultiMineAbility, MultiMineAbilityContext> MULTI_MINE = new PetAbilityExecutor<>(new MultiMineAbilityHandler());
-    public static final PetAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetAbilityExecutor<>(new SmeltAbilityHandler());
-    public static final PetAbilityExecutor<DropToInvAbility, DropToInvAbilityContext> DROP_TO_INV = new PetAbilityExecutor<>(new DropToInvAbilityHandler());
-    public static final PetAbilityExecutor<MultiLootAbility, MultiLootAbilityContext> MULTI_LOOT = new PetAbilityExecutor<>(new MultiLootAbilityHandler());
-    public static final PetAbilityExecutor<CancelDamageAbility, CancelDamageAbilityContext> CANCEL_DAMAGE = new PetAbilityExecutor<>(new CancelDamageAbilityHandler());
+public class PetSkinAbilities {
+    public static final PetSkinAbilityExecutor<KillStackedAbility, KillStackedAbilityContext> KILL_STACKED = new PetSkinAbilityExecutor<>(new KillStackedAbilityHandler());
+    public static final PetSkinAbilityExecutor<GridMineAbility, GridMineAbilityContext> GRID_MINE = new PetSkinAbilityExecutor<>(new GridMineAbilityHandler());
+    public static final PetSkinAbilityExecutor<CustomActionAbility, CustomActionAbilityContext> CUSTOM_ACTION = new PetSkinAbilityExecutor<>(new CustomActionAbilityHandler());
+    public static final PetSkinAbilityExecutor<AttributeAbility, AttributeAbilityContext> ATTRIBUTE = new PetSkinAbilityExecutor<>(new AttributeAbilityHandler());
+    public static final PetSkinAbilityExecutor<CustomAttributeAbility, CustomAttributeAbilityContext> CUSTOM_ATTRIBUTE = new PetSkinAbilityExecutor<>(new CustomAttributeAbilityHandler());
+    public static final PetSkinAbilityExecutor<PotionAbility, PotionAbilityContext> POTION = new PetSkinAbilityExecutor<>(new PotionAbilityHandler());
+    public static final PetSkinAbilityExecutor<MultiMineAbility, MultiMineAbilityContext> MULTI_MINE = new PetSkinAbilityExecutor<>(new MultiMineAbilityHandler());
+    public static final PetSkinAbilityExecutor<SmeltAbility, SmeltAbilityContext> SMELT = new PetSkinAbilityExecutor<>(new SmeltAbilityHandler());
+    public static final PetSkinAbilityExecutor<DropToInvAbility, DropToInvAbilityContext> DROP_TO_INV = new PetSkinAbilityExecutor<>(new DropToInvAbilityHandler());
+    public static final PetSkinAbilityExecutor<MultiLootAbility, MultiLootAbilityContext> MULTI_LOOT = new PetSkinAbilityExecutor<>(new MultiLootAbilityHandler());
+    public static final PetSkinAbilityExecutor<CancelDamageAbility, CancelDamageAbilityContext> CANCEL_DAMAGE = new PetSkinAbilityExecutor<>(new CancelDamageAbilityHandler());
 }

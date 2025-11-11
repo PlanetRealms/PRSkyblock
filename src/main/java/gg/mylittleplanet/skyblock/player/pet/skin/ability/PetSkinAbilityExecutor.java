@@ -1,9 +1,10 @@
-package gg.mylittleplanet.skyblock.player.pet.ability;
+package gg.mylittleplanet.skyblock.player.pet.skin.ability;
 
 import gg.mylittleplanet.skyblock.ability.BaseAbility;
 import gg.mylittleplanet.skyblock.ability.BaseAbilityContext;
 import gg.mylittleplanet.skyblock.ability.BaseAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -12,10 +13,10 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class PetAbilityExecutor<T extends BaseAbility, C extends BaseAbilityContext<T>>
+public class PetSkinAbilityExecutor<T extends BaseAbility, C extends BaseAbilityContext<T>>
         extends BaseAbilityExecutor<T, C, PetAbilityExecution<T, C>> {
 
-    public PetAbilityExecutor(@NotNull BaseAbilityHandler<T, C> handler) {
+    public PetSkinAbilityExecutor(@NotNull BaseAbilityHandler<T, C> handler) {
         super(handler);
     }
 

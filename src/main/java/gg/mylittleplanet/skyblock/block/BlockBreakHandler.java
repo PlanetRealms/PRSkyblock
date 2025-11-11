@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
-import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityContext;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityContext;
@@ -85,7 +85,7 @@ public class BlockBreakHandler {
                             lootType,
                             lootLoops
                     );
-                    PetAbilities.MULTI_LOOT.handle(new PetAbilityExecution<>(context, petInstance));
+                    PetSkinAbilities.MULTI_LOOT.handle(new PetAbilityExecution<>(context, petInstance));
                     lootLoops *= context.getNewLootLoops();
                 }
 
@@ -106,7 +106,7 @@ public class BlockBreakHandler {
                 final var smeltExecution = new PetAbilityExecution<>(smeltContext, petInstance);
 
                 // check if was executed
-                if (!PetAbilities.SMELT.handle(smeltExecution).isEmpty()) {
+                if (!PetSkinAbilities.SMELT.handle(smeltExecution).isEmpty()) {
                     final var newDrops = smeltContext.getProcessedDrops();
 
                     customDrops.addAll(newDrops);
@@ -120,12 +120,12 @@ public class BlockBreakHandler {
 
             if (!block.hasMetadata("blockbreakevent-ignore")) {
                 final var multiMineContext = new MultiMineAbilityContext(event);
-                final List<MultiMineAbility> abilities = PetAbilities.MULTI_MINE.handle(
+                final List<MultiMineAbility> abilities = PetSkinAbilities.MULTI_MINE.handle(
                         new PetAbilityExecution<>(multiMineContext, petInstance)
                 );
 
                 final var context = new GridMineAbilityContext(mlpPlayer, block, new HashSet<>());
-                PetAbilities.GRID_MINE.handle(
+                PetSkinAbilities.GRID_MINE.handle(
                         new PetAbilityExecution<>(context, petInstance)
                 );
 
@@ -188,7 +188,7 @@ public class BlockBreakHandler {
                 final var dropExecution = new PetAbilityExecution<>(dropsToInvContext, petInstance);
 
                 // if not executed we need to drop the custom drops ourselves
-                if (PetAbilities.DROP_TO_INV.handle(dropExecution).isEmpty()) {
+                if (PetSkinAbilities.DROP_TO_INV.handle(dropExecution).isEmpty()) {
                     dropsToInvContext.getItemsToDrop().forEach(drop ->
                             block.getWorld().dropItemNaturally(block.getLocation(), drop).isValid()
                     );
