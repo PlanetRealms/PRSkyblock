@@ -39,22 +39,30 @@ import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContex
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutor;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Registry for various ability executors. Each executor is responsible for handling a specific type of ability.
+ * This registry should be extended to provide concrete implementations for the ability handlers.
+ * The reason for using this and not one shared registry is to allow different handlers to manage the same set of abilities.
+ * More abilities can be added as needed by defining new handlers and adding them to this registry.
+ *
+ * @param <E> The type of AbilityExecution used in the handlers.
+ */
 public abstract class AbilityRegistry<E extends AbilityExecution> {
-    public final AbilitiesHandler<KillStackedAbility, KillStackedAbilityExecutionContext, E> KILL_STACKED = this.createExecutor(new KillStackedAbilityExecutor());
-    public final AbilitiesHandler<GridMineAbility, GridMineAbilityExecutionContext, E> GRID_MINE = this.createExecutor(new GridMineAbilityExecutor());
-    public final AbilitiesHandler<CustomActionAbility, CustomActionAbilityExecutionContext, E> CUSTOM_ACTION = this.createExecutor(new CustomActionAbilityExecutor());
-    public final AbilitiesHandler<AttributeAbility, AttributeAbilityExecutionContext, E> ATTRIBUTE = this.createExecutor(new AttributeAbilityExecutor());
-    public final AbilitiesHandler<CustomAttributeAbility, CustomAttributeAbilityExecutionContext, E> CUSTOM_ATTRIBUTE = this.createExecutor(new CustomAttributeAbilityExecutor());
-    public final AbilitiesHandler<PotionAbility, PotionAbilityExecutionContext, E> POTION = this.createExecutor(new PotionAbilityExecutor());
-    public final AbilitiesHandler<MultiMineAbility, MultiMineAbilityExecutionContext, E> MULTI_MINE = this.createExecutor(new MultiMineAbilityExecutor());
-    public final AbilitiesHandler<SmeltAbility, SmeltAbilityExecutionContext, E> SMELT = this.createExecutor(new SmeltAbilityExecutor());
-    public final AbilitiesHandler<DropToInvAbility, DropToInvAbilityExecutionContext, E> DROP_TO_INV = this.createExecutor(new DropToInvAbilityExecutor());
-    public final AbilitiesHandler<MultiLootAbility, MultiLootAbilityExecutionContext, E> MULTI_LOOT = this.createExecutor(new MultiLootAbilityExecutor());
-    public final AbilitiesHandler<CancelDamageAbility, CancelDamageAbilityExecutionContext, E> CANCEL_DAMAGE = this.createExecutor(new CancelDamageAbilityExecutor());
+    public final AbilitiesHandler<KillStackedAbility, KillStackedAbilityExecutionContext, E> KILL_STACKED = this.createHandler(new KillStackedAbilityExecutor());
+    public final AbilitiesHandler<GridMineAbility, GridMineAbilityExecutionContext, E> GRID_MINE = this.createHandler(new GridMineAbilityExecutor());
+    public final AbilitiesHandler<CustomActionAbility, CustomActionAbilityExecutionContext, E> CUSTOM_ACTION = this.createHandler(new CustomActionAbilityExecutor());
+    public final AbilitiesHandler<AttributeAbility, AttributeAbilityExecutionContext, E> ATTRIBUTE = this.createHandler(new AttributeAbilityExecutor());
+    public final AbilitiesHandler<CustomAttributeAbility, CustomAttributeAbilityExecutionContext, E> CUSTOM_ATTRIBUTE = this.createHandler(new CustomAttributeAbilityExecutor());
+    public final AbilitiesHandler<PotionAbility, PotionAbilityExecutionContext, E> POTION = this.createHandler(new PotionAbilityExecutor());
+    public final AbilitiesHandler<MultiMineAbility, MultiMineAbilityExecutionContext, E> MULTI_MINE = this.createHandler(new MultiMineAbilityExecutor());
+    public final AbilitiesHandler<SmeltAbility, SmeltAbilityExecutionContext, E> SMELT = this.createHandler(new SmeltAbilityExecutor());
+    public final AbilitiesHandler<DropToInvAbility, DropToInvAbilityExecutionContext, E> DROP_TO_INV = this.createHandler(new DropToInvAbilityExecutor());
+    public final AbilitiesHandler<MultiLootAbility, MultiLootAbilityExecutionContext, E> MULTI_LOOT = this.createHandler(new MultiLootAbilityExecutor());
+    public final AbilitiesHandler<CancelDamageAbility, CancelDamageAbilityExecutionContext, E> CANCEL_DAMAGE = this.createHandler(new CancelDamageAbilityExecutor());
 
     public abstract <
             T extends Ability,
             C extends AbilityExecutionContext<T>,
             H extends AbilityExecutor<T, C>
-            > @NotNull AbilitiesHandler<T, C, E> createExecutor(@NotNull H handler);
+            > @NotNull AbilitiesHandler<T, C, E> createHandler(@NotNull H handler);
 }

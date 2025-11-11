@@ -15,7 +15,7 @@ public class PetSkinAbilities extends AbilityRegistry<PetAbilityExecution> {
 
     @Override
     public @NotNull <T extends Ability, C extends AbilityExecutionContext<T>, H extends AbilityExecutor<T, C>>
-    AbilitiesHandler<T, C, PetAbilityExecution> createExecutor(@NotNull H handler) {
+    AbilitiesHandler<T, C, PetAbilityExecution> createHandler(@NotNull H handler) {
         return new PetSkinAbilitiesHandler<>(handler);
     }
 }

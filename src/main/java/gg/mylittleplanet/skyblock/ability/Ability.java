@@ -6,6 +6,9 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * Represents a generic ability with a chance to activate.
+ */
 @Getter
 public abstract class Ability implements Listener {
     private final float chance;

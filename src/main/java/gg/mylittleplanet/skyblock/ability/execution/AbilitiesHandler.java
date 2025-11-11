@@ -8,6 +8,13 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Handles the execution of abilities using a specified AbilityExecutor.
+ *
+ * @param <T> the type of Ability
+ * @param <C> the type of AbilityExecutionContext
+ * @param <E> the type of AbilityExecution
+ */
 @RequiredArgsConstructor
 public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecutionContext<T>, E extends AbilityExecution> {
     protected final @NotNull AbilityExecutor<T, C> handler;
