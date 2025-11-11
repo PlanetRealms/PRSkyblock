@@ -37,7 +37,7 @@ import gg.mylittleplanet.skyblock.item.FakeItemPacketHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
-import gg.mylittleplanet.skyblock.loot.LootTableManager;
+import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
@@ -503,7 +503,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.meteorTypeManager.loadAction(true);
         this.menuConfigManager.loadFilesAction();
         this.seasonInfoManager.loadAction(true);
-        this.lootTableManager.loadAction(true);
+        this.lootTableManager.loadFilesAction();
         this.customLootActionManager.loadAction(true);
         this.planetAdvertisementManager.loadAction();
         this.planetAdvertisementBidManager.loadAction();

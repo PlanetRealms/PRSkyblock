@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.loot;
+package gg.mylittleplanet.skyblock.loot.table;
 
 import org.jetbrains.annotations.NotNull;
 

@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.block;
 
+import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -88,8 +89,12 @@ public class BlockBreakHandler {
                     lootLoops *= context.getNewLootLoops();
                 }
 
-                for (int i = 0; i < lootLoops; i++)
-                    drops.addAll(block.getDrops(tool, player));
+                for (int i = 0; i < lootLoops; i++) {
+                    final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(tool, player));
+                    // FIXME could be FARMING as well!
+                    new BlockLootDropEvent(mlpPlayer, loopDrops, block).callEvent();
+                    drops.addAll(loopDrops);
+                }
 
                 final var smeltContext = new SmeltAbilityContext(
                         petInstance,
@@ -128,7 +133,7 @@ public class BlockBreakHandler {
                     multiMineBlocks = blocksToBreak.stream()
                             .filter(multiBlock -> abilities.stream()
                                     /*
-                                     only allow to break the block multiple times if we track if it is player placed or not
+                                     only allow to break the block multiple times if we track is it is player placed or not
                                      otherwise players could just keep placing and breaking the same block to exploit
                                      multi-mine or multi loot abilities. Or if the crops are fully grown they are fine to break.
                                     */

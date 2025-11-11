@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.entity.death;
 
 import gg.mylittleplanet.skyblock.entity.NMSEntity;
+import gg.mylittleplanet.skyblock.loot.event.StackableMobLootDropEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
@@ -123,10 +124,15 @@ public class EntityDeathHandler {
                 .map(i -> NMSEntity.getExpToDrop(entity, event.getDamageSource().getCausingEntity()))
                 .sum();
 
-        for (int i = 0; i < lootLoops; i++)
+        for (int i = 0; i < lootLoops; i++) {
             // we need to use this NMS garbage because otherwise the drops will be the same every time,
             // but we want to simulate multiple mob deaths with random drops
-            drops.addAll(NMSEntity.getDrops(entity, event.getDamageSource()));
+            final List<ItemStack> loopDrops = NMSEntity.getDrops(entity, event.getDamageSource());
+            if (possibleMlpKiller != null) {
+                new StackableMobLootDropEvent(possibleMlpKiller, loopDrops, entity).callEvent();
+            }
+            drops.addAll(loopDrops);
+        }
 
         if (bonus != null)
             bonus.remove();

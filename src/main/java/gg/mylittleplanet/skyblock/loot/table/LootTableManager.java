@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.loot;
+package gg.mylittleplanet.skyblock.loot.table;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.commons.data.DataSavingManager;

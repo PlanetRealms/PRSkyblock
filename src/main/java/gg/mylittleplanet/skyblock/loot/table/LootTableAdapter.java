@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.loot;
+package gg.mylittleplanet.skyblock.loot.table;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
