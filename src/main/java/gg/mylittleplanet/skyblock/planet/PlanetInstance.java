@@ -170,6 +170,7 @@ public class PlanetInstance {
     public long getMaxMobStack(@NotNull EntityType entityType) {
         return this.activeSpawners.stream()
                 .filter(spawner -> spawner.getPlanetSpawnerType().entityType() == entityType)
+                // FIXME max stack should not be inside spawners but inside some mob config and planet independent
                 .mapToLong(spawner -> spawner.getPlanetSpawnerType().maxStack())
                 .sum();
     }

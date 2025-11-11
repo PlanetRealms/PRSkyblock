@@ -1,5 +1,12 @@
 package gg.mylittleplanet.skyblock.entity.death;
 
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.entity.NMSEntity;
 import gg.mylittleplanet.skyblock.loot.event.StackableMobLootDropEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -11,19 +18,11 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.enchantment.bonus.EnchantmentBonuses.AppliedEnchantmentBonus;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
-import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
-import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
-import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityExecutionContext;
-import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
-import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
-import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
-import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -51,8 +50,7 @@ public class EntityDeathHandler {
 
         final EntityType entityType = entity.getType();
         final World world = entity.getWorld();
-        final PlanetInstance instance = PLANET_MANAGER.getInstanceFromWorld(world.getName());
-        if (instance == null) return;
+        final @Nullable PlanetInstance planetInstance = PLANET_MANAGER.getInstanceFromWorld(world.getName());
 
         final Location location = event.getEntity().getLocation();
 
@@ -90,7 +88,8 @@ public class EntityDeathHandler {
             if (optionalNearby.isPresent()) {
                 final LivingEntity merge = optionalNearby.get();
                 final int stack = Math.toIntExact(Math.min(
-                        instance.getMaxMobStack(entityType),
+                        // FIXME add default number if planetInstance is null
+                        planetInstance.getMaxMobStack(entityType),
                         MobStackerManager.getStackedMobs(merge) + newStack
                 ));
 
@@ -182,17 +181,17 @@ public class EntityDeathHandler {
             if (!dropsHandled)
                 drops.forEach(drop -> location.getWorld().dropItemNaturally(location, drop));
 
-            final ExperienceOrb orb = world.spawn(location, ExperienceOrb.class);
-            orb.setExperience(expToDrop);
-
             event.setCancelled(true);
         } else {
             if (!dropsHandled) {
                 event.getDrops().clear();
                 event.getDrops().addAll(drops);
             }
-
-            event.setDroppedExp(expToDrop);
         }
+
+        // Automatically give exp to killer instead of dropping it on ground
+        event.setDroppedExp(0);
+        if (killer != null)
+            killer.giveExp(expToDrop, true);
     }
 }

@@ -198,6 +198,11 @@ public class BlockBreakHandler {
 
         if (bonus != null)
             bonus.remove();
+
+        // Automatically give EXP to player instead of dropping it on ground
+        final var exp = event.getExpToDrop();
+        event.setExpToDrop(0);
+        player.giveExp(exp, true);
     }
 
     private static void destroyBlock(@NotNull Player player, @NotNull Block block) {

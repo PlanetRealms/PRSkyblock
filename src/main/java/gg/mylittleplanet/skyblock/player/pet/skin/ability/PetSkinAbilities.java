@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PetSkinAbilities extends AbilityRegistry<PetAbilityExecution> {
+    // FIXME need to use the registry for pet abilties as well!
     public static final @NotNull PetSkinAbilities REGISTRY = new PetSkinAbilities();
 
     @Override
