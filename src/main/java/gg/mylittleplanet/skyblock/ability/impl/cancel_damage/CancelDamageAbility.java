@@ -5,7 +5,6 @@ import lombok.Getter;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
 
-// FIXME remake to CANCEL_EVENT
 @Getter
 public class CancelDamageAbility extends Ability {
     private final @NotNull EntityDamageEvent.DamageCause damageCause;
