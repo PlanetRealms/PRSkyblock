@@ -6,16 +6,17 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityContext;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityContext;
+import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
+import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityContext;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityContext;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
@@ -81,11 +82,10 @@ public class BlockBreakHandler {
                             : MultiLootAbility.LootType.BLOCK;
 
                     final var context = new MultiLootAbilityContext(
-                            petInstance,
                             lootType,
                             lootLoops
                     );
-                    PetSkinAbilities.MULTI_LOOT.handle(context);
+                    PetAbilities.MULTI_LOOT.handle(new PetAbilityExecution<>(context, petInstance));
                     lootLoops *= context.getNewLootLoops();
                 }
 
@@ -99,14 +99,14 @@ public class BlockBreakHandler {
                 }
 
                 final var smeltContext = new SmeltAbilityContext(
-                        petInstance,
                         SmeltAbility.DropType.BLOCK_DROPS,
                         drops,
                         new ArrayList<>()
                 );
+                final var smeltExecution = new PetAbilityExecution<>(smeltContext, petInstance);
 
                 // check if was executed
-                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+                if (!PetAbilities.SMELT.handle(smeltExecution).isEmpty()) {
                     final var newDrops = smeltContext.getProcessedDrops();
 
                     customDrops.addAll(newDrops);
@@ -119,11 +119,15 @@ public class BlockBreakHandler {
             }
 
             if (!block.hasMetadata("blockbreakevent-ignore")) {
-                final var multiMineContext = new MultiMineAbilityContext(petInstance, event);
-                final List<MultiMineAbility> abilities = PetSkinAbilities.MULTI_MINE.handle(multiMineContext);
+                final var multiMineContext = new MultiMineAbilityContext(event);
+                final List<MultiMineAbility> abilities = PetAbilities.MULTI_MINE.handle(
+                        new PetAbilityExecution<>(multiMineContext, petInstance)
+                );
 
-                final var context = new GridMineAbilityContext(petInstance, block, new HashSet<>());
-                PetSkinAbilities.GRID_MINE.handle(context);
+                final var context = new GridMineAbilityContext(mlpPlayer, block, new HashSet<>());
+                PetAbilities.GRID_MINE.handle(
+                        new PetAbilityExecution<>(context, petInstance)
+                );
 
                 final int additionalBreaks = multiMineContext.getTimesBroken();
                 Map<Block, Material> multiMineBlocks = null;
@@ -174,15 +178,17 @@ public class BlockBreakHandler {
 
             if (dropItems) {
                 final var dropsToInvContext = new DropToInvAbilityContext(
-                        petInstance,
+                        mlpPlayer,
                         DropToInvAbility.Type.BLOCK_DROPS,
                         block.getLocation(),
                         smelted
                                 ? customDrops
                                 : drops
                 );
+                final var dropExecution = new PetAbilityExecution<>(dropsToInvContext, petInstance);
+
                 // if not executed we need to drop the custom drops ourselves
-                if (PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty()) {
+                if (PetAbilities.DROP_TO_INV.handle(dropExecution).isEmpty()) {
                     dropsToInvContext.getItemsToDrop().forEach(drop ->
                             block.getWorld().dropItemNaturally(block.getLocation(), drop).isValid()
                     );

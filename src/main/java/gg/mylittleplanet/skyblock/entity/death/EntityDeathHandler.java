@@ -10,14 +10,15 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.enchantment.EnchantmentBonuses.AppliedEnchantmentBonus;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.kill_stacked.KillStackedAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityContext;
+import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityContext;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityContext;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityContext;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -55,22 +56,22 @@ public class EntityDeathHandler {
 
         final Location location = event.getEntity().getLocation();
 
-        final Player possibleKiller = event.getEntity().getKiller();
-        final MLPPlayer possibleMlpKiller = possibleKiller == null
+        final @Nullable Player killer = event.getEntity().getKiller();
+        final @Nullable MLPPlayer mlpKiller = killer == null
                 ? null
-                : PLAYER_MANAGER.getFromCache(possibleKiller.getUniqueId());
+                : PLAYER_MANAGER.getFromCache(killer.getUniqueId());
 
-        final StackableMobKillEvent killEvent = new StackableMobKillEvent(possibleMlpKiller, entity, stackedMobs, stackedMobs - 1);
+        final StackableMobKillEvent killEvent = new StackableMobKillEvent(mlpKiller, entity, stackedMobs, stackedMobs - 1);
         if (!killEvent.callEvent()) {
             event.setCancelled(true);
             return;
         }
 
-        if (possibleMlpKiller != null) {
-            final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
+        if (mlpKiller != null) {
+            final PlayerPetInstance petInstance = mlpKiller.getSpawnedPet();
             if (petInstance != null) {
-                final var context = new KillStackedAbilityContext(petInstance, killEvent);
-                PetSkinAbilities.KILL_STACKED.handle(context);
+                final var context = new KillStackedAbilityContext(killEvent);
+                PetAbilities.KILL_STACKED.handle(new PetAbilityExecution<>(context, petInstance));
                 killEvent.setNewStack(killEvent.getNewStack() - context.getMobsToKill());
             }
         }
@@ -102,19 +103,18 @@ public class EntityDeathHandler {
         @Nullable AppliedEnchantmentBonus bonus = null;
 
         int lootLoops = mobsToDrop;
-        if (possibleMlpKiller != null) {
-            final ItemStack weapon = possibleKiller.getInventory().getItemInMainHand();
-            bonus = possibleMlpKiller.getAttributes().getEnchantmentBonus().getValue()
+        if (mlpKiller != null) {
+            final ItemStack weapon = killer.getInventory().getItemInMainHand();
+            bonus = mlpKiller.getAttributes().getEnchantmentBonus().getValue()
                     .runWithBonus(weapon, Enchantment.LOOTING);
 
-            final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
+            final PlayerPetInstance petInstance = mlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var context = new MultiLootAbilityContext(
-                        petInstance,
                         MultiLootAbility.LootType.ENTITY,
                         1
                 );
-                PetSkinAbilities.MULTI_LOOT.handle(context);
+                PetAbilities.MULTI_LOOT.handle(new PetAbilityExecution<>(context, petInstance));
                 lootLoops *= context.getNewLootLoops();
             }
         }
@@ -128,8 +128,8 @@ public class EntityDeathHandler {
             // we need to use this NMS garbage because otherwise the drops will be the same every time,
             // but we want to simulate multiple mob deaths with random drops
             final List<ItemStack> loopDrops = NMSEntity.getDrops(entity, event.getDamageSource());
-            if (possibleMlpKiller != null) {
-                new StackableMobLootDropEvent(possibleMlpKiller, loopDrops, entity).callEvent();
+            if (mlpKiller != null) {
+                new StackableMobLootDropEvent(mlpKiller, loopDrops, entity).callEvent();
             }
             drops.addAll(loopDrops);
         }
@@ -138,29 +138,32 @@ public class EntityDeathHandler {
             bonus.remove();
 
         boolean dropsHandled = false;
-        if (possibleMlpKiller != null) {
-            final PlayerPetInstance petInstance = possibleMlpKiller.getSpawnedPet();
+        if (mlpKiller != null) {
+            final PlayerPetInstance petInstance = mlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var smeltContext = new SmeltAbilityContext(
-                        petInstance,
                         SmeltAbility.DropType.ENTITY_DROPS,
                         drops,
                         new ArrayList<>()
                 );
-                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+                final var smeltExecution = new PetAbilityExecution<>(smeltContext, petInstance);
+
+                if (!PetAbilities.SMELT.handle(smeltExecution).isEmpty()) {
                     drops.clear();
                     drops.addAll(smeltContext.getProcessedDrops());
                 }
 
                 final var dropsToInvContext = new DropToInvAbilityContext(
-                        petInstance,
+                        mlpKiller,
                         DropToInvAbility.Type.ENTITY_DROPS,
                         entity.getLocation(),
                         drops
                 );
+                final var dropsToInvExecution = new PetAbilityExecution<>(dropsToInvContext, petInstance);
+
                 // if not executed we need to drop the custom drops ourselves
                 // is handled for unstacked mobs in a separate listener
-                if (!PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty())
+                if (!PetAbilities.DROP_TO_INV.handle(dropsToInvExecution).isEmpty())
                     dropsHandled = true;
             }
         }

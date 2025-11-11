@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+// FIXME need to do the same for pet abilities (not skins)
 public class FakeItemPetSkinBonusApplier implements FakeItemMetaApplier {
     public static final String SOURCE = "pet_skin_ability_enchantment_bonus";
 
