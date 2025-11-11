@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.enchantment.EnchantmentBonuses.AppliedEnchantmentBonus;
+import gg.mylittleplanet.skyblock.player.enchantment.bonus.EnchantmentBonuses.AppliedEnchantmentBonus;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;

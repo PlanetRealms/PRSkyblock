@@ -36,7 +36,7 @@ public class PetAbilityApplier {
 
         handleApply(abilityRegistry.ATTRIBUTE, new AttributeAbilityExecutionContext(player), petInstance);
         handleApply(abilityRegistry.POTION, new PotionAbilityExecutionContext(player), petInstance);
-        handleApply(abilityRegistry.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityExecutionContext(mlpPlayer), petInstance);
+        handleApply(abilityRegistry.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityExecutionContext(mlpPlayer, abilityRegistry), petInstance);
     }
 
     public void unApplyOnEquipAbilities(@NotNull AbilityRegistry<PetAbilityExecution> abilityRegistry,

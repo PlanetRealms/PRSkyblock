@@ -5,8 +5,6 @@ import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutor;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.jetbrains.annotations.NotNull;
 
-import static gg.mylittleplanet.skyblock.player.pet.skin.ability.item.FakeItemPetSkinBonusApplier.SOURCE;
-
 public class CustomAttributeAbilityExecutor extends AbilityExecutor<CustomAttributeAbility, CustomAttributeAbilityExecutionContext> {
 
     @Override
@@ -17,9 +15,10 @@ public class CustomAttributeAbilityExecutor extends AbilityExecutor<CustomAttrib
         final var operation = ability.getModifierType();
         final var abilityAmount = ability.getAmount();
 
+        final var source = context.getSource();
         final var modifier = switch (operation) {
-            case FLAT -> amount.addFlatAmount(SOURCE, abilityAmount);
-            case MULTIPLICATIVE -> amount.addMultiplier(SOURCE, abilityAmount);
+            case FLAT -> amount.addFlatAmount(source, abilityAmount);
+            case MULTIPLICATIVE -> amount.addMultiplier(source, abilityAmount);
         };
         context.trackAppliedValue(ability, modifier);
     }

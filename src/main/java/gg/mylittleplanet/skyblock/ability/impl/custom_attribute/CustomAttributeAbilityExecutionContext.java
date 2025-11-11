@@ -18,7 +18,10 @@ public class CustomAttributeAbilityExecutionContext extends PlayerAbilityExecuti
 {
     private final @NotNull Map<@NotNull CustomAttributeAbility, @NotNull Modifier<Double>> appliedValues = new HashMap<>();
 
-    public CustomAttributeAbilityExecutionContext(@NotNull MLPPlayer player) {
+    private final @NotNull Object source;
+
+    public CustomAttributeAbilityExecutionContext(@NotNull MLPPlayer player, @NotNull Object source) {
         super(CustomAttributeAbility.class, player);
+        this.source = source;
     }
 }

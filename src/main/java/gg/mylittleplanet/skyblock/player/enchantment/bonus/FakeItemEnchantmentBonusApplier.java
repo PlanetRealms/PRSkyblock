@@ -1,12 +1,13 @@
-package gg.mylittleplanet.skyblock.player.pet.skin.ability.item;
+package gg.mylittleplanet.skyblock.player.enchantment.bonus;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.item.FakeItemMetaApplier;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -17,9 +18,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-// FIXME need to do the same for pet abilities (not skins)
-public class FakeItemPetSkinBonusApplier implements FakeItemMetaApplier {
-    public static final String SOURCE = "pet_skin_ability_enchantment_bonus";
+@RequiredArgsConstructor
+public class FakeItemEnchantmentBonusApplier implements FakeItemMetaApplier {
+    private final @NotNull Object source;
+    private final @NotNull ConfigProperty<List<String>> headerConfig;
+    private final @NotNull ConfigProperty<List<String>> footerConfig;
+    private final @NotNull ConfigProperty<List<String>> entryConfig;
 
     @Override
     public void accept(@NotNull MLPPlayer mlpPlayer, @NotNull ItemMeta itemMeta) {
@@ -32,14 +36,14 @@ public class FakeItemPetSkinBonusApplier implements FakeItemMetaApplier {
         });
 
         if (!bonusLore.isEmpty()) {
-            final var header = ColorUtils.color(PetConfig.Skin.AffectedItemBonusLore.HEADER.get());
+            final var header = ColorUtils.color(headerConfig.get());
             for (int i = 0; i < header.size(); i++)
                 bonusLore.add(i, header.get(i)
                         .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
 
             bonusLore.addAll(lore);
 
-            final var footer = ColorUtils.color(PetConfig.Skin.AffectedItemBonusLore.FOOTER.get());
+            final var footer = ColorUtils.color(footerConfig.get());
             for (var comp : footer)
                 bonusLore.add(comp.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
 
@@ -52,12 +56,12 @@ public class FakeItemPetSkinBonusApplier implements FakeItemMetaApplier {
                                      Enchantment enchantment) {
         final int value = mlpPlayer.getAttributes().getEnchantmentBonus().getValue()
                 .getBonus(enchantment)
-                .getTotalFromSource(SOURCE);
+                .getTotalFromSource(source);
 
         if (value <= 0) return;
 
         ColorUtils.color(
-                        PetConfig.Skin.AffectedItemBonusLore.ENTRY.get(),
+                        entryConfig.get(),
                         Placeholder.parsed("value", String.valueOf(value)),
                         Placeholder.component("stat", EnchantmentUtils.getEnchantmentDisplayName(enchantment))
                 )

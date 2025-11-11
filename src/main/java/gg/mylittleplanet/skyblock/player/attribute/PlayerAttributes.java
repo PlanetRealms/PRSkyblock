@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.attribute;
 
 import gg.mylittleplanet.commons.modifier.ModifiableAmount;
 import gg.mylittleplanet.morphia.annotations.Entity;
-import gg.mylittleplanet.skyblock.player.enchantment.EnchantmentBonuses;
+import gg.mylittleplanet.skyblock.player.enchantment.bonus.EnchantmentBonuses;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import lombok.Getter;

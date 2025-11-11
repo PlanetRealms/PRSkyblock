@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.enchantment;
+package gg.mylittleplanet.skyblock.player.enchantment.bonus;
 
 import gg.mylittleplanet.commons.modifier.ModifiableAmount;
 import org.bukkit.enchantments.Enchantment;
