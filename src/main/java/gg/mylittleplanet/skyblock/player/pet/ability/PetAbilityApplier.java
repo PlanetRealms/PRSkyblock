@@ -13,7 +13,7 @@ import java.util.Map;
 @UtilityClass
 public class PetAbilityApplier {
 
-    public <
+    public static <
             T extends Ability,
             C extends AbilityContext<T>
             >
@@ -25,7 +25,7 @@ public class PetAbilityApplier {
         executor.handle(new PetAbilityExecution<>(context, petInstance));
     }
 
-    public <
+    public static <
             T extends Ability,
             C extends AbilityContext<T>
             >
