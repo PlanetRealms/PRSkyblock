@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.impl.multi_mine;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbility;
+import gg.mylittleplanet.skyblock.ability.Ability;
 import lombok.Getter;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 @Getter
-public class MultiMineAbility extends BaseAbility {
+public class MultiMineAbility extends Ability {
     private final int amount;
     private final @NotNull List<@NotNull Material> whitelist;
     private final @NotNull List<@NotNull Material> blacklist;

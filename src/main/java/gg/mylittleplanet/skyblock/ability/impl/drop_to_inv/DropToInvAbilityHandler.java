@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.ability.impl.drop_to_inv;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-public class DropToInvAbilityHandler extends BaseAbilityHandler<DropToInvAbility, DropToInvAbilityContext> {
+public class DropToInvAbilityHandler extends AbilityHandler<DropToInvAbility, DropToInvAbilityContext> {
 
     @Override
     public void apply(@NotNull DropToInvAbility ability, @NotNull DropToInvAbilityContext context) {

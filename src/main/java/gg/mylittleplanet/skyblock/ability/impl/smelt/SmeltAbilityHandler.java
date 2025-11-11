@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.impl.smelt;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.FurnaceRecipe;
@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 
-public class SmeltAbilityHandler extends BaseAbilityHandler<SmeltAbility, SmeltAbilityContext> {
+public class SmeltAbilityHandler extends AbilityHandler<SmeltAbility, SmeltAbilityContext> {
     private static final @NotNull Map<@NotNull Material, @NotNull ItemStack> SMELT_MAP = new HashMap<>();
 
     static {

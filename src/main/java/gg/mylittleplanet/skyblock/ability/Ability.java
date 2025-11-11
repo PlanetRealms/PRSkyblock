@@ -7,10 +7,10 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
-public abstract class BaseAbility implements Listener {
+public abstract class Ability implements Listener {
     private final float chance;
 
-    public BaseAbility(float chance) {
+    public Ability(float chance) {
         this.chance = chance;
         INSTANCE.registerListener(this);
     }
@@ -19,7 +19,7 @@ public abstract class BaseAbility implements Listener {
         return Math.random() <= chance;
     }
 
-    public boolean isSameAs(@NotNull BaseAbility other) {
+    public boolean isSameAs(@NotNull Ability other) {
         return this.getClass().equals(other.getClass());
     }
 }

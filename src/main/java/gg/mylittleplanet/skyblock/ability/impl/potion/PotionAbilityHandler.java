@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.ability.impl.potion;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.NotNull;
 
-public class PotionAbilityHandler extends BaseAbilityHandler<PotionAbility, PotionAbilityContext> {
+public class PotionAbilityHandler extends AbilityHandler<PotionAbility, PotionAbilityContext> {
 
     @Override
     public void apply(@NotNull PotionAbility ability, @NotNull PotionAbilityContext context) {

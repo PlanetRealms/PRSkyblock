@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.impl.attribute;
 
-import gg.mylittleplanet.skyblock.ability.AppliedValueTracker;
+import gg.mylittleplanet.skyblock.ability.AbilityValueApplyTracker;
 import gg.mylittleplanet.skyblock.ability.EntityAbilityContext;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +14,7 @@ import java.util.Map;
 @Setter
 @Getter
 public class AttributeAbilityContext extends EntityAbilityContext<AttributeAbility>
-        implements AppliedValueTracker<AttributeAbility, AttributeModifier> {
+        implements AbilityValueApplyTracker<AttributeAbility, AttributeModifier> {
     private final @NotNull Map<@NotNull AttributeAbility, @NotNull AttributeModifier> appliedValues = new HashMap<>();
 
     public AttributeAbilityContext(@NotNull LivingEntity entity) {

@@ -5,7 +5,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
-public class EntityAbilityContext<T extends BaseAbility> extends BaseAbilityContext<T> {
+public class EntityAbilityContext<T extends Ability> extends AbilityContext<T> {
     private final @NotNull LivingEntity entity;
 
     public EntityAbilityContext(@NotNull Class<T> abilityClass, @NotNull LivingEntity entity) {

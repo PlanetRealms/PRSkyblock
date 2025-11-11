@@ -5,7 +5,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
-public class PlayerAbilityContext<T extends BaseAbility> extends BaseAbilityContext<T> {
+public class PlayerAbilityContext<T extends Ability> extends AbilityContext<T> {
     private final @NotNull MLPPlayer player;
 
     public PlayerAbilityContext(@NotNull Class<T> abilityClass, @NotNull MLPPlayer player) {

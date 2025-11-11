@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.ability.impl.cancel_damage;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbility;
+import gg.mylittleplanet.skyblock.ability.Ability;
 import lombok.Getter;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
 
 // FIXME remake to CANCEL_EVENT
 @Getter
-public class CancelDamageAbility extends BaseAbility {
+public class CancelDamageAbility extends Ability {
     private final @NotNull EntityDamageEvent.DamageCause damageCause;
 
     public CancelDamageAbility(float chance, @NotNull EntityDamageEvent.DamageCause damageCause) {
@@ -16,7 +16,7 @@ public class CancelDamageAbility extends BaseAbility {
     }
 
     @Override
-    public boolean isSameAs(@NotNull BaseAbility other) {
+    public boolean isSameAs(@NotNull Ability other) {
         if (!(other instanceof CancelDamageAbility otherSmelt)) return false;
         return this.damageCause == otherSmelt.damageCause;
     }

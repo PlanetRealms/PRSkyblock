@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.ability.impl.grid_mine;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbility;
+import gg.mylittleplanet.skyblock.ability.Ability;
 import lombok.Getter;
 
 @Getter
-public class GridMineAbility extends BaseAbility {
+public class GridMineAbility extends Ability {
     private final int width;
     private final int height;
     private final int depth;

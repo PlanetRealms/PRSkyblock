@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.impl.smelt;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityContext;
+import gg.mylittleplanet.skyblock.ability.AbilityContext;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.inventory.ItemStack;
@@ -11,7 +11,7 @@ import java.util.List;
 
 @Setter
 @Getter
-public class SmeltAbilityContext extends BaseAbilityContext<SmeltAbility> {
+public class SmeltAbilityContext extends AbilityContext<SmeltAbility> {
     private final @NotNull SmeltAbility.DropType dropType;
     private final @NotNull Collection<@NotNull ItemStack> originalDrops;
     private final @NotNull List<@NotNull ItemStack> processedDrops;

@@ -1,14 +1,14 @@
 package gg.mylittleplanet.skyblock.player.pet.ability;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbility;
-import gg.mylittleplanet.skyblock.ability.BaseAbilityContext;
-import gg.mylittleplanet.skyblock.ability.BaseAbilityExecution;
+import gg.mylittleplanet.skyblock.ability.Ability;
+import gg.mylittleplanet.skyblock.ability.AbilityContext;
+import gg.mylittleplanet.skyblock.ability.AbilityExecution;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
-public class PetAbilityExecution<T extends BaseAbility, C extends BaseAbilityContext<T>> extends BaseAbilityExecution<T, C> {
+public class PetAbilityExecution<T extends Ability, C extends AbilityContext<T>> extends AbilityExecution<T, C> {
     private final @NotNull PlayerPetInstance petInstance;
 
     public PetAbilityExecution(@NotNull C context, @NotNull PlayerPetInstance petInstance) {

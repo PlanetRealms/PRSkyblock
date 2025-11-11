@@ -8,8 +8,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
-public abstract class BaseAbilityExecutor<T extends BaseAbility, C extends BaseAbilityContext<T>, E extends BaseAbilityExecution<T, C>> {
-    protected final @NotNull BaseAbilityHandler<T, C> handler;
+public abstract class AbilityExecutor<T extends Ability, C extends AbilityContext<T>, E extends AbilityExecution<T, C>> {
+    protected final @NotNull AbilityHandler<T, C> handler;
     protected final @NotNull Map<@NotNull E, @NotNull List<@NotNull T>> appliedAbilities = new HashMap<>();
 
     @Unmodifiable

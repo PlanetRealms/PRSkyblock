@@ -6,7 +6,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.ability.BaseAbility;
+import gg.mylittleplanet.skyblock.ability.Ability;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTier;
@@ -36,8 +36,8 @@ public class PetSkinItemAdapter implements JsonDeserializer<PetSkinItem> {
         final Map<String, ConfigItemBuilder> items = ctx.deserialize(jsonObject.get("items"), new TypeToken<Map<String, ConfigItemBuilder>>() {
         }.getType());
 
-        final List<BaseAbility> abilities = jsonObject.has("abilities")
-                ? ctx.deserialize(jsonObject.get("abilities"), new TypeToken<List<BaseAbility>>() {
+        final List<Ability> abilities = jsonObject.has("abilities")
+                ? ctx.deserialize(jsonObject.get("abilities"), new TypeToken<List<Ability>>() {
         }.getType())
                 : List.of();
 

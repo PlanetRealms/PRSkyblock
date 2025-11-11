@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.ability.impl.custom_attribute;
 
 import gg.mylittleplanet.commons.modifier.Modifier;
-import gg.mylittleplanet.skyblock.ability.AppliedValueTracker;
+import gg.mylittleplanet.skyblock.ability.AbilityValueApplyTracker;
 import gg.mylittleplanet.skyblock.ability.PlayerAbilityContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
@@ -14,7 +14,7 @@ import java.util.Map;
 @Setter
 @Getter
 public class CustomAttributeAbilityContext extends PlayerAbilityContext<CustomAttributeAbility>
-    implements AppliedValueTracker<CustomAttributeAbility, Modifier<Double>>
+    implements AbilityValueApplyTracker<CustomAttributeAbility, Modifier<Double>>
 {
     private final @NotNull Map<@NotNull CustomAttributeAbility, @NotNull Modifier<Double>> appliedValues = new HashMap<>();
 

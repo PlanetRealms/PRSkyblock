@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.ability.impl.multi_mine;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class MultiMineAbilityHandler extends BaseAbilityHandler<MultiMineAbility, MultiMineAbilityContext> {
+public class MultiMineAbilityHandler extends AbilityHandler<MultiMineAbility, MultiMineAbilityContext> {
 
     @Override
     public void apply(@NotNull MultiMineAbility ability, @NotNull MultiMineAbilityContext context) {

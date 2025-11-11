@@ -26,11 +26,11 @@ import org.bukkit.potion.PotionEffectType;
 import java.lang.reflect.Type;
 import java.util.List;
 
-@MLPJsonAdapter(value = BaseAbility.class, hierarchy = true)
-public class BaseAbilityAdapter implements JsonDeserializer<BaseAbility> {
+@MLPJsonAdapter(value = Ability.class, hierarchy = true)
+public class AbilityAdapter implements JsonDeserializer<Ability> {
 
     @Override
-    public BaseAbility deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+    public Ability deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
         final String type = jsonObject.get("type").getAsString();
         final float chance = jsonObject.get("chance").getAsFloat() / 100f;

@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.ability.impl.potion;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbility;
+import gg.mylittleplanet.skyblock.ability.Ability;
 import lombok.Getter;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
-public class PotionAbility extends BaseAbility {
+public class PotionAbility extends Ability {
     private final @NotNull PotionEffectType effectType;
     private final int amplifier;
 
@@ -19,7 +19,7 @@ public class PotionAbility extends BaseAbility {
     }
 
     @Override
-    public boolean isSameAs(@NotNull BaseAbility ability) {
+    public boolean isSameAs(@NotNull Ability ability) {
         if (!(ability instanceof PotionAbility other)) return false;
 
         return this.effectType.equals(other.effectType);

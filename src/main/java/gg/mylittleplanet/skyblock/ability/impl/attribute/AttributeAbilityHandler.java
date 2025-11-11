@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.impl.attribute;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
@@ -11,7 +11,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class AttributeAbilityHandler extends BaseAbilityHandler<AttributeAbility, AttributeAbilityContext> {
+public class AttributeAbilityHandler extends AbilityHandler<AttributeAbility, AttributeAbilityContext> {
 
     @Override
     public void apply(@NotNull AttributeAbility ability, @NotNull AttributeAbilityContext context) {

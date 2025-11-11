@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.impl.multi_mine;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityContext;
+import gg.mylittleplanet.skyblock.ability.AbilityContext;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 @Setter
 @Getter
-public class MultiMineAbilityContext extends BaseAbilityContext<MultiMineAbility> {
+public class MultiMineAbilityContext extends AbilityContext<MultiMineAbility> {
     private final @NotNull BlockBreakEvent event;
     private int timesBroken;
 

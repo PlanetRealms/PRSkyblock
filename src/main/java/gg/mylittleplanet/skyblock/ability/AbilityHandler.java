@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.ability;
 
 import org.jetbrains.annotations.NotNull;
 
-public abstract class BaseAbilityHandler<T extends BaseAbility, C extends BaseAbilityContext<T>> {
+public abstract class AbilityHandler<T extends Ability, C extends AbilityContext<T>> {
 
     public abstract void apply(@NotNull T ability, @NotNull C context);
 

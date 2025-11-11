@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.ability.impl.cancel_damage;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class CancelDamageAbilityHandler extends BaseAbilityHandler<CancelDamageAbility, CancelDamageAbilityContext> {
+public class CancelDamageAbilityHandler extends AbilityHandler<CancelDamageAbility, CancelDamageAbilityContext> {
 
     @Override
     public void apply(@NotNull CancelDamageAbility ability, @NotNull CancelDamageAbilityContext context) {

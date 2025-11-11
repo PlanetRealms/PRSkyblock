@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.ability.impl.multi_loot;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityContext;
+import gg.mylittleplanet.skyblock.ability.AbilityContext;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 
 @Setter
 @Getter
-public class MultiLootAbilityContext extends BaseAbilityContext<MultiLootAbility> {
+public class MultiLootAbilityContext extends AbilityContext<MultiLootAbility> {
     private final @NotNull MultiLootAbility.LootType lootType;
     private final int originalLootLoops;
     private int newLootLoops;

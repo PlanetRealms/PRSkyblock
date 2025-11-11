@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.config;
 
+import gg.mylittleplanet.skyblock.ability.Ability;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
@@ -7,6 +8,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Objects;
 
 public record PetImplTypeConfig(
@@ -15,6 +17,7 @@ public record PetImplTypeConfig(
         @NotNull String model,
         float chance,
         @NotNull ConfigItemBuilder item,
+        @NotNull List<@NotNull Ability> abilities,
         @Nullable ConfigSound summonSound,
         @Nullable ConfigSound despawnSound
 ) {

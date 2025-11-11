@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.ability.impl.custom_attribute;
 
 import gg.mylittleplanet.commons.modifier.ModifiableAmount;
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.player.pet.skin.ability.item.FakeItemPetSkinBonusApplier.SOURCE;
 
-public class CustomAttributeAbilityHandler extends BaseAbilityHandler<CustomAttributeAbility, CustomAttributeAbilityContext> {
+public class CustomAttributeAbilityHandler extends AbilityHandler<CustomAttributeAbility, CustomAttributeAbilityContext> {
 
     @Override
     public void apply(@NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbilityContext context) {

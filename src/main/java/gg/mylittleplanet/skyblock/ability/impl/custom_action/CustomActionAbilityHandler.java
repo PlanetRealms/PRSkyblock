@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.ability.impl.custom_action;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 
-public class CustomActionAbilityHandler extends BaseAbilityHandler<CustomActionAbility, CustomActionAbilityContext> {
+public class CustomActionAbilityHandler extends AbilityHandler<CustomActionAbility, CustomActionAbilityContext> {
 
     @Override
     public void apply(@NotNull CustomActionAbility ability, @NotNull CustomActionAbilityContext context) {

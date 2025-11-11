@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-public interface AppliedValueTracker<T extends BaseAbility, V> {
+public interface AbilityValueApplyTracker<T extends Ability, V> {
     @NotNull Map<@NotNull T, @NotNull V> getAppliedValues();
 
     default void trackAppliedValue(@NotNull T ability, @NotNull V value) {

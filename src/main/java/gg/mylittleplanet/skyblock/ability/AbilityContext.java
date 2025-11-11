@@ -6,6 +6,6 @@ import org.jetbrains.annotations.NotNull;
 
 @RequiredArgsConstructor
 @Getter
-public class BaseAbilityExecution<T extends BaseAbility, C extends BaseAbilityContext<T>> {
-    private final @NotNull C context;
+public abstract class AbilityContext<T extends Ability> {
+    private final @NotNull Class<T> abilityClass;
 }

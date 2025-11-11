@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.impl.grid_mine;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import gg.mylittleplanet.skyblock.block.BlockHardnessConfig;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.Location;
@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
-public class GridMineAbilityHandler extends BaseAbilityHandler<GridMineAbility, GridMineAbilityContext> {
+public class GridMineAbilityHandler extends AbilityHandler<GridMineAbility, GridMineAbilityContext> {
 
     @Override
     public void apply(@NotNull GridMineAbility ability, @NotNull GridMineAbilityContext context) {

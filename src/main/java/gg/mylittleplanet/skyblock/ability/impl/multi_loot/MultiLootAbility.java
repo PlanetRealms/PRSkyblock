@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.ability.impl.multi_loot;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbility;
+import gg.mylittleplanet.skyblock.ability.Ability;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
-public class MultiLootAbility extends BaseAbility {
+public class MultiLootAbility extends Ability {
     private final @NotNull LootType lootType;
     private final int amount;
 
@@ -16,7 +16,7 @@ public class MultiLootAbility extends BaseAbility {
     }
 
     @Override
-    public boolean isSameAs(@NotNull BaseAbility other) {
+    public boolean isSameAs(@NotNull Ability other) {
         if (!(other instanceof MultiLootAbility otherMultiLoot)) return false;
         return this.amount == otherMultiLoot.amount;
     }

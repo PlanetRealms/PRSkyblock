@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.ability.impl.kill_stacked;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class KillStackedAbilityHandler extends BaseAbilityHandler<KillStackedAbility, KillStackedAbilityContext> {
+public class KillStackedAbilityHandler extends AbilityHandler<KillStackedAbility, KillStackedAbilityContext> {
 
     @Override
     public void apply(@NotNull KillStackedAbility ability, @NotNull KillStackedAbilityContext context) {

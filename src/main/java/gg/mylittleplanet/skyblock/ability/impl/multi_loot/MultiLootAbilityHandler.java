@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.ability.impl.multi_loot;
 
-import gg.mylittleplanet.skyblock.ability.BaseAbilityHandler;
+import gg.mylittleplanet.skyblock.ability.AbilityHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class MultiLootAbilityHandler extends BaseAbilityHandler<MultiLootAbility, MultiLootAbilityContext> {
+public class MultiLootAbilityHandler extends AbilityHandler<MultiLootAbility, MultiLootAbilityContext> {
 
     @Override
     public void apply(@NotNull MultiLootAbility ability, @NotNull MultiLootAbilityContext context) {
