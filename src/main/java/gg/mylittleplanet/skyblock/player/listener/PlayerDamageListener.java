@@ -6,8 +6,8 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
+import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityContext;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -25,11 +25,11 @@ public class PlayerDamageListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance != null) {
-            final var context = new CancelDamageAbilityContext(event);
-            final var execution = new PetAbilityExecution<>(context, petInstance);
+            final var context = new CancelDamageAbilityExecutionContext(event);
+            final var execution = new PetAbilityExecution(context, petInstance);
 
             // ability was executed and event cancelled
-            if (!PetSkinAbilities.CANCEL_DAMAGE.handle(execution).isEmpty()) return;
+            if (!PetSkinAbilities.REGISTRY.CANCEL_DAMAGE.handle(execution).isEmpty()) return;
         }
     }
 }
