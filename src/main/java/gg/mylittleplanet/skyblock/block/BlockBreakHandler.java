@@ -79,8 +79,8 @@ public class BlockBreakHandler {
 //                ));
                 if (!playerPlaced) {
                     final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
-                            ? MultiLootAbility.LootType.CROP
-                            : MultiLootAbility.LootType.BLOCK;
+                            ? MultiLootAbility.LootType.CROP_BREAK
+                            : MultiLootAbility.LootType.BLOCK_BREAK;
 
                     final var context = new MultiLootAbilityExecutionContext(
                             lootType,
@@ -100,7 +100,7 @@ public class BlockBreakHandler {
                 }
 
                 final var smeltContext = new SmeltAbilityExecutionContext(
-                        SmeltAbility.DropType.BLOCK_DROPS,
+                        SmeltAbility.DropType.BLOCK,
                         drops,
                         new ArrayList<>()
                 );
@@ -183,7 +183,7 @@ public class BlockBreakHandler {
             if (dropItems) {
                 final var dropsToInvContext = new DropToInvAbilityExecutionContext(
                         mlpPlayer,
-                        DropToInvAbility.Type.BLOCK_DROPS,
+                        DropToInvAbility.Type.BLOCK,
                         block.getLocation(),
                         smelted
                                 ? customDrops
@@ -194,7 +194,7 @@ public class BlockBreakHandler {
                 // if not executed we need to drop the custom drops ourselves
                 if (REGISTRY.DROP_TO_INV.handle(dropExecution).isEmpty()) {
                     dropsToInvContext.getItemsToDrop().forEach(drop ->
-                            block.getWorld().dropItemNaturally(block.getLocation(), drop).isValid()
+                            block.getWorld().dropItemNaturally(block.getLocation(), drop)
                     );
                 }
             }

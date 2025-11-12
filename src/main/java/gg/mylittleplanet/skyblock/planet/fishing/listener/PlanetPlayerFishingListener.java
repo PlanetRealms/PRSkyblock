@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
 import org.bukkit.Material;
 import org.bukkit.entity.FishHook;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -66,14 +67,15 @@ public class PlanetPlayerFishingListener implements Listener {
 
         final PlanetData planetData = planetInstance.getPlanetData();
 
-        final ItemStack fish = event.getCaughtItem();
-        final Material material = fish.getType();
+        final Item fish = event.getCaughtItem();
+        final ItemStack fishItem = fish.getItemStack();
+        final Material material = fishItem.getType();
         final double points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
 
         // FIXME this won't work on lava fishing! We might need some way to add planet points even if not loaded here (remotely)
         planetData.addPoints(
                 PlanetPointsSourceType.FISH_CAUGHT,
-                new FishCaughtContext(points, fish.getAmount(), mlpPlayer, fish.getType())
+                new FishCaughtContext(points, fishItem.getAmount(), mlpPlayer, fishItem.getType())
         );
         mlpPlayer.getMomentumData().renewMomentum(mlpPlayer, MomentumActionType.FISHING, material.name());
     }

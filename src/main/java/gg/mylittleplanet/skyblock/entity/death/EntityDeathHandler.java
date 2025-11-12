@@ -110,7 +110,7 @@ public class EntityDeathHandler {
             final PlayerPetInstance petInstance = mlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var context = new MultiLootAbilityExecutionContext(
-                        MultiLootAbility.LootType.ENTITY,
+                        MultiLootAbility.LootType.ENTITY_KILL,
                         1
                 );
                 REGISTRY.MULTI_LOOT.handle(new PetAbilityExecution(context, petInstance));
@@ -141,7 +141,7 @@ public class EntityDeathHandler {
             final PlayerPetInstance petInstance = mlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var smeltContext = new SmeltAbilityExecutionContext(
-                        SmeltAbility.DropType.ENTITY_DROPS,
+                        SmeltAbility.DropType.ENTITY,
                         drops,
                         new ArrayList<>()
                 );
@@ -154,7 +154,7 @@ public class EntityDeathHandler {
 
                 final var dropsToInvContext = new DropToInvAbilityExecutionContext(
                         mlpKiller,
-                        DropToInvAbility.Type.ENTITY_DROPS,
+                        DropToInvAbility.Type.ENTITY,
                         entity.getLocation(),
                         drops
                 );
