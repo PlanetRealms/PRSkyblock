@@ -179,7 +179,6 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
         return itemStack.isCorrectToolForDrops(blockState);
     }
 
-    // FIXME will cause issues because it cannot be used multiple times
     @Override
     public int compare(@NotNull GridMineAbilityExecutionContext context, @NotNull GridMineAbility ability, @NotNull GridMineAbility other) {
         final int vol = ability.getWidth() * ability.getHeight() * Math.max(1, ability.getDepth());
