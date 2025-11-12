@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 public class CustomAttributeAbilityExecutor extends AbilityExecutor<CustomAttributeAbility, CustomAttributeAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbilityExecutionContext context) {
+    public boolean apply(@NotNull CustomAttributeAbility ability, @NotNull CustomAttributeAbilityExecutionContext context) {
         final MLPPlayer mlpPlayer = context.getPlayer();
         final var attributeName = ability.getAttribute();
         final ModifiableAmount<?> amount = mlpPlayer.getAttributes().getValue(attributeName);
@@ -21,6 +21,7 @@ public class CustomAttributeAbilityExecutor extends AbilityExecutor<CustomAttrib
             case MULTIPLICATIVE -> amount.addMultiplier(source, abilityAmount);
         };
         context.trackAppliedValue(ability, modifier);
+        return true;
     }
 
     @Override

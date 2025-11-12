@@ -6,8 +6,9 @@ import org.jetbrains.annotations.NotNull;
 public class CancelDamageAbilityExecutor extends AbilityExecutor<CancelDamageAbility, CancelDamageAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull CancelDamageAbility ability, @NotNull CancelDamageAbilityExecutionContext context) {
+    public boolean apply(@NotNull CancelDamageAbility ability, @NotNull CancelDamageAbilityExecutionContext context) {
         context.getDamageEvent().setCancelled(true);
+        return true;
     }
 
     @Override

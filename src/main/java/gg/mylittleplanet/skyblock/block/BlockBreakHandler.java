@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.block;
 
+import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -124,7 +125,10 @@ public class BlockBreakHandler {
                         new PetAbilityExecution(multiMineContext, petInstance)
                 );
 
-                final var context = new GridMineAbilityExecutionContext(mlpPlayer, block, new HashSet<>());
+                final var mode = CropUtils.isCrop(block.getType())
+                        ? GridMineAbility.Mode.FARMING
+                        : GridMineAbility.Mode.MINING;
+                final var context = new GridMineAbilityExecutionContext(mlpPlayer, mode, block, new HashSet<>());
                 REGISTRY.GRID_MINE.handle(
                         new PetAbilityExecution(context, petInstance)
                 );

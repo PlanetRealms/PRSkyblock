@@ -10,7 +10,7 @@ import java.util.HashMap;
 public class CustomActionAbilityExecutor extends AbilityExecutor<CustomActionAbility, CustomActionAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull CustomActionAbility ability, @NotNull CustomActionAbilityExecutionContext context) {
+    public boolean apply(@NotNull CustomActionAbility ability, @NotNull CustomActionAbilityExecutionContext context) {
         final CustomActionManager actionManager = MLPSkyblock.INSTANCE.getCustomActionManager();
 
         actionManager.runAction(
@@ -18,6 +18,7 @@ public class CustomActionAbilityExecutor extends AbilityExecutor<CustomActionAbi
                 ability.getActions(),
                 new HashMap<>()
         );
+        return true;
     }
 
     @Override

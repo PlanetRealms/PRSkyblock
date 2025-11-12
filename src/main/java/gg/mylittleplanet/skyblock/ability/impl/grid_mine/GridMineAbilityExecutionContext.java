@@ -12,13 +12,16 @@ import java.util.Set;
 @Setter
 @Getter
 public class GridMineAbilityExecutionContext extends PlayerAbilityExecutionContext<GridMineAbility> {
+    private final @NotNull GridMineAbility.Mode mode;
     private final @NotNull Block block;
     private final @NotNull Set<@NotNull Block> blocksToBreak;
 
     public GridMineAbilityExecutionContext(@NotNull MLPPlayer player,
+                                           @NotNull GridMineAbility.Mode mode,
                                            @NotNull Block block,
                                            @NotNull Set<@NotNull Block> blocksToBreak) {
         super(GridMineAbility.class, player);
+        this.mode = mode;
         this.block = block;
         this.blocksToBreak = blocksToBreak;
     }

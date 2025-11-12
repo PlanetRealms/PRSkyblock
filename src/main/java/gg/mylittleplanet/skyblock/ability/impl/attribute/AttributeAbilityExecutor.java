@@ -14,7 +14,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class AttributeAbilityExecutor extends AbilityExecutor<AttributeAbility, AttributeAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull AttributeAbility ability, @NotNull AttributeAbilityExecutionContext context) {
+    public boolean apply(@NotNull AttributeAbility ability, @NotNull AttributeAbilityExecutionContext context) {
         final String modifierName = "pet_skin_attribute_modifier_" + UUID.randomUUID();
         final NamespacedKey modifierKey = new NamespacedKey(INSTANCE, modifierName);
 
@@ -29,6 +29,7 @@ public class AttributeAbilityExecutor extends AbilityExecutor<AttributeAbility, 
 
         attributeInstance.addModifier(modifier);
         context.trackAppliedValue(ability, modifier);
+        return true;
     }
 
     @Override

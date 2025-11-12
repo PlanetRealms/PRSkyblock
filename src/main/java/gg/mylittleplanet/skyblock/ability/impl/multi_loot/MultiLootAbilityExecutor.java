@@ -6,8 +6,9 @@ import org.jetbrains.annotations.NotNull;
 public class MultiLootAbilityExecutor extends AbilityExecutor<MultiLootAbility, MultiLootAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull MultiLootAbility ability, @NotNull MultiLootAbilityExecutionContext context) {
+    public boolean apply(@NotNull MultiLootAbility ability, @NotNull MultiLootAbilityExecutionContext context) {
         context.setNewLootLoops(context.getNewLootLoops() + ability.getAmount());
+        return true;
     }
 
     @Override

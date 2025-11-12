@@ -26,7 +26,7 @@ public class SmeltAbilityExecutor extends AbilityExecutor<SmeltAbility, SmeltAbi
     }
 
     @Override
-    public void apply(@NotNull SmeltAbility ability, @NotNull SmeltAbilityExecutionContext context) {
+    public boolean apply(@NotNull SmeltAbility ability, @NotNull SmeltAbilityExecutionContext context) {
         for (ItemStack originalDrop : context.getOriginalDrops()) {
            ItemStack smeltedDrop = SMELT_MAP.get(originalDrop.getType());
             if (smeltedDrop != null) {
@@ -35,6 +35,7 @@ public class SmeltAbilityExecutor extends AbilityExecutor<SmeltAbility, SmeltAbi
             }
             context.getProcessedDrops().add(smeltedDrop != null ? smeltedDrop : originalDrop);
         }
+        return true;
     }
 
     @Override

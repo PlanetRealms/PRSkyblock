@@ -70,9 +70,13 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
             }
             case "GRID_MINE" -> {
                 final int width = jsonObject.get("width").getAsInt();
+                final GridMineAbility.Mode mode = ctx.deserialize(jsonObject.get("mode"), GridMineAbility.Mode.class);
                 final int height = jsonObject.get("height").getAsInt();
                 final int depth = jsonObject.get("depth").getAsInt();
-                yield new GridMineAbility(chance, width, height, depth);
+                final List<Material> whitelist = jsonObject.has("whitelist")
+                        ? ctx.deserialize(jsonObject.get("whitelist"), new TypeToken<List<Material>>() {}.getType())
+                        : List.of();
+                yield new GridMineAbility(chance, mode, width, height, depth, whitelist);
             }
             case "SMELT" -> {
                 final SmeltAbility.DropType enumDropType = ctx.deserialize(jsonObject.get("dropType"), SmeltAbility.DropType.class);

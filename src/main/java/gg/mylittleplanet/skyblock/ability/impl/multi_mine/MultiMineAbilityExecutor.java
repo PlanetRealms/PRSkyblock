@@ -6,10 +6,11 @@ import org.jetbrains.annotations.NotNull;
 public class MultiMineAbilityExecutor extends AbilityExecutor<MultiMineAbility, MultiMineAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull MultiMineAbility ability, @NotNull MultiMineAbilityExecutionContext context) {
-        if (!ability.isViableBlock(context.getEvent().getBlock())) return;
+    public boolean apply(@NotNull MultiMineAbility ability, @NotNull MultiMineAbilityExecutionContext context) {
+        if (!ability.isViableBlock(context.getEvent().getBlock())) return false;
 
         context.setTimesBroken(ability.getAmount());
+        return true;
     }
 
     @Override

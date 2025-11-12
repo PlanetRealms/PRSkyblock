@@ -6,8 +6,9 @@ import org.jetbrains.annotations.NotNull;
 public class KillStackedAbilityExecutor extends AbilityExecutor<KillStackedAbility, KillStackedAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull KillStackedAbility ability, @NotNull KillStackedAbilityExecutionContext context) {
+    public boolean apply(@NotNull KillStackedAbility ability, @NotNull KillStackedAbilityExecutionContext context) {
         context.setMobsToKill(context.getMobsToKill() + ability.getAmount());
+        return true;
     }
 
     @Override

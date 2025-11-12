@@ -16,12 +16,18 @@ import org.jetbrains.annotations.NotNull;
 public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, GridMineAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull GridMineAbility ability, @NotNull GridMineAbilityExecutionContext context) {
+    public boolean apply(@NotNull GridMineAbility ability, @NotNull GridMineAbilityExecutionContext context) {
+        final Block originBlock = context.getBlock();
+
+        if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(originBlock.getType())) {
+            System.out.println("IS NOT WHITELISTED ORIGINAL: " + originBlock.getType());
+            return false;
+        }
+
         final int width = Math.max(1, ability.getWidth());
         final int height = Math.max(1, ability.getHeight());
         final int depth = Math.max(1, ability.getDepth());
 
-        final Block originBlock = context.getBlock();
         final Player player = context.getPlayer().getOnlinePlayer();
         final ItemStack tool = player.getInventory().getItemInMainHand();
 
@@ -111,7 +117,19 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
 
                     if (block.isEmpty() || block.isLiquid()) continue;
 
-                    if (!this.isCorrectTool(block, tool)) continue;
+                    if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(block.getType())) {
+                        System.out.println("IS NOT WHITELISTED: " + block.getType());
+                        continue;
+                    }
+
+                    System.out.println("MODE = " + ability.getMode());
+                    if (!this.isCorrectTool(block, tool) &&
+                            // FIXME might need to change the tool? Idk, waiting for client answer
+                            !(ability.getMode() == GridMineAbility.Mode.FARMING && tool.getType().name().endsWith("_HOE"))
+                    ) {
+                        System.out.println("IS NOT CORRECT TOOL: " + block.getType());
+                        continue;
+                    }
 
                     // Check block hardness against the origin block hardness
                     final String blockName = block.getType().name();
@@ -127,6 +145,8 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
                 }
             }
         }
+
+        return true;
     }
 
     /**
@@ -159,6 +179,7 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
         return itemStack.isCorrectToolForDrops(blockState);
     }
 
+    // FIXME will cause issues because it cannot be used multiple times
     @Override
     public int compare(@NotNull GridMineAbilityExecutionContext context, @NotNull GridMineAbility ability, @NotNull GridMineAbility other) {
         final int vol = ability.getWidth() * ability.getHeight() * Math.max(1, ability.getDepth());
@@ -168,6 +189,11 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
         if (cmp != 0) return cmp;
 
         return Integer.compare(other.getDepth(), ability.getDepth());
+    }
+
+    @Override
+    public boolean isCorrectType(@NotNull GridMineAbilityExecutionContext context, @NotNull GridMineAbility ability) {
+        return context.getMode() == ability.getMode();
     }
 
     @Override

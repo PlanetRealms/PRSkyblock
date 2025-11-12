@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 public class DropToInvAbilityExecutor extends AbilityExecutor<DropToInvAbility, DropToInvAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull DropToInvAbility ability, @NotNull DropToInvAbilityExecutionContext context) {
+    public boolean apply(@NotNull DropToInvAbility ability, @NotNull DropToInvAbilityExecutionContext context) {
         final MLPPlayer mlpPlayer = context.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
         final Location location = context.getDropLocation();
@@ -21,6 +21,7 @@ public class DropToInvAbilityExecutor extends AbilityExecutor<DropToInvAbility, 
                         location.getWorld().dropItemNaturally(location, itemStack)
                 )
         );
+        return true;
     }
 
     @Override

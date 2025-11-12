@@ -8,10 +8,10 @@ import org.jetbrains.annotations.NotNull;
 public class PotionAbilityExecutor extends AbilityExecutor<PotionAbility, PotionAbilityExecutionContext> {
 
     @Override
-    public void apply(@NotNull PotionAbility ability, @NotNull PotionAbilityExecutionContext context) {
+    public boolean apply(@NotNull PotionAbility ability, @NotNull PotionAbilityExecutionContext context) {
         final LivingEntity entity = context.getEntity();
 
-        entity.addPotionEffect(new PotionEffect(ability.getEffectType(), PotionEffect.INFINITE_DURATION, ability.getAmplifier()));
+        return entity.addPotionEffect(new PotionEffect(ability.getEffectType(), PotionEffect.INFINITE_DURATION, ability.getAmplifier()));
     }
 
     @Override

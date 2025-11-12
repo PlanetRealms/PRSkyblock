@@ -18,7 +18,7 @@ public abstract class AbilityExecutor<T extends Ability, C extends AbilityExecut
      * @param ability the ability to apply
      * @param context the execution context
      */
-    public abstract void apply(@NotNull T ability, @NotNull C context);
+    public abstract boolean apply(@NotNull T ability, @NotNull C context);
 
     /**
      * Unapplies the given ability within the specified context.
