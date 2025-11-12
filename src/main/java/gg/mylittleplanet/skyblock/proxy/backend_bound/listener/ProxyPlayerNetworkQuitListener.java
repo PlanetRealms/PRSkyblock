@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkQuitEvent;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -46,7 +47,9 @@ public class ProxyPlayerNetworkQuitListener implements EventSubscriber<ProxyPlay
         }
 
         this.playerManager.removeFromCache(playerId);
-        new MLPPlayerQuitEvent(mlpPlayer, false).callEvent();
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                new MLPPlayerQuitEvent(mlpPlayer, false).callEvent()
+        ));
 
         // we need to save the player data again to update the last seen timestamp
         mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());

@@ -19,6 +19,7 @@ import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkPo
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerJoinListener.*;
+import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerJoinListener.notifyPlanetMembers;
 
 @MLPRemoteListener(ProxyPlayerNetworkPostJoinEvent.class)
 public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<ProxyPlayerNetworkPostJoinEvent> {
@@ -78,7 +79,10 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
             ErrorLog.unexpectedError("Unable to find an available server for loading a planet.", e);
         }
 
-        new MLPPlayerJoinEvent(mlpPlayer, firstJoin).callEvent();
+        final MLPPlayer finalMlpPlayer1 = mlpPlayer;
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                new MLPPlayerJoinEvent(finalMlpPlayer1, firstJoin).callEvent()
+        ));
 
         final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
         this.playerManager.setPlayerTexture(mlpPlayer, skinUrl);

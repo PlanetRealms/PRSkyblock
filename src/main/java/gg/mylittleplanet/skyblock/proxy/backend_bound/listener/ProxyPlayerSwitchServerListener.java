@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerSwitchServerEvent;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -27,7 +28,9 @@ public class ProxyPlayerSwitchServerListener implements EventSubscriber<ProxyPla
         if (mlpPlayer == null) return;
 
         this.playerManager.removeFromCache(playerId);
-        new MLPPlayerQuitEvent(mlpPlayer, true).callEvent();
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                new MLPPlayerQuitEvent(mlpPlayer, true).callEvent()
+        ));
 
         INSTANCE.getProxyEventBus().postToServer(new RemotePlayerForwardEvent(playerId, mlpPlayer), event.getTargetServer());
 
