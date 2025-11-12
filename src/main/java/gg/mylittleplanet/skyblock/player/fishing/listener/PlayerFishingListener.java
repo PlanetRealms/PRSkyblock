@@ -75,7 +75,7 @@ public class PlayerFishingListener implements Listener {
         final List<ItemStack> customDrops = new ArrayList<>();
 
         final @Nullable var bonus = mlpPlayer.getAttributes().getEnchantmentBonus().getValue()
-                .runWithBonus(tool, Enchantment.FORTUNE);
+                .runWithBonus(tool, Enchantment.LUCK_OF_THE_SEA);
 
         int lootLoops = 1;
         final List<ItemStack> drops = new ArrayList<>();

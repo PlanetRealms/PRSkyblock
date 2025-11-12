@@ -18,7 +18,6 @@ public class PlayerAttributes {
     // FIXME not used in new crop growth task
     private final PlayerAttribute<ModifiableAmount<Double>> cropTimeBonus = new PlayerAttribute<>(new ModifiableAmount<>(0.0));
     private final PlayerAttribute<ModifiableAmount<Double>> momentumTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
-    // FIXME implement (luck)
     private final PlayerAttribute<EnchantmentBonuses> enchantmentBonus = new PlayerAttribute<>(new EnchantmentBonuses());
 
 
