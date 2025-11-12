@@ -1,15 +1,8 @@
 package gg.mylittleplanet.skyblock.block;
 
-import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
-import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
@@ -17,6 +10,14 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
+import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
@@ -91,10 +92,29 @@ public class BlockBreakHandler {
                 }
 
                 for (int i = 0; i < lootLoops; i++) {
-                    final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(tool, player));
                     final var dropCause = CropUtils.isCrop(block.getType())
                             ? BlockLootDropEvent.DropCause.FARMING
                             : BlockLootDropEvent.DropCause.MINING;
+                    ItemStack finalTool = tool;
+                    if (dropCause == LootDropEvent.DropCause.FARMING) {
+                        // FORTUNE doesn't work on hoes, but we want for farming
+                        // to make fortune work only on hoes and not on pickaxes
+                        // (by vanilla pickaxes increase drops on crops which we don't want)
+                        // So what we do is if it's a hoe we temporarily treat it as a pickaxe
+                        // and if it's a pickaxe we temporarily treat it as a hoe
+                        if (tool.getType().name().endsWith("_HOE")) {
+                            finalTool = tool.withType(Material.valueOf(
+                                    tool.getType().name()
+                                            .replace("_HOE", "_PICKAXE")
+                            ));
+                        } else if (tool.getType().name().endsWith("_PICKAXE")) {
+                            finalTool = tool.withType(Material.valueOf(
+                                    tool.getType().name()
+                                            .replace("_PICKAXE", "_HOE")
+                            ));
+                        }
+                    }
+                    final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(finalTool, player));
                     new BlockLootDropEvent(mlpPlayer, dropCause, loopDrops, block).callEvent();
                     drops.addAll(loopDrops);
                 }
