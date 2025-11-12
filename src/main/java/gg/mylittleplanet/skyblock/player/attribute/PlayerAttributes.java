@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.attribute;
 
 import gg.mylittleplanet.commons.modifier.ModifiableAmount;
 import gg.mylittleplanet.morphia.annotations.Entity;
-import gg.mylittleplanet.skyblock.player.enchantment.EnchantmentBonuses;
+import gg.mylittleplanet.skyblock.player.enchantment.bonus.EnchantmentBonuses;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import lombok.Getter;
@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 @NoArgsConstructor
 public class PlayerAttributes {
     private final PlayerAttribute<ModifiableAmount<Double>> fishTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
+    // FIXME not used in new crop growth task
     private final PlayerAttribute<ModifiableAmount<Double>> cropTimeBonus = new PlayerAttribute<>(new ModifiableAmount<>(0.0));
     private final PlayerAttribute<ModifiableAmount<Double>> momentumTimeMultiplier = new PlayerAttribute<>(new ModifiableAmount<>(1.0));
     // FIXME implement (luck)

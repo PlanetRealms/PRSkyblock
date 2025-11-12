@@ -5,6 +5,7 @@
     "white": {
       "model": "pet_alien_white",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -37,6 +38,7 @@
     "red": {
       "model": "pet_alien_red",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -69,6 +71,7 @@
     "purple": {
       "model": "pet_alien_purple",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -101,6 +104,7 @@
     "orange": {
       "model": "pet_alien_orange",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -133,6 +137,7 @@
     "magenta": {
       "model": "pet_alien_magenta",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -165,6 +170,7 @@
     "lime": {
       "model": "pet_alien_lime",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -197,6 +203,7 @@
     "green": {
       "model": "pet_alien_green",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -229,6 +236,7 @@
     "gold": {
       "model": "pet_alien_gold",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -261,6 +269,7 @@
     "brown": {
       "model": "pet_alien_brown",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -293,6 +302,7 @@
     "blue": {
       "model": "pet_alien_blue",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -325,6 +335,7 @@
     "black": {
       "model": "pet_alien_black",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,
@@ -357,6 +368,7 @@
     "cyan": {
       "model": "pet_alien_cyan",
       "chance": 8.33,
+      "abilities": [],
       "summonSound": {
         "sound": "minecraft:entity.player.levelup",
         "volume": 1.0,

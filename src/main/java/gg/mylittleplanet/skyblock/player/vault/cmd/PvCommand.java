@@ -13,7 +13,6 @@ import gg.mylittleplanet.skyblock.player.vault.gui.PlayerVaultListGUI;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 
-import java.util.HashMap;
 import java.util.Optional;
 
 @MLPCommand
@@ -32,7 +31,7 @@ public class PvCommand extends UsageCommandTree {
                     final int unlockedVaults = PermissionUtils.getAmount(sender, "mlp.player.vaults", 0);
 
                     if (number.isEmpty()) {
-                        new PlayerVaultListGUI(player, unlockedVaults).show(sender);
+                        new PlayerVaultListGUI(player).show(sender);
                         return;
                     }
 
@@ -46,7 +45,7 @@ public class PvCommand extends UsageCommandTree {
                     final PlayerVault vault = player.getVaults()
                             .computeIfAbsent(vaultNumber, k -> new PlayerVault());
 
-                    new PlayerVaultGUI(vault, vaultNumber, sender);
+                    new PlayerVaultGUI(vault, vaultNumber, player);
                 })
         );
     }

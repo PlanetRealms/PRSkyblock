@@ -1,6 +1,6 @@
 [
   {
-    "type": "MINING",
+    "dropCause": "MINING",
     "lootTables": {
       "COBBLESTONE": "cobblestone"
     }

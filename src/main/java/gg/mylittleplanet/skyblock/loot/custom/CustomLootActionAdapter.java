@@ -3,7 +3,8 @@ package gg.mylittleplanet.skyblock.loot.custom;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.loot.LootTable;
+import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;
+import gg.mylittleplanet.skyblock.loot.table.LootTable;
 
 import java.lang.reflect.Type;
 import java.util.*;
@@ -21,7 +22,7 @@ public class CustomLootActionAdapter implements JsonDeserializer<CustomLootActio
     public CustomLootAction deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
 
-        final LootActionType actionType = LootActionType.valueOf(jsonObject.get("type").getAsString());
+        final LootDropEvent.DropCause dropCause = LootDropEvent.DropCause.valueOf(jsonObject.get("dropCause").getAsString());
         final Map<String, String> lootTableAsString = ctx.deserialize(jsonObject.get("lootTables"), tableType);
         final Map<String, LootTable> lootTables = lootTableAsString.entrySet()
                 .stream()
@@ -30,6 +31,6 @@ public class CustomLootActionAdapter implements JsonDeserializer<CustomLootActio
                         entry -> INSTANCE.getLootTableManager().getOrThrow(entry.getValue())
                 ));
 
-        return new CustomLootAction(actionType, lootTables);
+        return new CustomLootAction(dropCause, lootTables);
     }
 }

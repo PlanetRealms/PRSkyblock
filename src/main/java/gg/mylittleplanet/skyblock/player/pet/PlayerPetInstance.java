@@ -9,13 +9,13 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.entity.ModelEngineMob;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityApplier;
 import gg.mylittleplanet.skyblock.player.pet.entity.PetEntity;
 import gg.mylittleplanet.skyblock.player.pet.entity.goal.PetGoals;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
-import gg.mylittleplanet.skyblock.player.pet.skin.listener.PetSkinEquipHandler;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities.REGISTRY;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
@@ -104,7 +105,7 @@ public class PlayerPetInstance {
     public void removeMob() {
         this.getEquippedSkinItems().forEach((slot, skinItem) -> {
             if (skinItem == null) return;
-            PetSkinEquipHandler.onSkinUnEquip(this, skinItem);
+            PetAbilityApplier.unApplyOnEquipAbilities(REGISTRY, this);
         });
         this.mob.remove();
         activeModel.getModeledEntity().destroy();
@@ -170,10 +171,10 @@ public class PlayerPetInstance {
             final SelectedPetSkin skinOnSlot = playerPet.getSkins().remove(skin);
             final PetSkinItem removedSkinItem = this.getSkinItem(skin, skinOnSlot);
             if (removedSkinItem != null)
-                PetSkinEquipHandler.onSkinUnEquip(this, removedSkinItem);
+                PetAbilityApplier.unApplyOnEquipAbilities(REGISTRY, this);
         } else {
             playerPet.getSkins().put(skin, selectedPetSkin);
-            PetSkinEquipHandler.onSkinEquip(this, skinItem);
+            PetAbilityApplier.applyOnEquipAbilities(REGISTRY, this);
         }
 
         for (String boneName : skin.getBoneNames()) {

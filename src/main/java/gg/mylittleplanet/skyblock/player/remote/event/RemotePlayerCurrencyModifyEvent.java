@@ -14,14 +14,18 @@ import java.util.UUID;
 public class RemotePlayerCurrencyModifyEvent extends RemotePlayerEvent {
     private final @NotNull MLPEconomyType economyType;
     private final @NotNull EconomyContext context;
-    private final long value;
+    private final long previousValue;
+    private final long newValue;
+
     public RemotePlayerCurrencyModifyEvent(@NotNull UUID playerId,
                                            @NotNull MLPEconomyType economyType,
                                            @NotNull EconomyContext context,
-                                           long value) {
+                                           long previousValue,
+                                           long newValue) {
         super(playerId);
         this.economyType = economyType;
         this.context = context;
-        this.value = value;
+        this.previousValue = previousValue;
+        this.newValue = newValue;
     }
 }

@@ -4,12 +4,13 @@ import com.google.gson.Gson;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.data.SavingDataMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.loot.event.LootDropEvent.DropCause;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.Arrays;
 
-public class CustomLootActionManager extends SavingDataMapManager<LootActionType, CustomLootAction> {
+public class CustomLootActionManager extends SavingDataMapManager<DropCause, CustomLootAction> {
 
     public CustomLootActionManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
@@ -30,6 +31,6 @@ public class CustomLootActionManager extends SavingDataMapManager<LootActionType
     @Override
     public void loadSetAction(@NotNull Object object) {
         final CustomLootAction[] lootTables = (CustomLootAction[]) object;
-        Arrays.stream(lootTables).forEach(lootTable -> this.add(lootTable.actionType(), lootTable));
+        Arrays.stream(lootTables).forEach(lootTable -> this.add(lootTable.dropCause(), lootTable));
     }
 }

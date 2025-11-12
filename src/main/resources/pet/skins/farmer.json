@@ -54,10 +54,30 @@
         },
         {
           "type": "GRID_MINE",
+          "mode": "MINING",
           "chance": 100,
           "width": 3,
           "height": 3,
           "depth": 3
+        },
+        {
+          "type": "GRID_MINE",
+          "mode": "FARMING",
+          "chance": 100,
+          "width": 3,
+          "height": 1,
+          "depth": 3,
+          "whitelist":[
+            "SEEDS",
+            "WHEAT",
+            "CARROTS",
+            "POTATOES",
+            "BEETROOTS",
+            "NETHER_WART",
+            "SUGAR_CANE",
+            "PUMPKIN",
+            "MELON"
+          ]
         },
         {
           "type": "MULTI_LOOT",

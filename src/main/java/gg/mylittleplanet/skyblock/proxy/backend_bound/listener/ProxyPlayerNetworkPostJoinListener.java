@@ -108,7 +108,6 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
             return;
         }
 
-        // FIXME if teleported to remote planet, this will break load balancing
         teleportManager.teleportSafely(bukkitPlayer, lastLoc, false)
                 .thenAccept(result -> {
                     if (!result)

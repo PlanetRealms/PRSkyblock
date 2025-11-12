@@ -1,0 +1,11 @@
+{
+  "id": "cobblestone",
+  "rewards": [
+    {
+      "weight": 1.0,
+      "actions": [
+        "COMMAND:adminplayer exp add <player> <random:5-15>"
+      ]
+    }
+  ]
+}

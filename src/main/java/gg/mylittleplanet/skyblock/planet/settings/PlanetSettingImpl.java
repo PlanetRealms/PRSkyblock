@@ -29,5 +29,5 @@ public enum PlanetSettingImpl {
     );
 
     private final @Nullable PlanetMemberSettingImpl memberPermission;
-    private final @NotNull Supplier<AbstractSetting<?>> defaultValueSupplier;
+    private final @NotNull Supplier<@NotNull AbstractSetting<?>> defaultValueSupplier;
 }

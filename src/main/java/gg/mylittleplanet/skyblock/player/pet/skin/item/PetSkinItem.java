@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.player.pet.skin.item;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.ability.Ability;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbility;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
 import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTier;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -24,7 +24,7 @@ public record PetSkinItem(
         @NotNull PetSkinTier tier,
         @NotNull ConfigItemBuilder displayItem,
         @NotNull Map<@NotNull String, @NotNull ConfigItemBuilder> items,
-        @NotNull List<@NotNull PetSkinAbility> abilities
+        @NotNull List<@NotNull Ability> abilities
         ) {
 
     public @NotNull String getDisplayName() {

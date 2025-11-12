@@ -1,20 +1,22 @@
 package gg.mylittleplanet.skyblock.block;
 
+import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
+import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.drop_to_inv.DropToInvAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.grid_mine.GridMineAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_loot.MultiLootAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.multi_mine.MultiMineAbilityContext;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbility;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.impl.smelt.SmeltAbilityContext;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
+import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
+import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
+import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
+import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
@@ -36,6 +38,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities.REGISTRY;
 
 @UtilityClass
 public class BlockBreakHandler {
@@ -79,27 +82,32 @@ public class BlockBreakHandler {
                             ? MultiLootAbility.LootType.CROP
                             : MultiLootAbility.LootType.BLOCK;
 
-                    final var context = new MultiLootAbilityContext(
-                            petInstance,
+                    final var context = new MultiLootAbilityExecutionContext(
                             lootType,
                             lootLoops
                     );
-                    PetSkinAbilities.MULTI_LOOT.handle(context);
+                    REGISTRY.MULTI_LOOT.handle(new PetAbilityExecution(context, petInstance));
                     lootLoops *= context.getNewLootLoops();
                 }
 
-                for (int i = 0; i < lootLoops; i++)
-                    drops.addAll(block.getDrops(tool, player));
+                for (int i = 0; i < lootLoops; i++) {
+                    final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(tool, player));
+                    final var dropCause = CropUtils.isCrop(block.getType())
+                            ? BlockLootDropEvent.DropCause.FARMING
+                            : BlockLootDropEvent.DropCause.MINING;
+                    new BlockLootDropEvent(mlpPlayer, dropCause, loopDrops, block).callEvent();
+                    drops.addAll(loopDrops);
+                }
 
-                final var smeltContext = new SmeltAbilityContext(
-                        petInstance,
+                final var smeltContext = new SmeltAbilityExecutionContext(
                         SmeltAbility.DropType.BLOCK_DROPS,
                         drops,
                         new ArrayList<>()
                 );
+                final var smeltExecution = new PetAbilityExecution(smeltContext, petInstance);
 
                 // check if was executed
-                if (!PetSkinAbilities.SMELT.handle(smeltContext).isEmpty()) {
+                if (!REGISTRY.SMELT.handle(smeltExecution).isEmpty()) {
                     final var newDrops = smeltContext.getProcessedDrops();
 
                     customDrops.addAll(newDrops);
@@ -112,11 +120,18 @@ public class BlockBreakHandler {
             }
 
             if (!block.hasMetadata("blockbreakevent-ignore")) {
-                final var multiMineContext = new MultiMineAbilityContext(petInstance, event);
-                final List<MultiMineAbility> abilities = PetSkinAbilities.MULTI_MINE.handle(multiMineContext);
+                final var multiMineContext = new MultiMineAbilityExecutionContext(event);
+                final List<MultiMineAbility> abilities = REGISTRY.MULTI_MINE.handle(
+                        new PetAbilityExecution(multiMineContext, petInstance)
+                );
 
-                final var context = new GridMineAbilityContext(petInstance, block, new HashSet<>());
-                PetSkinAbilities.GRID_MINE.handle(context);
+                final var mode = CropUtils.isCrop(block.getType())
+                        ? GridMineAbility.Mode.FARMING
+                        : GridMineAbility.Mode.MINING;
+                final var context = new GridMineAbilityExecutionContext(mlpPlayer, mode, block, new HashSet<>());
+                REGISTRY.GRID_MINE.handle(
+                        new PetAbilityExecution(context, petInstance)
+                );
 
                 final int additionalBreaks = multiMineContext.getTimesBroken();
                 Map<Block, Material> multiMineBlocks = null;
@@ -128,7 +143,7 @@ public class BlockBreakHandler {
                     multiMineBlocks = blocksToBreak.stream()
                             .filter(multiBlock -> abilities.stream()
                                     /*
-                                     only allow to break the block multiple times if we track if it is player placed or not
+                                     only allow to break the block multiple times if we track is it is player placed or not
                                      otherwise players could just keep placing and breaking the same block to exploit
                                      multi-mine or multi loot abilities. Or if the crops are fully grown they are fine to break.
                                     */
@@ -166,16 +181,18 @@ public class BlockBreakHandler {
             }
 
             if (dropItems) {
-                final var dropsToInvContext = new DropToInvAbilityContext(
-                        petInstance,
+                final var dropsToInvContext = new DropToInvAbilityExecutionContext(
+                        mlpPlayer,
                         DropToInvAbility.Type.BLOCK_DROPS,
                         block.getLocation(),
                         smelted
                                 ? customDrops
                                 : drops
                 );
+                final var dropExecution = new PetAbilityExecution(dropsToInvContext, petInstance);
+
                 // if not executed we need to drop the custom drops ourselves
-                if (PetSkinAbilities.DROP_TO_INV.handle(dropsToInvContext).isEmpty()) {
+                if (REGISTRY.DROP_TO_INV.handle(dropExecution).isEmpty()) {
                     dropsToInvContext.getItemsToDrop().forEach(drop ->
                             block.getWorld().dropItemNaturally(block.getLocation(), drop).isValid()
                     );
@@ -185,6 +202,11 @@ public class BlockBreakHandler {
 
         if (bonus != null)
             bonus.remove();
+
+        // Automatically give EXP to player instead of dropping it on ground
+        final var exp = event.getExpToDrop();
+        event.setExpToDrop(0);
+        player.giveExp(exp, true);
     }
 
     private static void destroyBlock(@NotNull Player player, @NotNull Block block) {

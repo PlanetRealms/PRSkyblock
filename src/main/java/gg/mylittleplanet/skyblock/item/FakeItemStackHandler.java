@@ -2,7 +2,10 @@ package gg.mylittleplanet.skyblock.item;
 
 import gg.mylittleplanet.skyblock.item.worth.FakeItemWorthApplier;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.pet.skin.ability.item.FakeItemPetSkinBonusApplier;
+import gg.mylittleplanet.skyblock.player.enchantment.bonus.FakeItemEnchantmentBonusApplier;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
+import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
+import gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities;
 import lombok.experimental.UtilityClass;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -18,7 +21,18 @@ public class FakeItemStackHandler {
 
     static {
         registerItemApplier("worth", new FakeItemWorthApplier());
-        registerMetaApplier("pet_skin_ability", new FakeItemPetSkinBonusApplier());
+        registerMetaApplier("pet_ability", new FakeItemEnchantmentBonusApplier(
+                PetAbilities.REGISTRY,
+                PetConfig.Pet.AffectedItemBonusLore.HEADER,
+                PetConfig.Pet.AffectedItemBonusLore.FOOTER,
+                PetConfig.Pet. AffectedItemBonusLore.ENTRY
+        ));
+        registerMetaApplier("pet_skin_ability", new FakeItemEnchantmentBonusApplier(
+                PetSkinAbilities.REGISTRY,
+                PetConfig.Skin.AffectedItemBonusLore.HEADER,
+                PetConfig.Skin.AffectedItemBonusLore.FOOTER,
+                PetConfig.Skin.AffectedItemBonusLore.ENTRY
+        ));
     }
 
     public static void registerItemApplier(@NotNull String id, @NotNull FakeItemStackApplier applier) {

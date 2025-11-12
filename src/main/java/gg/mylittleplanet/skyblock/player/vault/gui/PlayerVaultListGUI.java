@@ -10,11 +10,9 @@ import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.HashMap;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -27,7 +25,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
     private final @NotNull MLPPlayer player;
     private final int unlockedVaults;
 
-    public PlayerVaultListGUI(@NotNull MLPPlayer player, int unlockedVaults) {
+    public PlayerVaultListGUI(@NotNull MLPPlayer player) {
         super("player_vault_list");
 
         this.vaultsPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
@@ -35,7 +33,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
         this.lockedPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
 
         this.player = player;
-        this.unlockedVaults = unlockedVaults;
+        this.unlockedVaults = PermissionUtils.getAmount(player.getOnlinePlayer(), "mlp.player.vaults", 0);
 
         this.initialize();
     }
@@ -70,10 +68,8 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                     event.setCancelled(true);
                     if (!event.isLeftClick()) return;
 
-                    final HumanEntity clicker = event.getWhoClicked();
-
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                            new PlayerVaultGUI(vault, vaultNum, clicker)
+                            new PlayerVaultGUI(vault, vaultNum, player)
                     ));
                 }
         );
