@@ -79,7 +79,8 @@ public class EntityDeathHandler {
         final int mobsToDrop = oldStack - Math.max(0, newStack);
         final boolean shouldStack = newStack >= 1;
 
-        if (shouldStack) {
+        // FIXME not sure if stacked mobs shouldn't work outside the planets as well?
+        if (shouldStack && planetInstance != null) {
             final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
                     .filter(nearby -> nearby.getType() == entityType)
                     .map(nearby -> (LivingEntity) nearby)
@@ -88,7 +89,6 @@ public class EntityDeathHandler {
             if (optionalNearby.isPresent()) {
                 final LivingEntity merge = optionalNearby.get();
                 final int stack = Math.toIntExact(Math.min(
-                        // FIXME add default number if planetInstance is null
                         planetInstance.getMaxMobStack(entityType),
                         MobStackerManager.getStackedMobs(merge) + newStack
                 ));
