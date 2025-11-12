@@ -60,6 +60,8 @@ public class PlayerFishingListener implements Listener {
             event.setCancelled(true);
     }
 
+    // FIXME move somewhere else
+    // FIXME apply ench bonuses and make sure drops are correct??
     @EventHandler(ignoreCancelled = true)
     private void onPlayerFishingLoot(PlayerFishingSuccessEvent event) {
         final var mlpPlayer = event.getPlayer();
@@ -130,7 +132,7 @@ public class PlayerFishingListener implements Listener {
                 });
             } else {
                 dropsToInvContext.getDroppedItems().forEach(item ->
-                        originalDrop.setVelocity(originalDrop.getVelocity())
+                        item.setVelocity(originalDrop.getVelocity())
                 );
             }
         }
@@ -142,5 +144,7 @@ public class PlayerFishingListener implements Listener {
         final var exp = event.getExpToDrop();
         event.setExpToDrop(0);
         player.giveExp(exp, true);
+
+        originalDrop.remove();
     }
 }
