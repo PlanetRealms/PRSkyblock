@@ -97,11 +97,13 @@ public class BlockBreakHandler {
                             : BlockLootDropEvent.DropCause.MINING;
                     ItemStack finalTool = tool;
                     if (dropCause == LootDropEvent.DropCause.FARMING) {
-                        // FORTUNE doesn't work on hoes, but we want for farming
-                        // to make fortune work only on hoes and not on pickaxes
-                        // (by vanilla pickaxes increase drops on crops which we don't want)
-                        // So what we do is if it's a hoe we temporarily treat it as a pickaxe
-                        // and if it's a pickaxe we temporarily treat it as a hoe
+                        /*
+                         FORTUNE doesn't work on hoes, but we want for farming
+                         to make fortune work only on hoes and not on pickaxes
+                         (by vanilla pickaxes increase drops on crops which we don't want)
+                         So what we do is if it's a hoe we temporarily treat it as a pickaxe
+                         and if it's a pickaxe we temporarily treat it as a hoe
+                        */
                         if (tool.getType().name().endsWith("_HOE")) {
                             finalTool = tool.withType(Material.valueOf(
                                     tool.getType().name()
