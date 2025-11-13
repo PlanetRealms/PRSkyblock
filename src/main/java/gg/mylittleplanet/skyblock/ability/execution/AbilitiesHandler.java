@@ -27,7 +27,6 @@ public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecu
         if (handler.isApplyOnEquip())
             appliedAbilities.put(execution, list);
 
-        System.out.println("Applied abilities: " + list.stream().map(Ability::toString).collect(Collectors.toList()));
         return List.copyOf(list);
     }
 

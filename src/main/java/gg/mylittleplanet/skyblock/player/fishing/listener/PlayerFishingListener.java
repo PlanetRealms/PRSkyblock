@@ -60,15 +60,13 @@ public class PlayerFishingListener implements Listener {
             event.setCancelled(true);
     }
 
-    // FIXME move somewhere else
-    // FIXME apply ench bonuses and make sure drops are correct??
+    // FIXME move somewhere else and cleanup
     @EventHandler(ignoreCancelled = true)
     private void onPlayerFishingLoot(PlayerFishingSuccessEvent event) {
         final var mlpPlayer = event.getPlayer();
         final var player = mlpPlayer.getOnlinePlayer();
         final var tool = event.getFishingRod();
         final var originalDrop = event.getCaughtItem();
-        System.out.println("ORIGINAL DROP = " + originalDrop);
 
         boolean smelted;
 
