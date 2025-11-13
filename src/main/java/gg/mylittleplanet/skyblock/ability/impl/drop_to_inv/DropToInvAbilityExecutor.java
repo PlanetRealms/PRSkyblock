@@ -18,7 +18,9 @@ public class DropToInvAbilityExecutor extends AbilityExecutor<DropToInvAbility, 
 
         itemsToDrop.forEach(drop ->
                 player.getInventory().addItem(drop).values().forEach(itemStack ->
-                        location.getWorld().dropItemNaturally(location, itemStack)
+                        context.getDroppedItems().add(
+                                location.getWorld().dropItemNaturally(location, itemStack)
+                        )
                 )
         );
         return true;

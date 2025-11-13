@@ -20,7 +20,8 @@ public class SmeltAbility extends Ability {
     }
 
     public enum DropType {
-        BLOCK_DROPS,
-        ENTITY_DROPS
+        BLOCK,
+        ENTITY,
+        FISHING
     }
 }

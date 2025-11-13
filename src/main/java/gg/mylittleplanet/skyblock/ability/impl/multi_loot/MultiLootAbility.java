@@ -22,8 +22,9 @@ public class MultiLootAbility extends Ability {
     }
 
     public enum LootType {
-        BLOCK,
-        CROP,
-        ENTITY,
+        BLOCK_BREAK,
+        CROP_BREAK,
+        ENTITY_KILL,
+        FISH_CATCH
     }
 }

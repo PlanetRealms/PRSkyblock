@@ -3,11 +3,13 @@ package gg.mylittleplanet.skyblock.player.fishing.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.fishing.FishCaughtHandler;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerFishEvent;
 
@@ -37,7 +39,13 @@ public class PlayerFishingListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (!(event.getCaught() instanceof Item item)) return;
 
-        if (!new PlayerFishingSuccessEvent(mlpPlayer, event, item.getItemStack()).callEvent())
+        event.setExpToDrop(0); // we handle exp ourselves later
+        if (!new PlayerFishingSuccessEvent(mlpPlayer, event, item).callEvent())
             event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
+    private void onPlayerFishingLoot(PlayerFishingSuccessEvent event) {
+        FishCaughtHandler.handleFishCaught(event);
     }
 }

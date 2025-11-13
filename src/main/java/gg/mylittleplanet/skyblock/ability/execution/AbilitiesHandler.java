@@ -26,6 +26,7 @@ public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecu
         list.forEach(ability -> handler.apply(ability, (C) execution.getContext()));
         if (handler.isApplyOnEquip())
             appliedAbilities.put(execution, list);
+
         return List.copyOf(list);
     }
 

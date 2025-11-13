@@ -79,7 +79,7 @@ public class EntityDeathHandler {
         final int mobsToDrop = oldStack - Math.max(0, newStack);
         final boolean shouldStack = newStack >= 1;
 
-        // FIXME not sure if stacked mobs shouldn't work outside the planets as well?
+        // stacked mobs work only on planet. Same for spawners
         if (shouldStack && planetInstance != null) {
             final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
                     .filter(nearby -> nearby.getType() == entityType)
@@ -110,7 +110,7 @@ public class EntityDeathHandler {
             final PlayerPetInstance petInstance = mlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var context = new MultiLootAbilityExecutionContext(
-                        MultiLootAbility.LootType.ENTITY,
+                        MultiLootAbility.LootType.ENTITY_KILL,
                         1
                 );
                 REGISTRY.MULTI_LOOT.handle(new PetAbilityExecution(context, petInstance));
@@ -141,7 +141,7 @@ public class EntityDeathHandler {
             final PlayerPetInstance petInstance = mlpKiller.getSpawnedPet();
             if (petInstance != null) {
                 final var smeltContext = new SmeltAbilityExecutionContext(
-                        SmeltAbility.DropType.ENTITY_DROPS,
+                        SmeltAbility.DropType.ENTITY,
                         drops,
                         new ArrayList<>()
                 );
@@ -154,7 +154,7 @@ public class EntityDeathHandler {
 
                 final var dropsToInvContext = new DropToInvAbilityExecutionContext(
                         mlpKiller,
-                        DropToInvAbility.Type.ENTITY_DROPS,
+                        DropToInvAbility.Type.ENTITY,
                         entity.getLocation(),
                         drops
                 );

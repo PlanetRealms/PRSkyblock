@@ -1,15 +1,8 @@
 package gg.mylittleplanet.skyblock.block;
 
-import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
-import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
@@ -17,6 +10,14 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
+import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
@@ -55,8 +56,10 @@ public class BlockBreakHandler {
         final ItemStack tool = player.getInventory().getItemInMainHand();
 
         final boolean playerPlaced = !isValidForBonus(block);
+        final boolean isCrop = CropUtils.isCrop(block.getType());
 
         final boolean dropItems = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
+
         boolean smelted;
 
         final List<ItemStack> customDrops = new ArrayList<>();
@@ -73,14 +76,10 @@ public class BlockBreakHandler {
 
             if (dropItems) {
                 System.out.println("PLAYER PLACED: " + playerPlaced);
-//                System.out.println("PLAYER PLACED BLOCKS = " + (planetInstance != null
-//                        ? planetInstance.getPlayerOwnedBlocks()
-//                        : "NO PLANET"
-//                ));
-                if (!playerPlaced) {
-                    final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
-                            ? MultiLootAbility.LootType.CROP
-                            : MultiLootAbility.LootType.BLOCK;
+                if (!playerPlaced && (!isCrop || tool.getType().name().endsWith("_HOE"))) {
+                    final MultiLootAbility.LootType lootType = isCrop
+                            ? MultiLootAbility.LootType.CROP_BREAK
+                            : MultiLootAbility.LootType.BLOCK_BREAK;
 
                     final var context = new MultiLootAbilityExecutionContext(
                             lootType,
@@ -91,16 +90,24 @@ public class BlockBreakHandler {
                 }
 
                 for (int i = 0; i < lootLoops; i++) {
-                    final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(tool, player));
-                    final var dropCause = CropUtils.isCrop(block.getType())
+                    final var dropCause = isCrop
                             ? BlockLootDropEvent.DropCause.FARMING
                             : BlockLootDropEvent.DropCause.MINING;
+                    ItemStack finalTool = tool;
+                    if (dropCause == LootDropEvent.DropCause.FARMING) {
+                        // We don't want fortune on crops to work on anything other than hoes,
+                        if (!tool.getType().name().endsWith("_HOE")) {
+                            finalTool = tool.clone();
+                            finalTool.removeEnchantment(Enchantment.FORTUNE);
+                        }
+                    }
+                    final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(finalTool, player));
                     new BlockLootDropEvent(mlpPlayer, dropCause, loopDrops, block).callEvent();
                     drops.addAll(loopDrops);
                 }
 
                 final var smeltContext = new SmeltAbilityExecutionContext(
-                        SmeltAbility.DropType.BLOCK_DROPS,
+                        SmeltAbility.DropType.BLOCK,
                         drops,
                         new ArrayList<>()
                 );
@@ -125,7 +132,7 @@ public class BlockBreakHandler {
                         new PetAbilityExecution(multiMineContext, petInstance)
                 );
 
-                final var mode = CropUtils.isCrop(block.getType())
+                final var mode = isCrop
                         ? GridMineAbility.Mode.FARMING
                         : GridMineAbility.Mode.MINING;
                 final var context = new GridMineAbilityExecutionContext(mlpPlayer, mode, block, new HashSet<>());
@@ -183,7 +190,7 @@ public class BlockBreakHandler {
             if (dropItems) {
                 final var dropsToInvContext = new DropToInvAbilityExecutionContext(
                         mlpPlayer,
-                        DropToInvAbility.Type.BLOCK_DROPS,
+                        DropToInvAbility.Type.BLOCK,
                         block.getLocation(),
                         smelted
                                 ? customDrops
@@ -194,7 +201,7 @@ public class BlockBreakHandler {
                 // if not executed we need to drop the custom drops ourselves
                 if (REGISTRY.DROP_TO_INV.handle(dropExecution).isEmpty()) {
                     dropsToInvContext.getItemsToDrop().forEach(drop ->
-                            block.getWorld().dropItemNaturally(block.getLocation(), drop).isValid()
+                            block.getWorld().dropItemNaturally(block.getLocation(), drop)
                     );
                 }
             }

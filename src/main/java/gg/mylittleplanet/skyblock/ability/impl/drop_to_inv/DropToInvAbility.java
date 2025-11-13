@@ -21,7 +21,8 @@ public class DropToInvAbility extends Ability {
     }
 
     public enum Type {
-        BLOCK_DROPS,
-        ENTITY_DROPS
+        BLOCK,
+        ENTITY,
+        FISHING
     }
 }

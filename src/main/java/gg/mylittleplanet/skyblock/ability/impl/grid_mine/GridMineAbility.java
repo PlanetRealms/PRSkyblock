@@ -31,8 +31,6 @@ public class GridMineAbility extends Ability {
 
     public enum Mode {
         MINING,
-        FARMING,
-        // FIXME if clients want it, will need to rename this ability to make more sense as well
-        //PLACING
+        FARMING
     }
 }

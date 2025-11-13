@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
+import gg.mylittleplanet.skyblock.loot.event.FishingLootDropEvent;
 import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;
 import gg.mylittleplanet.skyblock.loot.event.LootDropEvent.DropCause;
 import gg.mylittleplanet.skyblock.loot.event.StackableMobLootDropEvent;
@@ -12,6 +13,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 
@@ -38,6 +40,20 @@ public class CustomLootListener implements Listener {
                     cause,
                     ((StackableMobLootDropEvent) event).getEntity().getType().name()
             );
+            case FISHING -> {
+                final var fishingEvent = (FishingLootDropEvent) event;
+                final ItemStack firstDrop = fishingEvent.getDrops().isEmpty()
+                        ? null
+                        : fishingEvent.getDrops().getFirst();
+
+                if (firstDrop != null) {
+                    this.fireLoot(
+                            player,
+                            cause,
+                            firstDrop.getType().name()
+                    );
+                }
+            }
         }
     }
 

@@ -82,19 +82,25 @@
         {
           "type": "MULTI_LOOT",
           "chance": 100,
-          "lootType": "BLOCK",
+          "lootType": "BLOCK_BREAK",
           "amount": 1
         },
         {
           "type": "MULTI_LOOT",
           "chance": 100,
-          "lootType": "ENTITY",
+          "lootType": "ENTITY_KILL",
           "amount": 1
         },
         {
           "type": "MULTI_LOOT",
           "chance": 100,
-          "lootType": "CROP",
+          "lootType": "FISH_CATCH",
+          "amount": 1
+        },
+        {
+          "type": "MULTI_LOOT",
+          "chance": 100,
+          "lootType": "CROP_BREAK",
           "amount": 1
         },
         {
@@ -105,22 +111,32 @@
         {
           "type": "SMELT",
           "chance": 100,
-          "dropType": "BLOCK_DROPS"
+          "dropType": "BLOCK"
         },
         {
           "type": "SMELT",
           "chance": 100,
-          "dropType": "ENTITY_DROPS"
+          "dropType": "ENTITY"
+        },
+        {
+          "type": "SMELT",
+          "chance": 100,
+          "dropType": "FISHING"
         },
         {
           "type": "DROP_TO_INV",
           "chance": 100,
-          "dropType": "BLOCK_DROPS"
+          "dropType": "BLOCK"
         },
         {
           "type": "DROP_TO_INV",
           "chance": 100,
-          "dropType": "ENTITY_DROPS"
+          "dropType": "ENTITY"
+        },
+        {
+          "type": "DROP_TO_INV",
+          "chance": 100,
+          "dropType": "FISHING"
         },
         {
           "type": "CUSTOM_ATTRIBUTE",
@@ -133,6 +149,20 @@
           "type": "CUSTOM_ATTRIBUTE",
           "chance": 100,
           "attribute": "enchantment_bonus:looting",
+          "operation": "FLAT",
+          "amount": 100
+        },
+        {
+          "type": "CUSTOM_ATTRIBUTE",
+          "chance": 100,
+          "attribute": "enchantment_bonus:fortune",
+          "operation": "FLAT",
+          "amount": 100
+        },
+        {
+          "type": "CUSTOM_ATTRIBUTE",
+          "chance": 100,
+          "attribute": "enchantment_bonus:luck_of_the_sea",
           "operation": "FLAT",
           "amount": 100
         },
