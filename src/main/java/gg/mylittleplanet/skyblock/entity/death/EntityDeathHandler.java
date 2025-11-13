@@ -79,7 +79,7 @@ public class EntityDeathHandler {
         final int mobsToDrop = oldStack - Math.max(0, newStack);
         final boolean shouldStack = newStack >= 1;
 
-        // FIXME not sure if stacked mobs shouldn't work outside the planets as well?
+        // stacked mobs work only on planet. Same for spawners
         if (shouldStack && planetInstance != null) {
             final Optional<LivingEntity> optionalNearby = Arrays.stream(location.getChunk().getEntities())
                     .filter(nearby -> nearby.getType() == entityType)
