@@ -2,12 +2,10 @@ package gg.mylittleplanet.skyblock.ability.impl.grid_mine;
 
 import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutor;
 import gg.mylittleplanet.skyblock.block.BlockHardnessConfig;
-import net.minecraft.world.level.block.state.BlockState;
+import gg.mylittleplanet.skyblock.block.NMSBlock;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.craftbukkit.inventory.CraftItemStack;
-import org.bukkit.craftbukkit.util.CraftMagicNumbers;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
@@ -123,7 +121,7 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
                     }
 
                     System.out.println("MODE = " + ability.getMode());
-                    if (!this.isCorrectTool(block, tool) &&
+                    if (!NMSBlock.isCorrectTool(block, tool) &&
                             // FIXME might need to change the tool? Idk, waiting for client answer
                             !(ability.getMode() == GridMineAbility.Mode.FARMING && tool.getType().name().endsWith("_HOE"))
                     ) {
@@ -170,13 +168,6 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
                     lookDir.getZ() > 0;
             default -> true;
         };
-    }
-
-    private boolean isCorrectTool(@NotNull Block block, @NotNull ItemStack tool) {
-        final net.minecraft.world.item.ItemStack itemStack = CraftItemStack.asNMSCopy(tool);
-        final net.minecraft.world.level.block.Block nmsBlock = CraftMagicNumbers.getBlock(block.getType());
-        final BlockState blockState = nmsBlock.defaultBlockState();
-        return itemStack.isCorrectToolForDrops(blockState);
     }
 
     @Override

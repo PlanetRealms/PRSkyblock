@@ -100,7 +100,7 @@ public class BlockBreakHandler {
                         /*
                          FORTUNE doesn't work on hoes, but we want for farming
                          to make fortune work only on hoes and not on pickaxes
-                         (by vanilla pickaxes increase drops on crops which we don't want)
+                         (by vanilla fortune pickaxes increase drops on crops which we don't want)
                          So what we do is if it's a hoe we temporarily treat it as a pickaxe
                          and if it's a pickaxe we temporarily treat it as a hoe
                         */
@@ -116,6 +116,7 @@ public class BlockBreakHandler {
                             ));
                         }
                     }
+                    System.out.println("GET DROPS WITH TOOL: " + finalTool.getType());
                     final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(finalTool, player));
                     new BlockLootDropEvent(mlpPlayer, dropCause, loopDrops, block).callEvent();
                     drops.addAll(loopDrops);
