@@ -6,6 +6,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Event called when an MLPPlayer's data is unloaded.
+ * @implNote The bukkit player instance can already be null at this point. Make sure to check for null
+ * when using {@link MLPPlayer#getOnlinePlayer()}.
  */
 @Getter
 public class MLPPlayerQuitEvent extends MLPPlayerEvent {

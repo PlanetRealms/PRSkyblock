@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.planet.event.player;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.Getter;
-import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -12,11 +12,11 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 public class PlayerPlanetLeaveEvent extends PlanetPlayerEvent {
-    private final @NotNull Location lastPlayerLocation;
+    private final @NotNull LocationData lastPlayerLocation;
 
     public PlayerPlanetLeaveEvent(@NotNull PlanetInstance planetInstance,
                                   @NotNull MLPPlayer player,
-                                  @NotNull Location lastPlayerLocation) {
+                                  @NotNull LocationData lastPlayerLocation) {
         super(planetInstance, player);
         this.lastPlayerLocation = lastPlayerLocation;
     }

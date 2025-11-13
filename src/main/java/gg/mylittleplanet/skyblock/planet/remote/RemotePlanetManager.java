@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -13,7 +14,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
@@ -206,9 +207,9 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Sends an event to all remote servers while specifying the remote server to which should handle the player kick.
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player being kicked.
      */
-    public void kickRemotePlanetPlayer(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
+    public void kickRemotePlanetMember(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerKickEvent(planetId, senderId, targetPlayerId, remoteServer));
+        remoteEventBus.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, remoteServer));
     }
 
     public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {
@@ -224,5 +225,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void depositRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerBankDepositEvent(planetId, player.getUniqueId(), amount, remoteServer));
+    }
+
+    public void purgeRemotePlanet(@NotNull UUID planetId, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(planetId), remoteServer);
     }
 }

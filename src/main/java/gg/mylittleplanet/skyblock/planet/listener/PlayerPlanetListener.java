@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -33,12 +34,12 @@ public class PlayerPlanetListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onPlayerQuit(MLPPlayerQuitEvent event) {
         final MLPPlayer player = event.getPlayer();
-        final Player bukkitPlayer = player.getOnlinePlayer();
-
-        final World playerWorld = bukkitPlayer.getWorld();
-        final PlanetInstance planet = planetManager.getInstanceFromWorld(playerWorld.getName());
-        if (planet != null)
-            new PlayerPlanetLeaveEvent(planet, player, bukkitPlayer.getLocation().clone()).callEvent();
+        if (player.getLastSeenLocation() != null) {
+            final String worldName = player.getLastSeenLocation().worldName();
+            final PlanetInstance planet = planetManager.getInstanceFromWorld(worldName);
+            if (planet != null)
+                new PlayerPlanetLeaveEvent(planet, player, player.getLastSeenLocation()).callEvent();
+        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -57,7 +58,7 @@ public class PlayerPlanetListener implements Listener {
         // Player is leaving their planet
         if (planetWorldManager.isPlanetWorld(planetId, fromWorld.getName())) {
             final PlanetInstance fromPlanet = planetManager.get(planetId);
-            new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, event.getFrom().clone()).callEvent();
+            new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationData.fromBukkitLocation(event.getFrom())).callEvent();
         }
 
         final World toWorld = event.getTo().getWorld();

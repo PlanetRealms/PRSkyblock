@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.jetbrains.annotations.NotNull;
@@ -19,14 +19,14 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.removePlayerF
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor.handlePlayerKick;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor.notifyEveryoneAboutPlayerKick;
 
-@MLPRemoteListener(RemotePlanetPlayerKickEvent.class)
-public class RemotePlanetPlayerKickListener implements EventSubscriber<RemotePlanetPlayerKickEvent> {
+@MLPRemoteListener(RemotePlanetMemberKickEvent.class)
+public class RemotePlanetMemberKickListener implements EventSubscriber<RemotePlanetMemberKickEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerKickEvent event) {
+    public void onEvent(@NotNull RemotePlanetMemberKickEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final UUID targetId = event.getKickedPlayerId();

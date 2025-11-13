@@ -1,7 +1,5 @@
 package gg.mylittleplanet.skyblock.player.cmd;
 
-import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
-import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -9,130 +7,24 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
-import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
-import gg.mylittleplanet.toolkit.task.Tasks;
-import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.removePlayerFromPlanetData;
 
 @MLPCommand
 public class AdminPlayerCommand extends UsageCommandTree {
-    private final MongoLoader slimeLoader = INSTANCE.getSlimeLoader();
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PluginMessagingChannel pluginMessagingChannel = INSTANCE.getPluginMessagingChannel();
-    private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
 
     public AdminPlayerCommand() {
         super("adminplayer");
 
-        final UsageCommandTree tree = this.withPermission("mlp.admin.command.adminplayer")
-                .thenNestedWithUsage(
-                        new LiteralArgument("purge"),
-                        new KnownPlayerNameArgument("player", false)
-                                .executes((sender, args) -> {
-                                    final String targetName = args.getUnchecked(0);
-                                    assert targetName != null;
-
-                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                        final UUID targetId = playerManager.getPlayerIdByName(targetName);
-                                        if (targetId == null) {
-                                            sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                            return;
-                                        }
-
-                                        if (!this.kickPlayer(sender, targetId, targetName)) return;
-
-                                        final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
-                                        if (planetMembers != null) {
-                                            // FIXME members are not kicked and also don't have the planet removed from their data
-                                            planetMembers.forEach(memberId -> {
-                                                final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
-                                                this.kickPlayer(sender, memberId, memberName);
-                                            });
-                                        }
-
-                                        taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
-                                            final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
-
-                                            final UUID planetId = mlpPlayer.getMemberPlanet();
-                                            if (planetId != null) {
-                                                final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                                // is on different server
-                                                if (remotePlanetServer != null)
-                                                    remotePlanetManager.kickRemotePlanetPlayer(targetId, remotePlanetServer, planetId, targetId);
-                                                else {
-                                                    // is either here or is not loaded anywhere so we can load it here
-                                                    final PlanetData planetData = planetDataManager.get(planetId, false);
-                                                    if (planetData != null)
-                                                        removePlayerFromPlanetData(
-                                                                targetId,
-                                                                planetData
-                                                        );
-                                                }
-                                            }
-
-                                            mlpPlayer.getHomes().clear();
-
-                                            // FIXME should also kick all player on the planet world on spawn
-                                            // FIXME and should properly shutdown the planet first
-
-                                            playerManager.remove(targetId);
-                                            final PlanetInstance instance = planetManager.getAndRemove(targetId);
-                                            if (instance != null) {
-                                                instance.shutdown();
-                                                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx3 -> Bukkit.unloadWorld(instance.getWorldInstance().getName(), false)));
-                                            }
-
-                                            planetDataManager.remove(targetId);
-                                            planetInvitesManager.getInvitesForSender(targetId).forEach(invite ->
-                                                    planetInvitesManager.removeValue(invite.getPlanetId(), invite)
-                                            );
-                                            planetInvitesManager.getInvitesForRecipient(targetId).forEach(invite ->
-                                                    planetInvitesManager.removeValue(invite.getPlanetId(), invite)
-                                            );
-
-                                            playerManager.saveAction();
-                                            planetDataManager.saveAction();
-                                            planetInvitesManager.saveAction();
-
-                                            try {
-                                                slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
-                                            } catch (IOException | UnknownWorldException e) {
-                                                sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
-                                                e.printStackTrace();
-                                            }
-
-                                            sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
-                                        }));
-                                    }));
-                                })
-                );
+        final UsageCommandTree tree = this.withPermission("mlp.admin.command.adminplayer");
 
         for (MLPEconomyType economyType : MLPEconomyType.values()) { // register all economy commands
             tree.thenNestedWithUsage(
@@ -223,23 +115,5 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                     })
                     );
         }
-    }
-
-    private boolean kickPlayer(CommandSender sender, UUID targetId, String targetName) {
-        if (!playerManager.isOnline(targetId)) return true;
-
-        if (Bukkit.getOnlinePlayers().isEmpty()) {
-            sender.sendMessage(ColorUtils.color(
-                    "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
-            ));
-            return false;
-        }
-        final Player anyPlayer = List.copyOf(Bukkit.getOnlinePlayers()).getFirst();
-        pluginMessagingChannel.kickPlayer(
-                anyPlayer,
-                targetName,
-                ColorUtils.color("<red>Your data has been purged")
-        );
-        return true;
     }
 }

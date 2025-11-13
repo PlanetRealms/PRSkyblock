@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
@@ -39,7 +38,7 @@ public class PlanetDataListener implements Listener {
         // Save the player's location when they leave the planet
         planetData.getSavedPlayerLocations().put(
                 player.getPlayerId(),
-                LocationData.fromBukkitLocation(event.getLastPlayerLocation())
+                event.getLastPlayerLocation()
         );
     }
 }
