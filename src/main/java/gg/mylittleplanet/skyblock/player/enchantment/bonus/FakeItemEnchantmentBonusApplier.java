@@ -58,18 +58,6 @@ public class FakeItemEnchantmentBonusApplier implements FakeItemMetaApplier {
                 .getBonus(enchantment)
                 .getTotalFromSource(source);
 
-
-        // FIXME WTFFFF. It's the same toString but not equals???
-        System.out.println("SOURCE = " + source);
-        System.out.println("BY SOURCE = " + mlpPlayer.getAttributes().getEnchantmentBonus().getValue()
-                .getBonus(enchantment).getModifiersBySource()
-        );
-        System.out.println("SOURCE FROM MAP = " + mlpPlayer.getAttributes().getEnchantmentBonus().getValue()
-                .getBonus(enchantment).getModifiersBySource().get(source)
-        );
-
-        System.out.println("ATTRIBUTE LORE VALUE = " + value);
-
         if (value <= 0) return;
 
         ColorUtils.color(
