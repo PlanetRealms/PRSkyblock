@@ -54,7 +54,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
         final UsageCommandTree tree = this.withPermission("mlp.admin.command.adminplayer")
                 .thenNestedWithUsage(
-                        // FIXME delete husk sync db and cache??
+                        // FIXME delete player data file on his quit
                         new LiteralArgument("purge"),
                         new KnownPlayerNameArgument("player", false)
                                 .executes((sender, args) -> {
