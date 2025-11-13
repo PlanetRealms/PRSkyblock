@@ -74,10 +74,6 @@ public class BlockBreakHandler {
 
             if (dropItems) {
                 System.out.println("PLAYER PLACED: " + playerPlaced);
-//                System.out.println("PLAYER PLACED BLOCKS = " + (planetInstance != null
-//                        ? planetInstance.getPlayerOwnedBlocks()
-//                        : "NO PLANET"
-//                ));
                 if (!playerPlaced) {
                     final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
                             ? MultiLootAbility.LootType.CROP_BREAK
@@ -97,26 +93,12 @@ public class BlockBreakHandler {
                             : BlockLootDropEvent.DropCause.MINING;
                     ItemStack finalTool = tool;
                     if (dropCause == LootDropEvent.DropCause.FARMING) {
-                        /*
-                         FORTUNE doesn't work on hoes, but we want for farming
-                         to make fortune work only on hoes and not on pickaxes
-                         (by vanilla fortune pickaxes increase drops on crops which we don't want)
-                         So what we do is if it's a hoe we temporarily treat it as a pickaxe
-                         and if it's a pickaxe we temporarily treat it as a hoe
-                        */
-                        if (tool.getType().name().endsWith("_HOE")) {
-                            finalTool = tool.withType(Material.valueOf(
-                                    tool.getType().name()
-                                            .replace("_HOE", "_PICKAXE")
-                            ));
-                        } else if (tool.getType().name().endsWith("_PICKAXE")) {
-                            finalTool = tool.withType(Material.valueOf(
-                                    tool.getType().name()
-                                            .replace("_PICKAXE", "_HOE")
-                            ));
+                        // We don't want fortune on crops to work on anything other than hoes,
+                        if (!tool.getType().name().endsWith("_HOE")) {
+                            finalTool = tool.clone();
+                            finalTool.removeEnchantment(Enchantment.FORTUNE);
                         }
                     }
-                    System.out.println("GET DROPS WITH TOOL: " + finalTool.getType());
                     final List<ItemStack> loopDrops = new ArrayList<>(block.getDrops(finalTool, player));
                     new BlockLootDropEvent(mlpPlayer, dropCause, loopDrops, block).callEvent();
                     drops.addAll(loopDrops);

@@ -22,13 +22,13 @@ public class FakeItemStackHandler {
     static {
         registerItemApplier("worth", new FakeItemWorthApplier());
         registerMetaApplier("pet_ability", new FakeItemEnchantmentBonusApplier(
-                PetAbilities.REGISTRY,
+                PetAbilities.REGISTRY.getRegistryId(),
                 PetConfig.Pet.AffectedItemBonusLore.HEADER,
                 PetConfig.Pet.AffectedItemBonusLore.FOOTER,
-                PetConfig.Pet. AffectedItemBonusLore.ENTRY
+                PetConfig.Pet.AffectedItemBonusLore.ENTRY
         ));
         registerMetaApplier("pet_skin_ability", new FakeItemEnchantmentBonusApplier(
-                PetSkinAbilities.REGISTRY,
+                PetSkinAbilities.REGISTRY.getRegistryId(),
                 PetConfig.Skin.AffectedItemBonusLore.HEADER,
                 PetConfig.Skin.AffectedItemBonusLore.FOOTER,
                 PetConfig.Skin.AffectedItemBonusLore.ENTRY

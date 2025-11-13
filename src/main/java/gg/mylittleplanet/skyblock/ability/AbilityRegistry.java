@@ -37,6 +37,8 @@ import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutor;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -47,6 +49,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * @param <E> The type of AbilityExecution used in the handlers.
  */
+@RequiredArgsConstructor
 public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<KillStackedAbility, KillStackedAbilityExecutionContext, E> KILL_STACKED = this.createHandler(new KillStackedAbilityExecutor());
     public final AbilitiesHandler<GridMineAbility, GridMineAbilityExecutionContext, E> GRID_MINE = this.createHandler(new GridMineAbilityExecutor());
@@ -59,6 +62,9 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<DropToInvAbility, DropToInvAbilityExecutionContext, E> DROP_TO_INV = this.createHandler(new DropToInvAbilityExecutor());
     public final AbilitiesHandler<MultiLootAbility, MultiLootAbilityExecutionContext, E> MULTI_LOOT = this.createHandler(new MultiLootAbilityExecutor());
     public final AbilitiesHandler<CancelDamageAbility, CancelDamageAbilityExecutionContext, E> CANCEL_DAMAGE = this.createHandler(new CancelDamageAbilityExecutor());
+
+    @Getter
+    private final @NotNull String registryId;
 
     public abstract <
             T extends Ability,
