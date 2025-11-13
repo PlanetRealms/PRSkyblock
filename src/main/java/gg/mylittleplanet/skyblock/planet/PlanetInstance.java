@@ -30,6 +30,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConf
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -132,6 +133,10 @@ public class PlanetInstance {
     }
 
     public void shutdown() {
+        worldInstance.getBukkitWorld().getPlayers().forEach(player ->
+                player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
+        );
+
         this.planetScheduler.cancelAllTasks();
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
@@ -149,6 +154,7 @@ public class PlanetInstance {
 
     /**
      * Ticks the internal crop timer.
+     *
      * @return Whether we should attempt a crop growth
      */
     public boolean tickCrops() {

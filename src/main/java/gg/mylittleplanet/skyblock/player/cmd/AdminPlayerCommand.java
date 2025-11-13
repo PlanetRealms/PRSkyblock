@@ -115,10 +115,8 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
                                             mlpPlayer.getHomes().clear();
 
-                                            // FIXME should also kick all player on the planet world on
-                                            // FIXME and should properly shutdown the planet first maybe?
-
                                             playerManager.remove(targetId);
+                                            // FIXME shutdown on remote if loaded there?
                                             final PlanetInstance instance = planetManager.getAndRemove(targetId);
                                             if (instance != null) {
                                                 instance.shutdown();
