@@ -56,8 +56,10 @@ public class BlockBreakHandler {
         final ItemStack tool = player.getInventory().getItemInMainHand();
 
         final boolean playerPlaced = !isValidForBonus(block);
+        final boolean isCrop = CropUtils.isCrop(block.getType());
 
         final boolean dropItems = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
+
         boolean smelted;
 
         final List<ItemStack> customDrops = new ArrayList<>();
@@ -74,8 +76,8 @@ public class BlockBreakHandler {
 
             if (dropItems) {
                 System.out.println("PLAYER PLACED: " + playerPlaced);
-                if (!playerPlaced) {
-                    final MultiLootAbility.LootType lootType = CropUtils.isCrop(block.getType())
+                if (!playerPlaced && (!isCrop || tool.getType().name().endsWith("_HOE"))) {
+                    final MultiLootAbility.LootType lootType = isCrop
                             ? MultiLootAbility.LootType.CROP_BREAK
                             : MultiLootAbility.LootType.BLOCK_BREAK;
 
@@ -88,7 +90,7 @@ public class BlockBreakHandler {
                 }
 
                 for (int i = 0; i < lootLoops; i++) {
-                    final var dropCause = CropUtils.isCrop(block.getType())
+                    final var dropCause = isCrop
                             ? BlockLootDropEvent.DropCause.FARMING
                             : BlockLootDropEvent.DropCause.MINING;
                     ItemStack finalTool = tool;
@@ -130,7 +132,7 @@ public class BlockBreakHandler {
                         new PetAbilityExecution(multiMineContext, petInstance)
                 );
 
-                final var mode = CropUtils.isCrop(block.getType())
+                final var mode = isCrop
                         ? GridMineAbility.Mode.FARMING
                         : GridMineAbility.Mode.MINING;
                 final var context = new GridMineAbilityExecutionContext(mlpPlayer, mode, block, new HashSet<>());
