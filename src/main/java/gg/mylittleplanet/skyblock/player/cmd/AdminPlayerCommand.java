@@ -30,6 +30,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -53,6 +54,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
         final UsageCommandTree tree = this.withPermission("mlp.admin.command.adminplayer")
                 .thenNestedWithUsage(
+                        // FIXME delete husk sync db and cache??
                         new LiteralArgument("purge"),
                         new KnownPlayerNameArgument("player", false)
                                 .executes((sender, args) -> {
@@ -66,14 +68,17 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             return;
                                         }
 
-                                        if (!this.kickPlayer(sender, targetId, targetName)) return;
+
+                                        final List<UUID> kicked = new ArrayList<>();
+                                        if (!this.playerKicked(sender, targetId, targetName, kicked)) return;
+                                        kicked.add(targetId);
 
                                         final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                         if (planetMembers != null) {
-                                            // FIXME members are not kicked and also don't have the planet removed from their data
                                             planetMembers.forEach(memberId -> {
                                                 final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
-                                                this.kickPlayer(sender, memberId, memberName);
+                                                if (this.playerKicked(sender, memberId, memberName, kicked))
+                                                    kicked.add(memberId);
                                             });
                                         }
 
@@ -99,8 +104,8 @@ public class AdminPlayerCommand extends UsageCommandTree {
 
                                             mlpPlayer.getHomes().clear();
 
-                                            // FIXME should also kick all player on the planet world on spawn
-                                            // FIXME and should properly shutdown the planet first
+                                            // FIXME should also kick all player on the planet world on
+                                            // FIXME and should properly shutdown the planet first maybe?
 
                                             playerManager.remove(targetId);
                                             final PlanetInstance instance = planetManager.getAndRemove(targetId);
@@ -225,21 +230,32 @@ public class AdminPlayerCommand extends UsageCommandTree {
         }
     }
 
-    private boolean kickPlayer(CommandSender sender, UUID targetId, String targetName) {
-        if (!playerManager.isOnline(targetId)) return true;
+    public boolean playerKicked(CommandSender sender, UUID targetId, String targetName, List<UUID> alreadyKicked) {
+        if (!playerManager.isOnline(targetId)) {
+            System.out.println("TARGET OFFLINE = " + targetName + " using " + sender.getName());
+            return true;
+        }
 
-        if (Bukkit.getOnlinePlayers().isEmpty()) {
+        final Player proxy = Bukkit.getOnlinePlayers().stream()
+                .filter(p -> !alreadyKicked.contains(p.getUniqueId()))
+                .findFirst()
+                .orElse(null);
+
+        if (proxy == null) {
             sender.sendMessage(ColorUtils.color(
-                    "<red>Need at least one player online on this server to send the data purge request over to the remote server!"
+                    "<red>Need at least one other player online on this server (not already used) to send the data purge request!"
             ));
+            System.out.println("NO AVAILABLE PLAYER TO KICK = " + targetName + " using " + sender.getName());
             return false;
         }
-        final Player anyPlayer = List.copyOf(Bukkit.getOnlinePlayers()).getFirst();
+
+        System.out.println("MESSAGE KICK PLAYER = " + targetName + " using " + proxy.getName());
         pluginMessagingChannel.kickPlayer(
-                anyPlayer,
+                proxy,
                 targetName,
                 ColorUtils.color("<red>Your data has been purged")
         );
         return true;
     }
+
 }
