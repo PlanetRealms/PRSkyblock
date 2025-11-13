@@ -11,12 +11,12 @@ import java.util.UUID;
  * This event is used to notify the system that a player has been removed from a specific remote planet.
  */
 @Getter
-public class RemotePlanetPlayerKickEvent extends RemotePlanetPlayerEvent {
+public class RemotePlanetMemberKickEvent extends RemotePlanetPlayerEvent {
     // The server the planet is currently loaded on
     private final @NotNull String remoteServer;
     private final @NotNull UUID kickedPlayerId;
 
-    public RemotePlanetPlayerKickEvent(@NotNull UUID planetId,
+    public RemotePlanetMemberKickEvent(@NotNull UUID planetId,
                                        @NotNull UUID playerId,
                                        @NotNull UUID kickedPlayerId,
                                        @NotNull String remoteServer) {

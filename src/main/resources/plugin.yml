@@ -94,6 +94,9 @@ permissions:
   mlp.admin.command.adminplayer:
     description: Allows the player to use the /adminplayer command.
     default: op
+  mlp.admin.command.adminpurge:
+    description: Allows the player to use the /adminpurge command.
+    default: op
   mlp.admin.command.adminpet:
     description: Allows the player to use the /adminpet command.
     default: op

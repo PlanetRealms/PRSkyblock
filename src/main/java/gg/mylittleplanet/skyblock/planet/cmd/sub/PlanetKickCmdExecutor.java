@@ -14,7 +14,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
@@ -97,7 +97,7 @@ public class PlanetKickCmdExecutor implements PlayerCommandExecutor {
                         PlanetMemberSettingImpl.KICK_MEMBERS
                 )) return;
 
-                REMOTE_PLANET_MANAGER.kickRemotePlanetPlayer(senderId, targetServer, planetId, targetId);
+                REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, targetServer, planetId, targetId);
                 notifyEveryoneAboutPlayerKick(
                         planetId,
                         senderId,
@@ -144,7 +144,7 @@ public class PlanetKickCmdExecutor implements PlayerCommandExecutor {
             );
 
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.post(new RemotePlanetPlayerKickEvent(
+            remoteEventBus.post(new RemotePlanetMemberKickEvent(
                     planetId,
                     senderId,
                     targetId,

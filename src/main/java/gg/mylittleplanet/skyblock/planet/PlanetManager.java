@@ -17,7 +17,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -40,6 +42,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PlanetDataManager planetDataManager;
     private final @NotNull PlanetWorldManager planetWorldManager;
     private final @NotNull MLPPlayerManager playerManager;
+    private final @NotNull TaskScheduler taskScheduler;
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
@@ -47,6 +50,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetDataManager = plugin.getPlanetDataManager();
         this.planetWorldManager = plugin.getPlanetWorldManager();
         this.playerManager = plugin.getPlayerManager();
+        this.taskScheduler = plugin.getTaskScheduler();
 
         this.runActiveCheckTask();
     }
@@ -278,6 +282,22 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
             planetInstance.getOnlineMembers().add(planetId);
         }
+    }
+
+    public void purgePlanet(@NotNull UUID planetId) {
+        final PlanetInstance instance = this.getAndRemove(planetId);
+        if (instance != null) {
+            instance.shutdown();
+            if (Bukkit.isPrimaryThread())
+                this.unloadPlanetWorld(instance);
+            else taskScheduler.schedule(Tasks.sync(plugin, ctx -> this.unloadPlanetWorld(instance)));
+        }
+        planetDataManager.remove(planetId);
+        planetDataManager.saveAction();
+    }
+
+    private void unloadPlanetWorld(PlanetInstance instance) {
+        Bukkit.unloadWorld(instance.getWorldInstance().getName(), false);
     }
 
     /**

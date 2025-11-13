@@ -9,6 +9,7 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -178,6 +179,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     /**
      * Get the cached texture for a player UUID.
+     *
      * @param uuid UUID of the player.
      * @return Cached texture, null if not found
      */
@@ -187,7 +189,8 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
         try {
             return URI.create(urlString).toURL();
-        } catch (MalformedURLException ignored) {} // shouldn't ever happen
+        } catch (MalformedURLException ignored) {
+        } // shouldn't ever happen
 
         return null;
     }
@@ -200,6 +203,21 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      */
     public void setPlayerPlanetId(@NotNull UUID playerId, @NotNull UUID planetId) {
         playerToPlanetId.put(playerId, planetId);
+    }
+
+    public void purgePlayer(@NotNull MLPPlayer mlpPlayer) {
+        final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
+        final UUID targetId = mlpPlayer.getPlayerId();
+
+        this.remove(targetId);
+        planetInvitesManager.getInvitesForSender(targetId).forEach(invite ->
+                planetInvitesManager.removeValue(invite.getPlanetId(), invite)
+        );
+        planetInvitesManager.getInvitesForRecipient(targetId).forEach(invite ->
+                planetInvitesManager.removeValue(invite.getPlanetId(), invite)
+        );
+        this.saveAction();
+        planetInvitesManager.saveAction();
     }
 
     /**
