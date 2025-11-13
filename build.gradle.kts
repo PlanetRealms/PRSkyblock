@@ -34,6 +34,8 @@ repositories {
     maven("https://repo.codemc.org/repository/maven-public")
     maven("https://repo.codemc.org/repository/maven-releases")
     maven("https://mvn.lumine.io/repository/maven-public/")
+    // husksync
+    maven("https://repo.william278.net/releases")
 }
 
 dependencies {
@@ -62,6 +64,8 @@ dependencies {
     compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.15")
    // compileOnly("com.github.retrooper:packetevents-spigot:2.9.3")
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.8")
+
+    compileOnly("net.william278.husksync:husksync-bukkit:3.8.7+1.21.4")
 }
 
 tasks {

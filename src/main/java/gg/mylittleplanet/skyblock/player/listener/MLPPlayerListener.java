@@ -80,6 +80,7 @@ public class MLPPlayerListener implements Listener {
     private void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
+        // the first world is always the main world where player data is stored
         final World dataWorld = Bukkit.getWorlds().getFirst();
         final File playerDataFile = new File(dataWorld.getWorldFolder(), "playerdata/" + playerId + ".dat");
         final File playerDataFileOld = new File(dataWorld.getWorldFolder(), "playerdata/" + playerId + ".dat_old");

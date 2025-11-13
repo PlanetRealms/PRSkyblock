@@ -17,6 +17,7 @@ import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.william278.husksync.api.HuskSyncAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -116,6 +117,7 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                             }
 
                                             playerManager.purgePlayer(mlpPlayer);
+                                            this.purgeHuskSyncData(targetName, targetId);
 
                                             try {
                                                 slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
@@ -131,11 +133,8 @@ public class AdminPurgeCommand extends UsageCommandTree {
                 );
     }
 
-    public boolean playerKicked(CommandSender sender, UUID targetId, String targetName, List<UUID> alreadyKicked) {
-        if (!playerManager.isOnline(targetId)) {
-            System.out.println("TARGET OFFLINE = " + targetName + " using " + sender.getName());
-            return true;
-        }
+    private boolean playerKicked(CommandSender sender, UUID targetId, String targetName, List<UUID> alreadyKicked) {
+        if (!playerManager.isOnline(targetId)) return true;
 
         final Player proxy = Bukkit.getOnlinePlayers().stream()
                 .filter(p -> !alreadyKicked.contains(p.getUniqueId()))
@@ -146,11 +145,9 @@ public class AdminPurgeCommand extends UsageCommandTree {
             sender.sendMessage(ColorUtils.color(
                     "<red>Need at least one other player online on this server (not already used) to send the data purge request!"
             ));
-            System.out.println("NO AVAILABLE PLAYER TO KICK = " + targetName + " using " + sender.getName());
             return false;
         }
 
-        System.out.println("MESSAGE KICK PLAYER = " + targetName + " using " + proxy.getName());
         pluginMessagingChannel.kickPlayer(
                 proxy,
                 targetName,
@@ -159,8 +156,28 @@ public class AdminPurgeCommand extends UsageCommandTree {
         return true;
     }
 
-    public boolean hasEnoughPlayersToProxyKick(List<UUID> toKick) {
+    // FIXME this needs to improve! Because one player can kick all and then himself just fine,
+    //  we just need to make sure he gets kicked last
+    private boolean hasEnoughPlayersToProxyKick(List<UUID> toKick) {
         return Bukkit.getOnlinePlayers().stream()
                 .anyMatch(p -> !toKick.contains(p.getUniqueId()));
+    }
+
+    private void purgeHuskSyncData(String playerName, UUID playerId) {
+        final var huskSyncAPI = HuskSyncAPI.getInstance();
+        huskSyncAPI.getUser(playerId).thenAccept(optUser -> {
+            if (optUser.isEmpty()) return;
+            final var user = optUser.get();
+            huskSyncAPI.getSnapshots(user).thenAccept(snapshots ->
+                    snapshots.forEach(snapshot ->
+                            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                    Bukkit.dispatchCommand(
+                                            Bukkit.getConsoleSender(),
+                                            "userdata delete " + playerName + " " + snapshot.getId()
+                                    )
+                            ))
+                    )
+            );
+        });
     }
 }
