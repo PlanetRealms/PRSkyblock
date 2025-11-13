@@ -68,12 +68,23 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             return;
                                         }
 
+                                        final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
+                                        final List<UUID> toKick = new ArrayList<>();
+                                        if (planetMembers != null)
+                                            toKick.addAll(planetMembers);
+                                        toKick.add(targetId);
+
+                                        if (!this.hasEnoughPlayersToProxyKick(toKick)) {
+                                            sender.sendMessage(ColorUtils.color(
+                                                    "<red>Not enough players online to proxy kick the target player and all planet members!"
+                                            ));
+                                            return;
+                                        }
 
                                         final List<UUID> kicked = new ArrayList<>();
                                         if (!this.playerKicked(sender, targetId, targetName, kicked)) return;
                                         kicked.add(targetId);
 
-                                        final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
                                         if (planetMembers != null) {
                                             planetMembers.forEach(memberId -> {
                                                 final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
@@ -258,4 +269,8 @@ public class AdminPlayerCommand extends UsageCommandTree {
         return true;
     }
 
+    public boolean hasEnoughPlayersToProxyKick(List<UUID> toKick) {
+        return Bukkit.getOnlinePlayers().stream()
+                .anyMatch(p -> !toKick.contains(p.getUniqueId()));
+    }
 }
