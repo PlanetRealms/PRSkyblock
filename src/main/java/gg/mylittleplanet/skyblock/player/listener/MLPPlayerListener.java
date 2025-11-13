@@ -16,14 +16,18 @@ import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.*;
 
+import java.io.File;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -70,6 +74,26 @@ public class MLPPlayerListener implements Listener {
         if (mlpPlayer == null) return;
 
         mlpPlayer.setLastSeenLocation(LocationData.fromBukkitLocation(event.getPlayer().getLocation()));
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
+    private void onPlayerQuit(PlayerQuitEvent event) {
+        final Player player = event.getPlayer();
+        final UUID playerId = player.getUniqueId();
+        final World dataWorld = Bukkit.getWorlds().getFirst();
+        final File playerDataFile = new File(dataWorld.getWorldFolder(), "playerdata/" + playerId + ".dat");
+        final File playerDataFileOld = new File(dataWorld.getWorldFolder(), "playerdata/" + playerId + ".dat_old");
+        taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20L, ctx -> {
+                    try {
+                        if (playerDataFile.exists())
+                            playerDataFile.delete();
+                        if (playerDataFileOld.exists())
+                            playerDataFileOld.delete();
+                    } catch (Exception e) {
+                        INSTANCE.getLogger().log(Level.SEVERE, "Failed to delete player data files for player " + playerId, e);
+                    }
+                }
+        ));
     }
 
     @EventHandler

@@ -46,7 +46,6 @@ public class AdminPurgeCommand extends UsageCommandTree {
 
         this.withPermission("mlp.admin.command.adminpurge")
                 .thenNestedWithUsage(
-                        // FIXME delete player data file on his quit
                         new LiteralArgument("player"),
                         new KnownPlayerNameArgument("player", false)
                                 .executes((sender, args) -> {
