@@ -122,7 +122,6 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
 
                     System.out.println("MODE = " + ability.getMode());
                     if (!NMSBlock.isCorrectTool(block, tool) &&
-                            // FIXME might need to change the tool? Idk, waiting for client answer
                             !(ability.getMode() == GridMineAbility.Mode.FARMING && tool.getType().name().endsWith("_HOE"))
                     ) {
                         System.out.println("IS NOT CORRECT TOOL: " + block.getType());
