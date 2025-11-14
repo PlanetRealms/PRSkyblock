@@ -21,9 +21,9 @@ import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -141,7 +141,7 @@ public class BlockBreakHandler {
                 );
 
                 final int additionalBreaks = multiMineContext.getTimesBroken();
-                Map<Block, Material> multiMineBlocks = null;
+                Map<Block, BlockData> multiMineBlocks = null;
                 if (additionalBreaks > 0) {
                     final List<Block> blocksToBreak = new ArrayList<>(context.getBlocksToBreak());
                     // make sure the original block is included
@@ -159,7 +159,7 @@ public class BlockBreakHandler {
                             )
                             .collect(Collectors.toMap(
                                     b -> b,
-                                    Block::getType
+                                    b -> b.getBlockData().clone()
                             ));
                 }
 
@@ -178,8 +178,8 @@ public class BlockBreakHandler {
                     }
 
                     for (int i = 0; i < additionalBreaks; i++) {
-                        multiMineBlocks.forEach((multiBlock, originalMaterial) -> {
-                            NMSBlock.setBlockInstantly(multiBlock, originalMaterial);
+                        multiMineBlocks.forEach((multiBlock, originalState) -> {
+                            NMSBlock.setBlockInstantly(multiBlock, originalState);
 
                             destroyBlock(player, multiBlock);
                         });

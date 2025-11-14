@@ -17,8 +17,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.block.CraftBlock;
+import org.bukkit.craftbukkit.block.data.CraftBlockData;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
@@ -44,6 +46,14 @@ public class NMSBlock {
         final ServerLevel level = ((CraftWorld) block.getWorld()).getHandle();
         final BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
         final BlockState blockState = CraftMagicNumbers.getBlock(material).defaultBlockState();
+        level.setBlockAndUpdate(pos, blockState);
+    }
+
+
+    public static void setBlockInstantly(@NotNull Block block, @NotNull BlockData blockData) {
+        final ServerLevel level = ((CraftWorld) block.getWorld()).getHandle();
+        final BlockPos pos = new BlockPos(block.getX(), block.getY(), block.getZ());
+        final BlockState blockState = ((CraftBlockData) blockData).getState();
         level.setBlockAndUpdate(pos, blockState);
     }
 
@@ -144,7 +154,7 @@ public class NMSBlock {
     }
 
     public static boolean isCorrectTool(@NotNull Block block, @NotNull org.bukkit.inventory.ItemStack tool) {
-        final net.minecraft.world.item.ItemStack itemStack = CraftItemStack.asNMSCopy(tool);
+        final ItemStack itemStack = CraftItemStack.asNMSCopy(tool);
         final net.minecraft.world.level.block.Block nmsBlock = CraftMagicNumbers.getBlock(block.getType());
         final BlockState blockState = nmsBlock.defaultBlockState();
         return itemStack.isCorrectToolForDrops(blockState);
