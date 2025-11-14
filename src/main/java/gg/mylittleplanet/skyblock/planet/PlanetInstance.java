@@ -133,11 +133,13 @@ public class PlanetInstance {
     }
 
     public void shutdown() {
-        worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
-        );
+        planetScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+            worldInstance.getBukkitWorld().getPlayers().forEach(player ->
+                    player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
+            );
+            planetScheduler.cancelAllTasks();
+        }));
 
-        this.planetScheduler.cancelAllTasks();
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
         Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);

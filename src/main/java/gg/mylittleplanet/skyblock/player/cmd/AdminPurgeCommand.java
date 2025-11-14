@@ -23,9 +23,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -57,37 +54,19 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
-                                final List<UUID> toKick = new ArrayList<>();
-                                if (planetMembers != null)
-                                    toKick.addAll(planetMembers);
-                                toKick.add(targetId);
-
-                                if (!this.hasEnoughPlayersToProxyKick()) {
+                                if (Bukkit.getOnlinePlayers().isEmpty()) {
                                     sender.sendMessage(ColorUtils.color(
                                             "<red>No players online on this server to perform the kick operation!"
                                     ));
                                     return;
                                 }
 
-                                // Identify who will be our proxy (last person if they're in kick list)
-                                final Player finalProxy = this.selectProxy(toKick);
-
-                                // FIXME we do not need to kick members now. They will just be moved to spawn
-                                // Kick everyone except the proxy first
-                                for (UUID memberId : toKick) {
-                                    if (memberId.equals(finalProxy.getUniqueId()))
-                                        continue; // Skip the proxy for now
-
-                                    final String memberName = memberId.equals(targetId) ?
-                                            targetName : playerManager.getPlayerNameByIdSafe(memberId);
-
-                                    this.playerKickedWithProxy(sender, memberId, memberName, finalProxy);
+                                if (!this.playerKickedWithProxy(sender, targetId, targetName, Bukkit.getOnlinePlayers().iterator().next())) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            "<red>Failed to kick player via proxy, aborting purge operation!"
+                                    ));
+                                    return;
                                 }
-
-                                // Finally kick the proxy if they're in the kick list
-                                if (toKick.contains(finalProxy.getUniqueId()))
-                                    this.playerKickedWithProxy(sender, finalProxy.getUniqueId(), finalProxy.getName(), finalProxy);
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
                                     final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
@@ -158,29 +137,6 @@ public class AdminPurgeCommand extends UsageCommandTree {
         );
 
         return true;
-    }
-
-    private boolean hasEnoughPlayersToProxyKick() {
-        // We just need at least one online player on this server
-        // Even if they're in the kick list, they can kick others first
-        return !Bukkit.getOnlinePlayers().isEmpty();
-    }
-
-    private Player selectProxy(List<UUID> toKick) {
-        // First try to find a player who doesn't need to be kicked at all
-        final Player idealProxy = Bukkit.getOnlinePlayers().stream()
-                .filter(p -> !toKick.contains(p.getUniqueId()))
-                .findFirst()
-                .orElse(null);
-
-        if (idealProxy != null)
-            return idealProxy;
-
-        // If no ideal proxy, use someone who needs to be kicked
-        // They will kick others first, then get kicked themselves
-        return Bukkit.getOnlinePlayers().stream()
-                .findFirst()
-                .orElse(null);
     }
 
     private void purgeHuskSyncData(CommandSender sender, String playerName, UUID playerId) {
