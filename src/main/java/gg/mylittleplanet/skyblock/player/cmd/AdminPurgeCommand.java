@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.player.cmd;
 
 import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
-import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -24,9 +23,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -46,104 +42,90 @@ public class AdminPurgeCommand extends UsageCommandTree {
         super("adminpurge");
 
         this.withPermission("mlp.admin.command.adminpurge")
-                .thenNestedWithUsage(
-                        new LiteralArgument("player"),
-                        new KnownPlayerNameArgument("player", false)
-                                .executes((sender, args) -> {
-                                    final String targetName = args.getUnchecked(0);
-                                    assert targetName != null;
+                .then(new KnownPlayerNameArgument("player", false)
+                        .executes((sender, args) -> {
+                            final String targetName = args.getUnchecked(0);
+                            assert targetName != null;
 
-                                    taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                                        final UUID targetId = playerManager.getPlayerIdByName(targetName);
-                                        if (targetId == null) {
-                                            sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
-                                            return;
+                            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                                final UUID targetId = playerManager.getPlayerIdByName(targetName);
+                                if (targetId == null) {
+                                    sender.sendMessage(ColorUtils.color("<red>Player not found in the database!"));
+                                    return;
+                                }
+
+                                if (Bukkit.getOnlinePlayers().isEmpty()) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            "<red>No players online on this server to perform the kick operation!"
+                                    ));
+                                    return;
+                                }
+
+                                if (!this.playerKickedWithProxy(sender, targetId, targetName, Bukkit.getOnlinePlayers().iterator().next())) {
+                                    sender.sendMessage(ColorUtils.color(
+                                            "<red>Failed to kick player via proxy, aborting purge operation!"
+                                    ));
+                                    return;
+                                }
+
+                                taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
+                                    final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
+
+                                    final UUID planetId = mlpPlayer.getMemberPlanet();
+                                    if (planetId != null) {
+                                        final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
+                                        // is on different server
+                                        if (remotePlanetServer != null)
+                                            remotePlanetManager.kickRemotePlanetMember(targetId, remotePlanetServer, planetId, targetId);
+                                        else {
+                                            // is either here or is not loaded anywhere so we can load it here
+                                            final PlanetData planetData = planetDataManager.get(planetId, false);
+                                            if (planetData != null)
+                                                removePlayerFromPlanetData(
+                                                        targetId,
+                                                        planetData
+                                                );
                                         }
+                                    }
 
-                                        final Set<UUID> planetMembers = planetManager.getPlanetMembers(targetId, false);
-                                        final List<UUID> toKick = new ArrayList<>();
-                                        if (planetMembers != null)
-                                            toKick.addAll(planetMembers);
-                                        toKick.add(targetId);
+                                    mlpPlayer.getHomes().clear();
 
-                                        if (!this.hasEnoughPlayersToProxyKick(toKick)) {
-                                            sender.sendMessage(ColorUtils.color(
-                                                    "<red>Not enough players online to proxy kick the target player and all planet members!"
-                                            ));
-                                            return;
-                                        }
+                                    final @Nullable String remoteServer = remotePlanetManager.getServerByPlanetId(targetId);
 
-                                        final List<UUID> kicked = new ArrayList<>();
-                                        if (!this.playerKicked(sender, targetId, targetName, kicked)) return;
-                                        kicked.add(targetId);
+                                    // shutdown the planet. Either locally if loaded here or remotely if loaded on another server
+                                    if (remoteServer != null) {
+                                        remotePlanetManager.purgeRemotePlanet(targetId, remoteServer);
+                                    } else {
+                                        planetManager.purgePlanet(targetId);
+                                    }
 
-                                        if (planetMembers != null) {
-                                            planetMembers.forEach(memberId -> {
-                                                final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
-                                                if (this.playerKicked(sender, memberId, memberName, kicked))
-                                                    kicked.add(memberId);
-                                            });
-                                        }
+                                    playerManager.purgePlayer(mlpPlayer);
+                                    this.purgeHuskSyncData(sender, targetName, targetId);
 
-                                        taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
-                                            final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
+                                    try {
+                                        slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
+                                    } catch (IOException e) {
+                                        sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
+                                    } catch (UnknownWorldException e) {
+                                        sender.sendMessage(ColorUtils.color("<red>Planet world was not found in the database, it may have already been deleted or never existed."));
+                                    }
 
-                                            final UUID planetId = mlpPlayer.getMemberPlanet();
-                                            if (planetId != null) {
-                                                final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
-                                                // is on different server
-                                                if (remotePlanetServer != null)
-                                                    remotePlanetManager.kickRemotePlanetMember(targetId, remotePlanetServer, planetId, targetId);
-                                                else {
-                                                    // is either here or is not loaded anywhere so we can load it here
-                                                    final PlanetData planetData = planetDataManager.get(planetId, false);
-                                                    if (planetData != null)
-                                                        removePlayerFromPlanetData(
-                                                                targetId,
-                                                                planetData
-                                                        );
-                                                }
-                                            }
-
-                                            mlpPlayer.getHomes().clear();
-
-                                            final @Nullable String remoteServer = remotePlanetManager.getServerByPlanetId(targetId);
-
-                                            // shutdown the planet. Either locally if loaded here or remotely if loaded on another server
-                                            if (remoteServer != null) {
-                                                remotePlanetManager.purgeRemotePlanet(targetId, remoteServer);
-                                            } else {
-                                                planetManager.purgePlanet(targetId);
-                                            }
-
-                                            playerManager.purgePlayer(mlpPlayer);
-                                            this.purgeHuskSyncData(targetName, targetId);
-
-                                            try {
-                                                slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
-                                            } catch (IOException | UnknownWorldException e) {
-                                                sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
-                                                e.printStackTrace();
-                                            }
-
-                                            sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
-                                        }));
-                                    }));
-                                })
+                                    sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
+                                }));
+                            }));
+                        })
                 );
     }
 
-    private boolean playerKicked(CommandSender sender, UUID targetId, String targetName, List<UUID> alreadyKicked) {
+    private boolean playerKickedWithProxy(CommandSender sender,
+                                          UUID targetId,
+                                          String targetName,
+                                          Player proxy) {
         if (!playerManager.isOnline(targetId)) return true;
-
-        final Player proxy = Bukkit.getOnlinePlayers().stream()
-                .filter(p -> !alreadyKicked.contains(p.getUniqueId()))
-                .findFirst()
-                .orElse(null);
 
         if (proxy == null) {
             sender.sendMessage(ColorUtils.color(
-                    "<red>Need at least one other player online on this server (not already used) to send the data purge request!"
+                    "<red>No proxy player available to send the kick request!"
             ));
             return false;
         }
@@ -153,17 +135,11 @@ public class AdminPurgeCommand extends UsageCommandTree {
                 targetName,
                 ColorUtils.color("<red>Your data has been purged")
         );
+
         return true;
     }
 
-    // FIXME this needs to improve! Because one player can kick all and then himself just fine,
-    //  we just need to make sure he gets kicked last
-    private boolean hasEnoughPlayersToProxyKick(List<UUID> toKick) {
-        return Bukkit.getOnlinePlayers().stream()
-                .anyMatch(p -> !toKick.contains(p.getUniqueId()));
-    }
-
-    private void purgeHuskSyncData(String playerName, UUID playerId) {
+    private void purgeHuskSyncData(CommandSender sender, String playerName, UUID playerId) {
         final var huskSyncAPI = HuskSyncAPI.getInstance();
         huskSyncAPI.getUser(playerId).thenAccept(optUser -> {
             if (optUser.isEmpty()) return;
@@ -172,7 +148,7 @@ public class AdminPurgeCommand extends UsageCommandTree {
                     snapshots.forEach(snapshot ->
                             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                                     Bukkit.dispatchCommand(
-                                            Bukkit.getConsoleSender(),
+                                            sender,
                                             "userdata delete " + playerName + " " + snapshot.getId()
                                     )
                             ))

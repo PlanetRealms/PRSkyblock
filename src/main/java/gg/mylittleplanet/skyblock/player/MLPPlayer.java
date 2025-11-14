@@ -115,6 +115,36 @@ public class MLPPlayer {
         this.expiredAuctionItems.add(item);
     }
 
+    /**
+     * Modifies the player's currency safely by the given delta.
+     * This method ensures that the currency value does not underflow or overflow.
+     *
+     * @param economyType The type of economy to modify.
+     * @param delta       The amount to modify the currency by (can be positive or negative).
+     * @return The new currency value after modification.
+     */
+    public long modifyCurrencySafely(@NotNull MLPEconomyType economyType, long delta) {
+        // Atomically compute new value in the map and avoid race conditions.
+        this.currencies.compute(economyType, (k, curr) -> {
+            long current = (curr == null) ? 0L : curr;
+            long newVal;
+            try {
+                newVal = Math.addExact(current, delta);
+                // Prevent negative balances (underflow or excessive subtraction)
+                if (newVal < 0L) newVal = 0L;
+            } catch (ArithmeticException ex) {
+                // Overflow occurred: clamp
+                newVal = (delta > 0) ? Long.MAX_VALUE : 0L;
+            }
+            return newVal;
+        });
+
+        long newValue = this.currencies.getOrDefault(economyType, 0L);
+        this.updateLeaderboardCurrencyValue(economyType, newValue);
+        this.postRemoteChange();
+        return newValue;
+    }
+
     public void setCurrency(@NotNull MLPEconomyType economyType, long value) {
         this.updateLeaderboardCurrencyValue(economyType, value);
         this.currencies.put(economyType, value);

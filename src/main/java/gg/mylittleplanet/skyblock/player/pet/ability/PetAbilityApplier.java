@@ -21,8 +21,14 @@ import java.util.Map;
 @UtilityClass
 public class PetAbilityApplier {
 
+    public enum ApplySource {
+        PET,
+        PET_SKIN
+    }
+
     public static void applyOnEquipAbilities(@NotNull AbilityRegistry<PetAbilityExecution> abilityRegistry,
-                                             @NotNull PlayerPetInstance petInstance) {
+                                             @NotNull PlayerPetInstance petInstance,
+                                             @NotNull ApplySource source) {
         final var mlpPlayer = petInstance.getPlayer();
         final var player = mlpPlayer.getOnlinePlayer();
 
@@ -38,7 +44,7 @@ public class PetAbilityApplier {
         handleApply(abilityRegistry.POTION, new PotionAbilityExecutionContext(player), petInstance);
         handleApply(abilityRegistry.CUSTOM_ATTRIBUTE, new CustomAttributeAbilityExecutionContext(
                 mlpPlayer,
-                abilityRegistry.getRegistryId()
+                source
         ), petInstance);
     }
 

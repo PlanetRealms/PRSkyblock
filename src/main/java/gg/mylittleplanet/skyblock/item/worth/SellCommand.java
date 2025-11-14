@@ -49,7 +49,7 @@ public class SellCommand extends UsageCommandTree {
                                     .sum();
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-                            mlpPlayer.setCurrency(MLPEconomyType.MONEY, mlpPlayer.getCurrency(MLPEconomyType.MONEY) + totalWorth);
+                            mlpPlayer.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
 
                             player.sendMessage(ColorUtils.color(
                                     MLPMessages.SELL_HAND_SOLD.get(),
@@ -82,7 +82,7 @@ public class SellCommand extends UsageCommandTree {
                                     .sum();
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-                            mlpPlayer.setCurrency(MLPEconomyType.MONEY, mlpPlayer.getCurrency(MLPEconomyType.MONEY) + totalWorth);
+                            mlpPlayer.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
 
                             player.sendMessage(ColorUtils.color(
                                     MLPMessages.SELL_ALL_SOLD.get(),

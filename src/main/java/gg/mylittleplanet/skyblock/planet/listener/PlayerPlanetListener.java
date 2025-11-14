@@ -58,7 +58,8 @@ public class PlayerPlanetListener implements Listener {
         // Player is leaving their planet
         if (planetWorldManager.isPlanetWorld(planetId, fromWorld.getName())) {
             final PlanetInstance fromPlanet = planetManager.get(planetId);
-            new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationData.fromBukkitLocation(event.getFrom())).callEvent();
+            if (fromPlanet != null)
+                new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationData.fromBukkitLocation(event.getFrom())).callEvent();
         }
 
         final World toWorld = event.getTo().getWorld();

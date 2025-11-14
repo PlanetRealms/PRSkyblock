@@ -42,6 +42,7 @@ public enum MLPEconomyType {
         return -1;
     }
 
+
     public boolean setBalance(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         if (playerManager.getPlayerNameById(uuid) == null)
@@ -76,14 +77,32 @@ public enum MLPEconomyType {
 
     public boolean withdraw(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final long balance = this.getBalance(uuid);
-        if (value > balance) return false;
+        if (balance < 0 || value > balance) return false;
 
-        return this.setBalance(uuid, context, balance - value);
+        long newBalance;
+        try {
+            newBalance = Math.max(0L, Math.subtractExact(balance, value));
+        } catch (ArithmeticException ex) {
+            // underflow -> clamp to 0
+            newBalance = 0L;
+        }
+
+        return this.setBalance(uuid, context, newBalance);
     }
 
     public boolean deposit(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final long balance = this.getBalance(uuid);
-        return this.setBalance(uuid, context, balance + value);
+        if (balance < 0) return false;
+
+        long newBalance;
+        try {
+            newBalance = Math.addExact(balance, value);
+        } catch (ArithmeticException ex) {
+            // overflow -> clamp to max
+            newBalance = Long.MAX_VALUE;
+        }
+
+        return this.setBalance(uuid, context, newBalance);
     }
 
     private static final MLPEconomyType[] vals = values();

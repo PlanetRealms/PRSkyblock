@@ -76,7 +76,7 @@ public class SellGUI extends ConfigChestGUI {
             }
 
             final MLPPlayer player = playerManager.getFromCache(clicker.getUniqueId());
-            player.setCurrency(MLPEconomyType.MONEY, player.getCurrency(MLPEconomyType.MONEY) + totalWorth);
+            player.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
 
             clicker.sendMessage(ColorUtils.color(
                     MLPMessages.SELL_GUI_SOLD.get(),

@@ -44,7 +44,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.setBalance(uuid, context, economyType.getBalance(uuid) + balanceToAdd))
+                                        if (economyType.deposit(uuid, context, balanceToAdd))
                                             sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
                                         else
                                             ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
@@ -66,9 +66,8 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             return;
                                         }
 
-                                        final long balanceToSet = Math.max(0, economyType.getBalance(uuid) - balanceToRemove);
                                         final EconomyContext context = new EconomyContext(EconomyAction.ADMIN_COMMAND);
-                                        if (economyType.setBalance(uuid, context, balanceToSet))
+                                        if (economyType.withdraw(uuid, context, balanceToRemove))
                                             sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
                                         else
                                             ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
