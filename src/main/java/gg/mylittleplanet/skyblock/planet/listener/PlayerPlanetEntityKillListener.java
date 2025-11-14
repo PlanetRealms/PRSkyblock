@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityK
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
@@ -23,7 +22,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class PlayerPlanetEntityKillListener implements Listener {
-    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
