@@ -39,7 +39,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities.REGISTRY;
+import static gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities.REGISTRY;
 
 @UtilityClass
 public class BlockBreakHandler {

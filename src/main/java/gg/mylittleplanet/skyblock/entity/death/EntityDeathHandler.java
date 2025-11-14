@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities.REGISTRY;
+import static gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities.REGISTRY;
 
 @UtilityClass
 public class EntityDeathHandler {

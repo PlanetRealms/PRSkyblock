@@ -31,7 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities.REGISTRY;
+import static gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities.REGISTRY;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
@@ -103,16 +103,13 @@ public class PlayerPetInstance {
     }
 
     public void removeMob() {
-        this.getEquippedSkinItems().forEach((slot, skinItem) -> {
-            if (skinItem == null) return;
-            PetAbilityApplier.unApplyOnEquipAbilities(REGISTRY, this);
-        });
         this.mob.remove();
         activeModel.getModeledEntity().destroy();
         ModelEngineMob.unregisterEntity(this.mob);
         this.mob = null;
         this.activeModel = null;
         player.setSpawnedPet(null);
+        PetAbilityApplier.unApplyOnEquipAbilities(REGISTRY, this);
     }
 
     public void spawn() {
@@ -136,6 +133,10 @@ public class PlayerPetInstance {
 
         player.setSpawnedPet(this);
         player.setSpawnedPetSlot(index);
+
+        PetAbilityApplier.applyOnEquipAbilities(
+                REGISTRY, this, PetAbilityApplier.ApplySource.PET
+        );
     }
 
     public void kill() {
@@ -174,7 +175,7 @@ public class PlayerPetInstance {
                 PetAbilityApplier.unApplyOnEquipAbilities(REGISTRY, this);
         } else {
             playerPet.getSkins().put(skin, selectedPetSkin);
-            PetAbilityApplier.applyOnEquipAbilities(REGISTRY, this);
+            PetAbilityApplier.applyOnEquipAbilities(REGISTRY, this, PetAbilityApplier.ApplySource.PET_SKIN);
         }
 
         for (String boneName : skin.getBoneNames()) {

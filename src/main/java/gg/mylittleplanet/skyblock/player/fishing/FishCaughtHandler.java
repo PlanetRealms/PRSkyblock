@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import static gg.mylittleplanet.skyblock.player.pet.skin.ability.PetSkinAbilities.REGISTRY;
+import static gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities.REGISTRY;
 
 @UtilityClass
 public class FishCaughtHandler {
