@@ -68,6 +68,9 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                     event.setCancelled(true);
                     if (!event.isLeftClick()) return;
 
+                    System.out.println("CLICK VAULT " + vaultNum + " FOR PLAYER " + player.getPlayerName());
+
+                    // FIXME is not actually opening the gui
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                             new PlayerVaultGUI(vault, vaultNum, player)
                     ));
