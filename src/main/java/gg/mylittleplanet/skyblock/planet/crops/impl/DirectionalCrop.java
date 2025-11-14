@@ -1,0 +1,133 @@
+package gg.mylittleplanet.skyblock.planet.crops.impl;
+
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
+import gg.mylittleplanet.skyblock.planet.crops.data.CropData;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.Directional;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
+
+public class DirectionalCrop extends PlanetCropInstance {
+    private static final BlockFace[] BLOCK_FACES = { BlockFace.EAST, BlockFace.WEST, BlockFace.NORTH, BlockFace.SOUTH };
+    private final @NotNull Block block;
+    private final @NotNull Material blockMaterial;
+    private @Nullable Block relative;
+    private boolean broken;
+
+    public DirectionalCrop(@NotNull PlanetInstance planetInstance,
+                           @NotNull PlanetCrop planetCrop) {
+        super(planetInstance, planetCrop);
+        this.block = planetCrop.getLocationData().toBukkitLocation().getBlock();
+        this.blockMaterial = this.toBaseMaterial(this.block.getType());
+    }
+
+    @Override
+    public void initialize() {
+        if (this.block.getBlockData() instanceof Directional directional)
+            this.relative = this.block.getRelative(directional.getFacing());
+    }
+
+    @Override
+    public void onBreak(@NotNull Block block) {
+        if (this.relative != null && this.relative.equals(block)) {
+            this.relative = null;
+            return;
+        }
+
+        this.broken = true;
+    }
+
+    @Override
+    public void grow() {
+        final Ageable ageable = (Ageable) this.block.getBlockData();
+        if (ageable.getAge() == ageable.getMaximumAge()) {
+            final Set<BlockFace> remainingFaces = Arrays.stream(BLOCK_FACES).collect(Collectors.toSet());
+
+            BlockFace blockFace = this.getRandomFacing();
+            Block possibleRelative = this.block.getRelative(blockFace);
+
+            while (!remainingFaces.isEmpty() && !this.isValidBlock(possibleRelative)) {
+                remainingFaces.remove(blockFace);
+
+                blockFace = this.getRandomFacing();
+                possibleRelative = this.block.getRelative(blockFace);
+            }
+
+            if (possibleRelative.getType() != Material.AIR) return; // if we get to here, no available spots were found
+
+            this.block.setType(this.toAttachedMaterial(this.blockMaterial));
+
+            final Directional directional = (Directional) this.block.getBlockData();
+            directional.setFacing(blockFace);
+            this.block.setBlockData(directional);
+
+
+            this.relative = possibleRelative;
+            this.relative.setType(this.blockMaterial);
+
+            return;
+        }
+
+        ageable.setAge(ageable.getAge() + 1);
+        this.block.setBlockData(ageable);
+    }
+
+    @Override
+    public boolean canGrow() {
+        if (this.relative != null) return false;
+
+        final Ageable ageable = (Ageable) this.block.getBlockData();
+        return ageable.getAge() <= ageable.getMaximumAge();
+    }
+
+    @Override
+    public @NotNull CropData getCropData() {
+        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.toBaseMaterial(this.block.getType()));
+    }
+
+    @Override
+    public boolean isValid() {
+        return !this.broken;
+    }
+
+    @Override
+    public boolean isPartOf(@NotNull Block block) {
+        return block.equals(this.block) || block.equals(this.relative);
+    }
+
+    private Material toBaseMaterial(Material material) {
+        return switch (material) {
+            case PUMPKIN_STEM, ATTACHED_PUMPKIN_STEM -> Material.PUMPKIN;
+            case MELON_STEM, ATTACHED_MELON_STEM -> Material.MELON;
+            default -> throw new IllegalStateException("Unexpected value: " + material);
+        };
+    }
+
+    private Material toAttachedMaterial(Material material) {
+        return switch (material) {
+            case PUMPKIN -> Material.ATTACHED_PUMPKIN_STEM;
+            case MELON -> Material.ATTACHED_MELON_STEM;
+            default -> throw new IllegalStateException("Unexpected value: " + material);
+        };
+    }
+
+    private BlockFace getRandomFacing() {
+        final int index = ThreadLocalRandom.current().nextInt(BLOCK_FACES.length);
+        return BLOCK_FACES[index];
+    }
+
+    private boolean isValidBlock(Block block) {
+        final Material relative = block.getRelative(BlockFace.DOWN).getType();
+        return block.getType() == Material.AIR && relative.isSolid();
+    }
+}

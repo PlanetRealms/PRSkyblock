@@ -4,17 +4,21 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.crops.data.CropData;
 import gg.mylittleplanet.skyblock.planet.crops.impl.AgeableCrop;
 import gg.mylittleplanet.skyblock.planet.crops.impl.BambooCrop;
+import gg.mylittleplanet.skyblock.planet.crops.impl.DirectionalCrop;
 import gg.mylittleplanet.skyblock.planet.crops.impl.VerticalCrop;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 @Getter
+@Setter
 public abstract class PlanetCropInstance {
     protected final @NotNull PlanetInstance planetInstance;
     protected final @NotNull PlanetCrop planetCrop;
     private final @NotNull Location location;
+    private double growthMultiplier;
 
     public PlanetCropInstance(@NotNull PlanetInstance planetInstance,
                               @NotNull PlanetCrop planetCrop) {
@@ -28,6 +32,7 @@ public abstract class PlanetCropInstance {
             case AGEABLE -> new AgeableCrop(planetInstance, planetCrop);
             case BAMBOO -> new BambooCrop(planetInstance, planetCrop);
             case VERTICAL -> new VerticalCrop(planetInstance, planetCrop);
+            case DIRECTIONAL -> new DirectionalCrop(planetInstance, planetCrop);
         };
     }
 
