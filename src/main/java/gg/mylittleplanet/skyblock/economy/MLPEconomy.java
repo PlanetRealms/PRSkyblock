@@ -227,7 +227,7 @@ public class MLPEconomy implements Economy {
             );
 
         final EconomyContext context = new EconomyContext(EconomyAction.VAULT_CHANGE);
-        if (economyType.setBalance(accountID, context, balance - amount.longValue()))
+        if (economyType.withdraw(accountID, context, amount.longValue()))
             return new EconomyResponse(
                     amount,
                     BigDecimal.valueOf(balance - amount.longValue()),
@@ -261,7 +261,7 @@ public class MLPEconomy implements Economy {
         final long balance = economyType.getBalance(accountID);
 
         final EconomyContext context = new EconomyContext(EconomyAction.VAULT_CHANGE);
-        if (economyType.setBalance(accountID, context, balance + amount.longValue()))
+        if (economyType.deposit(accountID, context, amount.longValue()))
             return new EconomyResponse(
                     amount,
                     BigDecimal.valueOf(balance + amount.longValue()),

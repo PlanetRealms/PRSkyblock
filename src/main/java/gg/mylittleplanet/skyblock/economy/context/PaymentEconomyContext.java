@@ -7,8 +7,8 @@ import java.util.UUID;
 
 @Getter
 public class PaymentEconomyContext extends EconomyContext {
-
     private final @NotNull UUID sourceId;
+
     public PaymentEconomyContext(@NotNull UUID sourceId) {
         super(EconomyAction.PAYMENT);
         this.sourceId = sourceId;
