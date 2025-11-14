@@ -66,24 +66,30 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                             toKick.addAll(planetMembers);
                                         toKick.add(targetId);
 
-                                        if (!this.hasEnoughPlayersToProxyKick(toKick)) {
+                                        if (!this.hasEnoughPlayersToProxyKick()) {
                                             sender.sendMessage(ColorUtils.color(
-                                                    "<red>Not enough players online to proxy kick the target player and all planet members!"
+                                                    "<red>No players online on this server to perform the kick operation!"
                                             ));
                                             return;
                                         }
 
-                                        final List<UUID> kicked = new ArrayList<>();
-                                        if (!this.playerKicked(sender, targetId, targetName, kicked)) return;
-                                        kicked.add(targetId);
+                                        // Identify who will be our proxy (last person if they're in kick list)
+                                        final Player finalProxy = this.selectProxy(toKick);
 
-                                        if (planetMembers != null) {
-                                            planetMembers.forEach(memberId -> {
-                                                final String memberName = playerManager.getPlayerNameByIdSafe(memberId);
-                                                if (this.playerKicked(sender, memberId, memberName, kicked))
-                                                    kicked.add(memberId);
-                                            });
+                                        // Kick everyone except the proxy first
+                                        for (UUID memberId : toKick) {
+                                            if (memberId.equals(finalProxy.getUniqueId()))
+                                                continue; // Skip the proxy for now
+
+                                            final String memberName = memberId.equals(targetId) ?
+                                                    targetName : playerManager.getPlayerNameByIdSafe(memberId);
+
+                                            this.playerKickedWithProxy(sender, memberId, memberName, finalProxy);
                                         }
+
+                                        // Finally kick the proxy if they're in the kick list
+                                        if (toKick.contains(finalProxy.getUniqueId()))
+                                            this.playerKickedWithProxy(sender, finalProxy.getUniqueId(), finalProxy.getName(), finalProxy);
 
                                         taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
                                             final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
@@ -121,9 +127,10 @@ public class AdminPurgeCommand extends UsageCommandTree {
 
                                             try {
                                                 slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
-                                            } catch (IOException | UnknownWorldException e) {
+                                            } catch (IOException e) {
                                                 sender.sendMessage(ColorUtils.color("<red>Failed to purge planet world from the database!"));
-                                                e.printStackTrace();
+                                            } catch (UnknownWorldException e) {
+                                                sender.sendMessage(ColorUtils.color("<red>Planet world was not found in the database, it may have already been deleted or never existed."));
                                             }
 
                                             sender.sendMessage(ColorUtils.color("<green>Successfully purged planet world and data and player data for " + targetName + "(" + targetId + ") !"));
@@ -133,17 +140,15 @@ public class AdminPurgeCommand extends UsageCommandTree {
                 );
     }
 
-    private boolean playerKicked(CommandSender sender, UUID targetId, String targetName, List<UUID> alreadyKicked) {
+    private boolean playerKickedWithProxy(CommandSender sender,
+                                          UUID targetId,
+                                          String targetName,
+                                          Player proxy) {
         if (!playerManager.isOnline(targetId)) return true;
-
-        final Player proxy = Bukkit.getOnlinePlayers().stream()
-                .filter(p -> !alreadyKicked.contains(p.getUniqueId()))
-                .findFirst()
-                .orElse(null);
 
         if (proxy == null) {
             sender.sendMessage(ColorUtils.color(
-                    "<red>Need at least one other player online on this server (not already used) to send the data purge request!"
+                    "<red>No proxy player available to send the kick request!"
             ));
             return false;
         }
@@ -153,14 +158,31 @@ public class AdminPurgeCommand extends UsageCommandTree {
                 targetName,
                 ColorUtils.color("<red>Your data has been purged")
         );
+
         return true;
     }
 
-    // FIXME this needs to improve! Because one player can kick all and then himself just fine,
-    //  we just need to make sure he gets kicked last
-    private boolean hasEnoughPlayersToProxyKick(List<UUID> toKick) {
+    private boolean hasEnoughPlayersToProxyKick() {
+        // We just need at least one online player on this server
+        // Even if they're in the kick list, they can kick others first
+        return !Bukkit.getOnlinePlayers().isEmpty();
+    }
+
+    private Player selectProxy(List<UUID> toKick) {
+        // First try to find a player who doesn't need to be kicked at all
+        final Player idealProxy = Bukkit.getOnlinePlayers().stream()
+                .filter(p -> !toKick.contains(p.getUniqueId()))
+                .findFirst()
+                .orElse(null);
+
+        if (idealProxy != null)
+            return idealProxy;
+
+        // If no ideal proxy, use someone who needs to be kicked
+        // They will kick others first, then get kicked themselves
         return Bukkit.getOnlinePlayers().stream()
-                .anyMatch(p -> !toKick.contains(p.getUniqueId()));
+                .findFirst()
+                .orElse(null);
     }
 
     private void purgeHuskSyncData(String playerName, UUID playerId) {
