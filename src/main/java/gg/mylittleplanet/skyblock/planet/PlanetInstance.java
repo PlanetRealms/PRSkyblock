@@ -312,10 +312,12 @@ public class PlanetInstance {
         this.activeSpawners.add(instance);
     }
 
-    public void activateCrop(@NotNull PlanetCrop crop) {
+    public @NotNull PlanetCropInstance activateCrop(@NotNull PlanetCrop crop) {
         final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
         instance.initialize();
         this.activeCrops.add(instance);
+
+        return instance;
     }
 
     public void addNewPetEgg(@NotNull PetEgg petEgg) {
@@ -341,11 +343,13 @@ public class PlanetInstance {
         planetData.getSpawners().add(planetSpawner);
     }
 
-    public void addNewCrop(@NotNull PlanetCrop crop) {
-        this.activateCrop(crop);
+    public @NotNull PlanetCropInstance addNewCrop(@NotNull PlanetCrop crop) {
+        final PlanetCropInstance instance = this.activateCrop(crop);
 
         final PlanetData planetData = this.getPlanetData();
         planetData.getCrops().add(crop);
+
+        return instance;
     }
 
     public void addPlayerOwnedBlock(@NotNull Block block) {

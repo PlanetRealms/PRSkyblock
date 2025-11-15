@@ -53,8 +53,9 @@ public class PlanetCropsGrowthTask extends AbstractTask {
                 if (!entry.canGrow()) continue;
 
                 final CropData cropData = entry.getCropData();
+                final double cropGrowthMultiplier = entry.getGrowthMultiplier();
                 final float chance = cropData.growthChance() / 100;
-                final double finalChance = chance * (growthMultiplier + 1);
+                final double finalChance = chance * (growthMultiplier + 1) * (cropGrowthMultiplier + 1);
 
                 if (Math.random() <= finalChance && new PlanetCropGrowEvent(planetInstance, entry).callEvent())
                     instances.add(entry);
