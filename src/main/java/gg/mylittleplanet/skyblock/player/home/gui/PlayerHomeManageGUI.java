@@ -100,8 +100,8 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
 
         final GUIConfig.GUIButton button = this.config.getItems().get("pick-icon");
         this.pane.addItem(new GuiItem(button.itemBuilder().clone()
-                .setMaterial(this.home.getIconMaterial().name())
                 .builder()
+                .material(this.home.getIconMaterial())
                 .hideFlags()
                 .build(), event -> {
             final HumanEntity clicker = event.getWhoClicked();
