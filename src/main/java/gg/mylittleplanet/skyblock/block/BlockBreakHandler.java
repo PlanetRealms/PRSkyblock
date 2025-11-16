@@ -49,6 +49,7 @@ public class BlockBreakHandler {
     private static final PlanetManager PLANET_WORLD_MANAGER = INSTANCE.getPlanetManager();
 
     // FIXME doesn't work correctly with crops (bamboo, sugar cane, cactus)
+    //      what doesn't it work with exactly? Ugh, Thomas you lazy f...
     public static void handleBlockBreak(@NotNull BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
