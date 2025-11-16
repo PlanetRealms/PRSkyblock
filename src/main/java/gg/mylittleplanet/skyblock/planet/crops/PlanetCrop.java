@@ -14,7 +14,7 @@ import java.util.Objects;
 @Setter
 public class PlanetCrop {
     private @NotNull LocationData locationData;
-    private @NotNull PlanetCropType cropType;
+    private @NotNull CropType cropType;
 
     @Override
     public boolean equals(Object object) {

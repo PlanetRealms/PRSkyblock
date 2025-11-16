@@ -8,6 +8,8 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class AgeableCrop extends PlanetCropInstance {
     private final @NotNull Ageable ageable;
     private boolean broken;
@@ -28,8 +30,9 @@ public class AgeableCrop extends PlanetCropInstance {
     }
 
     @Override
-    public void onBreak(@NotNull Block block) {
+    public @NotNull List<@NotNull Block> onBreak(@NotNull Block block) {
         this.broken = true;
+        return List.of(this.baseBlock);
     }
 
     @Override

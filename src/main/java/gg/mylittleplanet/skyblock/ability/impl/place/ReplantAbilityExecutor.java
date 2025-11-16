@@ -34,6 +34,7 @@ public class ReplantAbilityExecutor extends AbilityExecutor<ReplantAbility, Repl
 
         INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 3L, ctx -> {
             block.setType(blockMaterial);
+            planetInstance.addPlayerOwnedBlock(block);
             planetInstance.addNewCrop(block);
         }));
         return true;

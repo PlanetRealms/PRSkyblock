@@ -11,6 +11,8 @@ import lombok.Setter;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 @Getter
 @Setter
 public abstract class PlanetCropInstance {
@@ -36,7 +38,13 @@ public abstract class PlanetCropInstance {
     }
 
     public abstract void initialize();
-    public abstract void onBreak(@NotNull Block block);
+    /**
+     * Handles the breaking of a block that is part of this crop.
+     *
+     * @param block The block that was broken.
+     * @return A list of blocks that were affected by the break action.
+     */
+    public abstract @NotNull List<@NotNull Block> onBreak(@NotNull Block block);
     public abstract void grow();
     public abstract boolean canGrow();
     public abstract @NotNull CropData getCropData();

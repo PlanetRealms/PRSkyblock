@@ -15,7 +15,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
-import gg.mylittleplanet.skyblock.planet.crops.PlanetCropType;
+import gg.mylittleplanet.skyblock.planet.crops.CropType;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
@@ -347,7 +347,7 @@ public class PlanetInstance {
     }
 
     public @NotNull PlanetCropInstance addNewCrop(@NotNull Block block) {
-        final PlanetCropType type = PlanetCropType.fromBlock(block);
+        final CropType type = CropType.fromBlock(block);
         final LocationData locationData = LocationData.fromBukkitLocation(block.getLocation());
         final PlanetCrop crop = new PlanetCrop(locationData, type);
 

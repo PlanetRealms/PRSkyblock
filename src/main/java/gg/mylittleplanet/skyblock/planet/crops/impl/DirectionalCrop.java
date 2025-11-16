@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
@@ -36,13 +37,15 @@ public class DirectionalCrop extends PlanetCropInstance {
     }
 
     @Override
-    public void onBreak(@NotNull Block block) {
+    public @NotNull List<@NotNull Block> onBreak(@NotNull Block block) {
         if (this.relative != null && this.relative.equals(block)) {
             this.relative = null;
-            return;
+            return List.of(block);
         }
 
         this.broken = true;
+
+        return List.of(this.baseBlock);
     }
 
     @Override

@@ -10,7 +10,9 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Bamboo;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class BambooCrop extends PlanetCropInstance {
@@ -33,14 +35,21 @@ public class BambooCrop extends PlanetCropInstance {
     }
 
     @Override
-    public void onBreak(@NotNull Block block) {
+    public @NotNull List<@NotNull Block> onBreak(@NotNull Block block) {
         this.blocks.remove(block);
 
+        final List<Block> removedBlocks = new ArrayList<>();
+        removedBlocks.add(block);
+
         Block nextBlock = block.getRelative(BlockFace.UP);
+        removedBlocks.add(nextBlock);
         while (nextBlock.getType() == Material.BAMBOO || nextBlock.getType() == Material.BAMBOO_SAPLING) {
             this.blocks.remove(nextBlock);
             nextBlock = nextBlock.getRelative(BlockFace.UP);
+            removedBlocks.add(nextBlock);
         }
+
+        return removedBlocks;
     }
 
     @Override
