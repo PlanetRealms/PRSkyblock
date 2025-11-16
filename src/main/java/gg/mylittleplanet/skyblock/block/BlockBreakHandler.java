@@ -170,12 +170,12 @@ public class BlockBreakHandler {
                     if (multiMineBlocks.containsKey(block)) {
                         // need to do the durability adjustment ourselves as we already broke the original block
                         // so the durability reduction won't happen automatically for the first (original) block
-                        // FIXME causes issues when planting seeds (adds damage to the stack!)
-                        //  maybe first we can check if previously the tool was damaged and damage it only in that case?
-                        tool.editMeta(meta -> {
-                            if (meta instanceof Damageable damageable)
-                                damageable.setDamage(damageable.getDamage() + 1);
-                        });
+                        if (tool.getType().getMaxDurability() > 0) {
+                            tool.editMeta(meta -> {
+                                if (meta instanceof Damageable damageable)
+                                    damageable.setDamage(damageable.getDamage() + 1);
+                            });
+                        }
                     }
 
                     for (int i = 0; i < additionalBreaks; i++) {
