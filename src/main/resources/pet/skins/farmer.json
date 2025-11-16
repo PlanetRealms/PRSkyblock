@@ -170,6 +170,10 @@
           "type": "CANCEL_DAMAGE",
           "chance": 100,
           "damageCause": "FALL"
+        },
+        {
+          "type": "REPLANT",
+          "chance": 100
         }
       ]
     },

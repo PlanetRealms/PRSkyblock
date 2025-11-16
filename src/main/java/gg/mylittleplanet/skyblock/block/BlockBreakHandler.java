@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
@@ -204,6 +205,13 @@ public class BlockBreakHandler {
                             block.getWorld().dropItemNaturally(block.getLocation(), drop)
                     );
                 }
+            }
+
+            if (isCrop) {
+
+                final var placeContext = new ReplantAbilityExecutionContext(mlpPlayer, block);
+                final var placeRan = !REGISTRY.REPLANT.handle(new PetAbilityExecution(placeContext, petInstance)).isEmpty();
+                System.out.println("PLACE RAN = " + placeRan);
             }
         }
 

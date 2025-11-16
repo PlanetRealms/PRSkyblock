@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 
 public class DirectionalCrop extends PlanetCropInstance {
     private static final BlockFace[] BLOCK_FACES = { BlockFace.EAST, BlockFace.WEST, BlockFace.NORTH, BlockFace.SOUTH };
-    private final @NotNull Block block;
     private final @NotNull Material blockMaterial;
     private @Nullable Block relative;
     private boolean broken;
@@ -27,14 +26,13 @@ public class DirectionalCrop extends PlanetCropInstance {
     public DirectionalCrop(@NotNull PlanetInstance planetInstance,
                            @NotNull PlanetCrop planetCrop) {
         super(planetInstance, planetCrop);
-        this.block = planetCrop.getLocationData().toBukkitLocation().getBlock();
-        this.blockMaterial = this.toBaseMaterial(this.block.getType());
+        this.blockMaterial = this.toBaseMaterial(this.baseBlock.getType());
     }
 
     @Override
     public void initialize() {
-        if (this.block.getBlockData() instanceof Directional directional)
-            this.relative = this.block.getRelative(directional.getFacing());
+        if (this.baseBlock.getBlockData() instanceof Directional directional)
+            this.relative = this.baseBlock.getRelative(directional.getFacing());
     }
 
     @Override
@@ -49,27 +47,27 @@ public class DirectionalCrop extends PlanetCropInstance {
 
     @Override
     public void grow() {
-        final Ageable ageable = (Ageable) this.block.getBlockData();
+        final Ageable ageable = (Ageable) this.baseBlock.getBlockData();
         if (ageable.getAge() == ageable.getMaximumAge()) {
             final Set<BlockFace> remainingFaces = Arrays.stream(BLOCK_FACES).collect(Collectors.toSet());
 
             BlockFace blockFace = this.getRandomFacing();
-            Block possibleRelative = this.block.getRelative(blockFace);
+            Block possibleRelative = this.baseBlock.getRelative(blockFace);
 
             while (!remainingFaces.isEmpty() && !this.isValidBlock(possibleRelative)) {
                 remainingFaces.remove(blockFace);
 
                 blockFace = this.getRandomFacing();
-                possibleRelative = this.block.getRelative(blockFace);
+                possibleRelative = this.baseBlock.getRelative(blockFace);
             }
 
             if (possibleRelative.getType() != Material.AIR) return; // if we get to here, no available spots were found
 
-            this.block.setType(this.toAttachedMaterial(this.blockMaterial));
+            this.baseBlock.setType(this.toAttachedMaterial(this.blockMaterial));
 
-            final Directional directional = (Directional) this.block.getBlockData();
+            final Directional directional = (Directional) this.baseBlock.getBlockData();
             directional.setFacing(blockFace);
-            this.block.setBlockData(directional);
+            this.baseBlock.setBlockData(directional);
 
 
             this.relative = possibleRelative;
@@ -79,20 +77,20 @@ public class DirectionalCrop extends PlanetCropInstance {
         }
 
         ageable.setAge(ageable.getAge() + 1);
-        this.block.setBlockData(ageable);
+        this.baseBlock.setBlockData(ageable);
     }
 
     @Override
     public boolean canGrow() {
         if (this.relative != null) return false;
 
-        final Ageable ageable = (Ageable) this.block.getBlockData();
+        final Ageable ageable = (Ageable) this.baseBlock.getBlockData();
         return ageable.getAge() <= ageable.getMaximumAge();
     }
 
     @Override
     public @NotNull CropData getCropData() {
-        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.toBaseMaterial(this.block.getType()));
+        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.toBaseMaterial(this.baseBlock.getType()));
     }
 
     @Override
@@ -102,7 +100,7 @@ public class DirectionalCrop extends PlanetCropInstance {
 
     @Override
     public boolean isPartOf(@NotNull Block block) {
-        return block.equals(this.block) || block.equals(this.relative);
+        return block.equals(this.baseBlock) || block.equals(this.relative);
     }
 
     private Material toBaseMaterial(Material material) {

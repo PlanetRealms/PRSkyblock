@@ -14,13 +14,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class BambooCrop extends PlanetCropInstance {
-    private final @NotNull Block baseBlock;
     private final @NotNull Set<@NotNull Block> blocks = new HashSet<>();
 
     public BambooCrop(@NotNull PlanetInstance planetInstance,
                       @NotNull PlanetCrop planetCrop) {
         super(planetInstance, planetCrop);
-        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
     }
 
     @Override

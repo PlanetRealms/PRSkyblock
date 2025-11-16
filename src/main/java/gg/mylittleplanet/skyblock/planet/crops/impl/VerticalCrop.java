@@ -13,14 +13,12 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class VerticalCrop extends PlanetCropInstance {
-    private final @NotNull Block baseBlock;
     private final @NotNull Material originalMaterial;
     private final @NotNull Set<@NotNull Block> blocks = new HashSet<>();
 
     public VerticalCrop(@NotNull PlanetInstance planetInstance,
                         @NotNull PlanetCrop planetCrop) {
         super(planetInstance, planetCrop);
-        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
         this.originalMaterial = this.baseBlock.getType();
     }
 

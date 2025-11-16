@@ -8,7 +8,6 @@ import gg.mylittleplanet.skyblock.planet.crops.impl.DirectionalCrop;
 import gg.mylittleplanet.skyblock.planet.crops.impl.VerticalCrop;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,14 +16,14 @@ import org.jetbrains.annotations.NotNull;
 public abstract class PlanetCropInstance {
     protected final @NotNull PlanetInstance planetInstance;
     protected final @NotNull PlanetCrop planetCrop;
-    private final @NotNull Location location;
+    protected final @NotNull Block baseBlock;
     private double growthMultiplier;
 
     public PlanetCropInstance(@NotNull PlanetInstance planetInstance,
                               @NotNull PlanetCrop planetCrop) {
         this.planetInstance = planetInstance;
         this.planetCrop = planetCrop;
-        this.location = planetCrop.getLocationData().toBukkitLocation();
+        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
     }
 
     public static @NotNull PlanetCropInstance newInstance(@NotNull PlanetInstance planetInstance, @NotNull PlanetCrop planetCrop) {
@@ -51,5 +50,9 @@ public abstract class PlanetCropInstance {
     public void remove() {
         this.save();
         this.planetInstance.getPlanetData().getCrops().remove(this.planetCrop);
+    }
+
+    public boolean isBaseBlock(@NotNull Block block) {
+        return this.baseBlock.equals(block);
     }
 }

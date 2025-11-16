@@ -22,8 +22,8 @@ public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecu
 
     @Unmodifiable
     public @NotNull List<@NotNull T> handle(@NotNull E execution) {
-        final var list = this.getFilteredAbilities(execution);
-        list.forEach(ability -> handler.apply(ability, (C) execution.getContext()));
+        final var list = new ArrayList<>(this.getFilteredAbilities(execution));
+        list.removeIf(ability -> !handler.apply(ability, (C) execution.getContext()));
         if (handler.isApplyOnEquip())
             appliedAbilities.put(execution, list);
 
