@@ -93,7 +93,7 @@ public class PlayerHomesGUI extends ConfigChestGUI {
                         Placeholder.parsed("home_name", home.getName())
                 )
                 .builder()
-                .material(home.getIconMaterial())
+                .material(home.getIcon())
                 .hideFlags()
                 .build(),
                 event -> {

@@ -62,7 +62,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 )
                 .builder()
-                .material(vault.getIconMaterial())
+                .material(vault.getIcon())
                 .hideFlags()
                 .build(),
                 event -> {

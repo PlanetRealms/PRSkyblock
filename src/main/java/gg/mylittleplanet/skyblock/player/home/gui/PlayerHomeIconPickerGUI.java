@@ -58,7 +58,7 @@ public class PlayerHomeIconPickerGUI extends ChestGui {
                     event.setCancelled(true);
 
                     final HumanEntity viewer = event.getWhoClicked();
-                    home.setIconMaterial(configBuilder.builder().getMaterial());
+                    home.setIcon(configBuilder.builder().getMaterial());
 
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                             new PlayerHomesGUI(player, viewer).show(viewer)

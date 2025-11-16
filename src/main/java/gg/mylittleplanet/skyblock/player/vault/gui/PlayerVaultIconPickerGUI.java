@@ -58,7 +58,7 @@ public class PlayerVaultIconPickerGUI extends ChestGui {
                     event.setCancelled(true);
 
                     final HumanEntity viewer = event.getWhoClicked();
-                    vault.setIconMaterial(configBuilder.builder().getMaterial());
+                    vault.setIcon(configBuilder.builder().getMaterial());
 
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                             new PlayerVaultListGUI(player).show(viewer)

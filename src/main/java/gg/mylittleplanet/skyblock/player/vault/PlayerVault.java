@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.vault;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.skyblock.player.vault.config.PlayerVaultConfig;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,6 +16,5 @@ import java.util.HashMap;
 @NoArgsConstructor
 public class PlayerVault {
     private HashMap<Integer, ItemStack> contents = new HashMap<>();
-    // FIXME add default to config
-    private Material iconMaterial = Material.ENDER_CHEST;
+    private Material icon = PlayerVaultConfig.IconPickerGUI.ICONS.get().getFirst().builder().getMaterial();
 }

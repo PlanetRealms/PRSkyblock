@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
-import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -95,8 +94,7 @@ public class SetHomeCommand extends UsageCommandTree {
                         final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
                         final PlayerHome home = new PlayerHome(
                                 homeName,
-                                planetHome,
-                                PlayerHomeConfig.IconPickerGUI.ICONS.get().getFirst().builder().getMaterial()
+                                planetHome
                         );
 
                         player.addHome(home);
