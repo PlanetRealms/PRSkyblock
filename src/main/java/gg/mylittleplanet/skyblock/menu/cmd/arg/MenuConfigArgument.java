@@ -4,6 +4,7 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfig;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,7 +22,7 @@ public class MenuConfigArgument extends CustomArgument<MenuConfig, String> {
             return menuConfigManager.getOrThrow(
                     menuName,
                     () -> CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                            "<red>Invalid menu specified: <menu>",
+                            MLPMessages.MENU_NAME_INVALID.get(),
                             Placeholder.parsed("menu", menuName)
                     ))
             );
