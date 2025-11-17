@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbility
 import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
+import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbility;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
@@ -106,6 +107,13 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
                 yield new CancelDamageAbility(chance, damageCause);
             }
             case "REPLANT" -> new ReplantAbility(chance);
+            case "HOLD" -> {
+                final List<Material> items = ctx.deserialize(jsonObject.get("items"), new TypeToken<List<Material>>() {
+                }.getType());
+                final List<Ability> abilities = ctx.deserialize(jsonObject.get("abilities"), new TypeToken<List<Ability>>() {
+                }.getType());
+                yield new HoldAbility(chance, items, abilities);
+            }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }

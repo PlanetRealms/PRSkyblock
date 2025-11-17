@@ -17,31 +17,37 @@ import java.util.stream.Collectors;
  */
 @RequiredArgsConstructor
 public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecutionContext<T>, E extends AbilityExecution> {
-    protected final @NotNull AbilityExecutor<T, C> handler;
+    protected final @NotNull AbilityExecutor<T, C> executor;
     protected final @NotNull Map<@NotNull E, @NotNull List<@NotNull T>> appliedAbilities = new HashMap<>();
 
     @Unmodifiable
     public @NotNull List<@NotNull T> handle(@NotNull E execution) {
         final var list = new ArrayList<>(this.getFilteredAbilities(execution));
-        list.removeIf(ability -> !handler.apply(ability, (C) execution.getContext()));
-        if (handler.isApplyOnEquip())
+        list.removeIf(ability -> !executor.apply(ability, (C) execution.getContext()));
+        if (executor.isApplyOnEquip())
             appliedAbilities.put(execution, list);
 
         return List.copyOf(list);
     }
 
     public void unHandleAll(@NotNull E execution, @NotNull List<@NotNull T> abilities) {
-        abilities.forEach(ability -> handler.unApply(ability, (C) execution.getContext()));
+        abilities.forEach(ability -> executor.unApply(ability, (C) execution.getContext()));
         appliedAbilities.remove(execution);
     }
 
-    protected abstract @NotNull List<T> getAbilitiesToExecute(@NotNull E execution);
+    protected abstract @NotNull List<@NotNull Ability> getAbilitiesToExecute(@NotNull E execution);
 
-    protected @NotNull List<T> getFilteredAbilities(@NotNull E execution) {
-        final List<T> abilities = this.getAbilitiesToExecute(execution);
+    protected @NotNull List<@NotNull T> getFilteredAbilities(@NotNull E execution) {
+        final List<T> abilities = this.getAbilitiesToExecute(execution)
+                .stream()
+                .filter(ability -> execution.getContext().getAbilityClass().isAssignableFrom(ability.getClass()))
+                .map(ability -> (T) ability)
+                .filter(ability -> executor.isCorrectType((C) execution.getContext(), ability))
+                .filter(Ability::shouldActivate)
+                .toList();
 
         // If handler isn't comparable, return all abilities as-is
-        if (!handler.isComparable()) return abilities;
+        if (!executor.isComparable()) return abilities;
 
         // Create a custom grouping collector that groups by similarity
         return abilities.stream()
@@ -55,7 +61,7 @@ public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecu
                 ))
                 .values().stream()
                 .map(group -> group.stream()
-                        .max((a, b) -> handler.compare((C) execution.getContext(), a, b))
+                        .max((a, b) -> executor.compare((C) execution.getContext(), a, b))
                         .orElseThrow()
                 )
                 .collect(Collectors.toList());

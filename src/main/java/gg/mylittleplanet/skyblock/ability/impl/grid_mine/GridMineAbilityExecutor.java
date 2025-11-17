@@ -17,12 +17,8 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
     public boolean apply(@NotNull GridMineAbility ability, @NotNull GridMineAbilityExecutionContext context) {
         final Block originBlock = context.getBlock();
 
-        System.out.println("APPLY GRID MINE = " + ability.getMode());
-
-        if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(originBlock.getType())) {
-            System.out.println("IS NOT WHITELISTED ORIGINAL: " + originBlock.getType());
+        if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(originBlock.getType()))
             return false;
-        }
 
         final var mode = ability.getMode();
 
@@ -120,10 +116,8 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
 
                     if (block.isEmpty() || block.isLiquid()) continue;
 
-                    if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(blockType)) {
-                        System.out.println("IS NOT WHITELISTED: " + blockType);
+                    if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(blockType))
                         continue;
-                    }
 
                     System.out.println("MODE = " + mode);
                     if (!NMSBlock.isCorrectTool(block, tool) &&
