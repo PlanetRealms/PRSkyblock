@@ -45,20 +45,26 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         this.planetId = planetId;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
 
+        final RemotePlanetData data = this.getPlanetData();
+        final PlanetPoints points = data.getPoints();
+        final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchases();
+
+        this.addResolver(Placeholder.parsed("points", (int)points.getTotalPoints() + ""));
+        this.addResolver(Placeholder.parsed("bonus", (int)points.getBonusPoints() + ""));
+        this.addResolver(Placeholder.parsed("remaining_bonus", String.valueOf(purchaseConfig.maxPlanetPoints() - data.getPurchasedPointsToday())));
+        this.addResolver(Placeholder.parsed("reset_time", TimeUtils.formatTime(Math.max(0, data.getPurchasePointTimestamp() - System.currentTimeMillis()) / 1000L)));
+        this.addResolver(Placeholder.parsed("price", purchaseConfig.planetPointPrice() + ""));
+
         this.initialize();
     }
 
     @Override
     protected void fill() {
         final RemotePlanetData data = this.getPlanetData();
-        final PlanetPoints points = data.getPoints();
 
         this.setButton(this.pane,
                 "points",
-                new TagResolver[] {
-                        Placeholder.parsed("points", (int)points.getTotalPoints() + ""),
-                        Placeholder.parsed("bonus", (int)points.getBonusPoints() + "")
-                },
+                new TagResolver[0],
                 event -> {}
         );
 
@@ -66,10 +72,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         if (System.currentTimeMillis() < data.getPurchasePointTimestamp()) {
             this.setButton(this.pane,
                     "cooldown",
-                    new TagResolver[]{
-                            Placeholder.parsed("points", String.valueOf(purchaseConfig.maxPlanetPoints() - data.getPurchasedPointsToday())),
-                            Placeholder.parsed("reset", TimeUtils.formatTime((data.getPurchasePointTimestamp() - System.currentTimeMillis()) / 1000L))
-                    },
+                    new TagResolver[0],
                     event -> {}
             );
         }
@@ -78,14 +81,12 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         final long price = purchaseConfig.planetPointPrice();
         this.setButton(this.pane,
                 "buy",
-                new TagResolver[] {
-                        Placeholder.parsed("price", price + "")
-                },
+                new TagResolver[0],
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
                     INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
                     if (this.getPlanetData().getPurchasedPointsToday() >= purchaseConfig.maxPlanetPoints()) {
-                        player.sendMessage(ColorUtils.color(MLPMessages.MAX_POINTS_PURCHASE_REACHED.get()));
+                        player.sendMessage(ColorUtils.color(MLPMessages.MAX_POINTS_PURCHASE_REACHED.get(), this.getResolvers().toArray(new TagResolver[0])));
                         return;
                     }
 
@@ -106,6 +107,10 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         Placeholder.parsed("input", amountStr)
                                 ));
                                 sounds.get("not-valid-number").play(player);
+                            })
+                            .onCancel(() -> {
+                                player.sendMessage(ColorUtils.color(MLPMessages.POINT_PURCHASE_CANCELLED.get()));
+                                this.sounds.get("planet-points-purchase-cancelled").play(player);
                             })
                             .onSuccess(amount ->
                                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {

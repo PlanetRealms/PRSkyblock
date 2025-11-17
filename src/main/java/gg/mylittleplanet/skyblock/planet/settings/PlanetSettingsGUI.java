@@ -50,6 +50,9 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
 
         this.addPane(settingsPane);
 
+        final String ownerName = this.playerManager.getPlayerNameByIdSafe(planetId);
+        this.addResolver(Placeholder.parsed("planet_owner", ownerName));
+
         this.initialize();
     }
 
@@ -102,12 +105,10 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                     planetInstance.getPlanetData().getSettings().setNextValueAndCallEvent(planetInstance, settingImpl, setting);
                 } else setting.setNextValue();
 
-                final String ownerName = playerManager.getPlayerNameByIdSafe(planetId);
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_SETTING_CHANGED.get(),
                         Placeholder.parsed("setting", settingImpl.name()),
-                        Placeholder.parsed("value", setting.getStringRepresentation()),
-                        Placeholder.parsed("planet_owner", ownerName)
+                        Placeholder.parsed("value", setting.getStringRepresentation())
                 ));
                 final ConfigSound sound = state.clickSound();
                 sound.play(clicker);

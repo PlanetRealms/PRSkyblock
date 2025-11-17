@@ -37,7 +37,7 @@ public class PlanetHistoryGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSeasonButton(int season, @NotNull SeasonalPlanetData data) {
-        return new GuiItem(this.config.getItems().get("season")
+        return new GuiItem(this.items.get("season")
                 .itemBuilder()
                 .clone()
                 .setTagResolvers(

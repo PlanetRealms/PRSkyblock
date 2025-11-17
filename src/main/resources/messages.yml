@@ -316,3 +316,5 @@ bids-not-active: "<red>Bids currently not active. Please try again later."
 enter-a-bid-increment: "<yellow>Please enter a bid increment. Your current planet bid is $<current_bid>, and the top bid is $<top_bid>."
 not-enough-money-to-bid: "<red>Not enough money to bid. You have $<player_balance>."
 bid-cancelled: "<yellow>Bid cancelled."
+
+point-purchase-cancelled: "<red>Point purchase cancelled."

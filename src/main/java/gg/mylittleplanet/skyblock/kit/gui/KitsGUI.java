@@ -98,7 +98,7 @@ public class KitsGUI extends ConfigChestGUI {
     }
 
     private GuiItem getLockedButton(KitConfig kit, PlayerRequirementContext requirementContext, List<ActionRequirement> failedRequirements) {
-        return new GuiItem(this.config.getItems().get("locked").itemBuilder().clone()
+        return new GuiItem(this.items.get("locked").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Stream.concat(
@@ -135,7 +135,7 @@ public class KitsGUI extends ConfigChestGUI {
     }
 
     private GuiItem getUnlockedButton(String kitId, KitConfig kit) {
-        return new GuiItem(this.config.getItems().get("unlocked").itemBuilder().clone()
+        return new GuiItem(this.items.get("unlocked").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName()))
@@ -190,7 +190,7 @@ public class KitsGUI extends ConfigChestGUI {
         final long lastUsed = player.getLastKitUsage().getOrDefault(kitId, 0L);
         final long timeLeft = (lastUsed + kit.getCooldownMillis() - System.currentTimeMillis());
 
-        return new GuiItem(this.config.getItems().get("on_cooldown").itemBuilder().clone()
+        return new GuiItem(this.items.get("on_cooldown").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName())),

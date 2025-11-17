@@ -45,17 +45,18 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
     private final @Nullable String searchTerm;
 
     public AuctionHistoryGUI(@NotNull MLPPlayer player, @Nullable String searchTerm) {
-        super("auction_history", Placeholder.parsed("search_term",
-                        searchTerm == null ?
-                                AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get() :
-                                searchTerm
-                )
-        );
+        super("auction_history");
         this.player = player;
         this.searchTerm = searchTerm;
 
         this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
         this.optionsPane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.addResolver(Placeholder.parsed("search_term",
+                searchTerm == null ?
+                        AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get() :
+                        searchTerm
+        ));
 
         this.initialize();
     }
@@ -94,11 +95,7 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 "filter",
-                new TagResolver[] {
-                        Placeholder.parsed("filter", this.searchTerm == null
-                                ? AuctionHouseConfig.NO_SEARCH_FILTER_PLACEHOLDER.get()
-                                : this.searchTerm)
-                },
+                new TagResolver[0],
                 event -> {
                     final Player clicker = (Player) event.getWhoClicked();
                     clicker.sendMessage(ColorUtils.color(MLPMessages.AUCTION_TYPE_FILTER.get()));

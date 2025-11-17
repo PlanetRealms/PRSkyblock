@@ -17,7 +17,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteServerUpdateDataEvent.class)
 public class RemoteServerUpdateDataListener implements EventSubscriber<RemoteServerUpdateDataEvent> {
-
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();

@@ -269,7 +269,7 @@ public final class MLPSkyblock extends JavaPlugin {
         Bukkit.getServicesManager().unregister(Economy.class, economy);
 
         this.tradeManager.shutdown();
-        planetManager.getValues().forEach(planetManager::shutdownPlanet);
+        this.planetManager.serverShutdown();
         this.saveData();
 
         playerManager.getValues().forEach(player -> {

@@ -14,7 +14,6 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
-import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkPostJoinEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -36,7 +35,6 @@ import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerJoin
 public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<ProxyPlayerNetworkPostJoinEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
@@ -95,7 +93,7 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
                     planetInstance.getOnlineMembers().add(playerId);
                 }
 
-                this.teleportToLastLoc(finalMlpPlayer, previousLocation);
+                teleportToLastLoc(finalMlpPlayer, previousLocation);
             });
         }
 
@@ -105,14 +103,14 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
         notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanet());
     }
 
-    private void teleportToLastLoc(MLPPlayer player, @Nullable LocationData lastLoc) {
+    public static void teleportToLastLoc(MLPPlayer player, @Nullable LocationData lastLoc) {
         final Player bukkitPlayer = player.getOnlinePlayer();
         if (lastLoc == null) {
             bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
             return;
         }
 
-        teleportManager.teleportSafely(bukkitPlayer, lastLoc, false)
+        INSTANCE.getPlayerTeleportManager().teleportSafely(bukkitPlayer, lastLoc, false)
                 .thenAccept(result -> {
                     if (!result)
                         bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());

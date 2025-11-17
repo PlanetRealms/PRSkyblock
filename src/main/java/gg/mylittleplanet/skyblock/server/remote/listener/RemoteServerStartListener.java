@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerUpdateDataEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import org.bukkit.Bukkit;
@@ -25,14 +26,14 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteServerStartEvent.class)
 public class RemoteServerStartListener implements EventSubscriber<RemoteServerStartEvent> {
-
+    private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
 
     @Override
     public void onEvent(@NotNull RemoteServerStartEvent event) {
-        INSTANCE.getRemoteServerManager().add(event.getInstanceId(), event.getRemoteServerData());
+        this.remoteServerManager.add(event.getInstanceId(), event.getRemoteServerData());
 
         final BiMap<UUID, RemotePlayerData> playerIdToNameMap = HashBiMap.create();
         Bukkit.getOnlinePlayers().forEach(player -> {

@@ -29,6 +29,9 @@ public class ConfirmSpawnerPickupGUI extends ConfigChestGUI {
         this.player = player;
         this.instance = instance;
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.addResolver(Placeholder.parsed("amount", this.instance.getPlanetSpawner().getStack() + ""));
+
         this.initialize();
     }
 
@@ -37,9 +40,7 @@ public class ConfirmSpawnerPickupGUI extends ConfigChestGUI {
         this.setButton(
                 this.staticPane,
                 "confirm",
-                new TagResolver[] {
-                        Placeholder.parsed("amount", this.instance.getPlanetSpawner().getStack() + "")
-                },
+                new TagResolver[0],
                 event -> {
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> this.player.closeInventory()));
                     if (!this.instance.getPlanetInstance().getActiveSpawners().contains(this.instance)) return; // failsafe when it already got removced

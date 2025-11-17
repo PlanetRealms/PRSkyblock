@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.item.worth;
 
-import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -34,9 +33,11 @@ public class SellGUI extends ConfigChestGUI {
     private List<ItemStack> itemsToSell = new ArrayList<>();
 
     public SellGUI() {
-        super("sell", Placeholder.parsed("total_worth", "0"));
+        super("sell");
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
         this.outlinePane.applyMask(this.mask);
+
+        this.addResolver(Placeholder.parsed("total_worth", "0"));
 
         this.initialize();
     }
@@ -107,12 +108,9 @@ public class SellGUI extends ConfigChestGUI {
             this.outlinePane.addItem(guiItem);
         }
 
-        this.setTitle(ComponentHolder.of(
-                ColorUtils.color(
-                        config.getTitle(),
-                        Placeholder.parsed("total_worth", String.valueOf(this.getTotalWorth()))
-                )
-        ));
+        this.clearResolvers();
+        this.addResolver(Placeholder.parsed("total_worth", String.valueOf(this.getTotalWorth())));
+        this.updateTitle();
 
         this.update();
     }

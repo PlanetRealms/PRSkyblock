@@ -29,8 +29,8 @@
         "material": "CLOCK",
         "display": "<green>Cooldown Status",
         "lore": [
-          "<gray>Remaining Points: <points>",
-          "<gray>Resets in: <reset>"
+          "<gray>Remaining Points: <remaining_bonus>",
+          "<gray>Resets in: <reset_time>"
         ]
       }
     },

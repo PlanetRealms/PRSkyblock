@@ -39,7 +39,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
     private final @NotNull MLPEconomyType economyType;
 
     public PlayerLeaderboardGUI(@NotNull MLPPlayer player, @NotNull MLPEconomyType economyType) {
-        super("player_leaderboard", Placeholder.parsed("leaderboard", WordUtils.capitalizeFully(economyType.name())));
+        super("player_leaderboard");
         this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
 
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
@@ -48,6 +48,9 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
 
         this.economyType = economyType;
         this.player = player;
+
+        this.addResolver(Placeholder.parsed("leaderboard", WordUtils.capitalizeFully(economyType.name())));
+
         this.initialize();
     }
 
@@ -74,9 +77,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         this.setButton(
                 this.staticPane,
                 "switch_currency",
-                new TagResolver[] {
-                        Placeholder.parsed("currency_type", WordUtils.capitalizeFully(this.economyType.name()))
-                },
+                new TagResolver[0],
                 event ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                                 new PlayerLeaderboardGUI(this.player, this.economyType.next()).show(event.getWhoClicked())
@@ -88,7 +89,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
     }
 
     private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
-        final GUIConfig.GUIButton button = this.leaderboardConfig.getItems().get("entry");
+        final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("player", entry.name()),

@@ -72,7 +72,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
         this.fillPetsPane();
 
         // fill only unlocked slots
-        final ConfigItemBuilder unlocked = this.config.getItems().get("unlocked").itemBuilder();
+        final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
         if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
             for (int i = 0; i < unlockedSlots; i++) {
                 unlockedPane.addItem(new GuiItem(
@@ -87,7 +87,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 ));
             }
 
-        final ConfigItemBuilder locked = this.config.getItems().get("locked").itemBuilder();
+        final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
             for (int i = 0; i < PetConfig.MAX_PET_SLOTS.get(); i++) {
                 this.lockedPane.addItem(new GuiItem(
@@ -186,7 +186,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
         final ItemStack petItem = PetItem.getItem(pet);
-        final ConfigItemBuilder itemBuilder = this.config.getItems().get("pet_unspawned").itemBuilder().clone();
+        final ConfigItemBuilder itemBuilder = this.items.get("pet_unspawned").itemBuilder().clone();
         final GuiItem guiItem = new GuiItem(itemBuilder
                 .setTypeFrom(petItem)
                 .setTagResolvers(
@@ -235,7 +235,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
         final ItemStack petItem = PetItem.getItem(pet);
-        final GuiItem guiItem = new GuiItem(this.config.getItems().get("pet_spawned").itemBuilder().clone()
+        final GuiItem guiItem = new GuiItem(this.items.get("pet_spawned").itemBuilder().clone()
                 .setTypeFrom(petItem)
                 .setTagResolvers(
                         Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))

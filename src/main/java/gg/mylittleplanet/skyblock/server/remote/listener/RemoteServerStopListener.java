@@ -4,6 +4,8 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -16,11 +18,17 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPRemoteListener(RemoteServerStopEvent.class)
 public class RemoteServerStopListener implements EventSubscriber<RemoteServerStopEvent> {
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
+    private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
     public void onEvent(@NotNull RemoteServerStopEvent event)  {
         this.handleTradeCancel(event);
-        INSTANCE.getRemoteServerManager().remove(event.getInstanceId());
+
+        final String instance = event.getInstanceId();
+
+        this.remoteServerManager.remove(instance);
+        this.remotePlanetManager.remove(instance);
     }
 
     private void handleTradeCancel(RemoteServerStopEvent event) {

@@ -37,14 +37,13 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
     private final @NotNull PlayerPetInstance petInstance;
 
     public PlayerPetManageGUI(@NotNull MLPPlayer player, @NotNull PlayerPetInstance petInstance) {
-        super(
-                "player_pet_manage",
-                Placeholder.component("pet_display", ColorUtils.color(petInstance.getPlayerPet().getDisplayName()))
-        );
+        super("player_pet_manage");
 
         this.player = player;
         this.petInstance = petInstance;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.addResolver(Placeholder.component("pet_display", ColorUtils.color(petInstance.getPlayerPet().getDisplayName())));
 
         this.initialize();
     }
@@ -157,7 +156,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         return new GuiItem(
                 skinItem.displayItem().clone()
                         .builder()
-                        .appendLore(ColorUtils.color(this.config.getItems().get("skin_applied").itemBuilder().getLore()))
+                        .appendLore(ColorUtils.color(this.items.get("skin_applied").itemBuilder().getLore()))
                         .hideFlags()
                         .build(),
                 event -> {
@@ -194,7 +193,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
     private GuiItem getSkinEmptyButton(@NotNull PetSkinSlot slot) {
         return new GuiItem(
-                this.config.getItems().get("skin_empty").itemBuilder().build(),
+                this.items.get("skin_empty").itemBuilder().build(),
                 event -> event.setCancelled(true)
         );
     }

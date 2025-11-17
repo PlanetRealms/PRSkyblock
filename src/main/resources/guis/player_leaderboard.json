@@ -24,7 +24,7 @@
       "slot": 32,
       "itemBuilder": {
         "material": "LADDER",
-        "display": "<green>Currency Type: <leaderboard_type>"
+        "display": "<green>Currency Type: <leaderboard>"
       }
     }
   }

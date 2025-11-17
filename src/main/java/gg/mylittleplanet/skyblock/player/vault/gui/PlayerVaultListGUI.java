@@ -44,7 +44,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
             vaultsPane.addItem(this.getVaultButton(i + 1, vault));
         }
 
-        final ConfigItemBuilder locked = this.config.getItems().get("locked").itemBuilder();
+        final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR"))
             this.lockedPane.fillWith(locked.clone()
                     .builder()
@@ -57,7 +57,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
     }
 
     private GuiItem getVaultButton(int vaultNum, PlayerVault vault) {
-        return new GuiItem(this.config.getItems().get("vault").itemBuilder().clone()
+        return new GuiItem(this.items.get("vault").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 )
@@ -68,12 +68,13 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                 event -> {
                     event.setCancelled(true);
 
-                    // FIXME is not actually opening the gui
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        final var clicker = event.getWhoClicker();
+                        clicker.closeInventory();
                         if (event.isLeftClick())
                             new PlayerVaultGUI(vault, vaultNum, player);
                         else
-                            new PlayerVaultIconPickerGUI(player, vaultNum, vault).show(event.getWhoClicked());
+                            new PlayerVaultIconPickerGUI(player, vaultNum, vault).show(clicker);
                     }));
                 }
         );

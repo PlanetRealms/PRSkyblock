@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.bank.gui;
 
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.commons.utils.NumberUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
@@ -37,6 +38,12 @@ public class PlanetBankGUI extends ConfigChestGUI {
         this.planetBalance = remotePlanetData.getBankBalance();
         this.planetBankLimit = remotePlanetData.getUpgrades().getBankLimit();
 
+        this.addResolver(Placeholder.parsed("bank_balance", numberFormat.format(planetBalance)));
+        this.addResolver(Placeholder.parsed("bank_limit", numberFormat.format(planetBankLimit)));
+
+        final float percentage = ((float) planetBalance / planetBalance) * 100.0f;
+        this.addResolver(Placeholder.parsed("bank_percentage", NumberUtils.roundBy(percentage, 1) + ""));
+
         this.initialize();
     }
 
@@ -49,10 +56,7 @@ public class PlanetBankGUI extends ConfigChestGUI {
         this.setButton(
                 pane,
                 "info",
-                new TagResolver[]{
-                        Placeholder.parsed("bank_balance", numberFormat.format(planetBalance)),
-                        Placeholder.parsed("bank_limit", numberFormat.format(planetBankLimit))
-                },
+                new TagResolver[0],
                 event -> event.setCancelled(true)
         );
         this.addPane(pane);

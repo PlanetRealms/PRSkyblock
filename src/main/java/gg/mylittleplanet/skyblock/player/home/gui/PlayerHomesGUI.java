@@ -54,7 +54,7 @@ public class PlayerHomesGUI extends ConfigChestGUI {
                 .forEach(homesPane::addItem);
 
         // fill only unlocked slots
-        final ConfigItemBuilder unlocked = this.config.getItems().get("unlocked").itemBuilder();
+        final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
         if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
             for (int i = 0; i < unlockedSlots; i++) {
                 unlockedPane.addItem(new GuiItem(
@@ -69,7 +69,7 @@ public class PlayerHomesGUI extends ConfigChestGUI {
                 ));
             }
 
-        final ConfigItemBuilder locked = this.config.getItems().get("locked").itemBuilder();
+        final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
             for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.get(); i++) {
                 this.lockedPane.addItem(new GuiItem(
@@ -88,7 +88,7 @@ public class PlayerHomesGUI extends ConfigChestGUI {
     }
 
     private GuiItem getHomeButton(@NotNull PlayerHome home) {
-        return new GuiItem(this.config.getItems().get("home").itemBuilder().clone()
+        return new GuiItem(this.items.get("home").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("home_name", home.getName())
                 )

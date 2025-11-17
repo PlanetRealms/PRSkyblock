@@ -27,7 +27,7 @@ public class PlanetUpgradesActions {
                                                        @NotNull RemotePlanetData planetData,
                                                        @NotNull PlanetUpgrade planetUpgrade) {
         final PlanetUpgrades planetUpgrades = planetData.getUpgrades();
-        final Object upgradeInstance = planetUpgrades.getCurrentUpgradeInstance(planetUpgrade);
+        final Object upgradeInstance = planetUpgrades.getNextUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForInitiator = switch (planetUpgrade) {
             case SIZE -> ((PlanetSizeUpgrade) upgradeInstance).actionsForInitiator();
@@ -51,7 +51,7 @@ public class PlanetUpgradesActions {
                                                     @NotNull RemotePlanetData planetData,
                                                     @NotNull PlanetUpgrade planetUpgrade) {
         final PlanetUpgrades planetUpgrades = planetData.getUpgrades();
-        final Object upgradeInstance = planetUpgrades.getCurrentUpgradeInstance(planetUpgrade);
+        final Object upgradeInstance = planetUpgrades.getNextUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForMember = switch (planetUpgrade) {
             case SIZE -> ((PlanetSizeUpgrade) upgradeInstance).actionsForMembers();
