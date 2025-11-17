@@ -69,7 +69,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                     event.setCancelled(true);
 
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        final var clicked = event.getWhoClicker();
+                        final var clicker = event.getWhoClicker();
                         clicker.closeInventory();
                         if (event.isLeftClick())
                             new PlayerVaultGUI(vault, vaultNum, player);
