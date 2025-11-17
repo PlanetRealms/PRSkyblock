@@ -22,6 +22,9 @@ import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecu
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbility;
+import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityExecutor;
@@ -31,6 +34,9 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecut
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbility;
+import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutor;
@@ -62,6 +68,8 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<DropToInvAbility, DropToInvAbilityExecutionContext, E> DROP_TO_INV = this.createHandler(new DropToInvAbilityExecutor());
     public final AbilitiesHandler<MultiLootAbility, MultiLootAbilityExecutionContext, E> MULTI_LOOT = this.createHandler(new MultiLootAbilityExecutor());
     public final AbilitiesHandler<CancelDamageAbility, CancelDamageAbilityExecutionContext, E> CANCEL_DAMAGE = this.createHandler(new CancelDamageAbilityExecutor());
+    public final AbilitiesHandler<ReplantAbility, ReplantAbilityExecutionContext, E> REPLANT = this.createHandler(new ReplantAbilityExecutor());
+    public final AbilitiesHandler<HoldAbility, HoldAbilityExecutionContext, E> HOLD = this.createHandler(new HoldAbilityExecutor());
 
     @Getter
     private final @NotNull String registryId;

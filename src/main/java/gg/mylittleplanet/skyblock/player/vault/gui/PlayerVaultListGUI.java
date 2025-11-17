@@ -62,17 +62,19 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 )
                 .builder()
+                .material(vault.getIcon())
                 .hideFlags()
                 .build(),
                 event -> {
                     event.setCancelled(true);
-                    if (!event.isLeftClick()) return;
-
-                    System.out.println("CLICK VAULT " + vaultNum + " FOR PLAYER " + player.getPlayerName());
 
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                        event.getWhoClicked().closeInventory();
-                        new PlayerVaultGUI(vault, vaultNum, player);
+                        final var clicked = event.getWhoClicker();
+                        clicker.closeInventory();
+                        if (event.isLeftClick())
+                            new PlayerVaultGUI(vault, vaultNum, player);
+                        else
+                            new PlayerVaultIconPickerGUI(player, vaultNum, vault).show(clicker);
                     }));
                 }
         );

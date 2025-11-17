@@ -89,11 +89,11 @@ public class PlayerHomesGUI extends ConfigChestGUI {
 
     private GuiItem getHomeButton(@NotNull PlayerHome home) {
         return new GuiItem(this.items.get("home").itemBuilder().clone()
-                .setMaterial(home.getIconMaterial().name())
                 .setTagResolvers(
                         Placeholder.parsed("home_name", home.getName())
                 )
                 .builder()
+                .material(home.getIcon())
                 .hideFlags()
                 .build(),
                 event -> {

@@ -8,23 +8,24 @@ import gg.mylittleplanet.skyblock.planet.crops.impl.DirectionalCrop;
 import gg.mylittleplanet.skyblock.planet.crops.impl.VerticalCrop;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 @Getter
 @Setter
 public abstract class PlanetCropInstance {
     protected final @NotNull PlanetInstance planetInstance;
     protected final @NotNull PlanetCrop planetCrop;
-    private final @NotNull Location location;
+    protected final @NotNull Block baseBlock;
     private double growthMultiplier;
 
     public PlanetCropInstance(@NotNull PlanetInstance planetInstance,
                               @NotNull PlanetCrop planetCrop) {
         this.planetInstance = planetInstance;
         this.planetCrop = planetCrop;
-        this.location = planetCrop.getLocationData().toBukkitLocation();
+        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
     }
 
     public static @NotNull PlanetCropInstance newInstance(@NotNull PlanetInstance planetInstance, @NotNull PlanetCrop planetCrop) {
@@ -37,7 +38,13 @@ public abstract class PlanetCropInstance {
     }
 
     public abstract void initialize();
-    public abstract void onBreak(@NotNull Block block);
+    /**
+     * Handles the breaking of a block that is part of this crop.
+     *
+     * @param block The block that was broken.
+     * @return A list of blocks that were affected by the break action.
+     */
+    public abstract @NotNull List<@NotNull Block> onBreak(@NotNull Block block);
     public abstract void grow();
     public abstract boolean canGrow();
     public abstract @NotNull CropData getCropData();
@@ -51,5 +58,9 @@ public abstract class PlanetCropInstance {
     public void remove() {
         this.save();
         this.planetInstance.getPlanetData().getCrops().remove(this.planetCrop);
+    }
+
+    public boolean isBaseBlock(@NotNull Block block) {
+        return this.baseBlock.equals(block);
     }
 }

@@ -41,6 +41,16 @@ public class PlayerPetInstance {
     private ActiveModel activeModel;
     private final @NotNull PlayerPet playerPet;
     private int index;
+    private PetAbilityApplier abilityApplier;
+
+    public PlayerPetInstance(Mob mob, @NotNull MLPPlayer player, ActiveModel activeModel, @NotNull PlayerPet playerPet, int index) {
+        this.mob = mob;
+        this.player = player;
+        this.activeModel = activeModel;
+        this.playerPet = playerPet;
+        this.index = index;
+        this.abilityApplier = new PetAbilityApplier(player, REGISTRY, this);
+    }
 
     public static @NotNull PlayerPetInstance newInstance(@NotNull MLPPlayer player,
                                                          @NotNull PlayerPet pet,
@@ -109,7 +119,7 @@ public class PlayerPetInstance {
         this.mob = null;
         this.activeModel = null;
         player.setSpawnedPet(null);
-        PetAbilityApplier.unApplyOnEquipAbilities(REGISTRY, this);
+        abilityApplier.unApplyOnEquipAbilities();
     }
 
     public void spawn() {
@@ -134,9 +144,7 @@ public class PlayerPetInstance {
         player.setSpawnedPet(this);
         player.setSpawnedPetSlot(index);
 
-        PetAbilityApplier.applyOnEquipAbilities(
-                REGISTRY, this, PetAbilityApplier.ApplySource.PET
-        );
+        abilityApplier.applyOnEquipAbilities(PetAbilityApplier.Source.PET);
     }
 
     public void kill() {
@@ -172,10 +180,10 @@ public class PlayerPetInstance {
             final SelectedPetSkin skinOnSlot = playerPet.getSkins().remove(skin);
             final PetSkinItem removedSkinItem = this.getSkinItem(skin, skinOnSlot);
             if (removedSkinItem != null)
-                PetAbilityApplier.unApplyOnEquipAbilities(REGISTRY, this);
+                abilityApplier.unApplyOnEquipAbilities();
         } else {
             playerPet.getSkins().put(skin, selectedPetSkin);
-            PetAbilityApplier.applyOnEquipAbilities(REGISTRY, this, PetAbilityApplier.ApplySource.PET_SKIN);
+            abilityApplier.applyOnEquipAbilities(PetAbilityApplier.Source.PET_SKIN);
         }
 
         for (String boneName : skin.getBoneNames()) {

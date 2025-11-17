@@ -17,10 +17,10 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
     public boolean apply(@NotNull GridMineAbility ability, @NotNull GridMineAbilityExecutionContext context) {
         final Block originBlock = context.getBlock();
 
-        if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(originBlock.getType())) {
-            System.out.println("IS NOT WHITELISTED ORIGINAL: " + originBlock.getType());
+        if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(originBlock.getType()))
             return false;
-        }
+
+        final var mode = ability.getMode();
 
         final int width = Math.max(1, ability.getWidth());
         final int height = Math.max(1, ability.getHeight());
@@ -112,24 +112,31 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
                     blockZ += (xDir != 0 ? -horizontal : 0); // Note: negative for EAST/WEST
 
                     final Block block = originBlock.getWorld().getBlockAt(blockX, blockY, blockZ);
+                    final var blockType = block.getType();
 
                     if (block.isEmpty() || block.isLiquid()) continue;
 
-                    if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(block.getType())) {
-                        System.out.println("IS NOT WHITELISTED: " + block.getType());
+                    if (!ability.getWhitelist().isEmpty() && !ability.getWhitelist().contains(blockType))
+                        continue;
+
+                    System.out.println("MODE = " + mode);
+                    if (!NMSBlock.isCorrectTool(block, tool) &&
+                            !(mode == GridMineAbility.Mode.FARMING && tool.getType().name().endsWith("_HOE"))
+                    ) {
+                        System.out.println("IS NOT CORRECT TOOL: " + blockType);
                         continue;
                     }
 
-                    System.out.println("MODE = " + ability.getMode());
-                    if (!NMSBlock.isCorrectTool(block, tool) &&
-                            !(ability.getMode() == GridMineAbility.Mode.FARMING && tool.getType().name().endsWith("_HOE"))
-                    ) {
-                        System.out.println("IS NOT CORRECT TOOL: " + block.getType());
-                        continue;
-                    }
+                    // MIGHT NOT BE DESIRED? WE'LL SEE WHEN TESTING
+//                    if (mode == GridMineAbility.Mode.FARMING) {
+//                        if (!(block.getBlockData() instanceof Ageable ageable) || ageable.getAge() < ageable.getMaximumAge()) {
+//                            System.out.println("CROP NOT FULLY GROWN: " + blockType);
+//                            continue;
+//                        }
+//                    }
 
                     // Check block hardness against the origin block hardness
-                    final String blockName = block.getType().name();
+                    final String blockName = blockType.name();
                     if (hardnessMap.containsKey(blockName)) {
                         final int blockHardness = hardnessMap.get(blockName);
                         if (originHardness != -1 && blockHardness > originHardness * 4) {

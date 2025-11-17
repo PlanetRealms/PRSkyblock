@@ -8,12 +8,15 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
 import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.crops.CropType;
+import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
@@ -21,6 +24,7 @@ import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import gg.mylittleplanet.toolkit.utils.CropUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
@@ -35,6 +39,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -47,7 +52,6 @@ public class BlockBreakHandler {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PlanetManager PLANET_WORLD_MANAGER = INSTANCE.getPlanetManager();
 
-    // FIXME doesn't work correctly with crops (bamboo, sugar cane, cactus)
     public static void handleBlockBreak(@NotNull BlockBreakEvent event) {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
@@ -67,7 +71,7 @@ public class BlockBreakHandler {
         final @Nullable var bonus = mlpPlayer.getAttributes().getEnchantmentBonus().getValue()
                 .runWithBonus(tool, Enchantment.FORTUNE);
 
-        int lootLoops = 1;
+        AtomicInteger lootLoops = new AtomicInteger(1);
         final List<ItemStack> drops = new ArrayList<>();
 
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
@@ -83,13 +87,35 @@ public class BlockBreakHandler {
 
                     final var context = new MultiLootAbilityExecutionContext(
                             lootType,
-                            lootLoops
+                            lootLoops.get()
                     );
                     REGISTRY.MULTI_LOOT.handle(new PetAbilityExecution(context, petInstance));
-                    lootLoops *= context.getNewLootLoops();
+                    lootLoops.updateAndGet(v -> v * context.getNewLootLoops());
                 }
 
-                for (int i = 0; i < lootLoops; i++) {
+                if (isCrop) {
+                    final var cropType = CropType.fromBlock(block);
+                    // if it's a vertical crop we need to get all blocks of the same type above the broken block
+                    if (cropType == CropType.VERTICAL || cropType == CropType.BAMBOO) {
+                        final @Nullable PlanetInstance planetInstance = PLANET_WORLD_MANAGER.getInstanceFromWorld(block.getWorld().getName());
+                        if (planetInstance != null) {
+                            final @Nullable PlanetCropInstance cropInstance = planetInstance.getActiveCrops().stream()
+                                    .filter(crop -> crop.isPartOf(block))
+                                    .findFirst()
+                                    .orElse(null);
+                            if (cropInstance != null) {
+                                cropInstance.onBreak(block).stream()
+                                        .filter(b -> !b.equals(block))
+                                        .forEach(b -> {
+                                            lootLoops.getAndIncrement();
+                                            b.setType(Material.AIR);
+                                        });
+                            }
+                        }
+                    }
+                }
+
+                for (int i = 0; i < lootLoops.get(); i++) {
                     final var dropCause = isCrop
                             ? BlockLootDropEvent.DropCause.FARMING
                             : BlockLootDropEvent.DropCause.MINING;
@@ -169,12 +195,12 @@ public class BlockBreakHandler {
                     if (multiMineBlocks.containsKey(block)) {
                         // need to do the durability adjustment ourselves as we already broke the original block
                         // so the durability reduction won't happen automatically for the first (original) block
-                        // FIXME causes issues when planting seeds (adds damage to the stack!)
-                        //  maybe first we can check if previously the tool was damaged and damage it only in that case?
-                        tool.editMeta(meta -> {
-                            if (meta instanceof Damageable damageable)
-                                damageable.setDamage(damageable.getDamage() + 1);
-                        });
+                        if (tool.getType().getMaxDurability() > 0) {
+                            tool.editMeta(meta -> {
+                                if (meta instanceof Damageable damageable)
+                                    damageable.setDamage(damageable.getDamage() + 1);
+                            });
+                        }
                     }
 
                     for (int i = 0; i < additionalBreaks; i++) {
@@ -204,6 +230,13 @@ public class BlockBreakHandler {
                             block.getWorld().dropItemNaturally(block.getLocation(), drop)
                     );
                 }
+            }
+
+            if (isCrop) {
+
+                final var placeContext = new ReplantAbilityExecutionContext(mlpPlayer, block);
+                final var placeRan = !REGISTRY.REPLANT.handle(new PetAbilityExecution(placeContext, petInstance)).isEmpty();
+                System.out.println("PLACE RAN = " + placeRan);
             }
         }
 

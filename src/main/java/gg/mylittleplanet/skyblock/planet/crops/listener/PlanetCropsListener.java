@@ -1,11 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.crops.listener;
 
-import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
-import gg.mylittleplanet.skyblock.planet.crops.PlanetCropType;
 import gg.mylittleplanet.skyblock.planet.crops.event.PlanetCropBreakEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockBreakEvent;
@@ -42,6 +39,7 @@ public class PlanetCropsListener implements Listener {
         cropInstance.setGrowthMultiplier(mlpPlayer.getAttributes().getCropTimeBonus().getValue().getFinalAmount());
         new PlanetCropBreakEvent(planetInstance, cropInstance, mlpPlayer).callEvent();
 
+        System.out.println("REMOVE PLANET CROP = " + !cropInstance.isValid());
         if (!cropInstance.isValid())
             cropInstance.remove();
     }
@@ -54,11 +52,7 @@ public class PlanetCropsListener implements Listener {
         final PlanetInstance planetInstance = event.getPlanetInstance();
         if (event.getBlockAgainst().getType() == block.getType()) return;
 
-        final PlanetCropType type = PlanetCropType.fromBlock(block);
-        final LocationData locationData = LocationData.fromBukkitLocation(event.getBlock().getLocation());
-        final PlanetCrop crop = new PlanetCrop(locationData, type);
-
-        final PlanetCropInstance cropInstance = planetInstance.addNewCrop(crop);
+        final PlanetCropInstance cropInstance = planetInstance.addNewCrop(block);
         cropInstance.setGrowthMultiplier(event.getPlayer().getAttributes().getCropTimeBonus().getValue().getFinalAmount());
     }
 }

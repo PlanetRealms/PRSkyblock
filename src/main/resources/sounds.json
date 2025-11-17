@@ -494,7 +494,7 @@
     "volume": 0.5,
     "pitch": 1.0
   },
-  "shop-name-invalid": {
+  "menu-name-invalid": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0

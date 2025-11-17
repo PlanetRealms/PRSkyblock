@@ -22,7 +22,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_WALKSPEED_SET_RECIPIENT = new ConfigProperty<>("player-walkspeed-set-recipient");
     public static final ConfigProperty<String> PLAYER_FLYSPEED_SET = new ConfigProperty<>("player-flyspeed-set");
     public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_SENDER = new ConfigProperty<>("player-flyspeed-set-sender");
-    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_RECIPIENT = new ConfigProperty<>("playerfly-speed-set-recipient");
+    public static final ConfigProperty<String> PLAYER_FLYSPEED_SET_RECIPIENT = new ConfigProperty<>("player-flyspeed-set-recipient");
     public static final ConfigProperty<String> PLAYER_FLY_ON = new ConfigProperty<>("player-fly-on");
     public static final ConfigProperty<String> PLAYER_FLY_OFF = new ConfigProperty<>("player-fly-off");
     public static final ConfigProperty<String> PLAYER_FLY_ON_SENDER = new ConfigProperty<>("player-fly-on-sender");
@@ -147,7 +147,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_PET_SKIN_INVALID_REMOVE_ITEM = new ConfigProperty<>("player-pet-skin-invalid-remove-item");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_EQUIPPED = new ConfigProperty<>("player-pet-skin-equipped");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_UNEQUIPPED = new ConfigProperty<>("player-pet-skin-unequipped");
-    public static final ConfigProperty<String> PLAYER_PET_INVALID_SKIN_ITEM = new ConfigProperty<>("player-pet-invalid-skin-for-type");
+    public static final ConfigProperty<String> PLAYER_PET_INVALID_SKIN_ITEM = new ConfigProperty<>("player-pet-invalid-skin-item");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_INVENTORY_FULL = new ConfigProperty<>("player-pet-skin-inventory-full");
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>("player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>("player-no-homes");
@@ -173,7 +173,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_CLEARED = new ConfigProperty<>("player-lost-items-cleared");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOTIFY = new ConfigProperty<>("player-lost-items-notify");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_NOT_EMPTY_NOTIFY = new ConfigProperty<>("player-lost-items-not-empty-notify");
-    public static final ConfigProperty<String> SHOP_NAME_INVALID = new ConfigProperty<>("shop-name-invalid");
+    public static final ConfigProperty<String> MENU_NAME_INVALID = new ConfigProperty<>("menu-name-invalid");
     public static final ConfigProperty<String> KIT_NAME_INVALID = new ConfigProperty<>("kit-name-invalid");
     public static final ConfigProperty<String> KIT_TAKE_NOT_ENOUGH_SPACE = new ConfigProperty<>("kit-take-not-enough-space");
     public static final ConfigProperty<String> KIT_ON_COOLDOWN = new ConfigProperty<>("kit-on-cooldown");

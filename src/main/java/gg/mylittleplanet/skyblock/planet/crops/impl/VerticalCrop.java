@@ -9,18 +9,18 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class VerticalCrop extends PlanetCropInstance {
-    private final @NotNull Block baseBlock;
     private final @NotNull Material originalMaterial;
     private final @NotNull Set<@NotNull Block> blocks = new HashSet<>();
 
     public VerticalCrop(@NotNull PlanetInstance planetInstance,
                         @NotNull PlanetCrop planetCrop) {
         super(planetInstance, planetCrop);
-        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
         this.originalMaterial = this.baseBlock.getType();
     }
 
@@ -36,14 +36,21 @@ public class VerticalCrop extends PlanetCropInstance {
     }
 
     @Override
-    public void onBreak(@NotNull Block block) {
+    public @NotNull List<@NotNull Block> onBreak(@NotNull Block block) {
         this.blocks.remove(block);
 
+        final List<Block> removedBlocks = new ArrayList<>();
+        removedBlocks.add(block);
+
         Block nextBlock = block.getRelative(BlockFace.UP);
+        removedBlocks.add(nextBlock);
         while (nextBlock.getType() == this.originalMaterial) {
             this.blocks.remove(nextBlock);
             nextBlock = nextBlock.getRelative(BlockFace.UP);
+            removedBlocks.add(nextBlock);
         }
+
+        return removedBlocks;
     }
 
     @Override

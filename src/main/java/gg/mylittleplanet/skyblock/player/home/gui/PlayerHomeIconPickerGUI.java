@@ -9,9 +9,12 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig.IconPickerGUI;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
 import org.jetbrains.annotations.NotNull;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerHomeIconPickerGUI extends ChestGui {
     private final OutlinePane pane = new OutlinePane(0, 0, 9, getRows(IconPickerGUI.ICONS.get().size()));
@@ -55,9 +58,11 @@ public class PlayerHomeIconPickerGUI extends ChestGui {
                     event.setCancelled(true);
 
                     final HumanEntity viewer = event.getWhoClicked();
-                    home.setIconMaterial(configBuilder.builder().getMaterial());
+                    home.setIcon(configBuilder.builder().getMaterial());
 
-                    new PlayerHomesGUI(player, viewer).show(viewer);
+                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                            new PlayerHomesGUI(player, viewer).show(viewer)
+                    ));
                 }
         );
     }
