@@ -59,7 +59,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
         auctionItems.sort(Collections.reverseOrder(Comparator.comparingLong(AuctionHouseItem::getExpireTimestamp)));
 
         for (AuctionHouseItem item : auctionItems)
-            if (item.getSellerId().equals(player.getPlayerId()))
+            if (item.getSellerId().equals(this.player.getPlayerId()))
                 items.add(this.getItemButton(item));
 
         this.itemsPane.populateWithGuiItems(items, this.mask);

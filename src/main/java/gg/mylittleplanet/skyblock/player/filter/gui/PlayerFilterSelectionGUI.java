@@ -40,7 +40,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
             final int index = i;
             final PlayerFilter playerFilter = this.mlpPlayer.getItemFilters().get(index);
             if (playerFilter == null) {
-                this.filterPane.addItem(new GuiItem(this.config.getItems().get("not_created").itemBuilder()
+                this.filterPane.addItem(new GuiItem(this.items.get("not_created").itemBuilder()
                         .setTagResolvers(
                                 Placeholder.parsed("index", index + "")
                         )
@@ -55,7 +55,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
             }
 
             if (this.mlpPlayer.getCurrentItemFilter() == index) {
-                this.filterPane.addItem(new GuiItem(this.config.getItems().get("selected").itemBuilder()
+                this.filterPane.addItem(new GuiItem(this.items.get("selected").itemBuilder()
                         .setTagResolvers(
                                 Placeholder.parsed("index", index + "")
                         )
@@ -66,7 +66,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
                 continue;
             }
 
-            this.filterPane.addItem(new GuiItem(this.config.getItems().get("available").itemBuilder()
+            this.filterPane.addItem(new GuiItem(this.items.get("available").itemBuilder()
                     .setTagResolvers(
                             Placeholder.parsed("index", index + "")
                     )

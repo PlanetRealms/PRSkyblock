@@ -47,14 +47,14 @@
       "slot": 8,
       "itemBuilder": {
         "material": "LIME_STAINED_GLASS_PANE",
-        "display": "<green><player> has accepted the trade"
+        "display": "<green><other> has accepted the trade"
       }
     },
     "remote_waiting": {
       "slot": 8,
       "itemBuilder": {
         "material": "RED_STAINED_GLASS_PANE",
-        "display": "<gray>Waiting for <player>"
+        "display": "<gray>Waiting for <other>"
       }
     },
     "local_money": {
@@ -68,7 +68,7 @@
       "slot": 7,
       "itemBuilder": {
         "material": "MAP",
-        "display": "<gray><player>'s Money Offer: <money>"
+        "display": "<gray><other>'s Money Offer: <money>"
       }
     },
     "countdown": {

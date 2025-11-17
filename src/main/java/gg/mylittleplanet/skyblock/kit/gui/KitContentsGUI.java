@@ -53,7 +53,7 @@ public class KitContentsGUI extends ConfigChestGUI {
     }
 
     private void setBackButton() {
-        final GUIConfig.GUIButton backButton = this.config.getItems().get("back");
+        final GUIConfig.GUIButton backButton = this.items.get("back");
         final GuiItem guiItem = new GuiItem(backButton.itemBuilder()
                 .builder()
                 .hideFlags()

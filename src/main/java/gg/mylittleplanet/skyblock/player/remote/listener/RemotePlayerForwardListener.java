@@ -11,12 +11,9 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.net.MalformedURLException;
-import java.net.URI;
 import java.net.URL;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -37,18 +34,12 @@ public class RemotePlayerForwardListener implements EventSubscriber<RemotePlayer
             System.out.println("Forwarded join!");
             new MLPPlayerJoinEvent(mlpPlayer, false).callEvent(); // this is guaranteed to be false since it was a forwarded one
 
-            URL url;
-            try {
-                url = URI.create(mlpPlayer.getSkinTexture()).toURL();
-            } catch (MalformedURLException e) {
-                INSTANCE.getLogger().log(Level.SEVERE, "Unable to read player skin URL", e);
-                return;
-            }
+            final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
 
             INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(
                     RemotePlayerData.of(mlpPlayer),
                     mlpPlayer.getPlayerName(),
-                    url,
+                    skinUrl,
                     mlpPlayer.getPlayerName(),
                     false
             ));

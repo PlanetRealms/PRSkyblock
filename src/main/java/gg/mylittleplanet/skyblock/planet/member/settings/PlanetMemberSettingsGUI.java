@@ -45,10 +45,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
 
     public PlanetMemberSettingsGUI(@NotNull UUID planetId,
                                    @NotNull UUID planetMemberId) {
-        super(
-                "planet_member_settings",
-                Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetMemberId))
-        );
+        super("planet_member_settings");
 
         this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());
         this.settingsPane.applyMask(this.mask);
@@ -57,6 +54,8 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
         this.planetMemberId = planetMemberId;
 
         this.addPane(settingsPane);
+
+        this.addResolver(Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetMemberId)));
 
         this.initialize();
     }

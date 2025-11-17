@@ -29,7 +29,7 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
     private final @NotNull StaticPane staticPane;
 
     public PlanetHistorySkillGUI(int season, @NotNull SeasonalPlanetData data, @NotNull PlanetSkillType skillType) {
-        super("planet_history_skill", Placeholder.parsed("season", String.valueOf(season)));
+        super("planet_history_skill");
         this.season = season;
         this.data = data;
         this.skillType = skillType;
@@ -38,6 +38,10 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
         this.pane.applyMask(this.mask);
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.addResolver(Placeholder.parsed("season", String.valueOf(season)));
+        this.addResolver(Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())));
+        this.addResolver(Placeholder.parsed("points", this.data.points().getTotalPoints() + ""));
 
         this.initialize();
     }
@@ -70,10 +74,8 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
         for (LeaderboardEntry entry : entries)
             this.pane.addItem(this.getEntryButton(entry));
 
-        final GUIConfig.GUIButton item = this.config.getItems().get("change-skill");
+        final GUIConfig.GUIButton item = this.items.get("change-skill");
         this.staticPane.addItem(new GuiItem(item.itemBuilder().clone()
-                        .setTagResolvers(
-                                Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())))
                         .build(), event ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                                 new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())
@@ -82,14 +84,9 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
                 Slot.fromIndex(item.slot())
         );
 
-        final GUIConfig.GUIButton totalItem = this.config.getItems().get("total");
+        final GUIConfig.GUIButton totalItem = this.items.get("total");
         this.staticPane.addItem(
-                new GuiItem(totalItem.itemBuilder().clone()
-                        .setTagResolvers(
-                                Placeholder.parsed("points", planetPoints.getTotalPoints() + "")
-                        )
-                        .build()
-                ),
+                new GuiItem(totalItem.itemBuilder().clone().build()),
                 Slot.fromIndex(totalItem.slot())
         );
 
@@ -98,7 +95,7 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
     }
 
     private GuiItem getEntryButton(@NotNull LeaderboardEntry entry) {
-        return new GuiItem(this.config.getItems().get("entry").itemBuilder().clone()
+        return new GuiItem(this.items.get("entry").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("member", entry.name()),
                         Placeholder.parsed("points", entry.value() + "")

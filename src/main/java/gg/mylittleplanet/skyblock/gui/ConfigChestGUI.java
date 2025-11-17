@@ -11,31 +11,31 @@ import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME find a way to merge tag resolvers
 public abstract class ConfigChestGUI extends ChestGui {
 
     protected final @NotNull GUIConfig config;
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
+    protected final @NotNull Map<@NotNull String, GUIConfig.@NotNull GUIButton> items;
     private final @NotNull StaticPane overridePane;
     private final @NotNull Set<@NotNull TagResolver> resolvers = new HashSet<>();
 
-    public ConfigChestGUI(@NotNull GUIConfig config, @NotNull TagResolver... resolvers) {
-        super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle(), resolvers)));
+
+    public ConfigChestGUI(@NotNull GUIConfig config) {
+        super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle()))); // no placeholders parsed yet
         this.config = config;
+        this.items = new HashMap<>(config.getItems());
         this.patternPane = new PatternPane(0, 0, 9, this.getRows(), Pane.Priority.LOW, new Pattern(config.getPattern()));
         final String[] maskArray = new String[this.getRows()];
 
@@ -58,12 +58,16 @@ public abstract class ConfigChestGUI extends ChestGui {
         this(INSTANCE.getGUIConfigManager().getOrThrow(configName));
     }
 
-    public ConfigChestGUI(@NotNull String configName, @NotNull TagResolver... resolver) {
-        this(INSTANCE.getGUIConfigManager().getOrThrow(configName), resolver);
-    }
-
     public void addResolver(@NotNull TagResolver resolver) {
         this.resolvers.add(resolver);
+    }
+
+    public void clearResolvers() {
+        this.resolvers.clear();
+    }
+
+    public @NotNull Set<@NotNull TagResolver> getResolvers() {
+        return this.resolvers;
     }
 
     /**
@@ -116,6 +120,13 @@ public abstract class ConfigChestGUI extends ChestGui {
 
     protected void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
+        this.updateTitle();
+
+        final TagResolver[] array = this.resolvers.toArray(new TagResolver[0]);
+        this.items.replaceAll((key, value) -> {
+            final ConfigItemBuilder builder = value.itemBuilder().clone();
+            return new GUIConfig.GUIButton(value.slot(), builder.addTagResolvers(array));
+        });
 
         this.config.getButtonMappings().forEach((key, value) ->
                 this.patternPane.bindItem(
@@ -123,6 +134,7 @@ public abstract class ConfigChestGUI extends ChestGui {
                         new GuiItem(value.build())
                 )
         );
+
 
         this.addPane(this.overridePane);
 
@@ -141,17 +153,18 @@ public abstract class ConfigChestGUI extends ChestGui {
         this.update();
     }
 
+    public void updateTitle() {
+        final TagResolver[] array = this.resolvers.toArray(new TagResolver[0]);
+        this.setTitle(ComponentHolder.of(ColorUtils.color(this.config.getTitle(), array)));
+    }
+
     protected void setButton(@NotNull StaticPane pane,
                              @NotNull String buttonName,
                              @NotNull TagResolver[] tagResolvers,
                              @NotNull Consumer<@NotNull InventoryClickEvent> consumer) {
-        final TagResolver[] allResolvers = Stream.concat(
-                Arrays.stream(tagResolvers),
-                this.resolvers.stream()
-        ).toArray(TagResolver[]::new);
-        final GUIConfig.GUIButton button = this.config.getItems().get(buttonName);
+        final GUIConfig.GUIButton button = this.items.get(buttonName);
         pane.addItem(new GuiItem(button.itemBuilder().clone()
-                        .setTagResolvers(allResolvers)
+                        .addTagResolvers(tagResolvers)
                         .builder()
                         .hideFlags()
                         .build(),
@@ -165,14 +178,9 @@ public abstract class ConfigChestGUI extends ChestGui {
                              @NotNull TagResolver[] tagResolvers,
                              @NotNull Slot index,
                              int time) {
-        final TagResolver[] allResolvers = Stream.concat(
-                Arrays.stream(tagResolvers),
-                this.resolvers.stream()
-        ).toArray(TagResolver[]::new);
-
-        final GUIConfig.GUIButton button = this.config.getItems().get(buttonName);
+        final GUIConfig.GUIButton button = this.items.get(buttonName);
         this.overridePane.addItem(new GuiItem(button.itemBuilder().clone()
-                        .setTagResolvers(allResolvers)
+                        .addTagResolvers(tagResolvers)
                         .builder()
                         .hideFlags()
                         .build()
@@ -189,7 +197,7 @@ public abstract class ConfigChestGUI extends ChestGui {
 
     protected void drawPageButtons(@NotNull PaginatedPane paginatedPane,
                                    @NotNull StaticPane staticPane) {
-        final GUIConfig.GUIButton previousPage = this.config.getItems().get("previous_page");
+        final GUIConfig.GUIButton previousPage = this.items.get("previous_page");
         final Slot previousPageSlot = Slot.fromIndex(previousPage.slot());
         if (paginatedPane.getPage() > 0)
             staticPane.addItem(new GuiItem(previousPage.itemBuilder().build(), event -> {
@@ -200,7 +208,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         else
             staticPane.removeItem(previousPageSlot);
 
-        final GUIConfig.GUIButton nextPage = this.config.getItems().get("next_page");
+        final GUIConfig.GUIButton nextPage = this.items.get("next_page");
         final Slot nextPageSlot = Slot.fromIndex(nextPage.slot());
         if (paginatedPane.getPage() < (paginatedPane.getPages() - 1))
             staticPane.addItem(new GuiItem(nextPage.itemBuilder().build(), event -> {
@@ -211,4 +219,5 @@ public abstract class ConfigChestGUI extends ChestGui {
         else
             staticPane.removeItem(nextPageSlot);
     }
+
 }

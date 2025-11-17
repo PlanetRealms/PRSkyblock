@@ -38,13 +38,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     private final @NotNull LeaderboardType leaderboardType;
 
     public PlanetLeaderboardGUI(@Nullable RemotePlanetData data, int leaderboardTypeIndex) {
-        super("planet_leaderboard",
-                Placeholder.parsed("leaderboard",
-                        WordUtils.capitalizeFully(LeaderboardType.getPlanetTypes()[leaderboardTypeIndex].name()
-                                .replace("PLANET_", "")
-                                .replace("_", " "))
-                )
-        );
+        super("planet_leaderboard");
         this.data = data;
         this.leaderboardTypeIndex = leaderboardTypeIndex;
         this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
@@ -53,6 +47,12 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.outlinePane.applyMask(this.mask);
+
+        this.addResolver(Placeholder.parsed("leaderboard",
+                WordUtils.capitalizeFully(this.leaderboardType.name()
+                        .replace("PLANET_", "")
+                        .replace("_", " "))
+        ));
 
         this.initialize();
     }
@@ -78,17 +78,12 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
             this.staticPane.addItem(this.getEntry(entry, place), slot);
         }else
-            this.staticPane.addItem(new GuiItem(this.leaderboardConfig.getItems().get("no_planet").itemBuilder().build()), slot);
+            this.staticPane.addItem(new GuiItem(this.items.get("no_planet").itemBuilder().build()), slot);
 
         this.setButton(
                 this.staticPane,
                 "switch_skill",
-                new TagResolver[] {
-                        Placeholder.parsed("leaderboard_type", WordUtils.capitalizeFully(this.leaderboardType.name()
-                                .replace("PLANET_", "")
-                                .replace("_", " ")
-                        ))
-                },
+                new TagResolver[0],
                 event ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                                 new PlanetLeaderboardGUI(this.data, this.getNextIndex()).show(event.getWhoClicked())
@@ -100,7 +95,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     }
 
     private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
-        final GUIConfig.GUIButton button = this.leaderboardConfig.getItems().get("entry");
+        final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("owner", entry.name()),

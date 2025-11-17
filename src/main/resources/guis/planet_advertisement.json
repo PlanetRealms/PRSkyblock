@@ -35,7 +35,10 @@
           "<gray>Your Current Bid: <green>$<current_bid>",
           "<gray>Top Bid: <green>$<top_bid>",
           "",
-          "<gray>Time Remaining: <yellow><time>"
+          "<gray>Time Remaining: <yellow><time>",
+          "",
+          "<yellow>Left Click to quick bid!",
+          "<yellow>Right Click for custom bid!"
         ]
       }
     }

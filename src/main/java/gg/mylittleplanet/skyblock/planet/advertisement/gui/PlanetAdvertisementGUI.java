@@ -21,6 +21,7 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
@@ -51,12 +52,42 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
 
+        this.updateResolvers();
         this.initialize();
+        this.runUpdateTask();
+    }
+
+    private void updateResolvers() {
+        this.clearResolvers();
+
+        final long topBid = this.bidManager.getTopBid();
+        final long currentBid = this.bidManager.getCurrentBid(this.planetId);
+
+        this.addResolver(Placeholder.parsed("current_bid", this.format.format(currentBid)));
+        this.addResolver(Placeholder.parsed("top_bid", this.format.format(topBid)));
+        this.addResolver(Placeholder.parsed("time", TimeUtils.formatTime(this.bidManager.getRemainingTime() / 1000L)));
+    }
+
+    private void runUpdateTask() {
+        this.taskScheduler.schedule(Tasks.timerAsync(INSTANCE, 20L, 20L, ctx -> {
+            if (this.getViewerCount() == 0) {
+                ctx.cancel();
+                return;
+            }
+
+            if (!this.bidManager.isActive()) {
+                ctx.cancel();
+                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> this.getViewers().forEach(HumanEntity::closeInventory)));
+                return;
+            }
+
+            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> this.reload()));
+        }));
     }
 
     @Override
     protected void fill() {
-        final GUIConfig.GUIButton button = this.config.getItems().get("planet_entry");
+        final GUIConfig.GUIButton button = this.items.get("planet_entry");
 
         for (PlanetAdvertisementEntry entry : this.advertisementManager.getSet()) {
             final String planetName = entry.getPlanetName();
@@ -75,18 +106,10 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
             ));
         }
 
-        final long topBid = this.bidManager.getTopBid();
-        final long currentBid = this.bidManager.getCurrentBid(this.planetId);
-        final TagResolver[] resolvers = new TagResolver[] {
-                Placeholder.parsed("current_bid", this.format.format(currentBid)),
-                Placeholder.parsed("top_bid", this.format.format(topBid)),
-                Placeholder.parsed("time", TimeUtils.formatTime(this.bidManager.getRemainingTime() / 1000L))
-        };
-
         this.setButton(
                 this.staticPane,
                 "bid",
-                resolvers,
+                new TagResolver[0],
                 event -> {
                     final Player player = (Player)event.getWhoClicked();
                     if (event.isLeftClick()) {
@@ -98,7 +121,7 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
                     if (event.isRightClick()) {
                         player.sendMessage(ColorUtils.color(
                                 MLPMessages.ENTER_A_BID_INCREMENT.get(),
-                                resolvers
+                                this.getResolvers().toArray(new TagResolver[0])
                         ));
 
                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
@@ -144,6 +167,10 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
     private void reload() {
         this.planetPane.clear();
         this.staticPane.clear();
+
+        this.updateResolvers();
+        this.updateTitle();
+
         this.taskScheduler.schedule(Tasks.later(INSTANCE, 2L, ctx -> this.updateDefaults()));
     }
 

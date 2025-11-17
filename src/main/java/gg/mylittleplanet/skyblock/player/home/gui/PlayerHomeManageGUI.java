@@ -33,11 +33,13 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
     private final @NotNull PlayerHome home;
 
     public PlayerHomeManageGUI(@NotNull MLPPlayer player, @NotNull PlayerHome home) {
-        super("home_manage", Placeholder.parsed("home_name", home.getName()));
+        super("home_manage");
 
         this.player = player;
         this.home = home;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
+
+        this.addResolver(Placeholder.parsed("home_name", home.getName()));
 
         this.initialize();
     }
@@ -98,7 +100,7 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
             }));
         });
 
-        final GUIConfig.GUIButton button = this.config.getItems().get("pick-icon");
+        final GUIConfig.GUIButton button = this.items.get("pick-icon");
         this.pane.addItem(new GuiItem(button.itemBuilder().clone()
                 .setMaterial(this.home.getIconMaterial().name())
                 .builder()

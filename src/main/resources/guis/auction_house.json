@@ -61,7 +61,7 @@
         "material": "ANVIL",
         "display": "<yellow><bold>Filters",
         "lore": [
-          "<gray>Current Filter: <filter>"
+          "<gray>Current Filter: <search_term>"
         ]
       }
     },

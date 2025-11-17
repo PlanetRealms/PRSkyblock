@@ -279,4 +279,5 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> ENTER_A_BID_INCREMENT = new ConfigProperty<>("enter-a-bid-increment");
     public static final ConfigProperty<String> NOT_ENOUGH_MONEY_TO_BID = new ConfigProperty<>("not-enough-money-to-bid");
     public static final ConfigProperty<String> BID_CANCELLED = new ConfigProperty<>("bid-cancelled");
+    public static final ConfigProperty<String> POINT_PURCHASE_CANCELLED = new ConfigProperty<>("point-purchase-cancelled");
 }

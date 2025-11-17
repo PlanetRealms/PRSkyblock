@@ -54,11 +54,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
     private boolean cancelledRemotely = false;
 
     public PlayerTradeGUI(@NotNull Player player, @NotNull PlayerTrade trade) {
-        super(
-                "player_trade",
-                Placeholder.parsed("player", player.getName()),
-                Placeholder.parsed("other", trade.getTargetInfo().playerName())
-        );
+        super("player_trade");
 
         this.tradeConfig = (PlayerTradeConfigGUI) super.config;
         this.player = player;
@@ -72,6 +68,9 @@ public class PlayerTradeGUI extends ConfigChestGUI {
 
         this.optionsPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
         this.maxItems = this.tradeConfig.getMaxTradeItems();
+
+        this.addResolver(Placeholder.parsed("player", player.getName()));
+        this.addResolver(Placeholder.parsed("other", trade.getTargetInfo().playerName()));
 
         this.initialize();
     }
@@ -128,11 +127,8 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.setButton(
                 this.optionsPane,
                 this.trade.isRemoteAccept() ? "remote_accepted" : "remote_waiting",
-                new TagResolver[]{
-                        Placeholder.parsed("player", this.trade.getTargetInfo().playerName())
-                },
-                event -> {
-                }
+                new TagResolver[0],
+                event -> {}
         );
 
         for (@NotNull RemoteItemStack itemStack : new ArrayList<>(this.trade.getItems()))
@@ -202,8 +198,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "remote_money",
                 new TagResolver[]{
-                        Placeholder.parsed("money", this.trade.getRemoteMoney() + ""),
-                        Placeholder.parsed("player", this.trade.getTargetInfo().playerName())
+                        Placeholder.parsed("money", this.trade.getRemoteMoney() + "")
                 },
                 event -> {
                 }
@@ -227,7 +222,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
 
     public void setCountdown(int countdown) {
         INSTANCE.getSounds().get("trade-gui-tick").play(this.player);
-        final GUIConfig.GUIButton button = this.config.getItems().get("countdown");
+        final GUIConfig.GUIButton button = this.items.get("countdown");
         this.optionsPane.addItem(new GuiItem(button.itemBuilder().clone()
                         .setTagResolvers(
                                 Placeholder.parsed("time", countdown + "")

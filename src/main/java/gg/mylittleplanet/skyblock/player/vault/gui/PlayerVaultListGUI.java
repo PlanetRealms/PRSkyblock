@@ -44,12 +44,12 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
             vaultsPane.addItem(this.getVaultButton(i + 1, vault));
         }
 
-        final ConfigItemBuilder locked = this.config.getItems().get("locked").itemBuilder();
+        final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR"))
             this.lockedPane.fillWith(locked.clone()
-                            .builder()
-                            .hideFlags()
-                            .build()
+                    .builder()
+                    .hideFlags()
+                    .build()
             );
 
         this.addPane(vaultsPane);
@@ -57,7 +57,7 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
     }
 
     private GuiItem getVaultButton(int vaultNum, PlayerVault vault) {
-        return new GuiItem(this.config.getItems().get("vault").itemBuilder().clone()
+        return new GuiItem(this.items.get("vault").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
                 )
@@ -70,10 +70,10 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
 
                     System.out.println("CLICK VAULT " + vaultNum + " FOR PLAYER " + player.getPlayerName());
 
-                    // FIXME is not actually opening the gui
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                            new PlayerVaultGUI(vault, vaultNum, player)
-                    ));
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        event.getWhoClicked().closeInventory();
+                        new PlayerVaultGUI(vault, vaultNum, player);
+                    }));
                 }
         );
     }

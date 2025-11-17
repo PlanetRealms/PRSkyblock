@@ -12,7 +12,6 @@ import java.util.*;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class RemoteServerManager extends DataMapManager<String, RemoteServerData> {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public @NotNull Optional<@NotNull RemoteServerData> findHostModeServer(boolean includeLocal) {

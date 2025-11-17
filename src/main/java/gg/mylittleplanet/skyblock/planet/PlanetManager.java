@@ -272,6 +272,21 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         logger.info("Shut down planet with ID: " + planetId);
     }
 
+    public void serverShutdown() {
+        for (PlanetInstance instance : this.getValues()) {
+            instance.serverShutdown();
+
+            final PlanetData planetData = instance.getPlanetData();
+            planetData.setLockedBy(null);
+
+            // this forces the active planets to save their data
+            // PlanetWorldManager will handle the final shutdown
+            this.planetDataManager.add(instance.getPlanetId(), planetData);
+        }
+
+        this.clear();
+    }
+
     public void addOnlineMemberToPlanet(@NotNull UUID playerId) {
         final Set<PlanetData> planetDataList = this.planetDataManager.getLoadedPlanetsInvolvingPlayer(playerId);
 

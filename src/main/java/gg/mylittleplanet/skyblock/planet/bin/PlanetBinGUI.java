@@ -80,7 +80,7 @@ public class PlanetBinGUI extends ConfigChestGUI {
                 new Mask(this.binConfig.getItemPattern())
         );
 
-        final GUIConfig.GUIButton clearButton = this.binConfig.getItems().get("clear");
+        final GUIConfig.GUIButton clearButton = this.items.get("clear");
         this.optionsPane.addItem(new GuiItem(clearButton.itemBuilder().build(), event -> {
             final HumanEntity player = event.getWhoClicked();
 

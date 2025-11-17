@@ -261,7 +261,7 @@ public class PlanetData {
     @PostLoad
     void postPlanetLoad() {
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
-            this.setPurchasedPointsToday(0);
+            this.purchasedPointsToday = 0;
 
         // if this is a projection, upgrades can be null
         if (this.templateName != null)

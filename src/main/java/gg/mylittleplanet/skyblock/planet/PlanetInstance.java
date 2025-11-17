@@ -150,6 +150,23 @@ public class PlanetInstance {
         remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
     }
 
+    /**
+     * Should ONLY be called when the server is shutting down.
+     */
+    public void serverShutdown() {
+        this.worldInstance.getBukkitWorld().getPlayers().forEach(player ->
+                player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
+        );
+        this.planetScheduler.cancelAllTasks();
+
+        Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
+        Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
+        Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);
+        Set.copyOf(this.activeCrops).forEach(PlanetCropInstance::save);
+
+        // don't call events since this will be handled by remote server shutdown events
+    }
+
     private void resetCropTickTimer() {
         this.remainingCropTicks = this.getPlanetData().getUpgrades().getCropsGrowthTickSpeed();
     }

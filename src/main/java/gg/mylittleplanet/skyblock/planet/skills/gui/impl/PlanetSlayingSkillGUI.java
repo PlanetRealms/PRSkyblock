@@ -41,7 +41,7 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
             this.outlinePane.addItem(new GuiItem(entry.getValue().item().clone()
                     .setTagResolvers(
                             Placeholder.parsed("count", kills + ""),
-                            Placeholder.parsed("points", points + ""),
+                            Placeholder.parsed("points", (int)points + ""),
                             Placeholder.parsed("level", level.level() + ""),
                             Placeholder.parsed("next_amount", nextAmount + ""),
                             Placeholder.parsed("bar", levelManager.getProgressBar(kills))
