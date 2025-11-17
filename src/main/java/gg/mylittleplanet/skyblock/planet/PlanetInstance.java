@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
+import gg.mylittleplanet.skyblock.planet.crops.CropType;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
@@ -35,6 +36,7 @@ import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -133,12 +135,13 @@ public class PlanetInstance {
     }
 
     public void shutdown() {
-        planetScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-            worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                    player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
-            );
-            planetScheduler.cancelAllTasks();
-        }));
+        if (!Bukkit.isStopping())
+            planetScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                worldInstance.getBukkitWorld().getPlayers().forEach(player ->
+                        player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
+                );
+                planetScheduler.cancelAllTasks();
+            }));
 
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
@@ -343,7 +346,11 @@ public class PlanetInstance {
         planetData.getSpawners().add(planetSpawner);
     }
 
-    public @NotNull PlanetCropInstance addNewCrop(@NotNull PlanetCrop crop) {
+    public @NotNull PlanetCropInstance addNewCrop(@NotNull Block block) {
+        final CropType type = CropType.fromBlock(block);
+        final LocationData locationData = LocationData.fromBukkitLocation(block.getLocation());
+        final PlanetCrop crop = new PlanetCrop(locationData, type);
+
         final PlanetCropInstance instance = this.activateCrop(crop);
 
         final PlanetData planetData = this.getPlanetData();

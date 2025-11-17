@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.pet.ability;
 
 import gg.mylittleplanet.skyblock.ability.Ability;
-import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.execution.AbilitiesHandler;
+import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutor;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,27 +27,17 @@ public class PetAbilitiesHandler<T extends Ability, C extends AbilityExecutionCo
     }
 
     @Override
-    protected @NotNull List<T> getAbilitiesToExecute(@NotNull PetAbilityExecution execution) {
-        final var context = execution.getContext();
-        final var petList =  execution.getPetInstance().getPlayerPet().getTypeConfig().abilities().stream()
-                .filter(ability -> context.getAbilityClass().isAssignableFrom(ability.getClass()))
-                .map(ability -> (T) ability)
-                .filter(ability -> handler.isCorrectType((C) context, ability))
-                .filter(Ability::shouldActivate)
-                .toList();
+    protected @NotNull List<@NotNull Ability> getAbilitiesToExecute(@NotNull PetAbilityExecution execution) {
+        final var petList = execution.getPetInstance().getPlayerPet().getTypeConfig().abilities();
         final var skinList = this.getSkinAbilitiesToExecute(execution);
-        return Stream.concat(petList.stream(), skinList.stream()).toList();
+        return Stream.concat(petList.stream(), skinList.stream())
+                .toList();
     }
 
-    protected @NotNull List<T> getSkinAbilitiesToExecute(@NotNull PetAbilityExecution execution) {
-        final var context = execution.getContext();
+    protected @NotNull List<Ability> getSkinAbilitiesToExecute(@NotNull PetAbilityExecution execution) {
         return execution.getPetInstance().getEquippedSkinItems().values().stream()
                 .filter(Objects::nonNull)
                 .flatMap(item -> item.abilities().stream())
-                .filter(ability -> context.getAbilityClass().isAssignableFrom(ability.getClass()))
-                .map(ability -> (T) ability)
-                .filter(ability -> handler.isCorrectType((C) context, ability))
-                .filter(Ability::shouldActivate)
                 .toList();
     }
 }

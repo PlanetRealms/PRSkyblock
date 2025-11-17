@@ -67,6 +67,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.skyblock.player.item.held.PlayerHeldItemCheckTask;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
 import gg.mylittleplanet.skyblock.player.momentum.booster.MomentumBoosterManager;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplConfigManager;
@@ -535,6 +536,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private void scheduleTasks() {
         TickBalancedTasks.scheduleAll();
+        taskScheduler.schedule(new PlayerHeldItemCheckTask(this));
     }
 
     private void cancelTasks() {

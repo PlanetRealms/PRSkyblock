@@ -8,17 +8,17 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class AgeableCrop extends PlanetCropInstance {
-    private final @NotNull Block block;
     private final @NotNull Ageable ageable;
     private boolean broken;
 
     public AgeableCrop(@NotNull PlanetInstance planetInstance,
                        @NotNull PlanetCrop planetCrop) {
         super(planetInstance, planetCrop);
-        this.block = planetCrop.getLocationData().toBukkitLocation().getBlock();
 
-        if (!(this.block.getBlockData() instanceof Ageable ageableCrop))
+        if (!(this.baseBlock.getBlockData() instanceof Ageable ageableCrop))
             throw new IllegalArgumentException("Invalid block data for an ageable crop!");
 
         this.ageable = ageableCrop;
@@ -30,14 +30,15 @@ public class AgeableCrop extends PlanetCropInstance {
     }
 
     @Override
-    public void onBreak(@NotNull Block block) {
+    public @NotNull List<@NotNull Block> onBreak(@NotNull Block block) {
         this.broken = true;
+        return List.of(this.baseBlock);
     }
 
     @Override
     public void grow() {
         this.ageable.setAge(this.ageable.getAge() + 1);
-        this.block.setBlockData(this.ageable);
+        this.baseBlock.setBlockData(this.ageable);
     }
 
     @Override
@@ -47,16 +48,16 @@ public class AgeableCrop extends PlanetCropInstance {
 
     @Override
     public @NotNull CropData getCropData() {
-        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.block.getType());
+        return this.planetInstance.getPlanetData().getPlanetConfig().crops().get(this.baseBlock.getType());
     }
 
     @Override
     public boolean isValid() {
-        return !this.broken && this.block.getBlockData() instanceof Ageable;
+        return !this.broken && this.baseBlock.getBlockData() instanceof Ageable;
     }
 
     @Override
     public boolean isPartOf(@NotNull Block block) {
-        return this.block.equals(block);
+        return this.baseBlock.equals(block);
     }
 }

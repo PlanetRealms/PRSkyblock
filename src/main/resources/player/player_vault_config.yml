@@ -1,0 +1,26 @@
+gui:
+  title: "<blue>Vault #<vault_num>"
+
+pick-icon-gui:
+  title: "<blue>Pick Icon for Vault #<vault_num>"
+  icons:
+    1:
+      material: RED_BED
+      display: "<red>Red Bed"
+      lore:
+        - "<gray>Click to select this icon"
+    2:
+      material: GREEN_BED
+      display: "<green>Green Bed"
+      lore:
+        - "<gray>Click to select this icon"
+    3:
+      material: BLUE_BED
+      display: "<blue>Blue Bed"
+      lore:
+        - "<gray>Click to select this icon"
+    4:
+      material: YELLOW_BED
+      display: "<yellow>Yellow Bed"
+      lore:
+        - "<gray>Click to select this icon"

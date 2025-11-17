@@ -13,7 +13,7 @@ import java.util.List;
 public class PlayerHomeConfig extends ConfigPropertyClass {
 
     public PlayerHomeConfig() {
-        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/home/player_home_config.yml")));
+        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_home_config.yml")));
     }
 
     public static final ConfigProperty<Integer> MAX_HOMES = new ConfigProperty<>("max-homes");

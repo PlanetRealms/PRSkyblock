@@ -9,9 +9,11 @@ import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbility
 import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
+import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbility;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
+import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
@@ -60,10 +62,12 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
             case "MULTI_MINE" -> {
                 final int amount = jsonObject.get("amount").getAsInt();
                 final List<Material> blacklist = jsonObject.has("blacklist")
-                        ? ctx.deserialize(jsonObject.get("blacklist"), new TypeToken<List<Material>>() {}.getType())
+                        ? ctx.deserialize(jsonObject.get("blacklist"), new TypeToken<List<Material>>() {
+                }.getType())
                         : List.of();
                 final List<Material> whitelist = jsonObject.has("whitelist")
-                        ? ctx.deserialize(jsonObject.get("whitelist"), new TypeToken<List<Material>>() {}.getType())
+                        ? ctx.deserialize(jsonObject.get("whitelist"), new TypeToken<List<Material>>() {
+                }.getType())
                         : List.of();
 
                 yield new MultiMineAbility(chance, amount, whitelist, blacklist);
@@ -74,7 +78,8 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
                 final int height = jsonObject.get("height").getAsInt();
                 final int depth = jsonObject.get("depth").getAsInt();
                 final List<Material> whitelist = jsonObject.has("whitelist")
-                        ? ctx.deserialize(jsonObject.get("whitelist"), new TypeToken<List<Material>>() {}.getType())
+                        ? ctx.deserialize(jsonObject.get("whitelist"), new TypeToken<List<Material>>() {
+                }.getType())
                         : List.of();
                 yield new GridMineAbility(chance, mode, width, height, depth, whitelist);
             }
@@ -100,6 +105,14 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
             case "CANCEL_DAMAGE" -> {
                 final EntityDamageEvent.DamageCause damageCause = EntityDamageEvent.DamageCause.valueOf(jsonObject.get("damageCause").getAsString());
                 yield new CancelDamageAbility(chance, damageCause);
+            }
+            case "REPLANT" -> new ReplantAbility(chance);
+            case "HOLD" -> {
+                final List<Material> items = ctx.deserialize(jsonObject.get("items"), new TypeToken<List<Material>>() {
+                }.getType());
+                final List<Ability> abilities = ctx.deserialize(jsonObject.get("abilities"), new TypeToken<List<Ability>>() {
+                }.getType());
+                yield new HoldAbility(chance, items, abilities);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
