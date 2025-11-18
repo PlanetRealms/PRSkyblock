@@ -14,7 +14,6 @@ import gg.mylittleplanet.skyblock.booster.BoosterType;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
-import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.attribute.PlayerAttributes;
 import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
@@ -95,6 +94,7 @@ public class MLPPlayer {
     private int currentItemFilter;
     private @Nullable PlayerDeath lastDeathData = null;
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
+    private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -113,6 +113,20 @@ public class MLPPlayer {
         if (this.expiredAuctionItems.contains(item)) return;
 
         this.expiredAuctionItems.add(item);
+    }
+
+    public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {
+        return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
+    }
+
+    public void setCustomLeaderboardValue(@NotNull String customLeaderboard, double value) {
+        INSTANCE.getLeaderboardManager().getLeaderboard(customLeaderboard).modifyEntry(
+                LeaderboardEntry.forCustomLeaderboard(this, customLeaderboard),
+                value
+        );
+
+        this.customLeaderboardValues.put(customLeaderboard, value);
+        this.postRemoteChange();
     }
 
     /**
@@ -168,8 +182,7 @@ public class MLPPlayer {
     }
 
     private void updateLeaderboardCurrencyValue(@NotNull MLPEconomyType economyType, long newValue) {
-        INSTANCE.getLeaderboardManager().modifyEntry(
-                PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType),
+        INSTANCE.getLeaderboardManager().getLeaderboard(economyType.name()).modifyEntry(
                 LeaderboardEntry.forPlayerEconomy(this, economyType),
                 newValue
         );

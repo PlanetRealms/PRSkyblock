@@ -15,25 +15,25 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
 public class PlayerCurrencyLeaderboard extends AbstractLeaderboard {
-
     private final @NotNull MLPEconomyType economyType;
 
     @Override
-    public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
-        final List<LeaderboardEntry> entries = new ArrayList<>();
+    public @NotNull String getLeaderboardName() {
+        return "PLAYER_" + this.economyType.name();
+    }
+
+    @Override
+    public void loadAction() {
         for (MLPPlayer player : INSTANCE.getPlayerManager().getPlayerLeaderboard()) {
             final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(player, this.economyType);
-            entries.add(entry);
+            this.addEntry(entry);
         }
-
-        return entries;
     }
 
     @Override

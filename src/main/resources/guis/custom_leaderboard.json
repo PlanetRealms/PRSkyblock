@@ -1,0 +1,24 @@
+{
+  "title": "Custom Leaderboard | <leaderboard>",
+  "pattern": [
+    "222222222",
+    "220000022",
+    "220000022",
+    "222020222"
+  ],
+  "ownEntrySlot": 30,
+  "maxLeaderboardEntries": 10,
+  "buttonMappings": {},
+  "items": {
+    "entry": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "PLAYER_HEAD",
+        "display": "<yellow>#<place>. <player>",
+        "lore": [
+          "<gray>Balance: <points>"
+        ]
+      }
+    }
+  }
+}

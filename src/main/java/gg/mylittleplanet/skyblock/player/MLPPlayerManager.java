@@ -480,6 +480,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard() {
-        return this.getProjectionPlayers("currencies", "playerName");
+        return this.getProjectionPlayers("currencies", "customLeaderboardValues", "playerName");
     }
 }

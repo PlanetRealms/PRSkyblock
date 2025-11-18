@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
+import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
@@ -37,6 +38,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
     private final LeaderboardGUIConfig leaderboardConfig;
     private final @NotNull MLPPlayer player;
     private final @NotNull MLPEconomyType economyType;
+    private final @NotNull AbstractLeaderboard leaderboard;
 
     public PlayerLeaderboardGUI(@NotNull MLPPlayer player, @NotNull MLPEconomyType economyType) {
         super("player_leaderboard");
@@ -47,6 +49,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         this.outlinePane.applyMask(this.mask);
 
         this.economyType = economyType;
+        this.leaderboard = this.leaderboardManager.getLeaderboard("PLAYER_" + this.economyType.name());
         this.player = player;
 
         this.addResolver(Placeholder.parsed("leaderboard", WordUtils.capitalizeFully(economyType.name())));
@@ -58,7 +61,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
     protected void fill() {
         final @NotNull LeaderboardType leaderboard = PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(this.economyType);
         int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboardManager.getLeaderboard(leaderboard);
+        final List<LeaderboardEntry> entries = this.leaderboard.getEntries();
 
         for (LeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
@@ -68,7 +71,7 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         }
 
         final LeaderboardEntry entry = LeaderboardEntry.forPlayerEconomy(this.player, this.economyType);
-        place = this.leaderboardManager.getIndex(leaderboard, entry) + 1;
+        place = this.leaderboard.getIndex(entry) + 1;
 
         final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
 

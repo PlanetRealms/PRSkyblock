@@ -16,7 +16,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,14 +28,16 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     private final PlanetSkillType skillType;
 
     @Override
-    public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
-        final List<LeaderboardEntry> entries = new ArrayList<>();
+    public @NotNull String getLeaderboardName() {
+        return "PLANET_" + this.skillType.name();
+    }
+
+    @Override
+    public void loadAction() {
         for (PlanetData planetData : INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
             final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData, this.skillType);
-            entries.add(entry);
+            this.addEntry(entry);
         }
-
-        return entries;
     }
 
     @Override

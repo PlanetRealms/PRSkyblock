@@ -36,8 +36,14 @@ public final class RemotePlayerData {
     // is saved on player quit
     private final long lastSeenTimestamp;
 
+    private final @NotNull Map<@NotNull String, @NotNull Double> customLeaderboardValues;
+
     public long getBalance(@NotNull MLPEconomyType economyType) {
         return this.currencies.getOrDefault(economyType, 0L);
+    }
+
+    public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {
+        return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
     }
 
     public static @NotNull RemotePlayerData of(@NotNull MLPPlayer player) {
@@ -51,7 +57,8 @@ public final class RemotePlayerData {
                 player.getBlockedPlayers(),
                 player.isPaymentsEnabled(),
                 player.isTpaEnabled(),
-                player.getLastSeenTimestamp()
+                player.getLastSeenTimestamp(),
+                player.getCustomLeaderboardValues()
         );
     }
 }

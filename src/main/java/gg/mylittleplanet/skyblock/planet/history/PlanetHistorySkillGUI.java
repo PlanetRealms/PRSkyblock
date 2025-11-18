@@ -66,7 +66,7 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
             final String name = INSTANCE.getPlayerManager().getPlayerNameById(uuid);
             if (name == null) continue;
 
-            entries.add(new LeaderboardEntry(uuid, name, entry.getValue(), null));
+            entries.add(new LeaderboardEntry(uuid, name, entry.getValue()));
         }
 
         entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::value)));

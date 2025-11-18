@@ -26,17 +26,18 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public CustomActionManager() {
-        super(new HashMap<>(Map.of(
-                "COMMAND", new CommandAction(),
-                "SOUND", new SoundAction(),
-                "MESSAGE", new MessageAction(),
-                "PLAYER_ATTRIBUTE", new PlayerAttributeAction(),
-                "REPAIR_ARMOR_PIECE", new RepairArmorPieceAction(),
-                "BROADCAST", new BroadcastAction(),
-                "PLANET_BANK_MODIFY", new PlanetBankModifyAction(),
-                "CLOSE_INVENTORY", new CloseInventoryAction(),
-                "OPEN_GUI", new OpenGUIAction(),
-                "PLAYER_COMMAND", new PlayerCommandAction()
+        super(new HashMap<>(Map.ofEntries(
+                Map.entry("COMMAND", new CommandAction()),
+                Map.entry( "SOUND", new SoundAction()),
+                Map.entry("MESSAGE", new MessageAction()),
+                Map.entry("PLAYER_ATTRIBUTE", new PlayerAttributeAction()),
+                Map.entry("REPAIR_ARMOR_PIECE", new RepairArmorPieceAction()),
+                Map.entry("BROADCAST", new BroadcastAction()),
+                Map.entry("PLANET_BANK_MODIFY", new PlanetBankModifyAction()),
+                Map.entry("CLOSE_INVENTORY", new CloseInventoryAction()),
+                Map.entry("OPEN_GUI", new OpenGUIAction()),
+                Map.entry("PLAYER_COMMAND", new PlayerCommandAction()),
+                Map.entry("OPEN_LEADERBOARD", new OpenLeaderboardAction())
         )));
     }
 

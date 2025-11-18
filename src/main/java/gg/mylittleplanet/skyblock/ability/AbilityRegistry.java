@@ -10,6 +10,9 @@ import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbilityExecuto
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbility;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbility;
+import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbilityExecutor;
@@ -31,6 +34,9 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecut
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutor;
@@ -62,6 +68,8 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<DropToInvAbility, DropToInvAbilityExecutionContext, E> DROP_TO_INV = this.createHandler(new DropToInvAbilityExecutor());
     public final AbilitiesHandler<MultiLootAbility, MultiLootAbilityExecutionContext, E> MULTI_LOOT = this.createHandler(new MultiLootAbilityExecutor());
     public final AbilitiesHandler<CancelDamageAbility, CancelDamageAbilityExecutionContext, E> CANCEL_DAMAGE = this.createHandler(new CancelDamageAbilityExecutor());
+    public final AbilitiesHandler<NoHungerAbility, NoHungerAbilityExecutionContext, E> NO_HUNGER = this.createHandler(new NoHungerAbilityExecutor());
+    public final AbilitiesHandler<CropTramplingAbility, CropTramplingAbilityExecutionContext, E> CROP_TRAMPLING = this.createHandler(new CropTramplingAbilityExecutor());
 
     @Getter
     private final @NotNull String registryId;

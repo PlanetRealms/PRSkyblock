@@ -6,6 +6,7 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
+import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
@@ -27,7 +28,6 @@ import java.util.List;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetLeaderboardGUI extends ConfigChestGUI {
-
     private final OutlinePane outlinePane;
     private final StaticPane staticPane;
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
@@ -36,12 +36,14 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     private final @Nullable RemotePlanetData data;
     private final int leaderboardTypeIndex;
     private final @NotNull LeaderboardType leaderboardType;
+    private final @NotNull AbstractLeaderboard leaderboard;
 
     public PlanetLeaderboardGUI(@Nullable RemotePlanetData data, int leaderboardTypeIndex) {
         super("planet_leaderboard");
         this.data = data;
         this.leaderboardTypeIndex = leaderboardTypeIndex;
         this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
+        this.leaderboard = this.leaderboardManager.getLeaderboard(this.leaderboardType.name());
 
         this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
@@ -49,7 +51,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.outlinePane.applyMask(this.mask);
 
         this.addResolver(Placeholder.parsed("leaderboard",
-                WordUtils.capitalizeFully(this.leaderboardType.name()
+                WordUtils.capitalizeFully(this.leaderboard.getLeaderboardName()
                         .replace("PLANET_", "")
                         .replace("_", " "))
         ));
@@ -60,7 +62,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     @Override
     protected void fill() {
         int place = 1;
-        final List<LeaderboardEntry> entries = this.leaderboardManager.getLeaderboard(this.leaderboardType);
+        final List<LeaderboardEntry> entries = this.leaderboard.getEntries();
         for (LeaderboardEntry entry : entries) {
             if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
 
@@ -74,7 +76,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                     LeaderboardEntry.forPlanetPoints(this.data) :
                     LeaderboardEntry.forPlanetPoints(this.data, PlanetSkillType.fromLeaderboardType(this.leaderboardType));
 
-            place = this.leaderboardManager.getIndex(this.leaderboardType, entry) + 1;
+            place = this.leaderboard.getIndex(entry) + 1;
 
             this.staticPane.addItem(this.getEntry(entry, place), slot);
         }else

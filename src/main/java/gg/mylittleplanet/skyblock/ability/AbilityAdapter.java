@@ -5,6 +5,7 @@ import com.google.gson.*;
 import gg.mylittleplanet.commons.modifier.ModifierType;
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbility;
+import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbility;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
@@ -12,6 +13,7 @@ import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
@@ -101,6 +103,8 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
                 final EntityDamageEvent.DamageCause damageCause = EntityDamageEvent.DamageCause.valueOf(jsonObject.get("damageCause").getAsString());
                 yield new CancelDamageAbility(chance, damageCause);
             }
+            case "NO_HUNGER" -> new NoHungerAbility(chance);
+            case "CROP_TRAMPLING" -> new CropTramplingAbility(chance);
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }

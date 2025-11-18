@@ -12,7 +12,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,14 +21,16 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public @NotNull List<@NotNull LeaderboardEntry> loadAction() {
-        final List<LeaderboardEntry> entries = new ArrayList<>();
+    public @NotNull String getLeaderboardName() {
+        return "PLANET_TOTAL_POINTS";
+    }
+
+    @Override
+    public void loadAction() {
         for (PlanetData planetData : INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
             final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData);
-            entries.add(entry);
+            this.addEntry(entry);
         }
-
-        return entries;
     }
 
     @Override
