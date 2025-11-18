@@ -36,6 +36,7 @@ import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
 import gg.mylittleplanet.skyblock.item.FakeItemPacketHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
 import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
@@ -201,6 +202,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private CustomLootActionManager customLootActionManager;
     private PlanetAdvertisementManager planetAdvertisementManager;
     private PlanetAdvertisementBidManager planetAdvertisementBidManager;
+    private CustomLeaderboardTypeManager customLeaderboardTypeManager;
 
     @Override
     public void onLoad() {
@@ -400,6 +402,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.customLootActionManager = new CustomLootActionManager(this, dataSavingManager, gson);
         this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
+        this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -517,6 +520,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
+            this.customLeaderboardTypeManager.loadAction(true);
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
             this.petImplConfigManager.loadFilesAction();

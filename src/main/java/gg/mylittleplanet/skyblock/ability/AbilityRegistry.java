@@ -10,6 +10,9 @@ import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbilityExecuto
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbility;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbility;
+import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbilityExecutor;
@@ -37,6 +40,9 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbilityExecut
 import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbility;
 import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutor;
@@ -70,6 +76,8 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<CancelDamageAbility, CancelDamageAbilityExecutionContext, E> CANCEL_DAMAGE = this.createHandler(new CancelDamageAbilityExecutor());
     public final AbilitiesHandler<ReplantAbility, ReplantAbilityExecutionContext, E> REPLANT = this.createHandler(new ReplantAbilityExecutor());
     public final AbilitiesHandler<HoldAbility, HoldAbilityExecutionContext, E> HOLD = this.createHandler(new HoldAbilityExecutor());
+    public final AbilitiesHandler<NoHungerAbility, NoHungerAbilityExecutionContext, E> NO_HUNGER = this.createHandler(new NoHungerAbilityExecutor());
+    public final AbilitiesHandler<CropTramplingAbility, CropTramplingAbilityExecutionContext, E> CROP_TRAMPLING = this.createHandler(new CropTramplingAbilityExecutor());
 
     @Getter
     private final @NotNull String registryId;

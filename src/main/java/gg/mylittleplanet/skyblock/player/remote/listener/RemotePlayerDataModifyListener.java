@@ -3,8 +3,10 @@ package gg.mylittleplanet.skyblock.player.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -27,17 +29,34 @@ public class RemotePlayerDataModifyListener implements EventSubscriber<RemotePla
         final RemotePlayerData current = this.playerManager.getRemotePlayerData(playerId);
         final RemotePlayerData data = event.getData();
 
-        if (current != null)
+        if (current != null) {
             for (MLPEconomyType economyType : MLPEconomyType.values()) {
                 final long previousBalance = current.getBalance(economyType);
                 final long newBalance = data.getBalance(economyType);
-                if (previousBalance != newBalance)
-                    this.leaderboardManager.modifyEntry(
-                            PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType),
+                if (previousBalance != newBalance) {
+                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(economyType).name());
+                    leaderboard.modifyEntry(
                             LeaderboardEntry.forPlayerEconomy(current, economyType),
                             newBalance
                     );
+                }
             }
+
+            for (CustomLeaderboardType leaderboardType : INSTANCE.getCustomLeaderboardTypeManager().getValues()) {
+                final String leaderboardName = leaderboardType.getLeaderboardType();
+
+                final double previousPoints = current.getCustomLeaderboardValue(leaderboardName);
+                final double newPoints = data.getCustomLeaderboardValue(leaderboardName);
+
+                if (previousPoints != newPoints) {
+                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardName);
+                    leaderboard.modifyEntry(
+                            LeaderboardEntry.forCustomLeaderboard(current, leaderboardName),
+                            newPoints
+                    );
+                }
+            }
+        }
 
         this.playerManager.addOnlinePlayer(event.getInstanceId(), data);
         this.playerManager.setPlayerPlanetId(playerId, data.getPlanetId());

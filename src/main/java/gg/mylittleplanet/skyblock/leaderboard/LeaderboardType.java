@@ -24,7 +24,7 @@ public enum LeaderboardType {
     PLANET_SLAYING(new PlanetSkillLeaderboard(PlanetSkillType.SLAYING)),
     PLANET_FISHING(new PlanetSkillLeaderboard(PlanetSkillType.FISHING));
 
-    private final AbstractLeaderboard leaderboard;
+    private final @NotNull AbstractLeaderboard leaderboard;
 
     private static final LeaderboardType[] PLANET_TYPES = {
             PLANET_TOTAL_POINTS,
