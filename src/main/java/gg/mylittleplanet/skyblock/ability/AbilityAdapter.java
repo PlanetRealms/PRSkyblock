@@ -16,6 +16,7 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbility;
 import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
+import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
