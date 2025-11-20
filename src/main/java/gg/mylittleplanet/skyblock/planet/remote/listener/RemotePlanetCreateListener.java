@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
@@ -23,12 +24,16 @@ public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetC
     @Override
     public void onEvent(@NotNull RemotePlanetCreateEvent event) {
         final RemotePlanetData data = event.getPlanetData();
-        this.leaderboardManager.addEntry(LeaderboardType.PLANET_TOTAL_POINTS, LeaderboardEntry.forPlanetPoints(data));
+
+        final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
+        totalPoints.addEntry(LeaderboardEntry.forPlanetPoints(data));
+
         for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
             final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
             if (skillType == null) continue;
 
-            this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.forPlanetPoints(data, skillType));
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
+            leaderboard.addEntry(LeaderboardEntry.forPlanetPoints(data, skillType));
         }
 
         this.remotePlanetManager.add(event.getInstanceId(), data);

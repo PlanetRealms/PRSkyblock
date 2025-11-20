@@ -1,0 +1,94 @@
+package gg.mylittleplanet.skyblock.leaderboard.gui;
+
+import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
+import gg.mylittleplanet.skyblock.gui.GUIConfig;
+import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
+import java.net.URL;
+import java.util.List;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+public class CustomLeaderboardGUI extends ConfigChestGUI {
+
+    private final OutlinePane outlinePane;
+    private final StaticPane staticPane;
+
+    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+
+    private final LeaderboardGUIConfig leaderboardConfig;
+    private final @NotNull MLPPlayer player;
+    private final @NotNull AbstractLeaderboard leaderboardType;
+
+    public CustomLeaderboardGUI(@NotNull MLPPlayer player, @NotNull AbstractLeaderboard leaderboardType) {
+        super("custom_leaderboard");
+        this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
+
+        this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.outlinePane.applyMask(this.mask);
+
+        this.leaderboardType = leaderboardType;
+        this.player = player;
+
+        this.addResolver(Placeholder.parsed("leaderboard", leaderboardType.getLeaderboardName()));
+
+        this.initialize();
+    }
+
+    @Override
+    protected void fill() {
+        int place = 1;
+        final List<LeaderboardEntry> entries = this.leaderboardType.getEntries();
+
+        for (LeaderboardEntry entry : entries) {
+            if (this.outlinePane.getItems().size() == this.leaderboardConfig.getMaxLeaderboardEntries()) break;
+
+            this.outlinePane.addItem(this.getEntry(entry, place));
+            place++;
+        }
+
+        final LeaderboardEntry entry = LeaderboardEntry.forCustomLeaderboard(this.player, this.leaderboardType.getLeaderboardName());
+        place = this.leaderboardType.getIndex(entry) + 1;
+
+        final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
+
+        this.staticPane.addItem(this.getEntry(entry, place), slot);
+
+        this.addPane(this.staticPane);
+        this.addPane(this.outlinePane);
+    }
+
+    private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+        final GUIConfig.GUIButton button = this.items.get("entry");
+        final ItemBuilder itemBuilder = button.itemBuilder().clone()
+                .setTagResolvers(
+                        Placeholder.parsed("player", entry.name()),
+                        Placeholder.parsed("points", (int)entry.value() + ""),
+                        Placeholder.parsed("place", place + "")
+                )
+                .builder();
+
+        final URL url = INSTANCE.getPlayerManager().getPlayerTexture(entry.uniqueId());
+        final ItemStack itemStack;
+        if (url == null)
+            itemStack = itemBuilder.build();
+        else
+            itemStack = itemBuilder.buildToSkull(url);
+
+        return new GuiItem(itemStack);
+    }
+}

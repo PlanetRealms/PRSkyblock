@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
@@ -32,12 +33,15 @@ public class RemotePlanetEventConvertor implements Listener {
     private void onPlanetCreate(PlanetCreateEvent event) {
         final RemotePlanetData data = RemotePlanetData.of(event.getPlanetInstance());
 
-        this.leaderboardManager.addEntry(LeaderboardType.PLANET_TOTAL_POINTS, LeaderboardEntry.forPlanetPoints(data));
+        final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
+        totalPoints.addEntry(LeaderboardEntry.forPlanetPoints(data));
+
         for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
             final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
             if (skillType == null) continue;
 
-            this.leaderboardManager.addEntry(leaderboardType, LeaderboardEntry.forPlanetPoints(data, skillType));
+            final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
+            leaderboard.addEntry(LeaderboardEntry.forPlanetPoints(data, skillType));
         }
 
         remoteEventBus.post(new RemotePlanetCreateEvent(data));

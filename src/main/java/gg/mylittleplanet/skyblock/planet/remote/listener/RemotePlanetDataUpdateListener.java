@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
@@ -33,8 +34,8 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
             final double previousPoints = current.getPoints().getTotalPoints();
             final double newPoints = data.getPoints().getTotalPoints();
             if (newPoints != previousPoints) {
-                this.leaderboardManager.modifyEntry(
-                        LeaderboardType.PLANET_TOTAL_POINTS,
+                final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
+                totalPoints.modifyEntry(
                         LeaderboardEntry.forPlanetPoints(current),
                         newPoints
                 );
@@ -47,8 +48,8 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
                     final double newSkillPoints = data.getPoints().getSource(skillType.getSourceType()).getTotalPoints();
                     if (previousSkillPoints == newSkillPoints) continue;
 
-                    this.leaderboardManager.modifyEntry(
-                            leaderboardType,
+                    final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
+                    leaderboard.modifyEntry(
                             LeaderboardEntry.forPlanetPoints(current, skillType),
                             newSkillPoints
                     );

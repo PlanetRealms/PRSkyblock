@@ -1,0 +1,11 @@
+[
+  {
+    "leaderboardType": "STAR_USAGE",
+    "hologramHeader": [
+      "<gold><bold>Top Star Usage",
+      ""
+    ],
+    "hologramEntry": "<gray>#<place>. <yellow><entry>: <gold><points>",
+    "hologramNoEntry": "<dark_gray>#<place>. ------"
+  }
+]
