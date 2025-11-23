@@ -9,9 +9,9 @@ import java.util.Map;
 
 @Getter
 public class LeaderboardGUIConfig extends GUIConfig {
-
     private final int ownEntrySlot;
     private final int maxLeaderboardEntries;
+
     public LeaderboardGUIConfig(@NotNull String title,
                                 @NotNull String @NotNull [] pattern,
                                 @NotNull Map<@NotNull Character, @NotNull ConfigItemBuilder> buttonMappings,

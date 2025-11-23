@@ -151,7 +151,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                         PlanetData.class,
                         new FindOptions()
                                 .projection()
-                                .include("points"))
+                                .include("points", "members"))
                 .iterator()) {
             return iterator.toList();
         }

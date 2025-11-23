@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.leaderboard;
 
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -29,7 +30,7 @@ public abstract class AbstractLeaderboard {
     }
 
     public void sort() {
-        this.entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::value)));
+        this.entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::getValue)));
     }
 
     public void reload() {
@@ -45,11 +46,7 @@ public abstract class AbstractLeaderboard {
      * @param newValue New value.
      */
     public void modifyEntry(@NotNull LeaderboardEntry currentEntry, double newValue) {
-        final LeaderboardEntry newEntry = new LeaderboardEntry(
-                currentEntry.uniqueId(),
-                currentEntry.name(),
-                newValue
-        );
+        final LeaderboardEntry newEntry = currentEntry.clone(newValue);
 
         final int index = this.getIndex(currentEntry);
         if (index == -1) { // not found
@@ -57,12 +54,12 @@ public abstract class AbstractLeaderboard {
             return;
         }
 
-        final double previousPoints = currentEntry.value();
+        final double previousPoints = currentEntry.getValue();
         int newPosition = index;
         if (previousPoints < newValue)
             while (true) {
                 final LeaderboardEntry entry = this.getEntry(newPosition - 1);
-                if (entry == null || entry.value() > newValue)
+                if (entry == null || entry.getValue() > newValue)
                     break;
 
                 newPosition--;
@@ -70,7 +67,7 @@ public abstract class AbstractLeaderboard {
         else if (previousPoints > newValue)
             while (true) {
                 final LeaderboardEntry entry = this.getEntry(newPosition + 1);
-                if (entry == null || entry.value() < newValue)
+                if (entry == null || entry.getValue() < newValue)
                     break;
 
                 newPosition++;
@@ -103,12 +100,12 @@ public abstract class AbstractLeaderboard {
         while (low <= high) {
             final int mid = low + (high - low) / 2;
             final LeaderboardEntry found = this.entries.get(mid);
-            if (found.value() == entry.value()) {
+            if (found.getValue() == entry.getValue()) {
                 result = mid; // Found a match, but keep searching left
                 if (last == -1)
                     last = this.findLast(entry, result, low, high);
                 high = mid - 1;
-            } else if (found.value() > entry.value())
+            } else if (found.getValue() > entry.getValue())
                 low = mid + 1;
             else
                 high = mid - 1;
@@ -118,7 +115,7 @@ public abstract class AbstractLeaderboard {
 
         for (int i = result; i <= last; i++) {
             final LeaderboardEntry found = this.entries.get(i);
-            if (entry.uniqueId().equals(found.uniqueId()))
+            if (entry.getUniqueId().equals(found.getUniqueId()))
                 return i;
         }
 
@@ -131,10 +128,10 @@ public abstract class AbstractLeaderboard {
         while (low <= high) {
             final int mid = low + (high - low) / 2;
             final LeaderboardEntry found = this.entries.get(mid);
-            if (found.value() == entry.value()) {
+            if (found.getValue() == entry.getValue()) {
                 result = mid; // Found a match, but keep searching right
                 low = mid + 1;
-            } else if (found.value() > entry.value())
+            } else if (found.getValue() > entry.getValue())
                 low = mid + 1;
             else
                 high = mid - 1;

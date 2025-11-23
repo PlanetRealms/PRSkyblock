@@ -5,12 +5,12 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpg
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgradeConfig;
 import org.jetbrains.annotations.NotNull;
 
 public record PlanetUpgradesConfig(
-        @NotNull PlanetSizeUpgradeConfig sizeUpgrades,
+        @NotNull PlanetLevelUpgradeConfig levelUpgrades,
         @NotNull PlanetMemberLimitUpgradeConfig memberLimitUpgrades,
         @NotNull PlanetBankLimitUpgradeConfig bankLimitUpgrades,
         @NotNull PlanetCropsGrowthUpgradeConfig cropsGrowthUpgrades,

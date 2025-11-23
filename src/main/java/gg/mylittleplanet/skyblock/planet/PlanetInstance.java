@@ -26,8 +26,8 @@ import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -271,15 +271,15 @@ public class PlanetInstance {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
-        final PlanetSizeUpgradeConfig upgradeConfig = config.upgrades().sizeUpgrades();
-        final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
+        final PlanetLevelUpgradeConfig upgradeConfig = config.upgrades().levelUpgrades();
+        final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
             ErrorLog.unexpectedError(initiatorId, "Player tried to upgrade island size but reached the maximum upgrade level. It should be checked before calling this method.");
             return CompletableFuture.completedFuture(false);
         }
 
-        final PlanetSizeUpgrade upgrade = upgradeConfig.get(nextUpgrade + 1);
+        final PlanetLevelUpgrade upgrade = upgradeConfig.get(nextUpgrade + 1);
 
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
@@ -306,7 +306,7 @@ public class PlanetInstance {
                 }
             }
 
-            final boolean result = planetData.getUpgrades().upgrade(PlanetUpgrade.SIZE);
+            final boolean result = planetData.getUpgrades().upgrade(PlanetUpgrade.LEVEL);
             this.setRegionBox();
 
             planetData.postRemoteChange();

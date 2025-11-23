@@ -1,23 +1,59 @@
 {
-  "schematic": "/planet/template_world/upgrades/size/planet2.schem",
+  "schematic": "/planet/template_world/upgrades/level/planet3.schem",
   "boundingBox": {
-    "min": {"x": -17, "y": 320, "z": -18},
-    "max": {"x": 15, "y": -64, "z": 14}
+    "min": {"x": -25, "y": 320, "z": -26},
+    "max": {"x": 23, "y": -64, "z": 22}
   },
-  "itemBuilder": {
-    "material": "EMERALD_BLOCK",
-    "display": "<color:#ab5641>Upgrade island size</color>",
-    "lore": [
-      "",
-      "<requirement_1>",
-      "<requirement_2>",
-      "",
-      "<gray>Cost: <requirement_3>",
-      "",
-      "<gray>Progress: <yellow><requirements_progress:1,2>%",
-      "",
-      "<gray>Click to purchase this upgrade"
-    ]
+  "statusItems": {
+    "UNLOCKED": {
+      "material": "LIME_STAINED_GLASS_PANE",
+      "display": "<green><bold>Level <index>",
+      "lore": [
+        "<gray>You have <green>UNLOCKED <gray>the following",
+        "",
+        "<yellow><bold>CROPS",
+        "<yellow>* <white>Carrot",
+        "",
+        "<gold><bold>Ores",
+        "<gold>* <white>Coal"
+      ]
+    },
+    "IN_PROGRESS": {
+      "material": "YELLOW_STAINED_GLASS_PANE",
+      "display": "<yellow><bold>Level <index>",
+      "lore": [
+        "<gray>You must <yellow>COMPLETE <gray>the following tasks to unlock this upgrade",
+        "",
+        "<yellow><bold>TASKS",
+        "<requirement_1>",
+        "<requirement_2>",
+        "",
+        "<yellow><bold>IN PROGRESS",
+        "<gray><requirements_progress:1,2>%",
+        "<gray>Upgrade Cost: <green><requirement_3>",
+        "",
+        "<green>Unlock the following rewards on upgrade",
+        "",
+        "<yellow><bold>CROPS",
+        "<yellow>* <white>Carrot",
+        "",
+        "<gold><bold>Ores",
+        "<gold>* <white>Coal"
+      ]
+    },
+    "LOCKED": {
+      "material": "RED_STAINED_GLASS_PANE",
+      "display": "<red><bold>Level <index>",
+      "lore": [
+        "<gray>This is currently <red>LOCKED",
+        "",
+        "<yellow><bold>CROPS",
+        "<yellow>* <white>Carrot",
+        "",
+        "<gold><bold>Ores",
+        "<gold>* <white>Coal"
+      ]
+    }
   },
   "progressRequirements": [1, 2],
   "requirements": [

@@ -1,63 +1,57 @@
 {
   "title": "<blue>Planet Upgrades",
   "pattern": [
-    "111111111",
     "100000001",
     "100000001",
     "100000001",
-    "111111111"
+    "100001111",
+    "111222111",
+    "111212111"
   ],
   "buttonMappings": {
     "1": {
-      "material": "GRAY_STAINED_GLASS_PANE",
+      "material": "BLACK_STAINED_GLASS_PANE",
       "display": ""
     }
   },
   "items": {
-    "size": {
-      "slot": 20,
-      "itemBuilder": {
-        "material": "BARRIER",
-        "display": "<gold>This will get overridden!"
-      }
-    },
     "members": {
-      "slot": 21,
+      "slot": 48,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"
       }
     },
     "spawner": {
-      "slot": 13,
+      "slot": 39,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"
       }
     },
     "generator": {
-      "slot": 22,
+      "slot": 41,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"
       }
     },
     "bank_limit": {
-      "slot": 23,
+      "slot": 50,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"
       }
     },
     "crops": {
-      "slot": 24,
+      "slot": 40,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"
       }
     },
     "fishing": {
-      "slot": 31,
+      "slot": 49,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"

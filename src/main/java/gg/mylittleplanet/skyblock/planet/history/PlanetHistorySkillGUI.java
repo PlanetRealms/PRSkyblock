@@ -6,12 +6,13 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStats;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.apache.commons.lang.WordUtils;
@@ -22,6 +23,8 @@ import java.util.*;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetHistorySkillGUI extends ConfigChestGUI {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
     private final int season;
     private final @NotNull SeasonalPlanetData data;
     private final @NotNull PlanetSkillType skillType;
@@ -63,13 +66,11 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
         final List<LeaderboardEntry> entries = new ArrayList<>();
         for (Map.Entry<UUID, Double> entry : points.entrySet()) {
             final UUID uuid = entry.getKey();
-            final String name = INSTANCE.getPlayerManager().getPlayerNameById(uuid);
-            if (name == null) continue;
 
-            entries.add(new LeaderboardEntry(uuid, name, entry.getValue()));
+            entries.add(new LeaderboardEntry(uuid, entry.getValue()));
         }
 
-        entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::value)));
+        entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::getValue)));
 
         for (LeaderboardEntry entry : entries)
             this.pane.addItem(this.getEntryButton(entry));
@@ -95,13 +96,14 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
     }
 
     private GuiItem getEntryButton(@NotNull LeaderboardEntry entry) {
+        final UUID uuid = entry.getUniqueId();
         return new GuiItem(this.items.get("entry").itemBuilder().clone()
                 .setTagResolvers(
-                        Placeholder.parsed("member", entry.name()),
-                        Placeholder.parsed("points", entry.value() + "")
+                        Placeholder.parsed("member", this.playerManager.getPlayerNameByIdSafe(uuid)),
+                        Placeholder.parsed("points", entry.getValue() + "")
                 )
                 .builder()
                 .hideFlags()
-                .buildToSkull(entry.uniqueId()));
+                .buildToSkull(uuid));
     }
 }

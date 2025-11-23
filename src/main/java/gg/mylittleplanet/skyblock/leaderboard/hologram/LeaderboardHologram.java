@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.leaderboard.hologram;
 
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.holoeasy.hologram.Hologram;

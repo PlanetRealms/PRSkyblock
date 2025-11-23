@@ -8,6 +8,7 @@
   ],
   "ownEntrySlot": 30,
   "maxLeaderboardEntries": 10,
+  "memberEntry": "<gray>- <name>",
   "buttonMappings": {},
   "items": {
     "entry": {

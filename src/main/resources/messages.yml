@@ -318,3 +318,4 @@ not-enough-money-to-bid: "<red>Not enough money to bid. You have $<player_balanc
 bid-cancelled: "<yellow>Bid cancelled."
 
 point-purchase-cancelled: "<red>Point purchase cancelled."
+too-many-points-to-purchase: "<red>The maximum amount of points you can purchase currently is <points>."

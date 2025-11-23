@@ -2,11 +2,13 @@ package gg.mylittleplanet.skyblock.leaderboard.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -19,6 +21,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
     public @NotNull String getLeaderboardName() {
@@ -28,7 +31,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
     @Override
     public void loadAction() {
         for (PlanetData planetData : INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
-            final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData);
+            final PlanetLeaderboardEntry entry = PlanetLeaderboardEntry.forPlanetPoints(planetData);
             this.addEntry(entry);
         }
     }
@@ -39,7 +42,7 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
         final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
         if (remotePlanetData == null) return null;
 
-        return LeaderboardEntry.forPlanetPoints(remotePlanetData);
+        return PlanetLeaderboardEntry.forPlanetPoints(remotePlanetData);
     }
 
     @Override
@@ -52,8 +55,8 @@ public class PlanetTotalPointsLeaderboard extends AbstractLeaderboard {
         return ColorUtils.toColoredLegacy(
                 LeaderboardConfig.PlanetGlobal.HOLOGRAM_ENTRY.get()
                 .replace("<place>", place + "")
-                .replace("<entry>", entry.name())
-                .replace("<points>", (int)entry.value() + "")
+                .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
+                .replace("<points>", (int)entry.getValue() + "")
         );
     }
 

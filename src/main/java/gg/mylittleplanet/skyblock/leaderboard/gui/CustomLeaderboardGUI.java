@@ -4,14 +4,13 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
@@ -19,15 +18,15 @@ import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
 import java.util.List;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class CustomLeaderboardGUI extends ConfigChestGUI {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final OutlinePane outlinePane;
     private final StaticPane staticPane;
-
-    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
 
     private final LeaderboardGUIConfig leaderboardConfig;
     private final @NotNull MLPPlayer player;
@@ -73,16 +72,17 @@ public class CustomLeaderboardGUI extends ConfigChestGUI {
     }
 
     private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+        final UUID uuid = entry.getUniqueId();
         final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
-                        Placeholder.parsed("player", entry.name()),
-                        Placeholder.parsed("points", (int)entry.value() + ""),
+                        Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(uuid)),
+                        Placeholder.parsed("points", (int)entry.getValue() + ""),
                         Placeholder.parsed("place", place + "")
                 )
                 .builder();
 
-        final URL url = INSTANCE.getPlayerManager().getPlayerTexture(entry.uniqueId());
+        final URL url = this.playerManager.getPlayerTexture(uuid);
         final ItemStack itemStack;
         if (url == null)
             itemStack = itemBuilder.build();

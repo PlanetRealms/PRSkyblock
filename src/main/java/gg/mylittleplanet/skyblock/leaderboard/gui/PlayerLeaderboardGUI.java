@@ -4,17 +4,15 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
-import gg.mylittleplanet.skyblock.leaderboard.impl.PlayerCurrencyLeaderboard;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -25,15 +23,15 @@ import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
 import java.util.List;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerLeaderboardGUI extends ConfigChestGUI {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final OutlinePane outlinePane;
     private final StaticPane staticPane;
-
-    private final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
 
     private final LeaderboardGUIConfig leaderboardConfig;
     private final @NotNull MLPPlayer player;
@@ -49,7 +47,10 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
         this.outlinePane.applyMask(this.mask);
 
         this.economyType = economyType;
-        this.leaderboard = this.leaderboardManager.getLeaderboard("PLAYER_" + this.economyType.name());
+
+        final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
+        this.leaderboard = leaderboardManager.getLeaderboard("PLAYER_" + this.economyType.name());
+
         this.player = player;
 
         this.addResolver(Placeholder.parsed("leaderboard", WordUtils.capitalizeFully(economyType.name())));
@@ -59,7 +60,6 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        final @NotNull LeaderboardType leaderboard = PlayerCurrencyLeaderboard.getLeaderboardFromCurrency(this.economyType);
         int place = 1;
         final List<LeaderboardEntry> entries = this.leaderboard.getEntries();
 
@@ -92,16 +92,17 @@ public class PlayerLeaderboardGUI extends ConfigChestGUI {
     }
 
     private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+        final UUID uuid = entry.getUniqueId();
         final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
-                        Placeholder.parsed("player", entry.name()),
-                        Placeholder.parsed("points", (int)entry.value() + ""),
+                        Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(uuid)),
+                        Placeholder.parsed("points", (int)entry.getValue() + ""),
                         Placeholder.parsed("place", place + "")
                 )
                 .builder();
 
-        final URL url = INSTANCE.getPlayerManager().getPlayerTexture(entry.uniqueId());
+        final URL url = this.playerManager.getPlayerTexture(uuid);
         final ItemStack itemStack;
         if (url == null)
             itemStack = itemBuilder.build();

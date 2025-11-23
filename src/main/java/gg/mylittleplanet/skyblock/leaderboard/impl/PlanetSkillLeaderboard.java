@@ -2,12 +2,14 @@ package gg.mylittleplanet.skyblock.leaderboard.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.config.LeaderboardConfig;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -24,7 +26,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @RequiredArgsConstructor
 public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetSkillType skillType;
 
     @Override
@@ -35,7 +37,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
     @Override
     public void loadAction() {
         for (PlanetData planetData : INSTANCE.getPlanetDataManager().getPlanetLeaderboard()) {
-            final LeaderboardEntry entry = LeaderboardEntry.forPlanetPoints(planetData, this.skillType);
+            final PlanetLeaderboardEntry entry = PlanetLeaderboardEntry.forPlanetPoints(planetData, this.skillType);
             this.addEntry(entry);
         }
     }
@@ -47,7 +49,7 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
         final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
         if (remotePlanetData == null) return null;
 
-        return LeaderboardEntry.forPlanetPoints(remotePlanetData, this.skillType);
+        return PlanetLeaderboardEntry.forPlanetPoints(remotePlanetData, this.skillType);
     }
 
     @Override
@@ -63,8 +65,8 @@ public class PlanetSkillLeaderboard extends AbstractLeaderboard {
         return ColorUtils.toColoredLegacy(
                 LeaderboardConfig.PlanetSkill.HOLOGRAM_ENTRY.get()
                         .replace("<place>", place + "")
-                        .replace("<entry>", entry.name())
-                        .replace("<points>", (int)entry.value() + "")
+                        .replace("<entry>", this.playerManager.getPlayerNameByIdSafe(entry.getUniqueId()))
+                        .replace("<points>", (int)entry.getValue() + "")
         );
     }
 

@@ -6,8 +6,8 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
@@ -71,20 +71,20 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
             if (planetData == null)
                 return "0";
 
-            final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
+            final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
             final int nextLevel = currentLevel + 1;
-            final PlanetSizeUpgradeConfig sizeUpgrades = planetData.getPlanetConfig().upgrades().sizeUpgrades();
-            if (nextLevel > sizeUpgrades.getMaxUpgrade())
+            final PlanetLevelUpgradeConfig levelUpgrades = planetData.getPlanetConfig().upgrades().levelUpgrades();
+            if (nextLevel > levelUpgrades.getMaxUpgrade())
                 return "100";
 
-            final PlanetSizeUpgrade sizeUpgrade = sizeUpgrades.get(nextLevel);
-            final int[] progressRequirements = sizeUpgrade.progressRequirements();
+            final PlanetLevelUpgrade levelUpgrade = levelUpgrades.get(nextLevel);
+            final int[] progressRequirements = levelUpgrade.progressRequirements();
             if (progressRequirements.length == 0)
                 return "100";
 
             final List<Requirement> requirements = new ArrayList<>();
             for (int reqIndex : progressRequirements) {
-                final Requirement req = sizeUpgrade.requirements().get(reqIndex - 1);
+                final Requirement req = levelUpgrade.requirements().get(reqIndex - 1);
                 requirements.add(req);
             }
 
@@ -110,16 +110,16 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "1";
-                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
+                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
                 yield String.valueOf(currentLevel + 1);
             }
             case "planet_next_level" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
                 if (planetData == null)
                     yield "2";
-                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
+                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
                 final int nextLevel = currentLevel + 1;
-                if (nextLevel > planetData.getPlanetConfig().upgrades().sizeUpgrades().getMaxUpgrade())
+                if (nextLevel > planetData.getPlanetConfig().upgrades().levelUpgrades().getMaxUpgrade())
                     yield "MAX";
                 yield String.valueOf(currentLevel + 2);
             }
@@ -128,20 +128,20 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                 if (planetData == null)
                     yield "0";
 
-                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE);
+                final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
                 final int nextLevel = currentLevel + 1;
-                final PlanetSizeUpgradeConfig sizeUpgrades = planetData.getPlanetConfig().upgrades().sizeUpgrades();
-                if (nextLevel > sizeUpgrades.getMaxUpgrade())
+                final PlanetLevelUpgradeConfig levelUpgrades = planetData.getPlanetConfig().upgrades().levelUpgrades();
+                if (nextLevel > levelUpgrades.getMaxUpgrade())
                     yield "1";
 
-                final PlanetSizeUpgrade sizeUpgrade = sizeUpgrades.get(nextLevel);
-                final int[] progressRequirements = sizeUpgrade.progressRequirements();
+                final PlanetLevelUpgrade levelUpgrade = levelUpgrades.get(nextLevel);
+                final int[] progressRequirements = levelUpgrade.progressRequirements();
                 if (progressRequirements.length == 0)
                     yield "1";
 
                 final List<Requirement> requirements = new ArrayList<>();
                 for (int reqIndex : progressRequirements) {
-                    final Requirement req = sizeUpgrade.requirements().get(reqIndex - 1);
+                    final Requirement req = levelUpgrade.requirements().get(reqIndex - 1);
                     requirements.add(req);
                 }
 

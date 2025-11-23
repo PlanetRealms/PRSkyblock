@@ -46,7 +46,7 @@ public final class PlanetUpgrades {
     public @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         return switch (upgrade) {
-            case SIZE -> planetConfig.upgrades().sizeUpgrades();
+            case LEVEL -> planetConfig.upgrades().levelUpgrades();
             case MEMBER_LIMIT -> planetConfig.upgrades().memberLimitUpgrades();
             case BANK_LIMIT -> planetConfig.upgrades().bankLimitUpgrades();
             case CROPS_GROWTH_SPEED -> planetConfig.upgrades().cropsGrowthUpgrades();
@@ -87,10 +87,10 @@ public final class PlanetUpgrades {
 
     public @NotNull BoundingBox getPlanetBoundary() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
-        final int sizeUpgrade = this.getUpgradeLevel(PlanetUpgrade.SIZE);
-        if (sizeUpgrade == 0)
+        final int levelUpgrade = this.getUpgradeLevel(PlanetUpgrade.LEVEL);
+        if (levelUpgrade == 0)
             return planetConfig.defaultBoundingBox().clone();
-        return planetConfig.upgrades().sizeUpgrades().get(sizeUpgrade).boundingBox().clone();
+        return planetConfig.upgrades().levelUpgrades().get(levelUpgrade).boundingBox().clone();
     }
 
     public float getGeneratorCooldownMultiplier() {

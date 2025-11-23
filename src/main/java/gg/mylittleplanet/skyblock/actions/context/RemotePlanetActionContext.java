@@ -23,6 +23,6 @@ public class RemotePlanetActionContext extends PlayerActionContext {
 
         runtimePlaceholders.put("<planet_uuid>", remotePlanetData.getPlanetId().toString());
         runtimePlaceholders.put("<planet_points>", String.valueOf(remotePlanetData.getPoints().getTotalPoints()));
-        runtimePlaceholders.put("<planet_level>", String.valueOf(remotePlanetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.SIZE)));
+        runtimePlaceholders.put("<planet_level>", String.valueOf(remotePlanetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL)));
     }
 }
