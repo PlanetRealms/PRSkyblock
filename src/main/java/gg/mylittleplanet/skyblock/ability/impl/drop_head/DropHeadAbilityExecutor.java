@@ -30,6 +30,7 @@ public class DropHeadAbilityExecutor extends AbilityExecutor<DropHeadAbility, Dr
         return false;
     }
 
+    // FIXME If we want this to work with all mobs, we'll need to decide which head plugin to use so we can add compatibility
     private Material getMaterialFromEntity(@NotNull Entity entity) {
         return switch (entity.getType()) {
             case ZOMBIE -> Material.ZOMBIE_HEAD;
