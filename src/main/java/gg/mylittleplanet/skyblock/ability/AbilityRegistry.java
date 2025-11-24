@@ -19,6 +19,9 @@ import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbility
 import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeAbility;
 import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.drop_head.DropHeadAbility;
+import gg.mylittleplanet.skyblock.ability.impl.drop_head.DropHeadAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.drop_head.DropHeadAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutor;
@@ -78,6 +81,7 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<HoldAbility, HoldAbilityExecutionContext, E> HOLD = this.createHandler(new HoldAbilityExecutor());
     public final AbilitiesHandler<NoHungerAbility, NoHungerAbilityExecutionContext, E> NO_HUNGER = this.createHandler(new NoHungerAbilityExecutor());
     public final AbilitiesHandler<CropTramplingAbility, CropTramplingAbilityExecutionContext, E> CROP_TRAMPLING = this.createHandler(new CropTramplingAbilityExecutor());
+    public final AbilitiesHandler<DropHeadAbility, DropHeadAbilityExecutionContext, E> DROP_HEAD = this.createHandler(new DropHeadAbilityExecutor());
 
     @Getter
     private final @NotNull String registryId;

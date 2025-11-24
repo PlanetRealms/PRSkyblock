@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.entity.death;
 
+import gg.mylittleplanet.skyblock.ability.impl.drop_head.DropHeadAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityExecutionContext;
@@ -71,6 +72,9 @@ public class EntityDeathHandler {
                 final var context = new KillStackedAbilityExecutionContext(killEvent);
                 REGISTRY.KILL_STACKED.handle(new PetAbilityExecution(context, petInstance));
                 killEvent.setNewStack(killEvent.getNewStack() - context.getMobsToKill());
+
+                final var headContext = new DropHeadAbilityExecutionContext(entity);
+                REGISTRY.DROP_HEAD.handle(new PetAbilityExecution(headContext, petInstance));
             }
         }
 

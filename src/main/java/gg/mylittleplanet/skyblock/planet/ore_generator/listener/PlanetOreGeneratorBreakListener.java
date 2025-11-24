@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockBreakEvent;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,7 +32,8 @@ public class PlanetOreGeneratorBreakListener implements Listener {
 
         if (optional.isEmpty()) return;
 
-        final Player player = event.getPlayer().getOnlinePlayer();
+        final MLPPlayer mlpPlayer = event.getPlayer();
+        final Player player = mlpPlayer.getOnlinePlayer();
         if (player == null) return;
 
         final PlanetOreGeneratorInstance planetOreGenerator = optional.get();
@@ -51,6 +53,6 @@ public class PlanetOreGeneratorBreakListener implements Listener {
         }
 
         event.setCancelled(true);
-        planetOreGenerator.breakBlock();
+        planetOreGenerator.breakBlock(mlpPlayer);
     }
 }
