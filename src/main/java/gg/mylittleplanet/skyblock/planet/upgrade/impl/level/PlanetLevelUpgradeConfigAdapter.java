@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.impl.size;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.level;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -9,16 +9,16 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfigAdapterUtil
 
 import java.lang.reflect.Type;
 
-@MLPJsonAdapter(PlanetSizeUpgradeConfig.class)
-public class PlanetSizeUpgradeConfigAdapter implements JsonDeserializer<PlanetSizeUpgradeConfig> {
+@MLPJsonAdapter(PlanetLevelUpgradeConfig.class)
+public class PlanetLevelUpgradeConfigAdapter implements JsonDeserializer<PlanetLevelUpgradeConfig> {
 
     @Override
-    public PlanetSizeUpgradeConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+    public PlanetLevelUpgradeConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject jsonObject = json.getAsJsonObject();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetSizeUpgradeConfig config = new PlanetSizeUpgradeConfig();
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetSizeUpgrade.class));
+        final PlanetLevelUpgradeConfig config = new PlanetLevelUpgradeConfig();
+        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetLevelUpgrade.class));
 
         return config;
     }

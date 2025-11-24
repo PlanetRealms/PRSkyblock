@@ -5,9 +5,9 @@ import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.morphia.utils.IndexDirection;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
@@ -49,7 +49,7 @@ public class PlanetPoints {
 
         final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
         leaderboard.modifyEntry(
-                LeaderboardEntry.forPlanetPoints(data),
+                PlanetLeaderboardEntry.forPlanetPoints(data),
                 points
         );
 
@@ -61,7 +61,7 @@ public class PlanetPoints {
 
         final AbstractLeaderboard pointsLeaderboard = leaderboardManager.getLeaderboard(leaderboardType.name());
         pointsLeaderboard.modifyEntry(
-                LeaderboardEntry.forPlanetPoints(data, skillType),
+                PlanetLeaderboardEntry.forPlanetPoints(data, skillType),
                 newSkillPoints
         );
 

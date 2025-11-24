@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.ore_generator;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorType;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Location;
@@ -40,7 +41,7 @@ public class PlanetOreGeneratorInstance {
             this.location.getBlock().setType(this.planetOreGeneratorType.material());
     }
 
-    public void breakBlock() {
+    public void breakBlock(@NotNull MLPPlayer player) {
         if (this.timeRemaining != 0) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(
@@ -48,7 +49,7 @@ public class PlanetOreGeneratorInstance {
                 ctx -> this.location.getBlock().setType(this.planetOreGeneratorType.cooldownMaterial())
         ));
 
-        this.timeRemaining = this.planetOreGeneratorType.getCooldown(this.planetInstance.getPlanetData());
+        this.timeRemaining = this.planetOreGeneratorType.getCooldown(this.planetInstance.getPlanetData(), player);
         this.location.getWorld().dropItemNaturally(
                 this.location,
                 new ItemStack(this.planetOreGeneratorType.dropMaterial())

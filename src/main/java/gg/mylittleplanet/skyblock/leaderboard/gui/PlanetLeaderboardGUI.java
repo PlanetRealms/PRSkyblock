@@ -7,12 +7,14 @@ import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
-import gg.mylittleplanet.skyblock.leaderboard.gui.config.LeaderboardGUIConfig;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.gui.config.PlanetLeaderboardGUIConfig;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -24,15 +26,18 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URL;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetLeaderboardGUI extends ConfigChestGUI {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
     private final OutlinePane outlinePane;
     private final StaticPane staticPane;
-    private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
-    private final LeaderboardGUIConfig leaderboardConfig;
+    private final PlanetLeaderboardGUIConfig leaderboardConfig;
     private final @Nullable RemotePlanetData data;
     private final int leaderboardTypeIndex;
     private final @NotNull LeaderboardType leaderboardType;
@@ -43,9 +48,11 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.data = data;
         this.leaderboardTypeIndex = leaderboardTypeIndex;
         this.leaderboardType = LeaderboardType.getPlanetTypes()[leaderboardTypeIndex];
-        this.leaderboard = this.leaderboardManager.getLeaderboard(this.leaderboardType.name());
 
-        this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
+        final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
+        this.leaderboard = leaderboardManager.getLeaderboard(this.leaderboardType.name());
+
+        this.leaderboardConfig = (PlanetLeaderboardGUIConfig) super.config;
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
         this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.outlinePane.applyMask(this.mask);
@@ -73,8 +80,8 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         final Slot slot = Slot.fromIndex(this.leaderboardConfig.getOwnEntrySlot());
         if (this.data != null) {
             final LeaderboardEntry entry = this.leaderboardType == LeaderboardType.PLANET_TOTAL_POINTS ?
-                    LeaderboardEntry.forPlanetPoints(this.data) :
-                    LeaderboardEntry.forPlanetPoints(this.data, PlanetSkillType.fromLeaderboardType(this.leaderboardType));
+                    PlanetLeaderboardEntry.forPlanetPoints(this.data) :
+                    PlanetLeaderboardEntry.forPlanetPoints(this.data, PlanetSkillType.fromLeaderboardType(this.leaderboardType));
 
             place = this.leaderboard.getIndex(entry) + 1;
 
@@ -97,16 +104,32 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
     }
 
     private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+        if (!(entry instanceof PlanetLeaderboardEntry planetEntry))
+            throw new UnsupportedOperationException("Non-planet entry in planet leaderboard");
+
+        final List<String> members = planetEntry.getMembers()
+                .stream()
+                .map(this.playerManager::getPlayerNameByIdSafe)
+                .map(name -> this.leaderboardConfig.getMemberEntry().replace("<name>", name))
+                .collect(Collectors.toList());
+        if (members.isEmpty())
+            members.add("");
+
+        final UUID uuid = entry.getUniqueId();
         final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
-                        Placeholder.parsed("owner", entry.name()),
-                        Placeholder.parsed("points", (int)entry.value() + ""),
+                        Placeholder.parsed("owner", this.playerManager.getPlayerNameByIdSafe(uuid)),
+                        Placeholder.parsed("points", (int)entry.getValue() + ""),
                         Placeholder.parsed("place", place + "")
+                )
+                .addListReplacement(
+                        "<members>",
+                        members
                 )
                 .builder();
 
-        final URL url = INSTANCE.getPlayerManager().getPlayerTexture(entry.uniqueId());
+        final URL url = this.playerManager.getPlayerTexture(uuid);
         final ItemStack itemStack;
         if (url == null)
             itemStack = itemBuilder.build();

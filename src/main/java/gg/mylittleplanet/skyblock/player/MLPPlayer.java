@@ -13,7 +13,7 @@ import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.booster.BoosterType;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.attribute.PlayerAttributes;
 import gg.mylittleplanet.skyblock.player.death.PlayerDeath;
@@ -182,7 +182,7 @@ public class MLPPlayer {
     }
 
     private void updateLeaderboardCurrencyValue(@NotNull MLPEconomyType economyType, long newValue) {
-        INSTANCE.getLeaderboardManager().getLeaderboard(economyType.name()).modifyEntry(
+        INSTANCE.getLeaderboardManager().getLeaderboard("PLAYER_" + economyType.name()).modifyEntry(
                 LeaderboardEntry.forPlayerEconomy(this, economyType),
                 newValue
         );
@@ -190,7 +190,7 @@ public class MLPPlayer {
 
     // Notify the remote event bus about the update
     public void postRemoteChange() {
-        final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }
 

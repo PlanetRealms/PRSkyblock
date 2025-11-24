@@ -52,6 +52,8 @@ public class PlayerHeldItemCheckTask extends AbstractTask {
             // Item has changed
             if (!Objects.equals(currentItem, lastItem)) {
                 final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
+                if (mlpPlayer == null) continue; // Player can be null because of Velocity event timing
+
                 final var petInstance = mlpPlayer.getSpawnedPet();
                 if (petInstance == null) continue;
 

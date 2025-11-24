@@ -41,8 +41,8 @@ public class MomentumData {
     private transient final BossBar momentumBossBar;
 
     public MomentumData() {
-        this.momentumBossBar = Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID);
-        this.momentumBossBar.setVisible(false); // invisible by default
+            this.momentumBossBar = Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID);
+            this.momentumBossBar.setVisible(false); // invisible by default
         this.checkBooster();
     }
 

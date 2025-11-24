@@ -3,9 +3,9 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -26,14 +26,14 @@ public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetC
         final RemotePlanetData data = event.getPlanetData();
 
         final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
-        totalPoints.addEntry(LeaderboardEntry.forPlanetPoints(data));
+        totalPoints.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data));
 
         for (LeaderboardType leaderboardType : LeaderboardType.getPlanetTypes()) {
             final PlanetSkillType skillType = PlanetSkillType.fromLeaderboardType(leaderboardType);
             if (skillType == null) continue;
 
             final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
-            leaderboard.addEntry(LeaderboardEntry.forPlanetPoints(data, skillType));
+            leaderboard.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data, skillType));
         }
 
         this.remotePlanetManager.add(event.getInstanceId(), data);

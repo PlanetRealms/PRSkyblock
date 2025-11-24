@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.impl.size;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.level;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
@@ -17,14 +17,15 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPJsonAdapter(PlanetSizeUpgrade.class)
-public class PlanetSizeUpgradeAdapter implements JsonDeserializer<PlanetSizeUpgrade> {
+@MLPJsonAdapter(PlanetLevelUpgrade.class)
+public class PlanetLevelUpgradeAdapter implements JsonDeserializer<PlanetLevelUpgrade> {
 
     @Override
-    public PlanetSizeUpgrade deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+    public PlanetLevelUpgrade deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
         final JsonObject upgradeJson = json.getAsJsonObject();
         final String schematicFile = upgradeJson.get("schematic").getAsString();
         final File file = new File(INSTANCE.getDataFolder(), schematicFile);
@@ -44,9 +45,9 @@ public class PlanetSizeUpgradeAdapter implements JsonDeserializer<PlanetSizeUpgr
                 BoundingBox.class
         );
 
-        final ConfigItemBuilder itemBuilder = ctx.deserialize(
-                upgradeJson.get("itemBuilder"),
-                ConfigItemBuilder.class
+        final Map<PlanetLevelUpgradeStatus, ConfigItemBuilder> items = ctx.deserialize(
+                upgradeJson.get("statusItems"),
+                new TypeToken<Map<PlanetLevelUpgradeStatus, ConfigItemBuilder>>() {}.getType()
         );
 
         final List<ActionRequirement> requirements = ctx.deserialize(
@@ -62,6 +63,6 @@ public class PlanetSizeUpgradeAdapter implements JsonDeserializer<PlanetSizeUpgr
                 .map(JsonElement::getAsString)
                 .toList();
 
-        return new PlanetSizeUpgrade(clipboard, boundingBox, itemBuilder, requirements, progressRequirements, actionsForInitiator, actionsForMembers);
+        return new PlanetLevelUpgrade(clipboard, boundingBox, items, requirements, progressRequirements, actionsForInitiator, actionsForMembers);
     }
 }

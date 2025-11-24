@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.ore_generator.type;
 
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -20,8 +21,10 @@ public record PlanetOreGeneratorType(@NotNull String id,
                 .build();
     }
 
-    public int getCooldown(@NotNull PlanetData planetData) {
+    public int getCooldown(@NotNull PlanetData planetData, @NotNull MLPPlayer player) {
         final float multiplier = planetData.getUpgrades().getGeneratorCooldownMultiplier();
-        return (int) (this.cooldown * multiplier);
+        final double playerMultiplier = player.getAttributes().getGeneratorTimeMultiplier().getValue().getFinalAmount();
+
+        return (int) (this.cooldown * multiplier * playerMultiplier);
     }
 }

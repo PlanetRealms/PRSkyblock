@@ -14,6 +14,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.config.PlanetPointPurchaseConfig;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSource;
+import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.points.RemotePlanetPlayerPurchasePointEvent;
@@ -49,8 +51,17 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         final PlanetPoints points = data.getPoints();
         final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchases();
 
+        for (PlanetPointsSourceType sourceType : PlanetPointsSourceType.values()) {
+            final PlanetPointsSource<?> source = points.getSource(sourceType);
+
+            final String lowercase = sourceType.name().toLowerCase();
+            this.addResolver(Placeholder.parsed(lowercase + "_points", (int)source.getTotalPoints() + ""));
+        }
+
         this.addResolver(Placeholder.parsed("points", (int)points.getTotalPoints() + ""));
         this.addResolver(Placeholder.parsed("bonus", (int)points.getBonusPoints() + ""));
+        this.addResolver(Placeholder.parsed("points_bought_today", data.getPurchasedPointsToday() + ""));
+        this.addResolver(Placeholder.parsed("max_points_day", purchaseConfig.maxPlanetPoints() + ""));
         this.addResolver(Placeholder.parsed("remaining_bonus", String.valueOf(purchaseConfig.maxPlanetPoints() - data.getPurchasedPointsToday())));
         this.addResolver(Placeholder.parsed("reset_time", TimeUtils.formatTime(Math.max(0, data.getPurchasePointTimestamp() - System.currentTimeMillis()) / 1000L)));
         this.addResolver(Placeholder.parsed("price", purchaseConfig.planetPointPrice() + ""));
@@ -69,15 +80,6 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         );
 
         final PlanetPointPurchaseConfig purchaseConfig = data.getPlanetConfig().pointPurchases();
-        if (System.currentTimeMillis() < data.getPurchasePointTimestamp()) {
-            this.setButton(this.pane,
-                    "cooldown",
-                    new TagResolver[0],
-                    event -> {}
-            );
-        }
-
-
         final long price = purchaseConfig.planetPointPrice();
         this.setButton(this.pane,
                 "buy",
@@ -112,13 +114,16 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                 player.sendMessage(ColorUtils.color(MLPMessages.POINT_PURCHASE_CANCELLED.get()));
                                 this.sounds.get("planet-points-purchase-cancelled").play(player);
                             })
-                            .onSuccess(amount ->
+                            .onSuccess(pointsToPurchase ->
                                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
                                         final RemotePlanetData updatedData = this.getPlanetData();
-                                        final long pointsToPurchase = Math.min(
-                                                updatedData.getPlanetConfig().pointPurchases().maxPlanetPoints() - updatedData.getPurchasedPointsToday(),
-                                                amount
-                                        );
+                                        final long remainingPoints = updatedData.getPlanetConfig().pointPurchases().maxPlanetPoints() - updatedData.getPurchasedPointsToday();
+                                        if (pointsToPurchase > remainingPoints) {
+                                            player.sendMessage(ColorUtils.color(
+                                                    MLPMessages.TOO_MANY_POINTS_TO_PURCHASE.get(),
+                                                    Placeholder.parsed("points", remainingPoints + "")
+                                            ));
+                                        }
 
                                         final MLPEconomyType economyType = MLPEconomyType.MONEY;
                                         final long finalPrice = price * pointsToPurchase;
@@ -184,6 +189,6 @@ public class PlanetPointsGUI extends ConfigChestGUI {
     }
 
     private RemotePlanetData getPlanetData() {
-        return this.remotePlanetManager.getPlanetDataByPlanetId(this.planetId, true);
+        return this.remotePlanetManager.getPlanetDataByPlanetId(this.planetId, false);
     }
 }

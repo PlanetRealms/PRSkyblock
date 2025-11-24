@@ -13,10 +13,10 @@
     "itemExpiryMillis": 60000
   },
   "upgrades": {
-    "sizeUpgrades": {
+    "levelUpgrades": {
       "map": {
-        "1": "/planet/template_world/upgrades/size/upgrade1.json",
-        "2": "/planet/template_world/upgrades/size/upgrade2.json"
+        "1": "/planet/template_world/upgrades/level/upgrade1.json",
+        "2": "/planet/template_world/upgrades/level/upgrade2.json"
       }
     },
     "bankLimitUpgrades": {

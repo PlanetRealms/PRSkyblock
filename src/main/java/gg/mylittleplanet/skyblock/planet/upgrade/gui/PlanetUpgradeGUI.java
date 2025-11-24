@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.upgrade.gui;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
@@ -20,8 +21,9 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
@@ -32,19 +34,24 @@ import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
 
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
+    private final OutlinePane levelsPane;
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
@@ -71,6 +78,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.planetUpgrades = remotePlanetData.getUpgrades();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
+        this.levelsPane = new OutlinePane(0, 0, 9, this.getRows());
+        this.levelsPane.applyMask(this.mask);
 
         this.initialize();
     }
@@ -79,41 +88,65 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     protected void fill() {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(player, remotePlanetData);
 
-        this.addItem(this.getSizeUpgradeButton(context), "size");
+        int index = 0;
+        for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).entrySet()) {
+            final PlanetLevelUpgrade upgrade = (PlanetLevelUpgrade) entry.getValue();
+
+            this.levelsPane.addItem(this.getLevelUpgradeButton(context, upgrade, index));
+            index++;
+        }
+
         this.addItem(this.getMemberSizeUpgradeButton(context), "members");
         this.addItem(this.getBankLimitUpgradeButton(context), "bank_limit");
         this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
         this.addItem(this.getGeneratorCooldownUpgradeButton(context), "generator");
         this.addItem(this.getSpawnerTimeUpgradeButton(context), "spawner");
 
-        this.addPane(staticPane);
+        this.addPane(this.staticPane);
+        this.addPane(this.levelsPane);
     }
 
     private void addItem(@NotNull GuiItem item, @NotNull String slot) {
         this.staticPane.addItem(item, Slot.fromIndex(this.items.get(slot).slot()));
     }
 
-    private GuiItem getSizeUpgradeButton(RemotePlanetRequirementContext context) {
-        final PlanetSizeUpgrade nextSizeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SIZE);
+    private GuiItem getLevelUpgradeButton(RemotePlanetRequirementContext context, PlanetLevelUpgrade upgrade, int index) {
+        final int level = this.planetUpgrades.getUpgradeLevel(PlanetUpgrade.LEVEL);
+        final PlanetLevelUpgradeStatus status;
+        if (index == level)
+            status = PlanetLevelUpgradeStatus.IN_PROGRESS;
+        else if (index < level)
+            status = PlanetLevelUpgradeStatus.UNLOCKED;
+        else
+            status = PlanetLevelUpgradeStatus.LOCKED;
+
+
         return new GuiItem(
-                nextSizeUpgrade.itemBuilder().clone()
+                upgrade.statusItems().get(status).clone()
                         .setTagResolvers(
-                                RequirementUtils.parseRequirementPlaceholders(
-                                        nextSizeUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
-                                        context
+                                Stream.concat(
+                                        Stream.of(Placeholder.parsed("index", (index + 1) + "")),
+                                        Arrays.stream(
+                                                RequirementUtils.parseRequirementPlaceholders(
+                                                        upgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                                        context
+                                                ).toArray(TagResolver[]::new)
+                                        )
                                 ).toArray(TagResolver[]::new)
                         )
                         .build(),
                 event -> {
                     event.setCancelled(true);
 
-                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        if (status != PlanetLevelUpgradeStatus.IN_PROGRESS) return;
+
                         final Player clicker = ((Player) event.getWhoClicked());
                         clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, nextSizeUpgrade.requirements(), remotePlanetData)) return;
+                        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData)) return;
 
-                        this.handleUpgrade(PlanetUpgrade.SIZE);
+                        this.handleUpgrade(PlanetUpgrade.LEVEL);
                     }));
                 }
         );

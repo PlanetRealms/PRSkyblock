@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpg
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.size.PlanetSizeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -30,7 +30,7 @@ public class PlanetUpgradesActions {
         final Object upgradeInstance = planetUpgrades.getNextUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForInitiator = switch (planetUpgrade) {
-            case SIZE -> ((PlanetSizeUpgrade) upgradeInstance).actionsForInitiator();
+            case LEVEL -> ((PlanetLevelUpgrade) upgradeInstance).actionsForInitiator();
             case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForInitiator();
             case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForInitiator();
             case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForInitiator();
@@ -54,7 +54,7 @@ public class PlanetUpgradesActions {
         final Object upgradeInstance = planetUpgrades.getNextUpgradeInstance(planetUpgrade);
 
         final List<@NotNull String> actionsForMember = switch (planetUpgrade) {
-            case SIZE -> ((PlanetSizeUpgrade) upgradeInstance).actionsForMembers();
+            case LEVEL -> ((PlanetLevelUpgrade) upgradeInstance).actionsForMembers();
             case MEMBER_LIMIT -> ((PlanetMemberLimitUpgrade) upgradeInstance).actionsForMembers();
             case BANK_LIMIT -> ((PlanetBankLimitUpgrade) upgradeInstance).actionsForMembers();
             case CROPS_GROWTH_SPEED -> ((PlanetCropsGrowthUpgrade) upgradeInstance).actionsForMembers();

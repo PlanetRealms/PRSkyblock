@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.upgrade;
 
 public enum PlanetUpgrade {
-    SIZE,
+    LEVEL,
     MEMBER_LIMIT,
     BANK_LIMIT,
     CROPS_GROWTH_SPEED,

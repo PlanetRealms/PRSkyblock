@@ -36,7 +36,7 @@ public class RemotePlanetPlayerUpgradeListener implements EventSubscriber<Remote
                         }
                         final PlanetData planetData = planetInstance.getPlanetData();
 
-                        if (upgrade == PlanetUpgrade.SIZE) {
+                        if (upgrade == PlanetUpgrade.LEVEL) {
                             planetInstance.upgradeIslandSizeAsync(playerId).thenAccept(upgradeResult ->
                                             this.callCallbackEvent(event, upgradeResult)
                                     )

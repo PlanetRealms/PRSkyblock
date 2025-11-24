@@ -3,9 +3,9 @@ package gg.mylittleplanet.skyblock.planet.remote.listener;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
+import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -36,7 +36,7 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
             if (newPoints != previousPoints) {
                 final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
                 totalPoints.modifyEntry(
-                        LeaderboardEntry.forPlanetPoints(current),
+                        PlanetLeaderboardEntry.forPlanetPoints(current),
                         newPoints
                 );
 
@@ -50,7 +50,7 @@ public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePla
 
                     final AbstractLeaderboard leaderboard = this.leaderboardManager.getLeaderboard(leaderboardType.name());
                     leaderboard.modifyEntry(
-                            LeaderboardEntry.forPlanetPoints(current, skillType),
+                            PlanetLeaderboardEntry.forPlanetPoints(current, skillType),
                             newSkillPoints
                     );
                 }

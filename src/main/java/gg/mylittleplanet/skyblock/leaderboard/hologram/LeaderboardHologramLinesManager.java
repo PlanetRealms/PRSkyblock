@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.leaderboard.hologram;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ComponentUtils;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
-import gg.mylittleplanet.skyblock.leaderboard.LeaderboardEntry;
+import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
 import net.kyori.adventure.text.Component;
 
 import java.util.ArrayList;
