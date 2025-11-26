@@ -155,6 +155,24 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                     yield "null";
                 yield mlpPlayer.getSpawnedPet().getPlayerPet().getDisplayName();
             }
+            case "planet_tag" -> {
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                if (planetData == null)
+                    yield "";
+                final String tag = planetData.getPlanetTag();
+                if (tag == null)
+                    yield "";
+                yield tag;
+            }
+            case "planet_tag_spaced" -> {
+                final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+                if (planetData == null)
+                    yield "";
+                final String tag = planetData.getPlanetTag();
+                if (tag == null)
+                    yield "";
+                yield tag + " ";
+            }
             default -> null;
         };
     }

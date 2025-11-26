@@ -11,17 +11,17 @@ import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.morphia.query.updates.UpdateOperators;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetLockedException;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import lombok.Getter;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
@@ -30,7 +30,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for PlanetData entities using Morphia.
  */
+@Getter
 public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
+    private final @NotNull Map<@NotNull UUID, @Nullable String> planetIdToTag = new ConcurrentHashMap<>();
 
     public PlanetDataManager(@NotNull Datastore datastore) {
         super(
@@ -177,5 +179,15 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                     "Failed to load map from Morphia for " + this.getEntityClass().getSimpleName(), e);
             return List.of();
         }
+    }
+
+    public void loadPlanetIdToTagMap() {
+        // Extract planet IDs and it's tags from the database
+        final Map<UUID, String> idToTag = this.extractValueFromDB("planetTag", String.class);
+
+        this.planetIdToTag.clear();
+        planetIdToTag.putAll(idToTag);
+
+        logger.info("Loaded " + planetIdToTag.size() + " planet ID to tag mappings from the database.");
     }
 }

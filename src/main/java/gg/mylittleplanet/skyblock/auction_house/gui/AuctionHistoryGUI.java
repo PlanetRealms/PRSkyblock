@@ -103,6 +103,7 @@ public class AuctionHistoryGUI extends ConfigChestGUI {
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                             clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
+                    // FIXME no .onCancel?
                     new ChatCallback<>(ChatCallback.Parser.STRING, clicker)
                             .onSuccess(text -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                                     new AuctionHistoryGUI(this.player, text).show(clicker)

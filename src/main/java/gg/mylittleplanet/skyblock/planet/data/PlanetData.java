@@ -78,6 +78,7 @@ public class PlanetData {
     private @NotNull HashSet<@NotNull LocationData> playerOwnedBlocks;
     private @NotNull HashSet<@NotNull PlanetSpawner> spawners;
     private @NotNull HashSet<@NotNull PlanetCrop> crops;
+    private @Nullable String planetTag;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;

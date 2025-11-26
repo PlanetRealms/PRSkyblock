@@ -527,6 +527,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.petSkinTierManager.loadAction(true);
             this.momentumBagManager.loadAction(true);
             this.petSkinManager.loadFilesAction();
+            this.planetDataManager.loadPlanetIdToTagMap();
         }));
     }
 

@@ -7,9 +7,11 @@ import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetLockedException;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetLockedException;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetNotLoadedAnywhereException;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
@@ -30,6 +32,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 /**
@@ -69,6 +72,62 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             logger.info("Shut down inactive planet with ID: " + entry.getKey() + " using active check task.");
                         })
         ));
+    }
+
+    /**
+     * Runs an action either on a local planet instance or on remote planet data,
+     * depending on where the planet is currently loaded.
+     * If the planet is not loaded anywhere, a message is sent to the initiator.
+     *
+     * @param initiator    The command sender who initiated the action
+     * @param planetId     The UUID of the planet
+     * @param localAction  The action to run if the planet is loaded locally
+     * @param remoteAction The action to run if the planet is loaded remotely
+     */
+    public void runActionLocalOrRemote(@NotNull CommandSender initiator,
+                                       @NotNull UUID planetId,
+                                       @NotNull Consumer<@NotNull PlanetInstance> localAction,
+                                       @NotNull Consumer<@NotNull RemotePlanetData> remoteAction
+    ) {
+        try {
+            this.runActionLocalOrRemote(planetId, localAction, remoteAction);
+        } catch (PlanetNotLoadedAnywhereException e) {
+            initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+            if (initiator instanceof Player player)
+                MLPSkyblock.INSTANCE.getSounds().get("planet-not-created").play(player);
+        }
+    }
+
+    /**
+     * Runs an action either on a local planet instance or on remote planet data,
+     * depending on where the planet is currently loaded.
+     * If the planet is not loaded anywhere, a PlanetNotLoadedAnywhereException is thrown.
+     *
+     * @param planetId     The UUID of the planet
+     * @param localAction  The action to run if the planet is loaded locally
+     * @param remoteAction The action to run if the planet is loaded remotely
+     * @throws PlanetNotLoadedAnywhereException if the planet is not loaded on any server
+     */
+    // FIXME finish this because it should have the planet forwading for non-hosting servers
+    //  and should replace all the usages of the MLPConfig.CAN_HOST_PLANETS checks. Then continue working on planet tags lol
+    public void runActionLocalOrRemote(@NotNull UUID planetId,
+                                       @NotNull Consumer<@NotNull PlanetInstance> localAction,
+                                       @NotNull Consumer<@NotNull RemotePlanetData> remoteAction
+    ) throws PlanetNotLoadedAnywhereException {
+        final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
+        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+        if (targetServer != null) {
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+            if (remotePlanetData != null) {
+                remoteAction.accept(remotePlanetData);
+                return;
+            }
+        }
+
+        final PlanetInstance planetInstance = this.get(planetId);
+        if (planetInstance != null)
+            localAction.accept(planetInstance);
     }
 
     /**
