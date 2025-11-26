@@ -18,15 +18,10 @@ public class RemoteServerManager extends DataMapManager<String, RemoteServerData
         if (includeLocal && MLPConfig.CAN_HOST_PLANETS.get())
             return Optional.of(RemoteServerData.build());
 
-        final List<RemoteServerData> available = new ArrayList<>(this.getValues()
+        final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = this.playerManager.getOnlinePlayers(false);
+        return List.copyOf(this.getValues())
                 .stream()
                 .filter(RemoteServerData::hostMode)
-                .toList());
-        if (available.isEmpty()) return Optional.empty();
-
-        final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = this.playerManager.getOnlinePlayers(false);
-        available.sort(Comparator.comparingInt(serverData -> onlinePlayers.get(serverData.serverId()).size()));
-
-        return Optional.of(available.getFirst());
+                .min(Comparator.comparingInt(serverData -> onlinePlayers.get(serverData.serverId()).size()));
     }
 }

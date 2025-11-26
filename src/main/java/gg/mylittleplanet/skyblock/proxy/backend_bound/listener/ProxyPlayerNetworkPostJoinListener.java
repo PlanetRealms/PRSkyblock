@@ -1,9 +1,7 @@
 package gg.mylittleplanet.skyblock.proxy.backend_bound.listener;
 
-import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -73,8 +71,7 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
         try {
             planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
         } catch (PlanetNoRemoteServerException e) {
-            player.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
-            ErrorLog.unexpectedError("Unable to find an available server for loading a planet.", e);
+            ErrorLog.unexpectedError(player, "Unable to find an available server for loading a planet.", e);
         }
 
         final MLPPlayer finalMlpPlayer1 = mlpPlayer;
