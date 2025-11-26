@@ -107,6 +107,11 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
+    public void setPlanetTag(@Nullable String planetTag) {
+        this.planetTag = planetTag;
+        this.postRemoteChange();
+    }
+
     public void addBooster(@NotNull Booster booster) {
         this.boosters.add(booster);
         this.postRemoteChange();

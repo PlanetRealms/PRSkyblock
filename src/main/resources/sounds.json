@@ -1133,5 +1133,20 @@
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
     "pitch": 1.0
+  },
+  "planet-tag-already-exists": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-tag-cancel": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "planet-tag-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

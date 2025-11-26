@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.callback.AbstractCallback.Parser;
@@ -32,21 +31,20 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     @Override
     public void run(Player sender, CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
-        final MLPPlayer player = PLAYER_MANAGER.getFromCache(playerId);
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag", 1500))
             return;
 
         // FIXME add to config
         SOUNDS.get("planet-tag-prompt").play(sender);
+        // FIXME add msg
+
         new ChatCallback<>(Parser.STRING, sender)
                 .onCondition(str -> {
                             boolean tagAlreadyUsed = PLANET_DATA_MANAGER.getPlanetIdToTag().values().stream()
                                     .anyMatch(tag -> tag != null && tag.equalsIgnoreCase(str));
                             if (tagAlreadyUsed) {
-                                // FIXME add to config
                                 SOUNDS.get("planet-tag-already-exists").play(sender);
-                                // FIXME add to config
                                 sender.sendMessage(ColorUtils.color(
                                         MLPMessages.PLANET_TAG_ALREADY_EXISTS.get(),
                                         Placeholder.parsed("home_name", str)
@@ -56,37 +54,30 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                         }
                 )
                 .onCancel(() -> {
-                    // FIXME add to config
                     SOUNDS.get("planet-tag-cancel").play(sender);
-                    // FIXME add to config
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_CANCEL.get()));
                 })
                 .onSuccess(str -> {
-                    // FIXME add to config
-                    SOUNDS.get("planet-tag-success").play(sender);
-                    // FIXME add to config
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_TAG_SUCCESS.get(),
-                            Placeholder.parsed("tag", str)
-                    ));
-                    // FIXME will need a way to set the tag remotely.
-                    //  (The planet will be loaded somewhere though. If not just throw an unexpected error)
+                    final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
                     TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
-                            // FIXME use planetId not playerId!!
-                            this.setPlanetTag(sender, playerId, str)
+                            this.setPlanetTag(sender, planetId, str)
                     ));
                 })
                 .display();
     }
 
-    // FIXME finish
     private void setPlanetTag(Player sender, UUID planetId, String tag) {
         PLANET_MANAGER.runActionLocalOrRemoteSync(
                 "planet_set_tag_cmd",
                 sender,
                 planetId,
                 planet -> {
-
+                    SOUNDS.get("planet-tag-success").play(sender);
+                    sender.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_TAG_SUCCESS.get(),
+                            Placeholder.parsed("tag", tag)
+                    ));
+                    planet.getPlanetData().setPlanetTag(tag);
                 },
                 (server, remotePlanetData) -> {},
                 // FIXME add cooldown for planet not created
