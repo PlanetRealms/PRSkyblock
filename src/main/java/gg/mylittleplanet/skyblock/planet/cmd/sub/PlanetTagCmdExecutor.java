@@ -110,7 +110,14 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                             MLPMessages.PLANET_TAG_SUCCESS.get(),
                             Placeholder.parsed("tag", tag)
                     ));
-                    planet.getPlanetData().setPlanetTag(tag);
+                    final var planetData = planet.getPlanetData();
+                    planetData.setPlanetTag(tag);
+                    notifyMembersAboutTagSet(
+                            sender.getUniqueId(),
+                            planetId,
+                            planetData.getMembersUUIDs(true),
+                            tag
+                    );
                 },
                 (server, remotePlanetData) -> {
                     System.out.println("REMOTELY SET TAG");

@@ -67,6 +67,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_WARP_USE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-warp-use-notify-members");
     public static final ConfigProperty<String> PLAYER_PLANET_NOT_FOUND = new ConfigProperty<>("player-planet-not-found");
     public static final ConfigProperty<String> PLANET_WARP_NOT_PUBLIC = new ConfigProperty<>("planet-warp-not-public");
+
     public static final ConfigProperty<String> PLANET_INVITE_ALREADY_MEMBER = new ConfigProperty<>("planet-invite-already-member");
     public static final ConfigProperty<String> PLANET_INVITE_ALREADY_INVITED = new ConfigProperty<>("planet-invite-already-invited");
     public static final ConfigProperty<String> PLANET_INVITE_SUCCESS = new ConfigProperty<>("planet-invite-success");
@@ -78,21 +79,26 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_INVITE_MEMBER_LIMIT = new ConfigProperty<>("planet-invite-member-limit");
     public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>("planet-deinvite-success");
     public static final ConfigProperty<String> PLANET_DEINVITE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-deinvite-notify-members");
+
     public static final ConfigProperty<String> PLANET_JOIN_KICK_OWN_MEMBERS = new ConfigProperty<>("planet-join-kick-own-members");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>("planet-join-success");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>("planet-join-success-notify-members");
+
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>("planet-leave-success");
     public static final ConfigProperty<String> PLANET_LEAVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-leave-notify-members");
     public static final ConfigProperty<String> PLANET_LEAVE_OWNER = new ConfigProperty<>("planet-leave-owner");
     public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>("planet-player-not-member");
+
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>("planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>("planet-kick-success");
     public static final ConfigProperty<String> PLANET_KICK_YOURSELF = new ConfigProperty<>("planet-kick-yourself");
     public static final ConfigProperty<String> PLANET_KICK_NOTIFY_MEMBERS = new ConfigProperty<>("planet-kick-notify-members");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS_MEMBER = new ConfigProperty<>("planet-kick-success-member");
+
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_JOIN = new ConfigProperty<>("planet-player-network-join");
     public static final ConfigProperty<String> PLANET_PLAYER_NETWORK_QUIT = new ConfigProperty<>("planet-player-network-quit");
     public static final ConfigProperty<String> PLANET_PLAYER_NO_LONGER_MEMBER = new ConfigProperty<>("planet-player-no-longer-member");
+
     public static final ConfigProperty<String> PLANET_BIN_ITEM_EXPIRED = new ConfigProperty<>("planet-bin-item-expired");
     public static final ConfigProperty<String> PLANET_BIN_ITEM_DELETED = new ConfigProperty<>("planet-bin-item-deleted");
     public static final ConfigProperty<String> PLANET_BIN_ITEM_TAKE_INV_FULL = new ConfigProperty<>("planet-bin-item-take-inv-full");
@@ -101,14 +107,17 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_BIN_ALREADY_EMPTY = new ConfigProperty<>("planet-bin-already-empty");
     public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>("planet-bin-cleared");
     public static final ConfigProperty<String> PLANET_BIN_NOTIFY = new ConfigProperty<>("planet-bin-notify");
+
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED = new ConfigProperty<>("planet-setting-changed");
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-setting-changed-notify-members");
+
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED = new ConfigProperty<>("planet-member-setting-changed");
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-member-setting-changed-notify-members");
     public static final ConfigProperty<String> PLANET_MEMBER_NO_PERMISSION = new ConfigProperty<>("planet-member-no-permission");
     public static final ConfigProperty<String> PLANET_MEMBER_SELF_MANAGE = new ConfigProperty<>("planet-member-self-manage");
     public static final ConfigProperty<String> PLANET_MEMBER_SETTING_CHANGED_NOTIFY_TARGET = new ConfigProperty<>("planet-member-setting-changed-notify-target");
     public static final ConfigProperty<String> PLANET_MEMBER_LIMIT_REACHED = new ConfigProperty<>("planet-member-limit-reached");
+
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_NOT_ENOUGH = new ConfigProperty<>("planet-bank-withdraw-not-enough");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_INVALID_AMOUNT = new ConfigProperty<>("planet-bank-withdraw-invalid-amount");
     public static final ConfigProperty<String> PLANET_BANK_WITHDRAW_PROMPT = new ConfigProperty<>("planet-bank-withdraw-prompt");
@@ -122,7 +131,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_CANCELLED = new ConfigProperty<>("planet-bank-deposit-cancelled");
     public static final ConfigProperty<String> PLANET_BANK_DEPOSIT_NOTIFY_MEMBERS = new ConfigProperty<>("planet-bank-deposit-notify-members");
     public static final ConfigProperty<String> PLANET_BANK_LIMIT_EXCEEDED = new ConfigProperty<>("planet-bank-limit-exceeded");
+
     public static final ConfigProperty<String> PLANET_SKILL_LEVEL_UP = new ConfigProperty<>("planet-skill-level-up");
+
     public static final ConfigProperty<String> PLANET_PET_EGG_PLACE_ON_PLANET = new ConfigProperty<>("planet-pet-egg-place-on-planet");
     public static final ConfigProperty<String> PLANET_EGG_ALREADY_PLACED_THERE = new ConfigProperty<>("planet-egg-already-placed-there");
     public static final ConfigProperty<String> PLANET_PET_EGG_INVALID_PLACEMENT = new ConfigProperty<>("planet-pet-egg-invalid-placement");
@@ -141,6 +152,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_TAG_INVALID_LENGTH = new ConfigProperty<>("planet-tag-invalid-length");
     public static final ConfigProperty<String> PLANET_TAG_INVALID_CHARACTERS = new ConfigProperty<>("planet-tag-invalid-characters");
     public static final ConfigProperty<String> PLANET_TAG_BANNED = new ConfigProperty<>("planet-tag-banned");
+    public static final ConfigProperty<String> PLANET_TAG_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-success-notify-members");
 
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");

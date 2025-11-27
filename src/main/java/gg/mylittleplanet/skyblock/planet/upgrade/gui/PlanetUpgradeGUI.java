@@ -289,7 +289,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                 upgrade
                         )
                 ),
-                (server, remotePlanetData) -> remoteEventBus .post(
+                (server, remotePlanetData) -> remoteEventBus.post(
                         new RemotePlanetPlayerUpgradeEvent(
                                 planetId,
                                 playerId,

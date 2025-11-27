@@ -130,6 +130,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param remoteAction The action to run if the planet is loaded remotely
      * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC
      */
+    // FIXME this is not used everywhere! AT ALL! :D
     public void runActionLocalOrRemoteSync(@NotNull UUID planetId,
                                            @NotNull Consumer<@NotNull PlanetInstance> localAction,
                                            @NotNull BiConsumer<@NotNull String, @NotNull RemotePlanetData> remoteAction
