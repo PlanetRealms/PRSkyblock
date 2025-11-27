@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.remote.listener.player.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestGUI {
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();

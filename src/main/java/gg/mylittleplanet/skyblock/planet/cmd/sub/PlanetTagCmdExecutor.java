@@ -6,7 +6,9 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.tag.PlanetTagConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
@@ -25,7 +27,6 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -34,10 +35,14 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
 
     @Override
     public void run(Player sender, CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
+
+        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-set-tag"))
+            return;
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag", 1500))
             return;
@@ -105,26 +110,34 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                 sender,
                 planetId,
                 planet -> {
-                    SOUNDS.get("planet-tag-success").play(sender);
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_TAG_SUCCESS.get(),
-                            Placeholder.parsed("tag", tag)
-                    ));
                     final var planetData = planet.getPlanetData();
                     planetData.setPlanetTag(tag);
-                    notifyMembersAboutTagSet(
-                            sender.getUniqueId(),
-                            planetId,
-                            planetData.getMembersUUIDs(true),
-                            tag
-                    );
+                    notifyEveryoneAboutTagSet(sender, planetId, planetData.getMembersUUIDs(true), tag);
                 },
                 (server, remotePlanetData) -> {
-                    System.out.println("REMOTELY SET TAG");
+                    REMOTE_PLANET_MANAGER.setRemotePlanetTag(server, planetId, sender.getUniqueId(), tag);
+                    notifyEveryoneAboutTagSet(sender, planetId, remotePlanetData.getMembersUUIDs(true), tag);
                 },
-                // FIXME add cooldown for planet not created
-                () -> {
-                }
+                () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)
+        );
+    }
+
+    private static void notifyEveryoneAboutTagSet(
+            @NotNull Player sender,
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull String tag
+    ) {
+        SOUNDS.get("planet-tag-success").play(sender);
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_TAG_SUCCESS.get(),
+                Placeholder.parsed("tag", tag)
+        ));
+        notifyMembersAboutTagSet(
+                sender.getUniqueId(),
+                planetId,
+                members,
+                tag
         );
     }
 
@@ -140,7 +153,7 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
         );
 
         final String soundName = "planet-tag-success-notify-members";
-        notifyMembers(
+        PlanetCmdUtils.notifyMembers(
                 members,
                 senderId,
                 message,

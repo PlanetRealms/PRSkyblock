@@ -74,6 +74,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
         ));
     }
 
+    // FIXME isn't this the same as in PlanetCmdUtils?
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
                                      @NotNull UUID playerId,
                                      @NotNull UUID memberId,

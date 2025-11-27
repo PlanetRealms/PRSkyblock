@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener;
+package gg.mylittleplanet.skyblock.planet.remote.listener.player;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.event.EventSubscriber;
@@ -76,6 +76,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
         ));
     }
 
+    // FIXME isn't this the same as in PlanetCmdUtils?
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
                                      @NotNull UUID playerId,
                                      @NotNull ConfigSound sound,
