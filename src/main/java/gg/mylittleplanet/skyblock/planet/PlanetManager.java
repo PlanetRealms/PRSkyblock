@@ -97,7 +97,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      *                       Do note that there are already messages sent to the initiator in those cases.
      *                       This should be used only in cases where additional handling is needed.
      *
-     * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC
+     * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
+     * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
      */
     public void runActionLocalOrRemoteSync(@NotNull String actionId,
                                            @NotNull CommandSender initiator,
@@ -128,7 +129,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param localAction  The action to run if the planet is loaded locally.
      *                     First parameter is the server hosting the planet, second is the planet instance
      * @param remoteAction The action to run if the planet is loaded remotely
-     * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC
+     * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
+     * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
      */
     // FIXME this is not used everywhere! AT ALL! :D
     public void runActionLocalOrRemoteSync(@NotNull UUID planetId,

@@ -18,8 +18,9 @@ public class PlanetDataListener implements Listener {
     private void onPlanetLeave(PlayerPlanetLeaveEvent event) {
         final MLPPlayer player = event.getPlayer();
         final PlanetInstance planet = event.getPlanetInstance();
+        final var playerId = player.getPlayerId();
 
-        planet.getPlayersInWorld().remove(player.getPlayerId());
+        planet.getPlayersInWorld().remove(playerId);
 
         final Player bukkitPlayer = player.getOnlinePlayer();
         if (bukkitPlayer == null) return;
@@ -31,7 +32,7 @@ public class PlanetDataListener implements Listener {
         if (bukkitPlayer.hasMetadata("planet-saved-location-reset")) {
             bukkitPlayer.removeMetadata("planet-saved-location-reset", INSTANCE);
 
-            planetData.getSavedPlayerLocations().remove(player.getPlayerId());
+            planetData.getSavedPlayerLocations().remove(playerId);
             return;
         }
 
@@ -40,5 +41,8 @@ public class PlanetDataListener implements Listener {
                 player.getPlayerId(),
                 event.getLastPlayerLocation()
         );
+
+        if (planetData.getMembersUUIDs(true).contains(player.getPlayerId()))
+            planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
     }
 }

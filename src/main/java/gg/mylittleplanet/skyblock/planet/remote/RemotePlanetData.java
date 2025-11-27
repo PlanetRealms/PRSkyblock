@@ -44,6 +44,7 @@ public final class RemotePlanetData {
     private final long purchasePointTimestamp;
     private final @NotNull PlanetSettings settings;
     private final @Nullable String planetTag;
+    private final long lastMemberActivityTimestamp;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -76,7 +77,8 @@ public final class RemotePlanetData {
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
                 planetData.getSettings(),
-                planetData.getPlanetTag()
+                planetData.getPlanetTag(),
+                planetData.getLastMemberActivityTimestamp()
         );
     }
 

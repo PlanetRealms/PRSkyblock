@@ -237,4 +237,9 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, tag, remoteServer));
     }
+
+    public void removeRemotePlanetTag(@NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID playerId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerRemovePlanetTagEvent(planetId, playerId, remoteServer));
+    }
 }

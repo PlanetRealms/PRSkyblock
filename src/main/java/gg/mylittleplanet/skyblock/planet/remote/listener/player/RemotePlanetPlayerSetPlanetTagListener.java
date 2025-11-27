@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetTagCmdExecutor.notifyMembersAboutTagSet;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor.notifyMembersAboutTagSet;
 
 @MLPRemoteListener(RemotePlanetPlayerSetPlanetTagEvent.class)
 public class RemotePlanetPlayerSetPlanetTagListener implements EventSubscriber<RemotePlanetPlayerSetPlanetTagEvent> {

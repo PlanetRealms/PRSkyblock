@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.cmd.sub;
+package gg.mylittleplanet.skyblock.planet.cmd.sub.tag;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
@@ -40,11 +41,12 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     @Override
     public void run(Player sender, CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
+        final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
 
         if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-set-tag"))
             return;
 
-        if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag", 1500))
+        if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag-set", 1500))
             return;
 
         SOUNDS.get("planet-tag-prompt").play(sender);
@@ -76,18 +78,60 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                                 return false;
                             }
 
-                            final boolean tagAlreadyUsed = PLANET_DATA_MANAGER.getPlanetIdToTag()
-                                    .values()
-                                    .stream()
-                                    .anyMatch(tag -> tag != null && tag.equalsIgnoreCase(str));
-                            if (tagAlreadyUsed) {
-                                SOUNDS.get("planet-tag-already-exists").play(sender);
-                                sender.sendMessage(ColorUtils.color(
-                                        MLPMessages.PLANET_TAG_ALREADY_EXISTS.get(),
-                                        Placeholder.parsed("tag", str)
-                                ));
+
+                            for (Map.Entry<UUID, String> tagEntry : PLANET_DATA_MANAGER.getPlanetIdToTag().entrySet()) {
+                                final String tag = tagEntry.getValue();
+                                final UUID tagPlanetId = tagEntry.getKey();
+
+                                if (tag != null && tag.equalsIgnoreCase(str)) {
+                                    // Allow reusing own tag
+                                    if (tagPlanetId.equals(planetId))
+                                        return true;
+
+                                    final AtomicBoolean stoleTag = new AtomicBoolean(false);
+
+                                    // Check when the planet was last active and allow if it's old enough
+                                    PLANET_MANAGER.runActionLocalOrRemoteSync(
+                                            "planet_tag_set",
+                                            sender,
+                                            tagPlanetId,
+                                            planetInstance -> {
+                                                final var planetData = planetInstance.getPlanetData();
+                                                if (!this.shouldStealOldPlanetTag(planetData.getLastMemberActivityTimestamp()))
+                                                    return;
+
+                                                planetData.setPlanetTag(null);
+                                                stoleTag.set(true);
+                                            },
+                                            (server, remotePlanetData) -> {
+                                                if (!this.shouldStealOldPlanetTag(remotePlanetData.getLastMemberActivityTimestamp()))
+                                                    return;
+                                                REMOTE_PLANET_MANAGER.setRemotePlanetTag(
+                                                        server,
+                                                        tagPlanetId,
+                                                        sender.getUniqueId(),
+                                                        // FIXME needs separate message for planet tag removal. And also a cmd for it
+                                                        null
+                                                );
+                                                stoleTag.set(true);
+                                            },
+                                            () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)
+                                    );
+
+
+                                    System.out.println("STOLE TAG = " + stoleTag.get());
+                                    if (stoleTag.get())
+                                        return true;
+
+                                    SOUNDS.get("planet-tag-already-exists").play(sender);
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_TAG_ALREADY_EXISTS.get(),
+                                            Placeholder.parsed("tag", str)
+                                    ));
+                                    return false;
+                                }
                             }
-                            return !tagAlreadyUsed;
+                            return true;
                         }
                 )
                 .onCancel(() -> {
@@ -96,12 +140,17 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                 })
                 .onSuccess(str -> {
                     final String tag = ColorUtils.stripColor(str);
-                    final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
                     TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
                             this.setPlanetTag(sender, planetId, tag)
                     ));
                 })
                 .display();
+    }
+
+    private boolean shouldStealOldPlanetTag(long lastActivityTimestamp) {
+        final long cooldownMillis = PlanetTagConfig.EXPIRY_MILLIS.get();
+        final long timeSinceLastActivity = System.currentTimeMillis() - lastActivityTimestamp;
+        return timeSinceLastActivity >= cooldownMillis;
     }
 
     private void setPlanetTag(Player sender, UUID planetId, String tag) {

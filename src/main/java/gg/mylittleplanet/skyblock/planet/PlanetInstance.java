@@ -232,14 +232,16 @@ public class PlanetInstance {
     public void joinPlayer(@NotNull Player player, @Nullable Location teleportLoc) {
         final UUID playerId = player.getUniqueId();
         final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
+        final var planetData = this.getPlanetData();
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
                 : Objects.requireNonNullElseGet(
                 savedLocation,
-                () -> this.getPlanetData().getPlanetHomeLocation().toBukkitLocation()
+                () -> planetData.getPlanetHomeLocation().toBukkitLocation()
         );
         player.teleportAsync(tpLoc);
         INSTANCE.getSounds().get("planet-home").play(player);
+        planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
     }
 
     /**
