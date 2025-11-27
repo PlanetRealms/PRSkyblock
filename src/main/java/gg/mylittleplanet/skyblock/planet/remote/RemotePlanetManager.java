@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerSetPlanetTagEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -230,5 +231,10 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void purgeRemotePlanet(@NotNull UUID planetId, @NotNull String remoteServer) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(planetId), remoteServer);
+    }
+
+    public void setRemotePlanetTag(@NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID playerId, @NotNull String tag) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, tag), remoteServer);
     }
 }

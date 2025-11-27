@@ -7,18 +7,25 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.tag.PlanetTagConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.callback.AbstractCallback.Parser;
 import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -35,19 +42,44 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag", 1500))
             return;
 
-        // FIXME add to config
         SOUNDS.get("planet-tag-prompt").play(sender);
-        // FIXME add msg
+        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_PROMPT.get()));
 
         new ChatCallback<>(Parser.STRING, sender)
                 .onCondition(str -> {
-                            boolean tagAlreadyUsed = PLANET_DATA_MANAGER.getPlanetIdToTag().values().stream()
+                            if (str.length() > PlanetTagConfig.MAX_LENGTH.get() || str.length() < PlanetTagConfig.MIN_LENGTH.get()) {
+                                SOUNDS.get("planet-tag-invalid-length").play(sender);
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_INVALID_LENGTH.get()));
+                                return false;
+                            }
+
+                            for (char c : str.toCharArray()) {
+                                if (PlanetTagConfig.ALLOWED_CHARACTERS.get().indexOf(c) == -1) {
+                                    SOUNDS.get("planet-tag-invalid-characters").play(sender);
+                                    sender.sendMessage(ColorUtils.color(
+                                            MLPMessages.PLANET_TAG_INVALID_CHARACTERS.get(),
+                                            Placeholder.parsed("allowed_characters", PlanetTagConfig.ALLOWED_CHARACTERS.get())
+                                    ));
+                                    return false;
+                                }
+                            }
+
+                            if (PlanetTagConfig.BANNED_TAGS_REGEX.get().stream()
+                                    .anyMatch(pattern -> pattern.matcher(str).matches())) {
+                                SOUNDS.get("planet-tag-banned").play(sender);
+                                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_BANNED.get()));
+                                return false;
+                            }
+
+                            final boolean tagAlreadyUsed = PLANET_DATA_MANAGER.getPlanetIdToTag()
+                                    .values()
+                                    .stream()
                                     .anyMatch(tag -> tag != null && tag.equalsIgnoreCase(str));
                             if (tagAlreadyUsed) {
                                 SOUNDS.get("planet-tag-already-exists").play(sender);
                                 sender.sendMessage(ColorUtils.color(
                                         MLPMessages.PLANET_TAG_ALREADY_EXISTS.get(),
-                                        Placeholder.parsed("home_name", str)
+                                        Placeholder.parsed("tag", str)
                                 ));
                             }
                             return !tagAlreadyUsed;
@@ -58,9 +90,10 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                     sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_CANCEL.get()));
                 })
                 .onSuccess(str -> {
+                    final String tag = ColorUtils.stripColor(str);
                     final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
                     TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
-                            this.setPlanetTag(sender, planetId, str)
+                            this.setPlanetTag(sender, planetId, tag)
                     ));
                 })
                 .display();
@@ -79,9 +112,43 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                     ));
                     planet.getPlanetData().setPlanetTag(tag);
                 },
-                (server, remotePlanetData) -> {},
+                (server, remotePlanetData) -> {
+                    System.out.println("REMOTELY SET TAG");
+                },
                 // FIXME add cooldown for planet not created
-                () -> {}
+                () -> {
+                }
+        );
+    }
+
+    public static void notifyMembersAboutTagSet(
+            @NotNull UUID senderId,
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull String tag
+    ) {
+        final Component message = ColorUtils.color(
+                MLPMessages.PLANET_TAG_SUCCESS_NOTIFY_MEMBERS.get(),
+                Placeholder.parsed("tag", tag)
+        );
+
+        final String soundName = "planet-tag-success-notify-members";
+        notifyMembers(
+                members,
+                senderId,
+                message,
+                soundName
+        );
+        addDeferredMessageToOfflineMembers(
+                members,
+                message,
+                soundName,
+                -1,
+                "planet_tag_set",
+                Map.of(
+                        "tag", tag,
+                        "planetId", planetId.toString()
+                )
         );
     }
 }

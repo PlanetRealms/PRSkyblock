@@ -100,7 +100,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
                         ));
                     }
                 },
-                (server, remotePlanetData) ->  handleRemoteWarp(sender, targetName, server, remotePlanetData),
+                (server, remotePlanetData) -> handleRemoteWarp(sender, targetName, server, remotePlanetData),
                 () -> {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
                     sender.sendMessage(ColorUtils.color(

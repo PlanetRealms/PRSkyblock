@@ -5,12 +5,10 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.apache.commons.lang.WordUtils;
-import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -19,12 +17,11 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 @UtilityClass
 public class PlanetPointsUtils {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
-
 
     public static void notifyMembersAboutBonusPointsPurchase(
             @NotNull UUID planetId,
@@ -43,14 +40,12 @@ public class PlanetPointsUtils {
         );
         final String sound = "planet-bonus-points-purchase-notify";
 
-        members.stream()
-                .filter(uuid -> !uuid.equals(playerId))
-                .map(Bukkit::getPlayer)
-                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
-                .forEach(onlineMember -> {
-                    onlineMember.sendMessage(msg);
-                    SOUNDS.get(sound).play(onlineMember);
-                });
+        notifyMembers(
+                members,
+                playerId,
+                msg,
+                sound
+        );
 
         addDeferredMessageToOfflineMembers(
                 members,
@@ -78,14 +73,12 @@ public class PlanetPointsUtils {
                 Placeholder.parsed("type", subtype));
 
         final String soundName = "planet-skill-level-up";
-        final ConfigSound sound = SOUNDS.get(soundName);
-        members.stream()
-                .map(Bukkit::getPlayer)
-                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
-                .forEach(onlineMember -> {
-                    onlineMember.sendMessage(message);
-                    sound.play(onlineMember);
-                });
+        notifyMembers(
+                members,
+                null,
+                message,
+                soundName
+        );
 
         addDeferredMessageToOfflineMembers(
                 members,

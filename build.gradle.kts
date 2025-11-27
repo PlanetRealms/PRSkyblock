@@ -70,7 +70,7 @@ dependencies {
 
 tasks {
     shadowJar {
-        relocate("org.reflections", "gg.mylittleplanet.reflections")
+        relocate("org.reflections", "gg.mylittleplanet.skyblock.reflections")
     }
 
     assemble {

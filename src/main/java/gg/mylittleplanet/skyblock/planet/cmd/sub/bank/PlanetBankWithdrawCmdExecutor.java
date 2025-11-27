@@ -20,7 +20,6 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,6 +30,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
@@ -149,14 +149,12 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
         );
         final String sound = "planet-bank-withdraw-notify-members";
 
-        members.stream()
-                .filter(uuid -> !uuid.equals(playerId))
-                .map(Bukkit::getPlayer)
-                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
-                .forEach(onlineMember -> {
-                    onlineMember.sendMessage(msg);
-                    SOUNDS.get(sound).play(onlineMember);
-                });
+        notifyMembers(
+                members,
+                playerId,
+                msg,
+                sound
+        );
 
         addDeferredMessageToOfflineMembers(
                 members,

@@ -133,9 +133,14 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-members-only-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_MODE_EVERYONE_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-everyone-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_JUST_ENABLED = new ConfigProperty<>("planet-pvp-just-enabled");
+
     public static final ConfigProperty<String> PLANET_TAG_ALREADY_EXISTS = new ConfigProperty<>("planet-tag-already-exists");
     public static final ConfigProperty<String> PLANET_TAG_CANCEL = new ConfigProperty<>("planet-tag-cancel");
     public static final ConfigProperty<String> PLANET_TAG_SUCCESS = new ConfigProperty<>("planet-tag-success");
+    public static final ConfigProperty<String> PLANET_TAG_PROMPT = new ConfigProperty<>("planet-tag-prompt");
+    public static final ConfigProperty<String> PLANET_TAG_INVALID_LENGTH = new ConfigProperty<>("planet-tag-invalid-length");
+    public static final ConfigProperty<String> PLANET_TAG_INVALID_CHARACTERS = new ConfigProperty<>("planet-tag-invalid-characters");
+    public static final ConfigProperty<String> PLANET_TAG_BANNED = new ConfigProperty<>("planet-tag-banned");
 
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");
