@@ -73,6 +73,7 @@ public class PlanetPlayerFishingListener implements Listener {
         final double points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
 
         // FIXME this won't work on lava fishing! We might need some way to add planet points even if not loaded here (remotely)
+        // This has been added! Located in PlanetPointsUtils.
         planetData.addPoints(
                 PlanetPointsSourceType.FISH_CAUGHT,
                 new FishCaughtContext(points, fishItem.getAmount(), mlpPlayer, fishItem.getType())

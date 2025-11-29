@@ -1,21 +1,36 @@
 package gg.mylittleplanet.skyblock.ability.impl.drop_head;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutor;
+import gg.mylittleplanet.skyblock.planet.mobs.head.MobHeadConfig;
+import gg.mylittleplanet.skyblock.planet.mobs.head.MobHeadPDC;
+import gg.mylittleplanet.toolkit.builder.ItemBuilder;
+import gg.mylittleplanet.toolkit.utils.EnumUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class DropHeadAbilityExecutor extends AbilityExecutor<DropHeadAbility, DropHeadAbilityExecutionContext> {
 
     @Override
     public boolean apply(@NotNull DropHeadAbility ability, @NotNull DropHeadAbilityExecutionContext context) {
         final @NotNull Entity entity = context.getEntity();
-        final Material material = this.getMaterialFromEntity(entity);
-        if (material == null) return false;
+        final EntityType entityType = entity.getType();
+        final @Nullable ItemStack itemStack = this.fromEntity(entity);
+        if (itemStack == null) return false;
 
-        final ItemStack itemStack = new ItemStack(material);
-        entity.getWorld().dropItem(entity.getLocation(), itemStack);
+        final ItemStack modified = new ItemBuilder(itemStack)
+                .pdcKey(MobHeadPDC.INSTANCE, entityType)
+                .displayName(ColorUtils.color(
+                        MobHeadConfig.MOB_HEAD_NAME.get(),
+                        Placeholder.parsed("entity", EnumUtils.getFancyName(entityType))))
+                .build();
+
+        entity.getWorld().dropItem(entity.getLocation(), modified);
 
         return true;
     }
@@ -30,15 +45,15 @@ public class DropHeadAbilityExecutor extends AbilityExecutor<DropHeadAbility, Dr
         return false;
     }
 
-    // FIXME If we want this to work with all mobs, we'll need to decide which head plugin to use so we can add compatibility
-    private Material getMaterialFromEntity(@NotNull Entity entity) {
-        return switch (entity.getType()) {
-            case ZOMBIE -> Material.ZOMBIE_HEAD;
-            case SKELETON -> Material.SKELETON_SKULL;
-            case WITHER_SKELETON -> Material.WITHER_SKELETON_SKULL;
-            case CREEPER -> Material.CREEPER_HEAD;
-            case PIGLIN -> Material.PIGLIN_HEAD;
-            default -> null;
+    private @Nullable ItemStack fromEntity(@NotNull Entity entity) {
+        final EntityType entityType = entity.getType();
+        return switch (entityType) {
+            case ZOMBIE -> new ItemStack(Material.ZOMBIE_HEAD);
+            case SKELETON -> new ItemStack(Material.SKELETON_SKULL);
+            case WITHER_SKELETON -> new ItemStack(Material.WITHER_SKELETON_SKULL);
+            case CREEPER -> new ItemStack(Material.CREEPER_HEAD);
+            case PIGLIN -> new ItemStack(Material.PIGLIN_HEAD);
+            default -> MobHeadConfig.MOB_HEADS.get().get(entityType);
         };
     }
 }

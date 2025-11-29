@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.spawners.mobs;
+package gg.mylittleplanet.skyblock.planet.mobs;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.planet.spawners.config.SpawnerConfig;
