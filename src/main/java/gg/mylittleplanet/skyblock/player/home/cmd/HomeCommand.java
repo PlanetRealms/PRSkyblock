@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
 import gg.mylittleplanet.skyblock.player.home.gui.PlayerHomesGUI;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -66,28 +65,22 @@ public class HomeCommand extends UsageCommandTree {
 
                     final PlayerHome home = optionalHome.get();
 
-                    final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-
-                    if (targetServer != null) {
-                        this.playTeleportStuff(sender, home);
-                        taskScheduler.schedule(Tasks.later(INSTANCE, 20L, ctx ->
-                                remotePlanetManager.joinRemotePlanet(sender, targetServer, planetId, home.getLocationData())
-                        ));
-                        return;
-                    }
-
-                    planetManager.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
-                        if (planet == null) {
-                            cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000);
-                            return;
-                        }
-
-                        planet.joinPlayer(sender, home.getLocationData().toBukkitLocation());
-                        this.playTeleportStuff(sender, home);
-                    }).exceptionally(throwable -> {
-                        ErrorLog.unexpectedError(sender, "Failed to join home planet from player home", throwable);
-                        return null;
-                    });
+                    planetManager.runActionLocalOrRemoteSync(
+                            "home_cmd",
+                            sender,
+                            planetId,
+                            planetInstance -> {
+                                planetInstance.joinPlayer(sender, home.getLocationData().toBukkitLocation());
+                                this.playTeleportStuff(sender, home);
+                            },
+                            (server, remotePlanetData) -> {
+                                this.playTeleportStuff(sender, home);
+                                taskScheduler.schedule(Tasks.later(INSTANCE, 20L, ctx ->
+                                        remotePlanetManager.joinRemotePlanet(sender, server, planetId, home.getLocationData())
+                                ));
+                            },
+                            () -> cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000)
+                    );
                 })
         );
     }

@@ -23,7 +23,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlanetBinCmdExecutor implements PlayerCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
@@ -37,13 +36,6 @@ public class PlanetBinCmdExecutor implements PlayerCommandExecutor {
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-            final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
-
-            if (targetServer != null) {
-                sender.sendMessage(ColorUtils.color(MLPMessages.NOT_ON_PLANET.get()));
-                SOUNDS.get("not-on-planet").play(sender);
-                return;
-            }
 
             final PlanetInstance planet = PLANET_MANAGER.get(planetId);
             // planet is not created or loaded or the player is not on the planet world

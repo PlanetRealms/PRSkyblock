@@ -95,6 +95,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                 new TagResolver[0],
                 event ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                                // FIXME this is an issue because it uses saved remote planet data which may be outdated
                                 new PlanetLeaderboardGUI(this.data, this.getNextIndex()).show(event.getWhoClicked())
                         ))
         );

@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PlayerTeleportManager {
     private final PlanetWorldManager planetWorldManager;
@@ -37,7 +38,7 @@ public class PlayerTeleportManager {
         this.sounds = plugin.getSounds();
     }
 
-    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafely(@NotNull Player player, @NotNull LocationData locationData, boolean sendMsgs) {
+    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafelyAsync(@NotNull Player player, @NotNull LocationData locationData, boolean sendMsgs) {
         final String worldName = locationData.worldName();
         // this need to make sure that either the planet is loaded (locally or remotely)
         // or needs to preload the planet here
@@ -55,34 +56,26 @@ public class PlayerTeleportManager {
                 return CompletableFuture.completedFuture(false);
             }
 
-            System.out.println("Checking if planet is here");
-            if (planetManager.has(planetId)) {
-                // planet is loaded here
-                player.teleportAsync(locationData.toBukkitLocation());
-                return CompletableFuture.completedFuture(true);
-            }
 
-            final String remoteServer = remotePlanetManager.getServerByPlanetId(planetId);
-            if (remoteServer != null) {
-                // need to tp to another server
-                remotePlayerManager.teleportToRemoteLocation(remoteServer, player, locationData);
-                return CompletableFuture.completedFuture(true);
-            } else {
-                final Player initiator = sendMsgs ? player : null;
-                // need to load it here
-                return planetManager.resolveLocalPlanetInstanceAsync(initiator, planetId)
-                        .thenApply(planetInstance -> {
-                            if (planetInstance == null)
-                                return false;
-
-                            player.teleportAsync(locationData.toBukkitLocation());
-                            return true;
-                        })
-                        .exceptionally(ex -> {
-                            ErrorLog.unexpectedError(player, "Failed to load planet " + planetId + " to teleport to", ex);
-                            return null;
-                        });
-            }
+            return CompletableFuture.supplyAsync(() -> {
+                final AtomicBoolean teleported = new AtomicBoolean(false);
+                planetManager.runActionLocalOrRemoteSync(
+                        "teleport-safely-check-loaded",
+                        player,
+                        planetId,
+                        planetInstance ->
+                            player.teleportAsync(locationData.toBukkitLocation()).thenRun(() -> teleported.set(true)),
+                        (server, remotePlanetData2) -> {
+                            remotePlayerManager.teleportToRemoteLocation(server, player, locationData);
+                            teleported.set(true);
+                        },
+                        () -> {
+                            ErrorLog.unexpectedError(player, "Failed to load planet " + planetId + " to teleport to. The planet is missing it seems.");
+                            teleported.set(false);
+                        }
+                );
+                return teleported.get();
+            });
         }
 
         player.teleportAsync(locationData.toBukkitLocation());

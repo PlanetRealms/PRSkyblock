@@ -107,7 +107,7 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
             return;
         }
 
-        INSTANCE.getPlayerTeleportManager().teleportSafely(bukkitPlayer, lastLoc, false)
+        INSTANCE.getPlayerTeleportManager().teleportSafelyAsync(bukkitPlayer, lastLoc, false)
                 .thenAccept(result -> {
                     if (!result)
                         bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
