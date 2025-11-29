@@ -32,7 +32,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 @Getter
 public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
-    private final @NotNull Map<@NotNull UUID, @Nullable String> planetIdToTag = new ConcurrentHashMap<>();
+    private final @NotNull Map<@NotNull UUID, @NotNull String> planetIdToTag = new ConcurrentHashMap<>();
 
     public PlanetDataManager(@NotNull Datastore datastore) {
         super(
@@ -183,11 +183,25 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
 
     public void loadPlanetIdToTagMap() {
         // Extract planet IDs and it's tags from the database
-        final Map<UUID, String> idToTag = this.extractValueFromDB("planetTag", String.class);
+        final Map<UUID, String> idToTag = this.extractValueFromDB("planetTag", String.class)
+                .entrySet()
+                .stream()
+                .filter(entry -> entry.getValue() != null)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
 
         this.planetIdToTag.clear();
         planetIdToTag.putAll(idToTag);
 
         logger.info("Loaded " + planetIdToTag.size() + " planet ID to tag mappings from the database.");
+    }
+
+    public @Nullable String getPlanetTagByPlanetId(@NotNull UUID planetId) {
+        if (!this.planetIdToTag.containsKey(planetId))
+            return null;
+
+        return this.planetIdToTag.get(planetId);
     }
 }

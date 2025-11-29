@@ -15,7 +15,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -43,7 +42,6 @@ public final class RemotePlanetData {
     private final int purchasedPointsToday;
     private final long purchasePointTimestamp;
     private final @NotNull PlanetSettings settings;
-    private final @Nullable String planetTag;
     private final long lastMemberActivityTimestamp;
 
     public @NotNull PlanetConfig getPlanetConfig() {
@@ -77,7 +75,6 @@ public final class RemotePlanetData {
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
                 planetData.getSettings(),
-                planetData.getPlanetTag(),
                 planetData.getLastMemberActivityTimestamp()
         );
     }
