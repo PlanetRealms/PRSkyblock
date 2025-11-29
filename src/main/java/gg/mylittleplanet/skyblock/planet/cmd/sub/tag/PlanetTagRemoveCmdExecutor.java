@@ -8,6 +8,9 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
@@ -26,7 +29,6 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMe
 
 public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
@@ -44,6 +46,13 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag-remove", 1500))
             return;
 
+        final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                sender,
+                remotePlanetData,
+                PlanetMemberSettingImpl.PLANET_TAG_MANAGE
+        )) return;
+
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
             PLANET_MANAGER.runActionLocalOrRemoteSync(
                     "planet_tag_remove",
@@ -58,7 +67,7 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
                                 planetData.getMembersUUIDs(true)
                         );
                     },
-                    (server, remotePlanetData) -> {
+                    (server, remotePlanetData1) -> {
                         REMOTE_PLANET_MANAGER.removeRemotePlanetTag(
                                 server,
                                 planetId,
@@ -67,7 +76,7 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
                         notifyEveryoneAboutTagRemove(
                                 sender,
                                 planetId,
-                                remotePlanetData.getMembersUUIDs(true)
+                                remotePlanetData1.getMembersUUIDs(true)
                         );
                     },
 

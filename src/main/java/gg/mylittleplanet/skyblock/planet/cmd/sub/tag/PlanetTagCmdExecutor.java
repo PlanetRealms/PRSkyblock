@@ -8,6 +8,9 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.tag.PlanetTagConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -49,6 +52,14 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag-set", 1500))
             return;
+
+        // should already be loaded so no need to force load
+        final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                sender,
+                remotePlanetData,
+                PlanetMemberSettingImpl.PLANET_TAG_MANAGE
+        )) return;
 
         SOUNDS.get("planet-tag-prompt").play(sender);
         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_PROMPT.get()));
@@ -115,8 +126,8 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                                                 );
                                                 stoleTag.set(true);
                                             },
-                                            (server, remotePlanetData) -> {
-                                                if (!this.shouldStealOldPlanetTag(remotePlanetData.getLastMemberActivityTimestamp()))
+                                            (server, remotePlanetData1) -> {
+                                                if (!this.shouldStealOldPlanetTag(remotePlanetData1.getLastMemberActivityTimestamp()))
                                                     return;
                                                 REMOTE_PLANET_MANAGER.stealRemotePlanetTag(
                                                         server,
