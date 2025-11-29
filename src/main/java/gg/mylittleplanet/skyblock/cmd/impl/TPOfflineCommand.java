@@ -61,7 +61,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                teleportManager.teleportSafely(sender, lastLoc, false)
+                                teleportManager.teleportSafelyAsync(sender, lastLoc, false)
                                         .thenAccept(result -> {
                                             if (!result) {
                                                 ErrorLog.unexpectedError(sender, "Failed to teleport to offline player " + targetName + " at " + lastLoc);

@@ -6,9 +6,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -35,16 +33,16 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 public class PlanetKickCmdExecutor implements PlayerCommandExecutor {
-    private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
-    public void run(Player sender, CommandArguments args)  {
+    public void run(Player sender, CommandArguments args) {
         final UUID targetId = args.getUnchecked(0);
         if (targetId == null) return; // this happens when action is on cooldown
 
@@ -59,7 +57,7 @@ public class PlanetKickCmdExecutor implements PlayerCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-kick", 1500))
             return;
 
-        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created"))
+        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-kick"))
             return;
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
@@ -73,84 +71,77 @@ public class PlanetKickCmdExecutor implements PlayerCommandExecutor {
             }
 
             final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
-            final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
 
-            // If the planet is loaded on a remote server, kick the player there
-            if (targetServer != null) {
-                final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
-
-                final RemotePlanetMember remoteMember = remotePlanetData.getMembers().get(targetId);
-
-                // player is not a member of the planet
-                if (remoteMember == null) {
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_PLAYER_NOT_MEMBER.get(),
-                            Placeholder.parsed("player", targetName)
-                    ));
-                    SOUNDS.get("planet-player-not-member").play(sender);
-                    return;
-                }
-
-                if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                        sender,
-                        remotePlanetData,
-                        PlanetMemberSettingImpl.KICK_MEMBERS
-                )) return;
-
-                REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, targetServer, planetId, targetId);
-                notifyEveryoneAboutPlayerKick(
-                        planetId,
-                        senderId,
-                        targetId,
-                        targetName,
-                        remotePlanetData.getMembersUUIDs(true),
-                        true
-                );
-                return;
-            }
-
-            final PlanetData planetData = PLANET_DATA_MANAGER.get(planetId, false);
-            // the argument handles the case where the planet is not created
-            assert planetData != null;
-
-            final PlanetMember targetMember = planetData.getMembers().get(targetId);
-
-            // player is not a member of the planet
-            if (targetMember == null) {
-                sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_PLAYER_NOT_MEMBER.get(),
-                        Placeholder.parsed("player", targetName)
-                ));
-                SOUNDS.get("planet-player-not-member").play(sender);
-                return;
-            }
-
-            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_kick_cmd",
                     sender,
-                    planetData,
-                    PlanetMemberSettingImpl.KICK_MEMBERS
-            )) return;
-
-            removePlayerFromPlanetData(
-                    targetId,
-                    planetData
-            );
-
-            handlePlayerKick(
                     planetId,
-                    targetId,
-                    senderId,
-                    planetData.getMembersUUIDs(true)
-            );
+                    planetInstance -> {
+                        final var planetData = planetInstance.getPlanetData();
+                        final RemotePlanetData remotePlanetData = RemotePlanetData.of(planetData);
 
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.post(new RemotePlanetMemberKickEvent(
-                    planetId,
-                    senderId,
-                    targetId,
-                    SERVER_ID
-            ));
+                        if (!passPreKickChecks(sender, remotePlanetData, targetId))
+                            return;
+
+                        removePlayerFromPlanetData(
+                                targetId,
+                                planetData
+                        );
+
+                        handlePlayerKick(
+                                planetId,
+                                targetId,
+                                senderId,
+                                planetData.getMembersUUIDs(true)
+                        );
+
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.post(new RemotePlanetMemberKickEvent(
+                                planetId,
+                                senderId,
+                                targetId,
+                                SERVER_ID
+                        ));
+                    },
+                    (server, remotePlanetData) -> {
+                        if (!passPreKickChecks(sender, remotePlanetData, targetId))
+                            return;
+
+                        REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, server, planetId, targetId);
+                        notifyEveryoneAboutPlayerKick(
+                                planetId,
+                                senderId,
+                                targetId,
+                                targetName,
+                                remotePlanetData.getMembersUUIDs(true),
+                                true
+                        );
+                    },
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500)
+            );
         }));
+    }
+
+
+    private boolean passPreKickChecks(Player sender, RemotePlanetData remotePlanetData, UUID targetId) {
+        final RemotePlanetMember remoteMember = remotePlanetData.getMembers().get(targetId);
+        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
+
+        // player is not a member of the planet
+        if (remoteMember == null) {
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_PLAYER_NOT_MEMBER.get(),
+                    Placeholder.parsed("player", targetName)
+            ));
+            SOUNDS.get("planet-player-not-member").play(sender);
+            return false;
+        }
+
+        return PlanetMemberPermissionCheck.passPermissionCheck(
+                sender,
+                remotePlanetData,
+                PlanetMemberSettingImpl.KICK_MEMBERS
+        );
     }
 
     public static void notifySenderAboutPlayerKick(Player sender, UUID planetId, UUID playerId) {

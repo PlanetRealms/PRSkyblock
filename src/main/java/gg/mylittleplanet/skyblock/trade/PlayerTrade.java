@@ -18,7 +18,6 @@ import java.util.List;
 @Setter
 @RequiredArgsConstructor
 public class PlayerTrade {
-
     private final @NotNull Player player;
     private final @NotNull PlayerTradeInfo targetInfo;
     private final @NotNull List<@NotNull RemoteItemStack> items = new ArrayList<>();

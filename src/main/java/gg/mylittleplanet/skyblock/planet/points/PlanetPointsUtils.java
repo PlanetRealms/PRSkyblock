@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.points;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
@@ -11,7 +10,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.points.RemotePlanetPointsModifyEvent;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -33,7 +31,6 @@ public class PlanetPointsUtils {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
-    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
 
     public static void addPoints(@NotNull UUID planetId,

@@ -132,7 +132,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
      * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
      */
-    // FIXME this is not used everywhere! AT ALL! :D
     public void runActionLocalOrRemoteSync(@NotNull UUID planetId,
                                            @NotNull Consumer<@NotNull PlanetInstance> localAction,
                                            @NotNull BiConsumer<@NotNull String, @NotNull RemotePlanetData> remoteAction
@@ -460,7 +459,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param amount   The amount to modify the bank balance by (can be positive or negative)
      * @return A CompletableFuture that will complete with the new bank balance of the planet
      */
-    public @NotNull CompletableFuture<@NotNull Long> modifyPlanetBankBalanceAsync(@NotNull UUID planetId, long amount) {
+    public @NotNull CompletableFuture<@Nullable Long> modifyPlanetBankBalanceAsync(@NotNull UUID planetId, long amount) {
         return CompletableFuture.supplyAsync(() -> {
             final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
             final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);

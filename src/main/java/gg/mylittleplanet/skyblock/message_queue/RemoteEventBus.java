@@ -34,7 +34,10 @@ public class RemoteEventBus extends RabbitEventBus<RemoteEvent> {
             return;
         }
 
-        taskScheduler.schedule(Tasks.async(plugin, ctx -> super.postToServer(event, targetInstance)));
+        if (Bukkit.isPrimaryThread())
+            taskScheduler.schedule(Tasks.async(plugin, ctx -> super.postToServer(event, targetInstance)));
+        else
+            super.postToServer(event, targetInstance);
     }
 
     @Override
@@ -44,6 +47,9 @@ public class RemoteEventBus extends RabbitEventBus<RemoteEvent> {
             return;
         }
 
-        taskScheduler.schedule(Tasks.async(plugin, ctx -> super.post(event)));
+        if (Bukkit.isPrimaryThread())
+            taskScheduler.schedule(Tasks.async(plugin, ctx -> super.post(event)));
+        else
+            super.post(event);
     }
 }

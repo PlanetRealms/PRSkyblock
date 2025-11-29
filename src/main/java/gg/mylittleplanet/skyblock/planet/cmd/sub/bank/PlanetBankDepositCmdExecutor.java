@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -41,6 +42,7 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final NumberFormat NUMBER_FORMAT = INSTANCE.getCompactNumberFormat();
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
     public void run(Player sender, CommandArguments args)  {
@@ -56,6 +58,9 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-bank-deposit", 1500))
             return;
 
+        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-bank"))
+            return;
+
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final long playerBalance = MLPEconomyType.MONEY.getBalance(playerId);
 
@@ -66,71 +71,65 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
 
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
 
-            final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
-
-            if (targetServer != null) {
-                final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
-
-                if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                        sender,
-                        remotePlanetData,
-                        PlanetMemberSettingImpl.ACCESS_PLANET_BANK
-                )) return;
-
-                final long newBankBalance = remotePlanetData.getBankBalance() + amount;
-                final long bankLimit = remotePlanetData.getUpgrades().getBankLimit();
-                if (handleBankLimitExceeded(sender, bankLimit, newBankBalance))
-                    return;
-
-                REMOTE_PLANET_MANAGER.depositRemotePlanetBank(
-                        sender,
-                        targetServer,
-                        planetId,
-                        amount
-                );
-
-                final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
-                MLPEconomyType.MONEY.withdraw(playerId, context, amount);
-
-                notifyMembersAboutPlanetBankDeposit(
-                        planetId,
-                        remotePlanetData.getMembersUUIDs(true),
-                        playerId,
-                        amount,
-                        newBankBalance
-                );
-
-                notifySenderAboutPlanetBankDeposit(
-                        sender,
-                        remotePlanetData.getBankBalance() + amount,
-                        amount
-                );
-                return;
-            }
-
-            final PlanetData planetData = PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
-            if (planetData == null) {
-                COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-bank", 3000);
-                return;
-            }
-
-            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_bank_deposit_cmd",
                     sender,
-                    planetData,
-                    PlanetMemberSettingImpl.ACCESS_PLANET_BANK
-            )) return;
+                    planetId,
+                    planetInstance -> {
+                        final var planetData = planetInstance.getPlanetData();
+                        final var remotePlanetData = RemotePlanetData.of(planetData);
+                        if (!this.passPreDepositChecks(sender, remotePlanetData, amount)) return;
 
-            final long newBankBalance = planetData.getBankBalance() + amount;
-            if (handleBankLimitExceeded(sender, planetData.getUpgrades().getBankLimit(), newBankBalance))
-                return;
+                        handlePlayerPlanetBankDeposit(
+                                sender,
+                                planetData,
+                                amount,
+                                playerBalance
+                        );
+                    },
+                    (server, remotePlanetData) -> {
+                        REMOTE_PLANET_MANAGER.depositRemotePlanetBank(
+                                sender,
+                                server,
+                                planetId,
+                                amount
+                        );
 
-            handlePlayerPlanetBankDeposit(
-                    sender,
-                    planetData,
-                    amount,
-                    playerBalance
+                        final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
+                        MLPEconomyType.MONEY.withdraw(playerId, context, amount);
+
+                        final long newBankBalance = remotePlanetData.getBankBalance() + amount;
+                        notifyMembersAboutPlanetBankDeposit(
+                                planetId,
+                                remotePlanetData.getMembersUUIDs(true),
+                                playerId,
+                                amount,
+                                newBankBalance
+                        );
+
+                        notifySenderAboutPlanetBankDeposit(
+                                sender,
+                                remotePlanetData.getBankBalance() + amount,
+                                amount
+                        );
+                    },
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-bank", 3000)
             );
         }));
+    }
+
+
+    private boolean passPreDepositChecks(Player sender, RemotePlanetData remotePlanetData, long amount) {
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                sender,
+                remotePlanetData,
+                PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+        )) return false;
+
+        final long newBankBalance = remotePlanetData.getBankBalance() + amount;
+        final long bankLimit = remotePlanetData.getUpgrades().getBankLimit();
+
+        return !handleBankLimitExceeded(sender, bankLimit, newBankBalance);
     }
 
     public static void notEnoughFundsToDepositToBank(@NotNull Player sender, long playerBalance) {

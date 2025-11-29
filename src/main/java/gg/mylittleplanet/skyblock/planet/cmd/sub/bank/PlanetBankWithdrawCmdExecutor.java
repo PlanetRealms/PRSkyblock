@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -41,9 +42,10 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final NumberFormat NUMBER_FORMAT = INSTANCE.getCompactNumberFormat();
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
-    public void run(Player sender, CommandArguments args)  {
+    public void run(Player sender, CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
         final long amount = args.getUnchecked(0);
 
@@ -56,71 +58,80 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-bank-withdraw", 1500))
             return;
 
+        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-bank-withdraw"))
+            return;
+
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
 
-            final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
-
-            if (targetServer != null) {
-                final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
-                final long planetBankBalance = remotePlanetData.getBankBalance();
-
-                if (planetBankBalance < amount) {
-                    notEnoughFundsToWithdrawFromBank(sender, amount);
-                    return;
-                }
-
-                if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                        sender,
-                        remotePlanetData,
-                        PlanetMemberSettingImpl.ACCESS_PLANET_BANK
-                )) return;
-
-                REMOTE_PLANET_MANAGER.withdrawRemotePlanetBank(
-                        sender,
-                        targetServer,
-                        planetId,
-                        amount
-                );
-
-                final EconomyContext context = new EconomyContext(EconomyAction.BANK_WITHDRAW);
-                MLPEconomyType.MONEY.deposit(
-                        playerId,
-                        context,
-                        amount
-                );
-
-                notifyMembersAboutPlanetBankWithdraw(
-                        planetId,
-                        remotePlanetData.getMembersUUIDs(true),
-                        playerId,
-                        amount,
-                        planetBankBalance - amount
-                );
-
-                notifySenderAboutPlanetBankWithdraw(
-                        sender,
-                        planetBankBalance - amount,
-                        amount
-                );
-
-                return;
-            }
-
-            final PlanetData planetData = PLANET_DATA_MANAGER.get(planetId, false);
-
-            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_bank_withdraw_cmd",
                     sender,
-                    planetData,
-                    PlanetMemberSettingImpl.ACCESS_PLANET_BANK
-            )) return;
+                    planetId,
+                    planetInstance -> {
+                        final var planetData = planetInstance.getPlanetData();
+                        final var remotePlanetData = RemotePlanetData.of(planetData);
+                        if (!passPreWithdrawChecks(sender, remotePlanetData, amount))
+                            return;
 
-            handlePlayerPlanetBankWithdraw(
-                    sender,
-                    planetData,
-                    amount
+                        handlePlayerPlanetBankWithdraw(
+                                sender,
+                                planetData,
+                                amount
+                        );
+                    },
+                    (server, remotePlanetData) -> {
+                        if (!passPreWithdrawChecks(sender, remotePlanetData, amount))
+                            return;
+
+                        final long planetBankBalance = remotePlanetData.getBankBalance();
+
+                        REMOTE_PLANET_MANAGER.withdrawRemotePlanetBank(
+                                sender,
+                                server,
+                                planetId,
+                                amount
+                        );
+
+                        final EconomyContext context = new EconomyContext(EconomyAction.BANK_WITHDRAW);
+                        MLPEconomyType.MONEY.deposit(
+                                playerId,
+                                context,
+                                amount
+                        );
+
+                        notifyMembersAboutPlanetBankWithdraw(
+                                planetId,
+                                remotePlanetData.getMembersUUIDs(true),
+                                playerId,
+                                amount,
+                                planetBankBalance - amount
+                        );
+
+                        notifySenderAboutPlanetBankWithdraw(
+                                sender,
+                                planetBankBalance - amount,
+                                amount
+                        );
+                    },
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-bank-withdraw", 3000)
             );
         }));
+    }
+
+    private boolean passPreWithdrawChecks(@NotNull Player sender, @NotNull RemotePlanetData remotePlanetData, long amount) {
+        final long planetBankBalance = remotePlanetData.getBankBalance();
+
+        if (planetBankBalance < amount) {
+            notEnoughFundsToWithdrawFromBank(sender, amount);
+            return false;
+        }
+
+        return PlanetMemberPermissionCheck.passPermissionCheck(
+                sender,
+                remotePlanetData,
+                PlanetMemberSettingImpl.ACCESS_PLANET_BANK
+        );
     }
 
     public static void notEnoughFundsToWithdrawFromBank(@NotNull Player sender, long planetBankBalance) {
@@ -171,13 +182,13 @@ public class PlanetBankWithdrawCmdExecutor implements PlayerCommandExecutor {
 
     public static void notifySenderAboutPlanetBankWithdraw(
             @NotNull Player sender,
-            long planetBankBalance,
+            long newPlanetBankBalance,
             long amount
     ) {
         sender.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_BANK_WITHDRAW_SUCCESS.get(),
                 Placeholder.parsed("amount", NUMBER_FORMAT.format(amount)),
-                Placeholder.parsed("bank_balance", NUMBER_FORMAT.format(planetBankBalance))
+                Placeholder.parsed("bank_balance", NUMBER_FORMAT.format(newPlanetBankBalance))
         ));
 
         SOUNDS.get("planet-bank-withdraw-success").play(sender);

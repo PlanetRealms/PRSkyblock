@@ -6,6 +6,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -13,7 +14,6 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -34,15 +34,14 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMe
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 public class PlanetDeInviteCmdExecutor implements PlayerCommandExecutor {
-    private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
-    private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
     public void run(Player sender, CommandArguments args) {
@@ -59,54 +58,36 @@ public class PlanetDeInviteCmdExecutor implements PlayerCommandExecutor {
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-
             final UUID targetPlayerId = invite.getSenderId();
+            final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
 
-            final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
-            // If the planet is loaded on a remote server, de-invite the player there
-            if (targetServer != null) {
-                final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet-deinvite_cmd",
+                    sender,
+                    planetId,
+                    planetInstance -> handleDeInvite(planetInstance.getPlanetData(), invite),
+                    (server, remotePlanetData) -> {
+                        // player is not invited to the planet
+                        if (!remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
+                                    Placeholder.parsed("player", targetName)
+                            ));
+                            SOUNDS.get("planet-sent-invite-not-found").play(sender);
+                            return;
+                        }
 
-                final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
+                        REMOTE_PLANET_MANAGER.deInviteRemotePlanetPlayer(sender, server, planetId, invite);
 
-                // player is not invited to the planet
-                if (!remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
-                            Placeholder.parsed("player", targetName)
-                    ));
-                    SOUNDS.get("planet-sent-invite-not-found").play(sender);
-                    return;
-                }
-
-                REMOTE_PLANET_MANAGER.deInviteRemotePlanetPlayer(sender, targetServer, planetId, invite);
-
-                notifyEveryoneAboutDeInvite(
-                        playerId,
-                        targetPlayerId,
-                        remotePlanetData.getMembersUUIDs(true),
-                        true
-                );
-
-                return;
-            }
-
-            final PlanetData planetData = PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
-
-            if (planetData == null) {
-                COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-deinvite", 3000);
-                return;
-            }
-
-            if (handleDeInvite(planetData, invite)) {
-                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                remoteEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
-                        planetId,
-                        playerId,
-                        invite,
-                        SERVER_ID
-                ));
-            }
+                        notifyEveryoneAboutDeInvite(
+                                playerId,
+                                targetPlayerId,
+                                remotePlanetData.getMembersUUIDs(true),
+                                true
+                        );
+                    },
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-deinvite", 3000)
+            );
         }));
     }
 

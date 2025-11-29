@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.menu.gui.MenuGUI;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -108,21 +107,24 @@ public class MLPPlayerListener implements Listener {
 
             final UUID playerId = player.getUniqueId();
             final UUID playerPlanetId = this.playerManager.getPlanetIdForPlayer(playerId);
-            final String targetServer = this.remotePlanetManager.getServerByPlanetId(playerPlanetId);
-            if (targetServer == null) {
-                final PlanetData planetData = this.planetDataManager.get(playerId, false);
-                if (planetData == null) {
-                    // No planet found, we can execute /planet create.
-                    final MenuConfig menuConfig = INSTANCE.getMenuConfigManager().getOrThrow(PlanetGlobalConfig.PLANET_CREATION_MENU.get());
-                    final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-                    player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
-                    return;
-                }
-            }
+            taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+                planetManager.runActionLocalOrRemoteSync(
+                        "spawn_portal",
+                        player,
+                        playerPlanetId,
+                        planetInstance -> player.performCommand("planet go"),
+                        (server, remotePlanetData) -> player.performCommand("planet go"),
+                        () -> {
+                            // No planet found, we can execute /planet create.
+                            final MenuConfig menuConfig = INSTANCE.getMenuConfigManager().getOrThrow(PlanetGlobalConfig.PLANET_CREATION_MENU.get());
+                            final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-            player.performCommand("planet go");
+                            player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
+                        }
+                );
+            }));
             return;
         }
 

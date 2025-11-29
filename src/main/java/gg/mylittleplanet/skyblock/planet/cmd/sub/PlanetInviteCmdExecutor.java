@@ -6,9 +6,9 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -29,7 +29,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -39,7 +38,6 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMe
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
-    private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
@@ -47,6 +45,7 @@ public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
     public void run(Player sender, CommandArguments args) {
@@ -85,113 +84,93 @@ public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
                     targetPlayerId
             );
 
-            final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
-            if (targetServer != null) {
-                final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
 
-                // player already invited to the planet
-                if (remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_INVITE_ALREADY_INVITED.get(),
-                            Placeholder.parsed("player", targetName)
-                    ));
-                    SOUNDS.get("planet-invite-already-invited").play(sender);
-                    return;
-                }
-
-                final RemotePlanetMember remoteTargetMember = remotePlanetData.getMembers().get(targetPlayerId);
-
-                // player already member of the planet
-                if (remoteTargetMember != null) {
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
-                            Placeholder.parsed("player", targetName)
-                    ));
-                    SOUNDS.get("planet-invite-already-member").play(sender);
-                    return;
-                }
-
-                // if player is a member and not owner do a permission check
-                if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                        sender,
-                        remotePlanetData,
-                        PlanetMemberSettingImpl.INVITE_MEMBERS
-                )) return;
-
-                REMOTE_PLANET_MANAGER.inviteRemotePlanetPlayer(sender, targetServer, playerId, invite);
-
-                notifyEveryoneAboutInviteSent(
-                        invite,
-                        remotePlanetData.getMembersUUIDs(true),
-                        true
-                );
-
-                // warn the sender about member limit reached
-                if (remotePlanetData.getMembers().size() >= remotePlanetData.getUpgrades().getMemberLimit()) {
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
-                    ));
-                    SOUNDS.get("planet-invite-member-limit").play(sender);
-                }
-
-                return;
-            }
-
-            final PlanetData planetData = PLANET_DATA_MANAGER.getWithMessage(sender, planetId, false);
-            if (planetData == null) {
-                COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-invite", 3000);
-                return;
-            }
-
-            // player already invited to the planet
-            if (planetData.getMembersUUIDs(false).contains(targetPlayerId)) {
-                sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
-                        Placeholder.parsed("player", targetName)
-                ));
-                SOUNDS.get("planet-invite-already-member").play(sender);
-                return;
-            }
-
-
-            final List<PlanetInvite> planetInvites = PLANET_INVITES_MANAGER.get(planetId);
-
-            // player already invited to the planet
-            if (planetInvites != null && planetInvites.stream()
-                    .anyMatch(planetInvite -> planetInvite.getRecipientId().equals(targetPlayerId))
-            ) {
-                sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_INVITE_ALREADY_INVITED.get(),
-                        Placeholder.parsed("player", targetName)
-                ));
-                SOUNDS.get("planet-invite-already-invited").play(sender);
-                return;
-            }
-
-            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_invite_cmd",
                     sender,
-                    planetData,
-                    PlanetMemberSettingImpl.INVITE_MEMBERS
-            )) return;
-
-            handleInviteSend(planetData, invite);
-
-            // warn the sender about member limit reached
-            if (planetData.getMembers().size() >= planetData.getUpgrades().getMemberLimit()) {
-                sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
-                ));
-                SOUNDS.get("planet-invite-member-limit").play(sender);
-            }
-
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
                     planetId,
-                    playerId,
-                    invite,
-                    SERVER_ID
-            ));
+                    planetInstance -> {
+                        if (!this.passPreInviteSendChecks(
+                                sender,
+                                RemotePlanetData.of(planetInstance.getPlanetData()),
+                                targetPlayerId
+                        )) return;
+
+                        handleInviteSend(planetInstance.getPlanetData(), invite);
+
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
+                                planetId,
+                                playerId,
+                                invite,
+                                SERVER_ID
+                        ));
+                    },
+                    (server, remotePlanetData) -> {
+                        if (!this.passPreInviteSendChecks(
+                                sender,
+                                remotePlanetData,
+                                targetPlayerId
+                        )) return;
+
+                        REMOTE_PLANET_MANAGER.inviteRemotePlanetPlayer(sender, server, playerId, invite);
+
+                        notifyEveryoneAboutInviteSent(
+                                invite,
+                                remotePlanetData.getMembersUUIDs(true),
+                                true
+                        );
+                    },
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-invite", 3000)
+            );
         }));
+    }
+
+
+    private boolean passPreInviteSendChecks(Player sender,
+                                           RemotePlanetData remotePlanetData,
+                                           UUID targetPlayerId
+    ) {
+        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
+
+        // player already invited to the planet
+        if (remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_INVITE_ALREADY_INVITED.get(),
+                    Placeholder.parsed("player", targetName)
+            ));
+            SOUNDS.get("planet-invite-already-invited").play(sender);
+            return false;
+        }
+
+        final RemotePlanetMember remoteTargetMember = remotePlanetData.getMembers().get(targetPlayerId);
+
+        // player already member of the planet
+        if (remoteTargetMember != null) {
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
+                    Placeholder.parsed("player", targetName)
+            ));
+            SOUNDS.get("planet-invite-already-member").play(sender);
+            return false;
+        }
+
+        // if player is a member and not owner do a permission check
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                sender,
+                remotePlanetData,
+                PlanetMemberSettingImpl.INVITE_MEMBERS
+        )) return false;
+
+        // warn the sender about member limit reached
+        if (remotePlanetData.getMembers().size() >= remotePlanetData.getUpgrades().getMemberLimit()) {
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
+            ));
+            SOUNDS.get("planet-invite-member-limit").play(sender);
+        }
+
+        return true;
     }
 
     public static void notifyMembersAboutInviteSent(
