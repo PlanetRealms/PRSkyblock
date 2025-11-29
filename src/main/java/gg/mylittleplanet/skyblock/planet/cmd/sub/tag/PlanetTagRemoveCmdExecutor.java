@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -111,7 +110,7 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
                 members,
                 senderId,
                 message,
-                soundName
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,

@@ -220,7 +220,8 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     ) {
         final Component message = ColorUtils.color(
                 MLPMessages.PLANET_TAG_SUCCESS_NOTIFY_MEMBERS.get(),
-                Placeholder.parsed("tag", tag)
+                Placeholder.parsed("tag", tag),
+                Placeholder.parsed("player", PLAYER_MANAGER.getPlayerNameByIdSafe(senderId))
         );
 
         final String soundName = "planet-tag-success-notify-members";
@@ -228,7 +229,7 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                 members,
                 senderId,
                 message,
-                soundName
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,
@@ -258,7 +259,7 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                 members,
                 null,
                 message,
-                soundName
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,

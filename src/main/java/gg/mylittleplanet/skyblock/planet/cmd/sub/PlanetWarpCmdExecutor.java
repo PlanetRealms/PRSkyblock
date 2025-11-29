@@ -124,7 +124,7 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
                         MLPMessages.PLANET_WARP_USE_NOTIFY_MEMBERS.get(),
                         Placeholder.parsed("player", senderName)
                 ),
-                "planet-warp-use-notify-members"
+                SOUNDS.get("planet-warp-use-notify-members")
         );
     }
 

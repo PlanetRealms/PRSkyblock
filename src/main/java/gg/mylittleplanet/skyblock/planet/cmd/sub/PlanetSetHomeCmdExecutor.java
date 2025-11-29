@@ -118,7 +118,7 @@ public class PlanetSetHomeCmdExecutor implements PlayerCommandExecutor {
         );
         final String sound = "planet-home-set-notify-members";
 
-        notifyMembers(members, callerId, msg, sound);
+        notifyMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages)
             addDeferredMessageToOfflineMembers(

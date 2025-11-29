@@ -25,6 +25,7 @@ public class PlayerFoodListener implements Listener {
             return;
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
+        if (mlpPlayer == null) return;
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
 
         if (petInstance != null) {

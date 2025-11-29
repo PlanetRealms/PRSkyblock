@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.points;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsContext;
@@ -32,6 +33,7 @@ public class PlanetPointsUtils {
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
+    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
     public static void addPoints(@NotNull UUID planetId,
                                  @NotNull PlanetPointsSourceType sourceType,
@@ -81,7 +83,7 @@ public class PlanetPointsUtils {
                 members,
                 playerId,
                 msg,
-                sound
+                SOUNDS.get(sound)
         );
 
         addDeferredMessageToOfflineMembers(
@@ -114,7 +116,7 @@ public class PlanetPointsUtils {
                 members,
                 null,
                 message,
-                soundName
+                SOUNDS.get(soundName)
         );
 
         addDeferredMessageToOfflineMembers(
