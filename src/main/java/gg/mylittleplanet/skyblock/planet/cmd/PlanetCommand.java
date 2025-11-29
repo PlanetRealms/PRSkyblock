@@ -11,6 +11,8 @@ import gg.mylittleplanet.skyblock.planet.cmd.sub.*;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankDepositCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankWithdrawCmdExecutor;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagRemoveCmdExecutor;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
@@ -105,6 +107,14 @@ public class PlanetCommand extends UsageCommandTree {
                 )
                 .then(new MultiLiteralArgument("ad", "ad", "bid", "advertisement")
                         .executesPlayer(new PlanetAdCmdExecutor())
+                )
+                .then(new LiteralArgument("tag")
+                        .executesPlayer(new PlanetTagCmdExecutor())
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("tag"),
+                        new LiteralArgument("remove")
+                                .executesPlayer(new PlanetTagRemoveCmdExecutor())
                 );
     }
 }

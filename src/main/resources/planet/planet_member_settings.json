@@ -147,8 +147,45 @@
       }
     }
   },
-  "PLANET_WARP_LOCATION_SET": {
+  "PLANET_TAG_MANAGE": {
     "priority": 5,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Manage Planet Tag (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to manage the planet tag</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Manage Planet Tag (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to manage the planet tag</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
+  },
+  "PLANET_WARP_LOCATION_SET": {
+    "priority": 6,
     "states": {
       "true": {
         "sound": {
@@ -185,7 +222,7 @@
     }
   },
   "BREAK_BLOCKS": {
-    "priority": 6,
+    "priority": 7,
     "states": {
       "true": {
         "sound": {
@@ -222,7 +259,7 @@
     }
   },
   "PLACE_BLOCKS": {
-    "priority": 7,
+    "priority": 8,
     "states": {
       "true": {
         "sound": {
@@ -259,7 +296,7 @@
     }
   },
   "OPEN_CHEST": {
-    "priority": 8,
+    "priority": 9,
     "states": {
       "true": {
         "sound": {
@@ -296,7 +333,7 @@
     }
   },
   "PLACE_AND_COLLECT_PET_EGGS": {
-    "priority": 9,
+    "priority": 10,
     "states": {
       "true": {
         "sound": {
@@ -333,7 +370,7 @@
     }
   },
   "PLACE_AND_BREAK_SPAWNERS": {
-    "priority": 10,
+    "priority": 11,
     "states": {
       "true": {
         "sound": {
@@ -370,7 +407,7 @@
     }
   },
   "MANAGE_PERMISSIONS": {
-    "priority": 11,
+    "priority": 12,
     "states": {
       "true": {
         "sound": {

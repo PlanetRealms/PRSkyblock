@@ -78,6 +78,13 @@ public class PlanetData {
     private @NotNull HashSet<@NotNull LocationData> playerOwnedBlocks;
     private @NotNull HashSet<@NotNull PlanetSpawner> spawners;
     private @NotNull HashSet<@NotNull PlanetCrop> crops;
+    private @Nullable String planetTag;
+    /*
+     Timestamp of the last activity by any member (including owner) on the planet.
+     Currently only updated if member joins/quits the planet.
+     If we need more granularity, we can update it on other actions too.
+    */
+    private long lastMemberActivityTimestamp;
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -103,6 +110,11 @@ public class PlanetData {
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
         this.planetHomeLocation = planetHomeLocation;
+        this.postRemoteChange();
+    }
+
+    public void setPlanetTag(@Nullable String planetTag) {
+        this.planetTag = planetTag;
         this.postRemoteChange();
     }
 

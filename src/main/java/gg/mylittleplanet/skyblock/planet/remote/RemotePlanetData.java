@@ -42,6 +42,7 @@ public final class RemotePlanetData {
     private final int purchasedPointsToday;
     private final long purchasePointTimestamp;
     private final @NotNull PlanetSettings settings;
+    private final long lastMemberActivityTimestamp;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -73,7 +74,8 @@ public final class RemotePlanetData {
                 Map.copyOf(planetData.getSeasonalData()),
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
-                planetData.getSettings()
+                planetData.getSettings(),
+                planetData.getLastMemberActivityTimestamp()
         );
     }
 

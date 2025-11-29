@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.papi;
 
 import gg.mylittleplanet.commons.utils.NumberUtils;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class MLPPlaceholderHook extends PlaceholderExpansion {
     private final NumberFormat numberFormat;
@@ -55,8 +57,9 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
-        final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
-        final RemotePlanetManager remotePlanetManager = MLPSkyblock.INSTANCE.getRemotePlanetManager();
+        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+        final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+        final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
         final UUID playerId = player.getUniqueId();
         final MLPPlayer mlpPlayer = playerManager.get(playerId, false);
         if (mlpPlayer == null) return "";
@@ -154,6 +157,18 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                 if (mlpPlayer.getSpawnedPet() == null)
                     yield "null";
                 yield mlpPlayer.getSpawnedPet().getPlayerPet().getDisplayName();
+            }
+            case "planet_tag" -> {
+                final var planetTag = planetDataManager.getPlanetTagByPlanetId(planetId);
+                if (planetTag == null)
+                    yield "";
+                yield planetTag;
+            }
+            case "planet_tag_spaced" -> {
+                final var planetTag = planetDataManager.getPlanetTagByPlanetId(planetId);
+                if (planetTag == null || planetTag.isEmpty())
+                    yield "";
+                yield planetTag + " ";
             }
             default -> null;
         };

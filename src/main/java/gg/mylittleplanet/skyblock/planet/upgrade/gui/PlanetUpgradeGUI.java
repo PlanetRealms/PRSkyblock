@@ -5,14 +5,11 @@ import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
-import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.event.bus.EventBus;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
@@ -21,17 +18,14 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -42,7 +36,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -53,17 +46,15 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
     private final OutlinePane levelsPane;
 
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
-    private final ForwardPlanetManager forwardPlanetManager = INSTANCE.getForwardPlanetManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
     private final EventBus<RemoteEvent> localEventBus = INSTANCE.getLocalEventBus();
 
     private final MLPPlayer player;
     private final UUID playerId;
     private final UUID planetId;
-    private final RemotePlanetData remotePlanetData;
     private final PlanetUpgrades planetUpgrades;
 
     public PlanetUpgradeGUI(@NotNull MLPPlayer player,
@@ -74,7 +65,6 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.player = player;
         this.playerId = player.getPlayerId();
         this.planetId = remotePlanetData.getPlanetId();
-        this.remotePlanetData = remotePlanetData;
         this.planetUpgrades = remotePlanetData.getUpgrades();
 
         this.staticPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
@@ -84,9 +74,13 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.initialize();
     }
 
+    private RemotePlanetData getPlanetData() {
+        return remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+    }
+
     @Override
     protected void fill() {
-        final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(player, remotePlanetData);
+        final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(player, this.getPlanetData());
 
         int index = 0;
         for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).entrySet()) {
@@ -144,9 +138,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         final Player clicker = ((Player) event.getWhoClicked());
                         clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, upgrade.requirements(), remotePlanetData)) return;
+                        if (handleFailedRequirements(player, upgrade.requirements(), this.getPlanetData())) return;
 
-                        this.handleUpgrade(PlanetUpgrade.LEVEL);
+                        this.handleUpgradeAsync(PlanetUpgrade.LEVEL);
                     }));
                 }
         );
@@ -170,10 +164,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, nextMemberUpgrade.requirements(), remotePlanetData))
+                        if (handleFailedRequirements(player, nextMemberUpgrade.requirements(), this.getPlanetData()))
                             return;
 
-                        this.handleUpgrade(PlanetUpgrade.MEMBER_LIMIT);
+                        this.handleUpgradeAsync(PlanetUpgrade.MEMBER_LIMIT);
                     }));
                 }
         );
@@ -196,9 +190,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, nextBankUpgrade.requirements(), remotePlanetData)) return;
+                        if (handleFailedRequirements(player, nextBankUpgrade.requirements(), this.getPlanetData()))
+                            return;
 
-                        this.handleUpgrade(PlanetUpgrade.BANK_LIMIT);
+                        this.handleUpgradeAsync(PlanetUpgrade.BANK_LIMIT);
                     }));
                 }
         );
@@ -221,10 +216,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, nextCropsGrowthUpgrade.requirements(), remotePlanetData))
+                        if (handleFailedRequirements(player, nextCropsGrowthUpgrade.requirements(), this.getPlanetData()))
                             return;
 
-                        this.handleUpgrade(PlanetUpgrade.CROPS_GROWTH_SPEED);
+                        this.handleUpgradeAsync(PlanetUpgrade.CROPS_GROWTH_SPEED);
                     }));
                 }
         );
@@ -247,10 +242,10 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, nextGeneratorCooldownUpgrade.requirements(), remotePlanetData))
+                        if (handleFailedRequirements(player, nextGeneratorCooldownUpgrade.requirements(), this.getPlanetData()))
                             return;
 
-                        this.handleUpgrade(PlanetUpgrade.GENERATOR_COOLDOWN);
+                        this.handleUpgradeAsync(PlanetUpgrade.GENERATOR_COOLDOWN);
                     }));
                 }
         );
@@ -273,49 +268,40 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
                         event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, nextSpawnerTimeUpgrade.requirements(), remotePlanetData))
+                        if (handleFailedRequirements(player, nextSpawnerTimeUpgrade.requirements(), this.getPlanetData()))
                             return;
 
-                        this.handleUpgrade(PlanetUpgrade.SPAWNER_TIME);
+                        this.handleUpgradeAsync(PlanetUpgrade.SPAWNER_TIME);
                     }));
                 }
         );
     }
 
-    private void handleUpgrade(PlanetUpgrade upgrade) {
-        final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
-        if (targetServer != null) {
-            this.fireEvents(targetServer, upgrade);
-            return;
-        }
-
-        if (!MLPConfig.CAN_HOST_PLANETS.get()) {
-            final Optional<RemoteServerData> server = this.remoteServerManager.findHostModeServer(false);
-            if (server.isEmpty()) {
-                this.fireUpgradeError();
-                return;
-            }
-
-            final String serverId = server.get().serverId();
-            this.forwardPlanetManager.forwardPlanetLoad(serverId, planetId)
-                    .thenAccept(remotePlanetData ->
-                            this.fireEvents(serverId, upgrade)
-                    );
-            return;
-        }
-
-        this.fireUpgradeError();
-    }
-
-    private void fireUpgradeError() {
-        final Player bukkitPlayer = this.player.getOnlinePlayer();
-        bukkitPlayer.sendMessage(ColorUtils.color(MLPMessages.UNEXPECTED_ERROR.get()));
-        ErrorLog.unexpectedError("Unable to find an available server for upgrading a planet.");
-    }
-
-    private void fireEvents(String targetServer, PlanetUpgrade upgrade) {
-        final var event = new RemotePlanetPlayerUpgradeEvent(planetId, playerId, targetServer, upgrade);
-        localEventBus.post(event);
-        remoteEventBus.post(event);
+    private void handleUpgradeAsync(PlanetUpgrade upgrade) {
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                planetManager.runActionLocalOrRemoteSync(
+                        "planet_upgrade_gui",
+                        player.getOnlinePlayer(),
+                        planetId,
+                        planet -> localEventBus.post(
+                                new RemotePlanetPlayerUpgradeEvent(
+                                        planetId,
+                                        playerId,
+                                        INSTANCE.getServerId(),
+                                        upgrade
+                                )
+                        ),
+                        (server, remotePlanetData) -> remoteEventBus.post(
+                                new RemotePlanetPlayerUpgradeEvent(
+                                        planetId,
+                                        playerId,
+                                        server,
+                                        upgrade
+                                )
+                        ),
+                        () -> {
+                        }
+                )
+        ));
     }
 }

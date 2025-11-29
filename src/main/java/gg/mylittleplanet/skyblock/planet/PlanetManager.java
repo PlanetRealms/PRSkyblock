@@ -7,14 +7,18 @@ import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetLockedException;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetLockedException;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetNotCreatedException;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -30,6 +34,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 /**
@@ -43,6 +50,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PlanetWorldManager planetWorldManager;
     private final @NotNull MLPPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
+    private final @NotNull RemoteServerManager remoteServerManager;
+    private final @NotNull ForwardPlanetManager forwardPlanetManager;
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
@@ -51,6 +60,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetWorldManager = plugin.getPlanetWorldManager();
         this.playerManager = plugin.getPlayerManager();
         this.taskScheduler = plugin.getTaskScheduler();
+        this.remoteServerManager = plugin.getRemoteServerManager();
+        this.forwardPlanetManager = plugin.getForwardPlanetManager();
 
         this.runActiveCheckTask();
     }
@@ -69,6 +80,110 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             logger.info("Shut down inactive planet with ID: " + entry.getKey() + " using active check task.");
                         })
         ));
+    }
+
+    /**
+     * Runs an action either on a local planet instance or on remote planet data,
+     * depending on where the planet is currently loaded.
+     * If the planet is not loaded anywhere, a message is sent to the initiator.
+     *
+     * @param actionId     The unique identifier for the action being performed (for logging/debugging purposes)
+     * @param initiator    The command sender who initiated the action
+     * @param planetId     The UUID of the planet
+     * @param localAction  The action to run if the planet is loaded locally.
+     *                     First parameter is the server hosting the planet, second is the planet instance
+     * @param remoteAction The action to run if the planet is loaded remotely
+     * @param fallbackAction The action to run if any error occurs (e.g., planet not created or no remote server available)
+     *                       Do note that there are already messages sent to the initiator in those cases.
+     *                       This should be used only in cases where additional handling is needed.
+     *
+     * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
+     * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
+     */
+    public void runActionLocalOrRemoteSync(@NotNull String actionId,
+                                           @NotNull CommandSender initiator,
+                                           @NotNull UUID planetId,
+                                           @NotNull Consumer<@NotNull PlanetInstance> localAction,
+                                           @NotNull BiConsumer<@NotNull String, @NotNull RemotePlanetData> remoteAction,
+                                           @NotNull Runnable fallbackAction
+    ) {
+        try {
+            this.runActionLocalOrRemoteSync(planetId, localAction, remoteAction);
+        } catch (PlanetNoRemoteServerException e) {
+            ErrorLog.unexpectedError(initiator, "Unable to find an available server for planet ID: " + e.getPlanetId() + " during action: " + actionId);
+            fallbackAction.run();
+        } catch (PlanetNotCreatedException e) {
+            initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+            if (initiator instanceof Player player)
+                MLPSkyblock.INSTANCE.getSounds().get("planet-not-created").play(player);
+            fallbackAction.run();
+        }
+    }
+
+    /**
+     * Runs an action either on a local planet instance or on remote planet data,
+     * depending on where the planet is currently loaded.
+     * If the planet is not loaded anywhere, a PlanetNotLoadedAnywhereException is thrown.
+     *
+     * @param planetId     The UUID of the planet
+     * @param localAction  The action to run if the planet is loaded locally.
+     *                     First parameter is the server hosting the planet, second is the planet instance
+     * @param remoteAction The action to run if the planet is loaded remotely
+     * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
+     * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
+     */
+    // FIXME this is not used everywhere! AT ALL! :D
+    public void runActionLocalOrRemoteSync(@NotNull UUID planetId,
+                                           @NotNull Consumer<@NotNull PlanetInstance> localAction,
+                                           @NotNull BiConsumer<@NotNull String, @NotNull RemotePlanetData> remoteAction
+    ) throws PlanetNoRemoteServerException, PlanetNotCreatedException {
+        final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
+        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
+
+        if (targetServer != null) {
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
+            if (remotePlanetData != null) {
+                remoteAction.accept(targetServer, remotePlanetData);
+                return;
+            }
+        }
+
+        if (!MLPConfig.CAN_HOST_PLANETS.get()) {
+            final Optional<RemoteServerData> server = remoteServerManager.findHostModeServer(false);
+            if (server.isEmpty())
+                throw new PlanetNoRemoteServerException(planetId);
+
+            final String serverId = server.get().serverId();
+
+            try {
+                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(serverId, planetId).join();
+                if (remotePlanetData == null)
+                    throw new PlanetNotCreatedException(planetId);
+
+                remoteAction.accept(serverId, remotePlanetData);
+            } catch (CompletionException e) {
+                final Throwable cause = e.getCause();
+                if (cause instanceof PlanetNotCreatedException)
+                    throw (PlanetNotCreatedException) cause;
+                else throw e;
+            }
+            return;
+        }
+
+        // If the planet is not loaded on a remote server try to see if it's loaded on this server
+        // If the planet is not even here it will load it from the database on this server
+        try {
+            final PlanetInstance planetInstance = this.resolveLocalPlanetInstanceAsync(null, planetId).join();
+            if (planetInstance == null)
+                throw new PlanetNotCreatedException(planetId);
+
+            localAction.accept(planetInstance);
+        } catch (CompletionException e) {
+            final Throwable cause = e.getCause();
+            if (cause instanceof PlanetNotCreatedException)
+                throw (PlanetNotCreatedException) cause;
+            else throw e;
+        }
     }
 
     /**

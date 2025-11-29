@@ -4,6 +4,9 @@ import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerRemovePlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerSetPlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -230,5 +233,23 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void purgeRemotePlanet(@NotNull UUID planetId, @NotNull String remoteServer) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(planetId), remoteServer);
+    }
+
+    public void setRemotePlanetTag(@NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID playerId, @NotNull String tag) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, tag, remoteServer));
+    }
+
+    public void removeRemotePlanetTag(@NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID playerId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerRemovePlanetTagEvent(planetId, playerId, remoteServer));
+    }
+
+    public void stealRemotePlanetTag(@NotNull String remoteServer,
+                                     @NotNull UUID planetId,
+                                     @NotNull UUID playerId,
+                                     @NotNull UUID otherPlanetId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.post(new RemotePlanetPlayerStealPlanetTagEvent(planetId, playerId, remoteServer, otherPlanetId));
     }
 }

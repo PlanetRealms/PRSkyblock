@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.remote.listener.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.remote.listener.player.RemotePlanetPlayerChangedPlanetSettingListener.notifyMembers;
 
 public class PlanetSettingsGUI extends ConfigChestGUI {
     private final PlanetSettingsConfigManager settingsConfigManager = INSTANCE.getPlanetSettingsConfigManager();
@@ -116,7 +116,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                 notifyMembers(
                         planetData.getMembersUUIDs(true),
                         clickerId,
-                        sound,
+                        sound.sound(),
                         settingImpl,
                         setting.getStringRepresentation()
                 );
@@ -137,7 +137,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                         setting.getValue(),
                         setting.getStringRepresentation(),
                         planetData.getMembersUUIDs(true),
-                        sound
+                        sound.sound()
                 ));
 
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->

@@ -1,0 +1,45 @@
+package gg.mylittleplanet.skyblock.planet.remote.listener.player.tag;
+
+import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor.notifyMembersAboutTagSteal;
+
+@MLPRemoteListener(RemotePlanetPlayerStealPlanetTagEvent.class)
+public class RemotePlanetPlayerStealPlanetTagListener implements EventSubscriber<RemotePlanetPlayerStealPlanetTagEvent> {
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+
+    @Override
+    public void onEvent(@NotNull RemotePlanetPlayerStealPlanetTagEvent event) {
+        final UUID planetId = event.getPlanetId();
+        final UUID otherPlanetId = event.getOtherPlanetId();
+
+        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            notifyMembersAboutTagSteal(
+                    planetId,
+                    planetData.getMembersUUIDs(true),
+                    otherPlanetId
+            );
+            return;
+        }
+
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        planetData.setPlanetTag(null);
+        notifyMembersAboutTagSteal(
+                planetId,
+                planetData.getMembersUUIDs(true),
+                otherPlanetId
+        );
+    }
+}

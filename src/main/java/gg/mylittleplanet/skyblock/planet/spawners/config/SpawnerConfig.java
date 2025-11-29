@@ -7,10 +7,6 @@ import java.io.File;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-/**
- * Configuration for meteors.
- * This configuration file contains settings that apply to the meteor system.
- */
 public class SpawnerConfig extends ConfigPropertyClass {
 
     public SpawnerConfig() {

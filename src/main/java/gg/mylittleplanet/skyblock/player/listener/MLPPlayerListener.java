@@ -97,6 +97,7 @@ public class MLPPlayerListener implements Listener {
         ));
     }
 
+    // FIXME separate listener!!! gosh
     @EventHandler
     public void onPortal(PlayerPortalEvent event) {
         final Player player = event.getPlayer();
@@ -115,7 +116,7 @@ public class MLPPlayerListener implements Listener {
                     final MenuConfig menuConfig = INSTANCE.getMenuConfigManager().getOrThrow(PlanetGlobalConfig.PLANET_CREATION_MENU.get());
                     final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-                    player.teleport(WorldManagerConfig.SPAWN_LOCATION.get());
+                    player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
                     return;
                 }

@@ -18,7 +18,8 @@ public enum PlanetSettingImpl {
     PUBLIC_WARP(
             PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
             () -> new BooleanSettings(true)
-    ), 
+    ),
+    // FIXME this just disallows spread but does not stop fire from being started. Like lava spawning fire
     FIRE_SPREAD(
             PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
             () -> new BooleanSettings(false)

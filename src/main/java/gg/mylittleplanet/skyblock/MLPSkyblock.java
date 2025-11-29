@@ -410,7 +410,8 @@ public final class MLPSkyblock extends JavaPlugin {
                 RabbitMQ.USERNAME.get(),
                 RabbitMQ.PASSWORD.get(),
                 RabbitMQ.HOST.get(),
-                RabbitMQ.PORT.get()
+                RabbitMQ.PORT.get(),
+                Bukkit::shutdown
         );
 
         final CompletableFuture<Void> future = new CompletableFuture<>();
@@ -527,6 +528,7 @@ public final class MLPSkyblock extends JavaPlugin {
             this.petSkinTierManager.loadAction(true);
             this.momentumBagManager.loadAction(true);
             this.petSkinManager.loadFilesAction();
+            this.planetDataManager.loadPlanetIdToTagMap();
         }));
     }
 

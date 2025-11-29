@@ -45,7 +45,7 @@ public class PlanetCmdUtils {
 
     public static void notifyMembers(
             @NotNull Set<UUID> members,
-            @NotNull UUID callerId,
+            @Nullable UUID callerId,
             @NotNull Component msg,
             @Nullable String sound
     ) {

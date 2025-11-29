@@ -128,7 +128,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                         planetData.getMembersUUIDs(true),
                         clickerId,
                         planetMemberId,
-                        sound,
+                        sound.sound(),
                         settingImpl,
                         setting.getStringRepresentation()
                 );
@@ -150,7 +150,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                         setting.getValue(),
                         setting.getStringRepresentation(),
                         planetData.getMembersUUIDs(true),
-                        sound
+                        sound.sound()
                 ));
 
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
