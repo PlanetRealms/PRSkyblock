@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.ToString;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
@@ -35,8 +34,7 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
 
     @Override
     protected @NotNull PlayerPointStats updateValue(@NotNull PlayerPointStats oldVal, @NotNull C context) {
-        final MLPPlayer mlpPlayer = context.getPlayer();
-        final String source = mlpPlayer.getPlayerId().toString();
+        final String source = context.getPlayerId().toString();
 
         final HashMap<String, Integer> counts = new HashMap<>(oldVal.getCountsFromSources());
         counts.put(source, counts.getOrDefault(source, 0) + 1);

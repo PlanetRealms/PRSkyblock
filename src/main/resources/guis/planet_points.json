@@ -2,7 +2,7 @@
   "title": "Planet Points",
   "pattern": [
     "111111111",
-    "100000001",
+    "111010111",
     "111111111"
   ],
   "buttonMappings": {
@@ -13,34 +13,33 @@
   },
   "items": {
     "points": {
-      "slot": 11,
+      "slot": 12,
       "itemBuilder": {
-        "material": "DIAMOND",
-        "display": "<green>Points Overview",
+        "material": "BOOK",
+        "display": "<yellow><bold>Points Overview",
         "lore": [
-          "<gray>Total Points: <points>",
-          "<gray>Bonus Points: <bonus>"
-        ]
-      }
-    },
-    "cooldown": {
-      "slot": 13,
-      "itemBuilder": {
-        "material": "CLOCK",
-        "display": "<green>Cooldown Status",
-        "lore": [
-          "<gray>Remaining Points: <remaining_bonus>",
-          "<gray>Resets in: <reset_time>"
+          "<gray>Your planet has received the following points",
+          "",
+          "<light_purple>Slaying: <white><entity_kills_points>",
+          "<yellow>Farming: <white><crops_farmed_points>",
+          "<gold>Mining: <white><blocks_broken_points>",
+          "<aqua>Fishing: <white><fish_caught_points>",
+          "<green>Bonus: <white><bonus>",
+          "",
+          "<blue>Total: <white><points> points"
         ]
       }
     },
     "buy": {
-      "slot": 15,
+      "slot": 14,
       "itemBuilder": {
         "material": "EMERALD",
-        "display": "<green>Buy Point",
+        "display": "<green><bold>Purchase Points",
         "lore": [
-          "<gray>Click to buy a point for $<price>!"
+          "<gray>Click to purchase planet points",
+          "",
+          "<gray>Purchased <green><points_bought_today>/<max_points_day>",
+          "<gray>Resets in <green><reset_time>"
         ]
       }
     }

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.spawners.mobs;
+package gg.mylittleplanet.skyblock.planet.mobs;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.skyblock.MLPSkyblock;

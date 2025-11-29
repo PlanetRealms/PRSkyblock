@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.spawners;
 
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.spawners.mobs.MobStackerManager;
+import gg.mylittleplanet.skyblock.planet.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
 import lombok.Getter;
 import org.bukkit.Color;

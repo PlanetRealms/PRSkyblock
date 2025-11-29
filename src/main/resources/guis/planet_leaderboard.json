@@ -1,23 +1,33 @@
 {
   "title": "Planet Leaderboard | <leaderboard>",
   "pattern": [
-    "222222222",
-    "220000022",
-    "220000022",
-    "222020222"
+    "111111111",
+    "111101111",
+    "111010111",
+    "100000001",
+    "111010111",
+    "111111111"
   ],
-  "ownEntrySlot": 30,
+  "ownEntrySlot": 39,
   "maxLeaderboardEntries": 10,
-  "memberEntry": "<gray>- <name>",
-  "buttonMappings": {},
+  "memberEntry": "<aqua>* <white><name>",
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
   "items": {
     "entry": {
       "slot": -1,
       "itemBuilder": {
         "material": "PLAYER_HEAD",
-        "display": "<yellow>#<place>. <owner>",
+        "display": "<aqua><bold>#<place>. <owner>",
         "lore": [
-          "<gray>Points: <points>"
+          "<white><points> <aqua>points",
+          "",
+          "<aqua><bold>Members",
+          "<members>"
         ]
       }
     },
@@ -29,7 +39,7 @@
       }
     },
     "switch_skill": {
-      "slot": 32,
+      "slot": 41,
       "itemBuilder": {
         "material": "LADDER",
         "display": "<green>Current Leaderboard: <leaderboard>"

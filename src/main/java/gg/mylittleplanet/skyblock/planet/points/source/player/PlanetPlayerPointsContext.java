@@ -6,19 +6,31 @@ import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.UUID;
+
 @Getter
 public abstract class PlanetPlayerPointsContext extends PlanetPointsContext {
-    private final @NotNull MLPPlayer player;
+    private final @NotNull UUID playerId;
+    private final double multiplier;
 
-    public PlanetPlayerPointsContext(double points, int count, @NotNull MLPPlayer player) {
+    public PlanetPlayerPointsContext(double points, int count, @NotNull UUID playerId, double multiplier) {
         super(points, count);
 
-        this.player = player;
+        this.playerId = playerId;
+        this.multiplier = multiplier;
+    }
+
+    public PlanetPlayerPointsContext(double points, int count, @NotNull MLPPlayer mlpPlayer) {
+        super(points, count);
+
+        this.playerId = mlpPlayer.getPlayerId();
+
+        final MomentumData momentumData = mlpPlayer.getMomentumData();
+        this.multiplier = (momentumData.hasBooster() ? momentumData.getMomentumBooster().multiplier() : 1.0);
     }
 
     @Override
     public double getPoints() {
-        final MomentumData momentumData = this.player.getMomentumData();
-        return super.getPoints() * (momentumData.hasBooster() ? momentumData.getMomentumBooster().multiplier() : 1.0);
+        return super.getPoints() * this.multiplier;
     }
 }
