@@ -29,6 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
 
+// FIXME need a planet member setting to allow this. For remove as well (same setting)
 public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
@@ -92,7 +93,7 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
 
                                     // Check when the planet was last active and allow if it's old enough
                                     PLANET_MANAGER.runActionLocalOrRemoteSync(
-                                            "planet_tag_set",
+                                            "planet_tag_steal_check",
                                             sender,
                                             tagPlanetId,
                                             planetInstance -> {
@@ -101,17 +102,27 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                                                     return;
 
                                                 planetData.setPlanetTag(null);
+                                                /*
+                                                 technically don't need to notify on other servers
+                                                 since if the planet is inactive, no one should be online
+                                                 otherwise it wouldn't be inactive.
+                                                 So only deferred messages for offline members should be enough.
+                                                */
+                                                notifyMembersAboutTagSteal(
+                                                        tagPlanetId,
+                                                        planetData.getMembersUUIDs(true),
+                                                        planetId
+                                                );
                                                 stoleTag.set(true);
                                             },
                                             (server, remotePlanetData) -> {
                                                 if (!this.shouldStealOldPlanetTag(remotePlanetData.getLastMemberActivityTimestamp()))
                                                     return;
-                                                REMOTE_PLANET_MANAGER.setRemotePlanetTag(
+                                                REMOTE_PLANET_MANAGER.stealRemotePlanetTag(
                                                         server,
                                                         tagPlanetId,
-                                                        sender.getUniqueId(),
-                                                        // FIXME needs separate message for planet tag removal. And also a cmd for it
-                                                        null
+                                                        playerId,
+                                                        planetId
                                                 );
                                                 stoleTag.set(true);
                                             },
@@ -217,6 +228,36 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                 Map.of(
                         "tag", tag,
                         "planetId", planetId.toString()
+                )
+        );
+    }
+
+    public static void notifyMembersAboutTagSteal(
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull UUID otherPlanetId
+    ) {
+        final Component message = ColorUtils.color(
+                MLPMessages.PLANET_TAG_STOLEN_NOTIFY_MEMBERS.get(),
+                Placeholder.parsed("stoler", PLAYER_MANAGER.getPlayerNameByIdSafe(otherPlanetId))
+        );
+
+        final String soundName = "planet-tag-stolen-notify-members";
+        PlanetCmdUtils.notifyMembers(
+                members,
+                null,
+                message,
+                soundName
+        );
+        addDeferredMessageToOfflineMembers(
+                members,
+                message,
+                soundName,
+                -1,
+                "planet_tag_steal",
+                Map.of(
+                        "planetId", planetId.toString(),
+                        "otherPlanetId", otherPlanetId.toString()
                 )
         );
     }

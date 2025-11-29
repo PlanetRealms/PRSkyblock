@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -40,6 +41,7 @@ public class AdminMLPCommand extends UsageCommandTree {
                             INSTANCE.getMomentumBoosterManager().reload(true);
                             INSTANCE.getMeteorTypeManager().reload(true);
 
+                            Bukkit.getOnlinePlayers().forEach(Player::updateInventory);
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
                         })
                 )

@@ -137,6 +137,9 @@ planet-tag-invalid-length: "<red>Invalid planet tag length! The planet tag must 
 planet-tag-invalid-characters: "<red>Invalid planet tag characters! The planet tag can only contain letters, numbers, underscores, and hyphens."
 planet-tag-banned: "<red>The planet tag you have entered contains banned words or phrases! Please choose a different tag."
 planet-tag-success-notify-members: "<green><player> has changed the planet tag to <tag>!"
+planet-tag-remove: "<green>Your planet tag has been successfully removed!"
+planet-tag-remove-notify-members: "<green><player> has removed the planet tag!"
+planet-tag-stolen-notify-members: "<red>Your planet tag has been stolen by <stoler>'s planet due to your planet being inactive for more than 30 days!"
 
 planet-pet-egg-place-on-planet: "<red>Pet eggs can only be placed on your planet!"
 planet-egg-already-placed-there: "<red>There is already a pet egg placed at this location!"

@@ -42,6 +42,7 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
 
     private final @NotNull OutlinePane planetPane;
     private final @NotNull StaticPane staticPane;
+
     public PlanetAdvertisementGUI(@NotNull UUID planetId) {
         super("planet_advertisement");
 
@@ -99,9 +100,11 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
                             )
                             .build(),
                     event -> {
-                        final Player player = (Player)event.getWhoClicked();
+                        final Player player = (Player) event.getWhoClicked();
                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
-                        PlanetWarpCmdExecutor.warpToPlanet(player, entry.getPlanetId(), planetName);
+                        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                                PlanetWarpCmdExecutor.warpToPlanet(player, entry.getPlanetId(), planetName)
+                        ));
                     }
             ));
         }
@@ -111,7 +114,7 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
                 "bid",
                 new TagResolver[0],
                 event -> {
-                    final Player player = (Player)event.getWhoClicked();
+                    final Player player = (Player) event.getWhoClicked();
                     if (event.isLeftClick()) {
                         final long newBid = PlanetAdvertisementConfig.QUICK_BID_INCREMENT.get();
                         this.bid(player, newBid);

@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -43,34 +44,36 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-tag-remove", 1500))
             return;
 
-        PLANET_MANAGER.runActionLocalOrRemoteSync(
-                "planet_tag_remove",
-                sender,
-                planetId,
-                planetInstance -> {
-                    final var planetData = planetInstance.getPlanetData();
-                    planetData.setPlanetTag(null);
-                    notifyEveryoneAboutTagRemove(
-                            sender,
-                            planetId,
-                            planetData.getMembersUUIDs(true)
-                    );
-                },
-                (server, remotePlanetData) -> {
-                    REMOTE_PLANET_MANAGER.removeRemotePlanetTag(
-                            server,
-                            planetId,
-                            sender.getUniqueId()
-                    );
-                    notifyEveryoneAboutTagRemove(
-                            sender,
-                            planetId,
-                            remotePlanetData.getMembersUUIDs(true)
-                    );
-                },
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_tag_remove",
+                    sender,
+                    planetId,
+                    planetInstance -> {
+                        final var planetData = planetInstance.getPlanetData();
+                        planetData.setPlanetTag(null);
+                        notifyEveryoneAboutTagRemove(
+                                sender,
+                                planetId,
+                                planetData.getMembersUUIDs(true)
+                        );
+                    },
+                    (server, remotePlanetData) -> {
+                        REMOTE_PLANET_MANAGER.removeRemotePlanetTag(
+                                server,
+                                planetId,
+                                sender.getUniqueId()
+                        );
+                        notifyEveryoneAboutTagRemove(
+                                sender,
+                                planetId,
+                                remotePlanetData.getMembersUUIDs(true)
+                        );
+                    },
 
-                () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-remove-tag", 5000)
-        );
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-remove-tag", 5000)
+            )
+        ));
     }
 
     private static void notifyEveryoneAboutTagRemove(
@@ -78,7 +81,6 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members
     ) {
-        // FIXME ADD
         SOUNDS.get("planet-tag-remove").play(sender);
         sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_REMOVE.get()));
         notifyMembersAboutTagRemove(
@@ -95,7 +97,6 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
     ) {
         final Component message = ColorUtils.color(MLPMessages.PLANET_TAG_REMOVE_NOTIFY_MEMBERS.get());
 
-        // FIXME ADD
         final String soundName = "planet-tag-remove-notify-members";
         PlanetCmdUtils.notifyMembers(
                 members,

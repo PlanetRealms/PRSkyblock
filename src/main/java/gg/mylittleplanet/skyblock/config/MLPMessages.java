@@ -153,6 +153,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_TAG_INVALID_CHARACTERS = new ConfigProperty<>("planet-tag-invalid-characters");
     public static final ConfigProperty<String> PLANET_TAG_BANNED = new ConfigProperty<>("planet-tag-banned");
     public static final ConfigProperty<String> PLANET_TAG_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-success-notify-members");
+    public static final ConfigProperty<String> PLANET_TAG_REMOVE = new ConfigProperty<>("planet-tag-remove");
+    public static final ConfigProperty<String> PLANET_TAG_REMOVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-remove-notify-members");
+    public static final ConfigProperty<String> PLANET_TAG_STOLEN_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-stolen-notify-members");
 
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");

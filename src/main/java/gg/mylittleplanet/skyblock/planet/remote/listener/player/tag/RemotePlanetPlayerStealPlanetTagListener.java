@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.remote.listener.player;
+package gg.mylittleplanet.skyblock.planet.remote.listener.player.tag;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
@@ -6,43 +6,40 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerSetPlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor.notifyMembersAboutTagSet;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor.notifyMembersAboutTagSteal;
 
-@MLPRemoteListener(RemotePlanetPlayerSetPlanetTagEvent.class)
-public class RemotePlanetPlayerSetPlanetTagListener implements EventSubscriber<RemotePlanetPlayerSetPlanetTagEvent> {
+@MLPRemoteListener(RemotePlanetPlayerStealPlanetTagEvent.class)
+public class RemotePlanetPlayerStealPlanetTagListener implements EventSubscriber<RemotePlanetPlayerStealPlanetTagEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerSetPlanetTagEvent event) {
-        final UUID playerId = event.getPlayerId();
+    public void onEvent(@NotNull RemotePlanetPlayerStealPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
-        final String tag = event.getTag();
+        final UUID otherPlanetId = event.getOtherPlanetId();
 
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
             final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
-            notifyMembersAboutTagSet(
-                    playerId,
+            notifyMembersAboutTagSteal(
                     planetId,
                     planetData.getMembersUUIDs(true),
-                    tag
+                    otherPlanetId
             );
             return;
         }
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        planetData.setPlanetTag(tag);
-        notifyMembersAboutTagSet(
-                playerId,
+        planetData.setPlanetTag(null);
+        notifyMembersAboutTagSteal(
                 planetId,
                 planetData.getMembersUUIDs(true),
-                tag
+                otherPlanetId
         );
     }
 }
