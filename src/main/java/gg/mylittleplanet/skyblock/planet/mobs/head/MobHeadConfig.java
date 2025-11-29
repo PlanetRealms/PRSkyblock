@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
- * Configuration for auction house.
- * This configuration file contains settings that apply to the auction house.
+ * Configuration for mob heads.
+ * This configuration file contains settings that apply to the mob heads.
  */
 public class MobHeadConfig extends ConfigPropertyClass {
 
