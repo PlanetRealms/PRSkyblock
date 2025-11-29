@@ -5,6 +5,7 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
@@ -12,7 +13,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -74,31 +74,27 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
         ));
     }
 
-    // FIXME isn't this the same as in PlanetCmdUtils?
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
                                      @NotNull UUID playerId,
                                      @NotNull UUID memberId,
-                                     @NotNull ConfigSound sound,
+                                     @NotNull String sound,
                                      @NotNull PlanetMemberSettingImpl setting,
                                      @NotNull String value) {
         final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
         final String memberName = PLAYER_MANAGER.getPlayerNameByIdSafe(memberId);
 
-        members.stream()
-                .filter(member -> !member.equals(playerId) && !member.equals(memberId))
-                .map(Bukkit::getPlayer)
-                .filter(player -> player != null && player.isOnline())
-                .forEach(member -> {
-                    member.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS.get(),
-                            Placeholder.parsed("player", playerName),
-                            Placeholder.parsed("planet_member", memberName),
-                            Placeholder.parsed("setting", setting.name()),
-                            Placeholder.parsed("value", value)
-                    ));
-                    sound.play(member);
-                });
-
+        PlanetCmdUtils.notifyMembers(
+                members,
+                playerId,
+                ColorUtils.color(
+                        MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS.get(),
+                        Placeholder.parsed("player", playerName),
+                        Placeholder.parsed("planet_member", memberName),
+                        Placeholder.parsed("setting", setting.name()),
+                        Placeholder.parsed("value", value)
+                ),
+                sound
+        );
 
         final Player memberPlayer = Bukkit.getPlayer(memberId);
         if (memberPlayer != null && memberPlayer.isOnline()) {

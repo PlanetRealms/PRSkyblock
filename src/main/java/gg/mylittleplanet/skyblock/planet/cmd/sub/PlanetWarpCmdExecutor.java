@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -18,7 +19,6 @@ import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -112,24 +112,20 @@ public class PlanetWarpCmdExecutor implements PlayerCommandExecutor {
         );
     }
 
-    // FIXME isn't this the same as in PlanetCmdUtils?
     public static void notifyMembersAboutWarpUse(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
-
-        members.stream()
-                .filter(uuid -> !uuid.equals(callerId))
-                .map(Bukkit::getPlayer)
-                .filter(onlineMember -> onlineMember != null && onlineMember.isOnline())
-                .forEach(onlineMember -> {
-                    onlineMember.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_WARP_USE_NOTIFY_MEMBERS.get(),
-                            Placeholder.parsed("player", senderName)
-                    ));
-                    SOUNDS.get("planet-warp-use-notify-members").play(onlineMember);
-                });
+        PlanetCmdUtils.notifyMembers(
+                members,
+                callerId,
+                ColorUtils.color(
+                        MLPMessages.PLANET_WARP_USE_NOTIFY_MEMBERS.get(),
+                        Placeholder.parsed("player", senderName)
+                ),
+                "planet-warp-use-notify-members"
+        );
     }
 
     public static boolean handlePlayerWarp(
