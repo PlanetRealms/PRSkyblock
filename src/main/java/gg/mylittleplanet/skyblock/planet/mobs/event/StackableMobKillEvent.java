@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.spawners.mobs.event;
+package gg.mylittleplanet.skyblock.planet.mobs.event;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;

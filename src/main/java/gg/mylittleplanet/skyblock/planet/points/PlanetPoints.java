@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.points;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.morphia.utils.IndexDirection;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
@@ -19,6 +18,8 @@ import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Entity
 @AllArgsConstructor
@@ -43,7 +44,7 @@ public class PlanetPoints {
                 k -> sourceType.getNewSourceSupplier().get()
         );
 
-        final LeaderboardManager leaderboardManager = MLPSkyblock.INSTANCE.getLeaderboardManager();
+        final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
         final double points = this.calculateTotalPoints() + context.getPoints();
 

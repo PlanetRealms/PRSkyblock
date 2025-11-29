@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
-import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.StackableMobKillEvent;
+import gg.mylittleplanet.skyblock.planet.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
 import org.bukkit.World;

@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.ability.impl.kill_stacked;
 
 import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutionContext;
-import gg.mylittleplanet.skyblock.planet.spawners.mobs.event.StackableMobKillEvent;
+import gg.mylittleplanet.skyblock.planet.mobs.event.StackableMobKillEvent;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;

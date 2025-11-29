@@ -86,7 +86,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                 new TagResolver[0],
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
                     if (this.getPlanetData().getPurchasedPointsToday() >= purchaseConfig.maxPlanetPoints()) {
                         player.sendMessage(ColorUtils.color(MLPMessages.MAX_POINTS_PURCHASE_REACHED.get(), this.getResolvers().toArray(new TagResolver[0])));
                         return;
