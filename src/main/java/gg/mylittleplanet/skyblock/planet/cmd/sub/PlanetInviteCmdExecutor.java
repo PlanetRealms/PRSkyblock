@@ -153,7 +153,6 @@ public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
                 return;
             }
 
-
             final List<PlanetInvite> planetInvites = PLANET_INVITES_MANAGER.get(planetId);
 
             // player already invited to the planet
