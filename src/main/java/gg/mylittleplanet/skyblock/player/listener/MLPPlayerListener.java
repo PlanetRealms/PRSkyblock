@@ -96,7 +96,7 @@ public class MLPPlayerListener implements Listener {
         ));
     }
 
-    // FIXME separate listener!!! gosh
+    // FIXME separate listener class!!! One in a planet package. gosh
     @EventHandler
     public void onPortal(PlayerPortalEvent event) {
         final Player player = event.getPlayer();
