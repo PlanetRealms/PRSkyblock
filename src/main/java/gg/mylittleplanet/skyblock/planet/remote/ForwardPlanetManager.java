@@ -12,8 +12,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class ForwardPlanetManager extends DataMapManager<UUID, CompletableFuture<RemotePlanetData>> {
 
-    public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@NotNull String server, @NotNull UUID planetId) {
-        final ForwardPlanetLoadEvent event = new ForwardPlanetLoadEvent(planetId);
+    public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@Nullable UUID initiator, @NotNull String server, @NotNull UUID planetId) {
+        final ForwardPlanetLoadEvent event = new ForwardPlanetLoadEvent(planetId, initiator);
         INSTANCE.getRemoteEventBus().postToServer(event, server);
 
         final CompletableFuture<RemotePlanetData> future = new CompletableFuture<>();

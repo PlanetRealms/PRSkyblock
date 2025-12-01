@@ -29,6 +29,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import lombok.*;
@@ -85,7 +86,8 @@ public class MLPPlayer {
     private transient @Nullable PlayerPetInstance spawnedPet = null;
     private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
-    private @Nullable LocationData lastSeenLocation = null;
+    private @Nullable RemoteServerType lastServerType;
+    private @NotNull ConcurrentHashMap<@NotNull RemoteServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
     private boolean spying;
     private boolean paymentsEnabled = true;

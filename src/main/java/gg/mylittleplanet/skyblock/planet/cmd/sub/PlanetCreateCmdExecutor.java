@@ -54,7 +54,7 @@ public class PlanetCreateCmdExecutor implements PlayerCommandExecutor {
                 return;
             }
 
-            if (!MLPConfig.CAN_HOST_PLANETS.get()) {
+            if (!MLPConfig.SERVER_TYPE.get().isHostMode()) {
                 final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
                     ErrorLog.unexpectedError(sender, "Unable to find an available server for creating a planet.");

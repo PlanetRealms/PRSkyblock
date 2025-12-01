@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.proxy.backend_bound.listener;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
@@ -13,9 +14,9 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerSwitchServerEvent;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -31,7 +32,6 @@ import static gg.mylittleplanet.skyblock.proxy.backend_bound.listener.ProxyPlaye
 public class ProxyPlayerSwitchServerListener implements EventSubscriber<ProxyPlayerSwitchServerEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
     public void onEvent(@NotNull ProxyPlayerSwitchServerEvent event) {
@@ -44,11 +44,12 @@ public class ProxyPlayerSwitchServerListener implements EventSubscriber<ProxyPla
             final MLPPlayer mlpPlayer = this.playerManager.get(playerId, true);
             // it should be guaranteed to be a valid player since they got here from a previous server
             final UUID playerPlanetId = this.playerManager.getPlanetIdForPlayer(playerId);
-            final LocationData previousLocation = mlpPlayer.getLastSeenLocation();
+            final RemoteServerType serverType = MLPConfig.SERVER_TYPE.get();
+            final LocationData previousLocation = mlpPlayer.getLastSeenLocations().get(serverType);
 
             CompletableFuture<Boolean> planetLoad = null;
             try {
-                planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
+                planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerId, playerPlanetId);
             } catch (PlanetNoRemoteServerException e) {
                 ErrorLog.unexpectedError("Unable to find an available server for loading a planet.", e);
             }
@@ -79,7 +80,7 @@ public class ProxyPlayerSwitchServerListener implements EventSubscriber<ProxyPla
                             planetInstance.getOnlineMembers().add(playerId);
                         }
 
-                        teleportToLastLoc(mlpPlayer, previousLocation);
+                        teleportToLastLoc(mlpPlayer, serverType, previousLocation);
                     });
                 }
             });
