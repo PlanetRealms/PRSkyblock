@@ -46,6 +46,12 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
             return;
 
         final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
+        if (remotePlanetData == null) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+            INSTANCE.getSounds().get("planet-not-created").play(sender);
+            return;
+        }
+
         if (!PlanetMemberPermissionCheck.passPermissionCheck(
                 sender,
                 remotePlanetData,
