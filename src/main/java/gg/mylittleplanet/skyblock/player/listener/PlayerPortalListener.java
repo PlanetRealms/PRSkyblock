@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerPortalEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
@@ -42,8 +43,8 @@ public class PlayerPortalListener implements Listener {
                             "spawn_portal",
                             player,
                             playerPlanetId,
-                            planetInstance -> player.performCommand("planet go"),
-                            (server, remotePlanetData) -> player.performCommand("planet go"),
+                            planetInstance -> this.executePlanetGo(player),
+                            (server, remotePlanetData) -> this.executePlanetGo(player),
                             () -> {
                                 // No planet found, we can execute /planet create.
                                 final MenuConfig menuConfig = INSTANCE.getMenuConfigManager().getOrThrow(PlanetGlobalConfig.PLANET_CREATION_MENU.get());
@@ -61,5 +62,9 @@ public class PlayerPortalListener implements Listener {
             player.performCommand("nether");
             event.setCancelled(true);
         }
+    }
+
+    private void executePlanetGo(@NotNull Player player) {
+        this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.performCommand("planet go")));
     }
 }
