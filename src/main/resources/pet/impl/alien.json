@@ -17,7 +17,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010001,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#fbfbfb><bold>Crop Ghost Alien</bold></#fbfbfb>",
         "lore": [
           "",
@@ -56,7 +57,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010002,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#e24028><bold>Snacker Alien</bold></#e24028>",
         "lore": [
           "",
@@ -95,7 +97,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010003,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#9a2ecc><bold>Witcher Alien</bold></#9a2ecc>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -128,7 +131,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010004,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#f4a410><bold>Rootkeeper Alien</bold></#f4a410>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -161,7 +165,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010005,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#e15cc5><bold>Forge Alien</bold></#e15cc5>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -194,7 +199,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010006,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#85cf3c><bold>Vacuum Alien</bold></#85cf3c>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -227,7 +233,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010007,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#14a02e><bold>Smelter Alien</bold></#14a02e>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -260,7 +267,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010008,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#fbec71><bold>Treasure Tot Alien</bold></#fbec71>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -293,7 +301,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010009,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#d09054><bold>Harpooner Alien</bold></#d09054>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -326,7 +335,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010010,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#1e86d0><bold>Squishforge Alien</bold></#1e86d0>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -359,7 +369,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010011,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#8C8B8A><bold>Momentum Jet Alien</bold></#8C8B8A>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -392,7 +403,8 @@
         "pitch": 1.0
       },
       "item": {
-        "customModel": 100010012,
+        "customModel": 110010101,
+        "material": "PAPER",
         "display": "<#27ecb1><bold>Reel Squealer Alien</bold></#27ecb1>",
         "lore": [
           "<white>Head: <skin_head>",
