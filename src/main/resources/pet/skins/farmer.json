@@ -1,7 +1,7 @@
 {
   "id": "farmer",
   "item": {
-    "itemsAdder": "pet_skin_farmer_head_basic",
+    "customModel": 110010101,
     "display": "<color:#ffee70>Farmer Skin Set</color>",
     "lore": [
       "<gray>A skin set featuring a farmer outfit.",
@@ -19,7 +19,7 @@
       "slot": "HEAD",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_head_basic",
+        "itemsAdder": 110010101,
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -29,7 +29,7 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_farmer_head_basic"
+          "itemsAdder": 110010101
         }
       },
       "abilities": [
@@ -228,7 +228,7 @@
       "slot": "HEAD",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_head_uncommon",
+        "itemsAdder": 110010102,
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -238,7 +238,7 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_farmer_head_uncommon"
+          "itemsAdder": 110010102
         }
       }
     },
@@ -247,7 +247,7 @@
       "slot": "HEAD",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_head_rare",
+        "itemsAdder": 110010103,
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -257,7 +257,7 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_farmer_head_rare"
+          "itemsAdder": 110010103
         }
       }
     },
@@ -266,7 +266,7 @@
       "slot": "HEAD",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_head_epic",
+        "itemsAdder": 110010104,
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -275,7 +275,7 @@
         ]
       },
       "item": {
-        "itemsAdder": "pet_skin_farmer_head_epic"
+        "itemsAdder": 110010104
       }
     },
     {
@@ -283,7 +283,7 @@
       "slot": "HEAD",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_head_exotic",
+        "itemsAdder": 110010105,
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -293,7 +293,7 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_farmer_head_exotic"
+          "itemsAdder": 110010105
         }
       }
     },
@@ -302,7 +302,7 @@
       "slot": "HEAD",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_head_demon",
+        "itemsAdder": 110010106,
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -312,7 +312,7 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_farmer_head_demon"
+          "itemsAdder": 110010106
         }
       }
     },
@@ -321,7 +321,7 @@
       "slot": "TORSO",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_torso_basic",
+        "itemsAdder": 110010202,
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -331,13 +331,13 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_farmer_torso_cut"
+          "itemsAdder": 110010201
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_farmer_arm1_basic"
+          "itemsAdder": 110010203
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_farmer_arm2_basic"
+          "itemsAdder": 110010204
         }
       }
     },
@@ -346,7 +346,7 @@
       "slot": "TORSO",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_torso_uncommon",
+        "itemsAdder": 110010205,
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -356,13 +356,13 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_farmer_torso_cut"
+          "itemsAdder": 110010201
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_farmer_arm1_uncommon"
+          "itemsAdder": 110010206
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_farmer_arm2_uncommon"
+          "itemsAdder": 110010207
         }
       }
     },
@@ -371,7 +371,7 @@
       "slot": "TORSO",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_torso_rare",
+        "itemsAdder": 110010208,
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -381,13 +381,13 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_farmer_torso_cut"
+          "itemsAdder": 110010201
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_farmer_arm1_rare"
+          "itemsAdder": 110010209
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_farmer_arm2_rare"
+          "itemsAdder": 110010210
         }
       }
     },
@@ -396,7 +396,7 @@
       "slot": "TORSO",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_torso_epic",
+        "itemsAdder": 110010211,
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -406,13 +406,13 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_farmer_torso_cut"
+          "itemsAdder": 110010201
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_farmer_arm1_epic"
+          "itemsAdder": 110010212
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_farmer_arm2_epic"
+          "itemsAdder": 110010213
         }
       }
     },
@@ -421,7 +421,7 @@
       "slot": "TORSO",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_torso_exotic",
+        "itemsAdder": 110010214,
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -431,13 +431,13 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_farmer_torso_cut"
+          "itemsAdder": 110010201
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_farmer_arm1_exotic"
+          "itemsAdder": 110010215
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_farmer_arm2_exotic"
+          "itemsAdder": 110010216
         }
       }
     },
@@ -446,7 +446,7 @@
       "slot": "TORSO",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_torso_demon",
+        "itemsAdder": 110010217,
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -456,13 +456,13 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_farmer_torso_cut"
+          "itemsAdder": 110010201
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_farmer_arm1_demon"
+          "itemsAdder": 110010218
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_farmer_arm2_demon"
+          "itemsAdder": 110010219
         }
       }
     },
@@ -471,7 +471,7 @@
       "slot": "LEGS",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_legs_basic",
+        "itemsAdder": 110010302,
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -481,13 +481,13 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_farmer_crotch"
+          "itemsAdder": 110010301
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_farmer_leg1_basic"
+          "itemsAdder": 110010303
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_farmer_leg2_basic"
+          "itemsAdder": 110010304
         }
       }
     },
@@ -496,7 +496,7 @@
       "slot": "LEGS",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_legs_uncommon",
+        "itemsAdder": 110010305,
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -506,13 +506,13 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_farmer_crotch"
+          "itemsAdder": 110010301
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_farmer_leg1_uncommon"
+          "itemsAdder": 110010306
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_farmer_leg2_uncommon"
+          "itemsAdder": 110010307
         }
       }
     },
@@ -521,7 +521,7 @@
       "slot": "LEGS",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_legs_rare",
+        "itemsAdder": 110010308,
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -531,13 +531,13 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_farmer_crotch"
+          "itemsAdder": 110010301
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_farmer_leg1_rare"
+          "itemsAdder": 110010309
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_farmer_leg2_rare"
+          "itemsAdder": 110010310
         }
       }
     },
@@ -546,7 +546,7 @@
       "slot": "LEGS",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_legs_epic",
+        "itemsAdder": 110010311,
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#ff8aed>Epic</color>",
@@ -556,13 +556,13 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_farmer_crotch"
+          "itemsAdder": 110010301
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_farmer_leg1_epic"
+          "itemsAdder": 110010312
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_farmer_leg2_epic"
+          "itemsAdder": 110010313
         }
       }
     },
@@ -571,7 +571,7 @@
       "slot": "LEGS",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_legs_exotic",
+        "itemsAdder": 110010314,
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -581,13 +581,13 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_farmer_crotch"
+          "itemsAdder": 110010301
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_farmer_leg1_exotic"
+          "itemsAdder": 110010315
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_farmer_leg2_exotic"
+          "itemsAdder": 110010316
         }
       }
     },
@@ -596,7 +596,7 @@
       "slot": "LEGS",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_legs_demon",
+        "itemsAdder": 110010317,
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -606,13 +606,13 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_farmer_crotch"
+          "itemsAdder": 110010301
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_farmer_leg1_demon"
+          "itemsAdder": 110010318
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_farmer_leg2_demon"
+          "itemsAdder": 110010319
         }
       }
     },
@@ -621,7 +621,7 @@
       "slot": "SHOES",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_shoes_basic",
+        "itemsAdder": 110010401,
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -631,10 +631,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_farmer_shoe1_basic"
+          "itemsAdder": 110010402
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_farmer_shoe2_basic"
+          "itemsAdder": 110010403
         }
       }
     },
@@ -643,7 +643,7 @@
       "slot": "SHOES",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_shoes_uncommon",
+        "itemsAdder": 110010404,
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -653,10 +653,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_farmer_shoe1_uncommon"
+          "itemsAdder": 110010405
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_farmer_shoe2_uncommon"
+          "itemsAdder": 110010406
         }
       }
     },
@@ -665,7 +665,7 @@
       "slot": "SHOES",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_shoes_rare",
+        "itemsAdder": 110010407,
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -675,10 +675,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_farmer_shoe1_rare"
+          "itemsAdder": 110010408
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_farmer_shoe2_rare"
+          "itemsAdder": 110010409
         }
       }
     },
@@ -687,7 +687,7 @@
       "slot": "SHOES",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_shoes_epic",
+        "itemsAdder": 110010410,
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -697,10 +697,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_farmer_shoe1_epic"
+          "itemsAdder": 110010411
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_farmer_shoe2_epic"
+          "itemsAdder": 110010412
         }
       }
     },
@@ -709,7 +709,7 @@
       "slot": "SHOES",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_shoes_exotic",
+        "itemsAdder": 110010413,
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -719,10 +719,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_farmer_shoe1_exotic"
+          "itemsAdder": 110010414
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_farmer_shoe2_exotic"
+          "itemsAdder": 110010415
         }
       }
     },
@@ -731,7 +731,7 @@
       "slot": "SHOES",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_farmer_shoes_demon",
+        "itemsAdder": 110010416,
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -741,10 +741,10 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_farmer_shoe1_demon"
+          "itemsAdder": 110010417
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_farmer_shoe2_demon"
+          "itemsAdder": 110010418
         }
       }
     }
