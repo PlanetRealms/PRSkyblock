@@ -15,13 +15,13 @@ public class RemoteServerManager extends DataMapManager<String, RemoteServerData
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public @NotNull Optional<@NotNull RemoteServerData> findHostModeServer(boolean includeLocal) {
-        if (includeLocal && MLPConfig.CAN_HOST_PLANETS.get())
+        if (includeLocal && MLPConfig.SERVER_TYPE.get().isHostMode())
             return Optional.of(RemoteServerData.build());
 
         final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = this.playerManager.getOnlinePlayers(false);
         return List.copyOf(this.getValues())
                 .stream()
-                .filter(RemoteServerData::hostMode)
+                .filter(serverData -> serverData.serverType().isHostMode())
                 .min(Comparator.comparingInt(serverData -> onlinePlayers.get(serverData.serverId()).size()));
     }
 }

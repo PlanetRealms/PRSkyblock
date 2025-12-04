@@ -93,7 +93,6 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                     }
 
                     player.sendMessage(ColorUtils.color(MLPMessages.TYPE_AMOUNT_POINTS_PURCHASE.get()));
-                    // FIXME no .onCancel?
                     new ChatCallback<>(ChatCallback.Parser.FORMATTED_LONG, player)
                             .onCondition(amount -> {
                                 if (amount <= 0) {
@@ -124,6 +123,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                                     MLPMessages.TOO_MANY_POINTS_TO_PURCHASE.get(),
                                                     Placeholder.parsed("points", remainingPoints + "")
                                             ));
+                                            return;
                                         }
 
                                         final MLPEconomyType economyType = MLPEconomyType.MONEY;

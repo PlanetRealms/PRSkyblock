@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
@@ -9,6 +10,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.bukkit.Bukkit;
@@ -34,11 +36,14 @@ public class PlayerPlanetListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onPlayerQuit(MLPPlayerQuitEvent event) {
         final MLPPlayer player = event.getPlayer();
-        if (player.getLastSeenLocation() != null) {
-            final String worldName = player.getLastSeenLocation().worldName();
+        final RemoteServerType serverType = MLPConfig.SERVER_TYPE.get();
+        final LocationData locationData = player.getLastSeenLocations().get(serverType);
+
+        if (locationData != null) {
+            final String worldName = locationData.worldName();
             final PlanetInstance planet = planetManager.getInstanceFromWorld(worldName);
             if (planet != null)
-                new PlayerPlanetLeaveEvent(planet, player, player.getLastSeenLocation()).callEvent();
+                new PlayerPlanetLeaveEvent(planet, player, locationData).callEvent();
         }
     }
 

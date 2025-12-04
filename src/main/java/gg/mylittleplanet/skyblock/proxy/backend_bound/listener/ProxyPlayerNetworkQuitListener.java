@@ -47,18 +47,18 @@ public class ProxyPlayerNetworkQuitListener implements EventSubscriber<ProxyPlay
         }
 
         this.playerManager.removeFromCache(playerId);
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                new MLPPlayerQuitEvent(mlpPlayer, false).callEvent()
-        ));
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            new MLPPlayerQuitEvent(mlpPlayer, false).callEvent();
+
+            final UUID memberPlanet = mlpPlayer.getMemberPlanet();
+            this.notifyPlanetMembers(playerId, playerName, memberPlanet);
+
+            this.planetManager.shutdownPlanetsForPlayer(playerId);
+        }));
 
         // we need to save the player data again to update the last seen timestamp
         mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());
         this.playerManager.saveValue(mlpPlayer);
-
-        final UUID memberPlanet = mlpPlayer.getMemberPlanet();
-        this.notifyPlanetMembers(playerId, playerName, memberPlanet);
-
-        this.planetManager.shutdownPlanetsForPlayer(playerId);
     }
 
     private void notifyPlanetMembers(@NotNull UUID playerId, @NotNull String playerName, @Nullable UUID memberPlanet) {

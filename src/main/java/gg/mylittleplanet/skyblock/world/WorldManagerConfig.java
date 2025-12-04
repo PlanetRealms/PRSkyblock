@@ -27,7 +27,6 @@ public class WorldManagerConfig extends ConfigPropertyClass {
 
     public static final ConfigProperty<String> SPAWN_WORLD_NAME = new ConfigProperty<>("spawn-world-name");
     public static final ConfigProperty<Location> SPAWN_LOCATION = new ConfigProperty<>("spawn-location");
-    public static final ConfigProperty<Location> NETHER_LOCATION = new ConfigProperty<>("nether-location");
 
     public static final ConfigProperty<List<String>> TEMPLATE_WORLD_NAMES = new ConfigProperty<>("template-world-names");
 }

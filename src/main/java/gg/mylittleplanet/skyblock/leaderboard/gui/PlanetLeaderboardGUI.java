@@ -95,8 +95,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                 new TagResolver[0],
                 event ->
                         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                                // FIXME this is an issue because it uses saved remote planet data which may be outdated
-                                new PlanetLeaderboardGUI(this.data, this.getNextIndex()).show(event.getWhoClicked())
+                                new PlanetLeaderboardGUI(this.getUpdatedData(), this.getNextIndex()).show(event.getWhoClicked())
                         ))
         );
 
@@ -142,5 +141,12 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
     private int getNextIndex() {
         return (this.leaderboardTypeIndex + 1) % LeaderboardType.getPlanetTypes().length;
+    }
+
+    private RemotePlanetData getUpdatedData() {
+        if (this.data == null) return null;
+
+        return INSTANCE.getRemotePlanetManager()
+                .getPlanetDataByPlanetId(this.data.getPlanetId(), false);
     }
 }

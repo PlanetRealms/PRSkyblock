@@ -1,11 +1,19 @@
 package gg.mylittleplanet.skyblock.planet.remote.event;
 
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+@Getter
 public class ForwardPlanetLoadEvent extends RemotePlanetEvent {
-    public ForwardPlanetLoadEvent(@NotNull UUID planetId) {
+    // This is used for adding the player ID to online members.
+    // Not always used, therefore can be null.
+    private final @Nullable UUID playerId;
+
+    public ForwardPlanetLoadEvent(@NotNull UUID planetId, @Nullable UUID playerId) {
         super(planetId);
+        this.playerId = playerId;
     }
 }

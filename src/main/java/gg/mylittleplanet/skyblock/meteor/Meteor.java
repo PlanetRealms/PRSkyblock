@@ -55,7 +55,7 @@ public class Meteor {
                 if (!this.boundingBox.contains(player.getLocation().toVector())) continue;
 
                 player.sendMessage(ColorUtils.color(MLPMessages.TELEPORTED_NETHER_SPAWN_SAFETY.get()));
-                player.teleportAsync(WorldManagerConfig.NETHER_LOCATION.get());
+                player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
                 INSTANCE.getSounds().get("player-nether-tp").play(player);
             }
         }));

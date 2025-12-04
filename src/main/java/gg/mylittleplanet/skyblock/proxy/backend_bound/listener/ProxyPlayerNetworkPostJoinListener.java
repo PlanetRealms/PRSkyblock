@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkPostJoinEvent;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -63,13 +64,16 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
             return;
         }
 
-        final LocationData previousLocation = mlpPlayer.getLastSeenLocation();
+        final RemoteServerType serverType = mlpPlayer.getLastServerType();
+        final LocationData previousLocation = serverType != null ?
+                mlpPlayer.getLastSeenLocations().get(serverType) :
+                null;
 
         final UUID playerPlanetId = this.playerManager.getPlanetIdForPlayer(playerId);
 
         CompletableFuture<Boolean> planetLoad = null;
         try {
-            planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerPlanetId);
+            planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerId, playerPlanetId);
         } catch (PlanetNoRemoteServerException e) {
             ErrorLog.unexpectedError(player, "Unable to find an available server for loading a planet.", e);
         }
@@ -86,11 +90,14 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
             planetLoad.thenAccept(result -> {
                 if (result) {
                     final PlanetInstance planetInstance = this.planetManager.get(playerPlanetId);
-                    // initial load of this planet, so we need to add the player here
-                    planetInstance.getOnlineMembers().add(playerId);
+                    if (planetInstance != null)
+                        // initial load of this planet, so we need to add the player here
+                        // planet can also not be here if this is a lobby
+                        planetInstance.getOnlineMembers().add(playerId);
                 }
 
-                teleportToLastLoc(finalMlpPlayer, previousLocation);
+
+                teleportToLastLoc(finalMlpPlayer, serverType, previousLocation);
             });
         }
 
@@ -100,9 +107,10 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
         notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanet());
     }
 
-    public static void teleportToLastLoc(MLPPlayer player, @Nullable LocationData lastLoc) {
+    public static void teleportToLastLoc(@NotNull MLPPlayer player, @Nullable RemoteServerType serverType, @Nullable LocationData lastLoc) {
         final Player bukkitPlayer = player.getOnlinePlayer();
-        if (lastLoc == null) {
+        if ((serverType != null && serverType.isTeleportToSpawn()) || lastLoc == null) {
+            System.out.println("Teleporting to spawn!");
             bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
             return;
         }

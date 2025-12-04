@@ -30,6 +30,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -50,8 +51,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PlanetWorldManager planetWorldManager;
     private final @NotNull MLPPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
-    private final @NotNull RemoteServerManager remoteServerManager;
-    private final @NotNull ForwardPlanetManager forwardPlanetManager;
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
@@ -60,8 +59,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetWorldManager = plugin.getPlanetWorldManager();
         this.playerManager = plugin.getPlayerManager();
         this.taskScheduler = plugin.getTaskScheduler();
-        this.remoteServerManager = plugin.getRemoteServerManager();
-        this.forwardPlanetManager = plugin.getForwardPlanetManager();
 
         this.runActiveCheckTask();
     }
@@ -136,6 +133,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                            @NotNull Consumer<@NotNull PlanetInstance> localAction,
                                            @NotNull BiConsumer<@NotNull String, @NotNull RemotePlanetData> remoteAction
     ) throws PlanetNoRemoteServerException, PlanetNotCreatedException {
+        // these are null when the constructor is called so i moved them here for now
+        final RemoteServerManager remoteServerManager = plugin.getRemoteServerManager();
+        final ForwardPlanetManager forwardPlanetManager = plugin.getForwardPlanetManager();
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -147,7 +147,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             }
         }
 
-        if (!MLPConfig.CAN_HOST_PLANETS.get()) {
+        if (!MLPConfig.SERVER_TYPE.get().isHostMode()) {
             final Optional<RemoteServerData> server = remoteServerManager.findHostModeServer(false);
             if (server.isEmpty())
                 throw new PlanetNoRemoteServerException(planetId);
@@ -155,7 +155,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final String serverId = server.get().serverId();
 
             try {
-                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(serverId, planetId).join();
+                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(null, serverId, planetId).join();
                 if (remotePlanetData == null)
                     throw new PlanetNotCreatedException(planetId);
 
@@ -238,11 +238,12 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * This method checks if the planet is managed remotely and if so, it does nothing.
      * If the planet is not managed remotely, it will attempt to load the planet locally.
      *
+     * @param playerId The UUID of the player who initiated this
      * @param planetId The UUID of the planet to load
      * @return A CompletableFuture that will complete with true if the planet was loaded, or false if it was already loaded or managed remotely.
      * Can also complete with an exception if an error occurs during loading.
      */
-    public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID planetId) throws PlanetNoRemoteServerException {
+    public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID playerId, @NotNull UUID planetId) throws PlanetNoRemoteServerException {
         if (this.has(planetId)) return CompletableFuture.completedFuture(false);
 
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
@@ -250,14 +251,15 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         System.out.println("Finding target server: " + targetServer);
         if (targetServer != null) return CompletableFuture.completedFuture(false);
 
-        if (!MLPConfig.CAN_HOST_PLANETS.get()) {
+        if (!MLPConfig.SERVER_TYPE.get().isHostMode()) {
             final Optional<RemoteServerData> server = plugin.getRemoteServerManager().findHostModeServer(false);
-            if (server.isEmpty())
+            if (server.isEmpty()) {
                 throw new PlanetNoRemoteServerException(planetId);
+            }
 
             final String serverId = server.get().serverId();
-            return plugin.getForwardPlanetManager().forwardPlanetLoad(serverId, planetId)
-                    .thenCompose(remotePlanetData -> CompletableFuture.completedFuture(remotePlanetData != null));
+            return plugin.getForwardPlanetManager().forwardPlanetLoad(playerId, serverId, planetId)
+                    .thenApply(Objects::nonNull);
         }
 
         return this.resolveLocalPlanetInstanceAsync(null, planetId)

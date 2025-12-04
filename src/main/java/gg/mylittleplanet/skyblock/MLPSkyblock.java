@@ -77,6 +77,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.proxy.ServerTypeManager;
 import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.server.ProxyServerShutdownEvent;
 import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.server.ProxyServerStartupEvent;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
@@ -203,6 +204,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetAdvertisementManager planetAdvertisementManager;
     private PlanetAdvertisementBidManager planetAdvertisementBidManager;
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
+    private ServerTypeManager serverTypeManager;
 
     @Override
     public void onLoad() {
@@ -403,6 +405,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
+        this.serverTypeManager = new ServerTypeManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

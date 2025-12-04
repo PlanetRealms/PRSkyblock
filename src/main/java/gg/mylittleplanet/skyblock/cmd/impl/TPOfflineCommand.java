@@ -2,12 +2,15 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -26,6 +29,7 @@ public class TPOfflineCommand extends UsageCommandTree {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+    private final RemotePlayerManager remotePlayerManager = INSTANCE.getRemotePlayerManager();
 
     public TPOfflineCommand() {
         super("tpoffline");
@@ -51,14 +55,29 @@ public class TPOfflineCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                final LocationData lastLoc = playerData.getLastSeenLocation();
-                                if (lastLoc == null) {
+                                final RemoteServerType serverType = playerData.getLastServerType();
+                                if (serverType == null || !playerData.getLastSeenLocations().containsKey(serverType)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLAYER_TPOFFLINE_NO_LOCATION.get(),
                                             Placeholder.parsed("player", targetName)
                                     ));
                                     sounds.get("player-tpoffline-no-location").play(sender);
                                     return;
+                                }
+
+                                final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
+                                // If it's a planet destination, then the method below will handle the planet loading and forwarding.
+                                if (serverType != RemoteServerType.PLANET && serverType != MLPConfig.SERVER_TYPE.get()) {
+                                    INSTANCE.getServerTypeManager().requestServer(sender.getUniqueId(), serverType)
+                                            .thenAccept(server -> {
+                                                if (server == null) {
+                                                    ErrorLog.unexpectedError(sender, "Unable to find an available server for teleporting.");
+                                                    return;
+                                                }
+
+                                                this.sendMsg(sender, targetName);
+                                                this.remotePlayerManager.teleportToRemoteLocation(server, sender, lastLoc);
+                                            });
                                 }
 
                                 teleportManager.teleportSafelyAsync(sender, lastLoc, false)
