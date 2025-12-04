@@ -17,7 +17,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_white",
+        "customModel": 100010001,
         "display": "<white>White Alien Pet</white>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -50,7 +50,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_red",
+        "customModel": 100010002,
         "display": "<red>Red Alien Pet</red>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -83,7 +83,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_purple",
+        "customModel": 100010003,
         "display": "<light_purple>Purple Alien Pet</light_purple>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -116,7 +116,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_orange",
+        "customModel": 100010004,
         "display": "<gold>Orange Alien Pet</gold>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -149,7 +149,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_magenta",
+        "customModel": 100010005,
         "display": "<light_purple>Magenta Alien Pet</light_purple>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -182,7 +182,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_lime",
+        "customModel": 100010006,
         "display": "<green>Lime Alien Pet</green>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -215,7 +215,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_green",
+        "customModel": 100010007,
         "display": "<dark_green>Green Alien Pet</dark_green>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -248,7 +248,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_gold",
+        "customModel": 100010008,
         "display": "<yellow>Gold Alien Pet</yellow>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -281,7 +281,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_brown",
+        "customModel": 100010009,
         "display": "<dark_aqua>Brown Alien Pet</dark_aqua>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -314,7 +314,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_blue",
+        "customModel": 100010010,
         "display": "<blue>Blue Alien Pet</blue>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -347,7 +347,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_black",
+        "customModel": 100010011,
         "display": "<black>Black Alien Pet</black>",
         "lore": [
           "<white>Head: <skin_head>",
@@ -380,7 +380,7 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_cyan",
+        "customModel": 100010012,
         "display": "<aqua>Cyan Alien Pet</aqua>",
         "lore": [
           "<white>Head: <skin_head>",
