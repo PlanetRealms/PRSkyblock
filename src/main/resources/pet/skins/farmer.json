@@ -20,11 +20,18 @@
       "tier": "basic",
       "displayItem": {
         "customModel": 110010101,
-        "display": "<color:#ffee70>Farmer Hat</color>",
+        "display": "<bold><color:#FFFAD0>Wheat Weave Hat</color>",
         "lore": [
-          "<gray>Rarity: <color:#878787>Basic</color>",
           "",
-          "<gray>Part of the Farmer Skin Set."
+          "<b><white>Rarity</white> <color:#FFFAD0>Basic</color></b>",
+          "",
+          "<b><color:#FFFAD0>Skin Bonus</color>",
+          "<white>Chance to receive 2x crops",
+          "",
+          "<b><color:#FFFAD0>Applies To</color>",
+          "<white>Headgear",
+          "",
+          "<gray>Click this skin onto your alien to apply"
         ]
       },
       "items": {
@@ -229,11 +236,18 @@
       "tier": "uncommon",
       "displayItem": {
         "customModel": 110010102,
-        "display": "<color:#ffee70>Farmer Hat</color>",
+        "display": "<bold><color:#72F7FF>Wheat Weave Hat</color>",
         "lore": [
-          "<gray>Rarity: <white>Uncommon</white>",
           "",
-          "<gray>Part of the Farmer Skin Set."
+          "<b><white>Rarity</white> <color:#72F7FF>Uncommon</color></b>",
+          "",
+          "<b><color:#72F7FF>Skin Bonus</color>",
+          "<white>Chance to receive 2x crops",
+          "",
+          "<b><color:#72F7FF>Applies To</color>",
+          "<white>Headgear",
+          "",
+          "<gray>Click this skin onto your alien to apply"
         ]
       },
       "items": {
@@ -248,11 +262,18 @@
       "tier": "rare",
       "displayItem": {
         "customModel": 110010103,
-        "display": "<color:#ffee70>Farmer Hat</color>",
+        "display": "<bold><color:#FFC144>Wheat Weave Hat</color>",
         "lore": [
-          "<gray>Rarity: <color:#edff7a>Rare</color>",
           "",
-          "<gray>Part of the Farmer Skin Set."
+          "<b><white>Rarity</white> <color:#FFC144>Rare</color></b>",
+          "",
+          "<b><color:#FFC144>Skin Bonus</color>",
+          "<white>Chance to receive 2x crops",
+          "",
+          "<b><color:#FFC144>Applies To</color>",
+          "<white>Headgear",
+          "",
+          "<gray>Click this skin onto your alien to apply"
         ]
       },
       "items": {
@@ -267,11 +288,18 @@
       "tier": "epic",
       "displayItem": {
         "customModel": 110010104,
-        "display": "<color:#ffee70>Farmer Hat</color>",
+        "display": "<bold><color:#9100FF>Wheat Weave Hat</color>",
         "lore": [
-          "<gray>Rarity: <color:#800080>Epic</color>",
           "",
-          "<gray>Part of the Farmer Skin Set."
+          "<b><white>Rarity</white> <color:#9100FF>Epic</color></b>",
+          "",
+          "<b><color:#9100FF>Skin Bonus</color>",
+          "<white>Chance to receive 2x crops",
+          "",
+          "<b><color:#9100FF>Applies To</color>",
+          "<white>Headgear",
+          "",
+          "<gray>Click this skin onto your alien to apply"
         ]
       },
       "item": {
@@ -284,11 +312,18 @@
       "tier": "exotic",
       "displayItem": {
         "customModel": 110010105,
-        "display": "<color:#ffee70>Farmer Hat</color>",
+        "display": "<bold><gradient:#81FFFA:#FF65EA>Wheat Weave Hat</gradient>",
         "lore": [
-          "<gray>Rarity: <color:#FFA500>Exotic</color>",
           "",
-          "<gray>Part of the Farmer Skin Set."
+          "<b><white>Rarity</white> <gradient:#81FFFA:#FF65EA><obf>AA</obf> Exotic <obf>AA</obf></gradient></b>",
+          "",
+          "<b><gradient:#81FFFA:#FF65EA>Skin Bonus</gradient>",
+          "<white>Chance to receive 2x crops",
+          "",
+          "<b><gradient:#81FFFA:#FF65EA>Applies To</gradient>",
+          "<white>Headgear",
+          "",
+          "<gray>Click this skin onto your alien to apply"
         ]
       },
       "items": {
@@ -303,11 +338,18 @@
       "tier": "demon",
       "displayItem": {
         "customModel": 110010106,
-        "display": "<color:#ffee70>Farmer Hat</color>",
+        "display": "<bold><gradient:#FF2C2C:#FFAC00>Wheat Weave Hat</gradient>",
         "lore": [
-          "<gray>Rarity: <color:#FF0000>Demon</color>",
           "",
-          "<gray>Part of the Farmer Skin Set."
+          "<b><white>Rarity</white> <gradient:#FF2C2C:#FFAC00><obf>AA</obf> Demon <obf>AA</obf></gradient></b>",
+          "",
+          "<b><gradient:#FF2C2C:#FFAC00>Skin Bonus</gradient>",
+          "<white>Chance to receive 2x crops",
+          "",
+          "<b><gradient:#FF2C2C:#FFAC00>Applies To</gradient>",
+          "<white>Headgear",
+          "",
+          "<gray>Click this skin onto your alien to apply"
         ]
       },
       "items": {
