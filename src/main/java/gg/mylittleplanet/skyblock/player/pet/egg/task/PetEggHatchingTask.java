@@ -5,7 +5,10 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
-import gg.mylittleplanet.toolkit.task.*;
+import gg.mylittleplanet.toolkit.task.AbstractTask;
+import gg.mylittleplanet.toolkit.task.TaskConfiguration;
+import gg.mylittleplanet.toolkit.task.TaskContext;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,7 +20,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PetEggHatchingTask extends AbstractTask {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
-    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public PetEggHatchingTask(@NotNull JavaPlugin plugin) {
         super(plugin);
@@ -26,7 +28,7 @@ public class PetEggHatchingTask extends AbstractTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .async(true)
+                .async(false)
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.SECONDS)
                 .build();
@@ -54,9 +56,7 @@ public class PetEggHatchingTask extends AbstractTask {
                                 : "shaking2";
 
                         animationHandler.playAnimation(animation, 0, 0, 1, false);
-                        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                sounds.get("pet-egg-shake").play(petEggInstance.getLocation())
-                        ));
+                        sounds.get("pet-egg-shake").play(petEggInstance.getLocation());
                     }
                 });
     }

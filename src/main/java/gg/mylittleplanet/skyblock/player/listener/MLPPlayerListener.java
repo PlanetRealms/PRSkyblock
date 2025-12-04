@@ -39,8 +39,6 @@ public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -96,7 +94,7 @@ public class MLPPlayerListener implements Listener {
         ));
     }
 
-    // FIXME separate listener!!! gosh
+    // FIXME separate listener class!!! One in a planet package. gosh
     @EventHandler
     public void onPortal(PlayerPortalEvent event) {
         final Player player = event.getPlayer();

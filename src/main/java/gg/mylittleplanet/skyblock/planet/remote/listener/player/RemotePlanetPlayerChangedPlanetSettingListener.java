@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerC
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -34,12 +35,13 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetSettingImpl settingImpl = event.getSetting();
+        final ConfigSound sound = event.getSound();
 
         if (!planetDataManager.has(planetId)) {
             notifyMembers(
                     event.getMembers(),
                     playerId,
-                    event.getSound(),
+                    sound,
                     settingImpl,
                     event.getValueString()
             );
@@ -63,7 +65,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
         notifyMembers(
                 event.getMembers(),
                 playerId,
-                event.getSound(),
+                sound,
                 settingImpl,
                 event.getValueString()
         );
@@ -77,7 +79,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubs
 
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
                                      @NotNull UUID playerId,
-                                     @NotNull String sound,
+                                     @NotNull ConfigSound sound,
                                      @NotNull PlanetSettingImpl setting,
                                      @NotNull String value) {
         final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);

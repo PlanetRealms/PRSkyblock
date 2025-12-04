@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 public enum PlanetSettingImpl {
     PUBLIC_WARP(
             PlanetMemberSettingImpl.PLANET_SETTINGS_MANAGE,
-            () -> new BooleanSettings(true)
+            () -> new BooleanSettings(false)
     ),
     // FIXME this just disallows spread but does not stop fire from being started. Like lava spawning fire
     FIRE_SPREAD(

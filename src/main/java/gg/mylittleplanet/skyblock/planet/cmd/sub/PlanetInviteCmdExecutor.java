@@ -192,7 +192,7 @@ public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
         );
         final String sound = "planet-invite-notify-members";
 
-        notifyMembers(members, callerId, msg, sound);
+        notifyMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(

@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -77,7 +78,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
                                      @NotNull UUID playerId,
                                      @NotNull UUID memberId,
-                                     @NotNull String sound,
+                                     @NotNull ConfigSound sound,
                                      @NotNull PlanetMemberSettingImpl setting,
                                      @NotNull String value) {
         final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);

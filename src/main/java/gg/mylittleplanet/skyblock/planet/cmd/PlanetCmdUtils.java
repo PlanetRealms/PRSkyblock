@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -39,7 +40,6 @@ public class PlanetCmdUtils {
     private static final PlanetWorldManager PLANET_WORLD_MANAGER = INSTANCE.getPlanetWorldManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
 
@@ -47,7 +47,7 @@ public class PlanetCmdUtils {
             @NotNull Set<UUID> members,
             @Nullable UUID callerId,
             @NotNull Component msg,
-            @Nullable String sound
+            @Nullable ConfigSound sound
     ) {
         members.stream()
                 .filter(uuid -> !uuid.equals(callerId))
@@ -56,7 +56,7 @@ public class PlanetCmdUtils {
                 .forEach(onlineMember -> {
                     onlineMember.sendMessage(msg);
                     if (sound != null)
-                        SOUNDS.get(sound).play(onlineMember);
+                        sound.play(onlineMember);
                 });
     }
 

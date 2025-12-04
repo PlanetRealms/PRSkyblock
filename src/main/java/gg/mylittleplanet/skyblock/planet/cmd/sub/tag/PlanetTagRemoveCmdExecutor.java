@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -47,6 +46,12 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
             return;
 
         final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
+        if (remotePlanetData == null) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+            INSTANCE.getSounds().get("planet-not-created").play(sender);
+            return;
+        }
+
         if (!PlanetMemberPermissionCheck.passPermissionCheck(
                 sender,
                 remotePlanetData,
@@ -111,7 +116,7 @@ public class PlanetTagRemoveCmdExecutor implements PlayerCommandExecutor {
                 members,
                 senderId,
                 message,
-                soundName
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,
