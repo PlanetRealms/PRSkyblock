@@ -126,7 +126,7 @@ public class PlanetLeaveCmdExecutor implements PlayerCommandExecutor {
         );
         final String sound = "planet-leave-notify-members";
 
-        notifyMembers(members, callerId, msg, sound);
+        notifyMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(

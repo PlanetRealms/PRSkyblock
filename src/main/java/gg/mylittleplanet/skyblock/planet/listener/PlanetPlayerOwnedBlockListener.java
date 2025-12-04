@@ -23,7 +23,6 @@ public class PlanetPlayerOwnedBlockListener implements Listener {
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(blockWorld.getName());
         if (planet == null) return;
 
-        System.out.println("REMOVE PLAYER OWNED BLOCK: " + block.getType() + " at " + block.getLocation());
         if (planet.getPlayerOwnedBlocks().contains(block))
             planet.removePlayerOwnedBlock(block);
     }

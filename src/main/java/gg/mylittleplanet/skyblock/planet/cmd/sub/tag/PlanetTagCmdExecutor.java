@@ -32,7 +32,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
 
-// FIXME need a planet member setting to allow this. For remove as well (same setting)
 public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
@@ -55,6 +54,12 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
 
         // should already be loaded so no need to force load
         final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(planetId, false);
+        if (remotePlanetData == null) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
+            INSTANCE.getSounds().get("planet-not-created").play(sender);
+            return;
+        }
+
         if (!PlanetMemberPermissionCheck.passPermissionCheck(
                 sender,
                 remotePlanetData,
@@ -220,7 +225,8 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     ) {
         final Component message = ColorUtils.color(
                 MLPMessages.PLANET_TAG_SUCCESS_NOTIFY_MEMBERS.get(),
-                Placeholder.parsed("tag", tag)
+                Placeholder.parsed("tag", tag),
+                Placeholder.parsed("player", PLAYER_MANAGER.getPlayerNameByIdSafe(senderId))
         );
 
         final String soundName = "planet-tag-success-notify-members";
@@ -228,7 +234,7 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                 members,
                 senderId,
                 message,
-                soundName
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,
@@ -258,7 +264,7 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
                 members,
                 null,
                 message,
-                soundName
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,

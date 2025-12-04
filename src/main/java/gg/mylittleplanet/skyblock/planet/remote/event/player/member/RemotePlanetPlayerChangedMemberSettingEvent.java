@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
+import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,7 +23,7 @@ public class RemotePlanetPlayerChangedMemberSettingEvent extends RemotePlanetPla
     private final @NotNull Object value;
     private final @NotNull String valueString;
     private final @NotNull Set<@NotNull UUID> members;
-    private final @NotNull String sound;
+    private final @NotNull ConfigSound sound;
 
     public RemotePlanetPlayerChangedMemberSettingEvent(@NotNull UUID planetId,
                                                        @NotNull UUID playerId,
@@ -31,7 +32,7 @@ public class RemotePlanetPlayerChangedMemberSettingEvent extends RemotePlanetPla
                                                        @NotNull Object value,
                                                        @NotNull String valueString,
                                                        @NotNull Set<@NotNull UUID> members,
-                                                       @NotNull String sound) {
+                                                       @NotNull ConfigSound sound) {
         super(planetId, playerId);
         this.memberId = memberId;
         this.setting = setting;

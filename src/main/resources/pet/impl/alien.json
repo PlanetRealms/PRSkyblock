@@ -17,21 +17,28 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_white",
-        "display": "<white>White Alien Pet</white>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#fbfbfb><bold>Crop Ghost Alien</bold></#fbfbfb>",
         "lore": [
-          "<white>Head: <skin_head>",
-          "<white>Torso: <skin_torso>",
-          "<white>Legs: <skin_legs>",
-          "<white>Shoes: <skin_shoes>",
           "",
-          "<gray>A friendly alien companion.",
+          "<white><bold>Ability",
+          "<white>Auto replenish crops while farming",
           "",
-          "<white>Rarity: <green>Uncommon",
-          "<white>Type: <green>Pet",
+          "<white><Bold>Skin Slots",
           "",
-          "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining."
+          "<white><Bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<white><Bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<white><Bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<white><Bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          ""
         ]
       }
     },
@@ -50,21 +57,28 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_red",
-        "display": "<red>Red Alien Pet</red>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#e24028><bold>Snacker Alien</bold></#e24028>",
         "lore": [
-          "<white>Head: <skin_head>",
-          "<white>Torso: <skin_torso>",
-          "<white>Legs: <skin_legs>",
-          "<white>Shoes: <skin_shoes>",
           "",
-          "<gray>A friendly alien companion.",
+          "<#FF4E2B><bold>Ability",
+          "<white>Auto replenish hunger",
           "",
-          "<white>Rarity: <green>Uncommon",
-          "<white>Type: <green>Pet",
+          "<#FF4E2B><Bold>Skin Slots",
           "",
-          "<white>Ability: <green>Alien Aura",
-          "<gray>Grants a chance to find extra resources when mining."
+          "<#FF4E2B><Bold>Hat",
+          "<dark_gray><skin_head>",
+          "",
+          "<#FF4E2B><Bold>Shirt",
+          "<dark_gray><skin_torso>",
+          "",
+          "<#FF4E2B><Bold>Pants",
+          "<dark_gray><skin_legs>",
+          "",
+          "<#FF4E2B><Bold>Shoes",
+          "<dark_gray><skin_shoes>",
+          ""
         ]
       }
     },
@@ -83,8 +97,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_purple",
-        "display": "<light_purple>Purple Alien Pet</light_purple>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#9a2ecc><bold>Witcher Alien</bold></#9a2ecc>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -116,8 +131,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_orange",
-        "display": "<gold>Orange Alien Pet</gold>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#f4a410><bold>Rootkeeper Alien</bold></#f4a410>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -149,8 +165,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_magenta",
-        "display": "<light_purple>Magenta Alien Pet</light_purple>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#e15cc5><bold>Forge Alien</bold></#e15cc5>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -182,8 +199,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_lime",
-        "display": "<green>Lime Alien Pet</green>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#85cf3c><bold>Vacuum Alien</bold></#85cf3c>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -215,8 +233,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_green",
-        "display": "<dark_green>Green Alien Pet</dark_green>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#14a02e><bold>Smelter Alien</bold></#14a02e>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -248,8 +267,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_gold",
-        "display": "<yellow>Gold Alien Pet</yellow>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#fbec71><bold>Treasure Tot Alien</bold></#fbec71>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -281,8 +301,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_brown",
-        "display": "<dark_aqua>Brown Alien Pet</dark_aqua>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#d09054><bold>Harpooner Alien</bold></#d09054>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -314,8 +335,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_blue",
-        "display": "<blue>Blue Alien Pet</blue>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#1e86d0><bold>Squishforge Alien</bold></#1e86d0>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -347,8 +369,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_black",
-        "display": "<black>Black Alien Pet</black>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#8C8B8A><bold>Momentum Jet Alien</bold></#8C8B8A>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",
@@ -380,8 +403,9 @@
         "pitch": 1.0
       },
       "item": {
-        "itemsAdder": "pet_alien_cyan",
-        "display": "<aqua>Cyan Alien Pet</aqua>",
+        "customModel": 110010101,
+        "material": "PAPER",
+        "display": "<#27ecb1><bold>Reel Squealer Alien</bold></#27ecb1>",
         "lore": [
           "<white>Head: <skin_head>",
           "<white>Torso: <skin_torso>",

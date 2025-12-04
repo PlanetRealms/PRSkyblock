@@ -171,7 +171,7 @@ public class PlanetJoinCmdExecutor implements PlayerCommandExecutor {
         );
         final String sound = "planet-join-success-notify-members";
 
-        notifyMembers(members, inviteAccepterId, msg, sound);
+        notifyMembers(members, inviteAccepterId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(

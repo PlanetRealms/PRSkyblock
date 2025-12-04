@@ -34,7 +34,6 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMe
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
-    private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
@@ -162,7 +161,7 @@ public class PlanetBankDepositCmdExecutor implements PlayerCommandExecutor {
                 members,
                 playerId,
                 msg,
-                sound
+                SOUNDS.get(sound)
         );
 
         addDeferredMessageToOfflineMembers(
