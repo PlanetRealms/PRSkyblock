@@ -2,7 +2,7 @@
 max-pet-slots: 10
 egg:
   item:
-    itemsAdder: "pet_egg_black"
+    customModel: 100010011
     display: "<white>Pet Egg"
     lore:
       - "<gray>Place this on your planet"
