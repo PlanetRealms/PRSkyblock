@@ -67,7 +67,7 @@ public class TPOfflineCommand extends UsageCommandTree {
 
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
-                                if (serverType != RemoteServerType.PLANET && serverType != MLPConfig.SERVER_TYPE.get()) {
+                                if (serverType != RemoteServerType.PLANETS && serverType != MLPConfig.SERVER_TYPE.get()) {
                                     INSTANCE.getServerTypeManager().requestServer(sender.getUniqueId(), serverType)
                                             .thenAccept(server -> {
                                                 if (server == null) {

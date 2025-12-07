@@ -1,5 +1,5 @@
 server-id: GI1 # Game Instance 1 - every server should have a unique ID
-server-type: PLANET
+server-type: PLANETS
 
 mongodb:
   host: 127.0.0.1

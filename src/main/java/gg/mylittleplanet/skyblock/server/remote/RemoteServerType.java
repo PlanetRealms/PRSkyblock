@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 public enum RemoteServerType {
     LOBBY(false, true),
-    PLANET(true, false),
+    PLANETS(true, false),
     NETHER(false, true);
 
     private final boolean hostMode;

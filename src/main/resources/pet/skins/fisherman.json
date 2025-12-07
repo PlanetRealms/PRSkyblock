@@ -1,7 +1,8 @@
 {
   "id": "fisherman",
   "item": {
-    "itemsAdder": "pet_skin_fisherman_head_basic",
+    "customModel": 11020203,
+    "material": "PAPER",
     "display": "<color:#709bff>Fisherman Skin Set</color>",
     "lore": [
       "<gray>A skin set featuring a fisherman outfit.",
@@ -19,7 +20,8 @@
       "slot": "HEAD",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_head_basic",
+        "customModel": 11020101,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -29,7 +31,8 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_fisherman_head_basic"
+          "customModel": 11020101,
+          "material": "PAPER"
         }
       }
     },
@@ -38,7 +41,8 @@
       "slot": "HEAD",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_head_uncommon",
+        "customModel": 11020102,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -48,7 +52,8 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_fisherman_head_uncommon"
+          "customModel": 11020102,
+          "material": "PAPER"
         }
       }
     },
@@ -57,7 +62,8 @@
       "slot": "HEAD",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_head_rare",
+        "customModel": 11020103,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -67,7 +73,8 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_fisherman_head_rare"
+          "customModel": 11020103,
+          "material": "PAPER"
         }
       }
     },
@@ -76,7 +83,8 @@
       "slot": "HEAD",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_head_epic",
+        "customModel": 11020104,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -85,7 +93,8 @@
         ]
       },
       "item": {
-        "itemsAdder": "pet_skin_fisherman_head_epic"
+        "customModel": 11020104,
+        "material": "PAPER"
       }
     },
     {
@@ -93,7 +102,8 @@
       "slot": "HEAD",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_head_exotic",
+        "customModel": 11020105,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -103,7 +113,8 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_fisherman_head_exotic"
+          "customModel": 11020105,
+          "material": "PAPER"
         }
       }
     },
@@ -112,7 +123,8 @@
       "slot": "HEAD",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_head_demon",
+        "customModel": 11020106,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -122,7 +134,8 @@
       },
       "items": {
         "skin_head": {
-          "itemsAdder": "pet_skin_fisherman_head_demon"
+          "customModel": 11020106,
+          "material": "PAPER"
         }
       }
     },
@@ -131,7 +144,8 @@
       "slot": "TORSO",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_torso_basic",
+        "customModel": 11020203,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -141,13 +155,16 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_fisherman_torso_cut_basic"
+          "customModel": 11020204,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1"
+          "customModel": 11020201,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2"
+          "customModel": 11020202,
+          "material": "PAPER"
         }
       }
     },
@@ -156,7 +173,8 @@
       "slot": "TORSO",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_torso_uncommon",
+        "customModel": 11020205,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -166,13 +184,16 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_fisherman_torso_cut_uncommon"
+          "customModel": 11020206,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1"
+          "customModel": 11020201,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2"
+          "customModel": 11020202,
+          "material": "PAPER"
         }
       }
     },
@@ -181,7 +202,8 @@
       "slot": "TORSO",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_torso_rare",
+        "customModel": 11020207,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -191,13 +213,16 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_fisherman_torso_cut_rare"
+          "customModel": 11020208,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1"
+          "customModel": 11020201,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2"
+          "customModel": 11020202,
+          "material": "PAPER"
         }
       }
     },
@@ -206,7 +231,8 @@
       "slot": "TORSO",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_torso_epic",
+        "customModel": 11020209,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -216,13 +242,16 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_fisherman_torso_cut_epic"
+          "customModel": 11020210,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1"
+          "customModel": 11020201,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2"
+          "customModel": 11020202,
+          "material": "PAPER"
         }
       }
     },
@@ -231,7 +260,8 @@
       "slot": "TORSO",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_torso_exotic",
+        "customModel": 11020211,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -241,13 +271,16 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_fisherman_torso_cut_exotic"
+          "customModel": 11020212,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1"
+          "customModel": 11020201,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2"
+          "customModel": 11020202,
+          "material": "PAPER"
         }
       }
     },
@@ -256,7 +289,8 @@
       "slot": "TORSO",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_torso_demon",
+        "customModel": 11020213,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -266,13 +300,16 @@
       },
       "items": {
         "skin_torso": {
-          "itemsAdder": "pet_skin_fisherman_torso_cut_demon"
+          "customModel": 11020214,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "itemsAdder": "pet_skin_fisherman_arm1"
+          "customModel": 11020201,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "itemsAdder": "pet_skin_fisherman_arm2"
+          "customModel": 11020202,
+          "material": "PAPER"
         }
       }
     },
@@ -281,7 +318,8 @@
       "slot": "LEGS",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_legs_basic",
+        "customModel": 11020302,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -291,13 +329,16 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_crotch"
+          "customModel": 11020301,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_fisherman_leg1_basic"
+          "customModel": 11020303,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_fisherman_leg2_basic"
+          "customModel": 11020304,
+          "material": "PAPER"
         }
       }
     },
@@ -306,7 +347,8 @@
       "slot": "LEGS",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_legs_uncommon",
+        "customModel": 11020305,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -316,13 +358,16 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_crotch"
+          "customModel": 11020301,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_fisherman_leg1_uncommon"
+          "customModel": 11020306,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_fisherman_leg2_uncommon"
+          "customModel": 11020307,
+          "material": "PAPER"
         }
       }
     },
@@ -331,7 +376,8 @@
       "slot": "LEGS",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_legs_rare",
+        "customModel": 11020308,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -341,13 +387,16 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_crotch"
+          "customModel": 11020301,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_fisherman_leg1_rare"
+          "customModel": 11020309,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_fisherman_leg2_rare"
+          "customModel": 11020310,
+          "material": "PAPER"
         }
       }
     },
@@ -356,7 +405,8 @@
       "slot": "LEGS",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_legs_epic",
+        "customModel": 11020311,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#ff8aed>Epic</color>",
@@ -366,13 +416,16 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_crotch"
+          "customModel": 11020301,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_fisherman_leg1_epic"
+          "customModel": 11020312,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_fisherman_leg2_epic"
+          "customModel": 11020313,
+          "material": "PAPER"
         }
       }
     },
@@ -381,7 +434,8 @@
       "slot": "LEGS",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_legs_exotic",
+        "customModel": 11020314,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -391,13 +445,16 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_crotch"
+          "customModel": 11020301,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_fisherman_leg1_exotic"
+          "customModel": 11020315,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_fisherman_leg2_exotic"
+          "customModel": 11020316,
+          "material": "PAPER"
         }
       }
     },
@@ -406,7 +463,8 @@
       "slot": "LEGS",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_legs_demon",
+        "customModel": 11020317,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -416,13 +474,16 @@
       },
       "items": {
         "skin_crotch": {
-          "itemsAdder": "pet_skin_fisherman_crotch"
+          "customModel": 11020301,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "itemsAdder": "pet_skin_fisherman_leg1_demon"
+          "customModel": 11020318,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "itemsAdder": "pet_skin_fisherman_leg2_demon"
+          "customModel": 11020319,
+          "material": "PAPER"
         }
       }
     },
@@ -431,7 +492,8 @@
       "slot": "SHOES",
       "tier": "basic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_shoes_basic",
+        "customModel": 11020401,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -441,10 +503,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoe1_basic"
+          "customModel": 11020402,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoe2_basic"
+          "customModel": 11020403,
+          "material": "PAPER"
         }
       }
     },
@@ -453,7 +517,8 @@
       "slot": "SHOES",
       "tier": "uncommon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_shoes_uncommon",
+        "customModel": 11020404,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -463,10 +528,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoe1_uncommon"
+          "customModel": 11020405,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoe2_uncommon"
+          "customModel": 11020406,
+          "material": "PAPER"
         }
       }
     },
@@ -475,7 +542,8 @@
       "slot": "SHOES",
       "tier": "rare",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_shoes_rare",
+        "customModel": 11020407,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -485,10 +553,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoe1_rare"
+          "customModel": 11020408,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoe2_rare"
+          "customModel": 11020409,
+          "material": "PAPER"
         }
       }
     },
@@ -497,7 +567,8 @@
       "slot": "SHOES",
       "tier": "epic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_shoes_epic",
+        "customModel": 11020410,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -507,10 +578,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoe1_epic"
+          "customModel": 11020411,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoe2_epic"
+          "customModel": 11020412,
+          "material": "PAPER"
         }
       }
     },
@@ -519,7 +592,8 @@
       "slot": "SHOES",
       "tier": "exotic",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_shoes_exotic",
+        "customModel": 11020413,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -529,10 +603,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoe1_exotic"
+          "customModel": 11020414,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoe2_exotic"
+          "customModel": 11020415,
+          "material": "PAPER"
         }
       }
     },
@@ -541,7 +617,8 @@
       "slot": "SHOES",
       "tier": "demon",
       "displayItem": {
-        "itemsAdder": "pet_skin_fisherman_shoes_demon",
+        "customModel": 11020416,
+        "material": "PAPER",
         "display": "<color:#709bff>Fisherman Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -551,10 +628,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "itemsAdder": "pet_skin_fisherman_shoe1_demon"
+          "customModel": 11020417,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "itemsAdder": "pet_skin_fisherman_shoe2_demon"
+          "customModel": 11020418,
+          "material": "PAPER"
         }
       }
     }

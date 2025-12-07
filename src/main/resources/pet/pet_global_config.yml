@@ -2,7 +2,7 @@
 max-pet-slots: 10
 egg:
   item:
-    customModel: 120010400
+    customModel: 12010400
     material: OAK_BUTTON
     display: "<#fb00ff><bold>Mystery Alien Egg"
     lore:
