@@ -25,6 +25,11 @@ public class PlanetSkillManager extends SavingDataFilesMapManager<PlanetSkillTyp
     }
 
     @Override
+    public @NotNull PlanetSkillConfig get(@NotNull PlanetSkillType key) {
+        return this.getOrThrow(key, () -> new IllegalStateException("Planet skill config not found for key: " + key.name()));
+    }
+
+    @Override
     public @NotNull String getKeyToFileName(@NotNull PlanetSkillType key) {
         return key.name().toLowerCase();
     }

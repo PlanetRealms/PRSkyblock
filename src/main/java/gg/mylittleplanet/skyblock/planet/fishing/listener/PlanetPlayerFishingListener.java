@@ -3,13 +3,15 @@ package gg.mylittleplanet.skyblock.planet.fishing.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.fish_caught.FishCaughtContext;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
+import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
@@ -22,11 +24,15 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.UUID;
+
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class PlanetPlayerFishingListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetSkillManager skillManager = INSTANCE.getPlanetSkillManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
@@ -38,6 +44,7 @@ public class PlanetPlayerFishingListener implements Listener {
         final String worldName = player.getWorld().getName();
         if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) return;
 
+        // FIXME needs to work with lava fishing too (which won't be on the planet world)
         final PlanetInstance planetInstance = planetManager.getInstanceFromWorld(worldName);
         if (planetInstance == null) return;
 
@@ -58,23 +65,20 @@ public class PlanetPlayerFishingListener implements Listener {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
         if (player == null) return;
+        final UUID playerId = player.getUniqueId();
 
         final String worldName = player.getWorld().getName();
-        if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) return;
-
-        final PlanetInstance planetInstance = planetManager.getInstanceFromWorld(worldName);
-        if (planetInstance == null) return;
-
-        final PlanetData planetData = planetInstance.getPlanetData();
+        if (planetWorldManager.isPlanetWorld(worldName) && !planetManager.isPlanetWorldOfPlayer(playerId, worldName)) return;
 
         final Item fish = event.getCaughtItem();
         final ItemStack fishItem = fish.getItemStack();
         final Material material = fishItem.getType();
         final double points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
 
-        // FIXME this won't work on lava fishing! We might need some way to add planet points even if not loaded here (remotely)
-        //   This has been added! Located in PlanetPointsUtils.
-        planetData.addPoints(
+        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+
+        PlanetPointsUtils.addPoints(
+                planetId,
                 PlanetPointsSourceType.FISH_CAUGHT,
                 new FishCaughtContext(points, fishItem.getAmount(), mlpPlayer, fishItem.getType())
         );
