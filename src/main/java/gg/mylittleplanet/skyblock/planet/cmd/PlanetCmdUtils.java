@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.cmd;
 
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -22,7 +21,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -103,10 +101,8 @@ public class PlanetCmdUtils {
         final @Nullable Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;
 
-        if (PLANET_WORLD_MANAGER.isPlanetWorld(planetId, player.getWorld().getName())) {
-            final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.get());
-            player.teleportAsync(spawnWorld.getSpawnLocation());
-        }
+        if (PLANET_WORLD_MANAGER.isPlanetWorld(planetId, player.getWorld().getName()))
+            player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
     }
 
     public static void addDeferredMessageToOfflineMembers(@NotNull Set<UUID> members, @NotNull Component msg, @Nullable String sound, long expiration, @NotNull String type, @NotNull Map<String, String> metadata) {

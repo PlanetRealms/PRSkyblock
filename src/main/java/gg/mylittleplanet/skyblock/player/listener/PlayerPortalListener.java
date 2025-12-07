@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -30,9 +31,9 @@ public class PlayerPortalListener implements Listener {
     @EventHandler
     public void onPortal(PlayerPortalEvent event) {
         final Player player = event.getPlayer();
-        final String worldName = player.getWorld().getName();
+        final World world = player.getWorld();
 
-        if (WorldManagerConfig.SPAWN_WORLD_NAME.get().equals(worldName)) {
+        if (WorldManagerConfig.SPAWN_LOCATION.get().getWorld().equals(world)) {
             event.setCancelled(true);
 
             final UUID playerId = player.getUniqueId();

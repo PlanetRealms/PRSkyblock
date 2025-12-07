@@ -13,7 +13,6 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -89,12 +88,7 @@ public class PlayerPlanetListener implements Listener {
 
             player.setMetadata("planet-saved-location-reset", new FixedMetadataValue(INSTANCE, true));
             player.setFallDistance(0);
-            this.teleportToSpawn(player);
+            player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
         }
-    }
-
-    private void teleportToSpawn(Player player) {
-        final World spawnWorld = Bukkit.getWorld(WorldManagerConfig.SPAWN_WORLD_NAME.get());
-        player.teleportAsync(spawnWorld.getSpawnLocation());
     }
 }
