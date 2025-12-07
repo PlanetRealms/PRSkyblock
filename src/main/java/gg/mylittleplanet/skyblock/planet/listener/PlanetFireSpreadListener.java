@@ -48,9 +48,11 @@ public class PlanetFireSpreadListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onIgnite(BlockIgniteEvent event) {
-        // we probably want ignitions from flint and steel
-        // FIXME maybe from other causes as well?
-        if (event.getCause() == BlockIgniteEvent.IgniteCause.FLINT_AND_STEEL) return;
+        switch (event.getCause()) {
+            case FLINT_AND_STEEL, LIGHTNING, FIREBALL, ENDER_CRYSTAL, EXPLOSION, ARROW -> {
+                return;
+            }
+        }
 
         final Block block = event.getBlock();
         this.checkFire(block, event);
