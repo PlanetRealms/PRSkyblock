@@ -2,6 +2,7 @@
   "id": "slayer",
   "item": {
     "customModel": 11040202,
+    "material": "PAPER",
     "display": "<color:#ffee70>Farmer Skin Set</color>",
     "lore": [
       "<gray>A skin set featuring a slayer outfit.",
@@ -20,6 +21,7 @@
       "tier": "basic",
       "displayItem": {
         "customModel": 11040101,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -29,7 +31,8 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11040101
+          "customModel": 11040101,
+          "material": "PAPER"
         }
       }
     },
@@ -39,6 +42,7 @@
       "tier": "uncommon",
       "displayItem": {
         "customModel": 11040102,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -48,7 +52,8 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11040102
+          "customModel": 11040102,
+          "material": "PAPER"
         }
       }
     },
@@ -58,6 +63,7 @@
       "tier": "rare",
       "displayItem": {
         "customModel": 11040103,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -67,7 +73,8 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11040103
+          "customModel": 11040103,
+          "material": "PAPER"
         }
       }
     },
@@ -77,6 +84,7 @@
       "tier": "epic",
       "displayItem": {
         "customModel": 11040104,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -85,7 +93,8 @@
         ]
       },
       "item": {
-        "customModel": 11040104
+        "customModel": 11040104,
+        "material": "PAPER"
       }
     },
     {
@@ -94,6 +103,7 @@
       "tier": "exotic",
       "displayItem": {
         "customModel": 11040105,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -103,7 +113,8 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11040105
+          "customModel": 11040105,
+          "material": "PAPER"
         }
       }
     },
@@ -113,6 +124,7 @@
       "tier": "demon",
       "displayItem": {
         "customModel": 11040106,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Hat</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -122,7 +134,8 @@
       },
       "items": {
         "skin_head": {
-          "customModel": 11040106
+          "customModel": 11040106,
+          "material": "PAPER"
         }
       }
     },
@@ -132,6 +145,7 @@
       "tier": "basic",
       "displayItem": {
         "customModel": 11040202,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -141,13 +155,16 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11040201
+          "customModel": 11040201,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11040203
+          "customModel": 11040203,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11040204
+          "customModel": 11040204,
+          "material": "PAPER"
         }
       }
     },
@@ -157,6 +174,7 @@
       "tier": "uncommon",
       "displayItem": {
         "customModel": 11040205,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -166,13 +184,16 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11040201
+          "customModel": 11040201,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11040206
+          "customModel": 11040206,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11040207
+          "customModel": 11040207,
+          "material": "PAPER"
         }
       }
     },
@@ -182,6 +203,7 @@
       "tier": "rare",
       "displayItem": {
         "customModel": 11040208,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -191,13 +213,16 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11040201
+          "customModel": 11040201,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11040209
+          "customModel": 11040209,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11040210
+          "customModel": 11040210,
+          "material": "PAPER"
         }
       }
     },
@@ -207,6 +232,7 @@
       "tier": "epic",
       "displayItem": {
         "customModel": 11040211,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -216,13 +242,16 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11040201
+          "customModel": 11040201,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11040212
+          "customModel": 11040212,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11040213
+          "customModel": 11040213,
+          "material": "PAPER"
         }
       }
     },
@@ -232,6 +261,7 @@
       "tier": "exotic",
       "displayItem": {
         "customModel": 11040214,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -241,13 +271,16 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11040201
+          "customModel": 11040201,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11040215
+          "customModel": 11040215,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11040216
+          "customModel": 11040216,
+          "material": "PAPER"
         }
       }
     },
@@ -257,6 +290,7 @@
       "tier": "demon",
       "displayItem": {
         "customModel": 11040217,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Shirt</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -266,13 +300,16 @@
       },
       "items": {
         "skin_torso": {
-          "customModel": 11040201
+          "customModel": 11040201,
+          "material": "PAPER"
         },
         "skin_arm1": {
-          "customModel": 11040218
+          "customModel": 11040218,
+          "material": "PAPER"
         },
         "skin_arm2": {
-          "customModel": 11040219
+          "customModel": 11040219,
+          "material": "PAPER"
         }
       }
     },
@@ -282,6 +319,7 @@
       "tier": "basic",
       "displayItem": {
         "customModel": 11040303,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -291,13 +329,16 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11040304
+          "customModel": 11040304,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11040301
+          "customModel": 11040301,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11040302
+          "customModel": 11040302,
+          "material": "PAPER"
         }
       }
     },
@@ -307,6 +348,7 @@
       "tier": "uncommon",
       "displayItem": {
         "customModel": 11040305,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -316,13 +358,16 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11040306
+          "customModel": 11040306,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11040301
+          "customModel": 11040301,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11040302
+          "customModel": 11040302,
+          "material": "PAPER"
         }
       }
     },
@@ -332,6 +377,7 @@
       "tier": "rare",
       "displayItem": {
         "customModel": 11040307,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -341,13 +387,16 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11040308
+          "customModel": 11040308,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11040301
+          "customModel": 11040301,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11040302
+          "customModel": 11040302,
+          "material": "PAPER"
         }
       }
     },
@@ -357,6 +406,7 @@
       "tier": "epic",
       "displayItem": {
         "customModel": 11040309,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#ff8aed>Epic</color>",
@@ -366,13 +416,16 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11040310
+          "customModel": 11040310,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11040301
+          "customModel": 11040301,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11040302
+          "customModel": 11040302,
+          "material": "PAPER"
         }
       }
     },
@@ -382,6 +435,7 @@
       "tier": "exotic",
       "displayItem": {
         "customModel": 11040311,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -391,13 +445,16 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11040312
+          "customModel": 11040312,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11040301
+          "customModel": 11040301,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11040302
+          "customModel": 11040302,
+          "material": "PAPER"
         }
       }
     },
@@ -407,6 +464,7 @@
       "tier": "demon",
       "displayItem": {
         "customModel": 11040313,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Pants</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -416,13 +474,16 @@
       },
       "items": {
         "skin_crotch": {
-          "customModel": 11040314
+          "customModel": 11040314,
+          "material": "PAPER"
         },
         "skin_leg1": {
-          "customModel": 11040301
+          "customModel": 11040301,
+          "material": "PAPER"
         },
         "skin_leg2": {
-          "customModel": 11040302
+          "customModel": 11040302,
+          "material": "PAPER"
         }
       }
     },
@@ -432,6 +493,7 @@
       "tier": "basic",
       "displayItem": {
         "customModel": 11040401,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#878787>Basic</color>",
@@ -441,10 +503,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11040402
+          "customModel": 11040402,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11040403
+          "customModel": 11040403,
+          "material": "PAPER"
         }
       }
     },
@@ -454,6 +518,7 @@
       "tier": "uncommon",
       "displayItem": {
         "customModel": 11040404,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <white>Uncommon</white>",
@@ -463,10 +528,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11040405
+          "customModel": 11040405,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11040406
+          "customModel": 11040406,
+          "material": "PAPER"
         }
       }
     },
@@ -476,6 +543,7 @@
       "tier": "rare",
       "displayItem": {
         "customModel": 11040407,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#edff7a>Rare</color>",
@@ -485,10 +553,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11040408
+          "customModel": 11040408,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11040409
+          "customModel": 11040409,
+          "material": "PAPER"
         }
       }
     },
@@ -498,6 +568,7 @@
       "tier": "epic",
       "displayItem": {
         "customModel": 11040410,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#800080>Epic</color>",
@@ -507,10 +578,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11040411
+          "customModel": 11040411,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11040412
+          "customModel": 11040412,
+          "material": "PAPER"
         }
       }
     },
@@ -520,6 +593,7 @@
       "tier": "exotic",
       "displayItem": {
         "customModel": 11040413,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FFA500>Exotic</color>",
@@ -529,10 +603,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11040414
+          "customModel": 11040414,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11040415
+          "customModel": 11040415,
+          "material": "PAPER"
         }
       }
     },
@@ -542,6 +618,7 @@
       "tier": "demon",
       "displayItem": {
         "customModel": 11040416,
+        "material": "PAPER",
         "display": "<color:#ffee70>Farmer Boots</color>",
         "lore": [
           "<gray>Rarity: <color:#FF0000>Demon</color>",
@@ -551,10 +628,12 @@
       },
       "items": {
         "skin_shoe1": {
-          "customModel": 11040417
+          "customModel": 11040417,
+          "material": "PAPER"
         },
         "skin_shoe2": {
-          "customModel": 11040418
+          "customModel": 11040418,
+          "material": "PAPER"
         }
       }
     }
