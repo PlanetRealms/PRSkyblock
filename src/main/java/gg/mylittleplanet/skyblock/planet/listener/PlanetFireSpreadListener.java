@@ -36,7 +36,6 @@ public class PlanetFireSpreadListener implements Listener {
 //            event.setCancelled(true);
 //    }
 
-    // FIXME Finish this and make sure it works completely fine!
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpread(BlockSpreadEvent event) {
         // this event also has the mushroom spread, so check if it's fire
