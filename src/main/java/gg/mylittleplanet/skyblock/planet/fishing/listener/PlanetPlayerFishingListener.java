@@ -1,11 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.fishing.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.fish_caught.FishCaughtContext;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
@@ -34,21 +35,22 @@ public class PlanetPlayerFishingListener implements Listener {
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetSkillManager skillManager = INSTANCE.getPlanetSkillManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerStartFishing(PlayerStartFishingEvent event) {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
         if (player == null) return;
+        final UUID playerId = player.getUniqueId();
 
         final String worldName = player.getWorld().getName();
-        if (!planetManager.isPlanetWorldOfPlayer(player.getUniqueId(), worldName)) return;
+        if (!planetManager.isPlanetWorldOfPlayer(playerId, worldName)) return;
 
-        // FIXME needs to work with lava fishing too (which won't be on the planet world)
-        final PlanetInstance planetInstance = planetManager.getInstanceFromWorld(worldName);
-        if (planetInstance == null) return;
+        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
 
-        final PlanetUpgrades upgrades = planetInstance.getPlanetData().getUpgrades();
+        final PlanetUpgrades upgrades = remotePlanetData.getUpgrades();
 
         final FishHook fishHook = event.getBukkitEvent().getHook();
 
