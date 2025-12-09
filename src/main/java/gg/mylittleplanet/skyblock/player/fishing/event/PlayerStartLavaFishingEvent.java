@@ -5,20 +5,18 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerEvent;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.event.Cancellable;
-import org.bukkit.event.player.PlayerFishEvent;
 import org.jetbrains.annotations.NotNull;
 
+// FIXME need to create a task to check for lava!
 /**
- * Called when a player starts fishing.
+ * Called when a player starts fishing in lava.
  */
 @Getter
 @Setter
-public class PlayerStartFishingEvent extends MLPPlayerEvent implements Cancellable {
-    private final @NotNull PlayerFishEvent bukkitEvent;
+public class PlayerStartLavaFishingEvent extends MLPPlayerEvent implements Cancellable {
     private boolean cancelled = false;
 
-    public PlayerStartFishingEvent(@NotNull MLPPlayer player, @NotNull PlayerFishEvent bukkitEvent) {
+    public PlayerStartLavaFishingEvent(@NotNull MLPPlayer player) {
         super(player);
-        this.bukkitEvent = bukkitEvent;
     }
 }
