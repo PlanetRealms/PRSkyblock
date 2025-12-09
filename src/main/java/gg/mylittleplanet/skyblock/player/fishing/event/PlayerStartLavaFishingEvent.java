@@ -1,10 +1,7 @@
 package gg.mylittleplanet.skyblock.player.fishing.event;
 
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.event.MLPPlayerEvent;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.event.Cancellable;
 import org.jetbrains.annotations.NotNull;
 
 // FIXME need to create a task to check for lava!
@@ -13,10 +10,14 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 @Setter
-public class PlayerStartLavaFishingEvent extends MLPPlayerEvent implements Cancellable {
-    private boolean cancelled = false;
+public class PlayerStartLavaFishingEvent extends FishingEvent {
 
-    public PlayerStartLavaFishingEvent(@NotNull MLPPlayer player) {
-        super(player);
+    public PlayerStartLavaFishingEvent(@NotNull PlayerThrowFishingHookEvent event) {
+        super(
+                event.getPlayer(),
+                event.getHook(),
+                event.getHand(),
+                event.getFishingRod()
+        );
     }
 }

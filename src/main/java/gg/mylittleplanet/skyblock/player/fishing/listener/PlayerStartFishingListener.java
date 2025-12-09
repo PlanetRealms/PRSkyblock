@@ -9,6 +9,8 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerThrowFishingHookEvent;
+import gg.mylittleplanet.skyblock.player.fishing.task.LavaFishingDetectionTask;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -25,6 +27,7 @@ public class PlayerStartFishingListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerStartFishing(PlayerThrowFishingHookEvent event) {
@@ -50,5 +53,7 @@ public class PlayerStartFishingListener implements Listener {
         final int maxWait = (int) (upgrades.getFishingMaxWaitTicks() / fishingSpeedBonus);
 
         fishHook.setWaitTime(minWait, maxWait);
+
+        taskScheduler.schedule(new LavaFishingDetectionTask(INSTANCE, event));
     }
 }
