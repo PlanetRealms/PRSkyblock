@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.event;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.event.MLPPlayerEvent;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.event.Cancellable;
@@ -13,12 +12,17 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 @Setter
-public class PlayerStartFishingEvent extends MLPPlayerEvent implements Cancellable {
+public class PlayerThrowFishingHookEvent extends FishingEvent implements Cancellable {
     private final @NotNull PlayerFishEvent bukkitEvent;
     private boolean cancelled = false;
 
-    public PlayerStartFishingEvent(@NotNull MLPPlayer player, @NotNull PlayerFishEvent bukkitEvent) {
-        super(player);
+    public PlayerThrowFishingHookEvent(@NotNull MLPPlayer player, @NotNull PlayerFishEvent bukkitEvent) {
+        super(
+                player,
+                bukkitEvent.getHook(),
+                bukkitEvent.getHand(),
+                bukkitEvent.getPlayer().getInventory().getItem(bukkitEvent.getHand() == org.bukkit.inventory.EquipmentSlot.HAND ? 0 : 1)
+        );
         this.bukkitEvent = bukkitEvent;
     }
 }
