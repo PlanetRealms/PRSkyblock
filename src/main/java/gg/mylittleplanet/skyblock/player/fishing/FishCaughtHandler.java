@@ -2,15 +2,19 @@ package gg.mylittleplanet.skyblock.player.fishing;
 
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.loot.event.FishingLootDropEvent;
 import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.nms.NMSFishing;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import lombok.experimental.UtilityClass;
 import org.bukkit.enchantments.Enchantment;
@@ -97,6 +101,11 @@ public class FishCaughtHandler {
                         item.setVelocity(originalDrop.getVelocity())
                 );
             }
+
+
+            final var gridingContext = new GrindingActionAbilityExecutionContext(PlanetSkillType.FISHING, new PlayerActionContext(mlpPlayer));
+            final var gridingExecution = new PetAbilityExecution(gridingContext, petInstance);
+            PetAbilities.REGISTRY.GRINDING_ACTION.handle(gridingExecution);
         }
 
         if (bonus != null)
