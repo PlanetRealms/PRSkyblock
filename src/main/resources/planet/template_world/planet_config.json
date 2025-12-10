@@ -64,6 +64,21 @@
       }
     }
   },
+  "levelConfig": {
+    "levels": {
+      "1": [
+        "COBBLESTONE",
+        "STONE"
+      ],
+      "2": [
+        "IRON_INGOT",
+        "IRON_ORE"
+      ]
+    },
+    "lockedLore": [
+      "<red>This item is locked until level <level>!"
+    ]
+  },
   "crops": {
     "WHEAT": {
       "growthChance": 50,

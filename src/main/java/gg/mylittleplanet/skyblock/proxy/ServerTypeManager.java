@@ -13,6 +13,12 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class ServerTypeManager extends DataMapManager<UUID, CompletableFuture<String>> {
 
+    /**
+     * Request a server for the player to be redirected to.
+     * @param playerId Player ID
+     * @param serverType Server type
+     * @return A CompletableFuture holding the server name they should be transferred to.
+     */
     public @NotNull CompletableFuture<@Nullable String> requestServer(@NotNull UUID playerId, @NotNull RemoteServerType serverType) {
         final ProxyPlayerRedirectEvent event = new ProxyPlayerRedirectEvent(playerId, serverType, false);
         INSTANCE.getProxyEventBus().post(event);
@@ -22,6 +28,11 @@ public class ServerTypeManager extends DataMapManager<UUID, CompletableFuture<St
         return future;
     }
 
+    /**
+     * Used for completing the future, when the server string is received.
+     * @param server Server response
+     * @implNote Internal use only!
+     */
     public void onResponse(@NotNull UUID playerId, @Nullable String server) {
         final CompletableFuture<String> future = this.getAndRemove(playerId);
         if (future == null) return;

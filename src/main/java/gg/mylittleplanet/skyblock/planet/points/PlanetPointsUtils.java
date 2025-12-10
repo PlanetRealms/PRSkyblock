@@ -35,6 +35,12 @@ public class PlanetPointsUtils {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
+    /**
+     * Adds points to a planet. This method can be used for both local and remote planets.
+     * @param planetId Planet ID to add points to
+     * @param sourceType Source type
+     * @param context Context to use
+     */
     public static void addPoints(@NotNull UUID planetId,
                                  @NotNull PlanetPointsSourceType sourceType,
                                  @NotNull PlanetPointsContext context) {

@@ -29,10 +29,20 @@ public class PlanetOreGeneratorInstance {
         this.timeRemaining = planetOreGenerator.getTimeRemaining();
     }
 
+    /**
+     * Create a new instance of an ore generator.
+     * @param planetInstance Planet instance
+     * @param planetOreGenerator Ore generator data
+     * @return Ore generator instance
+     */
     public static @NotNull PlanetOreGeneratorInstance newInstance(@NotNull PlanetInstance planetInstance, @NotNull PlanetOreGenerator planetOreGenerator) {
         return new PlanetOreGeneratorInstance(planetInstance, planetOreGenerator);
     }
 
+    /**
+     * Updates the state of this generator.
+     * If the timer hits 0, it'll reset the block.
+     */
     public void update() {
         if (this.timeRemaining == 0) return;
 
@@ -41,6 +51,11 @@ public class PlanetOreGeneratorInstance {
             this.location.getBlock().setType(this.planetOreGeneratorType.material());
     }
 
+    /**
+     * Break the block of this generator.
+     * It'll change the material to a cooldown one, and drop its specified material, unless it's already on cooldown.
+     * @param player Player who broke it.
+     */
     public void breakBlock(@NotNull MLPPlayer player) {
         if (this.timeRemaining != 0) return;
 
@@ -56,11 +71,18 @@ public class PlanetOreGeneratorInstance {
         );
     }
 
+    /**
+     * Save the data of this generator and remove the instance from the planet instance.
+     * Please note that this does not remove it from the planet data, use #remove for that.
+     */
     public void save() {
         this.planetOreGenerator.setTimeRemaining(this.timeRemaining);
         this.planetInstance.getActiveOreGenerators().remove(this);
     }
 
+    /**
+     * Remove this generator from the planet data.
+     */
     public void remove() {
         this.save();
         this.planetInstance.getPlanetData().getOreGenerators().remove(this.planetOreGenerator);

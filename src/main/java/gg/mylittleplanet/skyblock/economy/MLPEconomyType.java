@@ -26,10 +26,20 @@ public enum MLPEconomyType {
     EXP,
     STARS;
 
+    /**
+     * Format the balance of a player's economy value.
+     * @param uuid Player ID
+     * @return Formatted string
+     */
     public @NotNull String getBalanceFormatted(@NotNull UUID uuid) {
         return INSTANCE.getCompactNumberFormat().format(this.getBalance(uuid));
     }
 
+    /**
+     * Get the balance from an economy type.
+     * @param uuid Player ID
+     * @return Balance of the player, -1 if not found
+     */
     public long getBalance(@NotNull UUID uuid) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         if (playerManager.getPlayerNameById(uuid) == null)
@@ -42,7 +52,13 @@ public enum MLPEconomyType {
         return -1;
     }
 
-
+    /**
+     * Set the balance of a player.
+     * @param uuid Player ID
+     * @param context Economy context - this can be extended to add more information about a transaction.
+     * @param value Value to set it to
+     * @return Whether it was successful or not
+     */
     public boolean setBalance(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         if (playerManager.getPlayerNameById(uuid) == null)
@@ -75,6 +91,13 @@ public enum MLPEconomyType {
         return true;
     }
 
+    /**
+     * Withdraw an amount from a player.
+     * @param uuid Player ID
+     * @param context Economy context - this can be extended to add more information about a transaction.
+     * @param value Value to withdraw
+     * @return Whether it was successful or not
+     */
     public boolean withdraw(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final long balance = this.getBalance(uuid);
         if (balance < 0 || value > balance) return false;
@@ -90,6 +113,13 @@ public enum MLPEconomyType {
         return this.setBalance(uuid, context, newBalance);
     }
 
+    /**
+     * Deposit an amount into a player's account.
+     * @param uuid Player ID
+     * @param context Economy context - this can be extended to add more information about a transaction.
+     * @param value Value to deposit
+     * @return Whether it was successful or not
+     */
     public boolean deposit(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final long balance = this.getBalance(uuid);
         if (balance < 0) return false;

@@ -18,6 +18,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
@@ -80,7 +81,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
 
     @Override
     protected void fill() {
-        final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(player, this.getPlanetData());
+        final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
         int index = 0;
         for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).entrySet()) {
@@ -122,7 +123,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                         Stream.of(Placeholder.parsed("index", (index + 1) + "")),
                                         Arrays.stream(
                                                 RequirementUtils.parseRequirementPlaceholders(
-                                                        upgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                                        upgrade.requirements().stream().map(r -> (Requirement) r.requirement()).toList(),
                                                         context
                                                 ).toArray(TagResolver[]::new)
                                         )
@@ -138,7 +139,14 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         final Player clicker = ((Player) event.getWhoClicked());
                         clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                        if (handleFailedRequirements(player, upgrade.requirements(), this.getPlanetData())) return;
+                        if (handleFailedRequirements(
+                                player,
+                                upgrade.requirements()
+                                        .stream()
+                                        .map(PlanetLevelRequirement::requirement)
+                                        .toList(),
+                                this.getPlanetData()
+                        )) return;
 
                         this.handleUpgradeAsync(PlanetUpgrade.LEVEL);
                     }));

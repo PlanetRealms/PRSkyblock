@@ -10,5 +10,9 @@ public abstract class PlanetPointsContext {
     private final double points;
     private final int count;
 
+    /**
+     * Gets the source type of this context. Used for the adapter.
+     * @return Source type
+     */
     public abstract @NotNull PlanetPointsSourceType getSourceType();
 }

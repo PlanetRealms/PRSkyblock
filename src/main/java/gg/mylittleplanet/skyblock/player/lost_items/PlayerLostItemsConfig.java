@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.lost_items;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigItemBuilderConfigProperty;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
@@ -8,14 +7,16 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import java.io.File;
 import java.util.List;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 /**
- * Configuration for chat.
- * This configuration file contains settings that apply to the chat system.
+ * Configuration for lost items.
+ * This configuration file contains settings that apply to the lost items system.
  */
 public class PlayerLostItemsConfig extends ConfigPropertyClass {
 
     public PlayerLostItemsConfig() {
-        super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
+        super(INSTANCE, INSTANCE.getFileLoader().loadSingleFile(new File(INSTANCE.getDataFolder(), "player/player_lost_items.yml")));
     }
 
     public static final ConfigProperty<Integer> ITEM_EXPIRY_MILLIS = new ConfigProperty<>("item-expiry-millis");

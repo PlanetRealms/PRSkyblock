@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.block;
 
+import gg.mylittleplanet.skyblock.ability.impl.block_convert.BlockConvertAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
@@ -64,7 +65,7 @@ public class BlockBreakHandler {
 
         final boolean dropItems = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
 
-        boolean smelted;
+        boolean modifiedDrops;
 
         final List<ItemStack> customDrops = new ArrayList<>();
 
@@ -132,24 +133,38 @@ public class BlockBreakHandler {
                     drops.addAll(loopDrops);
                 }
 
-                final var smeltContext = new SmeltAbilityExecutionContext(
-                        SmeltAbility.DropType.BLOCK,
+                final var convertContext = new BlockConvertAbilityExecutionContext(
                         drops,
                         new ArrayList<>()
                 );
-                final var smeltExecution = new PetAbilityExecution(smeltContext, petInstance);
+                final var convertExecution = new PetAbilityExecution(convertContext, petInstance);
 
-                // check if was executed
-                if (!REGISTRY.SMELT.handle(smeltExecution).isEmpty()) {
-                    final var newDrops = smeltContext.getProcessedDrops();
+                // check if it was executed
+                if (!REGISTRY.BLOCK_CONVERT.handle(convertExecution).isEmpty()) {
+                    final var newDrops = convertContext.getProcessedDrops();
 
                     customDrops.addAll(newDrops);
-                    smelted = true;
+                    modifiedDrops = true;
                 } else {
-                    smelted = false;
+                    final var smeltContext = new SmeltAbilityExecutionContext(
+                            SmeltAbility.DropType.BLOCK,
+                            drops,
+                            new ArrayList<>()
+                    );
+                    final var smeltExecution = new PetAbilityExecution(smeltContext, petInstance);
+
+                    // check if was executed
+                    if (!REGISTRY.SMELT.handle(smeltExecution).isEmpty()) {
+                        final var newDrops = smeltContext.getProcessedDrops();
+
+                        customDrops.addAll(newDrops);
+                        modifiedDrops = true;
+                    } else {
+                        modifiedDrops = false;
+                    }
                 }
             } else {
-                smelted = false;
+                modifiedDrops = false;
             }
 
             if (!block.hasMetadata("blockbreakevent-ignore")) {
@@ -218,7 +233,7 @@ public class BlockBreakHandler {
                         mlpPlayer,
                         DropToInvAbility.Type.BLOCK,
                         block.getLocation(),
-                        smelted
+                        modifiedDrops
                                 ? customDrops
                                 : drops
                 );

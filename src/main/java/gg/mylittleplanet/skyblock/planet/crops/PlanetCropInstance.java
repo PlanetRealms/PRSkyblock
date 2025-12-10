@@ -37,7 +37,12 @@ public abstract class PlanetCropInstance {
         };
     }
 
+    /**
+     * Initialize this crop instance.
+     * This is called before the instance is actually added to the planet crop map.
+     */
     public abstract void initialize();
+
     /**
      * Handles the breaking of a block that is part of this crop.
      *
@@ -45,21 +50,58 @@ public abstract class PlanetCropInstance {
      * @return A list of blocks that were affected by the break action.
      */
     public abstract @NotNull List<@NotNull Block> onBreak(@NotNull Block block);
+
+    /**
+     * Attempts to grow this crop instance.
+     */
     public abstract void grow();
+
+    /**
+     * Checks whether this crop can grow.
+     * @return True if it can grow, false otherwise
+     */
     public abstract boolean canGrow();
+
+    /**
+     * Gets the crop data from config.
+     * @return Crop data
+     */
     public abstract @NotNull CropData getCropData();
+
+    /**
+     * Checks whether this crop is still valid, eg, not destroyed.
+     * @return True if the crop is valid, false otherwise
+     */
     public abstract boolean isValid();
+
+    /**
+     * Checks if the block is part of this crop.
+     * @param block Block to check
+     * @return True if it's part of the crop, false otherwise.
+     */
     public abstract boolean isPartOf(@NotNull Block block);
 
+    /**
+     * Save and remove this crop instance from the planet instance.
+     * Please note that this does not remove it from the planet data, use #remove for that.
+     */
     public void save() {
         this.planetInstance.getActiveCrops().remove(this);
     }
 
+    /**
+     * Remove this crop from the planet data.
+     */
     public void remove() {
         this.save();
         this.planetInstance.getPlanetData().getCrops().remove(this.planetCrop);
     }
 
+    /**
+     * Checks if this block is the base block for this crop.
+     * @param block Block to check
+     * @return True if it's the base block, false otherwise.
+     */
     public boolean isBaseBlock(@NotNull Block block) {
         return this.baseBlock.equals(block);
     }

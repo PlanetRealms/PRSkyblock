@@ -46,6 +46,10 @@ public class MomentumData {
         this.checkBooster();
     }
 
+    /**
+     * Checks if the player currently has a momentum booster.
+     * @return True if the player has a booster, false otherwise
+     */
     public boolean hasBooster() {
         return this.momentumBooster != null;
     }
@@ -76,13 +80,16 @@ public class MomentumData {
         final long timeToAdd = (long) ((currentTimestamp - this.lastTick) * multiplier);
 
         this.setStreakTime(this.getStreakTime() + timeToAdd);
-        System.out.println(this.getStreakTime() + " STREAK TIME WITH MULTIPLIER " + multiplier);
         this.setLastTimestamp(currentTimestamp);
         this.checkBooster();
 
         this.lastTick = currentTimestamp;
     }
 
+    /**
+     * Reset the momentum data, ending the streak if one is in progress.
+     * Also gives the player a momentum bag if appropriate.
+     */
     public void resetMomentumData() {
         final long timestamp = System.currentTimeMillis();
         final long streakTime = this.streakTime / 1000L;
@@ -115,7 +122,7 @@ public class MomentumData {
         this.setMomentumBooster(null);
     }
 
-    public void setMomentumBooster(@Nullable MomentumBooster momentumBooster) {
+    private void setMomentumBooster(@Nullable MomentumBooster momentumBooster) {
         this.momentumBooster = momentumBooster;
         if (this.momentumBooster == null) {
             this.momentumBossBar.setVisible(false);
@@ -126,6 +133,10 @@ public class MomentumData {
         this.momentumBossBar.setVisible(true);
     }
 
+    /**
+     * Get the current streak, in total.
+     * @return Total of the current streak.
+     */
     @Transient
     public int getCurrentStreak() {
         return this.streakInfo.values().stream()
@@ -133,6 +144,10 @@ public class MomentumData {
                 .sum();
     }
 
+    /**
+     * Check if this momentum data is expired.
+     * @return True if expired, false otherwise
+     */
     @Transient
     public boolean isExpired() {
         final long timeout = this.momentumBooster == null ?

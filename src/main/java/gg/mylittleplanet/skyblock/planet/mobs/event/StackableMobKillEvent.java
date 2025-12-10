@@ -10,6 +10,9 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Called when a stacked mob is killed.
+ */
 @Getter
 @Setter
 public class StackableMobKillEvent extends Event implements Cancellable {

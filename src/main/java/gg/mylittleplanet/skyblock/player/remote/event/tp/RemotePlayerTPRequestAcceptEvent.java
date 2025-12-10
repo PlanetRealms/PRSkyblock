@@ -7,6 +7,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * Event called when a teleport request is accepted.
+ */
 @Getter
 public class RemotePlayerTPRequestAcceptEvent extends RemotePlayerEvent {
     private final @NotNull TPRequest request;
@@ -19,5 +22,4 @@ public class RemotePlayerTPRequestAcceptEvent extends RemotePlayerEvent {
         this.request = request;
         this.targetServer = targetServer;
     }
-
 }

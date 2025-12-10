@@ -44,6 +44,12 @@ public class BoosterManager extends MongoDataManager<Booster> {
         );
     }
 
+    /**
+     * Adds a booster to a player.
+     * @param targetId Player ID to add to
+     * @param booster Booster to add
+     * @implNote This is safe to call from main thread, player data is obtained asynchronously.
+     */
     public void addBooster(@NotNull UUID targetId, @NotNull Booster booster) {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
@@ -54,7 +60,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             return;
         }
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final MLPPlayer player = this.playerManager.get(targetId, false);
             if (player == null) return;
 
@@ -65,12 +71,22 @@ public class BoosterManager extends MongoDataManager<Booster> {
     }
 
 
+    /**
+     * Adds a global booster and notifies remote servers.
+     * @param booster Booster to add
+     */
     public void addGlobalBooster(@NotNull Booster booster) {
         this.add(booster);
 
         INSTANCE.getRemoteEventBus().post(new RemoteBoosterAddEvent(RemoteBoosterTarget.GLOBAL, null, booster));
     }
 
+    /**
+     * Adds a planet booster.
+     * @param targetId Target planet ID
+     * @param booster Booster to add
+     * @implNote This entire method is run asynchronously.
+     */
     public void addPlanetBooster(@NotNull UUID targetId, @NotNull Booster booster) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
@@ -92,6 +108,12 @@ public class BoosterManager extends MongoDataManager<Booster> {
         }));
     }
 
+    /**
+     * Remove a planet booster.
+     * @param targetId Target planet ID
+     * @param boosterId Booster to remove
+     * @implNote This entire method is run asynchronously.
+     */
     public void removePlanetBooster(@NotNull UUID targetId, @NotNull UUID boosterId) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
@@ -113,6 +135,12 @@ public class BoosterManager extends MongoDataManager<Booster> {
         }));
     }
 
+    /**
+     * Remove a player booster.
+     * @param targetId Target planet ID
+     * @param boosterId Booster to remove
+     * @implNote This entire method is run asynchronously.
+     */
     public void removePlayerBooster(@NotNull UUID targetId, @NotNull UUID boosterId) {
         final String targetServer = this.playerManager.getServerByPlayerId(targetId);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
@@ -133,6 +161,12 @@ public class BoosterManager extends MongoDataManager<Booster> {
         }));
     }
 
+    /**
+     * Gets the planet boosters.
+     * @param targetId Target planet ID
+     * @param callback Callback for the set of boosters
+     * @implNote This entire method is run asynchronously.
+     */
     public void getPlanetBoosters(@NotNull UUID targetId, @NotNull Consumer<@NotNull Set<@NotNull Booster>> callback) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
@@ -144,11 +178,22 @@ public class BoosterManager extends MongoDataManager<Booster> {
         }));
     }
 
+    /**
+     * Get the current global booster.
+     * @param type Type of booster
+     * @return booster multiplier
+     */
     public float getGlobalBooster(@NotNull BoosterType type) {
         this.removeExpiredGlobalBoosters();
         return this.getMultiplier(type, this.getSet());
     }
 
+    /**
+     * Gets the multiplier for a custom collection of boosters.
+     * @param boosterType Booster type
+     * @param boosters Collection of boosters
+     * @return booster multiplier
+     */
     public float getMultiplier(@NotNull BoosterType boosterType, @NotNull Collection<@NotNull Booster> boosters) {
         return (float) boosters.stream()
                 .filter(booster -> booster.getType() == boosterType)
@@ -156,6 +201,12 @@ public class BoosterManager extends MongoDataManager<Booster> {
                 .sum();
     }
 
+    /**
+     * Gets the multiplier for a planet.
+     * @param playerId Player ID, must have a planet
+     * @param boosterType Booster type
+     * @return Planet multiplier
+     */
     public float getPlanetBooster(@NotNull UUID playerId, @NotNull BoosterType boosterType) {
         final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
         final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
@@ -164,6 +215,12 @@ public class BoosterManager extends MongoDataManager<Booster> {
         return this.getMultiplier(boosterType, boosters);
     }
 
+    /**
+     * Remove expired boosters from a collection.
+     * This is usually an internal method.
+     * @param boosters Booster collection
+     * @return True if the collection changed
+     */
     public boolean removeExpiredBoosters(@NotNull Collection<@NotNull Booster> boosters) {
         final long currentTime = System.currentTimeMillis();
         final Set<Booster> removal = boosters.stream()
@@ -172,6 +229,9 @@ public class BoosterManager extends MongoDataManager<Booster> {
         return boosters.removeAll(removal);
     }
 
+    /**
+     * Remove expired global boosters, and saves them if they change.
+     */
     public void removeExpiredGlobalBoosters() {
         if (this.removeExpiredBoosters(this.getSet()))
             this.saveAction();
@@ -185,6 +245,10 @@ public class BoosterManager extends MongoDataManager<Booster> {
         return result;
     }
 
+    /**
+     * Remove a booster from cache.
+     * @param uniqueId Booster ID
+     */
     public void removeFromCache(@NotNull UUID uniqueId) {
         this.getSet().stream()
                 .filter(booster -> booster.getUuid().equals(uniqueId))

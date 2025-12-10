@@ -31,6 +31,10 @@ public record MeteorType(@NotNull String type,
                          @NotNull String spawnMessage,
                          @NotNull Map<@NotNull Material, @NotNull RandomBlockData> blocks) {
 
+    /**
+     * Get a random collection of the blocks.
+     * @return RandomCollection of blocks
+     */
     public @NotNull RandomCollection<@NotNull Material> randomBlocks() {
         final RandomCollection<Material> randomBlocks = new RandomCollection<>();
         for (Map.Entry<Material, RandomBlockData> entry : this.blocks.entrySet())
@@ -39,6 +43,11 @@ public record MeteorType(@NotNull String type,
         return randomBlocks;
     }
 
+    /**
+     * Spawn a falling meteor.
+     * @param origin Location where it should spawn
+     * @implNote Always called in main thread.
+     */
     public void spawnMeteorite(@NotNull Location origin) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Vector vector = this.getRandomVector();

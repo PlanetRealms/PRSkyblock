@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.item;
 
 import gg.mylittleplanet.skyblock.item.worth.FakeItemWorthApplier;
+import gg.mylittleplanet.skyblock.planet.config.level.FakeItemRequirementApplier;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.enchantment.bonus.FakeItemEnchantmentBonusApplier;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityApplier;
@@ -20,6 +21,7 @@ public class FakeItemStackHandler {
 
     static {
         registerItemApplier("worth", new FakeItemWorthApplier());
+        registerItemApplier("level", new FakeItemRequirementApplier());
         registerMetaApplier("pet_ability", new FakeItemEnchantmentBonusApplier(
                 PetAbilityApplier.Source.PET,
                 PetConfig.Pet.AffectedItemBonusLore.HEADER,

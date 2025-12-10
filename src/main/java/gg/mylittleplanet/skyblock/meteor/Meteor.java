@@ -31,7 +31,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 @Setter
 public class Meteor {
-
     private final @NotNull UUID meteorId;
     private final @NotNull World world;
     private final @NotNull MeteorType meteorType;
@@ -40,10 +39,17 @@ public class Meteor {
     private int secondsLeft;
     private int luckyBlocksLeft;
 
+    /**
+     * Ticks the timer for the meteor.
+     */
     public void tick() {
         this.secondsLeft--;
     }
 
+    /**
+     * Rolls back the damage done by the meteor.
+     * @implNote Due to Bukkit API restrictions, this is always fired on main thread.
+     */
     public void rollback() {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             for (MeteorBlockData data : this.blockData) {
@@ -61,6 +67,12 @@ public class Meteor {
         }));
     }
 
+    /**
+     * Create a meteor object, when it lands.
+     * @param center Where meteor should spawn
+     * @param meteorType Meteor type
+     * @return Meteor instance, with data about the crashed meteor.
+     */
     public static @NotNull Meteor createMeteor(@NotNull Location center, @NotNull MeteorType meteorType) {
         final UUID uuid = INSTANCE.getMeteorManager().getUnusedRandomId();
 

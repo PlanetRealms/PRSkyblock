@@ -41,6 +41,13 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
         )));
     }
 
+    /**
+     * Run an action for a certain context.
+     * There's one built-in placeholder: <random:0-100>, and you can replace the numbers.
+     * @param actionContext Context to use
+     * @param actions List of actions to execute
+     * @param runTimePlaceholders Runtime placeholders - this map can be modified by an action as well
+     */
     @SuppressWarnings("unchecked")
     public <T extends ActionContext> void runAction(@NotNull T actionContext,
                                                     @NotNull List<@NotNull String> actions,
@@ -92,7 +99,7 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
 
     // this could also be replaced by a PAPI extension, but then we would need to handle PAPI in all actions...
     private String parseRandomPlaceholders(String arg) {
-        String[] availableSplits = StringUtils.substringsBetween(arg, "<random:", ">");
+        final String[] availableSplits = StringUtils.substringsBetween(arg, "<random:", ">");
         if (availableSplits != null) {
             for (String random : availableSplits) {
                 final String[] split = random.split("-");

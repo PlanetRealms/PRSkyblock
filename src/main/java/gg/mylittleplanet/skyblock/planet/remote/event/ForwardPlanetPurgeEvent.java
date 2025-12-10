@@ -7,6 +7,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * This event is used to forward a planet purge to the server that holds the data.
+ */
 @Getter
 @RequiredArgsConstructor
 public class ForwardPlanetPurgeEvent extends RemoteEvent {

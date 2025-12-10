@@ -7,6 +7,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+/**
+ * This event is fired as a response to the origin server that sent a ForwardPlanetLoadEvent.
+ */
 @Getter
 public class ForwardPlanetLoadResponseEvent extends RemotePlanetEvent {
     private final @Nullable RemotePlanetData planetData;

@@ -18,6 +18,14 @@ import java.util.Collection;
 @UtilityClass
 public class MobStackerManager {
 
+    /**
+     * Spawn a stacked mob.
+     * @param entityType Entity type
+     * @param nearbyEntities Nearby entities, used for merging.
+     * @param location Location to spawn this mob
+     * @param stack Amount of stacked entities
+     * @implNote This does not guarantee a mob spawn! If there's nearby entities in the supplied collection, it'll try to merge instead.
+     */
     public static void spawnStackedMob(@NotNull EntityType entityType,
                                        @NotNull Collection<@NotNull LivingEntity> nearbyEntities,
                                        @NotNull Location location,
@@ -42,6 +50,11 @@ public class MobStackerManager {
         setStackedMobs(nearby, currentStack);
     }
 
+    /**
+     * Set the amount of stacked mobs in an entity. If stack is less than or equal to 1, it'll remove the PDC data and custom name.
+     * @param entity Entity to set stacked mobs for
+     * @param stack Amount of stacked mobs
+     */
     public static void setStackedMobs(@NotNull Entity entity, int stack) {
         if (stack <= 1) {
             MobStackerPDC.INSTANCE.remove(entity);
@@ -61,6 +74,11 @@ public class MobStackerManager {
         );
     }
 
+    /**
+     * Get the amount of stacked mobs.
+     * @param entity Entity to check
+     * @return Stacked entities, or 1 if there's none.
+     */
     public static int getStackedMobs(@NotNull LivingEntity entity) {
         final IPDCKey key = MobStackerPDC.INSTANCE;
         if (!key.has(entity)) return 1;

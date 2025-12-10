@@ -78,6 +78,11 @@ public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, Pl
         return Math.min(1, (float) (amount - levelAmount) / (nextLevelAmount - levelAmount));
     }
 
+    /**
+     * Generate a progress bar based on the progress.
+     * @param amount Progress of the skill
+     * @return Progress bar string
+     */
     public @NotNull String getProgressBar(int amount) {
         final double percentage = this.getProgress(amount);
         final int progressBarLength = 30;

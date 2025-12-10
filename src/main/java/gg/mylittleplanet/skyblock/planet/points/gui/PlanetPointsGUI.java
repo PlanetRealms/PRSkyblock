@@ -67,6 +67,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         this.addResolver(Placeholder.parsed("price", purchaseConfig.planetPointPrice() + ""));
 
         this.initialize();
+        this.runUpdateTask();
     }
 
     @Override
@@ -177,8 +178,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
         this.addPane(this.pane);
     }
 
-    @Override
-    protected void scheduleTasks() {
+    private void runUpdateTask() {
         this.taskScheduler.schedule(Tasks.timer(INSTANCE, 0L, 20L, ctx -> {
             if (this.getViewerCount() == 0) {
                 ctx.cancel();

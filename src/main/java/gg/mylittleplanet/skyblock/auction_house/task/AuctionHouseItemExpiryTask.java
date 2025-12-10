@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.auction_house.task;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingExpireEvent;
@@ -21,11 +20,10 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class AuctionHouseItemExpiryTask extends AbstractTask {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public AuctionHouseItemExpiryTask() {
-        super(MLPSkyblock.INSTANCE);
+        super(INSTANCE);
     }
 
     @Override
@@ -39,7 +37,7 @@ public class AuctionHouseItemExpiryTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        final AuctionHouseManager auctionHouseManager = MLPSkyblock.INSTANCE.getAuctionHouseManager();
+        final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
         auctionHouseManager.getValues().stream()
                 .filter(AuctionHouseItem::isExpired)
                 .forEach(item -> auctionHouseManager.removeItemAsync(item, success -> {

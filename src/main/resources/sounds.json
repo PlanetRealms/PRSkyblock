@@ -1183,5 +1183,10 @@
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,
     "pitch": 1.0
+  },
+  "planet-level-threshold-reached": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
   }
 }

@@ -18,21 +18,65 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public abstract class AbstractLeaderboard {
     private final @NotNull List<@NotNull LeaderboardEntry> entries = new ArrayList<>();
 
+    /**
+     * Get the leaderboard name. This must be unique.
+     * @return Leaderboard name
+     */
     public abstract @NotNull String getLeaderboardName();
+
+    /**
+     * Loads leaderboard entries into memory.
+     * Use the addEntry method to add entries into the leaderboard.
+     * Sorting is not necessary, it'll be done after the entries are loaded.
+     */
     public abstract void loadAction();
+
+    /**
+     * Get an entry for a player.
+     * @param player Player to get entry for
+     * @return Leaderboard entry. Can be null if not found.
+     */
     public abstract @Nullable LeaderboardEntry getEntry(@NotNull Player player);
+
+    /**
+     * Gets the hologram header components.
+     * @return Hologram header components
+     */
     public abstract @NotNull List<@NotNull Component> getHologramHeader();
+
+    /**
+     * Gets a hologram entry string.
+     * @param entry Entry data
+     * @param place Leaderboard place
+     * @return Hologram entry string
+     */
     public abstract @NotNull String getHologramEntry(@NotNull LeaderboardEntry entry, int place);
+
+    /**
+     * Gets a hologram when no entry is present.
+     * @param place Leaderboard place
+     * @return Hologram string
+     */
     public abstract @NotNull String getNoHologramEntry(int place);
 
+    /**
+     * Adds an entry to the leaderboard, at the last place.
+     * @param entry Leaderboard entry.
+     */
     public void addEntry(@NotNull LeaderboardEntry entry) {
         this.entries.addLast(entry);
     }
 
+    /**
+     * Sort the entries.
+     */
     public void sort() {
         this.entries.sort(Collections.reverseOrder(Comparator.comparingDouble(LeaderboardEntry::getValue)));
     }
 
+    /**
+     * Reload the leaderboard data.
+     */
     public void reload() {
         this.entries.clear();
         this.loadAction();

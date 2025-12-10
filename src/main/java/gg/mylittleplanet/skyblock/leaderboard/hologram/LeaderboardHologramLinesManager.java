@@ -15,6 +15,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class LeaderboardHologramLinesManager extends DataMapManager<String, List<String>> {
 
+    /**
+     * Refresh all hologram lines.
+     */
     public void refresh() {
         final Map<String, List<String>> lines = new HashMap<>();
         for (AbstractLeaderboard leaderboard : INSTANCE.getLeaderboardManager().getLeaderboards()) {

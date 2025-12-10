@@ -7,7 +7,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-
+/**
+ * Called when a teleport request is denied.
+ */
 @Getter
 public class RemotePlayerTPRequestDeniedEvent extends RemotePlayerEvent {
     private final @NotNull TPRequest request;

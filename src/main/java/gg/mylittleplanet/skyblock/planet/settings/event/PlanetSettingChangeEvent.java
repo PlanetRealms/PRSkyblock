@@ -6,6 +6,9 @@ import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Called when a planet setting is changed. Local event.
+ */
 @Getter
 public class PlanetSettingChangeEvent extends PlanetEvent {
     private final @NotNull PlanetSettingImpl settingImpl;

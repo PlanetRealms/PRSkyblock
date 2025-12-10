@@ -30,6 +30,9 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
         );
     }
 
+    /**
+     * Reloads all holograms from config.
+     */
     public void reload() {
         Set.copyOf(this.pool.getHolograms()).forEach(hologram -> hologram.hide(this.pool));
         this.pool.getHolograms().clear();
@@ -38,6 +41,9 @@ public class LeaderboardHologramManager extends SavingDataMapManager<Leaderboard
         this.loadAction(false);
     }
 
+    /**
+     * Updates all loaded holograms.
+     */
     public void updateHolograms() {
         this.linesManager.refresh();
         this.pool.getHolograms().forEach(LeaderboardHologram::update);

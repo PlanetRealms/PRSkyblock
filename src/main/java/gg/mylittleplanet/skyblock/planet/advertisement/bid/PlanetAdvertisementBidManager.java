@@ -15,7 +15,6 @@ import java.util.*;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetAdvertisementBidManager extends MongoSingleDataManager<PlanetAdvertisementBidData> {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetAdvertisementManager advertisementManager = INSTANCE.getPlanetAdvertisementManager();
 
@@ -26,6 +25,10 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         );
     }
 
+    /**
+     * Get the current top bid.
+     * @return Top bid or -1 if bids are closed.
+     */
     public long getTopBid() {
         final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return -1L;
@@ -38,6 +41,10 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
                 .orElse(0);
     }
 
+    /**
+     * Get the remaining time for bidding.
+     * @return Remaining time or -1 if bids are closed.
+     */
     public long getRemainingTime() {
         final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return -1L;
@@ -45,12 +52,21 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         return data.getEndTimestamp() - System.currentTimeMillis();
     }
 
+    /**
+     * Get if bids are active.
+     * @return True if bids are active, false otherwise
+     */
     public boolean isActive() {
         return this.getData() != null;
     }
 
+    /**
+     * Place a bid on behalf of a planet.
+     * @param planetId Planet ID to place a bid for
+     * @param bid Bid amount
+     * @implNote This is ALWAYS done in sync, to avoid concurrency issues.
+     */
     public void placeBid(@NotNull UUID planetId, long bid) {
-        // This is ALWAYS done in sync, to avoid concurrency issues.
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final PlanetAdvertisementBidData data = this.getData();
             if (data == null) return;
@@ -60,6 +76,11 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         }));
     }
 
+    /**
+     * Get the current bid for a planet.
+     * @param planetId Planet ID
+     * @return Current bid, -1 if bids are closed.
+     */
     public long getCurrentBid(@NotNull UUID planetId) {
         final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return -1L;
@@ -67,14 +88,21 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         return data.getBids().getOrDefault(planetId, 0L);
     }
 
+    /**
+     * Tick the bid manager. If it hits 0, it'll try to restart.
+     */
     public void tick() {
-        PlanetAdvertisementBidData data = this.getData();
+        final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return;
 
         if (System.currentTimeMillis() >= data.getEndTimestamp())
             this.finishBids();
     }
 
+    /**
+     * Finish the bids. This is a race system, the first server that manages to get the deletion will
+     * handle the data reset. Which server gets the deletion is not guaranteed at all.
+     */
     public void finishBids() {
         final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return;
@@ -108,10 +136,14 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         });
     }
 
+    /**
+     * Loads the data. If it isn't created, it'll try to create a brand new one.
+     * @return True if the data was loaded successfully, false if it wasn't created and had to create it.
+     */
     @Override
     public boolean loadAction() {
         final boolean result = super.loadAction();
-        if (this.getData() != null) return result;
+        if (result) return true;
 
         final PlanetAdvertisementBidData newData = this.createNewData();
         this.createIfNotExists(newData).thenAccept(createResult -> {
@@ -122,7 +154,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
                ));
         });
 
-        return result;
+        return false;
     }
 
     private PlanetAdvertisementBidData createNewData() {

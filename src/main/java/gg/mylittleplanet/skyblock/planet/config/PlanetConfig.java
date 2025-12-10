@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.config;
 
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
+import gg.mylittleplanet.skyblock.planet.config.level.PlanetLevelConfig;
 import gg.mylittleplanet.skyblock.planet.crops.data.CropData;
 import gg.mylittleplanet.skyblock.planet.points.config.PlanetPointPurchaseConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesConfig;
@@ -19,6 +20,7 @@ public record PlanetConfig(
         @NotNull PlanetPointPurchaseConfig pointPurchases,
         @NotNull PlanetBinConfig bin,
         @NotNull PlanetUpgradesConfig upgrades,
-        @NotNull Map<@NotNull Material, @NotNull CropData> crops
+        @NotNull Map<@NotNull Material, @NotNull CropData> crops,
+        @NotNull PlanetLevelConfig levelConfig
 ) {
 }

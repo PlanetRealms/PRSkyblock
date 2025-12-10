@@ -31,6 +31,12 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
             INSTANCE.getRemoteEventBus().postToServer(remoteEvent, playerServer);
     }
 
+    /**
+     * Notify the remote server that an item was added to a trade instance.
+     * @param trade Trade instance
+     * @param itemStack Item to add
+     * @implNote Internal method!
+     */
     public void addItem(@NotNull PlayerTrade trade, @NotNull RemoteItemStack itemStack) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
@@ -38,6 +44,12 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         this.postEvent(event, info.playerServer());
     }
 
+    /**
+     * Notify the remote server that an item was removed from a trade instance.
+     * @param trade Trade instance
+     * @param itemStack Item to remove
+     * @implNote Internal method!
+     */
     public void removeItem(@NotNull PlayerTrade trade, @NotNull RemoteItemStack itemStack) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
@@ -45,6 +57,12 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         this.postEvent(event, info.playerServer());
     }
 
+    /**
+     * Notify the remote server that the money offer was changed.
+     * @param trade Trade instance
+     * @param moneyOffer New money offer
+     * @implNote Internal method!
+     */
     public void changeMoneyOffer(@NotNull PlayerTrade trade, long moneyOffer) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
@@ -52,6 +70,11 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         this.postEvent(event, info.playerServer());
     }
 
+    /**
+     * Notify the remote server that the trade was accepted.
+     * @param trade Trade instance
+     * @implNote Internal method!
+     */
     public void setAccepted(@NotNull PlayerTrade trade) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
@@ -59,6 +82,11 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         this.postEvent(event, info.playerServer());
     }
 
+    /**
+     * Notify the remote server that the trade was a success.
+     * @param trade Trade instance
+     * @implNote Internal method!
+     */
     public void tradeSuccess(@NotNull PlayerTrade trade) {
         final PlayerTradeInfo info = trade.getTargetInfo();
 
@@ -66,6 +94,11 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         this.postEvent(event, info.playerServer());
     }
 
+    /**
+     * Cancel the trade, and notify the remote server that it was cancelled.
+     * @param trade Trade instance
+     * @implNote Internal method!
+     */
     public void cancelTrade(@NotNull PlayerTrade trade) {
         this.remove(trade.getPlayer().getUniqueId());
         final PlayerTradeInfo info = trade.getTargetInfo();
@@ -74,6 +107,9 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         this.postEvent(event, info.playerServer());
     }
 
+    /**
+     * Shut down the trade manager, give items back to the players.
+     */
     public void shutdown() {
         this.getValues().forEach(trade ->
                 this.addTradeToLostItems(
@@ -85,6 +121,14 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         );
     }
 
+    /**
+     * Give the player items from a trade.
+     * @param player Player to give the items to
+     * @param items Items to give
+     * @param moneyOffer Money offer
+     * @param notify Whether to notify them of the trade
+     * @implNote Internal method!
+     */
     public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, long moneyOffer, boolean notify) {
         items.forEach(remoteItemStack -> {
             final ItemStack itemStack = remoteItemStack.itemStack();
@@ -108,6 +152,13 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
         });
     }
 
+    /**
+     * Add items from a trade to the lost items.
+     * Used for shutting down or when an inventory is full.
+     * @param player Player to give the items to
+     * @param items Items to give
+     * @implNote Internal method!
+     */
     public void addTradeToLostItems(@NotNull Player player, @NotNull Collection<@NotNull ItemStack> items) {
         final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         mlpPlayer.addLostItems(items);

@@ -79,6 +79,11 @@ public final class RemotePlanetData {
         );
     }
 
+    /**
+     * Get a set of member UUIDs.
+     * @param includeOwner Whether it should include the owner ID
+     * @return An unmodifiable set with the member UUIDs, and owner if requested
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
         if (includeOwner) {

@@ -28,6 +28,12 @@ public class TradeRequestManager {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
 
+    /**
+     * Add a request to the cache.
+     * @param target Target player ID
+     * @param tradeInfo Trade info
+     * @implNote Internal method!
+     */
     public void addRequest(@NotNull UUID target, @NotNull PlayerTradeInfo tradeInfo) {
         final Player player = Bukkit.getPlayer(target);
         if (player == null) return;
@@ -49,10 +55,22 @@ public class TradeRequestManager {
         ));
     }
 
+    /**
+     * Get trade info from a request.
+     * @param player Player to check
+     * @param uuid Target player ID
+     * @return Trade info, if it exists
+     */
     public @Nullable PlayerTradeInfo getRequest(@NotNull Player player, @NotNull UUID uuid) {
         return this.pendingRequests.get(player.getUniqueId(), uuid);
     }
 
+    /**
+     * Create a trade request.
+     * @param player Source player
+     * @param targetPlayerId Target player
+     * @return Whether it was successful in sending the request
+     */
     public boolean createTradeRequest(@NotNull Player player, @NotNull UUID targetPlayerId) {
         final RemotePlayerTradeRequestSendEvent event = new RemotePlayerTradeRequestSendEvent(
                 PlayerTradeInfo.of(player),
@@ -72,6 +90,11 @@ public class TradeRequestManager {
         return false;
     }
 
+    /**
+     * Accept a trade request.
+     * @param player Source player
+     * @param sourceInfo Trade info
+     */
     public void acceptTradeRequest(@NotNull Player player, @NotNull PlayerTradeInfo sourceInfo) {
         final PlayerTrade sourceTrade = new PlayerTrade(player, sourceInfo);
         this.tradeManager.add(player.getUniqueId(), sourceTrade);

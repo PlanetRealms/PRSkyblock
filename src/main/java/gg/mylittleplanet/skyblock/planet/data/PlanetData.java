@@ -108,32 +108,58 @@ public class PlanetData {
         this.crops = new HashSet<>();
     }
 
+    /**
+     * Sets the planet home location and updates it on remote servers.
+     * @param planetHomeLocation Location data
+     */
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {
         this.planetHomeLocation = planetHomeLocation;
         this.postRemoteChange();
     }
 
+    /**
+     * Sets the planet tag and updates it on remote servers.
+     * @param planetTag Planet tag, can be null
+     */
     public void setPlanetTag(@Nullable String planetTag) {
         this.planetTag = planetTag;
         this.postRemoteChange();
     }
 
+    /**
+     * Adds a booster to this planet and updates it on remote servers.
+     * @param booster Booster to add
+     */
     public void addBooster(@NotNull Booster booster) {
         this.boosters.add(booster);
         this.postRemoteChange();
     }
 
+    /**
+     * Removes a booster by ID. If modified, it'll update it on remote servers.
+     * @param boosterId Booster ID
+     */
     public void removeBooster(@NotNull UUID boosterId) {
         final boolean result = this.boosters.removeIf(booster -> booster.getUuid().equals(boosterId));
         if (result)
             this.postRemoteChange();
     }
 
+    /**
+     * Add points to this planet and updates it on remote servers.
+     * @param source Planet source type
+     * @param context Point context
+     */
     public <T extends PlanetPointsContext> void addPoints(@NotNull PlanetPointsSourceType source, @NotNull T context) {
         points.addPoints(this, source, context);
         this.postRemoteChange();
     }
 
+    /**
+     * Get a set of member UUIDs.
+     * @param includeOwner Whether it should include the owner ID
+     * @return An unmodifiable set with the member UUIDs, and owner if requested
+     */
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getMembersUUIDs(boolean includeOwner) {
         final Set<UUID> allMembers = new HashSet<>(members.keySet());
@@ -142,6 +168,11 @@ public class PlanetData {
         return Set.copyOf(allMembers);
     }
 
+    /**
+     * Get all online players on this server. Does not include remote players.
+     * @param includeOwner Whether it should include the owner
+     * @return A set of online members, and owner if requested.
+     */
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
         final Set<Player> onlineMembers = new HashSet<>();
         for (UUID memberId : this.getMembersUUIDs(includeOwner)) {
@@ -158,6 +189,11 @@ public class PlanetData {
         return onlineMembers;
     }
 
+    /**
+     * Get a list of online member UUIDs. This does include remote players, as the method name implies.
+     * @param includeOwner Whether it should include the owner UUID
+     * @return A set of online member UUIDs, and owner if requested
+     */
     public @NotNull Set<@NotNull UUID> getRemoteOnlineMembers(boolean includeOwner) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
@@ -173,6 +209,10 @@ public class PlanetData {
         return onlineMembers;
     }
 
+    /**
+     * Get the planet config for this planet.
+     * @return Planet config
+     */
     public @NotNull PlanetConfig getPlanetConfig() {
         final PlanetConfigManager planetConfigManager = INSTANCE.getPlanetConfigManager();
 
@@ -241,6 +281,11 @@ public class PlanetData {
         }
     }
 
+    /**
+     * Withdraw from the planet bank. If valid, it'll update it on remote servers.
+     * @param amount Amount to withdraw
+     * @return True if the amount is valid (more than 0, and is equal or less than the bank balance), false otherwise
+     */
     public boolean withdrawFromBank(long amount) {
         if (amount <= 0 || bankBalance < amount) return false;
 
@@ -249,6 +294,11 @@ public class PlanetData {
         return true;
     }
 
+    /**
+     * Deposit into the planet bank.
+     * @param amount Amount to deposit
+     * @return True if the amount is valid (more than 0), false otherwise
+     */
     public boolean depositToBank(long amount) {
         if (amount <= 0) return false;
 
@@ -257,11 +307,21 @@ public class PlanetData {
         return true;
     }
 
+    /**
+     * Sets the bank balance and updates it on the remote servers.
+     * @param amount Bank balance to set
+     * @implNote This does not check if the amount is valid.
+     */
     public void setBankBalance(long amount) {
         this.bankBalance = amount;
         this.postRemoteChange();
     }
 
+    /**
+     * Modify the generator slots of the planet.
+     * @param operation Operation to use
+     * @param slots Slots to use
+     */
     public void modifySlots(@NotNull RemotePlanetGeneratorSlotModifyEvent.ModifyOperation operation, int slots) {
         switch (operation) {
             case ADD -> this.oreGeneratorSlots += slots;
@@ -270,6 +330,11 @@ public class PlanetData {
         }
     }
 
+    /**
+     * This method checks the timestamp for purchased points, and sets template name in upgrades.
+     * Called after the data is loaded, but before it's returned to the manager.
+     * @implNote Do not call this manually! It'll be called by Morphia automatically.
+     */
     @PostLoad
     void postPlanetLoad() {
         if (System.currentTimeMillis() >= this.getPurchasePointTimestamp())
@@ -280,6 +345,10 @@ public class PlanetData {
             this.upgrades.setTemplateName(templateName);
     }
 
+    /**
+     * Purchase a bonus point and updates it on the remote servers.
+     * @param points Points to purchase
+     */
     public void purchasePoint(int points) {
         this.purchasePointTimestamp = TimeUtils.getNextDayStartTimestamp();
         this.purchasedPointsToday += points;
@@ -288,6 +357,10 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
+    /**
+     * Sets the amount of purchased points today, and updates it on the remote servers.
+     * @param purchasedPointsToday Amount of purchased points
+     */
     public void setPurchasedPointsToday(int purchasedPointsToday) {
         this.purchasedPointsToday = purchasedPointsToday;
         this.postRemoteChange();
@@ -300,6 +373,9 @@ public class PlanetData {
         return planetId.equals(that.planetId);
     }
 
+    /**
+     * This method propagates any changes to the remote servers.
+     */
     @SuppressWarnings("ConstantValue")
     public void postRemoteChange() {
         // Check if the data is valid - this can be null if it's used as part of a projection

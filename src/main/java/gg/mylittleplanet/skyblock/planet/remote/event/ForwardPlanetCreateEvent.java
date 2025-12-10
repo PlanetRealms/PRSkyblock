@@ -7,6 +7,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * This event is called from a remote server when they request a planet creation.
+ */
 @Getter
 @RequiredArgsConstructor
 public class ForwardPlanetCreateEvent extends RemoteEvent {

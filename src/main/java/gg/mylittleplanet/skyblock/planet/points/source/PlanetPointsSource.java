@@ -23,6 +23,14 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
     public abstract double getTotalPoints();
     public abstract void addPoints(@NotNull PlanetData data, @NotNull T context);
 
+    /**
+     * Attempt to level up a planet. Will send messages and fire events if successful.
+     * @param data Planet data
+     * @param previousLevel Previous level of the planet
+     * @param newLevel New level of the planet
+     * @param skillType Skill type
+     * @param subtype Skill subtype
+     */
     protected void tryLevelUp(@NotNull PlanetData data,
                               int previousLevel,
                               int newLevel,

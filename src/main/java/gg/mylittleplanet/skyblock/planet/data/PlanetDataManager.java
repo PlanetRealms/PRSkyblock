@@ -70,6 +70,13 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
+    /**
+     * Gets the planet data from an ID. If the planet data is null, it'll send an error message to the sender.
+     * @param sender Sender to use
+     * @param planetId Planet ID to look for
+     * @param cache Whether it should be cached or not
+     * @return Planet data if found, null otherwise
+     */
     public @Nullable PlanetData getWithMessage(@NotNull CommandSender sender, @NotNull UUID planetId, boolean cache) {
         final PlanetData planetData = this.get(planetId, cache);
         if (planetData == null) {
@@ -148,6 +155,11 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         }
     }
 
+    /**
+     * Gets the planet leaderboard.
+     * @return PlanetData, with limited data available.
+     * @implNote This uses a projection, so only ID, points and members are available in the PlanetData that is returned.
+     */
     public @NotNull List<@NotNull PlanetData> getPlanetLeaderboard() {
         try (MorphiaCursor<PlanetData> iterator = this.getDatastore().find(
                         PlanetData.class,
@@ -181,6 +193,9 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         }
     }
 
+    /**
+     * Loads the map for planet IDs to tag from database.
+     */
     public void loadPlanetIdToTagMap() {
         // Extract planet IDs and it's tags from the database
         final Map<UUID, String> idToTag = this.extractValueFromDB("planetTag", String.class)
@@ -198,6 +213,11 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
         logger.info("Loaded " + planetIdToTag.size() + " planet ID to tag mappings from the database.");
     }
 
+    /**
+     * Get a planet tag from a planet ID.
+     * @param planetId Planet ID
+     * @return Tag if it exists, null otherwise
+     */
     public @Nullable String getPlanetTagByPlanetId(@NotNull UUID planetId) {
         if (!this.planetIdToTag.containsKey(planetId))
             return null;
