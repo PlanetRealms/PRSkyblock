@@ -13,10 +13,6 @@ public record PlanetSpawnerType(@NotNull EntityType entityType,
                                 int maxNearbyMobs,
                                 @NotNull ConfigItemBuilder item) {
 
-    /**
-     * Get an item stack of this spawner.
-     * @return Item stack of the spawner, including PDC.
-     */
     public @NotNull ItemStack toItemStack() {
         return this.item.clone()
                 .builder()
@@ -24,11 +20,6 @@ public record PlanetSpawnerType(@NotNull EntityType entityType,
                 .build();
     }
 
-    /**
-     * Gets the cooldown for this spawner. Accounts for upgrades.
-     * @param planetData Planet data of the generator
-     * @return Cooldown of this spawner, accounting for upgrades.
-     */
     public int getSpawnCooldown(@NotNull PlanetData planetData) {
         final float multiplier = planetData.getUpgrades().getSpawnerTimeMultiplier();
         return (int) (this.spawnCooldown * multiplier);

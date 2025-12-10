@@ -7,9 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * This event is sent back to a server, as a callback for an upgrade.
- */
 @Getter
 public class RemotePlanetPlayerUpgradeHandledEvent extends RemotePlanetPlayerEvent {
     // The server the planet is currently loaded on

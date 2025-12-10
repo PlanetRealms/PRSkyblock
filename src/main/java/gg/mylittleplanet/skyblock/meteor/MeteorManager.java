@@ -7,11 +7,6 @@ import java.util.UUID;
 
 public class MeteorManager extends DataMapManager<UUID, Meteor> {
 
-    /**
-     * This method is used so the UUIDs don't duplicate.
-     * Highly unlikely, but still.
-     * @return Unused UUID
-     */
     public @NotNull UUID getUnusedRandomId() {
         UUID random = UUID.randomUUID();
         while (this.has(random))

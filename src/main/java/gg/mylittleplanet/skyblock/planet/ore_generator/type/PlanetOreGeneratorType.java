@@ -14,10 +14,6 @@ public record PlanetOreGeneratorType(@NotNull String id,
                                      int cooldown,
                                      @NotNull ConfigItemBuilder item) {
 
-    /**
-     * Create an item stack of this generator, with the PDC.
-     * @return Item stack, with PDC included.
-     */
     public @NotNull ItemStack toItemStack() {
         return this.item.clone()
                 .builder()
@@ -25,12 +21,6 @@ public record PlanetOreGeneratorType(@NotNull String id,
                 .build();
     }
 
-    /**
-     * Gets the cooldown for this generator. Accounts for upgrades and player attributes.
-     * @param planetData Planet data of the generator
-     * @param player Player data
-     * @return Cooldown of this generator, accounting for upgrades and player attributes.
-     */
     public int getCooldown(@NotNull PlanetData planetData, @NotNull MLPPlayer player) {
         final float multiplier = planetData.getUpgrades().getGeneratorCooldownMultiplier();
         final double playerMultiplier = player.getAttributes().getGeneratorTimeMultiplier().getValue().getFinalAmount();

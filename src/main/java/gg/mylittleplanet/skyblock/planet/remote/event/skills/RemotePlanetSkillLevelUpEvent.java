@@ -7,10 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * This event is used to notify a skill level up,
- * for notifying members.
- */
 @Getter
 public class RemotePlanetSkillLevelUpEvent extends RemotePlanetEvent {
     private final @NotNull PlanetSkillType skillType;

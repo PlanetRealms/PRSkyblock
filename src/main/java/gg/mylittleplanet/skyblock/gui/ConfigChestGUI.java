@@ -56,26 +56,14 @@ public abstract class ConfigChestGUI extends ChestGui {
         this(INSTANCE.getGUIConfigManager().getOrThrow(configName));
     }
 
-    /**
-     * Add a tag resolver for this inventory.
-     * This will be added for all menu items and inventory title.
-     * @param resolver Resolver to add
-     */
     public void addResolver(@NotNull TagResolver resolver) {
         this.resolvers.add(resolver);
     }
 
-    /**
-     * Clear the list of tag resolvers.
-     */
     public void clearResolvers() {
         this.resolvers.clear();
     }
 
-    /**
-     * Return a set of currently stored resolvers.
-     * @return Currently stored resolvers.
-     */
     public @NotNull Set<@NotNull TagResolver> getResolvers() {
         return this.resolvers;
     }
@@ -151,35 +139,18 @@ public abstract class ConfigChestGUI extends ChestGui {
         this.fill();
     }
 
-    /**
-     * Fill the inventory with custom items.
-     * @implNote This may be called multiple times, if the inventory is updated.
-     */
     protected abstract void fill();
 
-    /**
-     * Update the inventory's default items.
-     */
     public void updateDefaults() {
         this.fill();
         this.update();
     }
 
-    /**
-     * Update the inventory's title.
-     */
     public void updateTitle() {
         final TagResolver[] array = this.resolvers.toArray(new TagResolver[0]);
         this.setTitle(ComponentHolder.of(ColorUtils.color(this.config.getTitle(), array)));
     }
 
-    /**
-     * Set a button using a static pane.
-     * @param pane Static pane to use
-     * @param buttonName Name of the button in config
-     * @param tagResolvers Tag resolvers to use
-     * @param consumer Click callback
-     */
     protected void setButton(@NotNull StaticPane pane,
                              @NotNull String buttonName,
                              @NotNull TagResolver[] tagResolvers,
@@ -196,13 +167,6 @@ public abstract class ConfigChestGUI extends ChestGui {
         );
     }
 
-    /**
-     * Make an item appear for a specific amount of ticks over others.
-     * @param buttonName Name of the button in config
-     * @param tagResolvers Tag resolvers to use
-     * @param index Where to put this item
-     * @param time Amount of ticks before it disappears
-     */
     protected void popupItem(@NotNull String buttonName,
                              @NotNull TagResolver[] tagResolvers,
                              @NotNull Slot index,
@@ -224,11 +188,6 @@ public abstract class ConfigChestGUI extends ChestGui {
         }));
     }
 
-    /**
-     * Draw basic page buttons. They use previous_page and next_page in the config.
-     * @param paginatedPane Paginated pane to use
-     * @param staticPane Static pane to place the buttons
-     */
     protected void drawPageButtons(@NotNull PaginatedPane paginatedPane,
                                    @NotNull StaticPane staticPane) {
         final GUIConfig.GUIButton previousPage = this.items.get("previous_page");

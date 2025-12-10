@@ -7,10 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * This event is a proxy-bound one sent when the backend needs to send someone
- * to another server type.
- */
 @Getter
 @MLPProxyEvent("player_redirect")
 public class ProxyPlayerRedirectEvent extends ProxyPlayerEvent {

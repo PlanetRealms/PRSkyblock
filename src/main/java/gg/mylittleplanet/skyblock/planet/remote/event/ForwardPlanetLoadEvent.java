@@ -6,9 +6,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-/**
- * This event is called from a remote server when they need a planet loaded.
- */
 @Getter
 public class ForwardPlanetLoadEvent extends RemotePlanetEvent {
     // This is used for adding the player ID to online members.

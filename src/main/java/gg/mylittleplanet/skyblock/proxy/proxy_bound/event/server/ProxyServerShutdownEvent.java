@@ -9,9 +9,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * This server is sent from the backends to the proxy when a server is shutting down.
- */
 @MLPProxyEvent("server_shutdown")
 @RequiredArgsConstructor
 @Getter

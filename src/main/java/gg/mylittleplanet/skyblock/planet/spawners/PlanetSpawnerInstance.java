@@ -52,19 +52,10 @@ public class PlanetSpawnerInstance {
         this.timeRemaining = planetSpawner.getTimeRemaining();
     }
 
-    /**
-     * Create a new instance of a planet spawner.
-     * @param planetInstance Planet instance
-     * @param planetSpawner Planet spawner data
-     * @return Planet spawner instance
-     */
     public static @NotNull PlanetSpawnerInstance newInstance(@NotNull PlanetInstance planetInstance, @NotNull PlanetSpawner planetSpawner) {
         return new PlanetSpawnerInstance(planetInstance, planetSpawner);
     }
 
-    /**
-     * Tick the spawner. If time reaches zero, it'll spawn a mob.
-     */
     public void tick() {
         this.timeRemaining--;
         if (this.timeRemaining == 0) {
@@ -73,16 +64,10 @@ public class PlanetSpawnerInstance {
         }
     }
 
-    /**
-     * Reset the timer for this spawner.
-     */
     public void resetTime() {
         this.timeRemaining = this.planetSpawnerType.getSpawnCooldown(this.planetInstance.getPlanetData());
     }
 
-    /**
-     * Spawn a mob. If there's no players in the planet, no mob will spawn.
-     */
     public void spawn() {
         if (this.location.getWorld().getPlayers().isEmpty()) return;
 
@@ -143,18 +128,11 @@ public class PlanetSpawnerInstance {
         return ThreadLocalRandom.current().nextDouble(-radius, radius);
     }
 
-    /**
-     * Save the data of this spawner and remove the instance from the planet instance.
-     * Please note that this does not remove it from the planet data, use #remove for that.
-     */
     public void save() {
         this.planetSpawner.setTimeRemaining(this.timeRemaining);
         this.planetInstance.getActiveSpawners().remove(this);
     }
 
-    /**
-     * Remove this spawner from the planet data.
-     */
     public void remove() {
         this.save();
         this.planetInstance.getPlanetData().getSpawners().remove(this.planetSpawner);

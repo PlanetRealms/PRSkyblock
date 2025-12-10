@@ -27,17 +27,10 @@ public class LeaderboardHologram extends Hologram {
         this.displayLines();
     }
 
-    /**
-     * Update all hologram lines.
-     */
     public void update() {
         this.getLines().forEach(Line::updateAll);
     }
 
-    /**
-     * Create the lines for the leaderboard.
-     * Meant for internal use.
-     */
     public void displayLines() {
         final @NotNull String leaderboardType = this.hologramData.leaderboardType();
         final LeaderboardHologramLinesManager linesManager = this.leaderboardHologramManager.getLinesManager();

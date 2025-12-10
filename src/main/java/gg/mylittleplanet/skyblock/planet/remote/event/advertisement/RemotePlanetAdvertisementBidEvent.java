@@ -7,10 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * This event is called from a remote server, when a planet bids and
- * it needs to be updated on all servers.
- */
 @RequiredArgsConstructor
 @Getter
 public class RemotePlanetAdvertisementBidEvent extends RemoteEvent {

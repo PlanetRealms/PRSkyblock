@@ -205,10 +205,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         playerToPlanetId.put(playerId, planetId);
     }
 
-    /**
-     * Purge a player's data.
-     * @param mlpPlayer Player to purge
-     */
     public void purgePlayer(@NotNull MLPPlayer mlpPlayer) {
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
         final UUID targetId = mlpPlayer.getPlayerId();
@@ -452,11 +448,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         logger.info("Loaded " + players.size() + " players from the database.");
     }
 
-    /**
-     * Get a list of MLPPlayers, with only the specified fields.
-     * @param fields Fields to include
-     * @return MLPPlayer list, with only the fields requested.
-     */
     private List<MLPPlayer> getProjectionPlayers(String... fields) {
         try (MorphiaCursor<MLPPlayer> iterator = this.getDatastore().find(
                         MLPPlayer.class,
@@ -468,9 +459,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         }
     }
 
-    /**
-     * Load the player to planet map.
-     */
     public void loadPlayerToPlanetMap() {
         // Extract player IDs and their member planets from DB
         final Map<UUID, UUID> playerMemberPlanets = this.extractValueFromDB("memberPlanet", UUID.class);
@@ -490,10 +478,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         logger.info("Loaded " + playerToPlanetId.size() + " player-to-planet mappings.");
     }
 
-    /**
-     * Get the player leaderboard player instances.
-     * @return MLPPlayers, with the currencies, customLeaderboardValues and playerName values.
-     */
     public @NotNull List<MLPPlayer> getPlayerLeaderboard() {
         return this.getProjectionPlayers("currencies", "customLeaderboardValues", "playerName");
     }

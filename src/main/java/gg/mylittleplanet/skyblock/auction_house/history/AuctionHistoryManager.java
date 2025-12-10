@@ -40,22 +40,11 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
         throw new UnsupportedOperationException("Auctions cannot be saved with this method.");
     }
 
-    /**
-     * Adds an item to the cache, without saving it to database.
-     * Used for remote listeners.
-     * @param item Item to add
-     */
     public void addToCache(@NotNull AuctionHistoryItem item) {
         this.add(item.getAuctionId(), item);
         this.getModifiedKeys().remove(item.getAuctionId());
     }
 
-    /**
-     * Create a history item.
-     * @param item Item to save
-     * @param buyerId Buyer of the item
-     * @implNote This is safe to call from main thread, since the actual saving is done asynchronously.
-     */
     public void createHistoryAsync(@NotNull AuctionHouseItem item, @NotNull UUID buyerId) {
         final AuctionHistoryItem historyItem = new AuctionHistoryItem(
                 item.getAuctionId(),
@@ -72,11 +61,6 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(historyItem)));
     }
 
-    /**
-     * Remove an item from the cache.
-     * @param item Item to remove
-     * @implNote This is safe to call from main thread, since the actual removal is done asynchronously.
-     */
     public void removeItemAsync(@NotNull AuctionHistoryItem item) {
         super.removeFromCache(item.getAuctionId());
         final Object id = this.getKeyToId().apply(item.getAuctionId());

@@ -41,21 +41,11 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         throw new UnsupportedOperationException("Auctions cannot be saved with this method.");
     }
 
-    /**
-     * Adds an item to the cache, without saving it to database.
-     * Used for remote listeners.
-     * @param item Item to add
-     */
     public void addToCache(@NotNull AuctionHouseItem item) {
         this.add(item.getAuctionId(), item);
         this.getModifiedKeys().remove(item.getAuctionId());
     }
 
-    /**
-     * Create an auction house item.
-     * @param item Item to save
-     * @implNote This is safe to call from main thread, since the actual saving is done asynchronously.
-     */
     public void addItemAsync(@NotNull AuctionHouseItem item) {
         this.addToCache(item);
 
@@ -63,13 +53,6 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(item)));
     }
 
-
-    /**
-     * Remove an auction house item.
-     * @param item Item to save
-     * @param callback Callback consumer - returns whether it was successful or not.
-     * @implNote This is safe to call from main thread, since the actual saving is done asynchronously.
-     */
     public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<Boolean> callback) {
         super.removeFromCache(item.getAuctionId());
         final Object id = this.getKeyToId().apply(item.getAuctionId());
@@ -81,18 +64,12 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         }));
     }
 
-    /**
-     * Get the number of auctions this player has active.
-     * @param player Player to check
-     * @return Amount of running auctions
-     */
     public int getCurrentAuctions(@NotNull MLPPlayer player) {
         return Math.toIntExact(player.getExpiredAuctionItems().size() + this.getValues().stream()
                 .filter(auction -> auction.getSellerId().equals(player.getPlayerId()))
                 .count()
         );
     }
-
 
     @Override
     protected @NotNull UUID extractKeyFromValue(@NotNull AuctionHouseItem value) {

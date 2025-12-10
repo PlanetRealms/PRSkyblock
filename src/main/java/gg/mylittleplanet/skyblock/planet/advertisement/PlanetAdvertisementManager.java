@@ -15,10 +15,6 @@ public class PlanetAdvertisementManager extends MongoDataManager<PlanetAdvertise
         );
     }
 
-    /**
-     * Replace the entries in the advertisement manager.
-     * @param entries Entries to replace with
-     */
     public void replace(@NotNull List<@NotNull PlanetAdvertisementEntry> entries) {
         this.clear();
         this.addAll(entries);

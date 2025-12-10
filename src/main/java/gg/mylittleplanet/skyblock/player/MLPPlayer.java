@@ -106,19 +106,10 @@ public class MLPPlayer {
         this.lastSeenTimestamp = System.currentTimeMillis();
     }
 
-    /**
-     * Get the currently active item filter.
-     * @return Active filter - can be null.
-     */
     public @Nullable PlayerFilter getCurrentFilter() {
         return this.itemFilters.get(this.currentItemFilter);
     }
 
-    /**
-     * Add an expired item to this player's collection bin.
-     * This will also reset the expiration time of the item.
-     * @param item Item to add
-     */
     public void addExpiredItem(@NotNull AuctionHouseItem item) {
         item.setExpireTimestamp(System.currentTimeMillis() + AuctionHouseConfig.COLLECTION_BIN_TIME.get());
         if (this.expiredAuctionItems.contains(item)) return;
@@ -126,20 +117,10 @@ public class MLPPlayer {
         this.expiredAuctionItems.add(item);
     }
 
-    /**
-     * Get the value from a custom leaderboard.
-     * @param customLeaderboard Custom leaderboard name
-     * @return Leaderboard value, or 0.0 if not found
-     */
     public double getCustomLeaderboardValue(@NotNull String customLeaderboard) {
         return this.customLeaderboardValues.getOrDefault(customLeaderboard, 0.0);
     }
 
-    /**
-     * Set the value of a custom leaderboard. This will also post a remote change.
-     * @param customLeaderboard Custom leaderboard name
-     * @param value Value to set
-     */
     public void setCustomLeaderboardValue(@NotNull String customLeaderboard, double value) {
         INSTANCE.getLeaderboardManager().getLeaderboard(customLeaderboard).modifyEntry(
                 LeaderboardEntry.forCustomLeaderboard(this, customLeaderboard),
@@ -180,39 +161,22 @@ public class MLPPlayer {
         return newValue;
     }
 
-    /**
-     * Set the amount of a specific currency. This will also post a remote change.
-     * @param economyType Economy type
-     * @param value Value to set
-     */
     public void setCurrency(@NotNull MLPEconomyType economyType, long value) {
         this.updateLeaderboardCurrencyValue(economyType, value);
         this.currencies.put(economyType, value);
         this.postRemoteChange();
     }
 
-    /**
-     * Get the amount of a specific currency.
-     * @param economyType Economy type
-     * @return
-     */
     public long getCurrency(@NotNull MLPEconomyType economyType) {
         return this.currencies.getOrDefault(economyType, 0L);
     }
 
-    /**
-     * Set the planet that this player is member of.
-     * @param planetId Planet ID
-     */
     public void setMemberPlanet(@NotNull UUID planetId) {
         this.memberPlanet = planetId;
         INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, planetId);
         this.postRemoteChange();
     }
 
-    /**
-     * Remove the planet that this player is a member of.
-     */
     public void removeMemberPlanet() {
         this.memberPlanet = null;
         INSTANCE.getPlayerManager().setPlayerPlanetId(playerId, playerId);
@@ -226,35 +190,20 @@ public class MLPPlayer {
         );
     }
 
-    /**
-     * Notify remote servers about data changes.
-     */
     public void postRemoteChange() {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));
     }
 
-    /**
-     * Remove an expired item from this player's collection bin.
-     * @param item Item to remove
-     */
     public void removeExpiredItem(@NotNull AuctionHouseItem item) {
         this.expiredAuctionItems.remove(item);
     }
 
-    /**
-     * Get the auction items in this player's collection bin.
-     * This method also removes expired items.
-     * @return Expired auction items
-     */
     public @NotNull List<AuctionHouseItem> getExpiredAuctionItems() {
         this.expiredAuctionItems.removeIf(AuctionHouseItem::isExpired);
         return new ArrayList<>(this.expiredAuctionItems);
     }
 
-    /**
-     * Clear the expired items list.
-     */
     public void clearExpiredItems() {
         this.expiredAuctionItems.clear();
     }
