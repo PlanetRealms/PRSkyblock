@@ -23,7 +23,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
 public class PlanetSpawnerInstance {
-
     private static final BlockFace[] FACES = {
             BlockFace.NORTH,
             BlockFace.NORTH_EAST,

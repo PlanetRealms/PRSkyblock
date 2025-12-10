@@ -42,7 +42,6 @@ public enum MLPEconomyType {
         return -1;
     }
 
-
     public boolean setBalance(@NotNull UUID uuid, @NotNull EconomyContext context, long value) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         if (playerManager.getPlayerNameById(uuid) == null)

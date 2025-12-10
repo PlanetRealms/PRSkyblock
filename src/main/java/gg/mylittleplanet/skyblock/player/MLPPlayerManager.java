@@ -459,7 +459,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         }
     }
 
-
     public void loadPlayerToPlanetMap() {
         // Extract player IDs and their member planets from DB
         final Map<UUID, UUID> playerMemberPlanets = this.extractValueFromDB("memberPlanet", UUID.class);

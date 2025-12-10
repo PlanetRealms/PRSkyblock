@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.fishing.listener;
 
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils;
@@ -16,6 +18,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import org.bukkit.Material;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Item;
@@ -84,6 +89,17 @@ public class PlanetPlayerFishingListener implements Listener {
                 PlanetPointsSourceType.FISH_CAUGHT,
                 new FishCaughtContext(points, fishItem.getAmount(), mlpPlayer, fishItem.getType())
         );
+
+        final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
+
+        if (petInstance != null) {
+            final var context = new GrindingActionAbilityExecutionContext(PlanetSkillType.FISHING, new PlayerActionContext(mlpPlayer));
+            final var execution = new PetAbilityExecution(context, petInstance);
+
+            // ability was executed
+            PetAbilities.REGISTRY.GRINDING_ACTION.handle(execution);
+        }
+
         mlpPlayer.getMomentumData().renewMomentum(mlpPlayer, MomentumActionType.FISHING, material.name());
     }
 }

@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.listener;
 
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -10,6 +12,9 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -55,5 +60,15 @@ public class PlayerPlanetEntityKillListener implements Listener {
                 new EntityKillsContext(points, amount, mlpPlayer, entityType)
         );
         mlpPlayer.getMomentumData().renewMomentum(mlpPlayer, MomentumActionType.SLAYING, entityType.name());
+
+        final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
+
+        if (petInstance != null) {
+            final var context = new GrindingActionAbilityExecutionContext(PlanetSkillType.SLAYING, new PlayerActionContext(mlpPlayer));
+            final var execution = new PetAbilityExecution(context, petInstance);
+
+            // ability was executed
+            PetAbilities.REGISTRY.GRINDING_ACTION.handle(execution);
+        }
     }
 }

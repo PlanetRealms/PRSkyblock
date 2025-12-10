@@ -15,7 +15,6 @@ import java.util.*;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetAdvertisementBidManager extends MongoSingleDataManager<PlanetAdvertisementBidData> {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetAdvertisementManager advertisementManager = INSTANCE.getPlanetAdvertisementManager();
 
@@ -50,7 +49,6 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
     }
 
     public void placeBid(@NotNull UUID planetId, long bid) {
-        // This is ALWAYS done in sync, to avoid concurrency issues.
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final PlanetAdvertisementBidData data = this.getData();
             if (data == null) return;
@@ -68,7 +66,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
     }
 
     public void tick() {
-        PlanetAdvertisementBidData data = this.getData();
+        final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return;
 
         if (System.currentTimeMillis() >= data.getEndTimestamp())
@@ -111,7 +109,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
     @Override
     public boolean loadAction() {
         final boolean result = super.loadAction();
-        if (this.getData() != null) return result;
+        if (result) return true;
 
         final PlanetAdvertisementBidData newData = this.createNewData();
         this.createIfNotExists(newData).thenAccept(createResult -> {
@@ -122,7 +120,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
                ));
         });
 
-        return result;
+        return false;
     }
 
     private PlanetAdvertisementBidData createNewData() {

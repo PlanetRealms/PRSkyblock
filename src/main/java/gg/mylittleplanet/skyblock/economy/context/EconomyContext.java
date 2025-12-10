@@ -7,6 +7,5 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 @Getter
 public class EconomyContext {
-
     private final @NotNull EconomyAction action;
 }

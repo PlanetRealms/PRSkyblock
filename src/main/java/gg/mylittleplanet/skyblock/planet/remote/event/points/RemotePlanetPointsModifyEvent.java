@@ -8,8 +8,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-// Does not support bonus points.
-// I don't think it's an issue though, cuz there's another remote event for purchasing points
 @Getter
 public class RemotePlanetPointsModifyEvent extends RemotePlanetEvent {
     private final @NotNull PlanetPointsSourceType sourceType;

@@ -31,7 +31,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 @Setter
 public class Meteor {
-
     private final @NotNull UUID meteorId;
     private final @NotNull World world;
     private final @NotNull MeteorType meteorType;

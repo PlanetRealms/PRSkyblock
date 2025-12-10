@@ -190,7 +190,6 @@ public class MLPPlayer {
         );
     }
 
-    // Notify the remote event bus about the update
     public void postRemoteChange() {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlayerDataModifyEvent(RemotePlayerData.of(this)));

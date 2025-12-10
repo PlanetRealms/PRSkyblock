@@ -18,7 +18,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class XPBottleCommand extends UsageCommandTree {
-
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public XPBottleCommand() {

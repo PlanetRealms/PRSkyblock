@@ -56,7 +56,7 @@ public class PlanetSpawnerInteractListener implements Listener {
                 final PlanetSpawnerType type = this.planetSpawnerTypeManager.get(key.getString(itemMeta));
                 if (type == null) return;
 
-                // don't allow interact with spawner in hand, if there's no block+
+                // don't allow interact with spawner in hand, if there's no block
                 // for some reason a block can be returned sometimes, but it's air
                 if (!event.hasBlock() || block.getType() == Material.AIR) {
                     event.setCancelled(true);

@@ -56,12 +56,6 @@ public class MomentumData {
             this.setMomentumBooster(possibleBooster);
     }
 
-    /**
-     * Renew momentum for an action type.
-     * @param player MLPPlayer instance
-     * @param actionType Momentum action type
-     * @param info Information about this renewal (eg, block type)
-     */
     public void renewMomentum(@NotNull MLPPlayer player, @NotNull MomentumActionType actionType, @NotNull String info) {
         if (this.getCurrentActionType() != actionType) {
             this.setCurrentActionType(actionType);
@@ -76,7 +70,6 @@ public class MomentumData {
         final long timeToAdd = (long) ((currentTimestamp - this.lastTick) * multiplier);
 
         this.setStreakTime(this.getStreakTime() + timeToAdd);
-        System.out.println(this.getStreakTime() + " STREAK TIME WITH MULTIPLIER " + multiplier);
         this.setLastTimestamp(currentTimestamp);
         this.checkBooster();
 
@@ -115,7 +108,7 @@ public class MomentumData {
         this.setMomentumBooster(null);
     }
 
-    public void setMomentumBooster(@Nullable MomentumBooster momentumBooster) {
+    private void setMomentumBooster(@Nullable MomentumBooster momentumBooster) {
         this.momentumBooster = momentumBooster;
         if (this.momentumBooster == null) {
             this.momentumBossBar.setVisible(false);

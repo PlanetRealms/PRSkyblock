@@ -19,5 +19,4 @@ public class RemotePlayerTPRequestAcceptEvent extends RemotePlayerEvent {
         this.request = request;
         this.targetServer = targetServer;
     }
-
 }

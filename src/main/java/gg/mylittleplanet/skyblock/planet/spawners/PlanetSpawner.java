@@ -12,10 +12,8 @@ import org.jetbrains.annotations.NotNull;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @AllArgsConstructor
 public class PlanetSpawner {
-
     private @NotNull LocationData locationData;
     private @NotNull EntityType entityType;
     private int stack;
     private int timeRemaining;
-
 }

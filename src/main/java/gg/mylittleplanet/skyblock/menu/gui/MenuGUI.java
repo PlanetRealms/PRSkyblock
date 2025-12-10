@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class MenuGUI extends ChestGui {
-
     private final PatternPane patternPane;
     private final StaticPane staticPane;
 

@@ -7,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-
 @Getter
 public class RemotePlayerTPRequestDeniedEvent extends RemotePlayerEvent {
     private final @NotNull TPRequest request;

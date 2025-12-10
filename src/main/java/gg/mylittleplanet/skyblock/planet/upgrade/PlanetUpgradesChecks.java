@@ -31,7 +31,7 @@ public class PlanetUpgradesChecks {
         // check requirements
         boolean anyNotMet = false;
 
-        final RemotePlanetRequirementContext requirementContext = new RemotePlanetRequirementContext(player, planetData);
+        final RemotePlanetRequirementContext requirementContext = new RemotePlanetRequirementContext(planetData);
         for (final ActionRequirement requirement : requirements) {
             if (!requirement.isMet(requirementContext)) {
                 anyNotMet = true;

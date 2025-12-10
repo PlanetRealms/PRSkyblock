@@ -7,6 +7,9 @@ import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbility;
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.block_convert.BlockConvertAbility;
+import gg.mylittleplanet.skyblock.ability.impl.block_convert.BlockConvertAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.block_convert.BlockConvertAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbility;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbilityExecutor;
@@ -28,6 +31,9 @@ import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbilityExecu
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbility;
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbility;
 import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbilityExecutor;
@@ -82,6 +88,8 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<NoHungerAbility, NoHungerAbilityExecutionContext, E> NO_HUNGER = this.createHandler(new NoHungerAbilityExecutor());
     public final AbilitiesHandler<CropTramplingAbility, CropTramplingAbilityExecutionContext, E> CROP_TRAMPLING = this.createHandler(new CropTramplingAbilityExecutor());
     public final AbilitiesHandler<DropHeadAbility, DropHeadAbilityExecutionContext, E> DROP_HEAD = this.createHandler(new DropHeadAbilityExecutor());
+    public final AbilitiesHandler<BlockConvertAbility, BlockConvertAbilityExecutionContext, E> BLOCK_CONVERT = this.createHandler(new BlockConvertAbilityExecutor());
+    public final AbilitiesHandler<GrindingActionAbility, GrindingActionAbilityExecutionContext, E> GRINDING_ACTION = this.createHandler(new GrindingActionAbilityExecutor());
 
     @Getter
     private final @NotNull String registryId;
