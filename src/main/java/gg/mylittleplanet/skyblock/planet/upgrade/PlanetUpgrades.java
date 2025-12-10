@@ -22,7 +22,11 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @ToString
 public final class PlanetUpgrades {
     private final @NotNull HashMap<@NotNull PlanetUpgrade, @NotNull Integer> upgrades = new HashMap<>();
-
+    // this is used for storing requirement progress. Uses the indexes defined on the config.
+    // cuz we can't get when a requirement progress changes, so a task is used instead.
+    // to prevent broadcasting the same progress twice, this is needed
+    @Getter
+    private final @NotNull HashMap<@NotNull Integer, @NotNull Float> lastLevelProgress = new HashMap<>();
     // is set on post load in PlanetData
     @Setter
     // is not mapped in mongo but will be serialized for json purposes. Thus why the annotation from morphia is used

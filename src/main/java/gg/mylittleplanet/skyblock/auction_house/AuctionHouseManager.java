@@ -71,7 +71,6 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         );
     }
 
-
     @Override
     protected @NotNull UUID extractKeyFromValue(@NotNull AuctionHouseItem value) {
         return value.getAuctionId();

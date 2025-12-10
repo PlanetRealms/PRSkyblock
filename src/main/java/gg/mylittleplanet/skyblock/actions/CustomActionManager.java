@@ -92,7 +92,7 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
 
     // this could also be replaced by a PAPI extension, but then we would need to handle PAPI in all actions...
     private String parseRandomPlaceholders(String arg) {
-        String[] availableSplits = StringUtils.substringsBetween(arg, "<random:", ">");
+        final String[] availableSplits = StringUtils.substringsBetween(arg, "<random:", ">");
         if (availableSplits != null) {
             for (String random : availableSplits) {
                 final String[] split = random.split("-");

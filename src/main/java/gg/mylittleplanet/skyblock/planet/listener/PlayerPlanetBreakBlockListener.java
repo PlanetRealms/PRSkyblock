@@ -2,6 +2,8 @@ package gg.mylittleplanet.skyblock.planet.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.block.BlockBreakHandler;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -20,6 +22,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumActionType;
 import gg.mylittleplanet.skyblock.player.momentum.MomentumData;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -75,18 +80,22 @@ public class PlayerPlanetBreakBlockListener implements Listener {
             return;
         }
 
+        final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
+
         final MomentumData momentumData = mlpPlayer.getMomentumData();
         final Material material = block.getType();
         final double points = this.skillManager.get(PlanetSkillType.MINING)
-                        .getPointsFromSubtype(material.name());
+                .getPointsFromSubtype(material.name());
 
         planetData.addPoints(
                 PlanetPointsSourceType.BLOCKS_BROKEN,
                 new BlocksBrokenContext(points, 1, mlpPlayer, material)
         );
-        if (points > 0)
+        if (points > 0) {
             momentumData.renewMomentum(mlpPlayer, MomentumActionType.MINING, material.name());
-
+            this.grindAction(mlpPlayer, petInstance, PlanetSkillType.MINING);
+        }
+        
         final double cropPoints = this.skillManager.get(PlanetSkillType.FARMING)
                 .getPointsFromSubtype(material.name());
 
@@ -97,8 +106,20 @@ public class PlayerPlanetBreakBlockListener implements Listener {
                 new CropsFarmedContext(cropPoints, 1, mlpPlayer, material)
         );
 
-        if (cropPoints > 0)
+        if (cropPoints > 0) {
             momentumData.renewMomentum(mlpPlayer, MomentumActionType.FARMING, material.name());
+            this.grindAction(mlpPlayer, petInstance, PlanetSkillType.FARMING);
+        }
+    }
+
+    private void grindAction(MLPPlayer mlpPlayer, PlayerPetInstance petInstance, PlanetSkillType skillType) {
+        if (petInstance == null) return;
+
+        final var context = new GrindingActionAbilityExecutionContext(skillType, new PlayerActionContext(mlpPlayer));
+        final var execution = new PetAbilityExecution(context, petInstance);
+
+        // ability was executed
+        PetAbilities.REGISTRY.GRINDING_ACTION.handle(execution);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)

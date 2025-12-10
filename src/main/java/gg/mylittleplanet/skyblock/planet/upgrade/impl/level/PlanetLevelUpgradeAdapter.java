@@ -7,8 +7,6 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
-import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.util.BoundingBox;
 
@@ -50,12 +48,13 @@ public class PlanetLevelUpgradeAdapter implements JsonDeserializer<PlanetLevelUp
                 new TypeToken<Map<PlanetLevelUpgradeStatus, ConfigItemBuilder>>() {}.getType()
         );
 
-        final List<ActionRequirement> requirements = ctx.deserialize(
+        final List<PlanetLevelRequirement> requirements = ctx.deserialize(
                 upgradeJson.getAsJsonArray("requirements"),
-                new TypeToken<List<Requirement<?>>>() {}.getType()
+                new TypeToken<List<PlanetLevelRequirement>>() {}.getType()
         );
 
         final int[] progressRequirements = ctx.deserialize(upgradeJson.get("progressRequirements"), int[].class);
+        final float[] progressIntervals = ctx.deserialize(upgradeJson.get("progressIntervals"), float[].class);
         final List<String> actionsForInitiator = upgradeJson.getAsJsonArray("actionsForInitiator").asList().stream()
                 .map(JsonElement::getAsString)
                 .toList();
@@ -63,6 +62,6 @@ public class PlanetLevelUpgradeAdapter implements JsonDeserializer<PlanetLevelUp
                 .map(JsonElement::getAsString)
                 .toList();
 
-        return new PlanetLevelUpgrade(clipboard, boundingBox, items, requirements, progressRequirements, actionsForInitiator, actionsForMembers);
+        return new PlanetLevelUpgrade(clipboard, boundingBox, items, requirements, progressRequirements, progressIntervals, actionsForInitiator, actionsForMembers);
     }
 }

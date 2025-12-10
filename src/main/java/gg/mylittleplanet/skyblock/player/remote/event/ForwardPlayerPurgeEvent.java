@@ -7,6 +7,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
+/**
+ * FIXME this event is unused?
+ */
 @Getter
 @RequiredArgsConstructor
 public class ForwardPlayerPurgeEvent extends RemoteEvent {

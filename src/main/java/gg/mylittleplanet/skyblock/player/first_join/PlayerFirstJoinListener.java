@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.first_join;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -10,6 +9,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @MLPListener
 public class PlayerFirstJoinListener implements Listener {
 
@@ -18,7 +19,7 @@ public class PlayerFirstJoinListener implements Listener {
         if (!event.isFirstJoin()) return;
         final MLPPlayer mlpPlayer = event.getPlayer();
 
-        MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.later(MLPSkyblock.INSTANCE, 40, ctx ->
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 40, ctx ->
                 PlayerFirstJoinConfig.CONSOLE_COMMANDS.get().forEach(cmd -> {
                     final String finalCmd = cmd.replace("<player>", mlpPlayer.getPlayerName());
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd);

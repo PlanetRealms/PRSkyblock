@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 @Getter
-public class RemotePlanetPlayerUpgradeEvent  extends RemotePlanetPlayerEvent {
+public class RemotePlanetPlayerUpgradeEvent extends RemotePlanetPlayerEvent {
     // The server the planet is currently loaded on
     private final @NotNull String remoteServer;
     private final @NotNull PlanetUpgrade planetUpgrade;

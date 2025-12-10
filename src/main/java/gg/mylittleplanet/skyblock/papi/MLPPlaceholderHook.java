@@ -87,12 +87,12 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
 
             final List<Requirement> requirements = new ArrayList<>();
             for (int reqIndex : progressRequirements) {
-                final Requirement req = levelUpgrade.requirements().get(reqIndex - 1);
+                final Requirement req = levelUpgrade.requirements().get(reqIndex - 1).requirement();
                 requirements.add(req);
             }
 
             final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(
-                    mlpPlayer, planetData
+                    planetData
             );
             final float progress = RequirementUtils.getRequirementsProgress(requirements, context);
             final float num = NumberUtils.roundBy(progress * 100, decimalPlaces);
@@ -144,12 +144,12 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
 
                 final List<Requirement> requirements = new ArrayList<>();
                 for (int reqIndex : progressRequirements) {
-                    final Requirement req = levelUpgrade.requirements().get(reqIndex - 1);
+                    final Requirement req = levelUpgrade.requirements().get(reqIndex - 1).requirement();
                     requirements.add(req);
                 }
 
                 final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(
-                        mlpPlayer, planetData
+                        planetData
                 );
                 yield String.valueOf(RequirementUtils.getRequirementsProgress(requirements, context));
             }

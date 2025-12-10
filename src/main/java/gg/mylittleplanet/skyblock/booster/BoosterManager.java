@@ -54,7 +54,7 @@ public class BoosterManager extends MongoDataManager<Booster> {
             return;
         }
 
-        INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> {
+        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final MLPPlayer player = this.playerManager.get(targetId, false);
             if (player == null) return;
 
@@ -63,7 +63,6 @@ public class BoosterManager extends MongoDataManager<Booster> {
                 playerManager.saveValue(player);
         }));
     }
-
 
     public void addGlobalBooster(@NotNull Booster booster) {
         this.add(booster);

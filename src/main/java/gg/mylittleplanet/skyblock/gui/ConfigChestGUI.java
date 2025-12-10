@@ -23,14 +23,12 @@ import java.util.function.Consumer;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public abstract class ConfigChestGUI extends ChestGui {
-
     protected final @NotNull GUIConfig config;
     protected final @NotNull PatternPane patternPane;
     protected final @NotNull Mask mask;
     protected final @NotNull Map<@NotNull String, GUIConfig.@NotNull GUIButton> items;
     private final @NotNull StaticPane overridePane;
     private final @NotNull Set<@NotNull TagResolver> resolvers = new HashSet<>();
-
 
     public ConfigChestGUI(@NotNull GUIConfig config) {
         super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle()))); // no placeholders parsed yet
@@ -139,14 +137,9 @@ public abstract class ConfigChestGUI extends ChestGui {
         this.addPane(this.overridePane);
 
         this.fill();
-        this.scheduleTasks();
     }
 
     protected abstract void fill();
-
-    protected void scheduleTasks() {
-        // Designed to be overridden.
-    }
 
     public void updateDefaults() {
         this.fill();

@@ -9,10 +9,10 @@ import java.util.UUID;
 
 @Getter
 public class RemotePlanetSkillLevelUpEvent extends RemotePlanetEvent {
-
     private final @NotNull PlanetSkillType skillType;
     private final @NotNull String subtype;
     private final int newLevel;
+
     public RemotePlanetSkillLevelUpEvent(@NotNull UUID planetId,
                                          @NotNull PlanetSkillType skillType,
                                          @NotNull String subtype,

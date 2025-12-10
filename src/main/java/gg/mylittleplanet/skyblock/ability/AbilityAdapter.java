@@ -4,6 +4,7 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.commons.modifier.ModifierType;
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbility;
+import gg.mylittleplanet.skyblock.ability.impl.block_convert.BlockConvertAbility;
 import gg.mylittleplanet.skyblock.ability.impl.cancel_damage.CancelDamageAbility;
 import gg.mylittleplanet.skyblock.ability.impl.crop_trampling.CropTramplingAbility;
 import gg.mylittleplanet.skyblock.ability.impl.custom_action.CustomActionAbility;
@@ -11,6 +12,7 @@ import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeA
 import gg.mylittleplanet.skyblock.ability.impl.drop_head.DropHeadAbility;
 import gg.mylittleplanet.skyblock.ability.impl.drop_to_inv.DropToInvAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
+import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbility;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
@@ -20,6 +22,7 @@ import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -120,6 +123,13 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
             case "NO_HUNGER" -> new NoHungerAbility(chance);
             case "CROP_TRAMPLING" -> new CropTramplingAbility(chance);
             case "DROP_HEAD" -> new DropHeadAbility(chance);
+            case "BLOCK_CONVERT" -> new BlockConvertAbility(chance);
+            case "GRINDING_ACTION" -> {
+                final PlanetSkillType skillType = ctx.deserialize(jsonObject.get("skillType"), PlanetSkillType.class);
+                final List<String> actions = ctx.deserialize(jsonObject.get("actions"), new TypeToken<List<String>>() {
+                }.getType());
+                yield new GrindingActionAbility(chance, skillType, actions);
+            }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
     }
