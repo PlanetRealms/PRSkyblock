@@ -56,8 +56,9 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
         super.getInv().setContents(vaultContents);
     }
 
-    private void saveNewItems(ItemStack[] newVaultItems) {
-        final ItemStack[] modItems = Arrays.stream(newVaultItems)
+    @Override
+    public void onContentChange(@Nullable ItemStack @NotNull [] itemStacks) {
+        final ItemStack[] modItems = Arrays.stream(itemStacks)
                 .map(item -> {
                     if (item == null) return null;
                     if (item.getType() == Material.AIR) return null;
@@ -71,11 +72,6 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                 vaultsContents.put(i, modItems[i]);
 
         playerVault.setContents(vaultsContents);
-    }
-
-    @Override
-    public void onContentChange(@Nullable ItemStack @NotNull [] itemStacks) {
-        this.saveNewItems(itemStacks);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)

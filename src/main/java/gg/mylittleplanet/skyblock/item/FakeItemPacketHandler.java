@@ -4,13 +4,11 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.*;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -101,17 +99,20 @@ public class FakeItemPacketHandler {
     }
 
     private ItemStack replaceData(Player player, ItemStack item) {
-        if (ItemWorthConfig.isBlacklisted(item))
+        final ItemStack copy = item.clone();
+        final var material = item.getType();
+        final var meta = item.getItemMeta();
+
+        if (ItemWorthConfig.isBlacklisted(material, meta))
             return item;
 
         if (item.isEmpty()) return item;
 
-        final ItemStack copy = item.clone();
-
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return item;
 
-        FakeItemStackHandler.applyFakeData(mlpPlayer, copy);
+        FakeItemStackHandler.applyFakeData(mlpPlayer, new FakeItemData(copy.getAmount(), material, meta));
+        copy.setItemMeta(meta);
 
         return copy;
     }

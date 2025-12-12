@@ -50,11 +50,13 @@ public class SellGUI extends ConfigChestGUI {
 
             if (event.getCurrentItem() == null) return;
             final ItemStack itemStack = event.getCurrentItem().clone();
+            final var type = itemStack.getType();
+            final var itemMeta = itemStack.getItemMeta();
 
-            if (ItemWorthConfig.isBlacklisted(itemStack))
+            if (ItemWorthConfig.isBlacklisted(type, itemMeta))
                 return;
 
-            final int worth = ItemWorthConfig.getWorth(itemStack);
+            final int worth = ItemWorthConfig.getWorth(type, itemMeta);
             if (worth <= 0) return;
 
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
@@ -119,7 +121,7 @@ public class SellGUI extends ConfigChestGUI {
         return new GuiItem(new ItemBuilder(itemStack)
                 .appendLore(ItemWorthConfig.LORE.get().stream()
                         .map(str -> {
-                            final int worth = ItemWorthConfig.getWorth(itemStack);
+                            final int worth = ItemWorthConfig.getWorth(itemStack.getType(), itemStack.getItemMeta());
                             return ColorUtils.color(
                                     str,
                                     Placeholder.parsed("worth", String.valueOf(worth)),
@@ -147,7 +149,7 @@ public class SellGUI extends ConfigChestGUI {
 
     private int getTotalWorth() {
         return this.itemsToSell.stream()
-                .mapToInt(item -> ItemWorthConfig.getWorth(item) * item.getAmount())
+                .mapToInt(item -> ItemWorthConfig.getWorth(item.getType(), item.getItemMeta()) * item.getAmount())
                 .sum();
     }
 }
