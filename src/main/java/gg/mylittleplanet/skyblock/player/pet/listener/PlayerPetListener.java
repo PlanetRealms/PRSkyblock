@@ -69,6 +69,7 @@ public class PlayerPetListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     private void onPetInteract(PlayerInteractEvent event) {
+        if (!event.getAction().isRightClick()) return;
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         final var item = event.getItem();
