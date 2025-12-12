@@ -30,7 +30,7 @@ public class FakeItemPacketHandler {
         // int syncId, int revision, int slot, ItemStack stack
         manager.addPacketListener(new PacketAdapter(
                 INSTANCE,
-                ListenerPriority.LOW,
+                ListenerPriority.HIGH,
                 List.of(PacketType.Play.Server.SET_SLOT),
                 ListenerOptions.ASYNC
         ) {
@@ -40,9 +40,7 @@ public class FakeItemPacketHandler {
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
                 final PacketContainer packet = event.getPacket();
-                final ItemStack item = packet.getItemModifier().read(0);
-
-                packet.getItemModifier().write(0, replaceData(player, item));
+                packet.getItemModifier().modify(0, oldItem -> replaceData(player, oldItem));
             }
         });
 
@@ -58,11 +56,12 @@ public class FakeItemPacketHandler {
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
                 final PacketContainer packet = event.getPacket();
-                final List<ItemStack> items = packet.getItemListModifier().readSafely(0);
-
-                items.replaceAll(item -> replaceData(player, item));
-
-                packet.getItemListModifier().write(0, items);
+                packet.getItemListModifier().modify(
+                        0,
+                        items -> items.stream()
+                                .map(item -> replaceData(player, item))
+                                .toList()
+                );
             }
         });
 
