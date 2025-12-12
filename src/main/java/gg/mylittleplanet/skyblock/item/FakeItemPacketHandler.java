@@ -30,7 +30,7 @@ public class FakeItemPacketHandler {
         // int syncId, int revision, int slot, ItemStack stack
         manager.addPacketListener(new PacketAdapter(
                 INSTANCE,
-                ListenerPriority.HIGH,
+                ListenerPriority.HIGHEST,
                 List.of(PacketType.Play.Server.SET_SLOT),
                 ListenerOptions.ASYNC
         ) {
@@ -40,30 +40,29 @@ public class FakeItemPacketHandler {
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
                 final PacketContainer packet = event.getPacket();
-                packet.getItemModifier().modify(0, oldItem -> replaceData(player, oldItem));
+                final var itemStack = packet.getItemModifier().read(0);
+                replaceData(player, itemStack);
             }
         });
 
-        manager.addPacketListener(new PacketAdapter(
-                INSTANCE,
-                ListenerPriority.LOW,
-                List.of(PacketType.Play.Server.WINDOW_ITEMS),
-                ListenerOptions.ASYNC
-        ) {
-            @Override
-            public void onPacketSending(PacketEvent event) {
-                final Player player = event.getPlayer();
-                if (player.getGameMode() == GameMode.CREATIVE) return;
+        manager.addPacketListener(
+                new PacketAdapter(
+                        INSTANCE,
+                        ListenerPriority.HIGHEST,
+                        List.of(PacketType.Play.Server.WINDOW_ITEMS),
+                        ListenerOptions.ASYNC
+                ) {
+                    @Override
+                    public void onPacketSending(PacketEvent event) {
+                        final Player player = event.getPlayer();
+                        if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                final PacketContainer packet = event.getPacket();
-                packet.getItemListModifier().modify(
-                        0,
-                        items -> items.stream()
-                                .map(item -> replaceData(player, item))
-                                .toList()
-                );
-            }
-        });
+                        final PacketContainer packet = event.getPacket();
+                        final List<ItemStack> items = packet.getItemListModifier().read(0);
+                        items.forEach(item -> replaceData(player, item));
+                    }
+                }
+        );
 
         // need to listen to gamemode changes on protocol level
         // so we can run before the fake item packets are sent
@@ -88,31 +87,25 @@ public class FakeItemPacketHandler {
                 final int newGameModeId = packet.getFloat().read(0).intValue();
                 final GameMode newGameMode = GameMode.getByValue(newGameModeId);
 
-                final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-                if (mlpPlayer == null) return;
-
                 // Revert all fake items
                 player.updateInventory();
             }
         });
     }
 
-    private ItemStack replaceData(Player player, ItemStack item) {
-        final ItemStack copy = item.clone();
+    private void replaceData(Player player, ItemStack item) {
         final var material = item.getType();
         final var meta = item.getItemMeta();
 
         if (ItemWorthConfig.isBlacklisted(material, meta))
-            return item;
+            return;
 
-        if (item.isEmpty()) return item;
+        if (item.isEmpty()) return;
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (mlpPlayer == null) return item;
+        if (mlpPlayer == null) return;
 
-        FakeItemStackHandler.applyFakeData(mlpPlayer, new FakeItemData(copy.getAmount(), material, meta));
-        copy.setItemMeta(meta);
-
-        return copy;
+        FakeItemStackHandler.applyFakeData(mlpPlayer, new FakeItemData(item.getAmount(), material, meta));
+        item.setItemMeta(meta);
     }
 }
