@@ -60,14 +60,7 @@ public class FakeItemPacketHandler {
                         final Player player = event.getPlayer();
                         if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                        final PacketContainer orgPacket = event.getPacket();
-                        handle(player, orgPacket);
-                        final PacketContainer newPacket = orgPacket.deepClone();
-                        //      handle(player, newPacket);
-                     //   event.setPacket(newPacket);
-                    }
-
-                    private void handle(Player player, PacketContainer packet) {
+                        final PacketContainer packet = event.getPacket();
                         final var itemStack = packet.getItemModifier().read(0);
                         removeData(player, itemStack);
 
@@ -88,15 +81,7 @@ public class FakeItemPacketHandler {
                 final Player player = event.getPlayer();
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                final PacketContainer orgPacket = event.getPacket();
-                handle(player, orgPacket);
-                final PacketContainer newPacket = orgPacket.deepClone();
-                //  handle(player, newPacket);
-             //   event.setPacket(newPacket);
-            }
-
-
-            private void handle(Player player, PacketContainer packet) {
+                final PacketContainer packet = event.getPacket();
                 final var itemStack = packet.getItemModifier().read(0);
                 removeData(player, itemStack);
 
