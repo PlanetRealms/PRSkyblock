@@ -23,7 +23,7 @@ public class FakeItemPacketHandler {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public FakeItemPacketHandler() {
-        this.registerPacketListener();
+       this.registerPacketListener();
     }
 
     private void registerPacketListener() {
@@ -35,18 +35,19 @@ public class FakeItemPacketHandler {
                 INSTANCE,
                 ListenerPriority.HIGHEST,
                 List.of(PacketType.Play.Server.SET_SLOT),
-                ListenerOptions.ASYNC
+                ListenerOptions.SYNC
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
                 final Player player = event.getPlayer();
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                final PacketContainer packet = event.getPacket();
+                final PacketContainer packet = event.getPacket().deepClone();
                 System.out.println("SET_SLOT = " + packet.getIntegers().read(1));
                 final var itemStack = packet.getItemModifier().read(0);
                 replaceData(player, itemStack);
                 System.out.println("SET_SLOT ITEM = " + itemStack);
+                event.setPacket(packet);
             }
         });
 
@@ -55,14 +56,14 @@ public class FakeItemPacketHandler {
                         INSTANCE,
                         ListenerPriority.HIGHEST,
                         List.of(PacketType.Play.Server.WINDOW_ITEMS),
-                        ListenerOptions.ASYNC
+                        ListenerOptions.SYNC
                 ) {
                     @Override
                     public void onPacketSending(PacketEvent event) {
                         final Player player = event.getPlayer();
                         if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                        final PacketContainer packet = event.getPacket();
+                        final PacketContainer packet = event.getPacket().deepClone();
                         System.out.println("WINDOW_ITEMS = " + packet.getIntegers().read(1));
                         final List<ItemStack> items = packet.getItemListModifier().read(0);
                         items.forEach(item -> replaceData(player, item));
@@ -70,6 +71,7 @@ public class FakeItemPacketHandler {
                         final var itemStack = packet.getItemModifier().read(0);
                         removeData(player, itemStack);
                         System.out.println("WINDOW_ITEMS CARRIED = " + itemStack);
+                        event.setPacket(packet);
                     }
                 }
         );
@@ -78,14 +80,14 @@ public class FakeItemPacketHandler {
                 INSTANCE,
                 ListenerPriority.HIGHEST,
                 List.of(PacketType.Play.Client.WINDOW_CLICK),
-                ListenerOptions.ASYNC
+                ListenerOptions.SYNC
         ) {
             @Override
             public void onPacketReceiving(PacketEvent event) {
                 final Player player = event.getPlayer();
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                final PacketContainer packet = event.getPacket();
+                final PacketContainer packet = event.getPacket().deepClone();
                 System.out.println("WINDOW_CLICK = " + packet.getIntegers().read(1));
                 final var itemStack = packet.getItemModifier().read(0);
                 removeData(player, itemStack);
@@ -107,6 +109,7 @@ public class FakeItemPacketHandler {
                                 )
                         ).read(0)
                 );
+                event.setPacket(packet);
             }
         });
 
