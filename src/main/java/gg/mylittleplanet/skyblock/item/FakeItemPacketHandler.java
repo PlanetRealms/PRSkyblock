@@ -4,7 +4,6 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.*;
-import com.comphenix.protocol.reflect.StructureModifier;
 import com.comphenix.protocol.wrappers.BukkitConverters;
 import com.comphenix.protocol.wrappers.Converters;
 import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
@@ -81,7 +80,6 @@ public class FakeItemPacketHandler {
                 List.of(PacketType.Play.Client.WINDOW_CLICK),
                 ListenerOptions.ASYNC
         ) {
-            @SuppressWarnings("unchecked")
             @Override
             public void onPacketReceiving(PacketEvent event) {
                 final Player player = event.getPlayer();
@@ -93,18 +91,12 @@ public class FakeItemPacketHandler {
                 removeData(player, itemStack);
                 System.out.println("WINDOW_CLICK CARRIED = " + itemStack);
 
-                StructureModifier<Map<Integer, ItemStack>> modifier = packet
-                        .getModifier()
-                        .withType(
-                                Map.class,
-                                BukkitConverters.getMapConverter(
-                                        Converters.passthrough(Integer.class),
-                                        BukkitConverters.getItemStackConverter()
-                                )
-                        );
+                packet.getMaps(Converters.passthrough(Integer.class), BukkitConverters.getItemStackConverter())
+                        .read(0)
+                        .values()
+                        .forEach(item -> removeData(player, item));
 
-                Map<Integer, ItemStack> changedSlots = modifier.read(0);
-                changedSlots.values().forEach(item -> removeData(player, item));
+                // FIXME remove. Just for testing
                 System.out.println("WINDOW_CLICK ITEMS = " + packet
                         .getModifier()
                         .withType(
