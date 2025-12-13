@@ -30,6 +30,7 @@ public class FakeItemRequirementApplier implements FakeItemApplier {
         if (planetData == null) return;
 
         final PlanetLevelConfig levelUpgrades = planetData.getPlanetConfig().levelConfig();
+        // FIXME this needs to work even when planet is not yet created though!!!
         final int requiredLevel = levelUpgrades.getRequiredLevel(fakeItemData.material());
         if (requiredLevel == -1) return;
 

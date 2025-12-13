@@ -151,27 +151,24 @@ public class FakeItemPacketHandler {
         if (item.isEmpty()) return;
 
         final var material = item.getType();
-        final var meta = item.getItemMeta();
 
-        if (ItemWorthConfig.isBlacklisted(material, meta))
-            return;
+        item.editMeta(meta -> {
+            if (ItemWorthConfig.isBlacklisted(material, meta))
+                return;
 
-        final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (mlpPlayer == null) return;
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+            if (mlpPlayer == null) return;
 
-        FakeItemStackHandler.applyFakeData(mlpPlayer, new FakeItemData(item.getAmount(), material, meta));
-        item.setItemMeta(meta);
+            FakeItemStackHandler.applyFakeData(mlpPlayer, new FakeItemData(item.getAmount(), material, meta));
+        });
     }
 
     private void removeData(Player player, ItemStack item) {
         if (item.isEmpty()) return;
 
-        final var meta = item.getItemMeta();
-
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return;
 
-        FakeItemStackHandler.removeFakeData(mlpPlayer, meta);
-        item.setItemMeta(meta);
+        item.editMeta(meta -> FakeItemStackHandler.removeFakeData(mlpPlayer, meta));
     }
 }
