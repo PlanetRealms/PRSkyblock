@@ -28,9 +28,7 @@ public class SellCommand extends UsageCommandTree {
 
         this.executesPlayer((player, args) -> {
                     INSTANCE.getSounds().get("sell-gui-open").play(player);
-                    //   new SellGUI().show(player);
-                    final var mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-                    new NewSellGUI(mlpPlayer);
+                    new SellGUI().show(player);
                 })
                 .then(new LiteralArgument("hand")
                         .executesPlayer((player, args) -> {

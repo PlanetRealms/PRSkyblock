@@ -100,7 +100,7 @@ public class FakeItemPacketHandler {
                 INSTANCE,
                 ListenerPriority.HIGHEST,
                 List.of(PacketType.Play.Server.GAME_STATE_CHANGE),
-                ListenerOptions.ASYNC
+                ListenerOptions.SYNC
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
