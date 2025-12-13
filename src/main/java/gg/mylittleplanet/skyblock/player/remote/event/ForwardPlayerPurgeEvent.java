@@ -9,6 +9,8 @@ import java.util.UUID;
 
 /**
  * FIXME this event is unused?
+ *   probably forgot to finish it. There's also an issue that purge is not removing member planet id from player data
+ *   and I think that this event was supposed to help with that.
  */
 @Getter
 @RequiredArgsConstructor

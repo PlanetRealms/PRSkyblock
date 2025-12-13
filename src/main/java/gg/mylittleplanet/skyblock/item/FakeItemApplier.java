@@ -6,5 +6,4 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.BiConsumer;
 
 public interface FakeItemApplier extends BiConsumer<@NotNull MLPPlayer, @NotNull FakeItemData> {
-
 }

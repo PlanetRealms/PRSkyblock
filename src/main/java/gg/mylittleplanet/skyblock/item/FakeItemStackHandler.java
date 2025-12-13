@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.player.enchantment.bonus.FakeItemEnchantmentBo
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityApplier;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import lombok.experimental.UtilityClass;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -39,5 +40,15 @@ public class FakeItemStackHandler {
 
     public static void applyFakeData(@NotNull MLPPlayer player, @NotNull FakeItemData data) {
         ITEM_APPLIERS.forEach((key, value) -> value.accept(player, data));
+    }
+
+    public static void removeFakeData(@NotNull MLPPlayer player, @NotNull ItemMeta meta) {
+        if (!meta.hasLore()) return;
+        var lore = meta.getLore();
+        lore.removeIf(loreLine -> loreLine.startsWith("§z"));
+        if (lore.isEmpty())
+            meta.setLore(null);
+        else
+            meta.setLore(lore);
     }
 }

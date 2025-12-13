@@ -39,7 +39,7 @@ public class FakeItemRequirementApplier implements FakeItemApplier {
         final var meta = fakeItemData.itemMeta();
         levelUpgrades.getLockedLore().forEach(line -> {
             final Component colored = ColorUtils.color(
-                    line,
+                    "§z" + line,
                     Placeholder.parsed("level", String.valueOf(requiredLevel))
             );
 

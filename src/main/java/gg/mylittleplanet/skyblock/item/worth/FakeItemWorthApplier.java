@@ -21,7 +21,7 @@ public class FakeItemWorthApplier implements FakeItemApplier {
         final List<Component> lore = itemMeta.hasLore() ? new ArrayList<>(itemMeta.lore()) : new ArrayList<>();
         ItemWorthConfig.LORE.get().forEach(line -> {
             final Component colored = ColorUtils.color(
-                    line,
+                    "§z" + line,
                     Placeholder.parsed("worth", String.valueOf(worth)),
                     Placeholder.parsed("total_worth", String.valueOf(worth * fakeItemData.amount()))
             );

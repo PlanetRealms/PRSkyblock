@@ -37,14 +37,20 @@ public class FakeItemEnchantmentBonusApplier implements FakeItemApplier {
         });
 
         if (!bonusLore.isEmpty()) {
-            final var header = ColorUtils.color(headerConfig.get());
+            final List<String> headerLines = headerConfig.get().stream()
+                    .map(line -> "§z" + line)
+                    .toList();
+            final var header = ColorUtils.color(headerLines);
             for (int i = 0; i < header.size(); i++)
                 bonusLore.add(i, header.get(i)
                         .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
 
             bonusLore.addAll(lore);
 
-            final var footer = ColorUtils.color(footerConfig.get());
+            final List<String> footerLines = footerConfig.get().stream()
+                    .map(line -> "§z" + line)
+                    .toList();
+            final var footer = ColorUtils.color(footerLines);
             for (var comp : footer)
                 bonusLore.add(comp.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
 
@@ -61,8 +67,11 @@ public class FakeItemEnchantmentBonusApplier implements FakeItemApplier {
 
         if (value <= 0) return;
 
+        final List<String> entryLines = entryConfig.get().stream()
+                .map(line -> "§z" + line)
+                .toList();
         ColorUtils.color(
-                        entryConfig.get(),
+                        entryLines,
                         Placeholder.parsed("value", String.valueOf(value)),
                         Placeholder.component("stat", EnchantmentUtils.getEnchantmentDisplayName(enchantment))
                 )

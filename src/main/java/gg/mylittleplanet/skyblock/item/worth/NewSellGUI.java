@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.gui.impl.StorageGUI;
-import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
@@ -23,6 +22,7 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME finish me please Wega :(
 public class NewSellGUI extends StorageGUI {
     private final MLPSounds sounds = INSTANCE.getSounds();
 
