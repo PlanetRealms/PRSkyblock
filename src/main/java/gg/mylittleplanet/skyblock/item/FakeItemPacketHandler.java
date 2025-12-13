@@ -14,7 +14,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
-import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -23,7 +22,7 @@ public class FakeItemPacketHandler {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public FakeItemPacketHandler() {
-       this.registerPacketListener();
+        this.registerPacketListener();
     }
 
     private void registerPacketListener() {
@@ -43,10 +42,8 @@ public class FakeItemPacketHandler {
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
                 final PacketContainer packet = event.getPacket().deepClone();
-                System.out.println("SET_SLOT = " + packet.getIntegers().read(1));
                 final var itemStack = packet.getItemModifier().read(0);
                 replaceData(player, itemStack);
-                System.out.println("SET_SLOT ITEM = " + itemStack);
                 event.setPacket(packet);
             }
         });
@@ -63,15 +60,19 @@ public class FakeItemPacketHandler {
                         final Player player = event.getPlayer();
                         if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                        final PacketContainer packet = event.getPacket().deepClone();
-                        System.out.println("WINDOW_ITEMS = " + packet.getIntegers().read(1));
-                        final List<ItemStack> items = packet.getItemListModifier().read(0);
-                        items.forEach(item -> replaceData(player, item));
-                        System.out.println("WINDOW_ITEMS ITEMS = " + items);
+                        final PacketContainer orgPacket = event.getPacket();
+                        handle(player, orgPacket);
+                        final PacketContainer newPacket = orgPacket.deepClone();
+                        //      handle(player, newPacket);
+                     //   event.setPacket(newPacket);
+                    }
+
+                    private void handle(Player player, PacketContainer packet) {
                         final var itemStack = packet.getItemModifier().read(0);
                         removeData(player, itemStack);
-                        System.out.println("WINDOW_ITEMS CARRIED = " + itemStack);
-                        event.setPacket(packet);
+
+                        packet.getItemListModifier().read(0)
+                                .forEach(item -> replaceData(player, item));
                     }
                 }
         );
@@ -87,29 +88,22 @@ public class FakeItemPacketHandler {
                 final Player player = event.getPlayer();
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                final PacketContainer packet = event.getPacket().deepClone();
-                System.out.println("WINDOW_CLICK = " + packet.getIntegers().read(1));
+                final PacketContainer orgPacket = event.getPacket();
+                handle(player, orgPacket);
+                final PacketContainer newPacket = orgPacket.deepClone();
+                //  handle(player, newPacket);
+             //   event.setPacket(newPacket);
+            }
+
+
+            private void handle(Player player, PacketContainer packet) {
                 final var itemStack = packet.getItemModifier().read(0);
                 removeData(player, itemStack);
-                System.out.println("WINDOW_CLICK CARRIED = " + itemStack);
 
                 packet.getMaps(Converters.passthrough(Integer.class), BukkitConverters.getItemStackConverter())
                         .read(0)
                         .values()
                         .forEach(item -> removeData(player, item));
-
-                // FIXME remove. Just for testing
-                System.out.println("WINDOW_CLICK ITEMS = " + packet
-                        .getModifier()
-                        .withType(
-                                Map.class,
-                                BukkitConverters.getMapConverter(
-                                        Converters.passthrough(Integer.class),
-                                        BukkitConverters.getItemStackConverter()
-                                )
-                        ).read(0)
-                );
-                event.setPacket(packet);
             }
         });
 
