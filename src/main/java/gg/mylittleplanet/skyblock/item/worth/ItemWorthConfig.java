@@ -7,7 +7,6 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -83,6 +82,11 @@ public class ItemWorthConfig extends ConfigPropertyClass {
                 .filter(Objects::nonNull)
                 .toList();
     });
+
+    public static class SellGUI {
+        public static final ConfigProperty<List<String>> LORE_LEFT_CLICK = new ConfigProperty<>("sell-gui.lore.left-click");
+        public static final ConfigProperty<List<String>> LORE_RIGHT_CLICK = new ConfigProperty<>("sell-gui.lore.right-click");
+    }
 
     public static int getWorth(@NotNull Material material, @Nullable ItemMeta meta) {
         final int worth = NBT_WORTH.get().entrySet().stream()
