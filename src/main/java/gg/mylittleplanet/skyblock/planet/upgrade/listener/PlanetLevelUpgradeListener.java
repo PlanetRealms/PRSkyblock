@@ -32,7 +32,7 @@ public class PlanetLevelUpgradeListener implements Listener {
         if (levelUpgrade == null) return;
 
         for (int index : levelUpgrade.progressRequirements()) {
-            final PlanetLevelRequirement requirement = levelUpgrade.requirements().get(index);
+            final PlanetLevelRequirement requirement = levelUpgrade.requirements().get(index - 1);
             final float lastProgress = upgrades.getLastLevelProgress().computeIfAbsent(index, k -> 0.0f);
 
             final float progress = RequirementUtils.getRequirementsProgress(List.of(requirement.requirement()),

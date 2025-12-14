@@ -55,7 +55,7 @@
       ]
     }
   },
-  "progressRequirements": [0, 1],
+  "progressRequirements": [1, 2],
   "requirements": [
     {
       "requirement": {
