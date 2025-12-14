@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.item;
 
+import gg.mylittleplanet.skyblock.item.worth.FakeItemSellGUIApplier;
 import gg.mylittleplanet.skyblock.item.worth.FakeItemWorthApplier;
 import gg.mylittleplanet.skyblock.planet.config.level.FakeItemRequirementApplier;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -19,7 +20,6 @@ public class FakeItemStackHandler {
 
     static {
         registerApplier("worth", new FakeItemWorthApplier());
-        registerApplier("level", new FakeItemRequirementApplier());
         registerApplier("pet_ability", new FakeItemEnchantmentBonusApplier(
                 PetAbilityApplier.Source.PET,
                 PetConfig.Pet.AffectedItemBonusLore.HEADER,
@@ -32,6 +32,8 @@ public class FakeItemStackHandler {
                 PetConfig.Skin.AffectedItemBonusLore.FOOTER,
                 PetConfig.Skin.AffectedItemBonusLore.ENTRY
         ));
+        registerApplier("sell_gui", new FakeItemSellGUIApplier());
+        registerApplier("level", new FakeItemRequirementApplier());
     }
 
     public static void registerApplier(@NotNull String id, @NotNull FakeItemApplier applier) {

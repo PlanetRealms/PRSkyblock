@@ -38,15 +38,17 @@ public class FakeItemRequirementApplier implements FakeItemApplier {
         if (currentLevel >= requiredLevel) return;
 
         final var meta = fakeItemData.itemMeta();
+        final List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
+
         levelUpgrades.getLockedLore().forEach(line -> {
             final Component colored = ColorUtils.color(
                     "§z" + line,
                     Placeholder.parsed("level", String.valueOf(requiredLevel))
             );
 
-            final List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
             lore.add(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
-            meta.lore(lore);
         });
+
+        meta.lore(lore);
     }
 }

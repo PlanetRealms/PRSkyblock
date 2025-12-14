@@ -16,6 +16,7 @@ import gg.mylittleplanet.toolkit.utils.InvUtils;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -26,7 +27,6 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME add the fake item lore
 public class SellGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -90,7 +90,9 @@ public class SellGUI extends ConfigChestGUI {
 
         this.setOnClose(event -> {
             final int totalWorth = this.getTotalWorth();
-            final HumanEntity clicker = event.getPlayer();
+            final Player clicker = (Player) event.getPlayer();
+            // this is done to reset the fake item lores for the sell gui
+            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> clicker.updateInventory()));
             if (totalWorth <= 0) {
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.SELL_GUI_NOTHING_TO_SELL.get()
