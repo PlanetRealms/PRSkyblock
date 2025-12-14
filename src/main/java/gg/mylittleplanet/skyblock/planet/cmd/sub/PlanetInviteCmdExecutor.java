@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
-import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -37,7 +37,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
-public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
+public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
@@ -48,7 +48,7 @@ public class PlanetInviteCmdExecutor implements PlayerCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
-    public void run(Player sender, CommandArguments args) {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         final String targetName = args.getUnchecked(0);
         assert targetName != null;
 

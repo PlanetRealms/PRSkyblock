@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.cmd.sub.tag;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
-import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
+import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
 
-public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
+public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
@@ -42,7 +42,7 @@ public class PlanetTagCmdExecutor implements PlayerCommandExecutor {
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void run(Player sender, CommandArguments args) {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
         final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
 

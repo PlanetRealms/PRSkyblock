@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
-import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -30,7 +30,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
-public class PlanetLeaveCmdExecutor implements PlayerCommandExecutor {
+public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
@@ -40,7 +40,7 @@ public class PlanetLeaveCmdExecutor implements PlayerCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
-    public void run(Player sender, CommandArguments args)  {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
         final UUID playerId = sender.getUniqueId();
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-leave", 1500))

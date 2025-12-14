@@ -74,8 +74,8 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
         CompletableFuture<Boolean> planetLoad = null;
         try {
             planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerId, playerPlanetId);
-        } catch (PlanetNoRemoteServerException e) {
-            ErrorLog.unexpectedError(player, "Unable to find an available server for loading a planet.", e);
+        } catch (PlanetNoRemoteServerException ignored) {
+            // Ignore the exception. Planet server might not be available.
         }
 
         final MLPPlayer finalMlpPlayer1 = mlpPlayer;

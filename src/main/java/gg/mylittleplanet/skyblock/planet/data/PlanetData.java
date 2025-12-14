@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
+import gg.mylittleplanet.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
@@ -308,5 +309,7 @@ public class PlanetData {
         // Notify the remote event bus about the update
         final RemoteEventBus remoteEventBus = MLPSkyblock.INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(this)));
+
+        new PlanetDataUpdateEvent(this).callEvent();
     }
 }
