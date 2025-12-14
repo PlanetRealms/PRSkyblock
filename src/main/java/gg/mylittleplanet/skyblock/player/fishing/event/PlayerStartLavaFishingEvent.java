@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 
-// FIXME need to create a task to check for lava!
 /**
  * Called when a player starts fishing in lava.
  */
