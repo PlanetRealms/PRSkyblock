@@ -166,17 +166,16 @@ public class SellGUI extends ConfigChestGUI {
                     if (event.isRightClick()) {
                         toReturn.addAll(this.itemsToSell.stream()
                                 .filter(s -> s != null && s.isSimilar(itemStack))
-                                .map(ItemStack::clone)
                                 .toList()
                         );
                     } else if (event.isLeftClick()) {
                         // Single action: return only the clicked stack
-                        toReturn.add(itemStack.clone());
+                        toReturn.add(itemStack);
                     }
 
                     if (toReturn.isEmpty()) return;
 
-                    this.itemsToSell.removeAll(toReturn);
+                    toReturn.forEach(item -> this.itemsToSell.remove(item));
 
                     // Try to add all prepared stacks to the player's inventory.
                     // Collect anything that couldn't be added.
