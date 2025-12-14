@@ -1,26 +1,26 @@
 package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
-import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
+import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class PlanetBinCmdExecutor implements PlayerCommandExecutor {
+public class PlanetBinCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
@@ -28,7 +28,7 @@ public class PlanetBinCmdExecutor implements PlayerCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
 
     @Override
-    public void run(Player sender, CommandArguments args)  {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
         final UUID playerId = sender.getUniqueId();
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-bin-gui-open", 1500))

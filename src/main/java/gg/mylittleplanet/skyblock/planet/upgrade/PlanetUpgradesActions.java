@@ -30,7 +30,7 @@ public class PlanetUpgradesActions {
 
     public static void notifyMembersAboutPlanetLevelThreshold(
             @NotNull Set<@NotNull UUID> members,
-            PlanetLevelRequirement requirement,
+            @NotNull PlanetLevelRequirement requirement,
             float threshold
     ) {
         final Component msg = ColorUtils.color(

@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
-import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberAddEvent;
@@ -36,7 +36,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
-public class PlanetJoinCmdExecutor implements PlayerCommandExecutor {
+public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -47,7 +47,7 @@ public class PlanetJoinCmdExecutor implements PlayerCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
 
     @Override
-    public void run(Player sender, CommandArguments args) {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         final PlanetInvite planetInvite = args.getUnchecked(0);
         assert planetInvite != null;
         final UUID planetId = planetInvite.getPlanetId();

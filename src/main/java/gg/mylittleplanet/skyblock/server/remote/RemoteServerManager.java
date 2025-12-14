@@ -24,4 +24,12 @@ public class RemoteServerManager extends DataMapManager<String, RemoteServerData
                 .filter(serverData -> serverData.serverType().isHostMode())
                 .min(Comparator.comparingInt(serverData -> onlinePlayers.get(serverData.serverId()).size()));
     }
+
+    public boolean isServerTypeAvailable(@NotNull RemoteServerType serverType) {
+        if (MLPConfig.SERVER_TYPE.get() == serverType) return true;
+
+        return List.copyOf(this.getValues())
+                .stream()
+                .anyMatch(serverData -> serverData.serverType() == serverType);
+    }
 }

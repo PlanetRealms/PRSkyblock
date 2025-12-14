@@ -15,7 +15,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerSwitchServerEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -51,7 +50,7 @@ public class ProxyPlayerSwitchServerListener implements EventSubscriber<ProxyPla
             try {
                 planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerId, playerPlanetId);
             } catch (PlanetNoRemoteServerException e) {
-                ErrorLog.unexpectedError("Unable to find an available server for loading a planet.", e);
+                // Ignore the exception. Planet server might not be available.
             }
 
             final CompletableFuture<Player> future = new CompletableFuture<>();
