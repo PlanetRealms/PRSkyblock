@@ -5,8 +5,6 @@ import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.ticxo.modelengine.api.model.bone.BoneBehaviorTypes;
 import com.ticxo.modelengine.api.model.bone.type.HeldItem;
-import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.entity.ModelEngineMob;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityApplier;
@@ -21,7 +19,6 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.bukkit.entity.Mob;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +28,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.player.pet.PetUtils.handleInvalidSkin;
 import static gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities.REGISTRY;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -81,14 +79,14 @@ public class PlayerPetInstance {
                     final PetSkin petSkin = petSkinManager.get(selectedSkin.skinId());
                     if (petSkin == null) {
                         equippedSkinItems.put(slot, null);
-                        this.handleAboutRemovedSkin(slot);
+                        handleInvalidSkin(slot, playerPet, player);
                         return;
                     }
 
                     final PetSkinItem skinItem = petSkin.getSkinItem(selectedSkin.skinItemId());
                     if (skinItem == null) {
                         equippedSkinItems.put(slot, null);
-                        this.handleAboutRemovedSkin(slot);
+                        handleInvalidSkin(slot, playerPet, player);
                         return;
                     }
                     equippedSkinItems.put(slot, skinItem);
@@ -99,17 +97,6 @@ public class PlayerPetInstance {
 
     public void applyEquippedSkins() {
         this.getPlayerPet().getSkins().forEach(this::setSkin);
-    }
-
-    public void handleAboutRemovedSkin(@Nullable PetSkinSlot slot) {
-        if (slot != null)
-            this.playerPet.getSkins().remove(slot);
-
-        final Player bukkitPlayer = player.getOnlinePlayer();
-        bukkitPlayer.sendMessage(ColorUtils.color(
-                MLPMessages.PLAYER_PET_SKIN_INVALID_REMOVE_ITEM.get()
-        ));
-        INSTANCE.getSounds().get("player-pet-skin-invalid-remove-item").play(bukkitPlayer);
     }
 
     public void removeMob() {
@@ -160,13 +147,13 @@ public class PlayerPetInstance {
         } else {
             final PetSkin petSkin = petSkinManager.get(selectedPetSkin.skinId());
             if (petSkin == null) {
-                this.handleAboutRemovedSkin(skin);
+                handleInvalidSkin(skin, playerPet, player);
                 return null;
             }
 
             skinItem = petSkin.getSkinItem(selectedPetSkin.skinItemId());
             if (skinItem == null) {
-                this.handleAboutRemovedSkin(skin);
+                handleInvalidSkin(skin, playerPet, player);
                 return null;
             }
         }

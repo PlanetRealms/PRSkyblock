@@ -8,7 +8,9 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.List;
@@ -82,11 +84,10 @@ public class ItemWorthConfig extends ConfigPropertyClass {
                 .toList();
     });
 
-    public static int getWorth(@NotNull ItemStack itemStack) {
+    public static int getWorth(@NotNull Material material, @Nullable ItemMeta meta) {
         final int worth = NBT_WORTH.get().entrySet().stream()
                 .filter(entry -> {
                     final NamespacedKey key = entry.getKey();
-                    final var meta = itemStack.getItemMeta();
                     return meta != null && meta.getPersistentDataContainer().has(key);
                 })
                 .findFirst()
@@ -96,14 +97,13 @@ public class ItemWorthConfig extends ConfigPropertyClass {
         if (worth != -1)
             return worth;
 
-        return MATERIAL_WORTH.get().getOrDefault(itemStack.getType(), DEFAULT_WORTH.get());
+        return MATERIAL_WORTH.get().getOrDefault(material, DEFAULT_WORTH.get());
     }
 
-    public static boolean isBlacklisted(@NotNull ItemStack itemStack) {
-        if (BLACKLIST_MATERIAL.get().contains(itemStack.getType()))
+    public static boolean isBlacklisted(@NotNull Material type, @Nullable ItemMeta meta) {
+        if (BLACKLIST_MATERIAL.get().contains(type))
             return true;
 
-        final var meta = itemStack.getItemMeta();
         if (meta == null)
             return false;
 

@@ -33,7 +33,7 @@ public class SellCommand extends UsageCommandTree {
                 .then(new LiteralArgument("hand")
                         .executesPlayer((player, args) -> {
                             final ItemStack itemStack = player.getInventory().getItemInMainHand();
-                            if (ItemWorthConfig.getWorth(itemStack) <= 0) {
+                            if (ItemWorthConfig.getWorth(itemStack.getType(), itemStack.getItemMeta()) <= 0) {
                                 player.sendMessage(ColorUtils.color(MLPMessages.SELL_HAND_NO_VALUE.get()));
                                 sounds.get("sell-hand-no-value").play(player);
                                 return;
@@ -45,7 +45,7 @@ public class SellCommand extends UsageCommandTree {
                                     .toList();
 
                             final int totalWorth = toSell.stream()
-                                    .mapToInt(i -> ItemWorthConfig.getWorth(i) * i.getAmount())
+                                    .mapToInt(i -> ItemWorthConfig.getWorth(i.getType(), itemStack.getItemMeta()) * i.getAmount())
                                     .sum();
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
@@ -68,7 +68,7 @@ public class SellCommand extends UsageCommandTree {
                         .executesPlayer((player, args) -> {
                             final List<ItemStack> toSell = Arrays.stream(player.getInventory().getContents())
                                     .filter(Objects::nonNull)
-                                    .filter(item -> ItemWorthConfig.getWorth(item) > 0)
+                                    .filter(item -> ItemWorthConfig.getWorth(item.getType(), item.getItemMeta()) > 0)
                                     .toList();
 
                             if (toSell.isEmpty()) {
@@ -78,7 +78,7 @@ public class SellCommand extends UsageCommandTree {
                             }
 
                             final int totalWorth = toSell.stream()
-                                    .mapToInt(i -> ItemWorthConfig.getWorth(i) * i.getAmount())
+                                    .mapToInt(i -> ItemWorthConfig.getWorth(i.getType(), i.getItemMeta()) * i.getAmount())
                                     .sum();
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());

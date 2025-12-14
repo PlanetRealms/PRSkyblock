@@ -4,13 +4,13 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.*;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import com.comphenix.protocol.wrappers.BukkitConverters;
+import com.comphenix.protocol.wrappers.Converters;
 import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -32,39 +32,63 @@ public class FakeItemPacketHandler {
         // int syncId, int revision, int slot, ItemStack stack
         manager.addPacketListener(new PacketAdapter(
                 INSTANCE,
-                ListenerPriority.LOW,
+                ListenerPriority.HIGHEST,
                 List.of(PacketType.Play.Server.SET_SLOT),
-                ListenerOptions.ASYNC
+                ListenerOptions.SYNC
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
                 final Player player = event.getPlayer();
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
-                final PacketContainer packet = event.getPacket();
-                final ItemStack item = packet.getItemModifier().read(0);
-
-                packet.getItemModifier().write(0, replaceData(player, item));
+                final PacketContainer packet = event.getPacket().deepClone();
+                final var itemStack = packet.getItemModifier().read(0);
+                replaceData(player, itemStack);
+                event.setPacket(packet);
             }
         });
 
+        manager.addPacketListener(
+                new PacketAdapter(
+                        INSTANCE,
+                        ListenerPriority.HIGHEST,
+                        List.of(PacketType.Play.Server.WINDOW_ITEMS),
+                        ListenerOptions.SYNC
+                ) {
+                    @Override
+                    public void onPacketSending(PacketEvent event) {
+                        final Player player = event.getPlayer();
+                        if (player.getGameMode() == GameMode.CREATIVE) return;
+
+                        final PacketContainer packet = event.getPacket();
+                        final var itemStack = packet.getItemModifier().read(0);
+                        removeData(player, itemStack);
+
+                        packet.getItemListModifier().read(0)
+                                .forEach(item -> replaceData(player, item));
+                    }
+                }
+        );
+
         manager.addPacketListener(new PacketAdapter(
                 INSTANCE,
-                ListenerPriority.LOW,
-                List.of(PacketType.Play.Server.WINDOW_ITEMS),
-                ListenerOptions.ASYNC
+                ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Client.WINDOW_CLICK),
+                ListenerOptions.SYNC
         ) {
             @Override
-            public void onPacketSending(PacketEvent event) {
+            public void onPacketReceiving(PacketEvent event) {
                 final Player player = event.getPlayer();
                 if (player.getGameMode() == GameMode.CREATIVE) return;
 
                 final PacketContainer packet = event.getPacket();
-                final List<ItemStack> items = packet.getItemListModifier().readSafely(0);
+                final var itemStack = packet.getItemModifier().read(0);
+                removeData(player, itemStack);
 
-                items.replaceAll(item -> replaceData(player, item));
-
-                packet.getItemListModifier().write(0, items);
+                packet.getMaps(Converters.passthrough(Integer.class), BukkitConverters.getItemStackConverter())
+                        .read(0)
+                        .values()
+                        .forEach(item -> removeData(player, item));
             }
         });
 
@@ -76,7 +100,7 @@ public class FakeItemPacketHandler {
                 INSTANCE,
                 ListenerPriority.HIGHEST,
                 List.of(PacketType.Play.Server.GAME_STATE_CHANGE),
-                ListenerOptions.ASYNC
+                ListenerOptions.SYNC
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -91,28 +115,34 @@ public class FakeItemPacketHandler {
                 final int newGameModeId = packet.getFloat().read(0).intValue();
                 final GameMode newGameMode = GameMode.getByValue(newGameModeId);
 
-                final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-                if (mlpPlayer == null) return;
-
                 // Revert all fake items
                 player.updateInventory();
             }
         });
     }
 
-    private ItemStack replaceData(Player player, ItemStack item) {
-        if (ItemWorthConfig.isBlacklisted(item))
-            return item;
+    private void replaceData(Player player, ItemStack item) {
+        if (item.isEmpty()) return;
 
-        if (item.isEmpty()) return item;
+        final var material = item.getType();
 
-        final ItemStack copy = item.clone();
+        item.editMeta(meta -> {
+            if (ItemWorthConfig.isBlacklisted(material, meta))
+                return;
+
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+            if (mlpPlayer == null) return;
+
+            FakeItemStackHandler.applyFakeData(mlpPlayer, new FakeItemData(item.getAmount(), material, meta));
+        });
+    }
+
+    private void removeData(Player player, ItemStack item) {
+        if (item.isEmpty()) return;
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (mlpPlayer == null) return item;
+        if (mlpPlayer == null) return;
 
-        FakeItemStackHandler.applyFakeData(mlpPlayer, copy);
-
-        return copy;
+        item.editMeta(meta -> FakeItemStackHandler.removeFakeData(mlpPlayer, meta));
     }
 }

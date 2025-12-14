@@ -19,6 +19,8 @@ public class RemotePlayerTeleportEvent extends RemotePlayerEvent {
 
     public RemotePlayerTeleportEvent(@NotNull UUID playerId, @NotNull LocationData locationData) {
         super(playerId);
+        if (locationData.worldName() == null)
+            throw new IllegalArgumentException("LocationData must have a world name");
         this.locationData = locationData;
     }
 }

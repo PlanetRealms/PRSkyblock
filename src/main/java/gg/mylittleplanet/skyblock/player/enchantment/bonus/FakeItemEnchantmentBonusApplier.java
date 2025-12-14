@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.player.enchantment.bonus;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.item.FakeItemMetaApplier;
+import gg.mylittleplanet.skyblock.item.FakeItemApplier;
+import gg.mylittleplanet.skyblock.item.FakeItemData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;
@@ -12,21 +13,21 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor
-public class FakeItemEnchantmentBonusApplier implements FakeItemMetaApplier {
+public class FakeItemEnchantmentBonusApplier implements FakeItemApplier {
     private final @NotNull Object source;
     private final @NotNull ConfigProperty<List<String>> headerConfig;
     private final @NotNull ConfigProperty<List<String>> footerConfig;
     private final @NotNull ConfigProperty<List<String>> entryConfig;
 
     @Override
-    public void accept(@NotNull MLPPlayer mlpPlayer, @NotNull ItemMeta itemMeta) {
+    public void accept(@NotNull MLPPlayer mlpPlayer, @NotNull FakeItemData fakeItemData) {
+        final var itemMeta = fakeItemData.itemMeta();
         final List<Component> lore = itemMeta.hasLore() ? new ArrayList<>(itemMeta.lore()) : new ArrayList<>();
         final List<Component> bonusLore = new ArrayList<>();
 
@@ -36,14 +37,20 @@ public class FakeItemEnchantmentBonusApplier implements FakeItemMetaApplier {
         });
 
         if (!bonusLore.isEmpty()) {
-            final var header = ColorUtils.color(headerConfig.get());
+            final List<String> headerLines = headerConfig.get().stream()
+                    .map(line -> "§z" + line)
+                    .toList();
+            final var header = ColorUtils.color(headerLines);
             for (int i = 0; i < header.size(); i++)
                 bonusLore.add(i, header.get(i)
                         .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
 
             bonusLore.addAll(lore);
 
-            final var footer = ColorUtils.color(footerConfig.get());
+            final List<String> footerLines = footerConfig.get().stream()
+                    .map(line -> "§z" + line)
+                    .toList();
+            final var footer = ColorUtils.color(footerLines);
             for (var comp : footer)
                 bonusLore.add(comp.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
 
@@ -60,8 +67,11 @@ public class FakeItemEnchantmentBonusApplier implements FakeItemMetaApplier {
 
         if (value <= 0) return;
 
+        final List<String> entryLines = entryConfig.get().stream()
+                .map(line -> "§z" + line)
+                .toList();
         ColorUtils.color(
-                        entryConfig.get(),
+                        entryLines,
                         Placeholder.parsed("value", String.valueOf(value)),
                         Placeholder.component("stat", EnchantmentUtils.getEnchantmentDisplayName(enchantment))
                 )

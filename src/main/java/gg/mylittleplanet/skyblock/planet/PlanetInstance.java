@@ -13,9 +13,9 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
+import gg.mylittleplanet.skyblock.planet.crops.CropType;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
-import gg.mylittleplanet.skyblock.planet.crops.CropType;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
@@ -143,7 +143,9 @@ public class PlanetInstance {
                 planetScheduler.cancelAllTasks();
             }));
 
-        Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
+        planetScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill)
+        ));
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
         Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);
         Set.copyOf(this.activeCrops).forEach(PlanetCropInstance::save);

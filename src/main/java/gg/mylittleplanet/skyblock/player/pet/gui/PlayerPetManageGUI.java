@@ -8,8 +8,9 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.pet.PetUtils;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
+import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
@@ -34,23 +35,25 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
     private final PetSkinManager petSkinManager = INSTANCE.getPetSkinManager();
 
     private final @NotNull MLPPlayer player;
-    private final @NotNull PlayerPetInstance petInstance;
+    private final @NotNull PlayerPet playerPet;
+    private final int petItemSlot;
 
-    public PlayerPetManageGUI(@NotNull MLPPlayer player, @NotNull PlayerPetInstance petInstance) {
+    public PlayerPetManageGUI(@NotNull MLPPlayer player, @NotNull PlayerPet playerPet, int petItemSlot) {
         super("player_pet_manage");
 
         this.player = player;
-        this.petInstance = petInstance;
+        this.playerPet = playerPet;
         this.pane = new StaticPane(0, 0, 9, this.getRows());
+        this.petItemSlot = petItemSlot;
 
-        this.addResolver(Placeholder.component("pet_display", ColorUtils.color(petInstance.getPlayerPet().getDisplayName())));
+        this.addResolver(Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName())));
 
         this.initialize();
     }
 
     @Override
     protected void fill() {
-        final var equipped = petInstance.getPlayerPet().getSkins();
+        final var equipped = playerPet.getSkins();
         final PetSkinSlot[] slots = PetSkinSlot.values();
         for (int i = 0; i < slots.length; i++) {
             final PetSkinSlot slot = slots[i];
@@ -108,9 +111,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
             final PetSkinSlot petSlot = skinItem.slot();
 
-            final PlayerPet pet = petInstance.getPlayerPet();
-
-            if (pet.getSkins().containsKey(petSlot)) {
+            if (playerPet.getSkins().containsKey(petSlot)) {
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.PLAYER_PET_SKIN_SLOT_OCCUPIED.get(),
                         Placeholder.parsed("slot", petSlot.getDisplayName())
@@ -121,7 +122,9 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
             final int itemIndex = this.getActualSlotFromLogicalIndex(mask, petSlot.getIndex());
 
-            petInstance.setSkin(petSlot, new SelectedPetSkin(skinId, skinItemId));
+            playerPet.getSkins().put(petSlot, new SelectedPetSkin(skinId, skinItemId));
+            // update the pet item with the new PDC data
+            clicker.getInventory().setItem(petItemSlot, PetItem.getItem(playerPet));
 
             clicker.getInventory().removeItem(itemStack);
 
@@ -132,7 +135,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     MLPMessages.PLAYER_PET_SKIN_EQUIPPED.get(),
                     Placeholder.component("skin", ColorUtils.color(skinItem.getDisplayName())),
                     Placeholder.parsed("slot", petSlot.getDisplayName()),
-                    Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
+                    Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
             ));
             sounds.get("player-pet-skin-equipped").play(clicker);
 
@@ -141,12 +144,12 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
     }
 
     private void handleInvalidSkinEquip(@NotNull PetSkinSlot slot, int index) {
-        petInstance.handleAboutRemovedSkin(slot);
+        PetUtils.handleInvalidSkin(slot, playerPet, player);
         this.pane.addItem(this.getSkinEmptyButton(slot), Slot.fromIndex(index));
     }
 
     private void handleInvalidSkinClick(HumanEntity clicker, @NotNull ItemStack itemStack) {
-        petInstance.handleAboutRemovedSkin(null);
+        PetUtils.handleInvalidSkin(null, playerPet, player);
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                 clicker.getInventory().remove(itemStack)
         ));
@@ -172,8 +175,9 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     }
 
                     // remove the item from the slot
-                    petInstance.setSkin(slot, null);
-
+                    playerPet.getSkins().remove(slot);
+                    // update the pet item with the new PDC data
+                    clicker.getInventory().setItem(petItemSlot, PetItem.getItem(playerPet));
                     clicker.getInventory().addItem(itemStack);
 
                     pane.clear();
@@ -184,7 +188,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                             MLPMessages.PLAYER_PET_SKIN_UNEQUIPPED.get(),
                             Placeholder.component("skin", ColorUtils.color(skinItem.getDisplayName())),
                             Placeholder.parsed("slot", slot.getDisplayName()),
-                            Placeholder.component("pet_display", ColorUtils.color(petInstance.getPlayerPet().getDisplayName()))
+                            Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
                     ));
                     sounds.get("player-pet-skin-unequipped").play(clicker);
                 }
