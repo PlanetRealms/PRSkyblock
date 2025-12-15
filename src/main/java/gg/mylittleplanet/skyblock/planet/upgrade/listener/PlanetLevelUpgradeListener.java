@@ -41,22 +41,22 @@ public class PlanetLevelUpgradeListener implements Listener {
             final float percentage = (progress * 100);
 
             for (float progressInterval : levelUpgrade.progressIntervals()) {
-                if (lastProgress < progressInterval && percentage >= progressInterval) {
-                    final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
+                if (lastProgress >= progressInterval || percentage < progressInterval) continue;
 
-                    eventBus.post(new RemotePlanetLevelThresholdReachedEvent(
-                            planetData.getPlanetId(),
-                            index,
-                            progressInterval
-                    ));
+                final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
 
-                    notifyMembersAboutPlanetLevelThreshold(
-                            planetData.getMembersUUIDs(true),
-                            requirement,
-                            progressInterval
-                    );
-                    break;
-                }
+                eventBus.post(new RemotePlanetLevelThresholdReachedEvent(
+                        planetData.getPlanetId(),
+                        index,
+                        progressInterval
+                ));
+
+                notifyMembersAboutPlanetLevelThreshold(
+                        planetData.getMembersUUIDs(true),
+                        requirement,
+                        progressInterval
+                );
+                break;
             }
 
             upgrades.getLastLevelProgress().put(index, percentage);

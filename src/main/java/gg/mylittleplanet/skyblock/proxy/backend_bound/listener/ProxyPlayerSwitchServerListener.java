@@ -49,7 +49,7 @@ public class ProxyPlayerSwitchServerListener implements EventSubscriber<ProxyPla
             CompletableFuture<Boolean> planetLoad = null;
             try {
                 planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerId, playerPlanetId);
-            } catch (PlanetNoRemoteServerException e) {
+            } catch (PlanetNoRemoteServerException ignored) {
                 // Ignore the exception. Planet server might not be available.
             }
 

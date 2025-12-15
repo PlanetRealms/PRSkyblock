@@ -10,13 +10,13 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// This class is meant to be extended by any planet commands, that way no planet commands can be used if
+// To be extended by any planet commands, that way no planet commands can be used if
 // all planet servers are offline.
 public abstract class PlanetCommandExecutor implements PlayerCommandExecutor {
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
 
     @Override
-    public void run(Player sender, CommandArguments args) {
+    public final void run(Player sender, CommandArguments args) {
         if (this.remoteServerManager.isServerTypeAvailable(RemoteServerType.PLANETS)) {
             this.execute(sender, args);
             return;
