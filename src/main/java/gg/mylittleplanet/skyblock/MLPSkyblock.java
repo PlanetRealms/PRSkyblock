@@ -266,6 +266,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.scheduleTasks();
 
         new FakeItemPacketHandler();
+        // FIXME??? idk
+      //  new FishHookStopBurningPacketListener(this).register();
     }
 
     @Override
