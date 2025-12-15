@@ -11,15 +11,13 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 @Setter
 public class PlayerStartLavaFishingEvent extends FishingEvent {
-    private final @NotNull ArmorStand carrier;
 
-    public PlayerStartLavaFishingEvent(@NotNull PlayerThrowFishingHookEvent event, @NotNull ArmorStand carrier) {
+    public PlayerStartLavaFishingEvent(@NotNull PlayerThrowFishingHookEvent event) {
         super(
                 event.getPlayer(),
                 event.getHook(),
                 event.getHand(),
                 event.getFishingRod()
         );
-        this.carrier = carrier;
     }
 }
