@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.item.worth;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.item.FakeItemApplier;
 import gg.mylittleplanet.skyblock.item.FakeItemData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -24,13 +25,13 @@ public class FakeItemSellGUIApplier implements FakeItemApplier {
 
         final List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
 
-        // FIXME configurable and as a list
-        lore.add(0, Component.text("Left-Click to put only this item up for sale.")
-                .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)
+        lore.addAll(0, ColorUtils.color(ItemWorthConfig.SellGUI.LORE_LEFT_CLICK.get()).stream()
+                .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .toList()
         );
-        // FIXME configurable and as a list
-        lore.add(1, Component.text("Right-Click to put all items of this type up for sale.")
-                .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)
+        lore.addAll(1, ColorUtils.color(ItemWorthConfig.SellGUI.LORE_RIGHT_CLICK.get()).stream()
+                .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .toList()
         );
 
         meta.lore(lore);
