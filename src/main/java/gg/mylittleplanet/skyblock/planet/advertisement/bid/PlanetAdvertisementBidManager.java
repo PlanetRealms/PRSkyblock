@@ -73,6 +73,12 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
             this.finishBids();
     }
 
+    /**
+     * This bid system works on a race system.
+     * When the timer reaches zero, servers will attempt to delete the data.
+     * Only one server is guaranteed to get it because of how MongoDB works.
+     * The server that managed to delete it processes the bid data, and resets the timer.
+     */
     public void finishBids() {
         final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return;

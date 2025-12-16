@@ -9,12 +9,14 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.PlayerSellEvent;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -24,6 +26,8 @@ import org.bukkit.inventory.PlayerInventory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -89,10 +93,12 @@ public class SellGUI extends ConfigChestGUI {
         });
 
         this.setOnClose(event -> {
-            final int totalWorth = this.getTotalWorth();
+            int totalWorth = this.getTotalWorth();
             final Player clicker = (Player) event.getPlayer();
             // this is done to reset the fake item lores for the sell gui
-            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> clicker.updateInventory()));
+            if (!Bukkit.isStopping())
+                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> clicker.updateInventory()));
+
             if (totalWorth <= 0) {
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.SELL_GUI_NOTHING_TO_SELL.get()
@@ -101,8 +107,23 @@ public class SellGUI extends ConfigChestGUI {
                 return;
             }
 
-            final MLPPlayer player = playerManager.getFromCache(clicker.getUniqueId());
-            player.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
+            final Map<ItemStack, Integer> worthMap = this.itemsToSell.stream()
+                    .collect(Collectors.toMap(
+                                    item -> item,
+                                    item -> ItemWorthConfig.getWorth(item.getType(), item.getItemMeta()) * item.getAmount()
+                            )
+                    );
+
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(clicker.getUniqueId());
+            new PlayerSellEvent(mlpPlayer, worthMap).callEvent();
+
+            totalWorth = worthMap.values()
+                    .stream()
+                    .mapToInt(value -> value)
+                    .sum();
+
+
+            mlpPlayer.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
 
             clicker.sendMessage(ColorUtils.color(
                     MLPMessages.SELL_GUI_SOLD.get(),
@@ -115,6 +136,8 @@ public class SellGUI extends ConfigChestGUI {
             sounds.get("sell-gui-sold").play(clicker);
 
             this.itemsToSell.clear();
+
+            if (Bukkit.isStopping()) return;
 
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                     clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
