@@ -19,7 +19,7 @@ public class RemoteServerManager extends DataMapManager<String, RemoteServerData
             return Optional.of(RemoteServerData.build());
 
         final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = this.playerManager.getOnlinePlayers(false);
-        return List.copyOf(this.getValues())
+        return this.getValues()
                 .stream()
                 .filter(serverData -> serverData.serverType().isHostMode())
                 .min(Comparator.comparingInt(serverData -> onlinePlayers.get(serverData.serverId()).size()));
@@ -28,7 +28,7 @@ public class RemoteServerManager extends DataMapManager<String, RemoteServerData
     public boolean isServerTypeAvailable(@NotNull RemoteServerType serverType) {
         if (MLPConfig.SERVER_TYPE.get() == serverType) return true;
 
-        return List.copyOf(this.getValues())
+        return this.getValues()
                 .stream()
                 .anyMatch(serverData -> serverData.serverType() == serverType);
     }
