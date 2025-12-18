@@ -38,7 +38,8 @@ public class LavaFishingDetectionTask extends AbstractTask {
             taskContext.cancel();
             System.out.println("RUN LAVA FISHING EVENT");
             taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
-                new PlayerStartLavaFishingEvent(event).callEvent();
+                final var carrier = this.createCarrier();
+                new PlayerStartLavaFishingEvent(event, carrier).callEvent();
             }));
         }
     }

@@ -19,7 +19,7 @@ public class PlayerLavaFishingListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onStartLavaFishing(PlayerStartLavaFishingEvent event) {
-        taskScheduler.schedule(new LavaFishingFloatHookTask(INSTANCE, event.getHook()));
+        taskScheduler.schedule(new LavaFishingFloatHookTask(INSTANCE, event.getHook(), event.getCarrier()));
     }
 
 

@@ -5,22 +5,30 @@ import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 public class LavaFishingFloatHookTask extends AbstractTask {
 
     private final @NotNull FishHook fishHook;
-    private ArmorStand tempEntity;
+    private final @NotNull ArmorStand carrier;
+
+    // Bobbing animation parameters
+    private static final double BOB_AMPLITUDE = 0.016;  // Height of the bob
+    private static final double BOB_SPEED = 0.2;      // Speed of oscillation
+
+    private double bobPhase = 0.0;
+    private double baseY;
 
     public LavaFishingFloatHookTask(@NotNull JavaPlugin plugin,
-                                    @NotNull FishHook fishHook) {
+                                    @NotNull FishHook fishHook,
+                                    @NotNull ArmorStand carrier) {
         super(plugin);
         this.fishHook = fishHook;
+        this.carrier = carrier;
+        this.baseY = carrier.getLocation().getY();
     }
 
     @Override
@@ -28,64 +36,36 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         return TaskConfiguration.builder()
                 .continueCondition(this::isValid)
                 .interval(1L)
+                .initialDelay(10)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
     }
 
     private boolean isValid() {
-        return fishHook.isValid();
+        return fishHook.isValid() && carrier.isValid();
     }
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        Location location = fishHook.getLocation();
+        baseY = fishHook.getLocation().getY();
 
-        // Check if hook is in or touching lava
-        if (fishHook.isInLava() || location.getBlock().getType() == Material.LAVA) {
-            // Apply floating velocity - slows horizontal, gently pushes up
-            Vector previousVector = fishHook.getVelocity();
-            fishHook.setVelocity(new Vector(
-                    previousVector.getX() * 0.6,
-                    Math.min(0.1, Math.max(-0.1, previousVector.getY() + 0.07)),
-                    previousVector.getZ() * 0.6
-            ));
-        } else {
-            // Hook is above lava surface - anchor it with temp entity
-            if (tempEntity == null || !tempEntity.isValid()) {
-                createTempEntity(location);
-            }
-        }
-    }
+        fishHook.setInvisible(true);
 
-    private void createTempEntity(Location location) {
-        // Remove old one if exists
-        if (tempEntity != null && tempEntity.isValid()) {
-            tempEntity.remove();
-        }
+        bobPhase += BOB_SPEED;
+        final double bobOffset = -Math.sin(bobPhase) * BOB_AMPLITUDE;
 
-        // Spawn invisible armor stand below the hook
-        tempEntity = location.getWorld().spawn(
-                location.clone().subtract(0, 1, 0),
-                ArmorStand.class,
-                stand -> {
-                    stand.setInvisible(true);
-                    stand.setVisible(false);
-                    stand.setCollidable(false);
-                    stand.setInvulnerable(true);
-                    stand.setSmall(true);
-                    stand.setGravity(false);
-                    stand.setMarker(true);
-                }
-        );
+        final Location newLocation = carrier.getLocation().clone();
+        newLocation.setY(baseY + bobOffset);
 
-        // This is the key - makes hook act like it caught something
-        fishHook.setHookedEntity(tempEntity);
+        // Eject passengers before teleporting, then re-add otherwise the teleport doesn't work at all
+       // fishHook.leaveVehicle();
+        carrier.teleport(newLocation);
+       // carrier.addPassenger(fishHook);
     }
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        if (tempEntity != null && tempEntity.isValid()) {
-            tempEntity.remove();
-        }
+        if (carrier.isValid())
+            carrier.remove();
     }
 }
