@@ -23,11 +23,8 @@ public class FakeItemWorthApplier implements FakeItemApplier {
         ItemWorthConfig.LORE.get().forEach(line -> {
             final Component colored = ColorUtils.color(
                     "§z" + line,
-                    Placeholder.parsed("worth", String.valueOf(worth))
-                    // FIXME whyyy does this start flickering. FUCK ME
-                    //    it keeps resending the packets, so it needs to be the items still being different or the id being out of sync
-                    //    https://minecraft.wiki/w/Java_Edition_protocol/Packets#Click_Container
-                 //   Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+                    Placeholder.parsed("worth", String.valueOf(worth)),
+                   Placeholder.parsed("total_worth", String.valueOf(totalWorth))
             );
             lore.add(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
         });
