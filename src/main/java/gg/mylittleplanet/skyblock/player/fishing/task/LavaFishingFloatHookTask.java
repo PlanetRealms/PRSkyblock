@@ -44,7 +44,9 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         double targetY = 1.0;
         double distance = location.getY() - block.getLocation().getBlockY();
 
-        this.fishHook.setVelocity(new Vector(0.0D, targetY - distance, 0.0D));
+        final Vector vector = this.fishHook.getVelocity();
+
+        this.fishHook.setVelocity(new Vector(vector.getX(), targetY - distance, vector.getZ()));
     }
 }
 
