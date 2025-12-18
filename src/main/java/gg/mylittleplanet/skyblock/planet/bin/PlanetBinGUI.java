@@ -48,8 +48,8 @@ public class PlanetBinGUI extends ConfigChestGUI {
         this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows());
         this.optionsPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
 
+        filterBinnedItems(planetData);
         this.initialize();
-
         this.runUpdateTask();
     }
 

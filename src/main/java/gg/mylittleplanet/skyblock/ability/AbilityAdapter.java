@@ -20,6 +20,7 @@ import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbility;
 import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
+import gg.mylittleplanet.skyblock.ability.impl.sell_boost.SellBoostAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
@@ -129,6 +130,12 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
                 final List<String> actions = ctx.deserialize(jsonObject.get("actions"), new TypeToken<List<String>>() {
                 }.getType());
                 yield new GrindingActionAbility(chance, skillType, actions);
+            }
+            case "SELL_BOOST" -> {
+                final List<Material> items = ctx.deserialize(jsonObject.get("items"), new TypeToken<List<Material>>() {
+                }.getType());
+                final float multiplier = jsonObject.get("multiplier").getAsFloat();
+                yield new SellBoostAbility(chance, items, multiplier);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };
