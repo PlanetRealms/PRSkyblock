@@ -9,21 +9,27 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.sell.PlayerSellUpdateGUIEvent;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.jetbrains.annotations.NotNull;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -31,16 +37,21 @@ public class SellGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final NumberFormat numberFormat = INSTANCE.getCompactNumberFormat();
 
     private final OutlinePane outlinePane;
     private List<ItemStack> itemsToSell = new ArrayList<>();
 
-    public SellGUI() {
+    private final @NotNull MLPPlayer mlpPlayer;
+
+    public SellGUI(@NotNull MLPPlayer mlpPlayer) {
         super("sell");
+        this.mlpPlayer = mlpPlayer;
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
-        this.addResolver(Placeholder.parsed("total_worth", "0"));
+        this.addResolver(Placeholder.parsed("base_worth", "0"));
+        this.addResolver(Placeholder.parsed("difference", "0"));
 
         this.initialize();
     }
@@ -89,11 +100,13 @@ public class SellGUI extends ConfigChestGUI {
         });
 
         this.setOnClose(event -> {
-            final int totalWorth = this.getTotalWorth();
+            final Map<ItemStack, Integer> worthMap = this.getWorthMap();
             final Player clicker = (Player) event.getPlayer();
             // this is done to reset the fake item lores for the sell gui
-            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> clicker.updateInventory()));
-            if (totalWorth <= 0) {
+            if (!Bukkit.isStopping())
+                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> clicker.updateInventory()));
+
+            if (worthMap.isEmpty()) {
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.SELL_GUI_NOTHING_TO_SELL.get()
                 ));
@@ -101,8 +114,9 @@ public class SellGUI extends ConfigChestGUI {
                 return;
             }
 
-            final MLPPlayer player = playerManager.getFromCache(clicker.getUniqueId());
-            player.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
+            final int totalWorth = this.getTotalWorth(worthMap, mlpPlayer);
+
+            mlpPlayer.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
 
             clicker.sendMessage(ColorUtils.color(
                     MLPMessages.SELL_GUI_SOLD.get(),
@@ -110,11 +124,13 @@ public class SellGUI extends ConfigChestGUI {
                             .mapToInt(ItemStack::getAmount)
                             .sum())
                     ),
-                    Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+                    Placeholder.parsed("total_worth", this.numberFormat.format(totalWorth))
             ));
             sounds.get("sell-gui-sold").play(clicker);
 
             this.itemsToSell.clear();
+
+            if (Bukkit.isStopping()) return;
 
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                     clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
@@ -133,8 +149,13 @@ public class SellGUI extends ConfigChestGUI {
             this.outlinePane.addItem(guiItem);
         }
 
+        final Map<ItemStack, Integer> worthMap = this.getWorthMap();
+        final int base = this.getBaseTotalWorth(worthMap);
+        final int difference = this.getTotalWorth(worthMap, this.mlpPlayer) - base;
+
         this.clearResolvers();
-        this.addResolver(Placeholder.parsed("total_worth", String.valueOf(this.getTotalWorth())));
+        this.addResolver(Placeholder.parsed("base_worth", this.numberFormat.format(base)));
+        this.addResolver(Placeholder.parsed("difference", this.numberFormat.format(difference)));
         this.updateTitle();
 
         this.update();
@@ -147,8 +168,8 @@ public class SellGUI extends ConfigChestGUI {
                             final int worth = ItemWorthConfig.getWorth(itemStack.getType(), itemStack.getItemMeta());
                             return ColorUtils.color(
                                     str,
-                                    Placeholder.parsed("worth", String.valueOf(worth)),
-                                    Placeholder.parsed("total_worth", String.valueOf(worth * itemStack.getAmount())
+                                    Placeholder.parsed("worth", this.numberFormat.format(worth)),
+                                    Placeholder.parsed("total_worth", this.numberFormat.format(worth * itemStack.getAmount())
                                     ));
                         })
                         .toList()
@@ -197,10 +218,25 @@ public class SellGUI extends ConfigChestGUI {
                 });
     }
 
-
-    private int getTotalWorth() {
+    private Map<ItemStack, Integer> getWorthMap() {
         return this.itemsToSell.stream()
-                .mapToInt(item -> ItemWorthConfig.getWorth(item.getType(), item.getItemMeta()) * item.getAmount())
+                .collect(Collectors.toMap(
+                                item -> item,
+                                item -> ItemWorthConfig.getWorth(item.getType(), item.getItemMeta()) * item.getAmount()
+                        )
+                );
+    }
+
+    private int getTotalWorth(Map<ItemStack, Integer> worthMap, MLPPlayer mlpPlayer) {
+        new PlayerSellUpdateGUIEvent(mlpPlayer, worthMap).callEvent();
+
+        return this.getBaseTotalWorth(worthMap);
+    }
+
+    private int getBaseTotalWorth(Map<ItemStack, Integer> worthMap) {
+        return worthMap.values()
+                .stream()
+                .mapToInt(value -> value)
                 .sum();
     }
 }

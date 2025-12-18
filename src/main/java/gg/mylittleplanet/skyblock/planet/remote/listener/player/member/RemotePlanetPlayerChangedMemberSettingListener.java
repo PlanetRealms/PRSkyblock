@@ -23,6 +23,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -71,7 +72,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
 
     private void updateGuis(UUID memberId) {
         taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-            PlanetMemberSettingsGUI.updateGUIsFor(memberId)
+                PlanetMemberSettingsGUI.updateGUIsFor(memberId)
         ));
     }
 
@@ -84,8 +85,12 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubs
         final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
         final String memberName = PLAYER_MANAGER.getPlayerNameByIdSafe(memberId);
 
+        final Set<UUID> filtered = members.stream()
+                .filter(id -> !id.equals(memberId))
+                .collect(Collectors.toSet());
+
         PlanetCmdUtils.notifyMembers(
-                members,
+                filtered,
                 playerId,
                 ColorUtils.color(
                         MLPMessages.PLANET_MEMBER_SETTING_CHANGED_NOTIFY_MEMBERS.get(),

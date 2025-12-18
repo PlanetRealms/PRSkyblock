@@ -8,13 +8,16 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.event.sell.PlayerSellEvent;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -27,8 +30,10 @@ public class SellCommand extends UsageCommandTree {
         super("sell");
 
         this.executesPlayer((player, args) -> {
+                    final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+
                     INSTANCE.getSounds().get("sell-gui-open").play(player);
-                    new SellGUI().show(player);
+                    new SellGUI(mlpPlayer).show(player);
                 })
                 .then(new LiteralArgument("hand")
                         .executesPlayer((player, args) -> {
@@ -44,11 +49,21 @@ public class SellCommand extends UsageCommandTree {
                                     .filter(item -> item.isSimilar(itemStack))
                                     .toList();
 
-                            final int totalWorth = toSell.stream()
-                                    .mapToInt(i -> ItemWorthConfig.getWorth(i.getType(), itemStack.getItemMeta()) * i.getAmount())
-                                    .sum();
+                            final Map<ItemStack, Integer> worthMap = toSell.stream()
+                                    .collect(Collectors.toMap(
+                                                    item -> item,
+                                                    item -> ItemWorthConfig.getWorth(item.getType(), item.getItemMeta()) * item.getAmount()
+                                            )
+                                    );
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+                            new PlayerSellEvent(mlpPlayer, worthMap).callEvent();
+
+                            final int totalWorth = worthMap.values()
+                                    .stream()
+                                    .mapToInt(value -> value)
+                                    .sum();
+
                             mlpPlayer.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
 
                             player.sendMessage(ColorUtils.color(
@@ -77,11 +92,21 @@ public class SellCommand extends UsageCommandTree {
                                 return;
                             }
 
-                            final int totalWorth = toSell.stream()
-                                    .mapToInt(i -> ItemWorthConfig.getWorth(i.getType(), i.getItemMeta()) * i.getAmount())
-                                    .sum();
+                            final Map<ItemStack, Integer> worthMap = toSell.stream()
+                                    .collect(Collectors.toMap(
+                                                    item -> item,
+                                                    item -> ItemWorthConfig.getWorth(item.getType(), item.getItemMeta()) * item.getAmount()
+                                            )
+                                    );
 
                             final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+                            new PlayerSellEvent(mlpPlayer, worthMap).callEvent();
+
+                            final int totalWorth = worthMap.values()
+                                    .stream()
+                                    .mapToInt(value -> value)
+                                    .sum();
+
                             mlpPlayer.modifyCurrencySafely(MLPEconomyType.MONEY, totalWorth);
 
                             player.sendMessage(ColorUtils.color(

@@ -55,6 +55,9 @@ import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbilityExecutor
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.sell_boost.SellBoostAbility;
+import gg.mylittleplanet.skyblock.ability.impl.sell_boost.SellBoostAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.sell_boost.SellBoostAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbilityExecutor;
@@ -90,6 +93,7 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<DropHeadAbility, DropHeadAbilityExecutionContext, E> DROP_HEAD = this.createHandler(new DropHeadAbilityExecutor());
     public final AbilitiesHandler<BlockConvertAbility, BlockConvertAbilityExecutionContext, E> BLOCK_CONVERT = this.createHandler(new BlockConvertAbilityExecutor());
     public final AbilitiesHandler<GrindingActionAbility, GrindingActionAbilityExecutionContext, E> GRINDING_ACTION = this.createHandler(new GrindingActionAbilityExecutor());
+    public final AbilitiesHandler<SellBoostAbility, SellBoostAbilityExecutionContext, E> SELL_BOOST = this.createHandler(new SellBoostAbilityExecutor());
 
     @Getter
     private final @NotNull String registryId;
