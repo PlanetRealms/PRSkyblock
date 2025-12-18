@@ -39,6 +39,7 @@ public class LavaFishingDetectionTask extends AbstractTask {
             System.out.println("RUN LAVA FISHING EVENT");
             taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
                 final var carrier = this.createCarrier();
+                fishHook.setInvulnerable(true);
                 new PlayerStartLavaFishingEvent(event, carrier).callEvent();
             }));
         }
@@ -46,7 +47,7 @@ public class LavaFishingDetectionTask extends AbstractTask {
 
     private ArmorStand createCarrier() {
         final Location loc = fishHook.getLocation();
-        final double surfaceY = this.calculateLavaSurfaceY(loc) + 0.3;
+        final double surfaceY = this.calculateLavaSurfaceY(loc);
         loc.setY(surfaceY);
         System.out.println("CARRIER LOC = " + loc);
 
@@ -68,6 +69,6 @@ public class LavaFishingDetectionTask extends AbstractTask {
         while (check.getBlock().getType() == Material.LAVA)
             check.add(0, 1, 0);
 
-        return check.getBlockY() - 0.2;
+        return check.getBlockY() + 0.1;
     }
 }

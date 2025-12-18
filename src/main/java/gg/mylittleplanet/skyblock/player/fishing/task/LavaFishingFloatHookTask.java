@@ -48,9 +48,6 @@ public class LavaFishingFloatHookTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        this.fishHook.setInvulnerable(true);
-        this.carrier.setInvulnerable(true);
-
         this.fishHook.setFireTicks(0);
         this.carrier.setFireTicks(0);
 
