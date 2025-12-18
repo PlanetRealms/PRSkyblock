@@ -24,7 +24,7 @@ public class FakeItemWorthApplier implements FakeItemApplier {
             final Component colored = ColorUtils.color(
                     "§z" + line,
                     Placeholder.parsed("worth", String.valueOf(worth)),
-                   Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+                    Placeholder.parsed("total_worth", String.valueOf(totalWorth))
             );
             lore.add(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
         });
