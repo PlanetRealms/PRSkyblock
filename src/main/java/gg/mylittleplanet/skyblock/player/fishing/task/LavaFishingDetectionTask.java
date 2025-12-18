@@ -46,7 +46,7 @@ public class LavaFishingDetectionTask extends AbstractTask {
 
     private ArmorStand createCarrier() {
         final Location loc = fishHook.getLocation();
-        final double surfaceY = this.calculateLavaSurfaceY(loc);
+        final double surfaceY = this.calculateLavaSurfaceY(loc) + 0.3;
         loc.setY(surfaceY);
         System.out.println("CARRIER LOC = " + loc);
 

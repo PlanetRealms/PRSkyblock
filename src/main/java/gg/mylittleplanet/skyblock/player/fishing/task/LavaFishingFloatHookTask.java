@@ -4,6 +4,7 @@ import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
@@ -47,6 +48,12 @@ public class LavaFishingFloatHookTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
+        this.fishHook.setInvulnerable(true);
+        this.carrier.setInvulnerable(true);
+
+        this.fishHook.setFireTicks(0);
+        this.carrier.setFireTicks(0);
+
         baseY = fishHook.getLocation().getY();
 
         fishHook.setInvisible(true);
@@ -58,9 +65,7 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         newLocation.setY(baseY + bobOffset);
 
         // Eject passengers before teleporting, then re-add otherwise the teleport doesn't work at all
-       // fishHook.leaveVehicle();
-        carrier.teleport(newLocation);
-       // carrier.addPassenger(fishHook);
+        carrier.teleport(newLocation, TeleportFlag.EntityState.RETAIN_PASSENGERS);
     }
 
     @Override
