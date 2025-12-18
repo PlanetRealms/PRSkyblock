@@ -49,8 +49,6 @@ public class LavaFishingFloatHookTask extends AbstractTask {
     public void execute(@NotNull TaskContext taskContext) {
         baseY = fishHook.getLocation().getY();
 
-        fishHook.setInvisible(true);
-
         bobPhase += BOB_SPEED;
         final double bobOffset = -Math.sin(bobPhase) * BOB_AMPLITUDE;
 
@@ -58,9 +56,9 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         newLocation.setY(baseY + bobOffset);
 
         // Eject passengers before teleporting, then re-add otherwise the teleport doesn't work at all
-       // fishHook.leaveVehicle();
+        fishHook.leaveVehicle();
         carrier.teleport(newLocation);
-       // carrier.addPassenger(fishHook);
+        carrier.addPassenger(fishHook);
     }
 
     @Override
