@@ -1,6 +1,7 @@
-package gg.mylittleplanet.skyblock.player.event;
+package gg.mylittleplanet.skyblock.player.event.sell;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerEvent;
 import lombok.Getter;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.event.PlayerSellEvent;
+import gg.mylittleplanet.skyblock.player.event.sell.PlayerSellEvent;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
@@ -30,8 +30,10 @@ public class SellCommand extends UsageCommandTree {
         super("sell");
 
         this.executesPlayer((player, args) -> {
+                    final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
+
                     INSTANCE.getSounds().get("sell-gui-open").play(player);
-                    new SellGUI().show(player);
+                    new SellGUI(mlpPlayer).show(player);
                 })
                 .then(new LiteralArgument("hand")
                         .executesPlayer((player, args) -> {

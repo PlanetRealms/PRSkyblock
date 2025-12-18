@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.ability.impl.sell_boost;
 
 import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutionContext;
-import gg.mylittleplanet.skyblock.player.event.PlayerSellEvent;
+import gg.mylittleplanet.skyblock.player.event.sell.PlayerSellEvent;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
