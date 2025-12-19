@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.fishing.task.bite;
+package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl;
 
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
