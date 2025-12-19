@@ -56,45 +56,144 @@ public class LavaFishJumpBiteTask extends AbstractTask {
         System.out.println("JUMP bite started at: " + startLoc);
     }
 
-    private Location calculateJumpingPosition(Location hookLoc) {
-        final float progress = Math.min(fishAnimationTicks / 25.0f, 1.0f);
-
-        final double distance = fishStartLocation.distance(hookLoc);
-        final double arcHeight = distance * 0.4;
-
-        final double dx = hookLoc.getX() - fishStartLocation.getX();
-        final double dy = hookLoc.getY() - fishStartLocation.getY();
-        final double dz = hookLoc.getZ() - fishStartLocation.getZ();
-
-        double x = fishStartLocation.getX() + dx * progress;
-        double z = fishStartLocation.getZ() + dz * progress;
-
-        final double yCurve = arcHeight * 4 * progress * (1 - progress);
-        final double y = fishStartLocation.getY() + dy * progress + yCurve;
-
-        final double wiggle = Math.sin(progress * Math.PI * 3) * 0.15;
-        x += (dz * 0.3) * wiggle;
-        z -= (dx * 0.3) * wiggle;
-
-        return new Location(hookLoc.getWorld(), x, y, z);
-    }
-
     private void updateFishAnimation(Location hookLoc) {
-        if (fishStartLocation == null || !fishBiteTriggered || fishAnimationTicks > 25) return;
+        if (fishStartLocation == null || !fishBiteTriggered || fishAnimationTicks > 60) return; // SUPER SLOW: 60 ticks (3s)
 
         fishAnimationTicks++;
 
         final World world = hookLoc.getWorld();
         if (world == null) return;
 
-        Location currentPos = calculateJumpingPosition(hookLoc);
-        
-        float progress = fishAnimationTicks / 25.0f;
-        int particleCount = 3 + (int) (progress * 12);
+        Location currentPos;
+
+        if (fishAnimationTicks <= 12) {
+            // JUMP 1: 0-12 ticks → LEFT side position
+            float progress = fishAnimationTicks / 12.0f;
+            Location jump1Target = getUniqueJumpTarget(fishStartLocation, hookLoc, 0.2f, 1.2f, 0);
+            currentPos = interpolateWithArc(fishStartLocation, jump1Target, progress);
+            spawnLavaDrops(world, currentPos);
+
+        } else if (fishAnimationTicks <= 28) { // 16 TICKS UNDER LAVA!
+            // SUBMERGE 1: 13-28 ticks → LONG under lava
+            currentPos = getUniqueJumpTarget(fishStartLocation, hookLoc, 0.2f, 1.2f, 0).clone().subtract(0, 0.6, 0);
+            spawnHeavyLavaDrops(world, currentPos);
+
+        } else if (fishAnimationTicks <= 32) {
+            // JUMP 2: 29-32 ticks → RIGHT side position (opposite direction)
+            float progress = (fishAnimationTicks - 28) / 4.0f;
+            Location jump2Target = getUniqueJumpTarget(fishStartLocation, hookLoc, 0.5f, -1.5f, 1);
+            currentPos = interpolateWithArc(
+                    getUniqueJumpTarget(fishStartLocation, hookLoc, 0.2f, 1.2f, 0),
+                    jump2Target, progress);
+            spawnLavaDrops(world, currentPos);
+
+        } else if (fishAnimationTicks <= 52) { // 20 TICKS UNDER LAVA!
+            // SUBMERGE 2: 33-52 ticks → EVEN LONGER under lava
+            currentPos = getUniqueJumpTarget(fishStartLocation, hookLoc, 0.5f, -1.5f, 1).clone().subtract(0, 0.6, 0);
+            spawnHeavyLavaDrops(world, currentPos);
+
+        } else {
+            // FINAL: 53-60 ticks → straight to hook
+            float finalProgress = (fishAnimationTicks - 52) / 8.0f;
+            Location finalStart = getUniqueJumpTarget(fishStartLocation, hookLoc, 0.5f, -1.5f, 1);
+            currentPos = interpolateWithArc(finalStart, hookLoc, finalProgress);
+            spawnLavaDrops(world, currentPos);
+        }
+
+        // Main trail
+        float overallProgress = fishAnimationTicks / 60.0f;
+        int particleCount = 3 + (int) (overallProgress * 12);
         world.spawnParticle(Particle.DRIPPING_LAVA, currentPos, particleCount, 0.12, 0.12, 0.12, 0.02);
 
-        if (RANDOM.nextFloat() < progress * 0.8f)
+        // Bubble accents
+        if (RANDOM.nextFloat() < overallProgress * 0.8f)
             world.spawnParticle(Particle.BUBBLE_POP, currentPos, 2, 0.08, 0.08, 0.08, 0.0);
+    }
+
+    private Location getUniqueJumpTarget(Location start, Location hook, float progressToHook, float sideStrength, int jumpId) {
+        Location target = start.clone();
+
+        // Main progress toward hook
+        double dx = hook.getX() - start.getX();
+        double dz = hook.getZ() - start.getZ();
+
+        // UNIQUE side positioning per jump (no repeats/backwards)
+        double sideOffsetX, sideOffsetZ;
+        switch (jumpId) {
+            case 0: // Jump 1: LEFT
+                sideOffsetX = Math.sin(Math.PI / 3) * sideStrength;
+                sideOffsetZ = Math.cos(Math.PI / 3) * sideStrength;
+                break;
+            case 1: // Jump 2: RIGHT (opposite)
+                sideOffsetX = -Math.sin(2 * Math.PI / 3) * sideStrength;
+                sideOffsetZ = -Math.cos(2 * Math.PI / 3) * sideStrength;
+                break;
+            default: // Final: straight
+                sideOffsetX = 0;
+                sideOffsetZ = 0;
+        }
+
+        target.add(
+                dx * progressToHook + sideOffsetX,
+                0.6,
+                dz * progressToHook + sideOffsetZ
+        );
+
+        return target;
+    }
+
+
+    private Location getVariantJumpTarget(Location start, Location hook, float progressToHook, float sideDir) {
+        Location target = start.clone();
+
+        // Main progress toward hook
+        double dx = hook.getX() - start.getX();
+        double dz = hook.getZ() - start.getZ();
+
+        // SIDEWAYS variant (left/right zig-zag)
+        double sideX = Math.sin(fishAnimationTicks * 0.3 + sideDir) * 0.8;
+        double sideZ = Math.cos(fishAnimationTicks * 0.3 + sideDir) * 0.8;
+
+        target.add(
+                dx * progressToHook + sideX,
+                0.6,
+                dz * progressToHook + sideZ
+        );
+
+        return target;
+    }
+
+    private Location interpolateWithArc(Location start, Location target, float progress) {
+        double dx = target.getX() - start.getX();
+        double dy = target.getY() - start.getY();
+        double dz = target.getZ() - start.getZ();
+
+        double distance = start.distance(target);
+        double arcHeight = distance * 0.3; // Slightly higher arc
+
+        double x = start.getX() + dx * progress;
+        double z = start.getZ() + dz * progress;
+        double yCurve = arcHeight * 4 * progress * (1 - progress);
+        double y = start.getY() + dy * progress + yCurve;
+
+        // Subtle wiggle during arc
+        double wiggle = Math.sin(progress * Math.PI * 3) * 0.1;
+        x += (dz * 0.15) * wiggle;
+        z -= (dx * 0.15) * wiggle;
+
+        return new Location(start.getWorld(), x, y, z);
+    }
+
+    private void spawnLavaDrops(World world, Location pos) {
+        if (RANDOM.nextFloat() < 0.6f) {
+            Location dropPos = pos.clone().add((RANDOM.nextDouble() - 0.5) * 0.15, 0, (RANDOM.nextDouble() - 0.5) * 0.15);
+            world.spawnParticle(Particle.DRIPPING_LAVA, dropPos, 1, 0, -0.08, 0, 0.015);
+        }
+    }
+
+    private void spawnHeavyLavaDrops(World world, Location pos) {
+        world.spawnParticle(Particle.DRIPPING_LAVA, pos, 8, 0.2, 0.2, 0.2, 0.03);
+        world.spawnParticle(Particle.BUBBLE_POP, pos, 3, 0.1, 0.1, 0.1, 0.0);
     }
 
     @Override
