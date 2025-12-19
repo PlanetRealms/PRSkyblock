@@ -33,24 +33,56 @@ public class LavaFishingDetectionTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        final Location current = fishHook.getLocation();
-        final var velocity = fishHook.getVelocity();
-        // next-tick prediction
-        final Location predicted = current.clone().add(velocity.clone().add(new Vector(0, 0.1, 0)));
-
-        System.out.println("CURRENT LOC = " + current + " VELOCITY = " + velocity);
-        System.out.println("PREDICTED LOC = " + predicted);
-
-        if (predicted.getBlock().getType() == Material.LAVA) {
+        if (!fishHook.isValid()) {
             taskContext.cancel();
-            System.out.println("RUN LAVA FISHING EVENT");
-
-            final var carrier = this.createCarrier(predicted);
-            fishHook.setInvulnerable(true);
-            fishHook.setFireTicks(0);
-            new PlayerStartLavaFishingEvent(event, carrier).callEvent();
+            return;
         }
+
+        Location current = fishHook.getLocation();
+        Vector vel = fishHook.getVelocity();
+
+        // Only when moving downwards
+        if (vel.getY() >= 0) return;
+
+        double maxDistance = vel.length();
+        if (maxDistance == 0) return;
+
+        Vector dir = vel.clone().normalize();
+
+        var world = current.getWorld();
+        var result = world.rayTraceBlocks(
+                current,
+                dir,
+                maxDistance,
+                org.bukkit.FluidCollisionMode.SOURCE_ONLY,
+                true
+        );
+
+        if (result == null) return;
+
+        var hitPos = result.getHitPosition();
+        Location hitLoc = new Location(world, hitPos.getX(), hitPos.getY(), hitPos.getZ());
+
+        // Make sure we actually hit lava
+        if (hitLoc.getBlock().getType() != Material.LAVA) return;
+
+        // We are *entering* lava this tick -> start lava fishing
+        taskContext.cancel();
+        System.out.println("RUN LAVA FISHING EVENT");
+
+        // Use hit position X/Z, only adjust Y to surface
+        Location snapBase = hitLoc.clone();
+
+        ArmorStand carrier = this.createCarrier(snapBase);
+
+        fishHook.setVelocity(new Vector(0, 0, 0));
+        fishHook.setInvulnerable(true);
+        fishHook.setFireTicks(0);
+
+        new PlayerStartLavaFishingEvent(event, carrier).callEvent();
     }
+
+
 
     private ArmorStand createCarrier(@NotNull Location targetLocation) {
         final Location loc = targetLocation.clone();
