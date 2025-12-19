@@ -1,9 +1,10 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartLavaFishingEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerThrowFishingHookEvent;
-import gg.mylittleplanet.toolkit.task.*;
+import gg.mylittleplanet.toolkit.task.AbstractTask;
+import gg.mylittleplanet.toolkit.task.TaskConfiguration;
+import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.ArmorStand;
@@ -12,7 +13,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 public class LavaFishingDetectionTask extends AbstractTask {
-    private final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
     private final @NotNull PlayerThrowFishingHookEvent event;
     private final FishHook fishHook;
 
@@ -26,7 +26,6 @@ public class LavaFishingDetectionTask extends AbstractTask {
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
                 .continueCondition(fishHook::isValid)
-                .async(true)
                 .interval(1L)
                 .build();
     }
@@ -37,11 +36,11 @@ public class LavaFishingDetectionTask extends AbstractTask {
         if (fishHook.isInLava()) {
             taskContext.cancel();
             System.out.println("RUN LAVA FISHING EVENT");
-            taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
-                final var carrier = this.createCarrier();
-                fishHook.setInvulnerable(true);
-                new PlayerStartLavaFishingEvent(event, carrier).callEvent();
-            }));
+
+            final var carrier = this.createCarrier();
+            fishHook.setInvulnerable(true);
+            fishHook.setFireTicks(0);
+            new PlayerStartLavaFishingEvent(event, carrier).callEvent();
         }
     }
 
@@ -59,6 +58,7 @@ public class LavaFishingDetectionTask extends AbstractTask {
             stand.setSmall(true);
         });
 
+        as.setFireTicks(0);
         as.addPassenger(fishHook);
         return as;
     }

@@ -37,7 +37,7 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         return TaskConfiguration.builder()
                 .continueCondition(this::isValid)
                 .interval(1L)
-                .initialDelay(10)
+        //       .initialDelay(10)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
     }
@@ -51,23 +51,19 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         this.fishHook.setFireTicks(0);
         this.carrier.setFireTicks(0);
 
-        baseY = fishHook.getLocation().getY();
+        if (taskContext.getExecutionCount() > 10) {
+            baseY = fishHook.getLocation().getY();
 
-        fishHook.setInvisible(true);
+            fishHook.setInvisible(true);
 
-        bobPhase += BOB_SPEED;
-        final double bobOffset = -Math.sin(bobPhase) * BOB_AMPLITUDE;
+            bobPhase += BOB_SPEED;
+            final double bobOffset = -Math.sin(bobPhase) * BOB_AMPLITUDE;
 
-        final Location newLocation = carrier.getLocation().clone();
-        newLocation.setY(baseY + bobOffset);
+            final Location newLocation = carrier.getLocation().clone();
+            newLocation.setY(baseY + bobOffset);
 
-        // Eject passengers before teleporting, then re-add otherwise the teleport doesn't work at all
-        carrier.teleport(newLocation, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-    }
-
-    @Override
-    public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        if (carrier.isValid())
-            carrier.remove();
+            // Eject passengers before teleporting, then re-add otherwise the teleport doesn't work at all
+            carrier.teleport(newLocation, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        }
     }
 }
