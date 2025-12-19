@@ -10,6 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 public class LavaFishingDetectionTask extends AbstractTask {
@@ -32,20 +33,27 @@ public class LavaFishingDetectionTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        System.out.println("IS IN LAVA = " + fishHook.isInLava());
-        if (fishHook.isInLava()) {
+        final Location current = fishHook.getLocation();
+        final var velocity = fishHook.getVelocity();
+        // next-tick prediction
+        final Location predicted = current.clone().add(velocity.clone().add(new Vector(0, 0.1, 0)));
+
+        System.out.println("CURRENT LOC = " + current + " VELOCITY = " + velocity);
+        System.out.println("PREDICTED LOC = " + predicted);
+
+        if (predicted.getBlock().getType() == Material.LAVA) {
             taskContext.cancel();
             System.out.println("RUN LAVA FISHING EVENT");
 
-            final var carrier = this.createCarrier();
+            final var carrier = this.createCarrier(predicted);
             fishHook.setInvulnerable(true);
             fishHook.setFireTicks(0);
             new PlayerStartLavaFishingEvent(event, carrier).callEvent();
         }
     }
 
-    private ArmorStand createCarrier() {
-        final Location loc = fishHook.getLocation();
+    private ArmorStand createCarrier(@NotNull Location targetLocation) {
+        final Location loc = targetLocation.clone();
         final double surfaceY = this.calculateLavaSurfaceY(loc);
         loc.setY(surfaceY);
         System.out.println("CARRIER LOC = " + loc);
