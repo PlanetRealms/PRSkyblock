@@ -55,6 +55,8 @@ public class LavaFishingDetectionTask extends AbstractTask {
 
         final ArmorStand as = loc.getWorld().spawn(loc, ArmorStand.class, stand -> {
             stand.setInvisible(true);
+            stand.setPersistent(false);
+            stand.setRemoveWhenFarAway(false);
             stand.setGravity(false);
             stand.setMarker(true);
             stand.setInvulnerable(true);
