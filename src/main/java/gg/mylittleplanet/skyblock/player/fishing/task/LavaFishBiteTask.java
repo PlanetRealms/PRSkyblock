@@ -15,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
-// FIXME needs cleanup after fully completed
 public class LavaFishBiteTask extends AbstractTask {
 
     private final @NotNull FishHook fishHook;
@@ -24,8 +23,9 @@ public class LavaFishBiteTask extends AbstractTask {
     private boolean fishBiteTriggered = false;
     private Location fishStartLocation = null;
     private int fishAnimationTicks = 0;
+    private boolean useJumpingAnimation = false;
     private static final Random RANDOM = new Random();
-    private static final double MIN_FISH_DISTANCE = 2.5;
+    private static final double MIN_FISH_DISTANCE = 1.75;
     private static final double MAX_FISH_DISTANCE = 5.5;
     private final int biteWaitTicks;
 
@@ -82,15 +82,18 @@ public class LavaFishBiteTask extends AbstractTask {
 
         if (lavaLoc != null) {
             // Initial splash particles
-            final World world = lavaLoc.getWorld();
-            if (world != null) {
-                world.spawnParticle(Particle.DRIPPING_LAVA, lavaLoc, 15, 0.4, 0.4, 0.4, 0.02);
-            }
+            final World world = hookLoc.getWorld();
+            world.spawnParticle(Particle.DRIPPING_LAVA, lavaLoc, 15, 0.4, 0.4, 0.4, 0.02);
 
             fishStartLocation = lavaLoc.clone();
             fishBiteTriggered = true;
             fishAnimationTicks = 0;
-            System.out.println("Fish bite started at: " + lavaLoc);
+
+            // 5% chance for jumping animation
+            useJumpingAnimation = RANDOM.nextDouble() < 0.5; // FIXME BRING BACK TO 0.05
+
+            System.out.println("Fish bite started at: " + lavaLoc +
+                    (useJumpingAnimation ? " (JUMPING!)" : " (normal)"));
         }
     }
 
@@ -99,69 +102,86 @@ public class LavaFishBiteTask extends AbstractTask {
 
         fishAnimationTicks++;
 
-        // Animation runs for 30 ticks (1.5 seconds)
-        if (fishAnimationTicks > 30) return;
-
-        World world = hookLoc.getWorld();
+        final World world = hookLoc.getWorld();
         if (world == null) return;
 
-        // Progress 0 to 1
-        float progress = fishAnimationTicks / 30.0f;
+        Location currentPos;
 
-        // Create smooth arc path (parabola)
-        // Fish arcs toward hook, peaking in middle
-        double distance = fishStartLocation.distance(hookLoc);
-        double arcHeight = distance * 0.4; // Arc peaks at 40% of distance height
+        if (useJumpingAnimation) {
+            // JUMPING ANIMATION - 25 ticks
+            currentPos = calculateJumpingPosition(hookLoc);
+            if (fishAnimationTicks <= 25) {
+                float progress = fishAnimationTicks / 25.0f;
+                int particleCount = 3 + (int) (progress * 12);
+                world.spawnParticle(Particle.DRIPPING_LAVA, currentPos, particleCount, 0.12, 0.12, 0.12, 0.02);
 
-        // Direction vector from start to hook
-        double dx = hookLoc.getX() - fishStartLocation.getX();
-        double dy = hookLoc.getY() - fishStartLocation.getY();
-        double dz = hookLoc.getZ() - fishStartLocation.getZ();
+                if (RANDOM.nextFloat() < progress * 0.8f)
+                    world.spawnParticle(Particle.BUBBLE_POP, currentPos, 2, 0.08, 0.08, 0.08, 0.0);
+            }
+        } else {
+            // NORMAL LINE ANIMATION (YOUR LOGIC) - 25 ticks
+            if (fishAnimationTicks > 25) return;
 
-        // Arc position: straight line + upward curve
-        double x = fishStartLocation.getX() + dx * progress;
-        double z = fishStartLocation.getZ() + dz * progress;
+            // Progress from 0 to 1 (start location -> hook location)
+            float progress = fishAnimationTicks / 25.0f;
 
-        // Y follows parabolic arc (peaks in middle)
-        double yCurve = arcHeight * 4 * progress * (1 - progress); // Parabola: 4x(1-x)
-        double y = fishStartLocation.getY() + dy * progress + yCurve;
+            // Smooth cubic easing (ease out for natural deceleration)
+            progress = 1.0f - (float) Math.pow(1.0f - progress, 3);
 
-        // Small side-to-side wiggle (predictable, subtle)
-        double wiggle = Math.sin(progress * Math.PI * 3) * 0.15;
-        x += (dz * 0.3) * wiggle; // Perpendicular to travel direction
-        z -= (dx * 0.3) * wiggle;
+            // Interpolate position
+            final double x = fishStartLocation.getX() + (hookLoc.getX() - fishStartLocation.getX()) * progress;
+            final double y = fishStartLocation.getY() + (hookLoc.getY() - fishStartLocation.getY()) * progress;
+            final double z = fishStartLocation.getZ() + (hookLoc.getZ() - fishStartLocation.getZ()) * progress;
 
-        Location currentPos = new Location(world, x, y, z);
+            currentPos = new Location(world, x, y, z);
 
-        // More particles as it gets closer
-        int particleCount = 3 + (int)(progress * 12);
-        world.spawnParticle(Particle.DRIPPING_LAVA, currentPos, particleCount, 0.12, 0.12, 0.12, 0.02);
+            // Spawn particles along the path (more intense near end)
+            final int particleCount = 3 + (int)(progress * 12);
+            world.spawnParticle(Particle.DRIPPING_LAVA, currentPos, particleCount, 0.08, 0.08, 0.08, 0.015);
 
-        // Bubbles increase toward end
-        if (RANDOM.nextFloat() < progress * 0.8f) {
-            world.spawnParticle(Particle.BUBBLE_POP, currentPos, 2, 0.08, 0.08, 0.08, 0.0);
+            // Add bubble trail for extra effect
+            if (RANDOM.nextBoolean())
+                world.spawnParticle(Particle.BUBBLE_POP, currentPos, 1, 0.05, 0.05, 0.05, 0.0);
         }
 
-        // Debug shows clear distance
-        if (fishAnimationTicks % 6 == 0) {
-            System.out.println("Fish tick " + fishAnimationTicks + ": " +
-                    String.format("%.1f", currentPos.distance(hookLoc)) + " blocks - arc progress");
+        // Debug
+        if (fishAnimationTicks % 8 == 0 && fishAnimationTicks <= 25) {
+            System.out.println((useJumpingAnimation ? "JUMP" : "LINE") + " tick " + fishAnimationTicks +
+                    ": " + String.format("%.1f", currentPos.distance(hookLoc)) + " blocks");
         }
     }
 
+    private Location calculateJumpingPosition(Location hookLoc) {
+        final float progress = Math.min(fishAnimationTicks / 25.0f, 1.0f);
+
+        final double distance = fishStartLocation.distance(hookLoc);
+        final double arcHeight = distance * 0.4;
+
+        final double dx = hookLoc.getX() - fishStartLocation.getX();
+        final double dy = hookLoc.getY() - fishStartLocation.getY();
+        final double dz = hookLoc.getZ() - fishStartLocation.getZ();
+
+        double x = fishStartLocation.getX() + dx * progress;
+        double z = fishStartLocation.getZ() + dz * progress;
+
+        final double yCurve = arcHeight * 4 * progress * (1 - progress);
+        final double y = fishStartLocation.getY() + dy * progress + yCurve;
+
+        final double wiggle = Math.sin(progress * Math.PI * 3) * 0.15;
+        x += (dz * 0.3) * wiggle;
+        z -= (dx * 0.3) * wiggle;
+
+        return new Location(hookLoc.getWorld(), x, y, z);
+    }
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
         if (!fishHook.isValid()) return;
 
-        // Handle fish bite timing
-        if (!fishBiteTriggered && taskContext.getExecutionCount() >= biteWaitTicks) {
-            triggerFishBite();
-        }
+        if (!fishBiteTriggered && taskContext.getExecutionCount() >= biteWaitTicks)
+            this.triggerFishBite();
 
-        // Update fish animation
-        if (fishBiteTriggered) {
-            updateFishAnimation(fishHook.getLocation());
-        }
+        if (fishBiteTriggered)
+            this.updateFishAnimation(fishHook.getLocation());
     }
 }
