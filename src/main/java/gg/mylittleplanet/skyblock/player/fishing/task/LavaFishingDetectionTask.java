@@ -36,14 +36,10 @@ public class LavaFishingDetectionTask extends AbstractTask {
         final Location current = fishHook.getLocation();
         final var velocity = fishHook.getVelocity();
         // next-tick prediction
-        final Location predicted = current.clone().add(velocity.clone().add(new Vector(0, 0.1, 0)));
-
-        System.out.println("CURRENT LOC = " + current + " VELOCITY = " + velocity);
-        System.out.println("PREDICTED LOC = " + predicted);
+        final Location predicted = current.clone().add(velocity.clone().subtract(new Vector(0, 0.2, 0)));
 
         if (predicted.getBlock().getType() == Material.LAVA) {
             taskContext.cancel();
-            System.out.println("RUN LAVA FISHING EVENT");
 
             final var carrier = this.createCarrier(predicted);
             fishHook.setInvulnerable(true);
@@ -56,7 +52,6 @@ public class LavaFishingDetectionTask extends AbstractTask {
         final Location loc = targetLocation.clone();
         final double surfaceY = this.calculateLavaSurfaceY(loc);
         loc.setY(surfaceY);
-        System.out.println("CARRIER LOC = " + loc);
 
         final ArmorStand as = loc.getWorld().spawn(loc, ArmorStand.class, stand -> {
             stand.setInvisible(true);
