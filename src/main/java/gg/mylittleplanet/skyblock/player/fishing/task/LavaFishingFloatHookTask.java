@@ -37,7 +37,6 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         return TaskConfiguration.builder()
                 .continueCondition(this::isValid)
                 .interval(1L)
-        //       .initialDelay(10)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
     }
