@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
+// FIXME needs cleanup after fully completed
 public class LavaFishBiteTask extends AbstractTask {
 
     private final @NotNull FishHook fishHook;
@@ -24,7 +25,7 @@ public class LavaFishBiteTask extends AbstractTask {
     private Location fishStartLocation = null;
     private int fishAnimationTicks = 0;
     private static final Random RANDOM = new Random();
-    private static final double MIN_FISH_DISTANCE = 1.75;
+    private static final double MIN_FISH_DISTANCE = 2.5;
     private static final double MAX_FISH_DISTANCE = 5.5;
     private final int biteWaitTicks;
 
@@ -98,40 +99,56 @@ public class LavaFishBiteTask extends AbstractTask {
 
         fishAnimationTicks++;
 
-        // Animation runs for 25 ticks (1.25 seconds)
-        if (fishAnimationTicks > 25) return;
+        // Animation runs for 30 ticks (1.5 seconds)
+        if (fishAnimationTicks > 30) return;
 
         World world = hookLoc.getWorld();
         if (world == null) return;
 
-        // Progress from 0 to 1 (start location -> hook location)
-        float progress = fishAnimationTicks / 25.0f;
+        // Progress 0 to 1
+        float progress = fishAnimationTicks / 30.0f;
 
-        // Smooth cubic easing (ease out for natural deceleration)
-        progress = 1.0f - (float) Math.pow(1.0f - progress, 3);
+        // Create smooth arc path (parabola)
+        // Fish arcs toward hook, peaking in middle
+        double distance = fishStartLocation.distance(hookLoc);
+        double arcHeight = distance * 0.4; // Arc peaks at 40% of distance height
 
-        // Interpolate position
-        double x = fishStartLocation.getX() + (hookLoc.getX() - fishStartLocation.getX()) * progress;
-        double y = fishStartLocation.getY() + (hookLoc.getY() - fishStartLocation.getY()) * progress;
-        double z = fishStartLocation.getZ() + (hookLoc.getZ() - fishStartLocation.getZ()) * progress;
+        // Direction vector from start to hook
+        double dx = hookLoc.getX() - fishStartLocation.getX();
+        double dy = hookLoc.getY() - fishStartLocation.getY();
+        double dz = hookLoc.getZ() - fishStartLocation.getZ();
+
+        // Arc position: straight line + upward curve
+        double x = fishStartLocation.getX() + dx * progress;
+        double z = fishStartLocation.getZ() + dz * progress;
+
+        // Y follows parabolic arc (peaks in middle)
+        double yCurve = arcHeight * 4 * progress * (1 - progress); // Parabola: 4x(1-x)
+        double y = fishStartLocation.getY() + dy * progress + yCurve;
+
+        // Small side-to-side wiggle (predictable, subtle)
+        double wiggle = Math.sin(progress * Math.PI * 3) * 0.15;
+        x += (dz * 0.3) * wiggle; // Perpendicular to travel direction
+        z -= (dx * 0.3) * wiggle;
 
         Location currentPos = new Location(world, x, y, z);
 
-        // Spawn particles along the path (more intense near end)
+        // More particles as it gets closer
         int particleCount = 3 + (int)(progress * 12);
-        world.spawnParticle(Particle.DRIPPING_LAVA, currentPos, particleCount, 0.08, 0.08, 0.08, 0.015);
+        world.spawnParticle(Particle.DRIPPING_LAVA, currentPos, particleCount, 0.12, 0.12, 0.12, 0.02);
 
-        // Add bubble trail for extra effect
-        if (RANDOM.nextBoolean()) {
-            world.spawnParticle(Particle.BUBBLE_POP, currentPos, 1, 0.05, 0.05, 0.05, 0.0);
+        // Bubbles increase toward end
+        if (RANDOM.nextFloat() < progress * 0.8f) {
+            world.spawnParticle(Particle.BUBBLE_POP, currentPos, 2, 0.08, 0.08, 0.08, 0.0);
         }
 
-        // Debug every 5 ticks
-        if (fishAnimationTicks % 5 == 0) {
-            System.out.println("Fish anim tick " + fishAnimationTicks + ": " +
-                    currentPos.toVector().distance(hookLoc.toVector()) + " blocks away");
+        // Debug shows clear distance
+        if (fishAnimationTicks % 6 == 0) {
+            System.out.println("Fish tick " + fishAnimationTicks + ": " +
+                    String.format("%.1f", currentPos.distance(hookLoc)) + " blocks - arc progress");
         }
     }
+
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
