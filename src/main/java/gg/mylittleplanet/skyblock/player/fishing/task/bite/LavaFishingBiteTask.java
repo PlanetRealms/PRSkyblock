@@ -55,7 +55,7 @@ public class LavaFishingBiteTask {
 
             if ((block.getType() == Material.LAVA || block.getType() == Material.LAVA_CAULDRON) &&
                     (below.getType() == Material.LAVA || below.getType() == Material.LAVA_CAULDRON)) {
-                return candidate;
+                return candidate.subtract(0, 0.2, 0);
             }
         }
         return null;
