@@ -249,9 +249,9 @@ public class LavaFishLineBiteTask extends AbstractTask {
 
     private Location lerpLocation(Location a, Location b, float t) {
         double x = a.getX() + (b.getX() - a.getX()) * t;
-        double y = a.getY() + (b.getY() - a.getY()) * t;
+   //     double y = a.getY() + (b.getY() - a.getY()) * t;
         double z = a.getZ() + (b.getZ() - a.getZ()) * t;
-        return new Location(a.getWorld(), x, y, z);
+        return new Location(a.getWorld(), x, a.y(), z);
     }
 
     /**
