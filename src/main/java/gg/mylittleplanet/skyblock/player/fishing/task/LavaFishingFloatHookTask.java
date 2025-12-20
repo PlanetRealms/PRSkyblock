@@ -61,10 +61,7 @@ public class LavaFishingFloatHookTask extends AbstractTask {
             if (fishBiteTask == null)
                 fishBiteTask = LavaFishingBiteTask.startRandomFishBite(fishHook);
 
-
             baseY = fishHook.getLocation().getY();
-            fishHook.setInvisible(true);
-
             bobPhase += BOB_SPEED;
             final double bobOffset = -Math.sin(bobPhase) * BOB_AMPLITUDE;
 
