@@ -172,11 +172,12 @@ public class LavaFishLineBiteTask extends AbstractTask {
         }
 
         // Gentle vertical bobbing early/mid-path only
-        double bobAmp = 0.15;
+        double bobAmp = 0.15 * (1.0 - t * 1.5f);  // Fade bobbing toward end
         if (t < 0.75f) {
             double bob = Math.sin(t * Math.PI * 2.0) * bobAmp * smoothBell(t);
             currentPos.setY(currentPos.getY() + bob);
         }
+
 
         // Particle intensity: starts subtle, builds toward the hook
         float intensity = 0.3f + 0.7f * t;
