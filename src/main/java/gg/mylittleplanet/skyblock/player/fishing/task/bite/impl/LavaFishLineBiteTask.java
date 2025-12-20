@@ -6,6 +6,7 @@ import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -54,14 +55,23 @@ public class LavaFishLineBiteTask extends AbstractTask {
     public void onStart(@NotNull TaskContext context) {
         final World world = startLoc.getWorld();
         if (world != null) {
+            // Initial splash/bloop where the fish starts
             world.spawnParticle(Particle.DRIPPING_LAVA, startLoc, 12, 0.35, 0.35, 0.35, 0.02);
+            world.spawnParticle(Particle.LAVA, startLoc, 4, 0.30, 0.15, 0.30, 0.01);
+
+            world.playSound(
+                    startLoc,
+                    Sound.BLOCK_LAVA_POP,
+                    0.6f,
+                    0.8f + RANDOM.nextFloat() * 0.3f
+            );
         }
 
         fishStartLocation = startLoc.clone();
         fishBiteTriggered = true;
         fishAnimationTicks = 0;
 
-        // Slight randomization of total travel time: 22–32 ticks
+        // Travel time: 40–59 ticks (~2–3 seconds)
         this.totalDurationTicks = 40 + RANDOM.nextInt(20);
 
         // Precompute a slightly curved path
@@ -130,6 +140,7 @@ public class LavaFishLineBiteTask extends AbstractTask {
 
         // Normalized 0..1 time
         float t = fishAnimationTicks / (float) totalDurationTicks;
+        // Mild ease-in but steady toward the end (no strong slow-down)
         float eased = 0.3f * t * t + 0.7f * t;
 
         Location p0 = fishStartLocation;
@@ -160,9 +171,8 @@ public class LavaFishLineBiteTask extends AbstractTask {
             }
         }
 
-        // Gentle vertical bobbing (fish “swimming” up/down slightly)
+        // Gentle vertical bobbing early/mid-path only
         double bobAmp = 0.15;
-
         if (t < 0.75f) {
             double bob = Math.sin(t * Math.PI * 2.0) * bobAmp * smoothBell(t);
             currentPos.setY(currentPos.getY() + bob);
@@ -172,6 +182,7 @@ public class LavaFishLineBiteTask extends AbstractTask {
         float intensity = 0.3f + 0.7f * t;
         int particleCount = 2 + (int) (intensity * 8);
 
+        // Main lava trail
         world.spawnParticle(
                 Particle.DRIPPING_LAVA,
                 currentPos,
@@ -179,6 +190,28 @@ public class LavaFishLineBiteTask extends AbstractTask {
                 0.07, 0.07, 0.07,
                 0.02
         );
+
+        // Subtle flames along the line
+        if (RANDOM.nextFloat() < 0.25f) {
+            world.spawnParticle(
+                    Particle.FLAME,
+                    currentPos,
+                    1,
+                    0.03, 0.03, 0.03,
+                    0.0
+            );
+        }
+
+        // Occasional soft smoke more toward the hook
+        if (RANDOM.nextFloat() < 0.1f + 0.2f * t) {
+            world.spawnParticle(
+                    Particle.SMALL_FLAME,
+                    currentPos,
+                    1,
+                    0.08, 0.08, 0.08,
+                    0.01
+            );
+        }
 
         // Occasional bubbles; slightly more common near the hook
         if (RANDOM.nextFloat() < 0.2f + 0.4f * t) {
@@ -190,6 +223,27 @@ public class LavaFishLineBiteTask extends AbstractTask {
                     0.0
             );
         }
+
+        // Ambient crackle every 10 ticks along the path
+        if (fishAnimationTicks % 10 == 0) {
+            world.playSound(
+                    currentPos,
+                    Sound.BLOCK_FIRE_AMBIENT,
+                    0.25f,
+                    0.9f + RANDOM.nextFloat() * 0.2f
+            );
+        }
+
+        // Stronger lava pops near the hook
+        if (t > 0.9f && fishAnimationTicks % 5 == 0) {
+            world.spawnParticle(Particle.LAVA, currentPos, 3, 0.15, 0.10, 0.15, 0.01);
+            world.playSound(
+                    currentPos,
+                    Sound.BLOCK_LAVA_POP,
+                    0.7f,
+                    1.0f + RANDOM.nextFloat() * 0.3f
+            );
+        }
     }
 
     private Location lerpLocation(Location a, Location b, float t) {
@@ -197,12 +251,6 @@ public class LavaFishLineBiteTask extends AbstractTask {
         double y = a.getY() + (b.getY() - a.getY()) * t;
         double z = a.getZ() + (b.getZ() - a.getZ()) * t;
         return new Location(a.getWorld(), x, y, z);
-    }
-
-    private float easeInOutCubic(float t) {
-        return (t < 0.5f)
-                ? 4.0f * t * t * t
-                : 1.0f - (float) Math.pow(-2.0f * t + 2.0f, 3) / 2.0f;
     }
 
     /**
