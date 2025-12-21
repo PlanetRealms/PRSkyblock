@@ -25,6 +25,7 @@ public class FishCatchTask extends AbstractTask {
     private final @NotNull FishCatchState state;
     private int stateTicks = 0;
 
+    // FIXME run this and finish this
     public FishCatchTask(@NotNull JavaPlugin plugin,
                          @NotNull FishHook fishHook,
                          @NotNull ArmorStand carrier,
@@ -63,11 +64,6 @@ public class FishCatchTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        if (!this.isValid()) {
-            taskContext.cancel();
-            return;
-        }
-        
         // Keep fire-free for lava fish
         if (this.fishType == FishType.LAVA) {
             this.fishHook.setFireTicks(0);

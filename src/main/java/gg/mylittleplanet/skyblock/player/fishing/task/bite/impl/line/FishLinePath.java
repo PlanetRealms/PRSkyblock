@@ -32,9 +32,18 @@ public class FishLinePath {
     public static @NotNull Location getPosition(@NotNull Location @NotNull[] points,
                                                 @NotNull Location endPoint,
                                                 final float progress) {
+        // Ensure the last point is the provided endPoint
         points[points.length - 1] = endPoint;
-        final int segment = (int) (progress * (points.length - 1));
-        final float local = progress * (points.length - 1) - segment;
+
+        // Clamp progress to [0,1]
+        final float p = Math.max(0f, Math.min(1f, progress));
+        if (p >= 1f) return endPoint;
+
+        final int totalSegments = points.length - 1; // number of segments
+        final float t = p * totalSegments;
+        final int segment = Math.min((int) t, totalSegments - 1); // avoid segment == last index
+        final float local = t - segment;
+
         return lerp(points[segment], points[segment + 1], local);
     }
 
