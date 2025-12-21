@@ -13,11 +13,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
-public class LavaFishingDetectionTask extends AbstractTask {
+public class FishingSurfaceDetectionTask extends AbstractTask {
     private final @NotNull PlayerThrowFishingHookEvent event;
     private final FishHook fishHook;
 
-    public LavaFishingDetectionTask(@NotNull JavaPlugin plugin, @NotNull PlayerThrowFishingHookEvent event) {
+    public FishingSurfaceDetectionTask(@NotNull JavaPlugin plugin, @NotNull PlayerThrowFishingHookEvent event) {
         super(plugin);
         this.event = event;
         this.fishHook = event.getHook();

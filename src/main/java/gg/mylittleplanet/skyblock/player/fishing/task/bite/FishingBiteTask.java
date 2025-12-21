@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite;
 
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.FishJumpBiteTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.FishLineBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps.FishJumpBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.line.FishLineBiteTask;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import lombok.experimental.UtilityClass;
@@ -18,7 +18,7 @@ import java.util.Random;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
-public class LavaFishingBiteTask {
+public class FishingBiteTask {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final double MIN_FISH_DISTANCE = 1.75;
     private static final double MAX_FISH_DISTANCE = 5.5;

@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.LavaFishingBiteTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.LavaFishingBiteTask.FishType;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask.FishType;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -19,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Random;
 
 // FIXME if failed reset the wait time and start over again
-public class LavaFishCatchTask extends AbstractTask {
+public class FishCatchTask extends AbstractTask {
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
     private final double baseY;
@@ -40,7 +39,7 @@ public class LavaFishCatchTask extends AbstractTask {
     private static final int RESET_DURATION = 12; // 0.6s back up
     private static final double DRAG_DEPTH = 0.25; // blocks down
 
-    public LavaFishCatchTask(@NotNull JavaPlugin plugin, @NotNull FishHook fishHook, @NotNull ArmorStand carrier, double baseY, @NotNull FishType fishType) {
+    public FishCatchTask(@NotNull JavaPlugin plugin, @NotNull FishHook fishHook, @NotNull ArmorStand carrier, double baseY, @NotNull FishType fishType) {
         super(plugin);
         this.fishHook = fishHook;
         this.carrier = carrier;

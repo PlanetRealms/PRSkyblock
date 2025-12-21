@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.LavaFishingBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -72,7 +72,7 @@ public class FishingFloatHookTask extends AbstractTask {
         if (taskContext.getExecutionCount() > 10) {
             // Try to start the bite task once, after the wait time has passed,
             if (fishBiteTask == null && (taskContext.getExecutionCount() - 10) >= waitTicks)
-                fishBiteTask = LavaFishingBiteTask.startRandomFishBite(this);
+                fishBiteTask = FishingBiteTask.startRandomFishBite(this);
 
             baseY = fishHook.getLocation().getY();
             bobPhase += BOB_SPEED;
