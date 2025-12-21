@@ -63,11 +63,7 @@ public class FishingFloatHookTask extends AbstractTask {
             //   but also might not be needed to run the first time! and needs to be in lava lol
             // In LavaFishingFloatHookTask.execute(), replace LavaFishingBiteTask with:
             if (fishBiteTask == null) {
-                fishBiteTask = LavaFishingBiteTask.startRandomFishBite(fishHook);
-                if (fishBiteTask != null) {
-                    // Chain catch task to bite completion
-                    MLPSkyblock.INSTANCE.getTaskScheduler().schedule(new LavaFishCatchTask(MLPSkyblock.INSTANCE, fishHook, carrier, baseY));
-                }
+                fishBiteTask = LavaFishingBiteTask.startRandomFishBite(fishHook, carrier, baseY);
             }
 
 

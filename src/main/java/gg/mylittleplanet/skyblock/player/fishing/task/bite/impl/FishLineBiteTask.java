@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl;
 
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.LavaFishingBiteTask.FishType;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -14,9 +15,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
-public class LavaFishLineBiteTask extends AbstractTask {
+public class FishLineBiteTask extends AbstractTask {
     private final @NotNull FishHook fishHook;
     private final @NotNull Location startLoc;
+    private final @NotNull FishType fishType;
 
     private boolean fishBiteTriggered = false;
     private Location fishStartLocation = null;
@@ -30,12 +32,14 @@ public class LavaFishLineBiteTask extends AbstractTask {
 
     private static final Random RANDOM = new Random();
 
-    public LavaFishLineBiteTask(@NotNull JavaPlugin plugin,
-                                @NotNull FishHook fishHook,
-                                @NotNull Location startLoc) {
+    public FishLineBiteTask(@NotNull JavaPlugin plugin,
+                            @NotNull FishHook fishHook,
+                            @NotNull Location startLoc,
+                            @NotNull FishType fishType) {
         super(plugin);
         this.fishHook = fishHook;
         this.startLoc = startLoc;
+        this.fishType = fishType;
     }
 
     @Override
@@ -55,16 +59,7 @@ public class LavaFishLineBiteTask extends AbstractTask {
     public void onStart(@NotNull TaskContext context) {
         final World world = startLoc.getWorld();
         if (world != null) {
-            // Initial splash/bloop where the fish starts
-            world.spawnParticle(Particle.DRIPPING_LAVA, startLoc, 12, 0.35, 0.35, 0.35, 0.02);
-            world.spawnParticle(Particle.LAVA, startLoc, 4, 0.30, 0.15, 0.30, 0.01);
-
-            world.playSound(
-                    startLoc,
-                    Sound.BLOCK_LAVA_POP,
-                    0.6f,
-                    0.8f + RANDOM.nextFloat() * 0.3f
-            );
+            spawnStartParticles(world, startLoc);
         }
 
         fishStartLocation = startLoc.clone();
@@ -77,9 +72,21 @@ public class LavaFishLineBiteTask extends AbstractTask {
         // Precompute a slightly curved path
         prepareControlPoints(fishStartLocation, fishHook.getLocation());
 
-        System.out.println("LINE bite started at: " + startLoc
+        System.out.println("[" + fishType + "] LINE bite started at: " + startLoc
                 + " duration=" + totalDurationTicks + " ticks"
                 + " segments=" + segments);
+    }
+
+    private void spawnStartParticles(World world, Location loc) {
+        if (fishType == FishType.LAVA) {
+            world.spawnParticle(Particle.DRIPPING_LAVA, loc, 12, 0.35, 0.35, 0.35, 0.02);
+            world.spawnParticle(Particle.LAVA, loc, 4, 0.30, 0.15, 0.30, 0.01);
+            world.playSound(loc, Sound.BLOCK_LAVA_POP, 0.6f, 0.8f + RANDOM.nextFloat() * 0.3f);
+        } else {
+            world.spawnParticle(Particle.SPLASH, loc, 12, 0.35, 0.35, 0.35, 0.02);
+            world.spawnParticle(Particle.BUBBLE_COLUMN_UP, loc, 8, 0.30, 0.30, 0.30, 0.03);
+            world.playSound(loc, Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.8f, 0.7f + RANDOM.nextFloat() * 0.4f);
+        }
     }
 
     private void prepareControlPoints(@NotNull Location start, @NotNull Location hook) {
@@ -178,80 +185,72 @@ public class LavaFishLineBiteTask extends AbstractTask {
             currentPos.setY(currentPos.getY() + bob);
         }
 
-
         // Particle intensity: starts subtle, builds toward the hook
         float intensity = 0.3f + 0.7f * t;
         int particleCount = 2 + (int) (intensity * 8);
 
-        // Main lava trail
-        world.spawnParticle(
-                Particle.DRIPPING_LAVA,
-                currentPos,
-                particleCount,
-                0.07, 0.07, 0.07,
-                0.02
-        );
+        spawnTrailParticles(world, currentPos, particleCount, t);
+        spawnEndParticles(world, currentPos, t);
+    }
 
-        // Subtle flames along the line
-        if (RANDOM.nextFloat() < 0.25f) {
-            world.spawnParticle(
-                    Particle.FLAME,
-                    currentPos,
-                    1,
-                    0.03, 0.03, 0.03,
-                    0.0
-            );
+    private void spawnTrailParticles(World world, Location pos, int count, float t) {
+        if (fishType == FishType.LAVA) {
+            // Main lava trail
+            world.spawnParticle(Particle.DRIPPING_LAVA, pos, count, 0.07, 0.07, 0.07, 0.02);
+
+            // Subtle flames along the line
+            if (RANDOM.nextFloat() < 0.25f) {
+                world.spawnParticle(Particle.FLAME, pos, 1, 0.03, 0.03, 0.03, 0.0);
+            }
+
+            // Occasional soft smoke more toward the hook
+            if (RANDOM.nextFloat() < 0.1f + 0.2f * t) {
+                world.spawnParticle(Particle.SMALL_FLAME, pos, 1, 0.08, 0.08, 0.08, 0.01);
+            }
+        } else {
+            // Main water trail
+            world.spawnParticle(Particle.DRIPPING_WATER, pos, count, 0.07, 0.07, 0.07, 0.02);
+
+            // Water splash trail
+            if (RANDOM.nextFloat() < 0.25f) {
+                world.spawnParticle(Particle.SPLASH, pos, 1, 0.05, 0.05, 0.05, 0.01);
+            }
+
+            // Occasional bubble trail more toward the hook
+            if (RANDOM.nextFloat() < 0.1f + 0.2f * t) {
+                world.spawnParticle(Particle.BUBBLE_COLUMN_UP, pos, 1, 0.08, 0.08, 0.08, 0.03);
+            }
         }
 
-        // Occasional soft smoke more toward the hook
-        if (RANDOM.nextFloat() < 0.1f + 0.2f * t) {
-            world.spawnParticle(
-                    Particle.SMALL_FLAME,
-                    currentPos,
-                    1,
-                    0.08, 0.08, 0.08,
-                    0.01
-            );
-        }
-
-        // Occasional bubbles; slightly more common near the hook
+        // Bubbles common to both (slightly more near hook)
         if (RANDOM.nextFloat() < 0.2f + 0.4f * t) {
-            world.spawnParticle(
-                    Particle.BUBBLE_POP,
-                    currentPos,
-                    1,
-                    0.05, 0.05, 0.05,
-                    0.0
-            );
+            world.spawnParticle(Particle.BUBBLE_POP, pos, 1, 0.05, 0.05, 0.05, 0.0);
         }
 
-        // Ambient crackle every 10 ticks along the path
+        // Ambient sound every 10 ticks
         if (fishAnimationTicks % 10 == 0) {
-            world.playSound(
-                    currentPos,
-                    Sound.BLOCK_FIRE_AMBIENT,
-                    0.25f,
-                    0.9f + RANDOM.nextFloat() * 0.2f
-            );
+            Sound ambientSound = fishType == FishType.LAVA ? Sound.BLOCK_FIRE_AMBIENT : Sound.AMBIENT_UNDERWATER_LOOP;
+            world.playSound(pos, ambientSound, 0.25f, 0.9f + RANDOM.nextFloat() * 0.2f);
         }
+    }
 
-        // Stronger lava pops near the hook
+    private void spawnEndParticles(World world, Location pos, float t) {
+        // Stronger effects near the hook
         if (t > 0.9f && fishAnimationTicks % 5 == 0) {
-            world.spawnParticle(Particle.LAVA, currentPos, 3, 0.15, 0.10, 0.15, 0.01);
-            world.playSound(
-                    currentPos,
-                    Sound.BLOCK_LAVA_POP,
-                    0.7f,
-                    1.0f + RANDOM.nextFloat() * 0.3f
-            );
+            if (fishType == FishType.LAVA) {
+                world.spawnParticle(Particle.LAVA, pos, 3, 0.15, 0.10, 0.15, 0.01);
+                world.playSound(pos, Sound.BLOCK_LAVA_POP, 0.7f, 1.0f + RANDOM.nextFloat() * 0.3f);
+            } else {
+                world.spawnParticle(Particle.SPLASH, pos, 4, 0.20, 0.15, 0.20, 0.02);
+                world.playSound(pos, Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.9f, 0.8f + RANDOM.nextFloat() * 0.4f);
+            }
         }
     }
 
     private Location lerpLocation(Location a, Location b, float t) {
         double x = a.getX() + (b.getX() - a.getX()) * t;
-   //     double y = a.getY() + (b.getY() - a.getY()) * t;
         double z = a.getZ() + (b.getZ() - a.getZ()) * t;
-        return new Location(a.getWorld(), x, a.y(), z);
+        return new Location(a.getWorld(), x, a.getY(), z);
     }
 
     /**
