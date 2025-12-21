@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.fishing.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartLavaFishingEvent;
-import gg.mylittleplanet.skyblock.player.fishing.task.LavaFishingFloatHookTask;
+import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
+import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -15,9 +15,16 @@ public class PlayerLavaFishingListener implements Listener {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
-    private void onStartLavaFishing(PlayerStartLavaFishingEvent event) {
+    private void onStartLavaFishing(PlayerStartFishingEvent event) {
         final var hook = event.getHook();
         hook.setFireTicks(0);
-        taskScheduler.schedule(new LavaFishingFloatHookTask(INSTANCE, hook, event.getCarrier()));
+        hook.setWaitTime(Integer.MAX_VALUE);
+        taskScheduler.schedule(new FishingFloatHookTask(
+                INSTANCE,
+                hook,
+                event.getCarrier(),
+                event.getMinWaitTicks(),
+                event.getMaxWaitTicks()
+        ));
     }
 }

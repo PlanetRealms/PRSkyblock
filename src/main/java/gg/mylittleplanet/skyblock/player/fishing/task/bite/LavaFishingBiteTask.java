@@ -24,8 +24,8 @@ public class LavaFishingBiteTask {
 
     public static @Nullable TaskContext startRandomFishBite(@NotNull FishHook fishHook) {
         final Location hookLoc = fishHook.getLocation();
-        final Location lavaLoc = findRandomLavaLocation(hookLoc);
-        System.out.println("LAVA LOC = " + lavaLoc);
+        final Location lavaLoc = findRandomStartLocation(hookLoc);
+        System.out.println("START LOC = " + lavaLoc);
 
         if (lavaLoc == null) return null;
 
@@ -35,7 +35,7 @@ public class LavaFishingBiteTask {
         return INSTANCE.getTaskScheduler().schedule(task);
     }
 
-    private static Location findRandomLavaLocation(Location hookLoc) {
+    private static Location findRandomStartLocation(Location hookLoc) {
         final World world = hookLoc.getWorld();
         if (world == null) return null;
 
@@ -53,8 +53,8 @@ public class LavaFishingBiteTask {
             final Block block = candidate.getBlock();
             final Block below = block.getRelative(0, -1, 0);
 
-            if ((block.getType() == Material.LAVA || block.getType() == Material.LAVA_CAULDRON) &&
-                    (below.getType() == Material.LAVA || below.getType() == Material.LAVA_CAULDRON)) {
+            if (block.getType() == Material.LAVA && below.getType() == Material.LAVA ||
+                    block.getType() == Material.WATER && below.getType() == Material.WATER) {
                 return candidate.subtract(0, 0.35, 0);
             }
         }

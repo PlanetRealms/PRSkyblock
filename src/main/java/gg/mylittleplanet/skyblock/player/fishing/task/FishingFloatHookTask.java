@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.LavaFishingBiteTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -12,7 +13,7 @@ import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-public class LavaFishingFloatHookTask extends AbstractTask {
+public class FishingFloatHookTask extends AbstractTask {
 
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
@@ -26,9 +27,11 @@ public class LavaFishingFloatHookTask extends AbstractTask {
 
     private TaskContext fishBiteTask;
 
-    public LavaFishingFloatHookTask(@NotNull JavaPlugin plugin,
-                                    @NotNull FishHook fishHook,
-                                    @NotNull ArmorStand carrier) {
+    public FishingFloatHookTask(@NotNull JavaPlugin plugin,
+                                @NotNull FishHook fishHook,
+                                @NotNull ArmorStand carrier,
+                                int minWaitTicks,
+                                int maxWaitTicks) {
         super(plugin);
         this.fishHook = fishHook;
         this.carrier = carrier;
@@ -58,8 +61,15 @@ public class LavaFishingFloatHookTask extends AbstractTask {
         if (taskContext.getExecutionCount() > 10) {
             // FIXME this will run too many times for no reason. Needs to only run once
             //   but also might not be needed to run the first time! and needs to be in lava lol
-            if (fishBiteTask == null)
+            // In LavaFishingFloatHookTask.execute(), replace LavaFishingBiteTask with:
+            if (fishBiteTask == null) {
                 fishBiteTask = LavaFishingBiteTask.startRandomFishBite(fishHook);
+                if (fishBiteTask != null) {
+                    // Chain catch task to bite completion
+                    MLPSkyblock.INSTANCE.getTaskScheduler().schedule(new LavaFishCatchTask(MLPSkyblock.INSTANCE, fishHook, carrier, baseY));
+                }
+            }
+
 
             baseY = fishHook.getLocation().getY();
             bobPhase += BOB_SPEED;
