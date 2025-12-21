@@ -1,16 +1,15 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.LavaFishCatchTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.FishJumpBiteTask;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.FishLineBiteTask;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.FishHook;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,11 +19,13 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
 public class LavaFishingBiteTask {
+    private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final double MIN_FISH_DISTANCE = 1.75;
     private static final double MAX_FISH_DISTANCE = 5.5;
     private static final Random RANDOM = new Random();
 
-    public static @Nullable TaskContext startRandomFishBite(@NotNull FishHook fishHook, @NotNull ArmorStand carrier, double baseY) {
+    public static @Nullable TaskContext startRandomFishBite(@NotNull FishingFloatHookTask task) {
+        final var fishHook = task.getFishHook();
         final Location hookLoc = fishHook.getLocation();
         final Location startLoc = findRandomStartLocation(hookLoc);
         System.out.println("START LOC = " + startLoc);
@@ -33,12 +34,10 @@ public class LavaFishingBiteTask {
 
         final FishType fishType = startLoc.getBlock().getType() == Material.LAVA ? FishType.LAVA : FishType.WATER;
 
-        final var task = RANDOM.nextDouble() > 0.5
+        final var biteTask = RANDOM.nextDouble() > 0.5
                 ? new FishLineBiteTask(INSTANCE, fishHook, startLoc, fishType)
                 : new FishJumpBiteTask(INSTANCE, fishHook, startLoc, fishType);
-        final var biteCtx = INSTANCE.getTaskScheduler().schedule(task);
-    //    INSTANCE.getTaskScheduler().schedule(new LavaFishCatchTask(INSTANCE, fishHook, carrier, baseY, fishType));
-        return biteCtx;
+        return TASK_SCHEDULER.schedule(biteTask);
     }
 
     private static Location findRandomStartLocation(Location hookLoc) {

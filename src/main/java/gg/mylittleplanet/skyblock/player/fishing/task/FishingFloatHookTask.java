@@ -1,22 +1,29 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.LavaFishingBiteTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import io.papermc.paper.entity.TeleportFlag;
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-public class FishingFloatHookTask extends AbstractTask {
+import java.util.concurrent.ThreadLocalRandom;
 
+@Getter
+@Setter
+public class FishingFloatHookTask extends AbstractTask {
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
+    private final int minWaitTicks;
+    private final int maxWaitTicks;
+    private int waitTicks;
 
     // Bobbing animation parameters
     private static final double BOB_AMPLITUDE = 0.016;
@@ -36,6 +43,10 @@ public class FishingFloatHookTask extends AbstractTask {
         this.fishHook = fishHook;
         this.carrier = carrier;
         this.baseY = carrier.getLocation().getY();
+        this.minWaitTicks = minWaitTicks;
+        this.maxWaitTicks = maxWaitTicks;
+        // generate initial wait using min/max properly
+        this.waitTicks = ThreadLocalRandom.current().nextInt(this.minWaitTicks, this.maxWaitTicks + 1);
     }
 
     @Override
@@ -59,13 +70,9 @@ public class FishingFloatHookTask extends AbstractTask {
 
         // Bobber animation (starts after 10 ticks for stability)
         if (taskContext.getExecutionCount() > 10) {
-            // FIXME this will run too many times for no reason. Needs to only run once
-            //   but also might not be needed to run the first time! and needs to be in lava lol
-            // In LavaFishingFloatHookTask.execute(), replace LavaFishingBiteTask with:
-            if (fishBiteTask == null) {
-                fishBiteTask = LavaFishingBiteTask.startRandomFishBite(fishHook, carrier, baseY);
-            }
-
+            // Try to start the bite task once, after the wait time has passed,
+            if (fishBiteTask == null && (taskContext.getExecutionCount() - 10) >= waitTicks)
+                fishBiteTask = LavaFishingBiteTask.startRandomFishBite(this);
 
             baseY = fishHook.getLocation().getY();
             bobPhase += BOB_SPEED;

@@ -18,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
+// FIXME if failed reset the wait time and start over again
 public class LavaFishCatchTask extends AbstractTask {
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
