@@ -33,8 +33,7 @@ public class FakeItemPacketHandler {
         manager.addPacketListener(new PacketAdapter(
                 INSTANCE,
                 ListenerPriority.HIGHEST,
-                List.of(PacketType.Play.Server.SET_SLOT),
-                ListenerOptions.SYNC
+                List.of(PacketType.Play.Server.SET_SLOT)
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -52,8 +51,7 @@ public class FakeItemPacketHandler {
                 new PacketAdapter(
                         INSTANCE,
                         ListenerPriority.HIGHEST,
-                        List.of(PacketType.Play.Server.WINDOW_ITEMS),
-                        ListenerOptions.SYNC
+                        List.of(PacketType.Play.Server.WINDOW_ITEMS)
                 ) {
                     @Override
                     public void onPacketSending(PacketEvent event) {
@@ -62,7 +60,7 @@ public class FakeItemPacketHandler {
 
                         final PacketContainer packet = event.getPacket();
                         final var itemStack = packet.getItemModifier().read(0);
-                        removeData(player, itemStack);
+                        removeData(itemStack);
 
                         packet.getItemListModifier().read(0)
                                 .forEach(item -> replaceData(player, item));
@@ -73,8 +71,7 @@ public class FakeItemPacketHandler {
         manager.addPacketListener(new PacketAdapter(
                 INSTANCE,
                 ListenerPriority.HIGHEST,
-                List.of(PacketType.Play.Client.WINDOW_CLICK),
-                ListenerOptions.SYNC
+                List.of(PacketType.Play.Client.WINDOW_CLICK)
         ) {
             @Override
             public void onPacketReceiving(PacketEvent event) {
@@ -83,12 +80,12 @@ public class FakeItemPacketHandler {
 
                 final PacketContainer packet = event.getPacket();
                 final var itemStack = packet.getItemModifier().read(0);
-                removeData(player, itemStack);
+                removeData(itemStack);
 
                 packet.getMaps(Converters.passthrough(Integer.class), BukkitConverters.getItemStackConverter())
                         .read(0)
                         .values()
-                        .forEach(item -> removeData(player, item));
+                        .forEach(item -> removeData(item));
             }
         });
 
@@ -99,8 +96,7 @@ public class FakeItemPacketHandler {
         manager.addPacketListener(new PacketAdapter(
                 INSTANCE,
                 ListenerPriority.HIGHEST,
-                List.of(PacketType.Play.Server.GAME_STATE_CHANGE),
-                ListenerOptions.SYNC
+                List.of(PacketType.Play.Server.GAME_STATE_CHANGE)
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -137,12 +133,9 @@ public class FakeItemPacketHandler {
         });
     }
 
-    private void removeData(Player player, ItemStack item) {
+    private void removeData(ItemStack item) {
         if (item.isEmpty()) return;
 
-        final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
-        if (mlpPlayer == null) return;
-
-        item.editMeta(meta -> FakeItemStackHandler.removeFakeData(mlpPlayer, meta));
+        item.editMeta(FakeItemStackHandler::removeFakeData);
     }
 }

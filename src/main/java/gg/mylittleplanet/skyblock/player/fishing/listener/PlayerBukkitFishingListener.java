@@ -31,11 +31,16 @@ public class PlayerBukkitFishingListener implements Listener {
         if (state == PlayerFishEvent.State.FISHING) {
             if (!new PlayerThrowFishingHookEvent(mlpPlayer, event).callEvent())
                 event.setCancelled(true);
-        } else if (state == PlayerFishEvent.State.CAUGHT_FISH) {
-            if (!(event.getCaught() instanceof Item item)) return;
-
-            if (!new PlayerFishingSuccessEvent(mlpPlayer, event, item).callEvent())
-                event.setCancelled(true);
+        } else if (state == PlayerFishEvent.State.REEL_IN) {
+            
         }
+
+        // FIXME need to run this!!
+//        } else if (state == PlayerFishEvent.State.CAUGHT_FISH) {
+//            if (!(event.getCaught() instanceof Item item)) return;
+//
+//            if (!new PlayerFishingSuccessEvent(mlpPlayer, event, item).callEvent())
+//                event.setCancelled(true);
+//        }
     }
 }

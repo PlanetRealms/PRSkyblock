@@ -44,7 +44,7 @@ public class FakeItemStackHandler {
         ITEM_APPLIERS.forEach((key, value) -> value.accept(player, data));
     }
 
-    public static void removeFakeData(@NotNull MLPPlayer player, @NotNull ItemMeta meta) {
+    public static void removeFakeData(@NotNull ItemMeta meta) {
         if (!meta.hasLore()) return;
         var lore = meta.getLore();
         lore.removeIf(loreLine -> loreLine.startsWith("§z"));

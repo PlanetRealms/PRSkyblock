@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerThrowFishingHookEvent;
-import gg.mylittleplanet.skyblock.player.fishing.task.LavaFishingDetectionTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.FishingSurfaceDetectionTask;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
@@ -54,6 +54,6 @@ public class PlayerStartFishingListener implements Listener {
 
         fishHook.setWaitTime(minWait, maxWait);
 
-        taskScheduler.schedule(new LavaFishingDetectionTask(INSTANCE, event));
+        taskScheduler.schedule(new FishingSurfaceDetectionTask(INSTANCE, event));
     }
 }

@@ -100,7 +100,7 @@
       "thresholdMessage": ""
     }
   ],
-  "progressIntervals": [25.0, 50.0, 75.0],
+  "progressIntervals": [25.0, 50.0, 75.0, 100.0],
   "actionsForInitiator": [
     "MESSAGE:<player>:<green>Planet Size Upgrade 1 purchased!<reset>",
     "PLANET_BANK_MODIFY:-25000",

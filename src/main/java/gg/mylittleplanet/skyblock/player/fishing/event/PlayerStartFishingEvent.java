@@ -10,10 +10,15 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 @Setter
-public class PlayerStartLavaFishingEvent extends FishingEvent {
+public class PlayerStartFishingEvent extends FishingEvent {
     private final @NotNull ArmorStand carrier;
+    private final int minWaitTicks;
+    private final int maxWaitTicks;
 
-    public PlayerStartLavaFishingEvent(@NotNull PlayerThrowFishingHookEvent event, @NotNull ArmorStand carrier) {
+    public PlayerStartFishingEvent(@NotNull PlayerThrowFishingHookEvent event,
+                                   @NotNull ArmorStand carrier,
+                                   int minWaitTicks,
+                                   int maxWaitTicks) {
         super(
                 event.getPlayer(),
                 event.getHook(),
@@ -21,5 +26,7 @@ public class PlayerStartLavaFishingEvent extends FishingEvent {
                 event.getFishingRod()
         );
         this.carrier = carrier;
+        this.minWaitTicks = minWaitTicks;
+        this.maxWaitTicks = maxWaitTicks;
     }
 }
