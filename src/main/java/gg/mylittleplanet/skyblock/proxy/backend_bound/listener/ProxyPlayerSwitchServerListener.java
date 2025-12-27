@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.proxy.backend_bound.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -13,6 +12,7 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import gg.mylittleplanet.skyblock.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerSwitchServerEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -28,12 +28,12 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.proxy.backend_bound.listener.ProxyPlayerNetworkPostJoinListener.teleportToLastLoc;
 
 @MLPRemoteListener(ProxyPlayerSwitchServerEvent.class)
-public class ProxyPlayerSwitchServerListener implements EventSubscriber<ProxyPlayerSwitchServerEvent> {
+public class ProxyPlayerSwitchServerListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerSwitchServerEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public void onEvent(@NotNull ProxyPlayerSwitchServerEvent event) {
+    public void onEventInternal(@NotNull ProxyPlayerSwitchServerEvent event) {
         final UUID playerId = event.getPlayerId();
 
         if (event.isRedirected() && event.getTargetServer().equals(INSTANCE.getServerId())) {

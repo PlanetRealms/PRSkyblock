@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.invite;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
@@ -18,12 +18,12 @@ import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetInviteCmdExecutor.
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetInviteCmdExecutor.notifyEveryoneAboutInviteSent;
 
 @MLPRemoteListener(RemotePlanetPlayerInviteSentEvent.class)
-public class RemotePlanetPlayerInviteSentListener implements EventSubscriber<RemotePlanetPlayerInviteSentEvent> {
+public class RemotePlanetPlayerInviteSentListener implements PlanetEventSubscriber<RemotePlanetPlayerInviteSentEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerInviteSentEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerInviteSentEvent event) {
         final PlanetInvite invite = event.getInvite();
         final UUID planetId = event.getPlanetId();
 

@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.level;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.level.RemotePlanetLevelThresholdReachedEvent;
@@ -16,11 +16,11 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.notifyMembersAboutPlanetLevelThreshold;
 
 @MLPRemoteListener(RemotePlanetLevelThresholdReachedEvent.class)
-public class RemotePlanetLevelThresholdReachedListener implements EventSubscriber<RemotePlanetLevelThresholdReachedEvent> {
+public class RemotePlanetLevelThresholdReachedListener implements PlanetEventSubscriber<RemotePlanetLevelThresholdReachedEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetLevelThresholdReachedEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetLevelThresholdReachedEvent event) {
         final UUID planetId = event.getPlanetId();
         final RemotePlanetData planetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
         if (planetData == null) return;

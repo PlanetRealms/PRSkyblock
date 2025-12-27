@@ -1,11 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.skills.level;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, PlanetSkillLevel> {
 
@@ -36,10 +37,16 @@ public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, Pl
         return super.getOrDefault(key, () -> {
             // If the key does not exist, return the amount required for the last level
             if (key < this.getFirstLevel()) {
-                INSTANCE.getLogger().warning("Key " + key + " is less than the first level. Returning first level amount.");
+                DEBUG_LOGGER.warn(
+                        DebugSource.PLANET_SKILLS,
+                        "Key " + key + " is less than the first level. Returning first level amount."
+                );
                 return this.getFirstLevelAmount();
             } else if (key > this.getLastLevel()) {
-                INSTANCE.getLogger().warning("Key " + key + " is greater than the last level. Returning last level amount.");
+                DEBUG_LOGGER.warn(
+                        DebugSource.PLANET_SKILLS,
+                        "Key " + key + " is greater than the last level. Returning last level amount."
+                );
                 return this.getLastLevelAmount();
             }
             throw new IllegalArgumentException("Key " + key + " is not a valid level.");
@@ -88,5 +95,6 @@ public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, Pl
                 "<red>" + character.repeat(Math.max(0, progressBarLength - filledBars));
     }
 
-    public record LevelInfo(int level, @NotNull PlanetSkillLevel data) {}
+    public record LevelInfo(int level, @NotNull PlanetSkillLevel data) {
+    }
 }

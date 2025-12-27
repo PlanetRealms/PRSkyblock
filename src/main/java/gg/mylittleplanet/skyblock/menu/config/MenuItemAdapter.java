@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.menu.config;
 
 import com.google.gson.*;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -11,9 +12,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.*;
-import java.util.logging.Level;
 
-import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 @MLPJsonAdapter(MenuConfig.MenuItem.class)
 public class MenuItemAdapter implements JsonDeserializer<MenuConfig.MenuItem> {
@@ -73,7 +73,10 @@ public class MenuItemAdapter implements JsonDeserializer<MenuConfig.MenuItem> {
                 final ActionRequirement<?, ?> requirement = ctx.deserialize(requirementEntry, Requirement.class);
 
                 if (requirement == null) {
-                    INSTANCE.getLogger().log(Level.WARNING, "Unknown requirement type: " + requirementType);
+                    DEBUG_LOGGER.warn(
+                            DebugSource.MENU,
+                            "Unknown requirement type: " + requirementType
+                    );
                     continue;
                 }
 

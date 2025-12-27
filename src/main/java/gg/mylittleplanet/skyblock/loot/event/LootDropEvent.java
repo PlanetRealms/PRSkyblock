@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.loot.event;
 
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerEvent;
 import lombok.Getter;
@@ -7,6 +8,8 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 @Getter
 public abstract class LootDropEvent extends MLPPlayerEvent {
@@ -19,6 +22,22 @@ public abstract class LootDropEvent extends MLPPlayerEvent {
         super(player);
         this.cause = cause;
         this.drops = drops;
+    }
+
+    @Override
+    public boolean callEvent() {
+        DEBUG_LOGGER.debug(
+                DebugSource.LOOT_EVENT,
+                String.format(
+                        "Calling LootDropEvent for player %s with cause %s and %s drops",
+                        this.getPlayer().getPlayerName(),
+                        this.getCause().name(),
+                        this.getDrops().stream()
+                                .map(ItemStack::toString)
+                                .toList()
+                )
+        );
+        return super.callEvent();
     }
 
     public enum DropCause {

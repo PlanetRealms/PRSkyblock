@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
@@ -10,11 +10,11 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetLoadEvent.class)
-public class RemotePlanetLoadListener implements EventSubscriber<RemotePlanetLoadEvent> {
+public class RemotePlanetLoadListener implements PlanetEventSubscriber<RemotePlanetLoadEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetLoadEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetLoadEvent event) {
         final RemotePlanetData planetData = event.getPlanetData();
 
         this.remotePlanetManager.add(event.getInstanceId(), planetData);

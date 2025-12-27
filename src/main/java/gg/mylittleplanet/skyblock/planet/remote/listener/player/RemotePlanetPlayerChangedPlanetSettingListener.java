@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerChangedPlanetSettingEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingsGUI;
@@ -24,14 +24,14 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetPlayerChangedPlanetSettingEvent.class)
-public class RemotePlanetPlayerChangedPlanetSettingListener implements EventSubscriber<RemotePlanetPlayerChangedPlanetSettingEvent> {
+public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEventSubscriber<RemotePlanetPlayerChangedPlanetSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerChangedPlanetSettingEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerChangedPlanetSettingEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetSettingImpl settingImpl = event.getSetting();

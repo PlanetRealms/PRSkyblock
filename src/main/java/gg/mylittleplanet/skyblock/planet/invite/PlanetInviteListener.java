@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.invite;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -15,6 +16,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
@@ -45,6 +47,14 @@ public class PlanetInviteListener implements Listener {
             // this is done in case the player has some invites loaded here but the planet is not loaded anymore
             // otherwise all planet invites will be uncached on planet shutdown
             if (!planetManager.has(planetId)) {
+                DEBUG_LOGGER.debug(
+                        DebugSource.PLANET_DATA,
+                        String.format(
+                                "Unloading invites for player %s (%s) on quit (planet not loaded)",
+                                player.getName(),
+                                playerId
+                        )
+                );
                 invitesManager.unLoadInvitesForSender(playerId);
                 invitesManager.unLoadInvitesForRecipient(playerId);
             }

@@ -5,14 +5,15 @@ import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.gui.CustomLeaderboardGUI;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
-import java.util.logging.Level;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class OpenLeaderboardAction extends CustomAction<PlayerActionContext> {
@@ -28,7 +29,10 @@ public class OpenLeaderboardAction extends CustomAction<PlayerActionContext> {
         final CustomLeaderboardType customLeaderboardType = INSTANCE.getCustomLeaderboardTypeManager().get(leaderboardName);
         if (customLeaderboardType == null) {
             bukkitPlayer.sendMessage("Invalid arguments! Check that the specified leaderboard is valid.");
-            INSTANCE.getLogger().log(Level.WARNING, "Invalid leaderboard specified in an open leaderboard action");
+            DEBUG_LOGGER.warn(
+                    DebugSource.CUSTOM_ACTION,
+                    "Invalid leaderboard specified in an open leaderboard action"
+            );
             return false;
         }
 

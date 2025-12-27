@@ -3,9 +3,9 @@ package gg.mylittleplanet.skyblock.kit.config;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -15,7 +15,8 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 @MLPJsonAdapter(KitConfig.class)
 public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserializer<KitConfig> {
@@ -55,7 +56,10 @@ public class KitConfigAdapter implements JsonSerializer<KitConfig>, JsonDeserial
                 final ActionRequirement<?, ?> requirement = ctx.deserialize(requirementEntry, Requirement.class);
 
                 if (requirement == null) {
-                    MLPSkyblock.INSTANCE.getLogger().log(Level.WARNING, "Unknown requirement type: " + requirementType);
+                    DEBUG_LOGGER.warn(
+                            DebugSource.KIT,
+                            "Unknown requirement type: " + requirementType
+                    );
                     continue;
                 }
 

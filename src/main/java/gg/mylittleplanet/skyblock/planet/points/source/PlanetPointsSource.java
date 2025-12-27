@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyMembersAboutLevelUp;
 
@@ -39,6 +41,18 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                 );
 
                 final PlanetInstance instance = INSTANCE.getPlanetManager().get(data.getPlanetId());
+
+                DEBUG_LOGGER.debug(
+                        DebugSource.PLANET_DATA,
+                        String.format(
+                                "Planet %s skill level up: %s (%s) %d -> %d",
+                                data.getPlanetId(),
+                                skillType,
+                                subtype,
+                                previousLevel,
+                                newLevel
+                        )
+                );
                 new PlanetSkillLevelUpEvent(instance, skillType, subtype).callEvent();
 
                 final RemotePlanetSkillLevelUpEvent remoteEvent = new RemotePlanetSkillLevelUpEvent(

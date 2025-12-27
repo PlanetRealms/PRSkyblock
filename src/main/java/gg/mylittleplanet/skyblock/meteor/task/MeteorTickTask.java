@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.meteor.tasks;
+package gg.mylittleplanet.skyblock.meteor.task;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;

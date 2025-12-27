@@ -3,12 +3,14 @@ package gg.mylittleplanet.skyblock.leaderboard;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.impl.CustomLeaderboard;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.Collection;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboard> {
@@ -43,8 +45,12 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
     }
 
     public void updateHolograms() {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                INSTANCE.getLeaderboardHologramManager().updateHolograms()
-        ));
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+            DEBUG_LOGGER.debug(
+                    DebugSource.LEADERBOARDS,
+                    "Updating leaderboard holograms"
+            );
+            INSTANCE.getLeaderboardHologramManager().updateHolograms();
+        }));
     }
 }

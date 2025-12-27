@@ -4,13 +4,15 @@ import com.google.gson.Gson;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.data.SavingDataMapManager;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.FileReader;
 import java.util.List;
-import java.util.logging.Level;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 /**
  * Manages the configuration for each planet template.
@@ -80,7 +82,7 @@ public class PlanetConfigManager extends SavingDataMapManager<String, PlanetConf
                     this.add(subFolder.getName(), config);
                 }
             } catch (Exception e) {
-                MLPSkyblock.INSTANCE.getLogger().log(Level.SEVERE, "Failed to load " + file.getPath(), e);
+                DEBUG_LOGGER.error(DebugSource.PLANET_CONFIG, "Failed to load " + file.getPath(), e);
             }
         }
 

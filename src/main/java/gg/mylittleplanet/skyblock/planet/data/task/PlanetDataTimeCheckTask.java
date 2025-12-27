@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.data.tasks;
+package gg.mylittleplanet.skyblock.planet.data.task;
 
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;

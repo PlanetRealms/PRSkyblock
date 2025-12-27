@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -11,6 +10,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.PlanetMember;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
@@ -28,13 +28,13 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetPlayerChangedMemberSettingEvent.class)
-public class RemotePlanetPlayerChangedMemberSettingListener implements EventSubscriber<RemotePlanetPlayerChangedMemberSettingEvent> {
+public class RemotePlanetPlayerChangedMemberSettingListener implements PlanetEventSubscriber<RemotePlanetPlayerChangedMemberSettingEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerChangedMemberSettingEvent event) {
         final UUID memberId = event.getMemberId();
         final UUID planetId = event.getPlanetId();
         final PlanetMemberSettingImpl settingImpl = event.getSetting();

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.remote.listener.tp;
 
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPRequestDeniedEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest;
@@ -28,7 +29,10 @@ public class RemotePlayerTPRequestDeniedListener implements EventSubscriber<Remo
         if (event.getTargetServer().equals(INSTANCE.getServerId())) {
             final Player requestSender = Bukkit.getPlayer(requestSenderId);
             if (requestSender == null) {
-                ErrorLog.unexpectedError("Tried to accept TP request on server where sender is offline");
+                ErrorLog.unexpectedError(
+                        DebugSource.PLAYER_TP,
+                        "Tried to accept TP request on server where sender is offline"
+                );
                 return;
             }
             tpRequestManager.notifyAboutRequestDenied(request);

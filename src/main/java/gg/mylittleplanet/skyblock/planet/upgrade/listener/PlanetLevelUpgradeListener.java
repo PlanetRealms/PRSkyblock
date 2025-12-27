@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.upgrade.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.event.PlanetDataUpdateEvent;
@@ -17,6 +18,7 @@ import org.bukkit.event.Listener;
 
 import java.util.List;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.notifyMembersAboutPlanetLevelThreshold;
 
@@ -59,6 +61,15 @@ public class PlanetLevelUpgradeListener implements Listener {
                 break;
             }
 
+            DEBUG_LOGGER.debug(
+                    DebugSource.PLANET_DATA,
+                    String.format(
+                            "Planet %s level upgrade progress for requirement index %d: %.2f%%",
+                            planetData.getPlanetId(),
+                            index,
+                            percentage
+                    )
+            );
             upgrades.getLastLevelProgress().put(index, percentage);
         }
     }

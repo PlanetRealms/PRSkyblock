@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.bank;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
@@ -15,12 +15,12 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankWithdrawCmdExecutor.notifyMembersAboutPlanetBankWithdraw;
 
 @MLPRemoteListener(RemotePlanetPlayerBankWithdrawEvent.class)
-public class RemotePlanetPlayerBankWithdrawListener implements EventSubscriber<RemotePlanetPlayerBankWithdrawEvent> {
+public class RemotePlanetPlayerBankWithdrawListener implements PlanetEventSubscriber<RemotePlanetPlayerBankWithdrawEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerBankWithdrawEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerBankWithdrawEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();

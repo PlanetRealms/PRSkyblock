@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -70,7 +71,11 @@ public class PlayerTeleportManager {
                             teleported.set(true);
                         },
                         () -> {
-                            ErrorLog.unexpectedError(player, "Failed to load planet " + planetId + " to teleport to. The planet is missing it seems.");
+                            ErrorLog.unexpectedError(
+                                    DebugSource.PLAYER_TP,
+                                    player,
+                                    "Failed to load planet " + planetId + " to teleport to. The planet is missing it seems."
+                            );
                             teleported.set(false);
                         }
                 );

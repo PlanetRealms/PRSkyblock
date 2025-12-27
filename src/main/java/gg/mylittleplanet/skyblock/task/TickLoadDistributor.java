@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.task;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Range;
@@ -8,17 +9,15 @@ import org.jetbrains.annotations.Range;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.logging.Logger;
 import java.util.stream.IntStream;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
+
 public class TickLoadDistributor {
-    private final Logger logger;
     private final Map<Integer, AtomicInteger> tickLoads = new ConcurrentHashMap<>();
     private long totalTasksRegistered = 0;
 
     public TickLoadDistributor(@NotNull MLPSkyblock skyblock) {
-        this.logger = skyblock.getLogger();
-
         skyblock.getTaskScheduler().schedule(
                 Tasks.timerAsync(skyblock, 100L, 30000L, ctx ->
                         this.logLoadDistribution()
@@ -38,7 +37,7 @@ public class TickLoadDistributor {
                            @Range(from = 1, to = Integer.MAX_VALUE) int maxTick,
                            @Range(from = 1, to = 10) int intensity) {
         if (minTick > maxTick) {
-            logger.warning("Invalid tick range: " + minTick + " to " + maxTick);
+            DEBUG_LOGGER.warn(DebugSource.TICK_LOAD_DISTRIBUTOR, "Invalid tick range: " + minTick + " to " + maxTick);
             return minTick;
         }
 
@@ -56,7 +55,8 @@ public class TickLoadDistributor {
                 })
                 .orElse(minTick);
 
-        logger.fine(
+        DEBUG_LOGGER.debug(
+                DebugSource.TICK_LOAD_DISTRIBUTOR,
                 "Best tick in range [" + minTick + "-" + maxTick +
                         "]: " + bestTick + " (load: " + getTickLoad(bestTick) + ")"
         );
@@ -76,8 +76,11 @@ public class TickLoadDistributor {
                 .addAndGet(intensity);
         totalTasksRegistered++;
 
-        logger.fine("Registered task on tick " + tick +
-                " with intensity " + intensity + " (total load: " + getTickLoad(tick) + ")");
+        DEBUG_LOGGER.debug(
+                DebugSource.TICK_LOAD_DISTRIBUTOR,
+                "Registered task on tick " + tick +
+                        " with intensity " + intensity + " (total load: " + getTickLoad(tick) + ")"
+        );
     }
 
     /**
@@ -90,12 +93,18 @@ public class TickLoadDistributor {
         final AtomicInteger load = tickLoads.get(tick);
         if (load != null && load.get() >= intensity) {
             load.addAndGet(-intensity);
-            logger.fine("Unregistered task from tick " + tick +
-                    " with intensity " + intensity + " (remaining load: " + this.getTickLoad(tick) + ")");
+            DEBUG_LOGGER.debug(
+                    DebugSource.TICK_LOAD_DISTRIBUTOR,
+                    "Unregistered task from tick " + tick +
+                            " with intensity " + intensity + " (remaining load: " + this.getTickLoad(tick) + ")"
+            );
         } else {
-            logger.warning("Attempted to unregister task with intensity " +
-                    intensity + " from tick " + tick + " but load was only " +
-                    (load != null ? load.get() : 0));
+            DEBUG_LOGGER.warn(
+                    DebugSource.TICK_LOAD_DISTRIBUTOR,
+                    "Attempted to unregister task with intensity " +
+                            intensity + " from tick " + tick + " but load was only " +
+                            (load != null ? load.get() : 0)
+            );
         }
     }
 
@@ -134,7 +143,7 @@ public class TickLoadDistributor {
      */
     public void logLoadDistribution() {
         if (tickLoads.isEmpty()) {
-            logger.info("=== Tick Load Distribution === No active tasks");
+            DEBUG_LOGGER.debug(DebugSource.TICK_LOAD_DISTRIBUTOR, "=== Tick Load Distribution === No active tasks");
             return;
         }
 
@@ -147,26 +156,32 @@ public class TickLoadDistributor {
                 .max()
                 .orElse(0);
 
-        logger.info("=== Tick Load Distribution ===");
-        logger.info("Total tasks registered: " + totalTasksRegistered);
-        logger.info("Active tick range: " + minTick + " to " + maxTick);
-        logger.info("Average load: " + String.format("%.2f", this.getAverageLoad(minTick, maxTick)));
+        DEBUG_LOGGER.debug(DebugSource.TICK_LOAD_DISTRIBUTOR, "=== Tick Load Distribution ===");
+        DEBUG_LOGGER.debug(DebugSource.TICK_LOAD_DISTRIBUTOR, "Total tasks registered: " + totalTasksRegistered);
+        DEBUG_LOGGER.debug(DebugSource.TICK_LOAD_DISTRIBUTOR, "Active tick range: " + minTick + " to " + maxTick);
+        DEBUG_LOGGER.debug(
+                DebugSource.TICK_LOAD_DISTRIBUTOR,
+                "Average load: " + String.format("%.2f", this.getAverageLoad(minTick, maxTick))
+        );
 
         // Log top 10 heaviest ticks
-        logger.info("Heaviest loaded ticks:");
+        DEBUG_LOGGER.debug(DebugSource.TICK_LOAD_DISTRIBUTOR, "Heaviest loaded ticks:");
         tickLoads.entrySet().stream()
                 .filter(entry -> entry.getValue().get() > 0)
                 .sorted((e1, e2) -> Integer.compare(e2.getValue().get(), e1.getValue().get()))
                 .limit(10)
-                .forEach(entry -> logger.info(
-                        "  Tick " + entry.getKey() + ": " + entry.getValue().get() + " load"));
+                .forEach(entry -> DEBUG_LOGGER.debug(
+                        DebugSource.TICK_LOAD_DISTRIBUTOR,
+                        "  Tick " + entry.getKey() + ": " + entry.getValue().get() + " load")
+                );
 
         // Check for potential issues
         final double avgLoad = this.getAverageLoad(minTick, maxTick);
         for (int tick = minTick; tick <= maxTick; tick++) {
             int load = this.getTickLoad(tick);
             if (load > avgLoad * 2.0) {
-                logger.warning(
+                DEBUG_LOGGER.warn(
+                        DebugSource.TICK_LOAD_DISTRIBUTOR,
                         "⚠ Tick " + tick + " is heavily loaded (" +
                                 load + " vs avg " + String.format("%.1f", avgLoad) + ")"
                 );
@@ -197,6 +212,6 @@ public class TickLoadDistributor {
     public void reset() {
         tickLoads.clear();
         totalTasksRegistered = 0;
-        logger.info("Tick load distributor reset");
+        DEBUG_LOGGER.debug(DebugSource.TICK_LOAD_DISTRIBUTOR, "Tick load distributor reset");
     }
 }

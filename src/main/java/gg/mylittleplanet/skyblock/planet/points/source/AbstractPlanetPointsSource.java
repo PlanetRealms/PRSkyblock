@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import lombok.Getter;
 import lombok.ToString;
@@ -7,6 +8,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 @Getter
 @ToString(callSuper = true)
@@ -48,6 +51,16 @@ public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsCon
         final V current = statsMap.getOrDefault(key, this.getEmptyValue());
         final V updated = this.updateValue(current, context);
         statsMap.put(key, updated);
+        DEBUG_LOGGER.debug(
+                DebugSource.PLANET_DATA,
+                String.format(
+                        "Added points to source %s for planet %s: %s -> %s",
+                        this.getType(),
+                        data.getPlanetId(),
+                        current,
+                        updated
+                )
+        );
         // Level up logic can also be abstracted into a hook
     }
 }

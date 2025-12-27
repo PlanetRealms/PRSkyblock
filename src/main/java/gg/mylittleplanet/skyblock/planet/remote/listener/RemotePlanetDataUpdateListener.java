@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
@@ -18,13 +18,13 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetDataUpdateEvent.class)
-public class RemotePlanetDataUpdateListener implements EventSubscriber<RemotePlanetDataUpdateEvent> {
+public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<RemotePlanetDataUpdateEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetDataUpdateEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetDataUpdateEvent event) {
         final String instanceId = event.getInstanceId();
         final UUID planetId = event.getPlanetId();
 

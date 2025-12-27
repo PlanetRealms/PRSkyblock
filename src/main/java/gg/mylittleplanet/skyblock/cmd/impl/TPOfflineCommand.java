@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -71,7 +72,11 @@ public class TPOfflineCommand extends UsageCommandTree {
                                     INSTANCE.getServerTypeManager().requestServer(sender.getUniqueId(), serverType)
                                             .thenAccept(server -> {
                                                 if (server == null) {
-                                                    ErrorLog.unexpectedError(sender, "Unable to find an available server for teleporting.");
+                                                    ErrorLog.unexpectedError(
+                                                            DebugSource.OFFLINE_PLAYER_TP,
+                                                            sender,
+                                                            "Unable to find an available server for teleporting."
+                                                    );
                                                     return;
                                                 }
 
@@ -83,13 +88,22 @@ public class TPOfflineCommand extends UsageCommandTree {
                                 teleportManager.teleportSafelyAsync(sender, lastLoc, false)
                                         .thenAccept(result -> {
                                             if (!result) {
-                                                ErrorLog.unexpectedError(sender, "Failed to teleport to offline player " + targetName + " at " + lastLoc);
+                                                ErrorLog.unexpectedError(
+                                                        DebugSource.OFFLINE_PLAYER_TP,
+                                                        sender,
+                                                        "Failed to teleport to offline player " + targetName + " at " + lastLoc
+                                                );
                                                 return;
                                             }
                                             this.sendMsg(sender, targetName);
                                         })
                                         .exceptionally(ex -> {
-                                            ErrorLog.unexpectedError(sender, "Failed exceptionally to teleport to offline player " + targetName + " at " + lastLoc, ex);
+                                            ErrorLog.unexpectedError(
+                                                    DebugSource.OFFLINE_PLAYER_TP,
+                                                    sender,
+                                                    "Failed exceptionally to teleport to offline player " + targetName + " at " + lastLoc,
+                                                    ex
+                                            );
                                             return null;
                                         });
                             }));

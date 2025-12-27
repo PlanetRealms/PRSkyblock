@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToPlayerEvent;
@@ -32,7 +33,10 @@ public class RemotePlayerManager {
     public void teleportToRemotePlayer(@NotNull String targetServer, @NotNull UUID playerToSendId, @NotNull UUID playerToSendToId) {
         final String playerToSendName = INSTANCE.getPlayerManager().getPlayerNameById(playerToSendId);
         if (playerToSendName == null) {
-            ErrorLog.unexpectedError("Failed to send player to remote player, player name not found for id: " + playerToSendId);
+            ErrorLog.unexpectedError(
+                    DebugSource.PLAYER_TP,
+                    "Failed to send player to remote player, player name not found for id: " + playerToSendId
+            );
             return;
         }
 
