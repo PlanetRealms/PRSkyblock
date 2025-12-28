@@ -2,14 +2,15 @@ package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import gg.mylittleplanet.event.EventSubscriber;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,7 +25,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetPlayerJoinEvent.class)
-public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber<RemotePlanetPlayerJoinEvent> {
+public class RemotePlanetPlayerJoinListener implements Listener, PlanetEventSubscriber<RemotePlanetPlayerJoinEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     // waiting for the player to actually join the server
@@ -34,7 +35,7 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
             .build();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerJoinEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerJoinEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
@@ -68,7 +69,12 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
 
             planet.joinPlayer(player, teleportLoc != null ? teleportLoc.toBukkitLocation() : null);
         }).exceptionally(e -> {
-            ErrorLog.unexpectedError(player, "Failed to join planet for player " + player.getName() + " (UUID: " + player.getUniqueId() + ")", e);
+            ErrorLog.unexpectedError(
+                    DebugSource.PLANET_INSTANCE,
+                    player,
+                    "Failed to join planet for player " + player.getName() + " (UUID: " + player.getUniqueId() + ")",
+                    e
+            );
             return null;
         });
     }

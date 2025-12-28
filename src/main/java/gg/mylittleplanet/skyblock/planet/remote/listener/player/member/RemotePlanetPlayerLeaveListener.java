@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
@@ -17,13 +17,13 @@ import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetLeaveCmdExecutor.h
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetLeaveCmdExecutor.notifyMembersAboutPlanetLeave;
 
 @MLPRemoteListener(RemotePlanetPlayerLeaveEvent.class)
-public class RemotePlanetPlayerLeaveListener implements EventSubscriber<RemotePlanetPlayerLeaveEvent> {
+public class RemotePlanetPlayerLeaveListener implements PlanetEventSubscriber<RemotePlanetPlayerLeaveEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerLeaveEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerLeaveEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 

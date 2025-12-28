@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.proxy.backend_bound.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
@@ -10,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkQuitEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -24,12 +24,12 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(ProxyPlayerNetworkQuitEvent.class)
-public class ProxyPlayerNetworkQuitListener implements EventSubscriber<ProxyPlayerNetworkQuitEvent> {
+public class ProxyPlayerNetworkQuitListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerNetworkQuitEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEvent(@NotNull ProxyPlayerNetworkQuitEvent event) {
+    public void onEventInternal(@NotNull ProxyPlayerNetworkQuitEvent event) {
         final UUID playerId = event.getPlayerId();
         final String playerName = event.getPlayerName();
 

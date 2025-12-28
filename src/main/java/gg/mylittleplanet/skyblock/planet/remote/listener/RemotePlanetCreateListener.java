@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.entry.PlanetLeaderboardEntry;
 import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
@@ -16,13 +16,13 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetCreateEvent.class)
-public class RemotePlanetCreateListener implements EventSubscriber<RemotePlanetCreateEvent> {
+public class RemotePlanetCreateListener implements PlanetEventSubscriber<RemotePlanetCreateEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
     private final ForwardPlanetCreateManager forwardPlanetCreateManager = INSTANCE.getForwardPlanetCreateManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetCreateEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetCreateEvent event) {
         final RemotePlanetData data = event.getPlanetData();
 
         final AbstractLeaderboard totalPoints = this.leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());

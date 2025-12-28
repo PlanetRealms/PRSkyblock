@@ -1,11 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.event;
 
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 /**
  * This is the base class for all planet-related events.
@@ -19,6 +22,19 @@ public abstract class PlanetEvent extends Event {
     public PlanetEvent(@NotNull PlanetInstance planetInstance) {
         super(!Bukkit.isPrimaryThread());
         this.planetInstance = planetInstance;
+    }
+
+    @Override
+    public boolean callEvent() {
+        DEBUG_LOGGER.debug(
+                DebugSource.PLANET_EVENTS,
+                String.format(
+                        "Calling planet event %s for planet %s",
+                        this.getClass().getSimpleName(),
+                        this.planetInstance.getPlanetData().getPlanetId()
+                )
+        );
+        return super.callEvent();
     }
 
     public static HandlerList getHandlerList() {

@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -47,7 +48,11 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                         if (economyType.deposit(uuid, context, balanceToAdd))
                                             sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
                                         else
-                                            ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
+                                            ErrorLog.unexpectedError(
+                                                    DebugSource.PLAYER_ECONOMY,
+                                                    sender,
+                                                    "An error has occurred while trying to set the balance."
+                                            );
                                     })
                     )
                     .thenNestedWithUsage(
@@ -70,7 +75,11 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                         if (economyType.withdraw(uuid, context, balanceToRemove))
                                             sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
                                         else
-                                            ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
+                                            ErrorLog.unexpectedError(
+                                                    DebugSource.PLAYER_ECONOMY,
+                                                    sender,
+                                                    "An error has occurred while trying to set the balance."
+                                            );
                                     })
                     )
                     .thenNestedWithUsage(
@@ -93,7 +102,11 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                         if (economyType.setBalance(uuid, context, balanceToSet))
                                             sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
                                         else
-                                            ErrorLog.unexpectedError(sender, "An error has occurred while trying to set the balance.");
+                                            ErrorLog.unexpectedError(
+                                                    DebugSource.PLAYER_ECONOMY,
+                                                    sender,
+                                                    "An error has occurred while trying to set the balance."
+                                            );
                                     })
                     )
                     .thenNestedWithUsage(

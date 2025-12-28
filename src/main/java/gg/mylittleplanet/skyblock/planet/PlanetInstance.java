@@ -11,6 +11,7 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.CropType;
@@ -279,7 +280,12 @@ public class PlanetInstance {
         final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
-            ErrorLog.unexpectedError(initiatorId, "Player tried to upgrade island size but reached the maximum upgrade level. It should be checked before calling this method.");
+            ErrorLog.unexpectedError(
+                    DebugSource.PLANET_UPGRADES,
+                    initiatorId,
+                    "Player tried to upgrade island size but reached the maximum upgrade level. " +
+                            "It should be checked before calling this method."
+            );
             return CompletableFuture.completedFuture(false);
         }
 
@@ -305,7 +311,11 @@ public class PlanetInstance {
                 try {
                     Operations.complete(operation);
                 } catch (WorldEditException e) {
-                    ErrorLog.unexpectedError("Failed to paste upgrade schematic for planet: " + this.planetId, e);
+                    ErrorLog.unexpectedError(
+                            DebugSource.PLANET_UPGRADES,
+                            "Failed to paste upgrade schematic for planet: " + this.planetId,
+                            e
+                    );
                     future.complete(false);
                 }
             }

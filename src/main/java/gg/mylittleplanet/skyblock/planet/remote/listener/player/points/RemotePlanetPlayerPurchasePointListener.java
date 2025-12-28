@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.points;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.points.RemotePlanetPlayerPurchasePointEvent;
@@ -15,12 +15,12 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyMembersAboutBonusPointsPurchase;
 
 @MLPRemoteListener(RemotePlanetPlayerPurchasePointEvent.class)
-public class RemotePlanetPlayerPurchasePointListener implements EventSubscriber<RemotePlanetPlayerPurchasePointEvent> {
+public class RemotePlanetPlayerPurchasePointListener implements PlanetEventSubscriber<RemotePlanetPlayerPurchasePointEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerPurchasePointEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerPurchasePointEvent event) {
         final UUID planetId = event.getPlanetId();
         final UUID playerId = event.getPlayerId();
         final int amount = event.getPointsPurchased();

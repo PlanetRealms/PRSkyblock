@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -16,13 +16,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.io.File;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
@@ -87,7 +90,11 @@ public class MLPPlayerListener implements Listener {
                         if (playerDataFileOld.exists())
                             playerDataFileOld.delete();
                     } catch (Exception e) {
-                        INSTANCE.getLogger().log(Level.SEVERE, "Failed to delete player data files for player " + playerId, e);
+                        DEBUG_LOGGER.error(
+                                DebugSource.PLAYER_DATA,
+                                "Failed to delete player data files for player " + playerId,
+                                e
+                        );
                     }
                 }
         ));

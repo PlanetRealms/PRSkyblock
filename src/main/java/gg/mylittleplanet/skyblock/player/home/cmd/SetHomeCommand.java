@@ -6,6 +6,7 @@ import gg.mylittleplanet.commons.utils.NumberUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -108,7 +109,12 @@ public class SetHomeCommand extends UsageCommandTree {
                         ));
                         sounds.get("player-home-set").play(sender);
                     }).exceptionally(throwable -> {
-                        ErrorLog.unexpectedError(sender, "Failed to set home for player " + playerId, throwable);
+                        ErrorLog.unexpectedError(
+                                DebugSource.PLAYER_HOMES,
+                                sender,
+                                "Failed to set home for player " + playerId,
+                                throwable
+                        );
                         return null;
                     });
                 })

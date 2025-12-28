@@ -5,6 +5,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
@@ -38,7 +39,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.logging.Logger;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 /**
  * Combines the usage of world and data managers to have a complete control over planets.
@@ -46,7 +48,6 @@ import java.util.logging.Logger;
  */
 public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull MLPSkyblock plugin;
-    private final @NotNull Logger logger;
     private final @NotNull PlanetDataManager planetDataManager;
     private final @NotNull PlanetWorldManager planetWorldManager;
     private final @NotNull MLPPlayerManager playerManager;
@@ -54,7 +55,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
-        this.logger = plugin.getLogger();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.planetWorldManager = plugin.getPlanetWorldManager();
         this.playerManager = plugin.getPlayerManager();
@@ -74,7 +74,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             // shutdown inactive planets
                             final PlanetInstance planetInstance = entry.getValue();
                             this.shutdownPlanet(planetInstance);
-                            logger.info("Shut down inactive planet with ID: " + entry.getKey() + " using active check task.");
+                            DEBUG_LOGGER.info(
+                                    DebugSource.PLANET_INSTANCE,
+                                    "Shut down inactive planet with ID: " + entry.getKey() + " using active check task."
+                            );
                         })
         ));
     }
@@ -105,9 +108,18 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                            @NotNull Runnable fallbackAction
     ) {
         try {
+            System.out.println("RUN ACTION = " + actionId + " FOR PLANET ID = " + planetId);
+            DEBUG_LOGGER.debug(
+                    DebugSource.PLANET_ACTION,
+                    "Running action '" + actionId + "' for planet ID: " + planetId
+            );
             this.runActionLocalOrRemoteSync(planetId, localAction, remoteAction);
         } catch (PlanetNoRemoteServerException e) {
-            ErrorLog.unexpectedError(initiator, "Unable to find an available server for planet ID: " + e.getPlanetId() + " during action: " + actionId);
+            ErrorLog.unexpectedError(
+                    DebugSource.PLANET_ACTION,
+                    initiator,
+                    "Unable to find an available server for planet ID: " + e.getPlanetId() + " during action: " + actionId
+            );
             fallbackAction.run();
         } catch (PlanetNotCreatedException e) {
             initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
@@ -142,6 +154,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (targetServer != null) {
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
             if (remotePlanetData != null) {
+                DEBUG_LOGGER.debug(
+                        DebugSource.PLANET_ACTION,
+                        "Running remote action for planet ID: " + planetId + " on server: " + targetServer
+                );
                 remoteAction.accept(targetServer, remotePlanetData);
                 return;
             }
@@ -159,6 +175,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 if (remotePlanetData == null)
                     throw new PlanetNotCreatedException(planetId);
 
+                DEBUG_LOGGER.debug(
+                        DebugSource.PLANET_ACTION,
+                        "Running forwarded remote action for planet ID: " + planetId + " on server: " + serverId
+                );
                 remoteAction.accept(serverId, remotePlanetData);
             } catch (CompletionException e) {
                 final Throwable cause = e.getCause();
@@ -176,6 +196,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             if (planetInstance == null)
                 throw new PlanetNotCreatedException(planetId);
 
+            DEBUG_LOGGER.debug(
+                    DebugSource.PLANET_ACTION,
+                    "Running local action for planet ID: " + planetId + " on this server."
+            );
             localAction.accept(planetInstance);
         } catch (CompletionException e) {
             final Throwable cause = e.getCause();
@@ -303,7 +327,11 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     return planetWorldManager.getPlanetWorldAsync(planetId)
                             .thenCompose(planetWorld -> {
                                 if (planetWorld == null) {
-                                    ErrorLog.unexpectedError(initiator, "Planet world is null for planet ID: " + planetId);
+                                    ErrorLog.unexpectedError(
+                                            DebugSource.PLANET_WORLD,
+                                            initiator,
+                                            "Planet world is null for planet ID: " + planetId
+                                    );
                                     return CompletableFuture.completedFuture(null);
                                 }
 
@@ -315,12 +343,20 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                                 return CompletableFuture.completedFuture(planetInstance);
                             }).exceptionally(throwable -> {
-                                ErrorLog.unexpectedError("Failed to load planet world for ID: " + planetId, throwable);
+                                ErrorLog.unexpectedError(
+                                        DebugSource.PLANET_WORLD,
+                                        "Failed to load planet world for ID: " + planetId,
+                                        throwable
+                                );
                                 return null;
                             });
                 })
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError("Failed to resolve planet instance for ID: " + planetId, ex);
+                    ErrorLog.unexpectedError(
+                            DebugSource.PLANET_WORLD,
+                            "Failed to resolve planet instance for ID: " + planetId,
+                            ex
+                    );
                     return null;
                 });
     }
@@ -357,7 +393,11 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                     return CompletableFuture.completedFuture(planetInstance);
                 })
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError("Failed to create new planet instance for ID: " + planetId, ex);
+                    ErrorLog.unexpectedError(
+                            DebugSource.PLANET_INSTANCE,
+                            "Failed to create new planet instance for ID: " + planetId,
+                            ex
+                    );
                     return null;
                 });
     }
@@ -369,6 +409,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param planetInstance The PlanetInstance to shut down
      */
     public void shutdownPlanet(@NotNull PlanetInstance planetInstance) {
+        DEBUG_LOGGER.debug(
+                DebugSource.PLANET_INSTANCE,
+                "Shutting down planet with ID: " + planetInstance.getPlanetId()
+        );
         final UUID planetId = planetInstance.getPlanetId();
         planetInstance.shutdown();
 
@@ -379,16 +423,24 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
         planetWorldManager.saveWorldAsync(planetId, true)
                 .exceptionally(throwable -> {
-                    ErrorLog.unexpectedError("Failed to save planet world for ID: " + planetId, throwable);
+                    ErrorLog.unexpectedError(
+                            DebugSource.PLANET_WORLD,
+                            "Failed to save planet world for ID: " + planetId,
+                            throwable
+                    );
                     return false;
                 });
 
         this.remove(planetId);
 
-        logger.info("Shut down planet with ID: " + planetId);
+        DEBUG_LOGGER.info(DebugSource.PLANET_INSTANCE, "Shut down planet with ID: " + planetId);
     }
 
     public void serverShutdown() {
+        DEBUG_LOGGER.debug(
+                DebugSource.PLANET_INSTANCE,
+                "Shutting down all planet instances due to server shutdown."
+        );
         for (PlanetInstance instance : this.getValues()) {
             instance.serverShutdown();
 
@@ -416,6 +468,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     public void purgePlanet(@NotNull UUID planetId) {
+        DEBUG_LOGGER.debug(
+                DebugSource.PLANET_INSTANCE,
+                "Purging planet with ID: " + planetId
+        );
         final PlanetInstance instance = this.getAndRemove(planetId);
         if (instance != null) {
             instance.shutdown();
@@ -471,11 +527,24 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 final long planetBankBalance = remotePlanetData.getBankBalance();
                 final long newBalance = planetBankBalance + amount;
 
+                DEBUG_LOGGER.debug(
+                        DebugSource.PLANET_BANK,
+                        "Modifying bank balance for planet ID: " + planetId +
+                                " on remote server: " + targetServer +
+                                " from " + planetBankBalance +
+                                " to " + newBalance
+                );
                 remotePlanetManager.setRemotePlanetBank(targetServer, planetId, newBalance);
                 return newBalance;
             }
 
             final PlanetData planetData = planetDataManager.get(planetId, false);
+            DEBUG_LOGGER.debug(
+                    DebugSource.PLANET_BANK,
+                    "Modifying bank balance for planet ID: " + planetId +
+                            " locally from " + planetData.getBankBalance() +
+                            " to " + (planetData.getBankBalance() + amount)
+            );
             planetData.setBankBalance(planetData.getBankBalance() + amount);
             return planetData.getBankBalance();
         });

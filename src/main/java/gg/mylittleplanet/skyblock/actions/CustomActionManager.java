@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.actions.impl.defaults.MessageAction;
 import gg.mylittleplanet.skyblock.actions.impl.defaults.SoundAction;
 import gg.mylittleplanet.skyblock.actions.impl.planet.PlanetBankModifyAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.*;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.apache.commons.lang3.StringUtils;
@@ -17,18 +18,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.logging.Logger;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class CustomActionManager extends DataMapManager<String, CustomAction<? extends ActionContext>> {
-    private final Logger logger = INSTANCE.getLogger();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public CustomActionManager() {
         super(new HashMap<>(Map.ofEntries(
                 Map.entry("COMMAND", new CommandAction()),
-                Map.entry( "SOUND", new SoundAction()),
+                Map.entry("SOUND", new SoundAction()),
                 Map.entry("MESSAGE", new MessageAction()),
                 Map.entry("PLAYER_ATTRIBUTE", new PlayerAttributeAction()),
                 Map.entry("REPAIR_ARMOR_PIECE", new RepairArmorPieceAction()),
@@ -47,6 +47,10 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                                                     @NotNull Map<@NotNull String, @NotNull String> runTimePlaceholders) {
         // only support sync actions for now
         if (!Bukkit.isPrimaryThread()) {
+            DEBUG_LOGGER.debug(
+                    DebugSource.CUSTOM_ACTION,
+                    "CustomActionManager#runAction called async, scheduling sync task instead"
+            );
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> this.runAction(actionContext, actions, runTimePlaceholders)));
             return;
         }
@@ -61,12 +65,12 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
 
             final CustomAction<?> action = this.get(actionId);
             if (action == null) {
-                logger.warning("Unknown action id: " + actionId);
+                DEBUG_LOGGER.warn(DebugSource.CUSTOM_ACTION, "Unknown action id: " + actionId);
                 return;
             }
 
             if (!action.getContextClass().isAssignableFrom(actionContext.getClass())) {
-                logger.warning("Invalid context for action: " + actionId);
+                DEBUG_LOGGER.warn(DebugSource.CUSTOM_ACTION, "Invalid context for action: " + actionId);
                 return;
             }
 
@@ -75,6 +79,11 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                     : actionString.substring(actionString.indexOf(":") + 1).split(":");
             this.parsePlaceholders(args, runTimePlaceholders);
 
+            DEBUG_LOGGER.debug(
+                    DebugSource.CUSTOM_ACTION,
+                    "Running action: " + actionId + " with args: " + String.join(", ", args)
+                            + " for context: " + actionContext + " and placeholders: " + runTimePlaceholders
+            );
             ((CustomAction<T>) action).runAction(actionContext, args, runTimePlaceholders);
         }
     }

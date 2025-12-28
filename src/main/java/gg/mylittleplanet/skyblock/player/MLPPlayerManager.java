@@ -24,7 +24,6 @@ import java.net.URI;
 import java.net.URL;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -33,7 +32,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * MongoDB-backed manager for MLPPlayer entities using Morphia.
  */
 public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
-    private final Logger logger = INSTANCE.getLogger();
     @Getter
     private final BiMap<UUID, String> allDatabasePlayers = HashBiMap.create();
     private final Map<String, BiMap<UUID, RemotePlayerData>> onlinePlayers = new HashMap<>();

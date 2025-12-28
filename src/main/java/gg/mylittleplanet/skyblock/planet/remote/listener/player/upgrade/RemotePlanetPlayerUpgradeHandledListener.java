@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeHandledEvent;
@@ -22,18 +23,19 @@ import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.ru
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
 
 @MLPRemoteListener(RemotePlanetPlayerUpgradeHandledEvent.class)
-public class RemotePlanetPlayerUpgradeHandledListener implements EventSubscriber<RemotePlanetPlayerUpgradeHandledEvent> {
+public class RemotePlanetPlayerUpgradeHandledListener implements PlanetEventSubscriber<RemotePlanetPlayerUpgradeHandledEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerUpgradeHandledEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerUpgradeHandledEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getUpgrade();
 
         if (!event.isUpgradeSuccessful()) {
             ErrorLog.unexpectedError(
+                    DebugSource.PLANET_UPGRADES,
                     playerId,
                     "Unexpectedly failed to execute upgrade " + upgrade + " planet on a remote server"
             );

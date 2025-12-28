@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.actions.impl.player;
 
 import gg.mylittleplanet.skyblock.actions.CustomAction;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -13,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.logging.Level;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerAttributeAction extends CustomAction<PlayerActionContext> {
@@ -54,7 +55,11 @@ public class PlayerAttributeAction extends CustomAction<PlayerActionContext> {
             ));
         } catch (IllegalArgumentException e) {
             player.sendMessage("Invalid arguments! Check attribute, operation, and numbers.");
-            INSTANCE.getLogger().log(Level.SEVERE, "Error running player attribute pet ability", e);
+            DEBUG_LOGGER.error(
+                    DebugSource.CUSTOM_ACTION,
+                    "Error running player attribute pet ability",
+                    e
+            );
             return false;
         }
 

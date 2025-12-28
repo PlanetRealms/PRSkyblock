@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetLoadResponseEvent;
@@ -13,11 +13,11 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(ForwardPlanetLoadEvent.class)
-public class ForwardPlanetLoadListener implements EventSubscriber<ForwardPlanetLoadEvent> {
+public class ForwardPlanetLoadListener implements PlanetEventSubscriber<ForwardPlanetLoadEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public void onEvent(@NotNull ForwardPlanetLoadEvent event) {
+    public void onEventInternal(@NotNull ForwardPlanetLoadEvent event) {
         final UUID planetId = event.getPlanetId();
         this.planetManager.resolveLocalPlanetInstanceAsync(null, planetId)
                 .thenAccept(planetInstance -> {

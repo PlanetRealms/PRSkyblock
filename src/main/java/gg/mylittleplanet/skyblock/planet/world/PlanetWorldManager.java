@@ -10,6 +10,7 @@ import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -26,8 +27,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 /**
  * Manages player-specific Skyblock worlds (planets) using the Advanced Slime Paper API.
@@ -59,7 +60,6 @@ public class PlanetWorldManager {
     public static final String WORLD_PREFIX = "planet_";
 
     private final @NotNull MLPSkyblock plugin;
-    private final @NotNull Logger logger;
     private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull MongoLoader slimeLoader;
     private final @NotNull AdvancedSlimePaperAPI slimePaperAPI;
@@ -70,7 +70,6 @@ public class PlanetWorldManager {
 
     public PlanetWorldManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
-        this.logger = plugin.getLogger();
         this.taskScheduler = plugin.getTaskScheduler();
         this.slimeLoader = plugin.getSlimeLoader();
         this.slimePaperAPI = plugin.getSlimePaperAPI();
@@ -87,7 +86,7 @@ public class PlanetWorldManager {
                 final List<String> worldNames = WorldManagerConfig.TEMPLATE_WORLD_NAMES.get();
 
                 if (worldNames.isEmpty()) {
-                    logger.severe("No start world templates configured!");
+                    DEBUG_LOGGER.error(DebugSource.PLANET_WORLD, "No start world templates configured!");
                     Bukkit.getPluginManager().disablePlugin(plugin);
                     return;
                 }
@@ -97,21 +96,22 @@ public class PlanetWorldManager {
                     try {
                         SlimeWorld world = slimePaperAPI.readWorld(slimeLoader, worldName, true, new SlimePropertyMap());
                         templateWorlds.put(worldName, world);
-                        logger.info("Successfully loaded start world template: " + worldName);
+                        DEBUG_LOGGER.info(DebugSource.PLANET_WORLD, "Successfully loaded start world template: " + worldName);
                         successfullyLoaded++;
                     } catch (CorruptedWorldException | IOException | UnknownWorldException | NewerFormatException e) {
-                        logger.log(Level.WARNING, "Failed to load start world template '" + worldName + "': " + e.getMessage());
+                        DEBUG_LOGGER.warn(DebugSource.PLANET_WORLD, "Failed to load start world template '" + worldName + "': " + e.getMessage());
                     }
                 }
 
                 if (successfullyLoaded == worldNames.size()) {
                     templateWorldsLoaded = true;
-                    logger.info("Successfully loaded all start worlds templates: " + templateWorlds.keySet());
+                    DEBUG_LOGGER.info(DebugSource.PLANET_WORLD, "Successfully loaded all start worlds templates: " + templateWorlds.keySet());
                 } else {
-                    logger.severe(
+                    DEBUG_LOGGER.error(
+                            DebugSource.PLANET_WORLD,
                             "Failed to load any start world templates, disabling plugin. " +
-                            "YOU CAN IGNORE ANY ERRORS AFTER THIS POINT AS THEY MIGHT NOT BE RELEVANT. " +
-                            "First solve this issue."
+                                    "YOU CAN IGNORE ANY ERRORS AFTER THIS POINT AS THEY MIGHT NOT BE RELEVANT. " +
+                                    "First solve this issue."
                     );
                     Bukkit.getPluginManager().disablePlugin(plugin);
                 }
@@ -142,21 +142,24 @@ public class PlanetWorldManager {
                 templateWorldLoadLatch.await();
 
                 if (!templateWorldsLoaded) {
-                    logger.warning("Start worlds templates failed to load, cannot load player planet: " + uuid);
+                    DEBUG_LOGGER.warn(
+                            DebugSource.PLANET_WORLD,
+                            "Start worlds templates failed to load, cannot load player planet: " + uuid
+                    );
                     return null;
                 }
 
                 try {
                     return slimePaperAPI.readWorld(slimeLoader, worldName, false, new SlimePropertyMap());
                 } catch (NewerFormatException | CorruptedWorldException | IOException e) {
-                    logger.log(Level.WARNING, "Failed to load player planet: " + e.getMessage(), e);
+                    DEBUG_LOGGER.error(DebugSource.PLANET_WORLD, "Failed to load player planet: " + e.getMessage(), e);
                     return null;
                 } catch (UnknownWorldException e) {
                     return null;
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                logger.log(Level.WARNING, "Thread interrupted while waiting for start worlds templates", e);
+                DEBUG_LOGGER.error(DebugSource.PLANET_WORLD, "Thread interrupted while waiting for start worlds templates", e);
                 return null;
             }
         }).thenCompose(world -> {
@@ -171,14 +174,14 @@ public class PlanetWorldManager {
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(world, true);
                     worldFuture.complete(loadedWorld);
                 } catch (Exception e) {
-                    ErrorLog.unexpectedError("Failed to load world on main thread for UUID: " + uuid, e);
+                    ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Failed to load world on main thread for UUID: " + uuid, e);
                     worldFuture.complete(null);
                 }
             }));
 
             return worldFuture;
         }).exceptionally(ex -> {
-            ErrorLog.unexpectedError("Error retrieving planet world for UUID: " + uuid, ex);
+            ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Error retrieving planet world for UUID: " + uuid, ex);
             return null;
         });
     }
@@ -187,8 +190,8 @@ public class PlanetWorldManager {
      * Asynchronously creates a new planet world for a player using a specified template.
      * This method clones a start world template and loads it as the player's world.
      *
-     * @param uuid          The UUID of the player for whom the planet world is created
-     * @param templateName  The name of the start world template to use
+     * @param uuid         The UUID of the player for whom the planet world is created
+     * @param templateName The name of the start world template to use
      * @return A CompletableFuture that resolves to the SlimeWorldInstance or null if creation fails
      */
     public @NotNull CompletableFuture<@Nullable SlimeWorldInstance> createPlanetWorldAsync(@NotNull UUID uuid, @NotNull String templateName) {
@@ -196,20 +199,20 @@ public class PlanetWorldManager {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 if (!templateWorldsLoaded || templateWorlds.isEmpty()) {
-                    logger.warning("No start worlds templates are loaded, cannot create player planet: " + uuid);
+                    DEBUG_LOGGER.error(DebugSource.PLANET_WORLD,"No start worlds templates are loaded, cannot create player planet: " + uuid);
                     return null;
                 }
 
                 final SlimeWorld selectedTemplate = templateWorlds.get(templateName);
 
                 if (selectedTemplate == null) {
-                    logger.warning("Selected start world template '" + templateName + "' does not exist.");
+                    ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, uuid, "Selected start world template '" + templateName + "' does not exist.");
                     return null;
                 }
 
                 return selectedTemplate.clone(WORLD_PREFIX + uuid, slimeLoader);
             } catch (IOException | WorldAlreadyExistsException e) {
-                ErrorLog.unexpectedError("Failed to create player planet: " + uuid, e);
+                ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, uuid,"Failed to create player planet: " + uuid, e);
                 return null;
             }
         }).thenCompose(newWorld -> {
@@ -222,17 +225,17 @@ public class PlanetWorldManager {
             taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                 try {
                     final SlimeWorldInstance loadedWorld = slimePaperAPI.loadWorld(newWorld, true);
-                    logger.info("Created new planet for player: " + uuid + " using template: " + newWorld.getName());
+                    DEBUG_LOGGER.info(DebugSource.PLANET_WORLD,"Created new planet for player: " + uuid + " using template: " + newWorld.getName());
                     future.complete(loadedWorld);
                 } catch (Exception e) {
-                    ErrorLog.unexpectedError("Failed to create new planet for player: " + uuid, e);
+                    ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Failed to create new planet for player: " + uuid, e);
                     future.complete(null);
                 }
             }));
 
             return future;
         }).exceptionally(ex -> {
-            ErrorLog.unexpectedError("Error creating planet world for UUID: " + uuid, ex);
+            ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Error creating planet world for UUID: " + uuid, ex);
             return null;
         });
     }
@@ -257,7 +260,7 @@ public class PlanetWorldManager {
                     return slimeWorld; // Return the world for the next stage
                 } else return null; // No world to save
             } catch (Exception e) {
-                ErrorLog.unexpectedError("Failed to save player planet: " + uuid, e);
+                ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Failed to save player planet: " + uuid, e);
                 throw new RuntimeException(e); // Let exceptionally handle this
             }
         }).thenCompose(slimeWorld -> {
@@ -267,7 +270,7 @@ public class PlanetWorldManager {
 
             if (!unload) {
                 // Save completed successfully, no unload needed
-                logger.info("Saved world for player: " + uuid + " without unloading.");
+                DEBUG_LOGGER.info(DebugSource.PLANET_WORLD,"Saved world for player: " + uuid + " without unloading.");
                 return CompletableFuture.completedFuture(true);
             }
 
@@ -277,17 +280,17 @@ public class PlanetWorldManager {
             taskScheduler.schedule(Tasks.sync(plugin, ctx -> {
                 try {
                     boolean unloaded = Bukkit.unloadWorld(worldName, false);
-                    logger.info("Saved and " + (unloaded ? "unloaded" : "failed to unload") + " world for player: " + uuid);
+                    DEBUG_LOGGER.info(DebugSource.PLANET_WORLD,"Saved and " + (unloaded ? "unloaded" : "failed to unload") + " world for player: " + uuid);
                     unloadFuture.complete(unloaded);
                 } catch (Exception e) {
-                    ErrorLog.unexpectedError("Failed to unload world for player: " + uuid, e);
+                    ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Failed to unload world for player: " + uuid, e);
                     unloadFuture.complete(false);
                 }
             }));
 
             return unloadFuture;
         }).exceptionally(ex -> {
-            ErrorLog.unexpectedError("Error saving world for player: " + uuid, ex);
+            ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Error saving world for player: " + uuid, ex);
             return false;
         });
     }
@@ -311,10 +314,10 @@ public class PlanetWorldManager {
 
                 if (slimeWorld != null) {
                     slimePaperAPI.saveWorld(slimeWorld);
-                    logger.info("Saved planet world: " + worldName);
+                    DEBUG_LOGGER.info(DebugSource.PLANET_WORLD,"Saved planet world: " + worldName);
                 }
             } catch (Exception e) {
-                ErrorLog.unexpectedError("Failed to save player planet world: " + worldName, e);
+                ErrorLog.unexpectedError(DebugSource.PLANET_WORLD, "Failed to save player planet world: " + worldName, e);
             }
         }
     }

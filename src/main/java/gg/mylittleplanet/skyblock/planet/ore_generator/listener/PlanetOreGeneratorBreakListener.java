@@ -42,6 +42,8 @@ public class PlanetOreGeneratorBreakListener implements Listener {
 
             event.setDropItems(false);
 
+            // FIXME I DON'T UNDERSTAND THE DIFFERENCE BETWEEN WHAT IS DROPPED ON SHIFT AND NOT ON SHIFT...
+            //    THIS SHOULD'VE BEEN DOCUMENTED...
             block.getWorld().dropItemNaturally(
                     block.getLocation(),
                     planetOreGenerator.getPlanetOreGeneratorType().toItemStack()

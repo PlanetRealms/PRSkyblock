@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.proxy.backend_bound.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import gg.mylittleplanet.skyblock.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkPostJoinEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -27,17 +28,18 @@ import java.net.URL;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerJoinListener.notifyPlanetMembers;
 
 @MLPRemoteListener(ProxyPlayerNetworkPostJoinEvent.class)
-public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<ProxyPlayerNetworkPostJoinEvent> {
+public class ProxyPlayerNetworkPostJoinListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerNetworkPostJoinEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public void onEvent(@NotNull ProxyPlayerNetworkPostJoinEvent event) {
+    public void onEventInternal(@NotNull ProxyPlayerNetworkPostJoinEvent event) {
         // This is already run async.
         if (!event.getTargetServer().equals(INSTANCE.getServerId())) return;
 
@@ -60,7 +62,10 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
 
         final Player player = Bukkit.getPlayer(playerId);
         if (player == null) {
-            INSTANCE.getLogger().severe("Unable to find player object! Please report this!");
+            DEBUG_LOGGER.error(
+                    DebugSource.PROXY_BACKEND_BOUND,
+                    "Unable to find player object! Please report this!"
+            );
             return;
         }
 
@@ -121,7 +126,12 @@ public class ProxyPlayerNetworkPostJoinListener implements EventSubscriber<Proxy
                         bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
                 })
                 .exceptionally(ex -> {
-                    ErrorLog.unexpectedError(bukkitPlayer, "Failed to teleport to last known location " + lastLoc, ex);
+                    ErrorLog.unexpectedError(
+                            DebugSource.PLAYER_TP,
+                            bukkitPlayer,
+                            "Failed to teleport to last known location " + lastLoc,
+                            ex
+                    );
                     return null;
                 });
     }

@@ -2,10 +2,11 @@ package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
@@ -29,7 +30,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor.no
 
 @MLPListener
 @MLPRemoteListener(RemotePlanetPlayerWarpEvent.class)
-public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber<RemotePlanetPlayerWarpEvent> {
+public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubscriber<RemotePlanetPlayerWarpEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
@@ -41,7 +42,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             .build();
 
     @Override
-    public void onEvent(@NotNull RemotePlanetPlayerWarpEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetPlayerWarpEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
 
@@ -81,7 +82,12 @@ public class RemotePlanetPlayerWarpListener implements Listener, EventSubscriber
             final String targetName = playerManager.getPlayerNameByIdSafe(planetId);
             handlePlayerWarp(player, planet, targetName);
         }).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(player, "Failed to warp player to planet", throwable);
+            ErrorLog.unexpectedError(
+                    DebugSource.PLANET_INSTANCE,
+                    player,
+                    "Failed to warp player to planet",
+                    throwable
+            );
             return null;
         });
     }

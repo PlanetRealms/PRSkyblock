@@ -1,5 +1,6 @@
-package gg.mylittleplanet.skyblock.meteor.tasks;
+package gg.mylittleplanet.skyblock.meteor.task;
 
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
@@ -13,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class MeteorSpawnTask extends AbstractTask {
@@ -20,6 +22,7 @@ public class MeteorSpawnTask extends AbstractTask {
     private final MeteorTypeManager meteorTypeManager = INSTANCE.getMeteorTypeManager();
 
     private int nextMeteorTime;
+
     public MeteorSpawnTask() {
         super(INSTANCE);
     }
@@ -40,11 +43,24 @@ public class MeteorSpawnTask extends AbstractTask {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        if (!MeteorConfig.METEOR_ENABLED.get()) return; // the task is still scheduled to not require a reload if they enable meteors
+        if (!MeteorConfig.METEOR_ENABLED.get())
+            return; // the task is still scheduled to not require a reload if they enable meteors
 
+        DEBUG_LOGGER.debug(
+                DebugSource.METEOR,
+                String.format(
+                        "Next meteor in %d seconds",
+                        this.nextMeteorTime
+                )
+        );
         if (this.nextMeteorTime == 0) {
             this.resetMeteorTime();
-            this.meteorTypeManager.getRandomMeteor().spawnMeteorite(this.getRandomLocation());
+            final var loc = this.getRandomLocation();
+            DEBUG_LOGGER.debug(
+                    DebugSource.METEOR,
+                    "Spawning meteor at " + loc
+            );
+            this.meteorTypeManager.getRandomMeteor().spawnMeteorite(loc);
             return;
         }
 

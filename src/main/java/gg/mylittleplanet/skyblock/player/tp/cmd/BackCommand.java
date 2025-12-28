@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
@@ -41,7 +42,12 @@ public class BackCommand extends UsageCommandTree {
                         sounds.get("player-back-success").play(sender);
                     })
                     .exceptionally(ex -> {
-                        ErrorLog.unexpectedError(sender, "Failed exceptionally to teleport to last death location", ex);
+                        ErrorLog.unexpectedError(
+                                DebugSource.PLAYER_TP,
+                                sender,
+                                "Failed exceptionally to teleport to last death location",
+                                ex
+                        );
                         return null;
                     });
         });

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
@@ -9,8 +10,8 @@ import java.io.File;
 import java.io.FileReader;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.logging.Level;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
@@ -23,7 +24,10 @@ public class PlanetUpgradesConfigAdapterUtils {
             final String fileName = entry.getValue().getAsString();
             final File file = new File(INSTANCE.getDataFolder(), fileName);
             if (!file.exists()) {
-                INSTANCE.getLogger().log(Level.SEVERE, "Upgrade file does not exist: " + fileName);
+                DEBUG_LOGGER.error(
+                        DebugSource.PLANET_UPGRADES,
+                        "Upgrade file does not exist: " + fileName
+                );
                 continue;
             }
             try (var reader = new FileReader(file)) {

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.ore_generator.tasks;
+package gg.mylittleplanet.skyblock.planet.ore_generator.task;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;

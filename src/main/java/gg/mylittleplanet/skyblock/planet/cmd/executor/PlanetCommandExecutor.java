@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.cmd.executor;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -22,7 +23,11 @@ public abstract class PlanetCommandExecutor implements PlayerCommandExecutor {
             return;
         }
 
-        ErrorLog.unexpectedError(sender, "Unable to find online planet servers for handling a planet command.");
+        ErrorLog.unexpectedError(
+                DebugSource.PLANET_COMMANDS,
+                sender,
+                "Unable to find online planet servers for handling a planet command."
+        );
     }
 
     public abstract void execute(@NotNull Player sender, @NotNull CommandArguments args);

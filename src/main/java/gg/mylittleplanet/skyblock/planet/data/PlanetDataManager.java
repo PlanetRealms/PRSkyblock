@@ -11,6 +11,7 @@ import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.morphia.query.updates.UpdateOperators;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetLockedException;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -22,9 +23,9 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Level;
 import java.util.stream.Collectors;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
@@ -139,7 +140,8 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                             UpdateOperators.set("lockedBy", serverId)
                     );
         } catch (Exception e) {
-            INSTANCE.getLogger().log(Level.WARNING,
+            DEBUG_LOGGER.error(
+                    DebugSource.PLANET_DATA,
                     "Error acquiring lock for planet " + planetId + " by server " + serverId +
                             ". It may be locked by another server already.",
                     e
@@ -175,8 +177,11 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
 
             return dataList;
         } catch (Exception e) {
-            INSTANCE.getLogger().log(Level.SEVERE,
-                    "Failed to load map from Morphia for " + this.getEntityClass().getSimpleName(), e);
+            DEBUG_LOGGER.error(
+                    DebugSource.PLANET_DATA,
+                    "Failed to load map from Morphia for " + this.getEntityClass().getSimpleName(),
+                    e
+            );
             return List.of();
         }
     }

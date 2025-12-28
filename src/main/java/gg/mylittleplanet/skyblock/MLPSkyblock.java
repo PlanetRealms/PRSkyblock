@@ -7,6 +7,8 @@ import gg.mylittleplanet.commandapi.CommandAPI;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
+import gg.mylittleplanet.commons.logger.DebugLevel;
+import gg.mylittleplanet.commons.logger.DebugLogger;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
 import gg.mylittleplanet.commons.utils.InitializeStatic;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
@@ -38,8 +40,9 @@ import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
-import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
+import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -95,6 +98,7 @@ import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
+import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
@@ -124,12 +128,13 @@ import java.text.NumberFormat;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
+    public static DebugLogger DEBUG_LOGGER;
+
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
     private final Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs = new HashMap<>();
@@ -209,6 +214,7 @@ public final class MLPSkyblock extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
+        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "MLPSkyblock", DebugLevel.INFO);
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
         this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.compactNumberFormat.setMaximumFractionDigits(3);
@@ -255,7 +261,7 @@ public final class MLPSkyblock extends JavaPlugin {
                     proxyEventBus.post(new ProxyServerStartupEvent(remoteServerData));
                 }))
         ).exceptionally(throwable -> {
-            ErrorLog.unexpectedError("Failed to initialize message queue", throwable);
+            ErrorLog.unexpectedError(DebugSource.RABBITMQ, "Failed to initialize message queue", throwable);
             return null;
         });
 
@@ -293,7 +299,7 @@ public final class MLPSkyblock extends JavaPlugin {
         try {
             rabbitManager.shutdown();
         } catch (Exception e) {
-            this.getLogger().log(Level.SEVERE, "Failed to shutdown RabbitMQ manager", e);
+            DEBUG_LOGGER.error(DebugSource.RABBITMQ, "Failed to shutdown RabbitMQ manager", e);
         }
 
         this.cancelTasks();
@@ -427,7 +433,7 @@ public final class MLPSkyblock extends JavaPlugin {
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    ErrorLog.unexpectedError("Error dispatching event: " + e, throwable);
+                    ErrorLog.unexpectedError(DebugSource.RABBITMQ, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
@@ -457,7 +463,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
                 future.complete(null);
             } catch (IOException e) {
-                ErrorLog.unexpectedError("Failed to initialize RabbitMQ listener", e);
+                ErrorLog.unexpectedError(DebugSource.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
                 future.completeExceptionally(e);
             }
         }));
