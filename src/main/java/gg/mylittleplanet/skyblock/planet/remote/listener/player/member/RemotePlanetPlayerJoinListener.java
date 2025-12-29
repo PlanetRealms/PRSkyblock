@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.time.Duration;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetPlayerJoinEvent.class)
@@ -65,7 +66,10 @@ public class RemotePlanetPlayerJoinListener implements Listener, PlanetEventSubs
     private void joinPlayer(@NotNull Player player, @NotNull UUID planetId, @Nullable LocationData teleportLoc) {
         // This method is used to warp the player to the specified planet
         planetManager.resolveLocalPlanetInstanceAsync(player, planetId).thenAccept(planet -> {
-            if (planet == null) return;
+            if (planet == null) {
+                DEBUG_LOGGER.error(DebugSource.PLANET_INSTANCE, "Player " + player.getName() + " (UUID: " + player.getUniqueId() + ") tried to join planet " + planetId + ", but the planet could not be found.");
+                return;
+            }
 
             planet.joinPlayer(player, teleportLoc != null ? teleportLoc.toBukkitLocation() : null);
         }).exceptionally(e -> {

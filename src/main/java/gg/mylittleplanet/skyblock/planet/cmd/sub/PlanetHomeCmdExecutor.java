@@ -39,8 +39,14 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
                     "planet_home_cmd",
                     sender,
                     planetId,
-                    planet -> planet.joinPlayer(sender, null),
-                    (server, remotePlanetData) -> REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, server, planetId, null),
+                    planet -> {
+                        final var homeLocData = planet.getPlanetData().getPlanetHomeLocation();
+                        planet.joinPlayer(sender, homeLocData != null ? homeLocData.toBukkitLocation() : null);
+                    },
+                    (server, remotePlanetData) -> {
+                        final var homeLocData = remotePlanetData.getPlanetHomeLocation();
+                        REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, server, planetId, homeLocData);
+                    },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000)
             );
         }));

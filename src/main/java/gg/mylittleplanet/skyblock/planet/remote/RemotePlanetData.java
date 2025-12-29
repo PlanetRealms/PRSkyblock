@@ -11,10 +11,12 @@ import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -43,6 +45,7 @@ public final class RemotePlanetData {
     private final long purchasePointTimestamp;
     private final @NotNull PlanetSettings settings;
     private final long lastMemberActivityTimestamp;
+    private final @Nullable LocationData planetHomeLocation;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -75,7 +78,8 @@ public final class RemotePlanetData {
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
                 planetData.getSettings(),
-                planetData.getLastMemberActivityTimestamp()
+                planetData.getLastMemberActivityTimestamp(),
+                planetData.getPlanetHomeLocation()
         );
     }
 
