@@ -48,7 +48,6 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -211,19 +210,19 @@ public class PlanetInstance {
         return INSTANCE.getPlanetDataManager().getOrThrow(planetId);
     }
 
-    /**
-     * Returns the saved player location for the given player ID.
-     * If no saved location is found, it returns the world's spawn location.
-     *
-     * @param playerId the UUID of the player
-     * @return the saved player location, or the world's spawn location if not found
-     */
-    public @Nullable Location getSavedPlayerLocation(@NotNull UUID playerId) {
-        final LocationData locationData = this.getPlanetData().getSavedPlayerLocations().get(playerId);
-        return locationData != null
-                ? locationData.toBukkitLocation()
-                : null;
-    }
+//    /**
+//     * Returns the saved player location for the given player ID.
+//     * If no saved location is found, it returns the world's spawn location.
+//     *
+//     * @param playerId the UUID of the player
+//     * @return the saved player location, or the world's spawn location if not found
+//     */
+//    public @Nullable Location getSavedPlayerLocation(@NotNull UUID playerId) {
+//        final LocationData locationData = this.getPlanetData().getSavedPlayerLocations().get(playerId);
+//        return locationData != null
+//                ? locationData.toBukkitLocation()
+//                : null;
+//    }
 
     /**
      * Joins the player to the planet, teleporting them to their saved location
@@ -233,15 +232,13 @@ public class PlanetInstance {
      * @param teleportLoc the location to teleport the player to, can be null
      */
     public void joinPlayer(@NotNull Player player, @Nullable Location teleportLoc) {
-        final UUID playerId = player.getUniqueId();
-        final @Nullable Location savedLocation = this.getSavedPlayerLocation(playerId);
+        System.out.println("TP LOC = " + teleportLoc);
+        System.out.println("HOME LOC = " + this.getPlanetData().getPlanetHomeLocation().toBukkitLocation());
         final var planetData = this.getPlanetData();
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
-                : Objects.requireNonNullElseGet(
-                savedLocation,
-                () -> planetData.getPlanetHomeLocation().toBukkitLocation()
-        );
+                : planetData.getPlanetHomeLocation().toBukkitLocation();
+        System.out.println("JOIN PLAYER = " + tpLoc);
         player.teleportAsync(tpLoc);
         INSTANCE.getSounds().get("planet-home").play(player);
         planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
@@ -402,6 +399,7 @@ public class PlanetInstance {
         this.playerOwnedBlocks.remove(block);
     }
 
+    // FIXME planet shuts down when only player online dies and is moved to spawn
     public boolean isPlanetActive() {
         return !this.onlineMembers.isEmpty() || !this.playersInWorld.isEmpty();
     }

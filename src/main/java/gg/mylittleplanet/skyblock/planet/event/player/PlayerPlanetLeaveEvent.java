@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
  * This event is called when a player leaves their planet.
  * It is triggered when the player switches to another world or logs out while on their planet world.
  */
+// FIXME check this and other events are actually ran on server shutdown
 @Getter
 public class PlayerPlanetLeaveEvent extends PlanetPlayerEvent {
     private final @NotNull LocationData lastPlayerLocation;

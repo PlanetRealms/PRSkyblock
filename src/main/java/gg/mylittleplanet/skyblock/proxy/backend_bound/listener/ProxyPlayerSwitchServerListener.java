@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerSwitchServerEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
@@ -25,8 +26,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.proxy.backend_bound.listener.ProxyPlayerNetworkPostJoinListener.teleportToLastLoc;
 
+// FIXME RemotePlayerForwardListener, ProxyPlayerNetworkPostJoinListener and ProxyPlayerSwitchServerListener needs to be merged and simplified
 @MLPRemoteListener(ProxyPlayerSwitchServerEvent.class)
 public class ProxyPlayerSwitchServerListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerSwitchServerEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -58,7 +59,7 @@ public class ProxyPlayerSwitchServerListener implements ProxyBackendBoundEventSu
 
             final CompletableFuture<Boolean> finalPlanetLoad = planetLoad;
             future.thenAccept(player -> {
-                System.out.println("Redirected join!");
+                System.out.println("Redirected join (proxy)!");
                 new MLPPlayerJoinEvent(mlpPlayer, false).callEvent(); // this is guaranteed to be false since it was a forwarded one
 
                 final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
@@ -79,7 +80,10 @@ public class ProxyPlayerSwitchServerListener implements ProxyBackendBoundEventSu
                             planetInstance.getOnlineMembers().add(playerId);
                         }
 
-                        teleportToLastLoc(mlpPlayer, serverType, previousLocation);
+                        if (serverType.isTeleportToSpawn()) {
+                            System.out.println("Teleporting to spawn!");
+                            player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+                        }
                     });
                 }
             });

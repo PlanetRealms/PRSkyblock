@@ -7,9 +7,9 @@ import org.jetbrains.annotations.NotNull;
 /**
  * This event is called when a player dies on a planet
  */
-public class PlayerPlanetDiedEvent extends PlanetPlayerEvent {
+public class PlayerPlanetDeathEvent extends PlanetPlayerEvent {
 
-    public PlayerPlanetDiedEvent(@NotNull PlanetInstance planetInstance, @NotNull MLPPlayer player) {
+    public PlayerPlanetDeathEvent(@NotNull PlanetInstance planetInstance, @NotNull MLPPlayer player) {
         super(planetInstance, player);
     }
 }
