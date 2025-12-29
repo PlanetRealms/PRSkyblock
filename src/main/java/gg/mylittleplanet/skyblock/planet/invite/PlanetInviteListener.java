@@ -28,6 +28,7 @@ public class PlanetInviteListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onPlayerJoin(MLPPlayerJoinEvent event) {
+        System.out.println("MLP PLAYER JOIN EVENT");
         invitesManager.loadInvitesForRecipient(event.getPlayer().getPlayerId());
     }
 

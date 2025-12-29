@@ -32,6 +32,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerJoinListener.notifyPlanetMembers;
 
+// FIXME RemotePlayerForwardListener, ProxyPlayerNetworkPostJoinListener and ProxyPlayerSwitchServerListener needs to be merged and simplified
 @MLPRemoteListener(ProxyPlayerNetworkPostJoinEvent.class)
 public class ProxyPlayerNetworkPostJoinListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerNetworkPostJoinEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -91,7 +92,6 @@ public class ProxyPlayerNetworkPostJoinListener implements ProxyBackendBoundEven
         final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
         this.playerManager.setPlayerTexture(mlpPlayer, skinUrl);
         if (planetLoad != null) {
-            final MLPPlayer finalMlpPlayer = mlpPlayer;
             planetLoad.thenAccept(result -> {
                 if (result) {
                     final PlanetInstance planetInstance = this.planetManager.get(playerPlanetId);
@@ -101,8 +101,10 @@ public class ProxyPlayerNetworkPostJoinListener implements ProxyBackendBoundEven
                         planetInstance.getOnlineMembers().add(playerId);
                 }
 
-
-                teleportToLastLoc(finalMlpPlayer, serverType, previousLocation);
+                if (serverType != null && serverType.isTeleportToSpawn()) {
+                    System.out.println("Teleporting to spawn!");
+                    player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+                }
             });
         }
 
@@ -112,13 +114,8 @@ public class ProxyPlayerNetworkPostJoinListener implements ProxyBackendBoundEven
         notifyPlanetMembers(playerId, playerName, mlpPlayer.getMemberPlanet());
     }
 
-    public static void teleportToLastLoc(@NotNull MLPPlayer player, @Nullable RemoteServerType serverType, @Nullable LocationData lastLoc) {
+    public static void teleportToLastLoc(@NotNull MLPPlayer player, @Nullable LocationData lastLoc) {
         final Player bukkitPlayer = player.getOnlinePlayer();
-        if ((serverType != null && serverType.isTeleportToSpawn()) || lastLoc == null) {
-            System.out.println("Teleporting to spawn!");
-            bukkitPlayer.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
-            return;
-        }
 
         INSTANCE.getPlayerTeleportManager().teleportSafelyAsync(bukkitPlayer, lastLoc, false)
                 .thenAccept(result -> {

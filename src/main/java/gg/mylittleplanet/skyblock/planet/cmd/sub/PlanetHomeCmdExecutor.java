@@ -41,6 +41,7 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
                     planetId,
                     planet -> {
                         final var homeLocData = planet.getPlanetData().getPlanetHomeLocation();
+                        System.out.println("HOME LOC = " + homeLocData);
                         planet.joinPlayer(sender, homeLocData != null ? homeLocData.toBukkitLocation() : null);
                     },
                     (server, remotePlanetData) -> {

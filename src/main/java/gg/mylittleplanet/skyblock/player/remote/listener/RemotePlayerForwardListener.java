@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,8 +19,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.proxy.backend_bound.listener.ProxyPlayerNetworkPostJoinListener.teleportToLastLoc;
 
+// FIXME RemotePlayerForwardListener, ProxyPlayerNetworkPostJoinListener and ProxyPlayerSwitchServerListener needs to be merged and simplified
 @MLPRemoteListener(RemotePlayerForwardEvent.class)
 public class RemotePlayerForwardListener implements EventSubscriber<RemotePlayerForwardEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -35,14 +35,16 @@ public class RemotePlayerForwardListener implements EventSubscriber<RemotePlayer
         this.playerManager.getWaitingForPlayer().put(playerId, future);
 
         future.thenAccept(player -> {
-            System.out.println("Forwarded join!");
+            System.out.println("Forwarded join (remote)!");
 
             final RemoteServerType serverType = MLPConfig.SERVER_TYPE.get();
-            final LocationData previousLocation = mlpPlayer.getLastSeenLocations().get(serverType);
+            if (serverType.isTeleportToSpawn()) {
+                System.out.println("Teleporting to spawn!");
+                player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+                return;
+            }
 
-            teleportToLastLoc(mlpPlayer, serverType, previousLocation);
-
-            new MLPPlayerJoinEvent(mlpPlayer, false).callEvent(); // this is guaranteed to be false since it was a forwarded one
+            new MLPPlayerJoinEvent(mlpPlayer, false).callEvent();
 
             final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
 
