@@ -7,5 +7,6 @@ public enum PlanetUpgrade {
     CROPS_GROWTH_SPEED,
     GENERATOR_COOLDOWN,
     SPAWNER_TIME,
+    SPAWNER_AMOUNT,
     FISHING_TIME
 }

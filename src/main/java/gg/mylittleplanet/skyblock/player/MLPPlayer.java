@@ -89,7 +89,6 @@ public class MLPPlayer {
     private @Nullable RemoteServerType lastServerType;
     private @NotNull ConcurrentHashMap<@NotNull RemoteServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
-    private boolean spying;
     private boolean paymentsEnabled = true;
     private boolean tpaEnabled = true;
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
@@ -97,6 +96,7 @@ public class MLPPlayer {
     private @Nullable PlayerDeath lastDeathData = null;
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
+    private boolean teamChatEnabled;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

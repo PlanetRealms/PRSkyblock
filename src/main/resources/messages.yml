@@ -253,7 +253,7 @@ cannot-stack-another-entity: "<red>Cannot stack another entity type!"
 max-spawner-stack-reached: "<red>Max spawner stack reached! (<max>)"
 planet-spawner-stacked: "<green>Spawner stacked! (<current>/<max>)"
 cannot-place-spawner-here: "<red>You can only place a spawner inside of your planet."
-planet-spawner-placed: "<green>Spawner placed!"
+planet-spawner-placed: "<green>Spawner placed! (<current>/<max>)"
 
 balance-command-output: "<green><target> has $<balance> money"
 payments-disabled-by-player: "<red>That player has disabled payments."
@@ -331,3 +331,8 @@ bid-cancelled: "<yellow>Bid cancelled."
 
 point-purchase-cancelled: "<red>Point purchase cancelled."
 too-many-points-to-purchase: "<red>The maximum amount of points you can purchase currently is <points>."
+
+team-chat-enabled: "<green>Team chat enabled!"
+team-chat-disabled: "<green>Team chat disabled!"
+
+max-spawners-reached: "<red>Maximum amount of spawners (<max>) reached!"

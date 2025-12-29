@@ -115,6 +115,9 @@ public class PlanetCommand extends UsageCommandTree {
                         new LiteralArgument("tag"),
                         new LiteralArgument("remove")
                                 .executesPlayer(new PlanetTagRemoveCmdExecutor())
+                )
+                .then(new LiteralArgument("chat")
+                        .executesPlayer(new PlanetChatCmdExecutor())
                 );
     }
 }

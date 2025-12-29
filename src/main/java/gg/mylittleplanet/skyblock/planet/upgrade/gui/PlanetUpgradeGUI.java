@@ -17,12 +17,14 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeStatus;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
@@ -96,6 +98,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.addItem(this.getCropsGrowthUpgradeButton(context), "crops");
         this.addItem(this.getGeneratorCooldownUpgradeButton(context), "generator");
         this.addItem(this.getSpawnerTimeUpgradeButton(context), "spawner");
+        this.addItem(this.getSpawnerAmountUpgradeButton(context), "spawner_amount");
+        this.addItem(this.getFishingTimeUpgradeButton(context), "fishing");
 
         this.addPane(this.staticPane);
         this.addPane(this.levelsPane);
@@ -280,6 +284,58 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                             return;
 
                         this.handleUpgradeAsync(PlanetUpgrade.SPAWNER_TIME);
+                    }));
+                }
+        );
+    }
+
+    private GuiItem getSpawnerAmountUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetSpawnerAmountUpgrade nextSpawnerAmountUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.SPAWNER_AMOUNT);
+        return new GuiItem(
+                nextSpawnerAmountUpgrade.itemBuilder().clone()
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        nextSpawnerAmountUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
+                        )
+                        .build(),
+                event -> {
+                    event.setCancelled(true);
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        if (handleFailedRequirements(player, nextSpawnerAmountUpgrade.requirements(), this.getPlanetData()))
+                            return;
+
+                        this.handleUpgradeAsync(PlanetUpgrade.SPAWNER_AMOUNT);
+                    }));
+                }
+        );
+    }
+
+    private GuiItem getFishingTimeUpgradeButton(RemotePlanetRequirementContext context) {
+        final PlanetFishingTimeUpgrade nextFishingTimeUpgrade = planetUpgrades.getNextUpgradeInstance(PlanetUpgrade.FISHING_TIME);
+        return new GuiItem(
+                nextFishingTimeUpgrade.itemBuilder().clone()
+                        .setTagResolvers(
+                                RequirementUtils.parseRequirementPlaceholders(
+                                        nextFishingTimeUpgrade.requirements().stream().map(r -> (Requirement) r).toList(),
+                                        context
+                                ).toArray(TagResolver[]::new)
+                        )
+                        .build(),
+                event -> {
+                    event.setCancelled(true);
+
+                    taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                        event.getWhoClicked().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+
+                        if (handleFailedRequirements(player, nextFishingTimeUpgrade.requirements(), this.getPlanetData()))
+                            return;
+
+                        this.handleUpgradeAsync(PlanetUpgrade.FISHING_TIME);
                     }));
                 }
         );

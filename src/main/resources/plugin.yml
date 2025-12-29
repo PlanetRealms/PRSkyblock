@@ -13,7 +13,8 @@ depend: [
   Vault,
   packetevents,
   ModelEngine,
-  HuskSync
+  HuskSync,
+  MLPChat
 ]
 
 permissions:

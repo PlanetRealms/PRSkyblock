@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.time;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;

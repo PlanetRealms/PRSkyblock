@@ -62,6 +62,13 @@
         "1": "/planet/template_world/upgrades/fishing/upgrade1.json",
         "2": "/planet/template_world/upgrades/fishing/upgrade2.json"
       }
+    },
+    "spawnerAmountUpgrades": {
+      "defaultMaxSpawners": 16,
+      "map": {
+        "1": "/planet/template_world/upgrades/spawner_amount/upgrade1.json",
+        "2": "/planet/template_world/upgrades/spawner_amount/upgrade2.json"
+      }
     }
   },
   "levelConfig": {
