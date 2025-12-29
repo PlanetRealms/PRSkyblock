@@ -295,7 +295,6 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> SELL_ALL_SOLD = new ConfigProperty<>("sell-all-sold");
 
     public static final ConfigProperty<String> PLAYER_NETHER_TP = new ConfigProperty<>("player-nether-tp");
-    public static final ConfigProperty<String> NETHER_SET = new ConfigProperty<>("nether-set");
     public static final ConfigProperty<String> TELEPORTED_NETHER_SPAWN_SAFETY = new ConfigProperty<>("teleported-nether-spawn-safety");
 
     public static final ConfigProperty<String> BIDS_NOT_ACTIVE = new ConfigProperty<>("bids-not-active");
@@ -304,4 +303,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> BID_CANCELLED = new ConfigProperty<>("bid-cancelled");
     public static final ConfigProperty<String> POINT_PURCHASE_CANCELLED = new ConfigProperty<>("point-purchase-cancelled");
     public static final ConfigProperty<String> TOO_MANY_POINTS_TO_PURCHASE = new ConfigProperty<>("too-many-points-to-purchase");
+
+    public static final ConfigProperty<String> TEAM_CHAT_ENABLED = new ConfigProperty<>("team-chat-enabled");
+    public static final ConfigProperty<String> TEAM_CHAT_DISABLED = new ConfigProperty<>("team-chat-disabled");
+
+    public static final ConfigProperty<String> MAX_SPAWNERS_REACHED = new ConfigProperty<>("max-spawners-reached");
 }

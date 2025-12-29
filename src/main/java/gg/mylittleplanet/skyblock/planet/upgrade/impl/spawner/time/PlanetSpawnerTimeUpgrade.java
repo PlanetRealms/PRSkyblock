@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner;
+package gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.time;
 
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;

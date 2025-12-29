@@ -57,6 +57,7 @@ public final class PlanetUpgrades {
             case GENERATOR_COOLDOWN -> planetConfig.upgrades().generatorCooldownUpgrades();
             case SPAWNER_TIME -> planetConfig.upgrades().spawnerTimeUpgrades();
             case FISHING_TIME -> planetConfig.upgrades().fishingTimeUpgrades();
+            case SPAWNER_AMOUNT -> planetConfig.upgrades().spawnerAmountUpgrades();
         };
     }
 
@@ -185,5 +186,15 @@ public final class PlanetUpgrades {
             return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMaxWaitTicks();
 
         return planetConfig.upgrades().fishingTimeUpgrades().get(fishingTimeUpgrade).maxWaitTicks();
+    }
+
+    public int getMaxSpawners() {
+        final PlanetConfig planetConfig = this.getPlanetConfig();
+        final int spawnerAmountUpgrade = this.getUpgradeLevel(PlanetUpgrade.SPAWNER_AMOUNT);
+        if (spawnerAmountUpgrade == 0)
+        // If no upgrades have been applied, return the default max spawners
+            return planetConfig.upgrades().spawnerAmountUpgrades().getDefaultMaxSpawners();
+
+        return planetConfig.upgrades().spawnerAmountUpgrades().get(spawnerAmountUpgrade).maxSpawners();
     }
 }

@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypePDC;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.World;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.Player;
@@ -61,6 +62,17 @@ public class PlanetSpawnerPlaceListener implements Listener {
             return;
         }
 
+        final int currentSpawners = planet.getActiveSpawners().size();
+        final int maxSpawners = planet.getPlanetData().getUpgrades().getMaxSpawners();
+        if (currentSpawners >= maxSpawners) {
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.MAX_SPAWNERS_REACHED.get(),
+                    Placeholder.parsed("max", maxSpawners + "")
+            ));
+            event.setCancelled(true);
+            return;
+        }
+
         final LocationData locationData = LocationData.fromBukkitLocation(event.getBlockPlaced().getLocation());
 
         final PlanetSpawner planetSpawner = new PlanetSpawner(locationData, type.entityType(), 1, type.spawnCooldown());
@@ -71,7 +83,11 @@ public class PlanetSpawnerPlaceListener implements Listener {
             spawner.update();
         }
 
-        player.sendMessage(ColorUtils.color(MLPMessages.PLANET_SPAWNER_PLACED.get()));
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_SPAWNER_PLACED.get(),
+                Placeholder.parsed("current", currentSpawners + ""),
+                Placeholder.parsed("max", maxSpawners + "")
+        ));
         this.sounds.get("planet-spawner-placed").play(player);
     }
 }

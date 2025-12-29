@@ -11,7 +11,8 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorC
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import lombok.experimental.UtilityClass;
@@ -61,6 +62,7 @@ public class PlanetUpgradesActions {
             case GENERATOR_COOLDOWN -> ((PlanetGeneratorCooldownUpgrade) upgradeInstance).actionsForInitiator();
             case SPAWNER_TIME -> ((PlanetSpawnerTimeUpgrade) upgradeInstance).actionsForInitiator();
             case FISHING_TIME -> ((PlanetFishingTimeUpgrade) upgradeInstance).actionsForInitiator();
+            case SPAWNER_AMOUNT -> ((PlanetSpawnerAmountUpgrade) upgradeInstance).actionsForInitiator();
         };
 
         final CustomActionManager actionManager = INSTANCE.getCustomActionManager();
@@ -85,6 +87,7 @@ public class PlanetUpgradesActions {
             case GENERATOR_COOLDOWN -> ((PlanetGeneratorCooldownUpgrade) upgradeInstance).actionsForMembers();
             case SPAWNER_TIME -> ((PlanetSpawnerTimeUpgrade) upgradeInstance).actionsForMembers();
             case FISHING_TIME -> ((PlanetFishingTimeUpgrade) upgradeInstance).actionsForMembers();
+            case SPAWNER_AMOUNT -> ((PlanetSpawnerAmountUpgrade) upgradeInstance).actionsForMembers();
         };
 
         runMemberActions(

@@ -6,7 +6,8 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeU
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgradeConfig;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.PlanetSpawnerTimeUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgradeConfig;
+import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgradeConfig;
 import org.jetbrains.annotations.NotNull;
 
 public record PlanetUpgradesConfig(
@@ -16,6 +17,7 @@ public record PlanetUpgradesConfig(
         @NotNull PlanetCropsGrowthUpgradeConfig cropsGrowthUpgrades,
         @NotNull PlanetGeneratorCooldownUpgradeConfig generatorCooldownUpgrades,
         @NotNull PlanetSpawnerTimeUpgradeConfig spawnerTimeUpgrades,
-        @NotNull PlanetFishingTimeUpgradeConfig fishingTimeUpgrades
-) {
+        @NotNull PlanetFishingTimeUpgradeConfig fishingTimeUpgrades,
+        @NotNull PlanetSpawnerAmountUpgradeConfig spawnerAmountUpgrades
+        ) {
 }

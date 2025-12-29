@@ -6,7 +6,7 @@
     "100000001",
     "100001111",
     "111222111",
-    "111212111"
+    "112212211"
   ],
   "buttonMappings": {
     "1": {
@@ -51,7 +51,14 @@
       }
     },
     "fishing": {
-      "slot": 49,
+      "slot": 47,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<gold>This will get overridden!"
+      }
+    },
+    "spawner_amount": {
+      "slot": 51,
       "itemBuilder": {
         "material": "BARRIER",
         "display": "<gold>This will get overridden!"

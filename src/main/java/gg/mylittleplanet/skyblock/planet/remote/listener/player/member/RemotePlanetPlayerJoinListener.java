@@ -59,10 +59,12 @@ public class RemotePlanetPlayerJoinListener implements Listener, EventSubscriber
         if (remoteEvent == null) return;
 
         this.joinPlayer(player.getOnlinePlayer(), remoteEvent.getPlanetId(), remoteEvent.getTeleportLocation());
+        playerJoinCache.invalidate(playerId);
     }
 
     private void joinPlayer(@NotNull Player player, @NotNull UUID planetId, @Nullable LocationData teleportLoc) {
         // This method is used to warp the player to the specified planet
+        System.out.println("Joining player");
         planetManager.resolveLocalPlanetInstanceAsync(player, planetId).thenAccept(planet -> {
             if (planet == null) return;
 

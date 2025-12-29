@@ -51,8 +51,9 @@ public class PlayerPortalListener implements Listener {
                                 final MenuConfig menuConfig = INSTANCE.getMenuConfigManager().getOrThrow(PlanetGlobalConfig.PLANET_CREATION_MENU.get());
                                 final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-                                player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
-                                this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
+                                player.setVelocity(player.getLocation().getDirection().multiply(-1.25));
+                                // can't immediately open a menu cuz of the portal
+                                this.taskScheduler.schedule(Tasks.later(INSTANCE, 10L, ctx2 -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
                             }
                     )));
             return;
