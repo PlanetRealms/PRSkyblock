@@ -20,6 +20,7 @@ public abstract class AbilityApplier<E extends AbilityExecution, S> {
 
     public void applyOnEquipAbilities(@NotNull S source) {
         final var player = mlpPlayer.getOnlinePlayer();
+        if (player == null) return;
 
 //        abilityRegistry.CUSTOM_ACTION.handle(new PetAbilityExecution(
 //                new CustomActionAbilityExecutionContext(
