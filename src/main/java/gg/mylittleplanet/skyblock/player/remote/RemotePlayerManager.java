@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportEvent;
@@ -8,7 +7,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToP
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
 import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerRedirectEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
