@@ -295,7 +295,6 @@ player-back-success: "<green>You have been teleported back to your previous loca
 player-ctp: "<green>You have been teleported to <player>'s current location!"
 player-ctp-other: "<green><player> has been teleported to <target>'s current location!"
 
-
 momentum-streak-ended-manually: "<green>Your momentum streak has been ended manually."
 no-momentum-streak: "<red>No momentum streak available."
 momentum-streak-end-summary-header: "<gold><bold>Momentum Streak Ended | Summary | <time> elapsed"
