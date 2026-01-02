@@ -11,7 +11,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerPreConnectEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,7 +47,6 @@ public class ProxyPlayerPreConnectListener implements ProxyBackendBoundEventSubs
             }
         }
 
-        System.out.println(event.getPreviousServer() + " previous server, " + event.getTargetServer() + " target server");
         if (event.getTargetServer().equals(this.serverId)) {
             final boolean hasPlayedBefore;
             final boolean initialJoin;
@@ -76,25 +74,17 @@ public class ProxyPlayerPreConnectListener implements ProxyBackendBoundEventSubs
             final CompletableFuture<Player> future = new CompletableFuture<>();
             this.playerManager.getWaitingForPlayer().put(playerId, future);
 
-            final Player possiblePlayer = Bukkit.getPlayer(playerId);
-            if (possiblePlayer != null) {
-                System.out.println("HOW THE FUCK ARE YOU NOT NULL");
-            }
-
             future.thenAccept(player -> {
                 final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
                 if (mlpPlayer == null) {
                     // This should never happen, since the data was forwarded before the connection was initiated,
                     // or it was loaded by the method above.
-                    System.out.println("Are you getting forwarded");
                     DEBUG_LOGGER.error(
                             DebugSource.PROXY_BACKEND_BOUND,
                             "Unable to find MLPPlayer object! Please report this!"
                     );
                     return;
                 }
-
-                System.out.println("Firing MLPPlayerJoinEvent");
 
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                         new MLPPlayerJoinEvent(mlpPlayer, hasPlayedBefore, initialJoin).callEvent()
