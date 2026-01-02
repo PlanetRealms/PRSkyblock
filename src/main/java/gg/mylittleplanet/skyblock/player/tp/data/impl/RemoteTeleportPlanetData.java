@@ -24,6 +24,7 @@ public class RemoteTeleportPlanetData extends RemoteTeleportData<UUID> {
         final Player player = mlpPlayer.getOnlinePlayer();
         final PlanetInstance planet = this.planetManager.get(this.getTarget());
 
+        // FIXME could be warp as well
         planet.joinPlayer(player, null);
     }
 }

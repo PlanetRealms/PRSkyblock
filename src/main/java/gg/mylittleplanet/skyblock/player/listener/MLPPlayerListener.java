@@ -5,6 +5,8 @@ import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -12,7 +14,6 @@ import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -47,6 +48,8 @@ public class MLPPlayerListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemoteServerType serverType = INSTANCE.getServerType();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -81,7 +84,6 @@ public class MLPPlayerListener implements Listener {
             // Ignore the exception. Planet server might not be available.
         }
 
-        final RemoteTeleportData<?> teleportData = mlpPlayer.getRemoteTeleportData();
         if (planetLoad != null) {
             planetLoad.thenAccept(result -> {
                 if (result) {
@@ -92,28 +94,10 @@ public class MLPPlayerListener implements Listener {
                         planetInstance.getOnlineMembers().add(playerId);
                 }
 
-                // player is supposed to go to somewhere specific here
-                if (teleportData != null) {
-                    teleportData.handleTeleport(mlpPlayer);
-                    mlpPlayer.setRemoteTeleportData(null);
-                // it's an initial join to a planet server, meaning we should move him to his last location
-                } else if (event.isInitialJoin() && INSTANCE.getServerType() == RemoteServerType.PLANETS) {
-                    final LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
-                    if (lastLoc != null) {
-                        final var planetInstance = this.planetManager.getInstanceFromWorld(lastLoc.worldName());
-                        if (planetInstance != null) {
-                            planetInstance.joinPlayer(player, lastLoc.toBukkitLocation());
-                        } else {
-                            // FIXME Think
-                        }
-                    } else {
-                        teleportManager.teleportToServerSpawn(player, serverType);
-                    }
-                } else {
-                    // FIXME DO WHAT?
-                }
+                teleportManager.handleJoinLocation(mlpPlayer, event.isInitialJoin());
             });
         } else {
+            // planet load fails. There is no planet server available for this player
             teleportManager.teleportToServerSpawn(player, serverType);
         }
 
