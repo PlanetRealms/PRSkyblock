@@ -3,9 +3,15 @@ package gg.mylittleplanet.skyblock.player.listener;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -22,6 +28,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.io.File;
+import java.net.URL;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -36,6 +43,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -45,15 +53,54 @@ public class MLPPlayerListener implements Listener {
             future.complete(player);
     }
 
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOWEST)
     private void onPlayerJoin(MLPPlayerJoinEvent event) {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
+        final UUID playerId = mlpPlayer.getPlayerId();
+
+        final String playerName = player.getName();
+        final String oldPlayerName = mlpPlayer.getPlayerName();
+
+        this.playerManager.setPlayerName(mlpPlayer, playerName);
+
+        final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
+        this.playerManager.setPlayerTexture(mlpPlayer, skinUrl);
+
+        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, skinUrl, oldPlayerName, event.isInitialJoin()));
+
+        final UUID playerPlanetId = this.playerManager.getPlanetIdForPlayer(playerId);
+
+        CompletableFuture<Boolean> planetLoad = null;
+        try {
+            planetLoad = planetManager.loadPlanetIfNotLoadedAnywhere(playerId, playerPlanetId);
+        } catch (PlanetNoRemoteServerException ignored) {
+            // Ignore the exception. Planet server might not be available.
+        }
+
+        if (planetLoad != null) {
+            planetLoad.thenAccept(result -> {
+                if (result) {
+                    final PlanetInstance planetInstance = this.planetManager.get(playerPlanetId);
+                    if (planetInstance != null)
+                        // initial load of this planet, so we need to add the player here
+                        // planet can also not be here if this is a lobby
+                        planetInstance.getOnlineMembers().add(playerId);
+                }
+            });
+        }
+
         final RemoteServerType serverType = MLPConfig.SERVER_TYPE.get();
 
-        mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(player.getLocation()));
         mlpPlayer.setLastServerType(serverType);
         mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
+    }
+
+    @EventHandler
+    public void onNetworkJoin(PlayerNetworkJoinEvent event) {
+        final MLPPlayer player = event.getPlayer();
+
+        this.planetManager.addOnlineMemberToPlanet(player.getPlayerId());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
