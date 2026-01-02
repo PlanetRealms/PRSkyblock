@@ -11,6 +11,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
@@ -34,6 +36,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
     private static final RemoteServerManager SERVER_MANAGER = INSTANCE.getRemoteServerManager();
     private static final ForwardPlanetCreateManager CREATE_MANAGER = INSTANCE.getForwardPlanetCreateManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -65,16 +68,17 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                     return;
                 }
 
+                final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(playerId);
                 final String serverId = server.get().serverId();
                 CREATE_MANAGER.forwardPlanetCreate(serverId, playerId, template)
                         .thenAccept(remotePlanetData ->
-                                REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, serverId, remotePlanetData.getPlanetId(), null)
+                                REMOTE_PLANET_MANAGER.joinRemotePlanet(mlpPlayer, serverId, remotePlanetData.getPlanetId(), null)
                         );
 
                 return;
             }
 
-            final PlanetData newPlanetData = new PlanetData(sender.getUniqueId(), template);
+            final PlanetData newPlanetData = new PlanetData(playerId, template);
 
             // will create the world and the planet instance
             PLANET_MANAGER.createNewPlanetInstanceAsync(newPlanetData).thenAccept(planet -> {

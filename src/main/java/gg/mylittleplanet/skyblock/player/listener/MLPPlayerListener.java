@@ -5,12 +5,15 @@ import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -44,6 +47,9 @@ public class MLPPlayerListener implements Listener {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemoteServerType serverType = INSTANCE.getServerType();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -87,7 +93,12 @@ public class MLPPlayerListener implements Listener {
                         // planet can also not be here if this is a lobby
                         planetInstance.getOnlineMembers().add(playerId);
                 }
+
+                teleportManager.handleJoinLocation(mlpPlayer, event.isInitialJoin());
             });
+        } else {
+            // planet load fails. There is no planet server available for this player
+            teleportManager.teleportToServerSpawn(player, serverType);
         }
 
         mlpPlayer.setLastServerType(serverType);
@@ -105,7 +116,7 @@ public class MLPPlayerListener implements Listener {
     private void onPlayerMove(PlayerMoveEvent event) {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
         if (mlpPlayer == null) return;
-        
+
         mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(event.getTo()));
     }
 
@@ -114,7 +125,7 @@ public class MLPPlayerListener implements Listener {
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return;
-        
+
         mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(player.getLocation()));
     }
 

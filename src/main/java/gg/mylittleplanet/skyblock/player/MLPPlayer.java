@@ -5,6 +5,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
+import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
@@ -28,6 +29,7 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
+import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -97,6 +99,7 @@ public class MLPPlayer {
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
     private boolean teamChatEnabled;
+    private @Transient @Nullable RemoteTeleportData<?> remoteTeleportData;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

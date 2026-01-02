@@ -16,6 +16,8 @@ import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBi
 import gg.mylittleplanet.skyblock.planet.advertisement.config.PlanetAdvertisementConfig;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.remote.event.advertisement.RemotePlanetAdvertisementBidEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -37,6 +39,7 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
     private final PlanetAdvertisementBidManager bidManager = INSTANCE.getPlanetAdvertisementBidManager();
     private final PlanetAdvertisementManager advertisementManager = INSTANCE.getPlanetAdvertisementManager();
     private final NumberFormat format = INSTANCE.getCompactNumberFormat();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final @NotNull UUID planetId;
 
@@ -101,9 +104,11 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
                             .build(),
                     event -> {
                         final Player player = (Player) event.getWhoClicked();
+                        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
+
                         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
                         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
-                                PlanetWarpCmdExecutor.warpToPlanet(player, entry.getPlanetId(), planetName)
+                                PlanetWarpCmdExecutor.warpToPlanet(mlpPlayer, entry.getPlanetId(), planetName)
                         ));
                     }
             ));

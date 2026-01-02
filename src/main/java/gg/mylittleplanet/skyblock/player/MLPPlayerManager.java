@@ -205,6 +205,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     public void setPlayerPlanetId(@NotNull UUID playerId, @NotNull UUID planetId) {
         playerToPlanetId.put(playerId, planetId);
     }
+
     /**
      * Purges all data related to a player, including their planet invites.
      *
