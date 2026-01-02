@@ -168,6 +168,7 @@ public class PlayerTeleportManager {
         tpTask.setCountdownContext(ctx);
     }
 
+    // FIXME do something/remove with sendMsgs
     public @NotNull CompletableFuture<@NotNull Boolean> teleportSafelyAsync(@NotNull Player player, @NotNull LocationData locationData, boolean sendMsgs) {
         final String worldName = locationData.worldName();
         // this need to make sure that either the planet is loaded (locally or remotely)
