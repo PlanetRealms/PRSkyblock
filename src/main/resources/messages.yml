@@ -68,7 +68,7 @@ planet-warp-use-notify-members: "<green><player> has warped to the planet using 
 player-planet-not-found: "<red>Player <player> does not have a planet created!"
 planet-warp-not-public: "<red><planet_owner>'s planet does not have a public warp set! You cannot warp to it."
 planet-warp-tp-countdown: "<yellow>You will be teleported to <planet_owner>'s planet in <time> seconds. Do not move."
-planet-warp-tp-countdown-cancelled: "<red>Teleport cancelled because you moved
+planet-warp-tp-countdown-cancelled: "<red>Teleport cancelled because you moved!"
 
 planet-invite-already-member: "<red><player> is already a member of your planet! You cannot invite them again."
 planet-invite-already-invited: "<red><player> has already been invited to your planet! You cannot invite them again."

@@ -11,7 +11,10 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
+import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -44,6 +47,7 @@ public class MLPPlayerListener implements Listener {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemoteServerType serverType = INSTANCE.getServerType();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -78,6 +82,7 @@ public class MLPPlayerListener implements Listener {
             // Ignore the exception. Planet server might not be available.
         }
 
+        final RemoteTeleportData<?> teleportData = mlpPlayer.getRemoteTeleportData();
         if (planetLoad != null) {
             planetLoad.thenAccept(result -> {
                 if (result) {
@@ -87,7 +92,24 @@ public class MLPPlayerListener implements Listener {
                         // planet can also not be here if this is a lobby
                         planetInstance.getOnlineMembers().add(playerId);
                 }
+
+                if (teleportData != null) {
+                    // FIXME if it's planet tp him at this point
+                    teleportData.handleTeleport(mlpPlayer);
+                    mlpPlayer.setRemoteTeleportData(null);
+                } else {
+                    // FIXME initial teleports
+                    if (event.isInitialJoin() && INSTANCE.getServerType() == RemoteServerType.PLANETS) {
+                        LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
+                        if (lastLoc == null)
+                            lastLoc = LocationData.fromBukkitLocation(WorldManagerConfig.SPAWN_LOCATION.get());
+                        player.teleportAsync(lastLoc.toBukkitLocation());
+                    } else
+                        teleportManager.teleportToServerSpawn(player, serverType);
+                }
             });
+        } else {
+            teleportManager.teleportToServerSpawn(player, serverType);
         }
 
         mlpPlayer.setLastServerType(serverType);
@@ -105,7 +127,7 @@ public class MLPPlayerListener implements Listener {
     private void onPlayerMove(PlayerMoveEvent event) {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
         if (mlpPlayer == null) return;
-        
+
         mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(event.getTo()));
     }
 
@@ -114,7 +136,7 @@ public class MLPPlayerListener implements Listener {
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return;
-        
+
         mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(player.getLocation()));
     }
 

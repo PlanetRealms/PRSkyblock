@@ -7,6 +7,10 @@ import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerRemovePlanetTagEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerSetPlanetTagEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
+import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
+import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
@@ -140,7 +144,17 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player joining.
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
      */
-    public void joinRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
+    public void joinRemotePlanet(@NotNull MLPPlayer mlpPlayer, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
+        final Player player = mlpPlayer.getOnlinePlayer();
+
+        final RemoteTeleportData<?> teleportData;
+        if (teleportLocation != null)
+            teleportData = new RemoteTeleportLocationData(teleportLocation);
+        else
+            teleportData = new RemoteTeleportPlanetData(planetId);
+
+        mlpPlayer.setRemoteTeleportData(teleportData);
+
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -151,7 +165,13 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Sends an event to all remote servers while specifying the remote server to which should handle the player warp.
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player warping.
      */
-    public void warpToRemotePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
+    public void warpToRemotePlanet(@NotNull MLPPlayer mlpPlayer, @NotNull String remoteServer, @NotNull UUID planetId) {
+        final Player player = mlpPlayer.getOnlinePlayer();
+
+        mlpPlayer.setRemoteTeleportData(new RemoteTeleportPlanetData(
+                planetId
+        ));
+
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
