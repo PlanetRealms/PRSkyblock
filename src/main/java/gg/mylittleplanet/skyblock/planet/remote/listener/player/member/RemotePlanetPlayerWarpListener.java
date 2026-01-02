@@ -76,6 +76,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubs
 
     private void warpPlayer(@NotNull Player player, @NotNull UUID planetId) {
         // This method is used to warp the player to the specified planet
+        // FIXME maybe not resolve but just get from cache? Should be enough
         planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planet -> {
             if (planet == null) return;
 

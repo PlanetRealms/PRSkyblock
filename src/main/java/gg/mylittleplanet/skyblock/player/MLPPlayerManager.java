@@ -40,6 +40,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     @Getter
     private final Map<UUID, UUID> playerToPlanetId = new HashMap<>();
     @Getter
+    // FIXME is there any timeout to remove entries from this map?
     private final Map<UUID, CompletableFuture<Player>> waitingForPlayer = Maps.newConcurrentMap(); // Used when the player isn't yet available, forwarding for example
 
     public MLPPlayerManager(
@@ -78,6 +79,8 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     public boolean remove(@NotNull UUID key) {
         // Remove from BiMap first to keep it in sync
         allDatabasePlayers.remove(key);
+        playerToPlanetId.remove(key);
+        playerToSkin.remove(key);
         return super.remove(key);
     }
 
@@ -203,6 +206,11 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         playerToPlanetId.put(playerId, planetId);
     }
 
+    /**
+     * Purges all data related to a player, including their planet invites.
+     *
+     * @param mlpPlayer The MLPPlayer object to purge.
+     */
     public void purgePlayer(@NotNull MLPPlayer mlpPlayer) {
         final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
         final UUID targetId = mlpPlayer.getPlayerId();
