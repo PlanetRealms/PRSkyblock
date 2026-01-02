@@ -244,6 +244,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> NOT_ENOUGH_MONEY_TO_PAY = new ConfigProperty<>("not-enough-money-to-pay");
     public static final ConfigProperty<String> PAYMENTS_ENABLED = new ConfigProperty<>("payments-enabled");
     public static final ConfigProperty<String> PAYMENTS_DISABLED = new ConfigProperty<>("payments-disabled");
+
     public static final ConfigProperty<String> PLAYER_TPA_ALREADY_SENT = new ConfigProperty<>("player-tpa-already-sent");
     public static final ConfigProperty<String> PLAYER_TPA_SENT = new ConfigProperty<>("player-tpa-sent");
     public static final ConfigProperty<String> PLAYER_TPA_RECEIVED = new ConfigProperty<>("player-tpa-received");
@@ -268,6 +269,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-deny-sender-offline");
     public static final ConfigProperty<String> PLAYER_BACK_NO_LOCATION = new ConfigProperty<>("player-back-no-location");
     public static final ConfigProperty<String> PLAYER_BACK_SUCCESS = new ConfigProperty<>("player-back-success");
+    public static final ConfigProperty<String> PLAYER_CTP = new ConfigProperty<>("player-ctp");
+    public static final ConfigProperty<String> PLAYER_CTP_OTHER = new ConfigProperty<>("player-ctp-other");
+
     public static final ConfigProperty<String> MOMENTUM_STREAK_ENDED_MANUALLY = new ConfigProperty<>("momentum-streak-ended-manually");
     public static final ConfigProperty<String> NO_MOMENTUM_STREAK = new ConfigProperty<>("no-momentum-streak");
     public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_ENTRY = new ConfigProperty<>("trade-summary-received-entry");

@@ -1188,5 +1188,15 @@
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,
     "pitch": 1.0
+  },
+  "player-ctp": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.4
+  },
+  "player-ctp-other": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.4
   }
 }

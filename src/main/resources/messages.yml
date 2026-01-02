@@ -292,6 +292,8 @@ player-tpa-deny-all-target: "<green>You have denied all pending teleport request
 player-tpa-deny-sender-offline: "<red><player> whom sent you the teleport request is no longer online."
 player-back-no-location: "<red>No previous location found!"
 player-back-success: "<green>You have been teleported back to your previous location before death!"
+player-ctp: "<green>You have been teleported to <player>'s current location!"
+player-ctp-other: "<green><player> has been teleported to <target>'s current location!"
 
 
 momentum-streak-ended-manually: "<green>Your momentum streak has been ended manually."
