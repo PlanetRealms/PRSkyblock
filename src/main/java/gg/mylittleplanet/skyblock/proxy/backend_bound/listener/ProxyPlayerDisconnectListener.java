@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
-import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerNetworkQuitEvent;
+import gg.mylittleplanet.skyblock.proxy.backend_bound.event.ProxyPlayerDisconnectEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -23,22 +23,25 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(ProxyPlayerNetworkQuitEvent.class)
-public class ProxyPlayerNetworkQuitListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerNetworkQuitEvent> {
+@MLPRemoteListener(ProxyPlayerDisconnectEvent.class)
+public class ProxyPlayerDisconnectListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerDisconnectEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEventInternal(@NotNull ProxyPlayerNetworkQuitEvent event) {
+    public void onEventInternal(@NotNull ProxyPlayerDisconnectEvent event) {
         final UUID playerId = event.getPlayerId();
         final String playerName = event.getPlayerName();
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
         if (mlpPlayer == null) {
             final RemotePlayerData remotePlayerData = this.playerManager.getRemotePlayerData(playerId);
-            if (remotePlayerData == null) return;
+            if (remotePlayerData == null) {
+                System.out.println("Remote player data is null!");
+                return;
+            }
 
-            final UUID memberPlanet = remotePlayerData.getMemberPlanet();
+            final UUID memberPlanet = this.playerManager.getPlanetIdForPlayer(playerId);
 
             this.notifyPlanetMembers(playerId, playerName, memberPlanet);
             this.playerManager.removeFromNetwork(playerId);
@@ -50,7 +53,7 @@ public class ProxyPlayerNetworkQuitListener implements ProxyBackendBoundEventSub
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             new MLPPlayerQuitEvent(mlpPlayer, false).callEvent();
 
-            final UUID memberPlanet = mlpPlayer.getMemberPlanet();
+            final UUID memberPlanet = this.playerManager.getPlanetIdForPlayer(playerId);
             this.notifyPlanetMembers(playerId, playerName, memberPlanet);
 
             this.planetManager.shutdownPlanetsForPlayer(playerId);

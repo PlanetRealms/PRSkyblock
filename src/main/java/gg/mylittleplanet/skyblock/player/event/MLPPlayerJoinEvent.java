@@ -9,10 +9,14 @@ import org.jetbrains.annotations.NotNull;
  */
 @Getter
 public class MLPPlayerJoinEvent extends MLPPlayerEvent {
-    private final boolean firstJoin;
+    private final boolean playedBefore;
+    private final boolean initialJoin;
 
-    public MLPPlayerJoinEvent(@NotNull MLPPlayer mlpPlayer, boolean firstJoin) {
+    public MLPPlayerJoinEvent(@NotNull MLPPlayer mlpPlayer,
+                              boolean playedBefore,
+                              boolean initialJoin) {
         super(mlpPlayer);
-        this.firstJoin = firstJoin;
+        this.playedBefore = playedBefore;
+        this.initialJoin = initialJoin;
     }
 }

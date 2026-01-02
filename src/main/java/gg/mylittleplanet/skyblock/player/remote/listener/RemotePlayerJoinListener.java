@@ -40,7 +40,6 @@ public class RemotePlayerJoinListener implements EventSubscriber<RemotePlayerJoi
             notifyPlanetMembers(playerId, playerName, playerData.getMemberPlanet());
     }
 
-
     public static void notifyPlanetMembers(@NotNull UUID playerId, @NotNull String playerName, @Nullable UUID memberPlanet) {
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
         final MLPSounds sounds = INSTANCE.getSounds();
