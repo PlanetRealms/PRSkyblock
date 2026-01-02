@@ -14,7 +14,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -93,19 +92,25 @@ public class MLPPlayerListener implements Listener {
                         planetInstance.getOnlineMembers().add(playerId);
                 }
 
+                // player is supposed to go to somewhere specific here
                 if (teleportData != null) {
-                    // FIXME if it's planet tp him at this point
                     teleportData.handleTeleport(mlpPlayer);
                     mlpPlayer.setRemoteTeleportData(null);
-                } else {
-                    // FIXME initial teleports
-                    if (event.isInitialJoin() && INSTANCE.getServerType() == RemoteServerType.PLANETS) {
-                        LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
-                        if (lastLoc == null)
-                            lastLoc = LocationData.fromBukkitLocation(WorldManagerConfig.SPAWN_LOCATION.get());
-                        player.teleportAsync(lastLoc.toBukkitLocation());
-                    } else
+                // it's an initial join to a planet server, meaning we should move him to his last location
+                } else if (event.isInitialJoin() && INSTANCE.getServerType() == RemoteServerType.PLANETS) {
+                    final LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
+                    if (lastLoc != null) {
+                        final var planetInstance = this.planetManager.getInstanceFromWorld(lastLoc.worldName());
+                        if (planetInstance != null) {
+                            planetInstance.joinPlayer(player, lastLoc.toBukkitLocation());
+                        } else {
+                            // FIXME Think
+                        }
+                    } else {
                         teleportManager.teleportToServerSpawn(player, serverType);
+                    }
+                } else {
+                    // FIXME DO WHAT?
                 }
             });
         } else {
