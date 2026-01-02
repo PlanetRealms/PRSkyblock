@@ -135,16 +135,22 @@ public class PlanetInstance {
 
     public void shutdown() {
         if (!Bukkit.isStopping())
-            planetScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+            planetScheduler.schedule("tp_members_to_spawn", Tasks.sync(INSTANCE, ctx -> {
                 worldInstance.getBukkitWorld().getPlayers().forEach(player ->
+                        // FIXME why do we do this when spawn is not here anymore? should be moved to lobby server
                         player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
                 );
                 planetScheduler.cancelAllTasks();
-            }));
+                    }),
+                    (id, existingCtx) -> {} // already shutting down, do nothing
+            );
 
-        planetScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+        planetScheduler.schedule(
+                "spawned_eggs_kill",
+                Tasks.sync(INSTANCE, ctx ->
                 Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill)
-        ));
+                ),
+                (id, existingCtx) -> {}); // already shutting down, do nothing
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
         Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);
         Set.copyOf(this.activeCrops).forEach(PlanetCropInstance::save);
