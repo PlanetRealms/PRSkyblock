@@ -51,8 +51,12 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_NO_LOCATION = new ConfigProperty<>("player-tpoffline-no-location");
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_SENDER = new ConfigProperty<>("player-tpoffline-sender");
     public static final ConfigProperty<String> PLAYER_TPOFFLINE_ONLINE = new ConfigProperty<>("player-tpoffline-online");
+
+    public static final ConfigProperty<String> PLAYER_SPAWN_TP_COUNTDOWN = new ConfigProperty<>("player-spawn-tp-countdown");
+    public static final ConfigProperty<String> PLAYER_SPAWN_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("player-spawn-tp-countdown-cancelled");
     public static final ConfigProperty<String> PLAYER_SPAWN_TP = new ConfigProperty<>("player-spawn-tp");
     public static final ConfigProperty<String> SPAWN_SET = new ConfigProperty<>("spawn-set");
+
     public static final ConfigProperty<String> UNKNOWN_PLANET = new ConfigProperty<>("unknown-planet");
     public static final ConfigProperty<String> PLANET_LOADED_BY_OTHER_SERVER = new ConfigProperty<>("planet-loaded-by-other-server");
     public static final ConfigProperty<String> PLANET_NOT_CREATED = new ConfigProperty<>("planet-not-created");
@@ -61,12 +65,18 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_ALREADY_EXISTS = new ConfigProperty<>("planet-already-exists");
     public static final ConfigProperty<String> PLANET_NOT_YOUR_PLANET = new ConfigProperty<>("planet-not-your-planet");
     public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>("not-on-planet");
+
     public static final ConfigProperty<String> PLANET_HOME_SET = new ConfigProperty<>("planet-home-set");
     public static final ConfigProperty<String> PLANET_HOME_SET_NOTIFY_MEMBERS = new ConfigProperty<>("planet-home-set-notify-members");
+    public static final ConfigProperty<String> PLANET_HOME_TP_COUNTDOWN = new ConfigProperty<>("planet-home-tp-countdown");
+    public static final ConfigProperty<String> PLANET_HOME_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("planet-home-tp-countdown-cancelled");
+
     public static final ConfigProperty<String> PLANET_WARP_USE = new ConfigProperty<>("planet-warp-use");
     public static final ConfigProperty<String> PLANET_WARP_USE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-warp-use-notify-members");
     public static final ConfigProperty<String> PLAYER_PLANET_NOT_FOUND = new ConfigProperty<>("player-planet-not-found");
     public static final ConfigProperty<String> PLANET_WARP_NOT_PUBLIC = new ConfigProperty<>("planet-warp-not-public");
+    public static final ConfigProperty<String> PLANET_WARP_TP_COUNTDOWN = new ConfigProperty<>("planet-warp-tp-countdown");
+    public static final ConfigProperty<String> PLANET_WARP_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("planet-warp-tp-countdown-cancelled");
 
     public static final ConfigProperty<String> PLANET_INVITE_ALREADY_MEMBER = new ConfigProperty<>("planet-invite-already-member");
     public static final ConfigProperty<String> PLANET_INVITE_ALREADY_INVITED = new ConfigProperty<>("planet-invite-already-invited");
@@ -172,6 +182,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_PET_SKIN_UNEQUIPPED = new ConfigProperty<>("player-pet-skin-unequipped");
     public static final ConfigProperty<String> PLAYER_PET_INVALID_SKIN_ITEM = new ConfigProperty<>("player-pet-invalid-skin-item");
     public static final ConfigProperty<String> PLAYER_PET_SKIN_INVENTORY_FULL = new ConfigProperty<>("player-pet-skin-inventory-full");
+
     public static final ConfigProperty<String> PLAYER_HOME_SET = new ConfigProperty<>("player-home-set");
     public static final ConfigProperty<String> PLAYER_NO_HOMES = new ConfigProperty<>("player-no-homes");
     public static final ConfigProperty<String> PLAYER_HOME_NOT_FOUND = new ConfigProperty<>("player-home-not-found");
@@ -185,6 +196,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_HOME_RENAME_PROMPT = new ConfigProperty<>("player-home-rename-prompt");
     public static final ConfigProperty<String> PLAYER_HOME_TELEPORT = new ConfigProperty<>("player-home-teleport");
     public static final ConfigProperty<String> PLAYER_AFK_COMEBACK = new ConfigProperty<>("player-afk-comeback");
+    public static final ConfigProperty<String> PLAYER_HOME_TP_COUNTDOWN = new ConfigProperty<>("player-home-tp-countdown");
+    public static final ConfigProperty<String> PLAYER_HOME_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("player-home-tp-countdown-cancelled");
+
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>("unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>("player-command-only");
     public static final ConfigProperty<String> PLAYER_LOST_ITEMS_EXPIRED = new ConfigProperty<>("player-lost-items-expired");
@@ -244,6 +258,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> NOT_ENOUGH_MONEY_TO_PAY = new ConfigProperty<>("not-enough-money-to-pay");
     public static final ConfigProperty<String> PAYMENTS_ENABLED = new ConfigProperty<>("payments-enabled");
     public static final ConfigProperty<String> PAYMENTS_DISABLED = new ConfigProperty<>("payments-disabled");
+
     public static final ConfigProperty<String> PLAYER_TPA_ALREADY_SENT = new ConfigProperty<>("player-tpa-already-sent");
     public static final ConfigProperty<String> PLAYER_TPA_SENT = new ConfigProperty<>("player-tpa-sent");
     public static final ConfigProperty<String> PLAYER_TPA_RECEIVED = new ConfigProperty<>("player-tpa-received");
@@ -268,6 +283,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-deny-sender-offline");
     public static final ConfigProperty<String> PLAYER_BACK_NO_LOCATION = new ConfigProperty<>("player-back-no-location");
     public static final ConfigProperty<String> PLAYER_BACK_SUCCESS = new ConfigProperty<>("player-back-success");
+    public static final ConfigProperty<String> PLAYER_CTP = new ConfigProperty<>("player-ctp");
+    public static final ConfigProperty<String> PLAYER_CTP_OTHER = new ConfigProperty<>("player-ctp-other");
+
     public static final ConfigProperty<String> MOMENTUM_STREAK_ENDED_MANUALLY = new ConfigProperty<>("momentum-streak-ended-manually");
     public static final ConfigProperty<String> NO_MOMENTUM_STREAK = new ConfigProperty<>("no-momentum-streak");
     public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_ENTRY = new ConfigProperty<>("trade-summary-received-entry");
@@ -294,6 +312,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> SELL_ALL_NO_VALUE = new ConfigProperty<>("sell-all-no-value");
     public static final ConfigProperty<String> SELL_ALL_SOLD = new ConfigProperty<>("sell-all-sold");
 
+    public static final ConfigProperty<String> PLAYER_NETHER_TP_COUNTDOWN = new ConfigProperty<>("player-nether-tp-countdown");
+    public static final ConfigProperty<String> PLAYER_NETHER_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("player-nether-tp-countdown-cancelled");
     public static final ConfigProperty<String> PLAYER_NETHER_TP = new ConfigProperty<>("player-nether-tp");
     public static final ConfigProperty<String> TELEPORTED_NETHER_SPAWN_SAFETY = new ConfigProperty<>("teleported-nether-spawn-safety");
 

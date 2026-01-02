@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.ability.execution.AbilityExecution;
 import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.attribute.AttributeAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.custom_attribute.CustomAttributeAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
@@ -19,6 +20,7 @@ public abstract class AbilityApplier<E extends AbilityExecution, S> {
 
     public void applyOnEquipAbilities(@NotNull S source) {
         final var player = mlpPlayer.getOnlinePlayer();
+        if (player == null) return;
 
 //        abilityRegistry.CUSTOM_ACTION.handle(new PetAbilityExecution(
 //                new CustomActionAbilityExecutionContext(
@@ -33,12 +35,14 @@ public abstract class AbilityApplier<E extends AbilityExecution, S> {
                 mlpPlayer,
                 source
         ));
+        handleApply(abilityRegistry.HOLD, new HoldAbilityExecutionContext(mlpPlayer, player.getInventory().getItemInMainHand()));
     }
 
     public void unApplyOnEquipAbilities() {
         handleUnApply(abilityRegistry.ATTRIBUTE);
         handleUnApply(abilityRegistry.POTION);
         handleUnApply(abilityRegistry.CUSTOM_ATTRIBUTE);
+        handleUnApply(abilityRegistry.HOLD);
     }
 
     public abstract <

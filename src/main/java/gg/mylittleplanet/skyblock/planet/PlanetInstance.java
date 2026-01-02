@@ -25,7 +25,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
-import gg.mylittleplanet.skyblock.planet.task.PlanetTaskScheduler;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
@@ -36,6 +35,7 @@ import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -65,7 +65,7 @@ public class PlanetInstance {
     // is not the instance here because the instance can be invalided from the cache,
     // so we want to always get the planet data from the manager
     private final @NotNull UUID planetId;
-    private final @NotNull PlanetTaskScheduler planetScheduler;
+    private final @NotNull IDTaskScheduler planetScheduler = new IDTaskScheduler();
     private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull Block> playerOwnedBlocks = Sets.newConcurrentHashSet();
@@ -79,7 +79,6 @@ public class PlanetInstance {
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
         this.planetId = planetId;
-        this.planetScheduler = new PlanetTaskScheduler();
         this.setRegionBox();
         this.onLoad();
     }
@@ -158,6 +157,7 @@ public class PlanetInstance {
     /**
      * Should ONLY be called when the server is shutting down.
      */
+    // FIXME do we need this? Why not run everything in the normal planet shutdown method above?
     public void serverShutdown() {
         this.worldInstance.getBukkitWorld().getPlayers().forEach(player ->
                 player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
@@ -172,6 +172,9 @@ public class PlanetInstance {
         // don't call events since this will be handled by remote server shutdown events
     }
 
+    // FIXME shouldn't this be called on crops upgrades as well??
+    //      no, as that would reset the progress completely,
+    //      but my point is that if you upgrade crops now it might not take effect?
     private void resetCropTickTimer() {
         this.remainingCropTicks = this.getPlanetData().getUpgrades().getCropsGrowthTickSpeed();
     }

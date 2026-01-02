@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -44,6 +43,7 @@ public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final RemoteServerType serverType = INSTANCE.getServerType();
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -90,8 +90,6 @@ public class MLPPlayerListener implements Listener {
             });
         }
 
-        final RemoteServerType serverType = MLPConfig.SERVER_TYPE.get();
-
         mlpPlayer.setLastServerType(serverType);
         mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
     }
@@ -107,8 +105,7 @@ public class MLPPlayerListener implements Listener {
     private void onPlayerMove(PlayerMoveEvent event) {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
         if (mlpPlayer == null) return;
-
-        final RemoteServerType serverType = MLPConfig.SERVER_TYPE.get();
+        
         mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(event.getTo()));
     }
 
@@ -117,8 +114,7 @@ public class MLPPlayerListener implements Listener {
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return;
-
-        final RemoteServerType serverType = MLPConfig.SERVER_TYPE.get();
+        
         mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(player.getLocation()));
     }
 

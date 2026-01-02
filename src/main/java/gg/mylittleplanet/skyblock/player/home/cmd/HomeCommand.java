@@ -1,3 +1,4 @@
+
 package gg.mylittleplanet.skyblock.player.home.cmd;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -12,13 +13,18 @@ import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.player.home.cmd.arg.PlayerHomeArgument;
 import gg.mylittleplanet.skyblock.player.home.gui.PlayerHomesGUI;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.task.Task;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -31,6 +37,7 @@ public class HomeCommand extends UsageCommandTree {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     public HomeCommand() {
         super("home");
@@ -69,22 +76,48 @@ public class HomeCommand extends UsageCommandTree {
                             "home_cmd",
                             sender,
                             planetId,
-                            planetInstance -> {
+                            planetInstance -> this.runWithCountdown(sender, () -> {
                                 planetInstance.joinPlayer(sender, home.getLocationData().toBukkitLocation());
                                 this.playTeleportStuff(sender, home);
-                            },
-                            (server, remotePlanetData) -> {
+                            }),
+                            (server, remotePlanetData) -> this.runWithCountdown(sender, () -> {
                                 this.playTeleportStuff(sender, home);
                                 taskScheduler.schedule(Tasks.later(INSTANCE, 20L, ctx ->
                                         remotePlanetManager.joinRemotePlanet(sender, server, planetId, home.getLocationData())
                                 ));
-                            },
+                            }),
                             () -> cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000)
                     );
                 })
         );
     }
 
+    private void runWithCountdown(@NotNull Player player, @NotNull Runnable action) {
+        teleportManager.teleportWithCountdown(player, new PlayerTeleportCountdownTask(
+                INSTANCE,
+                Set.of(player),
+                4,
+                new int[]{4, 3, 2},
+                secs -> {
+                    sounds.get("player-home-tp-countdown").play(player);
+                    return ColorUtils.color(
+                            MLPMessages.PLAYER_HOME_TP_COUNTDOWN.get(),
+                            Placeholder.unparsed("time", String.valueOf(secs - 1))
+                    );
+                },
+                completionReason -> {
+                    if (completionReason == Task.CompletionReason.CANCELLED) {
+                        sounds.get("player-home-tp-countdown-cancelled").play(player);
+                        player.sendMessage(ColorUtils.color(
+                                MLPMessages.PLAYER_HOME_TP_COUNTDOWN_CANCELLED.get()
+                        ));
+                        return;
+                    }
+
+                    action.run();
+                }
+        ));
+    }
 
     private void playTeleportStuff(Player sender, PlayerHome home) {
         sounds.get("player-home-teleport").play(sender);

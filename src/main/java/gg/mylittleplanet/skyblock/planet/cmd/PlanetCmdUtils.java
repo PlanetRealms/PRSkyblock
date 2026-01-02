@@ -74,6 +74,7 @@ public class PlanetCmdUtils {
             @NotNull PlanetData planetData
     ) {
         planetData.getMembers().keySet().removeIf(member -> member.equals(playerId));
+        planetData.getSavedPlayerLocations().remove(playerId);
         PLANET_DATA_MANAGER.saveValue(planetData);
 
         new PlanetMemberRemoveEvent(planetData, playerId).callEvent();

@@ -4,7 +4,8 @@ import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.spawn.SpawnUtils;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -17,6 +18,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPListener
 public class PlayerDeathListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerDeath(PlayerDeathEvent event) {
@@ -37,6 +39,6 @@ public class PlayerDeathListener implements Listener {
         if (mlpPlayer == null) return;
 
         player.setFireTicks(0);
-        SpawnUtils.teleportToSpawn(event.getPlayer());
+        teleportManager.teleportToServerSpawn(player, RemoteServerType.LOBBY);
     }
 }

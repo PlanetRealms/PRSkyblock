@@ -88,10 +88,11 @@ import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
-import gg.mylittleplanet.skyblock.task.TickBalancedTasks;
+import gg.mylittleplanet.skyblock.task.tick.TickBalancedTasks;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -145,6 +146,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
     private String serverId;
+    private RemoteServerType serverType;
     private Gson gson;
     private MLPSounds sounds;
     private CodecRegistry codecRegistry;
@@ -229,6 +231,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.initializeConfigClasses();
         this.serverId = MLPConfig.SERVER_ID.get();
+        this.serverType = MLPConfig.SERVER_TYPE.get();
         this.holoEasy = new HoloEasy(this);
         this.pluginMessageBroker = new PluginMessageBroker(this, "BungeeCord", "BungeeCord");
 

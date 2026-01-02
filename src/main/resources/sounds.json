@@ -34,6 +34,16 @@
     "volume": 0.8,
     "pitch": 1.2
   },
+  "planet-home-tp-countdown": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-home-tp-countdown-cancelled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-not-created": {
     "sound": "minecraft:block.anvil.land",
     "volume": 0.7,
@@ -72,6 +82,16 @@
   "planet-warp-use-notify-members": {
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-warp-tp-countdown": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "planet-warp-tp-countdown-cancelled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
     "pitch": 1.0
   },
   "not-on-planet": {
@@ -483,6 +503,16 @@
     "sound": "minecraft:entity.enderman.teleport",
     "volume": 0.9,
     "pitch": 1.4
+  },
+  "player-home-tp-countdown": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-home-tp-countdown-cancelled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   },
   "auction-item-purchased": {
     "sound": "minecraft:entity.player.levelup",
@@ -899,6 +929,16 @@
     "volume": 1.0,
     "pitch": 1.0
   },
+  "player-spawn-tp-countdown": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-spawn-tp-countdown-cancelled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "player-spawn-tp": {
     "sound": "minecraft:entity.enderman.teleport",
     "volume": 0.9,
@@ -1109,6 +1149,16 @@
     "volume": 0.5,
     "pitch": 1.0
   },
+  "player-nether-tp-countdown": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-nether-tp-countdown-cancelled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "player-nether-tp": {
     "sound": "minecraft:entity.enderman.teleport",
     "volume": 0.9,
@@ -1188,5 +1238,15 @@
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,
     "pitch": 1.0
+  },
+  "player-ctp": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.4
+  },
+  "player-ctp-other": {
+    "sound": "minecraft:entity.enderman.teleport",
+    "volume": 0.9,
+    "pitch": 1.4
   }
 }
