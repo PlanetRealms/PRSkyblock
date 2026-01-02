@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
@@ -55,7 +54,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 return;
             }
 
-            if (!MLPConfig.SERVER_TYPE.get().isHostMode()) {
+            if (!INSTANCE.getServerType().isHostMode()) {
                 final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
                     ErrorLog.unexpectedError(

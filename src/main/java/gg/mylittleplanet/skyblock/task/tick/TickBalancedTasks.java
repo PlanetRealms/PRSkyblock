@@ -1,6 +1,8 @@
-package gg.mylittleplanet.skyblock.task;
+package gg.mylittleplanet.skyblock.task.tick;
 
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
+import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.meteor.task.MeteorSpawnTask;
 import gg.mylittleplanet.skyblock.meteor.task.MeteorTickTask;
 import gg.mylittleplanet.skyblock.planet.crops.task.PlanetCropsGrowthTask;
@@ -9,13 +11,20 @@ import gg.mylittleplanet.skyblock.planet.ore_generator.task.PlanetOreGeneratorTa
 import gg.mylittleplanet.skyblock.planet.spawners.tasks.PlanetSpawnerTask;
 import gg.mylittleplanet.skyblock.player.momentum.task.MomentumTask;
 import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchingTask;
+import gg.mylittleplanet.toolkit.task.tick.TickBalancedScheduler;
+import gg.mylittleplanet.toolkit.task.tick.TickLoadDistributor;
 import lombok.experimental.UtilityClass;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
 public class TickBalancedTasks {
-    private final TickBalancedScheduler scheduler = new TickBalancedScheduler(new TickLoadDistributor(INSTANCE), 1, 10);
+    private final TickBalancedScheduler scheduler = new TickBalancedScheduler(new TickLoadDistributor(
+            INSTANCE,
+            INSTANCE.getTaskScheduler(),
+            MLPSkyblock.DEBUG_LOGGER,
+            DebugSource.TICK_LOAD_DISTRIBUTOR
+    ), 1, 10);
 
     public static void scheduleAll() {
         scheduler.schedule(new PlanetCropsGrowthTask(), 2);

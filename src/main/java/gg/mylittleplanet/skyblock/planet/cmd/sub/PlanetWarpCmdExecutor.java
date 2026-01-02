@@ -16,6 +16,9 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.toolkit.task.Task;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -35,6 +38,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
+    private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
@@ -90,7 +94,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 "planet_warp_cmd",
                 sender,
                 planetId,
-                planet -> {
+                planet -> runWithCountdown(sender, () -> {
                     if (handlePlayerWarp(sender, planet, targetName)) {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
@@ -99,8 +103,11 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                                 SERVER_ID
                         ));
                     }
-                },
-                (server, remotePlanetData) -> handleRemoteWarp(sender, targetName, server, remotePlanetData),
+                }),
+                (server, remotePlanetData) ->
+                        runWithCountdown(sender, () ->
+                                handleRemoteWarp(sender, targetName, server, remotePlanetData)
+                        ),
                 () -> {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
                     sender.sendMessage(ColorUtils.color(
@@ -110,6 +117,33 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                     SOUNDS.get("player-planet-not-found").play(sender);
                 }
         );
+    }
+
+    private static void runWithCountdown(@NotNull Player player, @NotNull Runnable action) {
+        TELEPORT_MANAGER.teleportWithCountdown(player, new PlayerTeleportCountdownTask(
+                INSTANCE,
+                Set.of(player),
+                4,
+                new int[]{4, 3, 2},
+                secs -> {
+                    SOUNDS.get("planet-warp-tp-countdown").play(player);
+                    return ColorUtils.color(
+                            MLPMessages.PLANET_WARP_TP_COUNTDOWN.get(),
+                            Placeholder.unparsed("time", String.valueOf(secs - 1))
+                    );
+                },
+                completionReason -> {
+                    if (completionReason == Task.CompletionReason.CANCELLED) {
+                        SOUNDS.get("planet-warp-tp-countdown-cancelled").play(player);
+                        player.sendMessage(ColorUtils.color(
+                                MLPMessages.PLANET_WARP_TP_COUNTDOWN_CANCELLED.get()
+                        ));
+                        return;
+                    }
+
+                    action.run();
+                }
+        ));
     }
 
     public static void notifyMembersAboutWarpUse(

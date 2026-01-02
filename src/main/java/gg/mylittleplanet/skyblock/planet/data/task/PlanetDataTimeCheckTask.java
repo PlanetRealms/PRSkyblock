@@ -11,8 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetDataTimeCheckTask extends AbstractTask {
-
     private long timestamp;
+
     public PlanetDataTimeCheckTask() {
         super(INSTANCE);
         this.calculateTimestamp();
