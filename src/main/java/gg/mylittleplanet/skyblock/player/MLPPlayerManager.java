@@ -257,6 +257,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      */
     public void addOnlinePlayer(@NotNull String serverName, @NotNull RemotePlayerData data) {
         // Ensure the server name exists in the map
+        System.out.println("Adding " + data.getPlayerId() + " for server " + serverName);
         this.onlinePlayers.computeIfAbsent(serverName, k -> HashBiMap.create())
                 .forcePut(data.getPlayerId(), data);
     }
