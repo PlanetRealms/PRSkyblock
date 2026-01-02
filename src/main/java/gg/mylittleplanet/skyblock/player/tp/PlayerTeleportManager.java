@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerRedirectEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -61,11 +60,7 @@ public class PlayerTeleportManager {
             return;
         }
 
-        INSTANCE.getProxyEventBus().post(new ProxyPlayerRedirectEvent(
-                sender.getUniqueId(),
-                serverType,
-                true
-        ));
+        remotePlayerManager.switchToRemoteServer(sender.getUniqueId(), serverType);
     }
 
     public void teleportWithCountdown(@NotNull Player player, @NotNull PlayerTeleportCountdownTask tpTask) {

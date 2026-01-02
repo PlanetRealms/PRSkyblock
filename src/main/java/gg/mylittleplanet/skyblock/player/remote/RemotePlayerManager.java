@@ -4,6 +4,8 @@ import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToPlayerEvent;
+import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerRedirectEvent;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,21 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @RequiredArgsConstructor
 public class RemotePlayerManager {
+
+    /**
+     * Switches the player to a remote server of the specified type.
+     * This goes through the proxy which determines the best server to send the player to (load balancing, etc.).
+     *
+     * @param playerId   The UUID of the player to switch.
+     * @param serverType The type of remote server to switch to.
+     */
+    public void switchToRemoteServer(@NotNull UUID playerId, @NotNull RemoteServerType serverType) {
+        INSTANCE.getProxyEventBus().post(new ProxyPlayerRedirectEvent(
+                playerId,
+                serverType,
+                true
+        ));
+    }
 
     public void teleportToRemoteLocation(@NotNull String targetServer, @NotNull Player player, @NotNull LocationData locationData) {
         final var event = new RemotePlayerTeleportEvent(player.getUniqueId(), locationData);
