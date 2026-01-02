@@ -5,6 +5,7 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
@@ -149,7 +150,9 @@ public class PlayerTPRequestManager {
         return true;
     }
 
-    public boolean acceptTPRequest(@NotNull Player target, @NotNull TPRequest request) {
+    public boolean acceptTPRequest(@NotNull MLPPlayer targetMlpPlayer, @NotNull TPRequest request) {
+        final Player target = targetMlpPlayer.getOnlinePlayer();
+
         final UUID targetId = target.getUniqueId();
         final UUID senderId = request.senderId();
 
@@ -197,9 +200,10 @@ public class PlayerTPRequestManager {
                 sender.teleportAsync(target.getLocation());
         } else {
             if (request.type() == Type.TP_HERE) {
-                remotePlayerManager.teleportToRemotePlayer(senderServer, targetId, senderId);
+                remotePlayerManager.teleportToRemotePlayer(senderServer, targetMlpPlayer, senderId);
             } else if (request.type() == Type.TP_AWAY) {
-                remotePlayerManager.teleportToRemotePlayer(INSTANCE.getServerId(), senderId, targetId);
+                // FIXME add support for remote players
+                //remotePlayerManager.teleportToRemotePlayer(INSTANCE.getServerId(), senderId, targetId);
             }
         }
 

@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
@@ -63,12 +64,14 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 return;
             }
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(targetPlayerId);
+            final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(sender.getUniqueId());
 
-            warpToPlanet(sender, planetId, targetName);
+            warpToPlanet(mlpPlayer, planetId, targetName);
         }));
     }
 
-    private static void handleRemoteWarp(@NotNull Player sender, @NotNull String targetName, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
+    private static void handleRemoteWarp(@NotNull MLPPlayer mlpPlayer, @NotNull String targetName, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
+        final Player sender = mlpPlayer.getOnlinePlayer();
         if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())) {
             sender.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
@@ -78,7 +81,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
             return;
         }
 
-        REMOTE_PLANET_MANAGER.warpToRemotePlanet(sender, targetServer, remotePlanetData.getPlanetId());
+        REMOTE_PLANET_MANAGER.warpToRemotePlanet(mlpPlayer, targetServer, remotePlanetData.getPlanetId());
         notifyMembersAboutWarpUse(
                 remotePlanetData.getMembersUUIDs(true),
                 sender.getUniqueId()
@@ -86,10 +89,11 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
     }
 
     public static void warpToPlanet(
-            @NotNull Player sender,
+            @NotNull MLPPlayer mlpPlayer,
             @NotNull UUID planetId,
             @NotNull String targetName
     ) {
+        final Player sender = mlpPlayer.getOnlinePlayer();
         PLANET_MANAGER.runActionLocalOrRemoteSync(
                 "planet_warp_cmd",
                 sender,
@@ -106,7 +110,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 }),
                 (server, remotePlanetData) ->
                         runWithCountdown(sender, () ->
-                                handleRemoteWarp(sender, targetName, server, remotePlanetData)
+                                handleRemoteWarp(mlpPlayer, targetName, server, remotePlanetData)
                         ),
                 () -> {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);

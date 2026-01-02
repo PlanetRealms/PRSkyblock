@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
@@ -44,6 +45,7 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
+            final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(playerId);
 
             PLANET_MANAGER.runActionLocalOrRemoteSync(
                     "planet_home_cmd",
@@ -56,7 +58,7 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
                     }),
                     (server, remotePlanetData) -> this.runWithCountdown(sender, () -> {
                         final var homeLocData = remotePlanetData.getPlanetHomeLocation();
-                        REMOTE_PLANET_MANAGER.joinRemotePlanet(sender, server, planetId, homeLocData);
+                        REMOTE_PLANET_MANAGER.joinRemotePlanet(mlpPlayer, server, planetId, homeLocData);
                     }),
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000)
             );

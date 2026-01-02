@@ -5,11 +5,13 @@ import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
@@ -18,6 +20,7 @@ import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,6 +37,7 @@ public class PlayerTeleportManager {
     private final RemotePlayerManager remotePlayerManager;
     private final MLPPlayerManager playerManager;
     private final MLPSounds sounds;
+    private final RemoteServerType serverType;
     private final IDTaskScheduler teleportScheduler = new IDTaskScheduler();
 
     public PlayerTeleportManager(@NotNull MLPSkyblock plugin) {
@@ -43,6 +47,7 @@ public class PlayerTeleportManager {
         this.remotePlayerManager = plugin.getRemotePlayerManager();
         this.playerManager = plugin.getPlayerManager();
         this.sounds = plugin.getSounds();
+        this.serverType = plugin.getServerType();
     }
 
     /**
@@ -61,6 +66,30 @@ public class PlayerTeleportManager {
         }
 
         remotePlayerManager.switchToRemoteServer(sender.getUniqueId(), serverType);
+    }
+
+    // FIXME remove if your implementation is cleaner
+    public void teleportFallback(@NotNull MLPPlayer mlpPlayer) {
+        final Player player = mlpPlayer.getOnlinePlayer();
+        if (INSTANCE.getServerType() == RemoteServerType.PLANETS) {
+            final UUID planetId = this.playerManager.getPlanetIdForPlayer(mlpPlayer.getPlayerId());
+            final PlanetInstance planetInstance = this.planetManager.get(planetId);
+
+            if (planetInstance == null) return;
+
+            final LocationData targetData = mlpPlayer.getLastSeenLocations().get(RemoteServerType.PLANETS);
+            final Location targetLocation = targetData == null ?
+                    null :
+                    targetData.toBukkitLocation();
+
+            planetInstance.joinPlayer(
+                    player,
+                    targetLocation
+            );
+            return;
+        }
+
+        this.teleportToServerSpawn(player, serverType);
     }
 
     public void teleportWithCountdown(@NotNull Player player, @NotNull PlayerTeleportCountdownTask tpTask) {
