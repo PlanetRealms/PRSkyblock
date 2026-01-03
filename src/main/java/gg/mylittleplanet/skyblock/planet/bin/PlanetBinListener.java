@@ -116,7 +116,7 @@ public class PlanetBinListener implements Listener {
         itemToPlanetAndPlayer.put(droppedItem.getUniqueId(), new Pair<>(planetData.getPlanetId(), player.getUniqueId()));
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onItemPickup(EntityPickupItemEvent event) {
         UUID itemUUID = event.getItem().getUniqueId();
         trackedItems.invalidate(itemUUID);

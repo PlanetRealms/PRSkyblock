@@ -5,8 +5,6 @@ import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -48,10 +46,8 @@ public class MLPPlayerListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemoteServerType serverType = INSTANCE.getServerType();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
-    private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
         final CompletableFuture<Player> future = this.playerManager.getWaitingForPlayer().remove(player.getUniqueId());
@@ -59,7 +55,7 @@ public class MLPPlayerListener implements Listener {
             future.complete(player);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     private void onPlayerJoin(MLPPlayerJoinEvent event) {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final Player player = mlpPlayer.getOnlinePlayer();
@@ -105,7 +101,7 @@ public class MLPPlayerListener implements Listener {
         mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onNetworkJoin(PlayerNetworkJoinEvent event) {
         final MLPPlayer player = event.getPlayer();
 

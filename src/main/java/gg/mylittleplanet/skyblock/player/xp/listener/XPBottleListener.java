@@ -18,6 +18,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 @MLPListener
 public class XPBottleListener implements Listener {
 
+    // do not ignoreCancelled because it's cancelled when it's AIR interaction
     @EventHandler(priority = EventPriority.HIGH)
     public void onXPBottleClick(PlayerInteractEvent event) {
         if (!event.hasItem()) return;

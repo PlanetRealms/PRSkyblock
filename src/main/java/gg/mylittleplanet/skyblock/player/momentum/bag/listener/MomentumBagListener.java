@@ -24,6 +24,7 @@ public class MomentumBagListener implements Listener {
     private final MomentumBagManager momentumBagManager = INSTANCE.getMomentumBagManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
+    // do not ignoreCancelled because it's cancelled when it's AIR interaction
     @EventHandler(priority = EventPriority.HIGH)
     public void onMomentumBagClick(PlayerInteractEvent event) {
         if (!event.hasItem()) return;

@@ -32,6 +32,7 @@ public class PlayerPortalListener implements Listener {
     //      use EntityPortalEnterEvent?
     @EventHandler
     public void onPortal(PlayerPortalEvent event) {
+        System.out.println("PORTAL ENTER EVENT");
         final Player player = event.getPlayer();
         final World world = player.getWorld();
 

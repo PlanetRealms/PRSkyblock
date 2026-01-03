@@ -36,6 +36,7 @@ public class PlanetSpawnerInteractListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlanetSpawnerTypeManager planetSpawnerTypeManager = INSTANCE.getPlanetSpawnerTypeManager();
 
+    // do not ignoreCancelled because it's cancelled when it's AIR interaction
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() == EquipmentSlot.OFF_HAND) return;

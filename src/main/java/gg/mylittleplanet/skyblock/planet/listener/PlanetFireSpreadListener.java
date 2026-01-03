@@ -23,6 +23,7 @@ public class PlanetFireSpreadListener implements Listener {
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
+    // FIXME test if now works fine and remove this if not needed anymore
 //    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 //    private void onSpread(BlockSpreadEvent event) {
 //        final Block block = event.getBlock();
