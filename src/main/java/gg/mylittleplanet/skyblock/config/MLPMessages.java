@@ -283,6 +283,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-deny-sender-offline");
     public static final ConfigProperty<String> PLAYER_BACK_NO_LOCATION = new ConfigProperty<>("player-back-no-location");
     public static final ConfigProperty<String> PLAYER_BACK_SUCCESS = new ConfigProperty<>("player-back-success");
+    public static final ConfigProperty<String> PLAYER_BACK_TP_COUNTDOWN = new ConfigProperty<>("player-back-tp-countdown");
+    public static final ConfigProperty<String> PLAYER_BACK_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("player-back-tp-countdown-cancelled");
     public static final ConfigProperty<String> PLAYER_CTP = new ConfigProperty<>("player-ctp");
     public static final ConfigProperty<String> PLAYER_CTP_OTHER = new ConfigProperty<>("player-ctp-other");
 

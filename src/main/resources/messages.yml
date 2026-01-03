@@ -303,6 +303,8 @@ player-tpa-deny-all-target: "<green>You have denied all pending teleport request
 player-tpa-deny-sender-offline: "<red><player> whom sent you the teleport request is no longer online."
 player-back-no-location: "<red>No previous location found!"
 player-back-success: "<green>You have been teleported back to your previous location before death!"
+player-back-tp-countdown: "<yellow>You will be teleported back to your previous location in <time> seconds. Do not move."
+player-back-tp-countdown-cancelled: "<red>Teleport cancelled because you moved!"
 player-ctp: "<green>You have been teleported to <player>'s current location!"
 player-ctp-other: "<green><player> has been teleported to <target>'s current location!"
 

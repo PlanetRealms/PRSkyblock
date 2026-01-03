@@ -1089,6 +1089,16 @@
     "volume": 0.9,
     "pitch": 1.4
   },
+  "player-back-tp-countdown": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-back-tp-countdown-cancelled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "sell-gui-sold": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 0.5,
