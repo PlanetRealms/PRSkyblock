@@ -58,6 +58,8 @@ public class AdminMLPCommand extends UsageCommandTree {
                             ));
                         })
                 )
+                // FIXME add debug command same as this for chat, 2fa, proxy
+                //      maybe merge the logic or logger somehow?
                 .thenNestedWithUsage(
                         new LiteralArgument("debuglevel"),
                         new EnumArgument<>(DebugLevel.class)
