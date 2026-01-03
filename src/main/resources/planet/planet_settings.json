@@ -90,7 +90,10 @@
             "",
             "<bold><red>DISABLED</red></bold>",
             "<gray>MEMBERS_ONLY</gray>",
-            "<gray>EVERYONE</gray>"
+            "<gray>EVERYONE</gray>",
+            "",
+            "<gray>Left-click to set to <yellow>MEMBERS_ONLY</yellow></gray>",
+            "<gray>Right-click to set to <green>EVERYONE</green></gray>"
           ]
         }
       },
@@ -108,7 +111,10 @@
             "",
             "<gray>DISABLED</gray>",
             "<bold><yellow>MEMBERS_ONLY</yellow></bold>",
-            "<gray>EVERYONE</gray>"
+            "<gray>EVERYONE</gray>",
+            "",
+            "<gray>Left-click to set to <red>DISABLED</red></gray>",
+            "<gray>Right-click to set to <green>EVERYONE</green></gray>"
           ]
         }
       },
@@ -126,7 +132,10 @@
             "",
             "<gray>DISABLED</gray>",
             "<gray>MEMBERS_ONLY</gray>",
-            "<bold><green>EVERYONE</green></bold>"
+            "<bold><green>EVERYONE</green></bold>",
+            "",
+            "<gray>Left-click to set to <red>DISABLED</red></gray>",
+            "<gray>Right-click to set to <yellow>MEMBERS_ONLY</yellow></gray>"
           ]
         }
       }

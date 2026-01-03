@@ -102,13 +102,17 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                 if (memberPermission != null && !PlanetMemberPermissionCheck.passPermissionCheck(clicker, planetData, memberPermission))
                     return;
 
+                final var click = event.getClick();
                 // allow to change to PVP enabled only if there are no visitors on the planet
                 if (settingImpl == PlanetSettingImpl.PVP) {
                     System.out.println("PVP setting change requested by " + clicker.getName());
-                    final PlanetPVPMode nextMode = (PlanetPVPMode) setting.getNextValue();
-                    System.out.println("NEXT MODE = " + nextMode);
+                    final PlanetPVPMode upcomingMode = (PlanetPVPMode) (click.isRightClick()
+                            ? setting.getNextValue()
+                            : setting.getPreviousValue()
+                    );
+                    System.out.println("UPCOMING MODE = " + upcomingMode);
                     System.out.println("HAS VISITORS = " + planetData.hasVisitors());
-                    if (nextMode == PlanetPVPMode.EVERYONE && planetData.hasVisitors()) {
+                    if (upcomingMode == PlanetPVPMode.EVERYONE && planetData.hasVisitors()) {
                         clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS.get()));
                         sounds.get("planet-setting-cannot-enable-pvp-with-visitors").play(clicker);
                         return;
@@ -118,8 +122,17 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                 // call event on local planet instance
                 if (planetManager.has(planetId)) {
                     final PlanetInstance planetInstance = planetManager.get(planetId);
-                    planetInstance.getPlanetData().getSettings().setNextValueAndCallEvent(planetInstance, settingImpl, setting);
-                } else setting.setNextValue();
+                    final var settings = planetInstance.getPlanetData().getSettings();
+                    if (click.isRightClick())
+                        settings.setNextValueAndCallEvent(planetInstance, settingImpl, setting);
+                    else if (click.isLeftClick())
+                        settings.setPreviousValueAndCallEvent(planetInstance, settingImpl, setting);
+                } else {
+                    if (click.isRightClick())
+                        setting.setNextValue();
+                    else if (click.isLeftClick())
+                        setting.setPreviousValue();
+                }
 
                 clicker.sendMessage(ColorUtils.color(
                         MLPMessages.PLANET_SETTING_CHANGED.get(),
