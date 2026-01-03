@@ -28,6 +28,8 @@ public class PlayerPortalListener implements Listener {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
+    // FIXME we need the portal enter to be instant like in creative mode
+    //      use EntityPortalEnterEvent?
     @EventHandler
     public void onPortal(PlayerPortalEvent event) {
         final Player player = event.getPlayer();
