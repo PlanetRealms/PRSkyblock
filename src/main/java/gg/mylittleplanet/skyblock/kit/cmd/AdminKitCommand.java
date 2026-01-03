@@ -18,7 +18,8 @@ public class AdminKitCommand extends UsageCommandTree {
     public AdminKitCommand() {
         super("adminkit");
 
-        this.thenNestedWithUsage(
+        this.withPermission("mlp.admin.command.adminkit")
+                .thenNestedWithUsage(
                         new LiteralArgument("contents"),
                         new KitArgument()
                                 .executesPlayer((sender, args) -> {

@@ -108,6 +108,9 @@ permissions:
   mlp.admin.command.adminmenu:
     description: Allows the player to use the /adminmenu command.
     default: op
+  mlp.admin.command.adminkit:
+    description: Allows the player to use the /adminkit command.
+    default: op
   mlp.player.homes.N:
     description: Allows the player to set and teleport to N homes. Replace N with a number (e.g., mlp.player.homes.3).
     default: true
