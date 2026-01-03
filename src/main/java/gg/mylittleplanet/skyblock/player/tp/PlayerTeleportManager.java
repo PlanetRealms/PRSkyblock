@@ -181,8 +181,17 @@ public class PlayerTeleportManager {
         tpTask.setCountdownContext(ctx);
     }
 
-    // FIXME do something/remove with sendMsgs
-    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafelyAsync(@NotNull Player player, @NotNull LocationData locationData, boolean sendMsgs) {
+    /**
+     * Teleports a player to a specified location safely, ensuring that if the location
+     * is on a planet world, the planet is loaded and the player has permission to warp there.
+     *
+     * @param player       The player to teleport.
+     * @param locationData The target location data to teleport to.
+     * @return A CompletableFuture that resolves to true if the teleportation was successful,
+     *         or false if it failed for any reason (e.g., planet couldn't be loaded, no permission).
+     * @implNote Exceptions on the CompletableFuture are already handled here, so no need to run .exceptionally again.
+     */
+    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafelyAsync(@NotNull Player player, @NotNull LocationData locationData) {
         final String worldName = locationData.worldName();
         // this need to make sure that either the planet is loaded (locally or remotely)
         // or needs to preload the planet here
@@ -223,7 +232,17 @@ public class PlayerTeleportManager {
                         }
                 );
                 return teleported.get();
-            });
+            }).exceptionally(
+                    ex -> {
+                        ErrorLog.unexpectedError(
+                                DebugSource.PLAYER_TP,
+                                player,
+                                "Failed exceptionally to teleport safely to planet location " + locationData,
+                                ex
+                        );
+                        return false;
+                    }
+            );
         }
 
         player.teleportAsync(locationData.toBukkitLocation());

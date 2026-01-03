@@ -84,7 +84,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                             });
                                 }
 
-                                teleportManager.teleportSafelyAsync(sender, lastLoc, false)
+                                teleportManager.teleportSafelyAsync(sender, lastLoc)
                                         .thenAccept(result -> {
                                             if (!result) {
                                                 ErrorLog.unexpectedError(
