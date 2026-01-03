@@ -30,6 +30,8 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
@@ -53,6 +55,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
@@ -60,6 +63,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 @Getter
 public class PlanetInstance {
+    private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
     private final long initTime = System.currentTimeMillis();
     private final @NotNull SlimeWorldInstance worldInstance;
     // is not the instance here because the instance can be invalided from the cache,
@@ -139,12 +143,17 @@ public class PlanetInstance {
                     "tp_members_to_spawn",
                     Tasks.sync(INSTANCE, ctx -> {
                         worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                        // FIXME why do we do this when spawn is not here anymore? should be moved to lobby server
-                                        player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
+                                TELEPORT_MANAGER.teleportToServerSpawn(player, RemoteServerType.LOBBY)
                         );
                         planetScheduler.cancelAllTasks();
                     }),
-                    (id, existingCtx) -> {} // already shutting down, do nothing
+                    (id, existingCtx) -> {
+                        // should never happen twice at the same time
+                        DEBUG_LOGGER.error(
+                                DebugSource.PLANET_INSTANCE,
+                                "Attempted to schedule planet shutdown task when one is already running for planet: " + this.planetId
+                        );
+                    }
             );
 
         planetScheduler.schedule(
@@ -152,7 +161,13 @@ public class PlanetInstance {
                 Tasks.sync(INSTANCE, ctx ->
                         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill)
                 ),
-                (id, existingCtx) -> {}); // already shutting down, do nothing
+                (id, existingCtx) -> {
+                    // should never happen twice at the same time
+                    DEBUG_LOGGER.error(
+                            DebugSource.PLANET_INSTANCE,
+                            "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
+                    );
+                });
         Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
         Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);
         Set.copyOf(this.activeCrops).forEach(PlanetCropInstance::save);
