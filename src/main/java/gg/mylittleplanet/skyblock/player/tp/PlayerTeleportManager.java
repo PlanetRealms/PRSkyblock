@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
+import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -38,6 +39,7 @@ public class PlayerTeleportManager {
     private final MLPSounds sounds;
     private final RemoteServerType serverType;
     private final IDTaskScheduler teleportScheduler = new IDTaskScheduler();
+    private final RemoteServerManager remoteServerManager;
 
     public PlayerTeleportManager(@NotNull MLPSkyblock plugin) {
         this.planetWorldManager = plugin.getPlanetWorldManager();
@@ -47,6 +49,7 @@ public class PlayerTeleportManager {
         this.playerManager = plugin.getPlayerManager();
         this.sounds = plugin.getSounds();
         this.serverType = plugin.getServerType();
+        this.remoteServerManager = plugin.getRemoteServerManager();
     }
 
     /**
@@ -59,6 +62,16 @@ public class PlayerTeleportManager {
      * @param serverType The type of server to teleport to (e.g., LOBBY).
      */
     public void teleportToServerSpawn(@NotNull Player sender, @NotNull RemoteServerType serverType) {
+        if (!remoteServerManager.isServerTypeAvailable(serverType)) {
+            ErrorLog.unexpectedError(
+                    DebugSource.PROXY_BACKEND_BOUND,
+                    sender,
+                    "Attempted to teleport player " + sender.getUniqueId() + " to server type " + serverType +
+                            " but no servers of that type are currently available."
+            );
+            return;
+        }
+
         if (INSTANCE.getServerType() == serverType) {
             sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
             return;
