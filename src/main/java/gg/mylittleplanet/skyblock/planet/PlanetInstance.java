@@ -76,7 +76,6 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
-    private final @NotNull Set<@NotNull UUID> playersInWorld = Sets.newConcurrentHashSet(); // this is used cuz network events timing is inconsistent
     private @NotNull BoundingBox regionBox;
     private int remainingCropTicks;
 
@@ -424,6 +423,6 @@ public class PlanetInstance {
 
     // FIXME planet shuts down when only player online dies and is moved to spawn
     public boolean isPlanetActive() {
-        return !this.onlineMembers.isEmpty() || !this.playersInWorld.isEmpty();
+        return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
     }
 }

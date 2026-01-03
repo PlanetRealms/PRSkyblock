@@ -118,6 +118,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>("planet-bin-cleared");
     public static final ConfigProperty<String> PLANET_BIN_NOTIFY = new ConfigProperty<>("planet-bin-notify");
 
+    public static final ConfigProperty<String> PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS = new ConfigProperty<>("planet-setting-cannot-enable-pvp-with-visitors");
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED = new ConfigProperty<>("planet-setting-changed");
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-setting-changed-notify-members");
 
@@ -153,7 +154,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_PVP_MODE_DISABLED_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-disabled-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-members-only-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_MODE_EVERYONE_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-everyone-actionbar");
-    public static final ConfigProperty<String> PLANET_PVP_JUST_ENABLED = new ConfigProperty<>("planet-pvp-just-enabled");
+    public static final ConfigProperty<String> PLANET_WARP_PVP_WARNING = new ConfigProperty<>("planet-warp-pvp-warning");
 
     public static final ConfigProperty<String> PLANET_TAG_ALREADY_EXISTS = new ConfigProperty<>("planet-tag-already-exists");
     public static final ConfigProperty<String> PLANET_TAG_CANCEL = new ConfigProperty<>("planet-tag-cancel");

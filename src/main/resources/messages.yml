@@ -106,6 +106,7 @@ planet-bin-already-empty: "<red>Your planet's bin is already empty!"
 planet-bin-cleared: "<green>Your planet's bin has been successfully cleared! All items have been removed."
 planet-bin-notify: "<yellow><item_count>x <item> has fallen into the void and has been automatically added to the planet bin. You can retrieve it using the /planet bin command or clicking <click:run_command:'/planet bin'><hover:show_text:'<green>Open Planet Bin'>HERE</hover></click>"
 
+planet-setting-cannot-enable-pvp-with-visitors: "<red>You cannot enable PvP on your planet while there are visitors present! Please ask all visitors to leave your planet before enabling PvP."
 planet-setting-changed: "<green>Changed <setting> setting to <value> for <planet_owner>'s planet!"
 planet-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value>!"
 planet-member-setting-changed: "<green>Changed <setting> setting to <value> for <player>!"
@@ -132,7 +133,7 @@ planet-bank-limit-exceeded: "<red>Deposit failed! The planet's bank cannot excee
 planet-pvp-mode-disabled-actionbar: "<green>You are visiting <planet_owner>"
 planet-pvp-mode-members-only-actionbar: "<green>You are visiting <planet_owner>"
 planet-pvp-mode-everyone-actionbar: "<red>You are visiting <planet_owner> - PvP is enabled!"
-planet-pvp-just-enabled: "<red>PvP has just been enabled on this planet! Be careful!"
+planet-warp-pvp-warning: "<red>Warning: PvP is enabled on this planet! Once you warp, you may be attacked by other players."
 
 planet-skill-level-up: "<green><skill> (<type>) has leveled up to <level>!"
 

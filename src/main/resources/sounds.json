@@ -344,6 +344,11 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "planet-setting-cannot-enable-pvp-with-visitors": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-member-settings-open": {
     "sound": "minecraft:ui.button.click",
     "volume": 0.5,
@@ -1129,10 +1134,10 @@
     "volume": 0.6,
     "pitch": 1.0
   },
-  "planet-pvp-just-enabled": {
-    "sound": "minecraft:entity.player.levelup",
-    "volume": 1.0,
-    "pitch": 1.2
+  "planet-warp-pvp-warning": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   },
   "sell-hand-no-value": {
     "sound": "minecraft:entity.villager.no",

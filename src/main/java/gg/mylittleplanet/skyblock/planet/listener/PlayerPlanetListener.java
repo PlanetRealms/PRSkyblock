@@ -46,6 +46,7 @@ public class PlayerPlanetListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     // We are using the TeleportEvent instead of the ChangedWorldEvent to save the last player location properly
     private void onPlayerSwitchWorld(PlayerTeleportEvent event) {
+        System.out.println("TELEPORT EVENT " + event.getPlayer().getName() + " = " + event.getFrom().getWorld().getName() + " -> " + event.getTo().getWorld().getName());
         if (event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
 
         final Player player = event.getPlayer();
@@ -54,21 +55,24 @@ public class PlayerPlanetListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
         final World fromWorld = event.getFrom().getWorld();
-        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         // Player is leaving their planet
-        if (planetWorldManager.isPlanetWorld(planetId, fromWorld.getName())) {
-            final PlanetInstance fromPlanet = planetManager.get(planetId);
+        if (planetWorldManager.isPlanetWorld(fromWorld.getName())) {
+            final PlanetInstance fromPlanet = planetManager.getInstanceFromWorld(fromWorld.getName());
             if (fromPlanet != null)
                 new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationData.fromBukkitLocation(event.getFrom())).callEvent();
         }
 
         final World toWorld = event.getTo().getWorld();
+        System.out.println("TO WORLD: " + toWorld.getName());
+        System.out.println("TO IS PLANET WORLD: " + planetWorldManager.isPlanetWorld(toWorld.getName()));
 
         // Player is joining a planet
-        if (planetWorldManager.isPlanetWorld(planetId, toWorld.getName())) {
-            final PlanetInstance toPlanet = planetManager.get(planetId);
-            new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
+        if (planetWorldManager.isPlanetWorld(toWorld.getName())) {
+            final PlanetInstance toPlanet = planetManager.getInstanceFromWorld(toWorld.getName());
+            System.out.println("PLANET JOIN EVENT = " + player.getName());
+            if (toPlanet != null)
+                new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
         }
     }
 

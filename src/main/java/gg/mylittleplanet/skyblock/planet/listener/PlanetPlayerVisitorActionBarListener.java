@@ -10,7 +10,6 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
 import gg.mylittleplanet.skyblock.planet.pvp.PlanetPVPMode;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
-import gg.mylittleplanet.skyblock.planet.settings.event.PlanetSettingChangeEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.MLPToolkit;
@@ -19,11 +18,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-
-import java.util.Set;
-import java.util.UUID;
 
 @MLPListener
 public class PlanetPlayerVisitorActionBarListener implements Listener {
@@ -36,9 +31,9 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
         final MLPPlayer player = event.getPlayer();
         final PlanetInstance planetInstance = event.getPlanetInstance();
 
-        planetInstance.getPlayersInWorld().add(player.getPlayerId());
-
         final PlanetData planetData = planetInstance.getPlanetData();
+        System.out.println("ADD TO WORLD VISITORS " + player.getPlayerName() + " TO PLANET " + planetInstance.getPlanetId());
+        planetData.addPlayerToWorld(player.getPlayerId());
 
         // don't send action bar to planet members
         if (planetData.getMembersUUIDs(true).contains(player.getPlayerId()))
@@ -74,25 +69,27 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
         );
     }
 
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onSettingChange(PlanetSettingChangeEvent event) {
-        final PlanetInstance planetInstance = event.getPlanetInstance();
-        final PlanetData planetData = planetInstance.getPlanetData();
-        final PlanetSettingImpl settingImpl = event.getSettingImpl();
-        if (settingImpl != PlanetSettingImpl.PVP) return;
 
-        final var setting = planetData.getSettings().getSetting(settingImpl);
-        final PlanetPVPMode pvpMode = (PlanetPVPMode) setting.getValue();
-        if (pvpMode != PlanetPVPMode.EVERYONE) return;
-
-        // get non planet members on the planet world
-        final var world = planetInstance.getWorldInstance().getBukkitWorld();
-        final Set<UUID> memberUUIDs = planetData.getMembersUUIDs(true);
-        world.getPlayers().stream()
-                .filter(p -> !memberUUIDs.contains(p.getUniqueId()))
-                .forEach(p -> {
-                    p.sendMessage(ColorUtils.color(MLPMessages.PLANET_PVP_JUST_ENABLED.get()));
-                    sounds.get("planet-pvp-just-enabled").play(p);
-                });
-    }
+    // NO LONGER NEEDED BECAUSE NOW WE DON'T ALLOW TO CHANGE THE PVP MODE WITH VISITORS ON THE PLANET WORLD
+//    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+//    private void onSettingChange(PlanetSettingChangeEvent event) {
+//        final PlanetInstance planetInstance = event.getPlanetInstance();
+//        final PlanetData planetData = planetInstance.getPlanetData();
+//        final PlanetSettingImpl settingImpl = event.getSettingImpl();
+//        if (settingImpl != PlanetSettingImpl.PVP) return;
+//
+//        final var setting = planetData.getSettings().getSetting(settingImpl);
+//        final PlanetPVPMode pvpMode = (PlanetPVPMode) setting.getValue();
+//        if (pvpMode != PlanetPVPMode.EVERYONE) return;
+//
+//        // get non planet members on the planet world
+//        final var world = planetInstance.getWorldInstance().getBukkitWorld();
+//        final Set<UUID> memberUUIDs = planetData.getMembersUUIDs(true);
+//        world.getPlayers().stream()
+//                .filter(p -> !memberUUIDs.contains(p.getUniqueId()))
+//                .forEach(p -> {
+//                    p.sendMessage(ColorUtils.color(MLPMessages.PLANET_PVP_JUST_ENABLED.get()));
+//                    sounds.get("planet-pvp-just-enabled").play(p);
+//                });
+//    }
 }

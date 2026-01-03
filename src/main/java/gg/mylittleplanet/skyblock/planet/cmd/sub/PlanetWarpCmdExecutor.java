@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.pvp.PlanetPVPMode;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
@@ -42,7 +43,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
 
     @Override
-    public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         final String targetName = args.getUnchecked(0);
         assert targetName != null;
 
@@ -98,19 +99,24 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 "planet_warp_cmd",
                 sender,
                 planetId,
-                planet -> runWithCountdown(sender, () -> {
-                    if (handlePlayerWarp(sender, planet, targetName)) {
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
-                                planetId,
-                                sender.getUniqueId(),
-                                SERVER_ID
-                        ));
-                    }
-                }),
+                planet -> runWarpWithCountdown(
+                        sender,
+                        ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
+                        () -> {
+                            if (handlePlayerWarp(sender, planet, targetName)) {
+                                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
+                                        planetId,
+                                        sender.getUniqueId(),
+                                        SERVER_ID
+                                ));
+                            }
+                        }),
                 (server, remotePlanetData) ->
-                        runWithCountdown(sender, () ->
-                                handleRemoteWarp(mlpPlayer, targetName, server, remotePlanetData)
+                        runWarpWithCountdown(
+                                sender,
+                                ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
+                                () -> handleRemoteWarp(mlpPlayer, targetName, server, remotePlanetData)
                         ),
                 () -> {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
@@ -123,7 +129,14 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    private static void runWithCountdown(@NotNull Player player, @NotNull Runnable action) {
+    private static void runWarpWithCountdown(@NotNull Player player, @NotNull PlanetPVPMode pvpMode, @NotNull Runnable action) {
+        // warn about pvp mode
+        if (pvpMode == PlanetPVPMode.EVERYONE) {
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_WARP_PVP_WARNING.get()
+            ));
+            SOUNDS.get("planet-warp-pvp-warning").play(player);
+        }
         TELEPORT_MANAGER.teleportWithCountdown(player, new PlayerTeleportCountdownTask(
                 INSTANCE,
                 Set.of(player),

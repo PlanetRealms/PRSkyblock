@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.PostLoad;
+import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -86,6 +87,7 @@ public class PlanetData {
      If we need more granularity, we can update it on other actions too.
     */
     private long lastMemberActivityTimestamp;
+    private @Transient @NotNull HashSet<@NotNull UUID> playersInWorld = new HashSet<>();
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -107,6 +109,31 @@ public class PlanetData {
         this.playerOwnedBlocks = new HashSet<>();
         this.spawners = new HashSet<>();
         this.crops = new HashSet<>();
+    }
+
+    public void addPlayerToWorld(@NotNull UUID playerId) {
+        this.playersInWorld.add(playerId);
+        this.postRemoteChange();
+    }
+
+    public void removePlayerFromWorld(@NotNull UUID playerId) {
+        this.playersInWorld.remove(playerId);
+        this.postRemoteChange();
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull UUID> getPlayersInWorld() {
+        return Set.copyOf(this.playersInWorld);
+    }
+
+    /**
+     * Checks if there are any visitors (non-members) currently in the planet's world.
+     *
+     * @return true if there are visitors, false otherwise
+     */
+    public boolean hasVisitors() {
+        final Set<UUID> memberUUIDs = getMembersUUIDs(true);
+        return playersInWorld.stream().anyMatch(uuid -> !memberUUIDs.contains(uuid));
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

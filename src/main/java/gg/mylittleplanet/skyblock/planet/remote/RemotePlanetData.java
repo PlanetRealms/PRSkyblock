@@ -43,6 +43,7 @@ public final class RemotePlanetData {
     private final long purchasePointTimestamp;
     private final @NotNull PlanetSettings settings;
     private final long lastMemberActivityTimestamp;
+    private final @NotNull Set<@NotNull UUID> playersInWorld;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -75,7 +76,9 @@ public final class RemotePlanetData {
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
                 planetData.getSettings(),
-                planetData.getLastMemberActivityTimestamp()
+                planetData.getLastMemberActivityTimestamp(),
+                // already returns an unmodifiable copy
+                planetData.getPlayersInWorld()
         );
     }
 
@@ -87,5 +90,16 @@ public final class RemotePlanetData {
             return Set.copyOf(allMembers);
         }
         return Set.copyOf(members.keySet());
+    }
+
+    /**
+     * Checks if there are any visitors (non-members) currently in the planet's world.
+     *
+     * @return true if there are visitors, false otherwise
+     */
+    public boolean hasVisitors() {
+        final Set<UUID> memberUUIDs = this.getMembersUUIDs(true);
+        System.out.println("PLAYERS IN WORLD: " + playersInWorld);
+        return playersInWorld.stream().anyMatch(uuid -> !memberUUIDs.contains(uuid));
     }
 }

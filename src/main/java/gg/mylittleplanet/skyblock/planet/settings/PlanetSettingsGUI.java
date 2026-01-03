@@ -4,12 +4,14 @@ import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import gg.mylittleplanet.skyblock.planet.pvp.PlanetPVPMode;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
@@ -38,6 +40,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final MLPSounds sounds = INSTANCE.getSounds();
 
     @Getter
     private final UUID planetId;
@@ -98,6 +101,19 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                 final PlanetMemberSettingImpl memberPermission = settingImpl.getMemberPermission();
                 if (memberPermission != null && !PlanetMemberPermissionCheck.passPermissionCheck(clicker, planetData, memberPermission))
                     return;
+
+                // allow to change to PVP enabled only if there are no visitors on the planet
+                if (settingImpl == PlanetSettingImpl.PVP) {
+                    System.out.println("PVP setting change requested by " + clicker.getName());
+                    final PlanetPVPMode nextMode = (PlanetPVPMode) setting.getNextValue();
+                    System.out.println("NEXT MODE = " + nextMode);
+                    System.out.println("HAS VISITORS = " + planetData.hasVisitors());
+                    if (nextMode == PlanetPVPMode.EVERYONE && planetData.hasVisitors()) {
+                        clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS.get()));
+                        sounds.get("planet-setting-cannot-enable-pvp-with-visitors").play(clicker);
+                        return;
+                    }
+                }
 
                 // call event on local planet instance
                 if (planetManager.has(planetId)) {
