@@ -108,7 +108,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                            @NotNull Runnable fallbackAction
     ) {
         try {
-            System.out.println("RUN ACTION = " + actionId + " FOR PLANET ID = " + planetId);
             DEBUG_LOGGER.debug(
                     DebugSource.PLANET_ACTION,
                     "Running action '" + actionId + "' for planet ID: " + planetId

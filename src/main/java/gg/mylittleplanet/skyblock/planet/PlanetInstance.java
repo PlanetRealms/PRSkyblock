@@ -258,13 +258,10 @@ public class PlanetInstance {
      * @param teleportLoc the location to teleport the player to, can be null
      */
     public void joinPlayer(@NotNull Player player, @Nullable Location teleportLoc) {
-        System.out.println("TP LOC = " + teleportLoc);
-        System.out.println("HOME LOC = " + this.getPlanetData().getPlanetHomeLocation().toBukkitLocation());
         final var planetData = this.getPlanetData();
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
                 : planetData.getPlanetHomeLocation().toBukkitLocation();
-        System.out.println("JOIN PLAYER = " + tpLoc);
         player.teleportAsync(tpLoc);
         INSTANCE.getSounds().get("planet-home").play(player);
         planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());

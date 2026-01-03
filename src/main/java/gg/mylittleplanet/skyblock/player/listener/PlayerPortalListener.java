@@ -49,8 +49,6 @@ public class PlayerPortalListener implements Listener {
 
         if (!WorldManagerConfig.SPAWN_LOCATION.get().getWorld().equals(world)) return;
 
-        System.out.println("PORTAL ENTER EVENT");
-
         event.setCancelled(true);
         portalEnterCache.put(player.getUniqueId(), true);
 

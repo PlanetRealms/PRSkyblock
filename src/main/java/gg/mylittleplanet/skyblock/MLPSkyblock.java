@@ -134,6 +134,7 @@ import java.util.stream.Collectors;
 @Getter
 public final class MLPSkyblock extends JavaPlugin {
     public static MLPSkyblock INSTANCE;
+    // FIXME ADD COMMAND FOR THIS TO MODIFY ON THE RUN
     public static DebugLogger DEBUG_LOGGER;
 
     private final TaskScheduler taskScheduler = new TaskScheduler();
