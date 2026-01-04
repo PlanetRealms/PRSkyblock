@@ -24,10 +24,11 @@ public class RemotePlanetPlayerBankWithdrawListener implements PlanetEventSubscr
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final long amount = event.getAmount();
+        final String targetServer = event.getRemoteServer();
 
         // if the event it is not meant for this server, we just notify the members of the remote planet
-        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
+        if (!targetServer.equals(INSTANCE.getServerId())) {
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
             notifyMembersAboutPlanetBankWithdraw(
                     planetId,
                     planetData.getMembersUUIDs(true),

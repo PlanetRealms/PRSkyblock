@@ -24,9 +24,10 @@ public class RemotePlanetPlayerSetPlanetTagListener implements PlanetEventSubscr
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final String tag = event.getTag();
+        final String targetServer = event.getRemoteServer();
 
-        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
+        if (!targetServer.equals(INSTANCE.getServerId())) {
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
             notifyMembersAboutTagSet(
                     playerId,
                     planetId,
