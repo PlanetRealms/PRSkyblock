@@ -27,7 +27,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.Optional;
-import java.util.Set;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -131,7 +130,7 @@ public class PlanetSpawnerInteractListener implements Listener {
     }
 
     private Optional<PlanetSpawnerInstance> getSpawner(PlanetInstance planet, Block block) {
-        return Set.copyOf(planet.getActiveSpawners())
+        return planet.getActiveSpawners()
                 .stream()
                 .filter(planetSpawner -> planetSpawner.getLocation().getBlock().equals(block))
                 .findFirst();

@@ -130,11 +130,11 @@ public class PlanetSpawnerInstance {
 
     public void save() {
         this.planetSpawner.setTimeRemaining(this.timeRemaining);
-        this.planetInstance.getActiveSpawners().remove(this);
+        this.planetInstance.removeActiveSpawner(this);
     }
 
     public void remove() {
         this.save();
-        this.planetInstance.getPlanetData().getSpawners().remove(this.planetSpawner);
+        this.planetInstance.getPlanetData().removeSpawner(this.planetSpawner);
     }
 }

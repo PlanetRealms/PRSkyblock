@@ -15,7 +15,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 import java.util.Optional;
-import java.util.Set;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
@@ -29,7 +28,7 @@ public class PlanetCropsListener implements Listener {
 
         final PlanetInstance planetInstance = event.getPlanetInstance();
 
-        final Optional<PlanetCropInstance> optional = Set.copyOf(planetInstance.getActiveCrops())
+        final Optional<PlanetCropInstance> optional = planetInstance.getActiveCrops()
                 .stream()
                 .filter(planetCrop -> planetCrop.isPartOf(block))
                 .findFirst();

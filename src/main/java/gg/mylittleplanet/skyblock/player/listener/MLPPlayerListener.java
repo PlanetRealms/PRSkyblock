@@ -87,7 +87,7 @@ public class MLPPlayerListener implements Listener {
                     if (planetInstance != null)
                         // initial load of this planet, so we need to add the player here
                         // planet can also not be here if this is a lobby
-                        planetInstance.getOnlineMembers().add(playerId);
+                        planetInstance.addOnlineMember(playerId);
                 }
 
                 teleportManager.handleJoinLocation(mlpPlayer, event.isInitialJoin());

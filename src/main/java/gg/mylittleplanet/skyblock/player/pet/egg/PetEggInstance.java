@@ -109,12 +109,12 @@ public class PetEggInstance {
     }
 
     public void kill() {
-        planetInstance.getSpawnedPetEggs().remove(this);
+        planetInstance.removePetEggInstance(this);
         this.removeEntity();
     }
 
     public void delete() {
-        planetInstance.getPlanetData().getPetEggs().remove(petEgg);
+        planetInstance.getPlanetData().removePetEgg(petEgg);
         this.kill();
     }
 

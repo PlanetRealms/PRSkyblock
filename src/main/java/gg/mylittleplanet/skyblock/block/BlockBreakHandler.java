@@ -17,7 +17,6 @@ import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.crops.CropType;
-import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
@@ -100,18 +99,15 @@ public class BlockBreakHandler {
                     if (cropType == CropType.VERTICAL || cropType == CropType.BAMBOO) {
                         final @Nullable PlanetInstance planetInstance = PLANET_WORLD_MANAGER.getInstanceFromWorld(block.getWorld().getName());
                         if (planetInstance != null) {
-                            final @Nullable PlanetCropInstance cropInstance = planetInstance.getActiveCrops().stream()
+                            planetInstance.getActiveCrops().stream()
                                     .filter(crop -> crop.isPartOf(block))
                                     .findFirst()
-                                    .orElse(null);
-                            if (cropInstance != null) {
-                                cropInstance.onBreak(block).stream()
-                                        .filter(b -> !b.equals(block))
-                                        .forEach(b -> {
-                                            lootLoops.getAndIncrement();
-                                            b.setType(Material.AIR);
-                                        });
-                            }
+                                    .ifPresent(cropInstance -> cropInstance.onBreak(block).stream()
+                                            .filter(b -> !b.equals(block))
+                                            .forEach(b -> {
+                                                lootLoops.getAndIncrement();
+                                                b.setType(Material.AIR);
+                                            }));
                         }
                     }
                 }

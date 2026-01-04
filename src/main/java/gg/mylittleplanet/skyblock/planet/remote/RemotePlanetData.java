@@ -73,17 +73,15 @@ public final class RemotePlanetData {
                 planetData.getBankBalance(),
                 planetData.getUpgrades(),
                 planetData.getPoints(),
-                Set.copyOf(planetData.getBoosters()),
-                Map.copyOf(planetData.getSeasonalData()),
+                planetData.getBoosters(),
+                planetData.getSeasonalData(),
                 planetData.getPurchasedPointsToday(),
                 planetData.getPurchasePointTimestamp(),
                 planetData.getSettings(),
                 planetData.getLastMemberActivityTimestamp(),
-                // already returns an unmodifiable copy
                 planetData.getPlayersInWorld().stream()
                         .map(Entity::getUniqueId)
                         .collect(Collectors.toUnmodifiableSet()),
-                // already returns an unmodifiable copy
                 planetData.getBannedVisitors()
         );
     }

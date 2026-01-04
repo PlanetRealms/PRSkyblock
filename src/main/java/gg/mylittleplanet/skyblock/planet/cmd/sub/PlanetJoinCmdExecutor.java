@@ -244,7 +244,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
          the player data part will be handled on the server where the player executed the command
          and thus where he's currently online
         */
-        planetData.getMembers().put(invite.getRecipientId(), new PlanetMember());
+        planetData.addMember(invite.getRecipientId(), new PlanetMember());
         PLANET_DATA_MANAGER.saveValue(planetData);
 
         notifyEveryoneAboutInviteAccept(

@@ -441,7 +441,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            planetInstance.getOnlineMembers().add(planetId);
+            planetInstance.addOnlineMember(playerId);
         }
     }
 
@@ -480,7 +480,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            planetInstance.getOnlineMembers().remove(playerId);
+            planetInstance.removeOnlineMember(playerId);
             if (!planetInstance.isPlanetActive())
                 this.shutdownPlanet(planetInstance);
         }

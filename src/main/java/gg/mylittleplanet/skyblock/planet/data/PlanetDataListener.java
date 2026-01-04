@@ -32,7 +32,7 @@ public class PlanetDataListener implements Listener {
         // If the player has the metadata set, we do not save their location
         if (bukkitPlayer.hasMetadata("planet-saved-location-reset")) {
             bukkitPlayer.removeMetadata("planet-saved-location-reset", INSTANCE);
-            planetData.getSavedPlayerLocations().remove(playerId);
+            planetData.removeSavedPlayerLocation(playerId);
             return;
         }
 
@@ -45,7 +45,7 @@ public class PlanetDataListener implements Listener {
                 )
         );
         // Save the player's location when they leave the planet
-        planetData.getSavedPlayerLocations().put(
+        planetData.savePlayerLocation(
                 player.getPlayerId(),
                 event.getLastPlayerLocation()
         );

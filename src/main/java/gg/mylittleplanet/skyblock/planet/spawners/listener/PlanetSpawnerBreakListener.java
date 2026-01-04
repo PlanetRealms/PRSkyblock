@@ -15,7 +15,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.Optional;
-import java.util.Set;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -28,7 +27,7 @@ public class PlanetSpawnerBreakListener implements Listener {
 
         final PlanetInstance instance = event.getPlanetInstance();
 
-        final Optional<PlanetSpawnerInstance> optional = Set.copyOf(instance.getActiveSpawners())
+        final Optional<PlanetSpawnerInstance> optional = instance.getActiveSpawners()
                 .stream()
                 .filter(planetSpawner -> planetSpawner.getLocation().getBlock().equals(block))
                 .findFirst();
@@ -53,7 +52,7 @@ public class PlanetSpawnerBreakListener implements Listener {
         if (planetSpawner.getStack() == 1) {
             planetSpawnerInstance.remove();
             event.setDropItems(false);
-        }else{
+        } else {
             event.setCancelled(true);
             planetSpawner.setStack(planetSpawner.getStack() - 1);
         }

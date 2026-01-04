@@ -8,8 +8,6 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
-import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfo;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
 import gg.mylittleplanet.skyblock.season.remote.event.RemoteSeasonEndEvent;
@@ -52,6 +50,7 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
 
     /**
      * Ends the current season.
+     *
      * @return Whether season end was successful.
      */
     public boolean endCurrentSeason() {
@@ -83,11 +82,7 @@ public class GlobalSeasonManager extends MongoDataMapManager<Integer, GlobalSeas
         final long ticks = 15 * 20; // 15 seconds
         this.taskScheduler.schedule(Tasks.laterAsync(INSTANCE, ticks, ctx -> { // wait so servers have time to save their data
             for (PlanetData data : this.planetDataManager.getAllPlanets()) {
-                final PlanetPoints planetPoints = data.getPoints();
-
-                data.getSeasonalData().put(currentSeason, new SeasonalPlanetData(planetPoints));
-                data.setPoints(new PlanetPoints());
-
+                data.setNewSeason(currentSeason);
                 this.planetDataManager.saveValue(data);
             }
 
