@@ -62,10 +62,10 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                                 visitorName,
                                 planet.getPlanetData().getBannedVisitors()
                         )) return;
-
-                        planet.getPlanetData().getBannedVisitors().add(visitorId);
+                        planet.banVisitor(visitorId);
 
                         final Player visitorPlayer = Bukkit.getPlayer(visitorId);
+                        // FIXME need to notify the visitor even remotely
                         if (visitorPlayer != null)
                             planet.kickVisitor(visitorPlayer);
 

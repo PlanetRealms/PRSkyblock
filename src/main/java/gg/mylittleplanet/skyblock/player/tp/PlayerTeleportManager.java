@@ -211,33 +211,71 @@ public class PlayerTeleportManager {
     }
 
     /**
+     * Handles the warp attempt of a visitor to a planet, checking for public warp settings
+     * and visitor's ban status. Already sends appropriate messages and plays sounds based on the outcome.
+     *
+     * @param visitor          The player attempting to warp.
+     * @param remotePlanetData The remote planet data containing settings and ban list.
+     * @return True if the warp checks failed (i.e., the visitor cannot warp), false if the visitor is allowed to warp.
+     * @implNote Does not actually teleport the player anywhere, it just performs the checks to allow or deny the warp,
+     * sending messages and playing sounds as needed and returning the result.
+     */
+    public boolean handleFailedPlanetWarpChecks(
+            @NotNull Player visitor,
+            @NotNull RemotePlanetData remotePlanetData
+    ) {
+        final boolean isMember = remotePlanetData.getMembersUUIDs(true).contains(visitor.getUniqueId());
+        // members can always warp
+        if (isMember) return true;
+
+        final String ownerName = playerManager.getPlayerNameByIdSafe(remotePlanetData.getPlanetId());
+        final boolean publicWarp = Boolean.TRUE.equals(remotePlanetData.getSettings()
+                .getSetting(PlanetSettingImpl.PUBLIC_WARP)
+                .getValue());
+        if (!publicWarp) {
+            visitor.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
+                    Placeholder.parsed("planet_owner", ownerName)
+            ));
+
+            sounds.get("planet-warp-not-public").play(visitor);
+            return true;
+        }
+
+        final boolean visitorNotBanned = !remotePlanetData.getBannedVisitors().contains(visitor.getUniqueId());
+        if (!visitorNotBanned) {
+            visitor.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_WARP_VISITOR_BANNED.get(),
+                    Placeholder.parsed("planet_owner", ownerName)
+            ));
+            sounds.get("planet-warp-visitor-banned").play(visitor);
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Teleports a player to a specified location safely, ensuring that if the location
      * is on a planet world, the planet is loaded and the player has permission to warp there.
      *
      * @param player       The player to teleport.
      * @param locationData The target location data to teleport to.
+     * @param bypassPlanetWarpChecks If true, skips the planet warp access checks.
      * @return A CompletableFuture that resolves to true if the teleportation was successful,
      * or false if it failed for any reason (e.g., planet couldn't be loaded, no permission).
      * @implNote Exceptions on the CompletableFuture are already handled here, so no need to run .exceptionally again.
      */
-    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafelyAsync(@NotNull Player player, @NotNull LocationData locationData) {
+    public @NotNull CompletableFuture<@NotNull Boolean> teleportSafelyAsync(@NotNull Player player,
+                                                                            @NotNull LocationData locationData,
+                                                                            boolean bypassPlanetWarpChecks) {
         final String worldName = locationData.worldName();
         // this need to make sure that either the planet is loaded (locally or remotely)
         // or needs to preload the planet here
         if (planetWorldManager.isPlanetWorld(worldName)) {
             final UUID planetId = planetWorldManager.getPlanetOwnerId(worldName);
             final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
-            if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())
-                    && !remotePlanetData.getMembersUUIDs(true).contains(player.getUniqueId())
-            ) {
-                player.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
-                        Placeholder.parsed("player", playerManager.getPlayerNameByIdSafe(planetId))
-                ));
-                sounds.get("planet-warp-not-public").play(player);
+            if (!bypassPlanetWarpChecks && this.handleFailedPlanetWarpChecks(player, remotePlanetData))
                 return CompletableFuture.completedFuture(false);
-            }
-
 
             return CompletableFuture.supplyAsync(() -> {
                 final AtomicBoolean teleported = new AtomicBoolean(false);

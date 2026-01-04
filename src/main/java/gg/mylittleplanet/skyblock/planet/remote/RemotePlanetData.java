@@ -83,7 +83,8 @@ public final class RemotePlanetData {
                 planetData.getPlayersInWorld().stream()
                         .map(Entity::getUniqueId)
                         .collect(Collectors.toUnmodifiableSet()),
-                Set.copyOf(planetData.getBannedVisitors())
+                // already returns an unmodifiable copy
+                planetData.getBannedVisitors()
         );
     }
 

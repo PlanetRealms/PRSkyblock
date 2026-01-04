@@ -94,6 +94,7 @@ planet-player-not-banned-visitor: "<red><player> is not banned from visiting you
 planet-player-already-banned-visitor: "<red><player> is already banned from visiting your planet!"
 planet-visitor-banned: "<green>You have successfully banned <player> from visiting your planet! They can no longer access your planet."
 planet-visitor-banned-notify-members: "<green>Planet visitor <banned_player> has been banned from the planet by <player>!"
+planet-warp-visitor-banned: "<red>You are banned from visiting <planet_owner>'s planet! You can no longer access their planet."
 planet-visitor-kick: "<green>You have been kicked from <planet_owner>'s planet!"
 planet-visitor-kicked: "<green>Planet visitor <player> has been kicked from the planet!"
 planet-visitor-kicked-notify-members: "<green>Planet visitor <kicked_player> has been kicked from the planet by <player>!"

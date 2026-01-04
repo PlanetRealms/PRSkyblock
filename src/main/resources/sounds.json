@@ -279,6 +279,11 @@
     "volume": 0.8,
     "pitch": 1.0
   },
+  "planet-warp-visitor-banned": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-visitor-kick": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,

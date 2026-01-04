@@ -60,7 +60,7 @@ public class BackCommand extends UsageCommandTree {
                             return;
                         }
 
-                        teleportManager.teleportSafelyAsync(sender, player.getLastDeathData().deathLocation())
+                        teleportManager.teleportSafelyAsync(sender, player.getLastDeathData().deathLocation(), false)
                                 .thenAccept(result -> {
                                     if (!result) return;
 

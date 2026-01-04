@@ -128,6 +128,21 @@ public class PlanetData {
         return Set.copyOf(this.playersInWorld);
     }
 
+    public void banVisitor(@NotNull UUID visitorId) {
+        this.bannedVisitors.add(visitorId);
+        this.postRemoteChange();
+    }
+
+    public void unbanVisitor(@NotNull UUID visitorId) {
+        this.bannedVisitors.remove(visitorId);
+        this.postRemoteChange();
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull UUID> getBannedVisitors() {
+        return Set.copyOf(this.bannedVisitors);
+    }
+
     /**
      * Gets the set of visitors currently in the planet's world.
      * Visitors are defined as players who are in the world but are not members of the planet.

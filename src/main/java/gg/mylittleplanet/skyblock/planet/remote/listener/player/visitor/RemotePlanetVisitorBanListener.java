@@ -48,6 +48,7 @@ public class RemotePlanetVisitorBanListener implements PlanetEventSubscriber<Rem
                 );
                 return;
             }
+            // FIXME need to notify the visitor even remotely
             planetInstance.banVisitor(visitorId);
             notifyMembersAboutVisitorBan(
                     planetInstance.getPlanetData().getMembersUUIDs(true),

@@ -441,11 +441,10 @@ public class PlanetInstance {
 
     public void banVisitor(@NotNull UUID visitorId) {
         final PlanetData planetData = this.getPlanetData();
-        planetData.getBannedVisitors().add(visitorId);
+        planetData.banVisitor(visitorId);
         planetData.postRemoteChange();
-
-        final Player visitorPlayer = Bukkit.getPlayer(visitorId);
         // FIXME add msg and to the visitor that they have been banned
         //      also add a deferred msg if offline
+        //      and needs to work remotely as well
     }
 }

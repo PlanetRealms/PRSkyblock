@@ -71,16 +71,8 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
         }));
     }
 
-    private static void handleRemoteWarp(@NotNull MLPPlayer mlpPlayer, @NotNull String targetName, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
+    private static void handleRemoteWarp(@NotNull MLPPlayer mlpPlayer, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
         final Player sender = mlpPlayer.getOnlinePlayer();
-        if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())) {
-            sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
-                    Placeholder.parsed("player", targetName)
-            ));
-            SOUNDS.get("planet-warp-not-public").play(sender);
-            return;
-        }
 
         REMOTE_PLANET_MANAGER.warpToRemotePlanet(mlpPlayer, targetServer, remotePlanetData.getPlanetId());
         notifyMembersAboutWarpUse(
@@ -99,25 +91,39 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 "planet_warp_cmd",
                 sender,
                 planetId,
-                planet -> runWarpWithCountdown(
-                        sender,
-                        ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                        () -> {
-                            if (handlePlayerWarp(sender, planet, targetName)) {
-                                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
-                                        planetId,
-                                        sender.getUniqueId(),
-                                        SERVER_ID
-                                ));
-                            }
-                        }),
-                (server, remotePlanetData) ->
-                        runWarpWithCountdown(
-                                sender,
-                                ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                                () -> handleRemoteWarp(mlpPlayer, targetName, server, remotePlanetData)
-                        ),
+                planet -> {
+                    // planet home is not public
+                    if (TELEPORT_MANAGER.handleFailedPlanetWarpChecks(
+                            sender,
+                            RemotePlanetData.of(planet.getPlanetData())
+                    )) return;
+
+                    runWarpWithCountdown(
+                            sender,
+                            ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
+                            () -> {
+                                if (handlePlayerWarp(sender, planet, targetName)) {
+                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                    remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
+                                            planetId,
+                                            sender.getUniqueId(),
+                                            SERVER_ID
+                                    ));
+                                }
+                            });
+                },
+                (server, remotePlanetData) -> {
+                    if (TELEPORT_MANAGER.handleFailedPlanetWarpChecks(
+                            sender,
+                            remotePlanetData
+                    )) return;
+
+                    runWarpWithCountdown(
+                            sender,
+                            ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
+                            () -> handleRemoteWarp(mlpPlayer, server, remotePlanetData)
+                    );
+                },
                 () -> {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
                     sender.sendMessage(ColorUtils.color(
@@ -185,17 +191,6 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
             @NotNull String targetName
     ) {
         final PlanetData planetData = planet.getPlanetData();
-
-        // planet home is not public
-        if (!Boolean.TRUE.equals(planetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue())) {
-            bukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_WARP_NOT_PUBLIC.get(),
-                    Placeholder.parsed("planet_owner", targetName)
-            ));
-
-            SOUNDS.get("planet-warp-not-public").play(bukkitPlayer);
-            return false;
-        }
 
         planet.warpPlayer(bukkitPlayer);
         bukkitPlayer.sendMessage(ColorUtils.color(
