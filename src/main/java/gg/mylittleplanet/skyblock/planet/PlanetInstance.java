@@ -63,11 +63,17 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME needs better javadocs and also explain why lombok setters are not used
-//  and copies of collections and maps are required to be returned each time!
-
 /**
- * Represents a running instance of a planet.
+ * Manages a loaded, active planet world instance, handling runtime entities like crops, spawners,
+ * ore generators, and pet eggs during player visits.
+ *
+ * <p>This is <em>not</em> persisted; it wraps {@link PlanetData} and activates/deactivates features
+ * on load/shutdown. No remote synchronization needed—all state syncs via {@link PlanetData} updates.</p>
+ *
+ * <p><strong>Local Only:</strong> All fields use direct access or Lombok getters (no manual setters/remote events),
+ * as this class exists only on the hosting server. Collections return unmodifiable views for safety.</p>
+ *
+ * @see PlanetData
  */
 public class PlanetInstance {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();

@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -77,7 +78,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
 
                     this.sounds.get("auction-house-click").play(player);
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
-                    final List<AuctionHouseItem> expiredItems = this.player.getExpiredAuctionItems();
+                    final Set<AuctionHouseItem> expiredItems = this.player.getExpiredAuctionItems();
                     if (expiredItems.isEmpty()) {
                         player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_NO_ITEMS_TO_CLAIM.get()));
                         return;

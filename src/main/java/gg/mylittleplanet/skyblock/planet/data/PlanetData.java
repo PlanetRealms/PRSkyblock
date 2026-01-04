@@ -8,6 +8,7 @@ import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.bin.BinnedItem;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinConfig;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
@@ -45,11 +46,24 @@ import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME needs better javadocs and also explain why lombok setters are not used
-//  and copies of collections and maps are required to be returned each time!
 /**
- * Represents the modifiable data of a planet.
- * This class is what's stored in the database for each planet when it's not in use.
+ * Represents the core modifiable data for a planet system.
+ * This class stores persistent planet state in the database, including members, resources, upgrades,
+ * and settings. It serves as the primary data holder.
+ *
+ * <p><strong>Remote Synchronization:</strong> Fields exposed via {@link RemotePlanetData} need to be immutable
+ * in getters (returning unmodifiable copies via {@code Map.copyOf()} or {@code Set.copyOf()}) to prevent
+ * external modifications. Setter methods (manual, no Lombok) trigger {@link #postRemoteChange()} to broadcast
+ * updates via {@link RemotePlanetDataUpdateEvent} across servers.</p>
+ *
+ * <p><strong>Local Modifications:</strong> Fields not part of remote data (e.g., pet eggs, ore generators)
+ * can be accessed directly using Lombok setters, as they are local to the server hosting the planet instance.</p>
+ *
+ * <p><strong>Thread Safety:</strong> Some collections might use locks to ensure thread-safe access. Always read
+ * the implementation details of each method.</p>
+ *
+ * @see RemotePlanetData
+ * @see PlanetInstance
  */
 @SuppressWarnings("FieldMayBeFinal")
 @Entity(value = "planets", useDiscriminator = false)
@@ -103,7 +117,8 @@ public class PlanetData {
     */
     @Getter
     private long lastMemberActivityTimestamp;
-    private final @Transient @NotNull HashSet<@NotNull Player> playersInWorld = new HashSet<>();
+    private final @Transient
+    @NotNull HashSet<@NotNull Player> playersInWorld = new HashSet<>();
     private @NotNull HashSet<@NotNull UUID> bannedVisitors = new HashSet<>();
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
