@@ -105,14 +105,11 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                 final var click = event.getClick();
                 // allow to change to PVP enabled only if there are no visitors on the planet
                 if (settingImpl == PlanetSettingImpl.PVP) {
-                    System.out.println("PVP setting change requested by " + clicker.getName());
                     final PlanetPVPMode upcomingMode = (PlanetPVPMode) (click.isRightClick()
                             ? setting.getNextValue()
                             : setting.getPreviousValue()
                     );
-                    System.out.println("UPCOMING MODE = " + upcomingMode);
-                    System.out.println("HAS VISITORS = " + planetData.hasVisitors());
-                    if (upcomingMode == PlanetPVPMode.EVERYONE && planetData.hasVisitors()) {
+                    if (upcomingMode == PlanetPVPMode.EVERYONE && !planetData.getVisitorsUUIDs().isEmpty()) {
                         clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS.get()));
                         sounds.get("planet-setting-cannot-enable-pvp-with-visitors").play(clicker);
                         return;

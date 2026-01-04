@@ -20,7 +20,7 @@ public class RemotePlanetPlayerSetHomeListener implements PlanetEventSubscriber<
     @Override
     public void onEventInternal(@NotNull RemotePlanetPlayerSetHomeEvent event) {
         final UUID playerId = event.getPlayerId();
-        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), event.getPlanetId());
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), event.getPlanetId());
 
         final Set<UUID> members = remotePlanetData.getMembersUUIDs(true);
         notifyMembersAboutHomeSet(members, playerId, event.getHomeLocation(), false);

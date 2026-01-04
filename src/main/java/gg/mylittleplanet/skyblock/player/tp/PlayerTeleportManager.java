@@ -20,15 +20,16 @@ import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
-import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerTeleportManager {
     private final PlanetWorldManager planetWorldManager;
@@ -53,6 +54,21 @@ public class PlayerTeleportManager {
     }
 
     /**
+     * Teleports a player away from a planet world to the server spawn if they are currently
+     * located in a world associated with the specified planet ID.
+     *
+     * @param targetId The UUID of the player to teleport.
+     * @param planetId The UUID of the planet to check against.
+     */
+    public void teleportPlayerAwayFromPlanet(@NotNull UUID targetId, @NotNull UUID planetId) {
+        final @Nullable Player player = Bukkit.getPlayer(targetId);
+        if (player == null) return;
+
+        if (planetWorldManager.isPlanetWorld(planetId, player.getWorld().getName()))
+            this.teleportToServerSpawn(player, RemoteServerType.LOBBY);
+    }
+
+    /**
      * Teleports the player to the spawn location of the specified server type.
      * If the current server is the same as the target server type, it teleports the player
      * to the local spawn location.
@@ -72,7 +88,19 @@ public class PlayerTeleportManager {
             return;
         }
 
-        if (INSTANCE.getServerType() == serverType) {
+        if (serverType.isHostMode()) {
+            ErrorLog.unexpectedError(
+                    DebugSource.PLAYER_TP,
+                    sender,
+                    "Attempted to teleport player " + sender.getUniqueId() + " to HOST server spawn. " +
+                            "This is not allowed since PLANETS servers don't have a spawn and players should instead be moved" +
+                            "to the LOBBY server."
+            );
+            this.teleportToServerSpawn(sender, RemoteServerType.LOBBY);
+            return;
+        }
+
+        if (this.serverType == serverType) {
             sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
             return;
         }
@@ -118,7 +146,7 @@ public class PlayerTeleportManager {
             teleportData.handleTeleport(mlpPlayer);
             mlpPlayer.setRemoteTeleportData(null);
             // it's an initial join to a planet server, meaning we should move him to his last location
-        } else if (initialJoin && INSTANCE.getServerType() == RemoteServerType.PLANETS) {
+        } else if (initialJoin && serverType == RemoteServerType.PLANETS) {
             final LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
             if (lastLoc != null) {
                 final var worldName = lastLoc.worldName();
@@ -129,7 +157,7 @@ public class PlayerTeleportManager {
                     final UUID planetId = planetWorldManager.getPlanetOwnerId(worldName);
                     if (planetId == null) {
                         // should be impossible
-                        this.teleportToServerSpawn(player, serverType);
+                        this.teleportToServerSpawn(player, RemoteServerType.LOBBY);
                         return;
                     }
 
@@ -139,7 +167,7 @@ public class PlayerTeleportManager {
                                 "Planet the player (" + player.getUniqueId() + ") was supposted to be teleported to on his first join is loaded on a different server." +
                                         " This means there is a flaw within the proxy backend server binding system."
                         );
-                        this.teleportToServerSpawn(player, serverType);
+                        this.teleportToServerSpawn(player, RemoteServerType.LOBBY);
                         return;
                     }
                     // the planet should be loaded, and it's not loaded anywhere else
@@ -153,7 +181,7 @@ public class PlayerTeleportManager {
                                             DebugSource.PLANET_INSTANCE,
                                             "Failed to resolve local planet instance when initially joining planet server for player " + player.getUniqueId() + "(1)"
                                     );
-                                    this.teleportToServerSpawn(player, serverType);
+                                    this.teleportToServerSpawn(player, RemoteServerType.LOBBY);
                                 }
                             })
                             .exceptionally(ex -> {
@@ -169,7 +197,8 @@ public class PlayerTeleportManager {
             }
         }
 
-        this.teleportToServerSpawn(player, serverType);
+        if (!serverType.isHostMode())
+            this.teleportToServerSpawn(player, serverType);
     }
 
     public void teleportWithCountdown(@NotNull Player player, @NotNull PlayerTeleportCountdownTask tpTask) {
@@ -188,7 +217,7 @@ public class PlayerTeleportManager {
      * @param player       The player to teleport.
      * @param locationData The target location data to teleport to.
      * @return A CompletableFuture that resolves to true if the teleportation was successful,
-     *         or false if it failed for any reason (e.g., planet couldn't be loaded, no permission).
+     * or false if it failed for any reason (e.g., planet couldn't be loaded, no permission).
      * @implNote Exceptions on the CompletableFuture are already handled here, so no need to run .exceptionally again.
      */
     public @NotNull CompletableFuture<@NotNull Boolean> teleportSafelyAsync(@NotNull Player player, @NotNull LocationData locationData) {

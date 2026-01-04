@@ -44,7 +44,7 @@ public class RemotePlanetPlayerInviteRemoveListener implements PlanetEventSubscr
             final String inviteRecipientName = playerManager.getPlayerNameByIdSafe(inviteRecipientId);
             final UUID inviteSenderId = invite.getSenderId();
 
-            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
 
             notifyMembersAboutInviteRemove(
                     remotePlanetData.getMembersUUIDs(true),

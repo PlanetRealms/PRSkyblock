@@ -13,7 +13,7 @@ public class RemotePlanetShutdownListener implements PlanetEventSubscriber<Remot
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetShutdownEvent event) {
-        final String instanceId = event.getInstanceId();
+        final String instanceId = event.getOriginServerId();
 
         // update our local cache of remote planets
         remotePlanetManager.removeByPlanetId(instanceId, event.getPlanetData().getPlanetId());

@@ -25,7 +25,7 @@ public class RemotePlanetPlayerRemovePlanetTagListener implements PlanetEventSub
         final UUID planetId = event.getPlanetId();
 
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
             notifyMembersAboutTagRemove(
                     playerId,
                     planetId,

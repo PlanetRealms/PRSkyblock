@@ -27,7 +27,7 @@ public class RemotePlanetPlayerBankDepositListener implements PlanetEventSubscri
 
         // if the event it is not meant for this server, we just notify the members of the remote planet
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
             notifyMembersAboutPlanetBankDeposit(
                     planetId,
                     planetData.getMembersUUIDs(true),

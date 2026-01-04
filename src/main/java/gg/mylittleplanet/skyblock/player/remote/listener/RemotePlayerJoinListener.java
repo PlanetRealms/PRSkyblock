@@ -30,7 +30,7 @@ public class RemotePlayerJoinListener implements EventSubscriber<RemotePlayerJoi
         final RemotePlayerData playerData = event.getRemotePlayerData();
 
         this.playerManager.updateCachedDatabasePlayerName(playerId, playerName, event.getOldPlayerName());
-        this.playerManager.addOnlinePlayer(event.getInstanceId(), playerData);
+        this.playerManager.addOnlinePlayer(event.getOriginServerId(), playerData);
         // remove from local cache if it exists
         // could be for example because we needed to load the data for the player here for some reason,
         // and he was offline but from now on we can use the remote player data

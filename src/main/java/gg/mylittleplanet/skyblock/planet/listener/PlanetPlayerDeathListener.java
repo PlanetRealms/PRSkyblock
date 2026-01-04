@@ -31,8 +31,6 @@ public class PlanetPlayerDeathListener implements Listener {
         final var planetInstance = planetManager.getInstanceFromWorld(worldName);
         if (planetInstance == null) return;
 
-       // planetInstance.getPlanetData().getSavedPlayerLocations().remove(playerId);
         new PlayerPlanetDeathEvent(planetInstance, mlpPlayer).callEvent();
-        System.out.println("REMOVED SAVED LOCATION FOR PLAYER " + player.getName() + " ON PLANET " + planetInstance.getPlanetData().getPlanetId());
     }
 }

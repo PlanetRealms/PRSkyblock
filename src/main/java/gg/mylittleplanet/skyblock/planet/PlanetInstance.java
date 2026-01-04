@@ -11,6 +11,9 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
@@ -28,17 +31,18 @@ import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
 import lombok.Getter;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -64,6 +68,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 public class PlanetInstance {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
+
     private final long initTime = System.currentTimeMillis();
     private final @NotNull SlimeWorldInstance worldInstance;
     // is not the instance here because the instance can be invalided from the cache,
@@ -181,9 +188,6 @@ public class PlanetInstance {
      */
     // FIXME do we need this? Why not run everything in the normal planet shutdown method above?
     public void serverShutdown() {
-        this.worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                player.teleport(WorldManagerConfig.SPAWN_LOCATION.get())
-        );
         this.planetScheduler.cancelAllTasks();
 
         Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
@@ -262,7 +266,7 @@ public class PlanetInstance {
                 ? teleportLoc
                 : planetData.getPlanetHomeLocation().toBukkitLocation();
         player.teleportAsync(tpLoc);
-        INSTANCE.getSounds().get("planet-home").play(player);
+        SOUNDS.get("planet-home").play(player);
         planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
     }
 
@@ -424,5 +428,14 @@ public class PlanetInstance {
     // FIXME planet shuts down when only player online dies and is moved to spawn
     public boolean isPlanetActive() {
         return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
+    }
+
+    public void kickVisitor(@NotNull Player visitor) {
+        visitor.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_VISITOR_KICK.get(),
+                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId))
+        ));
+        SOUNDS.get("planet-visitor-kick").play(visitor);
+        TELEPORT_MANAGER.teleportToServerSpawn(visitor, RemoteServerType.LOBBY);
     }
 }

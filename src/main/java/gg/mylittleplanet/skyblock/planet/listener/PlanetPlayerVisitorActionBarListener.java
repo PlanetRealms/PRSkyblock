@@ -24,16 +24,17 @@ import org.bukkit.event.Listener;
 public class PlanetPlayerVisitorActionBarListener implements Listener {
     private final ActionBarManager actionBarManager = MLPToolkit.INSTANCE.getActionBarManager();
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
-    private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     @EventHandler(ignoreCancelled = true)
     private void onPlayerPlanetJoin(PlayerPlanetJoinEvent event) {
         final MLPPlayer player = event.getPlayer();
+        final var bukkitPlayer = player.getOnlinePlayer();
+        if (bukkitPlayer == null) return;
+
         final PlanetInstance planetInstance = event.getPlanetInstance();
 
         final PlanetData planetData = planetInstance.getPlanetData();
-        System.out.println("ADD TO WORLD VISITORS " + player.getPlayerName() + " TO PLANET " + planetInstance.getPlanetId());
-        planetData.addPlayerToWorld(player.getPlayerId());
+        planetData.addPlayerToWorld(bukkitPlayer);
 
         // don't send action bar to planet members
         if (planetData.getMembersUUIDs(true).contains(player.getPlayerId()))

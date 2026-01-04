@@ -30,7 +30,9 @@ public class RemotePlanetPlayerInviteAcceptListener implements PlanetEventSubscr
 
         // if this server doesn't have the planet loaded, just notify the members of the planet on this server
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            // FIXME shouldn't these things be using event.getRemoteServer() instead of event.getInstanceId()?
+            //      AND I SEE THIS ISSUE ON A LOT OF LISTENERS. NOT 100% sure if I AM RIGHT ON THIS THOUGH?
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
             final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
 
             notifyMembersAboutInviteAccept(

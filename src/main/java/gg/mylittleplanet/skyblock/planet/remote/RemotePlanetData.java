@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -78,7 +79,9 @@ public final class RemotePlanetData {
                 planetData.getSettings(),
                 planetData.getLastMemberActivityTimestamp(),
                 // already returns an unmodifiable copy
-                planetData.getPlayersInWorld()
+                planetData.getPlayersInWorld().stream()
+                        .map(Entity::getUniqueId)
+                        .collect(Collectors.toUnmodifiableSet())
         );
     }
 
@@ -93,13 +96,14 @@ public final class RemotePlanetData {
     }
 
     /**
-     * Checks if there are any visitors (non-members) currently in the planet's world.
+     * Retrieves the UUIDs of all visitors (non-members) currently in the planet's world.
      *
-     * @return true if there are visitors, false otherwise
+     * @return an unmodifiable set of visitor UUIDs
      */
-    public boolean hasVisitors() {
+    public @NotNull Set<@NotNull UUID> getVisitorsUUIDs() {
         final Set<UUID> memberUUIDs = this.getMembersUUIDs(true);
-        System.out.println("PLAYERS IN WORLD: " + playersInWorld);
-        return playersInWorld.stream().anyMatch(uuid -> !memberUUIDs.contains(uuid));
+        return playersInWorld.stream()
+                .filter(uuid -> !memberUUIDs.contains(uuid))
+                .collect(Collectors.toUnmodifiableSet());
     }
 }

@@ -25,7 +25,7 @@ public class RemotePlanetPlayerStealPlanetTagListener implements PlanetEventSubs
         final UUID otherPlanetId = event.getOtherPlanetId();
 
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
             notifyMembersAboutTagSteal(
                     planetId,
                     planetData.getMembersUUIDs(true),

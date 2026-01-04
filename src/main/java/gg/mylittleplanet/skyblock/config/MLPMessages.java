@@ -98,7 +98,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_LEAVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-leave-notify-members");
     public static final ConfigProperty<String> PLANET_LEAVE_OWNER = new ConfigProperty<>("planet-leave-owner");
     public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>("planet-player-not-member");
+    public static final ConfigProperty<String> PLANET_PLAYER_NOT_VISITOR = new ConfigProperty<>("planet-player-not-visitor");
 
+    public static final ConfigProperty<String> PLANET_VISITOR_KICK = new ConfigProperty<>("planet-visitor-kick");
+    public static final ConfigProperty<String> PLANET_VISITOR_KICKED = new ConfigProperty<>("planet-visitor-kicked");
+    public static final ConfigProperty<String> PLANET_VISITOR_KICKED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-kicked-notify-members");
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>("planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>("planet-kick-success");
     public static final ConfigProperty<String> PLANET_KICK_YOURSELF = new ConfigProperty<>("planet-kick-yourself");

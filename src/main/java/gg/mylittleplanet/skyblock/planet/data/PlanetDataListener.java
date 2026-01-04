@@ -23,11 +23,11 @@ public class PlanetDataListener implements Listener {
         final var playerId = player.getPlayerId();
 
         final PlanetData planetData = planet.getPlanetData();
-        planetData.removePlayerFromWorld(playerId);
 
         final Player bukkitPlayer = player.getOnlinePlayer();
         if (bukkitPlayer == null) return;
 
+        planetData.removePlayerFromWorld(bukkitPlayer);
 
         // If the player has the metadata set, we do not save their location
         if (bukkitPlayer.hasMetadata("planet-saved-location-reset")) {

@@ -3,16 +3,14 @@ package gg.mylittleplanet.skyblock.planet.cmd;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetMemberArgument;
-import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetReceivedInviteArgument;
-import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetSentInviteArgument;
-import gg.mylittleplanet.skyblock.planet.cmd.arg.PlanetTemplateArgument;
+import gg.mylittleplanet.skyblock.planet.cmd.arg.*;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.*;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankDepositCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankWithdrawCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagRemoveCmdExecutor;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
@@ -118,6 +116,26 @@ public class PlanetCommand extends UsageCommandTree {
                 )
                 .then(new LiteralArgument("chat")
                         .executesPlayer(new PlanetChatCmdExecutor())
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("visitor"),
+                        new LiteralArgument("kick"),
+                        new PlanetVisitorArgument()
+                                .executesPlayer(new PlanetVisitorKickCmdExecutor())
                 );
+        // FIXME finish
+//                .thenNestedWithUsage(
+//                        new LiteralArgument("visitor"),
+//                        new LiteralArgument("ban"),
+//                        new KnownPlayerNameArgument("player", true)
+//                                .executesPlayer(new PlanetVisitorBanCmdExecutor())
+//                )
+//                .thenNestedWithUsage(
+//                        new LiteralArgument("visitor"),
+//                        new LiteralArgument("unban"),
+//                        // FIXME custom arg
+//                        new KnownPlayerNameArgument("player", true)
+//                                .executesPlayer(new PlanetVisitorUnbanCmdExecutor())
+//                );
     }
 }

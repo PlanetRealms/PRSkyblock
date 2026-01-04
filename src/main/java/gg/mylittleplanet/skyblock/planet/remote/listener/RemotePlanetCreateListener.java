@@ -36,7 +36,7 @@ public class RemotePlanetCreateListener implements PlanetEventSubscriber<RemoteP
             leaderboard.addEntry(PlanetLeaderboardEntry.forPlanetPoints(data, skillType));
         }
 
-        this.remotePlanetManager.add(event.getInstanceId(), data);
+        this.remotePlanetManager.add(event.getOriginServerId(), data);
         this.forwardPlanetCreateManager.onRemotePlanetCreate(data);
     }
 }

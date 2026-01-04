@@ -42,7 +42,8 @@ public enum DebugSource implements gg.mylittleplanet.commons.logger.DebugSource 
     MENU("menu"),
     ITEM_WORTH("item_worth"),
     UNKNOWN("unknown"),
-    REFLECTION("reflection");
+    REFLECTION("reflection"),
+    PLANET_VISITORS("planet_visitors");
 
     private final @NotNull String id;
 }

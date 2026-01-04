@@ -58,7 +58,7 @@ public class RemotePlayerDataModifyListener implements EventSubscriber<RemotePla
             }
         }
 
-        this.playerManager.addOnlinePlayer(event.getInstanceId(), data);
+        this.playerManager.addOnlinePlayer(event.getOriginServerId(), data);
         this.playerManager.setPlayerPlanetId(playerId, data.getPlanetId());
     }
 }

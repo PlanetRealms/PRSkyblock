@@ -29,7 +29,7 @@ public class RemotePlanetPlayerLeaveListener implements PlanetEventSubscriber<Re
 
         // if the event is not meant for this server, we just notify the members of the remote planet
         if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), planetId);
             final String planetOwnerName = playerManager.getPlayerNameByIdSafe(planetId);
 
             notifyMembersAboutPlanetLeave(

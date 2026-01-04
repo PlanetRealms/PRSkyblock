@@ -28,7 +28,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -87,16 +86,15 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * depending on where the planet is currently loaded.
      * If the planet is not loaded anywhere, a message is sent to the initiator.
      *
-     * @param actionId     The unique identifier for the action being performed (for logging/debugging purposes)
-     * @param initiator    The command sender who initiated the action
-     * @param planetId     The UUID of the planet
-     * @param localAction  The action to run if the planet is loaded locally.
-     *                     First parameter is the server hosting the planet, second is the planet instance
-     * @param remoteAction The action to run if the planet is loaded remotely
+     * @param actionId       The unique identifier for the action being performed (for logging/debugging purposes)
+     * @param initiator      The command sender who initiated the action
+     * @param planetId       The UUID of the planet
+     * @param localAction    The action to run if the planet is loaded locally.
+     *                       First parameter is the server hosting the planet, second is the planet instance
+     * @param remoteAction   The action to run if the planet is loaded remotely
      * @param fallbackAction The action to run if any error occurs (e.g., planet not created or no remote server available)
      *                       Do note that there are already messages sent to the initiator in those cases.
      *                       This should be used only in cases where additional handling is needed.
-     *
      * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
      * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
      */
@@ -219,25 +217,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         final UUID planetId = playerManager.getPlanetIdForPlayer(uuid);
         final UUID worldPlanetId = planetWorldManager.getPlanetOwnerId(worldName);
         return planetId.equals(worldPlanetId);
-    }
-
-    /**
-     * Returns the members of a planet by its ID.
-     * We first check if the planet is managed remotely and if so, we retrieve the members from the remote data.
-     * If the planet is not managed remotely, we retrieve the members from the local cache or load it from the database.
-     *
-     * @param planetId     the UUID of the planet
-     * @param includeOwner whether to include the owner of the planet in the returned set of members
-     * @return a set of UUIDs representing the members of the planet, or null if the planet does not exist
-     */
-    @Unmodifiable
-    public @Nullable Set<@NotNull UUID> getPlanetMembers(@NotNull UUID planetId, boolean includeOwner) {
-        final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
-        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
-
-        if (remotePlanetData == null) return null;
-
-        return Set.copyOf(remotePlanetData.getMembersUUIDs(includeOwner));
     }
 
     /**

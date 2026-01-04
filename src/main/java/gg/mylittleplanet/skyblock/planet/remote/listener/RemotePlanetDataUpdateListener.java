@@ -25,7 +25,7 @@ public class RemotePlanetDataUpdateListener implements PlanetEventSubscriber<Rem
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetDataUpdateEvent event) {
-        final String instanceId = event.getInstanceId();
+        final String instanceId = event.getOriginServerId();
         final UUID planetId = event.getPlanetId();
 
         final RemotePlanetData data = event.getPlanetData();

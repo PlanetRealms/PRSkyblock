@@ -17,6 +17,6 @@ public class RemotePlanetLoadListener implements PlanetEventSubscriber<RemotePla
     public void onEventInternal(@NotNull RemotePlanetLoadEvent event) {
         final RemotePlanetData planetData = event.getPlanetData();
 
-        this.remotePlanetManager.add(event.getInstanceId(), planetData);
+        this.remotePlanetManager.add(event.getOriginServerId(), planetData);
     }
 }
