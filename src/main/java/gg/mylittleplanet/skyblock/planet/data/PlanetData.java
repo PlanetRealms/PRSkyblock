@@ -130,12 +130,12 @@ public class PlanetData {
 
     public void savePlayerLocation(@NotNull UUID playerId, @NotNull LocationData locationData) {
         this.savedPlayerLocations.put(playerId, locationData);
-        this.postRemoteChange();
+        // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
     public void removeSavedPlayerLocation(@NotNull UUID playerId) {
         this.savedPlayerLocations.remove(playerId);
-        this.postRemoteChange();
+        // No need to postRemoteChange as this is not part of RemotePlanetData
     }
 
     @Unmodifiable
@@ -412,7 +412,7 @@ public class PlanetData {
             Collections.addAll(binnedItems, items);
         }
 
-        this.postRemoteChange();
+        // postRemoteChange not needed as bin can also be accessed while on the planet
     }
 
     /**
