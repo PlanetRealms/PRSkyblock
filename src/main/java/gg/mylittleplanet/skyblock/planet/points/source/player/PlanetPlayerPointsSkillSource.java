@@ -81,9 +81,12 @@ public abstract class PlanetPlayerPointsSkillSource<K, C extends PlanetPlayerPoi
      *
      * @param key The key.
      * @return The skill level manager, or null if not found.
-     * @implNote If key is not string, this method should be overridden!
+     * @implNote IF KEY IS NOT STRING, THIS METHOD SHOULD BE OVERRIDDEN!
+     * @throws UnsupportedOperationException if key is not String and method is not overridden.
      */
     public @Nullable PlanetSkillLevelManager getSkillLevelManager(@NotNull K key) {
+        if (key.getClass() != String.class)
+            throw new UnsupportedOperationException("This method must be overridden for non-String keys.");
         final PlanetSkillSubtypeConfig config = MLPSkyblock.INSTANCE.getPlanetSkillManager().get(skillType).subtypeConfigs().get(key);
         if (config == null)
             return null;

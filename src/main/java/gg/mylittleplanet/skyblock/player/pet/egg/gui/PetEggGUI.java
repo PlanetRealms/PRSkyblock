@@ -85,8 +85,8 @@ public class PetEggGUI extends ConfigChestGUI {
                     final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
 
                     // stop listening for pet egg clicks at this point
-                    planetInstance.getPlanetData().getPetEggs().remove(petEggInstance.getPetEgg());
-                    planetInstance.getSpawnedPetEggs().remove(petEggInstance);
+                    planetInstance.getPlanetData().removePetEgg(petEggInstance.getPetEgg());
+                    planetInstance.removePetEggInstance(petEggInstance);
 
                     taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
                         petEggInstance.delete();

@@ -58,11 +58,11 @@ public class PlanetOreGeneratorInstance {
 
     public void save() {
         this.planetOreGenerator.setTimeRemaining(this.timeRemaining);
-        this.planetInstance.getActiveOreGenerators().remove(this);
+        this.planetInstance.removeActiveOreGenerator(this);
     }
 
     public void remove() {
         this.save();
-        this.planetInstance.getPlanetData().getOreGenerators().remove(this.planetOreGenerator);
+        this.planetInstance.getPlanetData().removeOreGenerator(this.planetOreGenerator);
     }
 }

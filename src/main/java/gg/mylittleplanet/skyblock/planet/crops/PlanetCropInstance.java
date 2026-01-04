@@ -46,12 +46,12 @@ public abstract class PlanetCropInstance {
     public abstract boolean isPartOf(@NotNull Block block);
 
     public void save() {
-        this.planetInstance.getActiveCrops().remove(this);
+        this.planetInstance.removeActiveCrop(this);
     }
 
     public void remove() {
         this.save();
-        this.planetInstance.getPlanetData().getCrops().remove(this.planetCrop);
+        this.planetInstance.getPlanetData().removeCrop(this.planetCrop);
     }
 
     public boolean isBaseBlock(@NotNull Block block) {

@@ -10,7 +10,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-import java.util.List;
+import java.util.Set;
 
 @MLPListener
 public class CollectionBinRemindListener implements Listener {
@@ -18,7 +18,7 @@ public class CollectionBinRemindListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onCollectionBin(PlayerNetworkJoinEvent event) {
         final MLPPlayer mlpPlayer = event.getPlayer();
-        final List<AuctionHouseItem> items = mlpPlayer.getExpiredAuctionItems();
+        final Set<AuctionHouseItem> items = mlpPlayer.getExpiredAuctionItems();
 
         if (!items.isEmpty())
             mlpPlayer.getOnlinePlayer().sendMessage(ColorUtils.color(

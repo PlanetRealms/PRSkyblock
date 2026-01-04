@@ -14,7 +14,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.Optional;
-import java.util.Set;
 
 @MLPListener
 public class PlanetOreGeneratorBreakListener implements Listener {
@@ -25,7 +24,7 @@ public class PlanetOreGeneratorBreakListener implements Listener {
 
         final PlanetInstance instance = event.getPlanetInstance();
 
-        final Optional<PlanetOreGeneratorInstance> optional = Set.copyOf(instance.getActiveOreGenerators())
+        final Optional<PlanetOreGeneratorInstance> optional = instance.getActiveOreGenerators()
                 .stream()
                 .filter(planetOreGenerator -> planetOreGenerator.getLocation().getBlock().equals(block))
                 .findFirst();

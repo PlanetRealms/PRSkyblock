@@ -44,6 +44,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,26 +52,39 @@ import java.util.concurrent.ConcurrentHashMap;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
- * Represents a player in the MLP Skyblock system.
- * This class is used to store player data in the database and manage player-related operations.
+ * Represents a player storing persistent data like currencies, homes,
+ * pets, boosters, and server state across sessions.
+ *
+ * <p><strong>Remote Synchronization:</strong> Fields mirrored in {@link RemotePlayerData} should use manual
+ * setters that invoke {@link #postRemoteChange()} to emit {@link RemotePlayerDataModifyEvent}. Getters should return
+ * unmodifiable snapshots (e.g., {@code Map.copyOf(currencies)}) to prevent external mutation without events.</p>
+ *
+ * <p><strong>Local Fields:</strong> Transient or server-specific fields (e.g., spawned pets, AFK status)
+ * can use Lombok setters for direct access, without remote events.</p>
+ *
+ * <p>Critical logic should use atomic operations (e.g., {@link #modifyCurrencySafely(MLPEconomyType, long)})
+ *
+ * @see RemotePlayerData
  */
 @Entity(value = "players", useDiscriminator = false)
-@Getter
-@Setter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
+@Getter
 public class MLPPlayer {
     @Id
     private UUID playerId;
     // player name is always set again on each player join
     @Indexed
+    @Setter
     private String playerName;
+    @Setter
     private String skinTexture;
     // A set of planets this player is a member of
     private @Nullable UUID memberPlanet;
     private @NotNull ConcurrentHashMap<@NotNull MLPEconomyType, @NotNull Long> currencies = new ConcurrentHashMap<>();
     private long firstLoginTimestamp;
     // is saved on player quit
+    @Setter
     private long lastSeenTimestamp;
     private @NotNull Set<@NotNull PlayerHome> homes = Sets.newConcurrentHashSet();
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerVault> vaults = new ConcurrentHashMap<>();
@@ -85,20 +99,29 @@ public class MLPPlayer {
     private @NotNull Set<@NotNull LostItem> lostItems = Sets.newConcurrentHashSet();
     private transient final Object lostItemsLock = new Object();
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerPet> slottedPets = new ConcurrentHashMap<>();
+    @Setter
     private transient @Nullable PlayerPetInstance spawnedPet = null;
+    @Setter
     private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
+    @Setter
     private @Nullable RemoteServerType lastServerType;
     private @NotNull ConcurrentHashMap<@NotNull RemoteServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
+    @Setter
     private boolean paymentsEnabled = true;
+    @Setter
     private boolean tpaEnabled = true;
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerFilter> itemFilters = new ConcurrentHashMap<>();
+    @Setter
     private int currentItemFilter;
+    @Setter
     private @Nullable PlayerDeath lastDeathData = null;
     private transient final @NotNull PlayerAttributes attributes = new PlayerAttributes();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
+    @Setter
     private boolean teamChatEnabled;
+    @Setter
     private @Transient @Nullable RemoteTeleportData<?> remoteTeleportData;
 
     public MLPPlayer(@NotNull UUID playerId) {
@@ -132,6 +155,21 @@ public class MLPPlayer {
 
         this.customLeaderboardValues.put(customLeaderboard, value);
         this.postRemoteChange();
+    }
+
+    @Unmodifiable
+    public @NotNull Map<@NotNull String, @NotNull Double> getCustomLeaderboardValues() {
+        return Map.copyOf(this.customLeaderboardValues);
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull UUID> getBlockedPlayers() {
+        return Set.copyOf(this.blockedPlayers);
+    }
+
+    @Unmodifiable
+    public @NotNull Map<@NotNull MLPEconomyType, @NotNull Long> getCurrencies() {
+        return Map.copyOf(this.currencies);
     }
 
     /**
@@ -202,9 +240,10 @@ public class MLPPlayer {
         this.expiredAuctionItems.remove(item);
     }
 
-    public @NotNull List<AuctionHouseItem> getExpiredAuctionItems() {
+    @Unmodifiable
+    public @NotNull Set<AuctionHouseItem> getExpiredAuctionItems() {
         this.expiredAuctionItems.removeIf(AuctionHouseItem::isExpired);
-        return new ArrayList<>(this.expiredAuctionItems);
+        return Set.copyOf(this.expiredAuctionItems);
     }
 
     public void clearExpiredItems() {

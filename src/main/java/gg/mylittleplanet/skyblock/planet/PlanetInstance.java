@@ -53,6 +53,7 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Set;
 import java.util.UUID;
@@ -63,19 +64,31 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
- * Represents a running instance of a planet.
+ * Manages a loaded, active planet world instance, handling runtime entities like crops, spawners,
+ * ore generators, and pet eggs during player visits.
+ *
+ * <p>This is <em>not</em> persisted; it wraps {@link PlanetData} and activates/deactivates features
+ * on load/shutdown. No remote synchronization needed—all state syncs via {@link PlanetData} updates.</p>
+ *
+ * <p><strong>Local Only:</strong> All fields use direct access or Lombok getters (no manual setters/remote events),
+ * as this class exists only on the hosting server. Collections return unmodifiable views for safety.</p>
+ *
+ * @see PlanetData
  */
-@Getter
 public class PlanetInstance {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
+    @Getter
     private final long initTime = System.currentTimeMillis();
+    @Getter
     private final @NotNull SlimeWorldInstance worldInstance;
     // is not the instance here because the instance can be invalided from the cache,
     // so we want to always get the planet data from the manager
+    @Getter
     private final @NotNull UUID planetId;
+    @Getter
     private final @NotNull IDTaskScheduler planetScheduler = new IDTaskScheduler();
     private final @NotNull Set<@NotNull PetEggInstance> spawnedPetEggs = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull PlanetOreGeneratorInstance> activeOreGenerators = Sets.newConcurrentHashSet();
@@ -83,7 +96,9 @@ public class PlanetInstance {
     private final @NotNull Set<@NotNull PlanetSpawnerInstance> activeSpawners = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull PlanetCropInstance> activeCrops = Sets.newConcurrentHashSet();
     private final @NotNull Set<@NotNull UUID> onlineMembers = Sets.newConcurrentHashSet();
+    @Getter
     private @NotNull BoundingBox regionBox;
+    @Getter
     private int remainingCropTicks;
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
@@ -91,6 +106,167 @@ public class PlanetInstance {
         this.planetId = planetId;
         this.setRegionBox();
         this.onLoad();
+    }
+
+    public void removePetEggInstance(@NotNull PetEggInstance petEggInstance) {
+        this.spawnedPetEggs.remove(petEggInstance);
+    }
+
+    /**
+     * Spawns a pet egg instance on the planet. The egg should already be part of the planet data.
+     *
+     * @param petEgg The pet egg to spawn.
+     * @throws IllegalStateException if the pet egg is not part of the planet data.
+     */
+    private void spawnPetEgg(@NotNull PetEgg petEgg) {
+        if (!this.getPlanetData().getPetEggs().contains(petEgg))
+            throw new IllegalStateException("Cannot spawn pet egg that is not part of the planet data");
+        final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
+        spawnedPetEggs.add(instance);
+    }
+
+    /**
+     * Adds a new pet egg to the planet, spawning it and adding it to the planet data.
+     *
+     * @param petEgg The pet egg to add.
+     */
+    public void addNewPetEgg(@NotNull PetEgg petEgg) {
+        final PlanetData planetData = this.getPlanetData();
+        planetData.addPetEgg(petEgg);
+
+        this.spawnPetEgg(petEgg);
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull PetEggInstance> getSpawnedPetEggs() {
+        return Set.copyOf(this.spawnedPetEggs);
+    }
+
+    /**
+     * Adds a new ore generator to the planet, activating it and adding it to the planet data.
+     *
+     * @param generator The ore generator to add.
+     */
+    public void addNewGenerator(@NotNull PlanetOreGenerator generator) {
+        final PlanetData planetData = this.getPlanetData();
+        planetData.addOreGenerator(generator);
+
+        this.activateGenerator(generator);
+    }
+
+    /**
+     * Activates an existing ore generator on the planet. The generator should already be part of the planet data.
+     *
+     * @param generator The ore generator to activate.
+     * @throws IllegalStateException if the ore generator is not part of the planet data.
+     */
+    private void activateGenerator(@NotNull PlanetOreGenerator generator) {
+        if (!this.getPlanetData().getOreGenerators().contains(generator))
+            throw new IllegalStateException("Cannot activate ore generator that is not part of the planet data");
+        final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
+        this.activeOreGenerators.add(instance);
+    }
+
+    public void removeActiveOreGenerator(@NotNull PlanetOreGeneratorInstance generator) {
+        this.activeOreGenerators.remove(generator);
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull PlanetOreGeneratorInstance> getActiveOreGenerators() {
+        return Set.copyOf(this.activeOreGenerators);
+    }
+
+    /**
+     * Adds a new spawner to the planet, activating it and adding it to the planet data.
+     *
+     * @param planetSpawner The spawner to add.
+     */
+    public void addNewSpawner(@NotNull PlanetSpawner planetSpawner) {
+        final PlanetData planetData = this.getPlanetData();
+        planetData.addSpawner(planetSpawner);
+
+        this.activateSpawner(planetSpawner);
+    }
+
+    /**
+     * Activates an existing spawner on the planet. The spawner should already be part of the planet data.
+     *
+     * @param spawner The spawner to activate.
+     * @throws IllegalStateException if the spawner is not part of the planet data.
+     */
+    public void activateSpawner(@NotNull PlanetSpawner spawner) {
+        if (!this.getPlanetData().getSpawners().contains(spawner))
+            throw new IllegalStateException("Cannot activate spawner that is not part of the planet data");
+        final PlanetSpawnerInstance instance = PlanetSpawnerInstance.newInstance(this, spawner);
+        this.activeSpawners.add(instance);
+    }
+
+    public void removeActiveSpawner(@NotNull PlanetSpawnerInstance spawner) {
+        this.activeSpawners.remove(spawner);
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull PlanetSpawnerInstance> getActiveSpawners() {
+        return Set.copyOf(this.activeSpawners);
+    }
+
+    /**
+     * Activates an existing crop on the planet. The crop should already be part of the planet data.
+     *
+     * @param crop The crop to activate.
+     * @throws IllegalStateException if the crop is not part of the planet data.
+     */
+    public @NotNull PlanetCropInstance activateCrop(@NotNull PlanetCrop crop) {
+        if (!this.getPlanetData().getCrops().contains(crop))
+            throw new IllegalStateException("Cannot activate crop that is not part of the planet data");
+        final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
+        instance.initialize();
+        this.activeCrops.add(instance);
+
+        return instance;
+    }
+
+    /**
+     * Adds a new crop to the planet, activating it and adding it to the planet data.
+     *
+     * @param block The block where the crop is planted.
+     * @return The activated crop instance.
+     */
+    public @NotNull PlanetCropInstance addNewCrop(@NotNull Block block) {
+        final CropType type = CropType.fromBlock(block);
+        final LocationData locationData = LocationData.fromBukkitLocation(block.getLocation());
+        final PlanetCrop crop = new PlanetCrop(locationData, type);
+
+        final PlanetData planetData = this.getPlanetData();
+        planetData.addCrop(crop);
+
+        return this.activateCrop(crop);
+    }
+
+    public void removeActiveCrop(@NotNull PlanetCropInstance crop) {
+        this.activeCrops.remove(crop);
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull PlanetCropInstance> getActiveCrops() {
+        return Set.copyOf(this.activeCrops);
+    }
+
+    public void addPlayerOwnedBlock(@NotNull Block block) {
+        this.getPlanetData().addPlayerOwnedBlock(LocationData.fromBukkitLocation(block.getLocation()));
+        this.playerOwnedBlocks.add(block);
+    }
+
+    public void removePlayerOwnedBlock(@NotNull Block block) {
+        if (!this.playerOwnedBlocks.contains(block)) return;
+
+        this.getPlanetData().removePlayerOwnedBlock(LocationData.fromBukkitLocation(block.getLocation()));
+        this.playerOwnedBlocks.remove(block);
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull Block> getPlayerOwnedBlocks() {
+        return Set.copyOf(this.playerOwnedBlocks);
     }
 
     public void setRegionBox() {
@@ -165,7 +341,7 @@ public class PlanetInstance {
         planetScheduler.schedule(
                 "spawned_eggs_kill",
                 Tasks.sync(INSTANCE, ctx ->
-                        Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill)
+                        this.getSpawnedPetEggs().forEach(PetEggInstance::kill)
                 ),
                 (id, existingCtx) -> {
                     // should never happen twice at the same time
@@ -174,9 +350,9 @@ public class PlanetInstance {
                             "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
                     );
                 });
-        Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
-        Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);
-        Set.copyOf(this.activeCrops).forEach(PlanetCropInstance::save);
+        this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
+        this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
+        this.getActiveCrops().forEach(PlanetCropInstance::save);
 
         new PlanetShutdownEvent(this).callEvent();
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -190,10 +366,10 @@ public class PlanetInstance {
     public void serverShutdown() {
         this.planetScheduler.cancelAllTasks();
 
-        Set.copyOf(this.spawnedPetEggs).forEach(PetEggInstance::kill);
-        Set.copyOf(this.activeOreGenerators).forEach(PlanetOreGeneratorInstance::save);
-        Set.copyOf(this.activeSpawners).forEach(PlanetSpawnerInstance::save);
-        Set.copyOf(this.activeCrops).forEach(PlanetCropInstance::save);
+        this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
+        this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
+        this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
+        this.getActiveCrops().forEach(PlanetCropInstance::save);
 
         // don't call events since this will be handled by remote server shutdown events
     }
@@ -281,6 +457,20 @@ public class PlanetInstance {
         player.teleportAsync(homeLoc);
     }
 
+    public void addOnlineMember(@NotNull UUID memberId) {
+        this.onlineMembers.add(memberId);
+    }
+
+    public void removeOnlineMember(@NotNull UUID memberId) {
+        this.onlineMembers.remove(memberId);
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull UUID> getOnlineMembers() {
+        return Set.copyOf(this.onlineMembers);
+    }
+
+    @Unmodifiable
     public @NotNull Set<@NotNull Player> getOnlineMembers(boolean includeOwner) {
         return this.getPlanetData().getOnlineMembers(includeOwner);
     }
@@ -291,10 +481,12 @@ public class PlanetInstance {
      * @param includeOwner whether to include the owner
      * @return Set of online members
      */
+    @Unmodifiable
     public @NotNull Set<@NotNull UUID> getRemoteOnlineMembers(boolean includeOwner) {
         return this.getPlanetData().getRemoteOnlineMembers(includeOwner);
     }
 
+    // FIXME needs javadocs
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
@@ -352,77 +544,6 @@ public class PlanetInstance {
         }));
 
         return future;
-    }
-
-    public void spawnPetEgg(@NotNull PetEgg petEgg) {
-        final PetEggInstance instance = PetEggInstance.newInstance(this, petEgg);
-        spawnedPetEggs.add(instance);
-    }
-
-    public void activateGenerator(@NotNull PlanetOreGenerator generator) {
-        final PlanetOreGeneratorInstance instance = PlanetOreGeneratorInstance.newInstance(this, generator);
-        this.activeOreGenerators.add(instance);
-    }
-
-    public void activateSpawner(@NotNull PlanetSpawner spawner) {
-        final PlanetSpawnerInstance instance = PlanetSpawnerInstance.newInstance(this, spawner);
-        this.activeSpawners.add(instance);
-    }
-
-    public @NotNull PlanetCropInstance activateCrop(@NotNull PlanetCrop crop) {
-        final PlanetCropInstance instance = PlanetCropInstance.newInstance(this, crop);
-        instance.initialize();
-        this.activeCrops.add(instance);
-
-        return instance;
-    }
-
-    public void addNewPetEgg(@NotNull PetEgg petEgg) {
-        this.spawnPetEgg(petEgg);
-
-        final PlanetData planetData = this.getPlanetData();
-        final Set<PetEgg> petEggs = planetData.getPetEggs();
-
-        petEggs.add(petEgg);
-    }
-
-    public void addNewGenerator(@NotNull PlanetOreGenerator generator) {
-        this.activateGenerator(generator);
-
-        final PlanetData planetData = this.getPlanetData();
-        planetData.getOreGenerators().add(generator);
-    }
-
-    public void addNewSpawner(@NotNull PlanetSpawner planetSpawner) {
-        this.activateSpawner(planetSpawner);
-
-        final PlanetData planetData = this.getPlanetData();
-        planetData.getSpawners().add(planetSpawner);
-    }
-
-    public @NotNull PlanetCropInstance addNewCrop(@NotNull Block block) {
-        final CropType type = CropType.fromBlock(block);
-        final LocationData locationData = LocationData.fromBukkitLocation(block.getLocation());
-        final PlanetCrop crop = new PlanetCrop(locationData, type);
-
-        final PlanetCropInstance instance = this.activateCrop(crop);
-
-        final PlanetData planetData = this.getPlanetData();
-        planetData.getCrops().add(crop);
-
-        return instance;
-    }
-
-    public void addPlayerOwnedBlock(@NotNull Block block) {
-        this.getPlanetData().getPlayerOwnedBlocks().add(LocationData.fromBukkitLocation(block.getLocation()));
-        this.playerOwnedBlocks.add(block);
-    }
-
-    public void removePlayerOwnedBlock(@NotNull Block block) {
-        if (!this.playerOwnedBlocks.contains(block)) return;
-
-        this.getPlanetData().getPlayerOwnedBlocks().remove(LocationData.fromBukkitLocation(block.getLocation()));
-        this.playerOwnedBlocks.remove(block);
     }
 
     // FIXME planet shuts down when only player online dies and is moved to spawn

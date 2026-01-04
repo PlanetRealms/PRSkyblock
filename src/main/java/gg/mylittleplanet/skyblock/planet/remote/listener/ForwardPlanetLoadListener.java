@@ -23,7 +23,7 @@ public class ForwardPlanetLoadListener implements PlanetEventSubscriber<ForwardP
                 .thenAccept(planetInstance -> {
                     final UUID initiator = event.getPlayerId();
                     if (planetInstance != null && initiator != null)
-                        planetInstance.getOnlineMembers().add(initiator);
+                        planetInstance.addOnlineMember(initiator);
 
                     final RemotePlanetData remotePlanetData = planetInstance == null ?
                             null :

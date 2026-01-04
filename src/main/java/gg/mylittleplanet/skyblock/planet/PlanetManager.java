@@ -119,6 +119,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             );
             fallbackAction.run();
         } catch (PlanetNotCreatedException e) {
+            // FIXME don't send this to everyone! The initiator might not be planet owner, but just warping for example
             initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
             if (initiator instanceof Player player)
                 MLPSkyblock.INSTANCE.getSounds().get("planet-not-created").play(player);
@@ -441,7 +442,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            planetInstance.getOnlineMembers().add(planetId);
+            planetInstance.addOnlineMember(playerId);
         }
     }
 
@@ -480,7 +481,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             final PlanetInstance planetInstance = this.get(planetId);
             if (planetInstance == null) continue;
 
-            planetInstance.getOnlineMembers().remove(playerId);
+            planetInstance.removeOnlineMember(playerId);
             if (!planetInstance.isPlanetActive())
                 this.shutdownPlanet(planetInstance);
         }

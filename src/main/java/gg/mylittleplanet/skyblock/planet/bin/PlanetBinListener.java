@@ -74,26 +74,25 @@ public class PlanetBinListener implements Listener {
                     trackedItems.invalidate(entry.getKey());
                     itemToPlanetAndPlayer.invalidate(entry.getKey());
 
-                    synchronized (planetData.getBinnedItemsLock()) {
-                        final ItemStack itemStack = item.getItemStack().clone();
-                        planetData.addItemsToBin(new BinnedItem(
-                                itemStack,
-                                System.currentTimeMillis() + planetBinConfig.getItemExpiryMillis()
-                        ));
+                    final ItemStack itemStack = item.getItemStack().clone();
+                    planetData.addItemsToBin(new BinnedItem(
+                            itemStack,
+                            System.currentTimeMillis() + planetBinConfig.getItemExpiryMillis()
+                    ));
 
-                        final UUID playerUUID = uuidPair.getB();
-                        final Player player = Bukkit.getPlayer(playerUUID);
-                        if (player != null && planetData.getMembersUUIDs(true).contains(playerUUID)) {
-                            player.sendMessage(ColorUtils.color(
-                                    MLPMessages.PLANET_BIN_NOTIFY.get(),
-                                    Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
-                                            .hoverEvent(itemStack)
-                                    ),
-                                    Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
-                            ));
-                            sounds.get("planet-bin-notify").play(player);
-                        }
+                    final UUID playerUUID = uuidPair.getB();
+                    final Player player = Bukkit.getPlayer(playerUUID);
+                    if (player != null && planetData.getMembersUUIDs(true).contains(playerUUID)) {
+                        player.sendMessage(ColorUtils.color(
+                                MLPMessages.PLANET_BIN_NOTIFY.get(),
+                                Placeholder.component("item", ItemStackUtils.getDisplayName(itemStack)
+                                        .hoverEvent(itemStack)
+                                ),
+                                Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
+                        ));
+                        sounds.get("planet-bin-notify").play(player);
                     }
+
 
                     taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 ->
                             item.remove()
