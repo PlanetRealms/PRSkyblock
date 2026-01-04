@@ -367,6 +367,8 @@ public final class MLPSkyblock extends JavaPlugin {
     private void initializeManagers() {
         this.sounds = new MLPSounds(this, dataSavingManager, gson);
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
+        this.serverTypeManager = new ServerTypeManager();
+        this.remoteServerManager = new RemoteServerManager();
         this.playerActionCooldownManager = new PlayerActionCooldownManager();
         this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
@@ -405,7 +407,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
-        this.remoteServerManager = new RemoteServerManager();
         this.forwardPlanetManager = new ForwardPlanetManager();
         this.forwardPlanetCreateManager = new ForwardPlanetCreateManager();
         this.requirementTemplateManager = new RequirementTemplateManager(this, dataSavingManager, gson);
@@ -416,7 +417,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
-        this.serverTypeManager = new ServerTypeManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

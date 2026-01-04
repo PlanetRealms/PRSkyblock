@@ -25,7 +25,7 @@ public class RemoteServerStopListener implements EventSubscriber<RemoteServerSto
     public void onEvent(@NotNull RemoteServerStopEvent event)  {
         this.handleTradeCancel(event);
 
-        final String instance = event.getInstanceId();
+        final String instance = event.getOriginServerId();
 
         this.remoteServerManager.remove(instance);
         this.remotePlanetManager.remove(instance);

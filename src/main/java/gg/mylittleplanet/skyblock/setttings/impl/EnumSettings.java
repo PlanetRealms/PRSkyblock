@@ -22,9 +22,16 @@ public class EnumSettings<T extends Enum<T>> extends AbstractSetting<T> {
     }
 
     @Override
-    public void setNextValue() {
+    public @NotNull T getPreviousValue() {
+        int currentIndex = this.getValue().ordinal();
+        int previousIndex = (currentIndex - 1 + this.enumConstants.length) % this.enumConstants.length;
+        return this.enumConstants[previousIndex];
+    }
+
+    @Override
+    public @NotNull T getNextValue() {
         int currentIndex = this.getValue().ordinal();
         int nextIndex = (currentIndex + 1) % this.enumConstants.length;
-        this.setValue(this.enumConstants[nextIndex]);
+        return this.enumConstants[nextIndex];
     }
 }

@@ -254,6 +254,26 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "planet-player-not-visitor": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-visitor-kick": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-visitor-kicked": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "planet-visitor-kicked-notify-members": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-kick-owner": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
@@ -340,6 +360,11 @@
     "pitch": 1.0
   },
   "planet-player-no-longer-member": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-setting-cannot-enable-pvp-with-visitors": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
     "pitch": 1.0
@@ -1089,6 +1114,16 @@
     "volume": 0.9,
     "pitch": 1.4
   },
+  "player-back-tp-countdown": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
+  "player-back-tp-countdown-cancelled": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "sell-gui-sold": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 0.5,
@@ -1119,10 +1154,10 @@
     "volume": 0.6,
     "pitch": 1.0
   },
-  "planet-pvp-just-enabled": {
-    "sound": "minecraft:entity.player.levelup",
-    "volume": 1.0,
-    "pitch": 1.2
+  "planet-warp-pvp-warning": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
   },
   "sell-hand-no-value": {
     "sound": "minecraft:entity.villager.no",

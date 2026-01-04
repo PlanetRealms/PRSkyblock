@@ -13,9 +13,9 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 @RequiredArgsConstructor
 public abstract class RemoteEvent implements RabbitEvent {
-    private final @NotNull String instanceId;
+    private final @NotNull String originServerId;
 
     public RemoteEvent() {
-        this.instanceId = MLPSkyblock.INSTANCE.getServerId();
+        this.originServerId = MLPSkyblock.INSTANCE.getServerId();
     }
 }

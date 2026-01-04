@@ -16,7 +16,14 @@ public class BooleanSettings extends AbstractSetting<Boolean> {
     }
 
     @Override
-    public void setNextValue() {
-        this.setValue(!this.getValue());
+    public @NotNull Boolean getPreviousValue() {
+        return !this.getValue();
     }
+
+    @Override
+    public @NotNull Boolean getNextValue() {
+        return !this.getValue();
+    }
+
+
 }

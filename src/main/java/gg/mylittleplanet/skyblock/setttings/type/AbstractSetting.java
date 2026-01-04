@@ -9,5 +9,15 @@ public abstract class AbstractSetting<T> {
     private @NotNull T value;
 
     public abstract @NotNull String getStringRepresentation();
-    public abstract void setNextValue();
+
+    public void setNextValue() {
+        this.setValue(this.getNextValue());
+    }
+
+    public void setPreviousValue() {
+        this.setValue(this.getPreviousValue());
+    }
+
+    public abstract @NotNull T getPreviousValue();
+    public abstract @NotNull T getNextValue();
 }

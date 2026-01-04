@@ -15,7 +15,7 @@ import java.util.List;
 @MLPListener
 public class CollectionBinRemindListener implements Listener {
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onCollectionBin(PlayerNetworkJoinEvent event) {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final List<AuctionHouseItem> items = mlpPlayer.getExpiredAuctionItems();

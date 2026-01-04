@@ -61,7 +61,7 @@ public class RemotePlanetPlayerUpgradeListener implements PlanetEventSubscriber<
         final var remoteEvent = new RemotePlanetPlayerUpgradeHandledEvent(
                 planetId,
                 playerId,
-                event.getInstanceId(),
+                event.getOriginServerId(),
                 upgrade,
                 upgradeResult
         );

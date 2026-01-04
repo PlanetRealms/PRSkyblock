@@ -15,7 +15,7 @@ public class SeasonSwitchListener implements Listener {
 
     private final GlobalSeasonManager seasonManager = MLPSkyblock.INSTANCE.getGlobalSeasonManager();
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onJoin(AsyncPlayerPreLoginEvent event) {
         if (this.seasonManager.isSwitchingSeasons())
             event.disallow(

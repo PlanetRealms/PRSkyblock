@@ -11,12 +11,11 @@ import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
@@ -45,7 +44,7 @@ public final class RemotePlanetData {
     private final long purchasePointTimestamp;
     private final @NotNull PlanetSettings settings;
     private final long lastMemberActivityTimestamp;
-    private final @Nullable LocationData planetHomeLocation;
+    private final @NotNull Set<@NotNull UUID> playersInWorld;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -79,7 +78,10 @@ public final class RemotePlanetData {
                 planetData.getPurchasePointTimestamp(),
                 planetData.getSettings(),
                 planetData.getLastMemberActivityTimestamp(),
-                planetData.getPlanetHomeLocation()
+                // already returns an unmodifiable copy
+                planetData.getPlayersInWorld().stream()
+                        .map(Entity::getUniqueId)
+                        .collect(Collectors.toUnmodifiableSet())
         );
     }
 
@@ -91,5 +93,17 @@ public final class RemotePlanetData {
             return Set.copyOf(allMembers);
         }
         return Set.copyOf(members.keySet());
+    }
+
+    /**
+     * Retrieves the UUIDs of all visitors (non-members) currently in the planet's world.
+     *
+     * @return an unmodifiable set of visitor UUIDs
+     */
+    public @NotNull Set<@NotNull UUID> getVisitorsUUIDs() {
+        final Set<UUID> memberUUIDs = this.getMembersUUIDs(true);
+        return playersInWorld.stream()
+                .filter(uuid -> !memberUUIDs.contains(uuid))
+                .collect(Collectors.toUnmodifiableSet());
     }
 }

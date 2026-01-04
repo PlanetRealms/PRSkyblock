@@ -17,7 +17,7 @@ public class RemotePlanetSkillLevelUpListener implements PlanetEventSubscriber<R
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetSkillLevelUpEvent event) {
-        final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), event.getPlanetId());
+        final RemotePlanetData data = this.remotePlanetManager.getPlanetDataByPlanetId(event.getOriginServerId(), event.getPlanetId());
         notifyMembersAboutLevelUp(
                 data.getPlanetId(),
                 data.getMembersUUIDs(true),

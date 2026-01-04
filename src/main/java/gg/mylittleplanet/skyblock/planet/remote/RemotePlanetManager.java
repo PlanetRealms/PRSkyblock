@@ -1,30 +1,27 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerRemovePlanetTagEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerSetPlanetTagEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
-import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
-import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
+import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
+import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
+import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
+import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -100,7 +97,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Returns the RemotePlanetData associated with the given planet ID on the specified remote server.
      *
      * @param remoteServer the name of the remote server
-     * @param value the UUID of the planet
+     * @param value        the UUID of the planet
      * @return the RemotePlanetData if found, or null if no planet with the given ID is managed by the remote server
      */
     public @Nullable RemotePlanetData getPlanetDataByPlanetId(@NotNull String remoteServer, @NotNull UUID value) {
@@ -142,6 +139,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     /**
      * Sends an event to all remote servers while specifying the remote server to which should handle the player join.
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player joining.
+     *
      * @param teleportLocation the location data where to teleport the player to on the remote server, can be null if not needed
      */
     public void joinRemotePlanet(@NotNull MLPPlayer mlpPlayer, @NotNull String remoteServer, @NotNull UUID planetId, @Nullable LocationData teleportLocation) {
@@ -253,23 +251,5 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void purgeRemotePlanet(@NotNull UUID planetId, @NotNull String remoteServer) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(planetId), remoteServer);
-    }
-
-    public void setRemotePlanetTag(@NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID playerId, @NotNull String tag) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, tag, remoteServer));
-    }
-
-    public void removeRemotePlanetTag(@NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID playerId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerRemovePlanetTagEvent(planetId, playerId, remoteServer));
-    }
-
-    public void stealRemotePlanetTag(@NotNull String remoteServer,
-                                     @NotNull UUID planetId,
-                                     @NotNull UUID playerId,
-                                     @NotNull UUID otherPlanetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerStealPlanetTagEvent(planetId, playerId, remoteServer, otherPlanetId));
     }
 }

@@ -30,6 +30,7 @@ public class RemotePlanetMemberKickListener implements PlanetEventSubscriber<Rem
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final UUID targetId = event.getKickedPlayerId();
+        final String targetServer = event.getRemoteServer();
 
         // if the player data is handled here, we can remove the planet from the player data here
         if (playerManager.has(targetId)) {
@@ -41,8 +42,8 @@ public class RemotePlanetMemberKickListener implements PlanetEventSubscriber<Rem
         }
 
         // if the event it is not meant for this server, we just notify the members of the remote planet
-        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+        if (!targetServer.equals(INSTANCE.getServerId())) {
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
             final String targetName = playerManager.getPlayerNameByIdSafe(targetId);
             notifyEveryoneAboutPlayerKick(
                     planetId,

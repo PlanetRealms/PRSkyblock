@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.PostLoad;
+import gg.mylittleplanet.morphia.annotations.Transient;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -40,6 +41,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -86,6 +88,8 @@ public class PlanetData {
      If we need more granularity, we can update it on other actions too.
     */
     private long lastMemberActivityTimestamp;
+    private @Transient @NotNull HashSet<@NotNull Player> playersInWorld = new HashSet<>();
+    private @NotNull HashSet<@NotNull UUID> blockedPlayers = new HashSet<>();
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;
@@ -107,6 +111,35 @@ public class PlanetData {
         this.playerOwnedBlocks = new HashSet<>();
         this.spawners = new HashSet<>();
         this.crops = new HashSet<>();
+    }
+
+    public void addPlayerToWorld(@NotNull Player player) {
+        this.playersInWorld.add(player);
+        this.postRemoteChange();
+    }
+
+    public void removePlayerFromWorld(@NotNull Player player) {
+        this.playersInWorld.remove(player);
+        this.postRemoteChange();
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull Player> getPlayersInWorld() {
+        return Set.copyOf(this.playersInWorld);
+    }
+
+    /**
+     * Gets the set of visitors currently in the planet's world.
+     * Visitors are defined as players who are in the world but are not members of the planet.
+     *
+     * @return An unmodifiable set of players who are visitors in the planet's world.
+     */
+    @Unmodifiable
+    public @NotNull Set<@NotNull Player> getVisitors() {
+        final Set<UUID> memberUUIDs = this.getMembersUUIDs(true);
+        return this.getPlayersInWorld().stream()
+                .filter(player -> !memberUUIDs.contains(player.getUniqueId()))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     public void setPlanetHomeLocation(@NotNull LocationData planetHomeLocation) {

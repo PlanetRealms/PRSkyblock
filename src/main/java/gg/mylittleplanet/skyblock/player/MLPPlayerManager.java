@@ -41,6 +41,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     private final Map<UUID, UUID> playerToPlanetId = new HashMap<>();
     @Getter
     // FIXME is there any timeout to remove entries from this map?
+    //      also for other usages of this logic
     private final Map<UUID, CompletableFuture<Player>> waitingForPlayer = Maps.newConcurrentMap(); // Used when the player isn't yet available, forwarding for example
 
     public MLPPlayerManager(

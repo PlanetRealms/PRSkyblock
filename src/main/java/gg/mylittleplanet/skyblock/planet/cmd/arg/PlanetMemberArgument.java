@@ -5,6 +5,7 @@ import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -51,15 +52,17 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
             final UUID playerId = bukkitPlayer.getUniqueId();
             final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(playerId);
 
-            final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
+
+            final RemotePlanetData planetData = INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false);
             // planet is not created
-            if (planetMembers == null) {
+            if (planetData == null) {
                 cooldownManager.addActionCooldown(bukkitPlayer, "planet-not-created", 5000);
                 INSTANCE.getSounds().get("planet-not-created").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                         MLPMessages.PLANET_NOT_CREATED.get()
                 ));
             }
+            final Set<UUID> planetMembers = planetData.getMembersUUIDs(includeOwner);
 
             if (!planetMembers.contains(planetMemberId)) {
                 INSTANCE.getSounds().get("planet-player-not-member").play(bukkitPlayer);
@@ -79,9 +82,11 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
             return CompletableFuture.supplyAsync(() -> {
                 final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
 
-                final Set<UUID> planetMembers = INSTANCE.getPlanetManager().getPlanetMembers(planetId, includeOwner);
-                if (planetMembers == null || planetMembers.isEmpty())
+                final RemotePlanetData planetData = INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false);
+                if (planetData == null)
                     return Collections.emptyList();
+
+                final Set<UUID> planetMembers = planetData.getMembersUUIDs(includeOwner);
 
                 return planetMembers.stream()
                         .map(INSTANCE.getPlayerManager()::getPlayerNameById)

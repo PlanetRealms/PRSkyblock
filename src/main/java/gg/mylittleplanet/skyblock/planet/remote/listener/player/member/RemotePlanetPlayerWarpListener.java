@@ -45,8 +45,9 @@ public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubs
     public void onEventInternal(@NotNull RemotePlanetPlayerWarpEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
+        final String targetServer = event.getRemoteServer();
 
-        if (event.getRemoteServer().equals(INSTANCE.getServerId())) {
+        if (targetServer.equals(INSTANCE.getServerId())) {
             final Player bukkitPlayer = Bukkit.getPlayer(playerId);
             if (bukkitPlayer == null || !bukkitPlayer.isOnline()) {
                 // Player is not online, we will warp them when they join
@@ -58,7 +59,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubs
         }
 
         // notify members of the planet about the warp use
-        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
         notifyMembersAboutWarpUse(remotePlanetData.getMembersUUIDs(true), playerId);
     }
 

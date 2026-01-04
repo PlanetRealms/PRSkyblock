@@ -30,7 +30,7 @@ public class ForwardPlanetLoadListener implements PlanetEventSubscriber<ForwardP
                             RemotePlanetData.of(planetInstance);
 
                     final ForwardPlanetLoadResponseEvent responseEvent = new ForwardPlanetLoadResponseEvent(planetId, remotePlanetData);
-                    INSTANCE.getRemoteEventBus().postToServer(responseEvent, event.getInstanceId());
+                    INSTANCE.getRemoteEventBus().postToServer(responseEvent, event.getOriginServerId());
                 });
     }
 }

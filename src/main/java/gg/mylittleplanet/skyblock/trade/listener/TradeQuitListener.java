@@ -14,7 +14,7 @@ public class TradeQuitListener implements Listener {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
         if (!this.tradeManager.has(player.getUniqueId())) return;

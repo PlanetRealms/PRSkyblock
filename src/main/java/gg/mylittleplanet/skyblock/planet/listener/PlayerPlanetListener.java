@@ -54,11 +54,10 @@ public class PlayerPlanetListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
         final World fromWorld = event.getFrom().getWorld();
-        final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         // Player is leaving their planet
-        if (planetWorldManager.isPlanetWorld(planetId, fromWorld.getName())) {
-            final PlanetInstance fromPlanet = planetManager.get(planetId);
+        if (planetWorldManager.isPlanetWorld(fromWorld.getName())) {
+            final PlanetInstance fromPlanet = planetManager.getInstanceFromWorld(fromWorld.getName());
             if (fromPlanet != null)
                 new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationData.fromBukkitLocation(event.getFrom())).callEvent();
         }
@@ -66,9 +65,10 @@ public class PlayerPlanetListener implements Listener {
         final World toWorld = event.getTo().getWorld();
 
         // Player is joining a planet
-        if (planetWorldManager.isPlanetWorld(planetId, toWorld.getName())) {
-            final PlanetInstance toPlanet = planetManager.get(planetId);
-            new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
+        if (planetWorldManager.isPlanetWorld(toWorld.getName())) {
+            final PlanetInstance toPlanet = planetManager.getInstanceFromWorld(toWorld.getName());
+            if (toPlanet != null)
+                new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
         }
     }
 

@@ -24,10 +24,11 @@ public class RemotePlanetPlayerPurchasePointListener implements PlanetEventSubsc
         final UUID planetId = event.getPlanetId();
         final UUID playerId = event.getPlayerId();
         final int amount = event.getPointsPurchased();
+        final String targetServer = event.getRemoteServer();
 
         // if the event it is not meant for this server, we just notify the members of the remote planet
-        if (!event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(event.getInstanceId(), planetId);
+        if (!targetServer.equals(INSTANCE.getServerId())) {
+            final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
             notifyMembersAboutBonusPointsPurchase(
                     planetId,
                     planetData.getMembersUUIDs(true),

@@ -4,6 +4,7 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -12,6 +13,8 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerSetPlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
 import gg.mylittleplanet.skyblock.planet.tag.PlanetTagConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
@@ -134,12 +137,9 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                                             (server, remotePlanetData1) -> {
                                                 if (!this.shouldStealOldPlanetTag(remotePlanetData1.getLastMemberActivityTimestamp()))
                                                     return;
-                                                REMOTE_PLANET_MANAGER.stealRemotePlanetTag(
-                                                        server,
-                                                        tagPlanetId,
-                                                        playerId,
-                                                        planetId
-                                                );
+                                                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                                remoteEventBus.post(new RemotePlanetPlayerStealPlanetTagEvent(tagPlanetId, playerId, server, planetId));
+
                                                 stoleTag.set(true);
                                             },
                                             () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)
@@ -191,7 +191,9 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                     notifyEveryoneAboutTagSet(sender, planetId, planetData.getMembersUUIDs(true), tag);
                 },
                 (server, remotePlanetData) -> {
-                    REMOTE_PLANET_MANAGER.setRemotePlanetTag(server, planetId, sender.getUniqueId(), tag);
+                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                    remoteEventBus.post(new RemotePlanetPlayerSetPlanetTagEvent(planetId, sender.getUniqueId(), tag, server));
+
                     notifyEveryoneAboutTagSet(sender, planetId, remotePlanetData.getMembersUUIDs(true), tag);
                 },
                 () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)

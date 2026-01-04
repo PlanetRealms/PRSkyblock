@@ -33,7 +33,7 @@ public class RemoteServerStartListener implements EventSubscriber<RemoteServerSt
 
     @Override
     public void onEvent(@NotNull RemoteServerStartEvent event) {
-        this.remoteServerManager.add(event.getInstanceId(), event.getRemoteServerData());
+        this.remoteServerManager.add(event.getOriginServerId(), event.getRemoteServerData());
 
         final BiMap<UUID, RemotePlayerData> playerIdToNameMap = HashBiMap.create();
         Bukkit.getOnlinePlayers().forEach(player -> {
@@ -55,7 +55,7 @@ public class RemoteServerStartListener implements EventSubscriber<RemoteServerSt
                         planetDataSet,
                         this.tpRequestManager.getPendingRequests()
                 ),
-                event.getInstanceId()
+                event.getOriginServerId()
         );
     }
 }

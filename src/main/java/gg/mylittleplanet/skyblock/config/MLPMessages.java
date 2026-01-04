@@ -98,7 +98,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_LEAVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-leave-notify-members");
     public static final ConfigProperty<String> PLANET_LEAVE_OWNER = new ConfigProperty<>("planet-leave-owner");
     public static final ConfigProperty<String> PLANET_PLAYER_NOT_MEMBER = new ConfigProperty<>("planet-player-not-member");
+    public static final ConfigProperty<String> PLANET_PLAYER_NOT_VISITOR = new ConfigProperty<>("planet-player-not-visitor");
 
+    public static final ConfigProperty<String> PLANET_VISITOR_KICK = new ConfigProperty<>("planet-visitor-kick");
+    public static final ConfigProperty<String> PLANET_VISITOR_KICKED = new ConfigProperty<>("planet-visitor-kicked");
+    public static final ConfigProperty<String> PLANET_VISITOR_KICKED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-kicked-notify-members");
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>("planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>("planet-kick-success");
     public static final ConfigProperty<String> PLANET_KICK_YOURSELF = new ConfigProperty<>("planet-kick-yourself");
@@ -118,6 +122,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>("planet-bin-cleared");
     public static final ConfigProperty<String> PLANET_BIN_NOTIFY = new ConfigProperty<>("planet-bin-notify");
 
+    public static final ConfigProperty<String> PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS = new ConfigProperty<>("planet-setting-cannot-enable-pvp-with-visitors");
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED = new ConfigProperty<>("planet-setting-changed");
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-setting-changed-notify-members");
 
@@ -153,7 +158,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_PVP_MODE_DISABLED_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-disabled-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_MODE_MEMBERS_ONLY_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-members-only-actionbar");
     public static final ConfigProperty<String> PLANET_PVP_MODE_EVERYONE_ACTIONBAR = new ConfigProperty<>("planet-pvp-mode-everyone-actionbar");
-    public static final ConfigProperty<String> PLANET_PVP_JUST_ENABLED = new ConfigProperty<>("planet-pvp-just-enabled");
+    public static final ConfigProperty<String> PLANET_WARP_PVP_WARNING = new ConfigProperty<>("planet-warp-pvp-warning");
 
     public static final ConfigProperty<String> PLANET_TAG_ALREADY_EXISTS = new ConfigProperty<>("planet-tag-already-exists");
     public static final ConfigProperty<String> PLANET_TAG_CANCEL = new ConfigProperty<>("planet-tag-cancel");
@@ -283,6 +288,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_TPA_DENY_SENDER_OFFLINE = new ConfigProperty<>("player-tpa-deny-sender-offline");
     public static final ConfigProperty<String> PLAYER_BACK_NO_LOCATION = new ConfigProperty<>("player-back-no-location");
     public static final ConfigProperty<String> PLAYER_BACK_SUCCESS = new ConfigProperty<>("player-back-success");
+    public static final ConfigProperty<String> PLAYER_BACK_TP_COUNTDOWN = new ConfigProperty<>("player-back-tp-countdown");
+    public static final ConfigProperty<String> PLAYER_BACK_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("player-back-tp-countdown-cancelled");
     public static final ConfigProperty<String> PLAYER_CTP = new ConfigProperty<>("player-ctp");
     public static final ConfigProperty<String> PLAYER_CTP_OTHER = new ConfigProperty<>("player-ctp-other");
 

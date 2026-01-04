@@ -45,4 +45,12 @@ public class PlanetSettings {
         setting.setNextValue();
         new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
     }
+
+    // FIXME finish
+    public void setPreviousValueAndCallEvent(@NotNull PlanetInstance planetInstance,
+                                         @NotNull PlanetSettingImpl settingImpl,
+                                         @NotNull AbstractSetting<?> setting) {
+        setting.setPreviousValue();
+        new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
+    }
 }

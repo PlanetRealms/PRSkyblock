@@ -8,9 +8,14 @@ import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.task.Task;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+
+import java.util.Set;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -34,22 +39,45 @@ public class BackCommand extends UsageCommandTree {
                 return;
             }
 
-            teleportManager.teleportSafelyAsync(sender, player.getLastDeathData().deathLocation(), true)
-                    .thenAccept(result -> {
-                        if (!result) return;
-
-                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BACK_SUCCESS.get()));
-                        sounds.get("player-back-success").play(sender);
-                    })
-                    .exceptionally(ex -> {
-                        ErrorLog.unexpectedError(
-                                DebugSource.PLAYER_TP,
-                                sender,
-                                "Failed exceptionally to teleport to last death location",
-                                ex
+            teleportManager.teleportWithCountdown(sender, new PlayerTeleportCountdownTask(
+                    INSTANCE,
+                    Set.of(sender),
+                    4,
+                    new int[]{4, 3, 2},
+                    secs -> {
+                        sounds.get("player-back-tp-countdown").play(sender);
+                        return ColorUtils.color(
+                                MLPMessages.PLAYER_BACK_TP_COUNTDOWN.get(),
+                                Placeholder.unparsed("time", String.valueOf(secs - 1))
                         );
-                        return null;
-                    });
+                    },
+                    completionReason -> {
+                        if (completionReason == Task.CompletionReason.CANCELLED) {
+                            sounds.get("player-back-tp-countdown-cancelled").play(sender);
+                            sender.sendMessage(ColorUtils.color(
+                                    MLPMessages.PLAYER_BACK_TP_COUNTDOWN_CANCELLED.get()
+                            ));
+                            return;
+                        }
+
+                        teleportManager.teleportSafelyAsync(sender, player.getLastDeathData().deathLocation())
+                                .thenAccept(result -> {
+                                    if (!result) return;
+
+                                    sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_BACK_SUCCESS.get()));
+                                    sounds.get("player-back-success").play(sender);
+                                })
+                                .exceptionally(ex -> {
+                                    ErrorLog.unexpectedError(
+                                            DebugSource.PLAYER_TP,
+                                            sender,
+                                            "Failed exceptionally to teleport to last death location",
+                                            ex
+                                    );
+                                    return null;
+                                });
+                    }
+            ));
         });
     }
 }

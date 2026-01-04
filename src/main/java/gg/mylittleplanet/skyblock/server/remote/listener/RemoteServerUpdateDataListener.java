@@ -24,17 +24,18 @@ public class RemoteServerUpdateDataListener implements EventSubscriber<RemoteSer
 
     @Override
     public void onEvent(@NotNull RemoteServerUpdateDataEvent event) {
+        final String originServerId = event.getOriginServerId();
         // First, handle the remote server data.
-        this.remoteServerManager.add(event.getInstanceId(), event.getRemoteServerData());
+        this.remoteServerManager.add(originServerId, event.getRemoteServerData());
 
         // Then, we handle planet data.
-        this.remotePlanetManager.add(event.getInstanceId(), event.getRemotePlanetDataSet());
+        this.remotePlanetManager.add(originServerId, event.getRemotePlanetDataSet());
 
         // Handle the players now.
         final BiMap<UUID, RemotePlayerData> playerIdToNameMap = event.getPlayerIdToDataMap();
         playerIdToNameMap.forEach((playerId, data) -> {
             this.playerManager.updateCachedDatabasePlayerName(playerId, data.getPlayerName(), null);
-            this.playerManager.addOnlinePlayer(event.getInstanceId(), data);
+            this.playerManager.addOnlinePlayer(originServerId, data);
         });
 
         // Finally, handle TPA.

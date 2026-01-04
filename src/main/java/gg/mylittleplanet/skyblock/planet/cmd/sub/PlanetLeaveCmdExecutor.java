@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanet
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -38,6 +39,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+    private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
@@ -155,7 +157,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                 planetOwnerName,
                 deferredMessages
         );
-        teleportPlayerAwayFromPlanet(playerId, planetId);
+        TELEPORT_MANAGER.teleportPlayerAwayFromPlanet(playerId, planetId);
         closeMemberSettingsGUI(planetId, playerId);
     }
 

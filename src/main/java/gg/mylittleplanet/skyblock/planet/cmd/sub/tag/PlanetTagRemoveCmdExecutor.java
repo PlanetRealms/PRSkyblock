@@ -4,6 +4,7 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -11,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerRemovePlanetTagEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -59,34 +61,32 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
         )) return;
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx ->
-            PLANET_MANAGER.runActionLocalOrRemoteSync(
-                    "planet_tag_remove",
-                    sender,
-                    planetId,
-                    planetInstance -> {
-                        final var planetData = planetInstance.getPlanetData();
-                        planetData.setPlanetTag(null);
-                        notifyEveryoneAboutTagRemove(
-                                sender,
-                                planetId,
-                                planetData.getMembersUUIDs(true)
-                        );
-                    },
-                    (server, remotePlanetData1) -> {
-                        REMOTE_PLANET_MANAGER.removeRemotePlanetTag(
-                                server,
-                                planetId,
-                                sender.getUniqueId()
-                        );
-                        notifyEveryoneAboutTagRemove(
-                                sender,
-                                planetId,
-                                remotePlanetData1.getMembersUUIDs(true)
-                        );
-                    },
+                PLANET_MANAGER.runActionLocalOrRemoteSync(
+                        "planet_tag_remove",
+                        sender,
+                        planetId,
+                        planetInstance -> {
+                            final var planetData = planetInstance.getPlanetData();
+                            planetData.setPlanetTag(null);
+                            notifyEveryoneAboutTagRemove(
+                                    sender,
+                                    planetId,
+                                    planetData.getMembersUUIDs(true)
+                            );
+                        },
+                        (server, remotePlanetData1) -> {
+                            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                            remoteEventBus.post(new RemotePlanetPlayerRemovePlanetTagEvent(planetId, playerId, server));
 
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-remove-tag", 5000)
-            )
+                            notifyEveryoneAboutTagRemove(
+                                    sender,
+                                    planetId,
+                                    remotePlanetData1.getMembersUUIDs(true)
+                            );
+                        },
+
+                        () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-remove-tag", 5000)
+                )
         ));
     }
 

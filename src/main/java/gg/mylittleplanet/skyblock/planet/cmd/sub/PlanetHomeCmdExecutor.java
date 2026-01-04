@@ -51,15 +51,12 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
                     "planet_home_cmd",
                     sender,
                     planetId,
-                    planet -> this.runWithCountdown(sender, () -> {
-                        final var homeLocData = planet.getPlanetData().getPlanetHomeLocation();
-                        System.out.println("HOME LOC = " + homeLocData);
-                        planet.joinPlayer(sender, homeLocData != null ? homeLocData.toBukkitLocation() : null);
-                    }),
-                    (server, remotePlanetData) -> this.runWithCountdown(sender, () -> {
-                        final var homeLocData = remotePlanetData.getPlanetHomeLocation();
-                        REMOTE_PLANET_MANAGER.joinRemotePlanet(mlpPlayer, server, planetId, homeLocData);
-                    }),
+                    planet -> this.runWithCountdown(sender, () ->
+                            planet.joinPlayer(sender, null)
+                    ),
+                    (server, remotePlanetData) -> this.runWithCountdown(sender, () ->
+                            REMOTE_PLANET_MANAGER.joinRemotePlanet(mlpPlayer, server, planetId, null)
+                    ),
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000)
             );
         }));

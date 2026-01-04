@@ -12,7 +12,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -21,7 +21,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,6 +39,7 @@ public class PlanetCmdUtils {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
+    private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
 
     public static void notifyMembers(
             @NotNull Set<UUID> members,
@@ -95,15 +95,6 @@ public class PlanetCmdUtils {
                                 gui.getInventory().close()
                         ))
                 );
-    }
-
-    // if the player is on the planet, teleport him to the spawn world
-    public static void teleportPlayerAwayFromPlanet(UUID targetId, UUID planetId) {
-        final @Nullable Player player = Bukkit.getPlayer(targetId);
-        if (player == null) return;
-
-        if (PLANET_WORLD_MANAGER.isPlanetWorld(planetId, player.getWorld().getName()))
-            player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
     }
 
     public static void addDeferredMessageToOfflineMembers(@NotNull Set<UUID> members, @NotNull Component msg, @Nullable String sound, long expiration, @NotNull String type, @NotNull Map<String, String> metadata) {
