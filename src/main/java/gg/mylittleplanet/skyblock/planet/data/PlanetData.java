@@ -89,7 +89,7 @@ public class PlanetData {
     */
     private long lastMemberActivityTimestamp;
     private @Transient @NotNull HashSet<@NotNull Player> playersInWorld = new HashSet<>();
-    private @NotNull HashSet<@NotNull UUID> blockedPlayers = new HashSet<>();
+    private @NotNull HashSet<@NotNull UUID> bannedVisitors = new HashSet<>();
 
     public PlanetData(@NotNull UUID planetId, @NotNull String templateName) {
         this.planetId = planetId;

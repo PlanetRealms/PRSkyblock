@@ -8,7 +8,7 @@ import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
@@ -25,7 +25,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.closeMemberSettingsGUI;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
@@ -82,7 +81,8 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                     },
                     (server, remotePlanetData) -> {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.post(new RemotePlanetMemberKickEvent(planetId, playerId, visitorId, server));
+                        remoteEventBus.post(new RemotePlanetVisitorKickEvent(planetId, playerId, visitorId, server));
+
                         notifySenderAndMembersAboutVisitorKick(
                                 planetId,
                                 playerId,
@@ -114,7 +114,6 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
         );
 
         TELEPORT_MANAGER.teleportPlayerAwayFromPlanet(targetId, planetId);
-        closeMemberSettingsGUI(planetId, targetId);
     }
 
     public static void notifySenderAboutVisitorKick(@NotNull Player sender, @NotNull String visitorName) {

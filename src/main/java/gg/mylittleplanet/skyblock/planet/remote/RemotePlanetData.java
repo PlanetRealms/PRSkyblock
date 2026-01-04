@@ -45,6 +45,7 @@ public final class RemotePlanetData {
     private final @NotNull PlanetSettings settings;
     private final long lastMemberActivityTimestamp;
     private final @NotNull Set<@NotNull UUID> playersInWorld;
+    private final @NotNull Set<@NotNull UUID> bannedVisitors;
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);
@@ -81,7 +82,8 @@ public final class RemotePlanetData {
                 // already returns an unmodifiable copy
                 planetData.getPlayersInWorld().stream()
                         .map(Entity::getUniqueId)
-                        .collect(Collectors.toUnmodifiableSet())
+                        .collect(Collectors.toUnmodifiableSet()),
+                Set.copyOf(planetData.getBannedVisitors())
         );
     }
 

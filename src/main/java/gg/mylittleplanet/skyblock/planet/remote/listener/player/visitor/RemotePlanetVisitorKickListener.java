@@ -17,6 +17,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor.notifyMembersAboutVisitorKick;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor.notifySenderAndMembersAboutVisitorKick;
 
 @MLPRemoteListener(RemotePlanetVisitorKickEvent.class)
@@ -31,6 +32,7 @@ public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<Re
         final UUID planetId = event.getPlanetId();
         final UUID visitorId = event.getKickedVisitorId();
         final String targetServer = event.getRemoteServer();
+        final String targetName = playerManager.getPlayerNameByIdSafe(visitorId);
 
         // if the player is here and the planet is also here, we can kick the player from the world
         if (INSTANCE.getServerId().equals(targetServer)) {
@@ -48,10 +50,15 @@ public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<Re
                 return;
             }
             planetInstance.kickVisitor(visitorPlayer);
+            notifyMembersAboutVisitorKick(
+                    planetInstance.getPlanetData().getMembersUUIDs(true),
+                    playerId,
+                    targetName
+            );
+            return;
         }
 
         final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(targetServer, planetId);
-        final String targetName = playerManager.getPlayerNameByIdSafe(visitorId);
         notifySenderAndMembersAboutVisitorKick(
                 planetId,
                 playerId,
