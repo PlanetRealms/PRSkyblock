@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
+import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerPurgeEvent;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -19,7 +20,6 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import net.william278.husksync.api.HuskSyncAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -54,19 +54,7 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                if (Bukkit.getOnlinePlayers().isEmpty()) {
-                                    sender.sendMessage(ColorUtils.color(
-                                            "<red>No players online on this server to perform the kick operation!"
-                                    ));
-                                    return;
-                                }
-
-                                if (!this.playerKickedWithProxy(sender, targetId, targetName, Bukkit.getOnlinePlayers().iterator().next())) {
-                                    sender.sendMessage(ColorUtils.color(
-                                            "<red>Failed to kick player via proxy, aborting purge operation!"
-                                    ));
-                                    return;
-                                }
+                                INSTANCE.getProxyEventBus().post(new ProxyPlayerPurgeEvent(targetId));
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
                                     final MLPPlayer mlpPlayer = playerManager.get(targetId, false);
@@ -115,28 +103,6 @@ public class AdminPurgeCommand extends UsageCommandTree {
                             }));
                         })
                 );
-    }
-
-    private boolean playerKickedWithProxy(CommandSender sender,
-                                          UUID targetId,
-                                          String targetName,
-                                          Player proxy) {
-        if (!playerManager.isOnline(targetId)) return true;
-
-        if (proxy == null) {
-            sender.sendMessage(ColorUtils.color(
-                    "<red>No proxy player available to send the kick request!"
-            ));
-            return false;
-        }
-
-        pluginMessagingChannel.kickPlayer(
-                proxy,
-                targetName,
-                ColorUtils.color("<red>Your data has been purged")
-        );
-
-        return true;
     }
 
     private void purgeHuskSyncData(CommandSender sender, String playerName, UUID playerId) {
