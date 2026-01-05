@@ -7,3 +7,11 @@ xp-bottle-item:
   display: "<green><xp> XP"
   lore:
     - "<gray>Click to redeem!"
+
+## Lower number, higher priority.
+connection-messages:
+  default:
+    priority: 0
+    join: "<yellow><player> has joined the server."
+    quit: "<yellow><player> has quit the server."
+    permission: mlp.messages.default

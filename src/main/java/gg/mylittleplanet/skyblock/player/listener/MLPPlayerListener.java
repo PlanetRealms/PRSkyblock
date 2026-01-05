@@ -7,11 +7,14 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.ProxyBroadcastEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -26,6 +29,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.net.URL;
@@ -50,6 +54,9 @@ public class MLPPlayerListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
+
+        event.joinMessage(null);
+
         final CompletableFuture<Player> future = this.playerManager.getWaitingForPlayer().remove(player.getUniqueId());
         if (future != null)
             future.complete(player);
@@ -99,6 +106,26 @@ public class MLPPlayerListener implements Listener {
 
         mlpPlayer.setLastServerType(serverType);
         mlpPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
+
+        if (event.isInitialJoin())
+            PlayerConfig.getConnectionConfigData(player)
+                    .ifPresent(data -> {
+                        final String message = data.joinMessage();
+                        this.broadcastConnectionMessage(player, message);
+                    });
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onQuit(MLPPlayerQuitEvent event) {
+        if (event.isSwitchingServers()) return;
+
+        final Player player = event.getPlayer().getOnlinePlayer();
+
+        PlayerConfig.getConnectionConfigData(player)
+                .ifPresent(data -> {
+                    final String message = data.quitMessage();
+                    this.broadcastConnectionMessage(player, message);
+                });
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -128,6 +155,9 @@ public class MLPPlayerListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     private void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
+
+        event.quitMessage(null);
+
         final UUID playerId = player.getUniqueId();
         // the first world is always the main world where player data is stored
         final World dataWorld = Bukkit.getWorlds().getFirst();
@@ -147,6 +177,16 @@ public class MLPPlayerListener implements Listener {
                         );
                     }
                 }
+        ));
+    }
+
+    private void broadcastConnectionMessage(@NotNull Player player, @NotNull String message) {
+        if (message.isEmpty()) return;
+
+        INSTANCE.getProxyEventBus().post(new ProxyBroadcastEvent(
+                message.replace(
+                        "<player>", player.getName()
+                )
         ));
     }
 }

@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME never called!
 public class PlanetAdvertisementBidTask extends AbstractTask {
 
     public PlanetAdvertisementBidTask() {

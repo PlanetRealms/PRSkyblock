@@ -11,6 +11,7 @@ import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerPlanetIdChangeEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -205,6 +206,9 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param planetId The UUID of the planet to associate with the player.
      */
     public void setPlayerPlanetId(@NotNull UUID playerId, @NotNull UUID planetId) {
+        if (!this.getPlanetIdForPlayer(playerId).equals(planetId))
+            INSTANCE.getProxyEventBus().post(new ProxyPlayerPlanetIdChangeEvent(playerId, planetId));
+
         playerToPlanetId.put(playerId, planetId);
     }
 
@@ -267,7 +271,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      */
     public void addOnlinePlayer(@NotNull String serverName, @NotNull RemotePlayerData data) {
         // Ensure the server name exists in the map
-        System.out.println("Adding " + data.getPlayerId() + " for server " + serverName);
         this.onlinePlayers.computeIfAbsent(serverName, k -> HashBiMap.create())
                 .forcePut(data.getPlayerId(), data);
     }
