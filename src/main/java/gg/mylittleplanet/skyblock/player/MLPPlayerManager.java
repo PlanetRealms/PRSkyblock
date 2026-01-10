@@ -11,7 +11,7 @@ import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerPlanetIdChangeEvent;
+import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.player.ProxyPlayerPlanetIdChangeEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;

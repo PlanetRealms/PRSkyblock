@@ -12,8 +12,8 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.ProxyPlanetData;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.planet.ProxyPlanetLoadEvent;
+import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.ProxyPlanetData;
+import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.planet.ProxyPlanetLoadEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
