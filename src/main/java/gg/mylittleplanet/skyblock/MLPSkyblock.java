@@ -20,6 +20,7 @@ import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
@@ -28,7 +29,6 @@ import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.cmd.CommandForwardsManager;
 import gg.mylittleplanet.skyblock.cmd.custom.CustomCommandManager;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -88,7 +88,6 @@ import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.ProxySer
 import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.ProxyServerStartupEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
@@ -97,6 +96,7 @@ import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
@@ -147,7 +147,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
     private String serverId;
-    private RemoteServerType serverType;
+    private ServerType serverType;
     private Gson gson;
     private MLPSounds sounds;
     private CodecRegistry codecRegistry;
@@ -231,8 +231,8 @@ public final class MLPSkyblock extends JavaPlugin {
         Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
         this.initializeConfigClasses();
-        this.serverId = MLPConfig.SERVER_ID.get();
-        this.serverType = MLPConfig.SERVER_TYPE.get();
+        this.serverId = MLPToolkit.INSTANCE.getServerId();
+        this.serverType = MLPToolkit.INSTANCE.getServerType();
         this.holoEasy = new HoloEasy(this);
         this.pluginMessageBroker = new PluginMessageBroker(this, "BungeeCord", "BungeeCord");
 

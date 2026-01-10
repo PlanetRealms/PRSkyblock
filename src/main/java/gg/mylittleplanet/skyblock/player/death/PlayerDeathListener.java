@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.player.death;
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -39,6 +39,6 @@ public class PlayerDeathListener implements Listener {
         if (mlpPlayer == null) return;
 
         player.setFireTicks(0);
-        teleportManager.teleportToServerSpawn(player, RemoteServerType.LOBBY);
+        teleportManager.teleportToServerSpawn(player, ServerType.LOBBY);
     }
 }

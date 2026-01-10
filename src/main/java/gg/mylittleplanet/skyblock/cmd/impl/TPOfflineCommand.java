@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
@@ -11,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -55,7 +55,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                final RemoteServerType serverType = playerData.getLastServerType();
+                                final ServerType serverType = playerData.getLastServerType();
                                 if (serverType == null || !playerData.getLastSeenLocations().containsKey(serverType)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLAYER_TPOFFLINE_NO_LOCATION.get(),
@@ -67,7 +67,7 @@ public class TPOfflineCommand extends UsageCommandTree {
 
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
-                                if (serverType != RemoteServerType.PLANETS && serverType != INSTANCE.getServerType()) {
+                                if (serverType != ServerType.PLANETS && serverType != INSTANCE.getServerType()) {
                                     INSTANCE.getServerTypeManager().requestServer(sender.getUniqueId(), serverType)
                                             .thenAccept(server -> {
                                                 if (server == null) {

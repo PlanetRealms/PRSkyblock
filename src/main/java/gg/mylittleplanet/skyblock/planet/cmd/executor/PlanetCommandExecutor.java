@@ -2,9 +2,9 @@ package gg.mylittleplanet.skyblock.planet.cmd.executor;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -18,7 +18,7 @@ public abstract class PlanetCommandExecutor implements PlayerCommandExecutor {
 
     @Override
     public final void run(Player sender, CommandArguments args) {
-        if (this.remoteServerManager.isServerTypeAvailable(RemoteServerType.PLANETS)) {
+        if (this.remoteServerManager.isServerTypeAvailable(ServerType.PLANETS)) {
             this.execute(sender, args);
             return;
         }

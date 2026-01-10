@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -15,7 +16,6 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.ProxyBroadcastEvent;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
@@ -48,7 +48,7 @@ public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final RemoteServerType serverType = INSTANCE.getServerType();
+    private final ServerType serverType = INSTANCE.getServerType();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @EventHandler(ignoreCancelled = true)

@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.server.proxy.backend_bound.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
@@ -14,7 +15,6 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.server.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
 import gg.mylittleplanet.skyblock.server.proxy.backend_bound.event.ProxyPlayerDisconnectEvent;
 import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.player.ProxyPlayerDisconnectHandledEvent;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -65,8 +65,8 @@ public class ProxyPlayerDisconnectListener implements ProxyBackendBoundEventSubs
         }));
 
         UUID lastPlanetId = null;
-        if (INSTANCE.getServerType() == RemoteServerType.PLANETS) {
-            final LocationData locationData = mlpPlayer.getLastSeenLocations().get(RemoteServerType.PLANETS);
+        if (INSTANCE.getServerType() == ServerType.PLANETS) {
+            final LocationData locationData = mlpPlayer.getLastSeenLocations().get(ServerType.PLANETS);
 
             if (locationData != null) {
                 final String worldName = locationData.worldName();

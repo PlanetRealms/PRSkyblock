@@ -6,6 +6,7 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.morphia.annotations.Transient;
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
@@ -32,7 +33,6 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import lombok.*;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -105,8 +105,8 @@ public class MLPPlayer {
     private int spawnedPetSlot = -1;
     private @NotNull MomentumData momentumData = new MomentumData();
     @Setter
-    private @Nullable RemoteServerType lastServerType;
-    private @NotNull ConcurrentHashMap<@NotNull RemoteServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
+    private @Nullable ServerType lastServerType;
+    private @NotNull ConcurrentHashMap<@NotNull ServerType, @NotNull LocationData> lastSeenLocations = new ConcurrentHashMap<>();
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Long> lastKitUsage = new ConcurrentHashMap<>();
     @Setter
     private boolean paymentsEnabled = true;

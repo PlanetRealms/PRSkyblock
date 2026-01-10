@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.config;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 
@@ -12,11 +11,6 @@ public class MLPConfig extends ConfigPropertyClass {
     public MLPConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "config.yml")));
     }
-
-    public static final ConfigProperty<String> SERVER_ID = new ConfigProperty<>("server-id");
-    public static final ConfigProperty<RemoteServerType> SERVER_TYPE = new ConfigProperty<>("server-type", config ->
-            RemoteServerType.valueOf(config.getString("server-type"))
-    );
 
     public static class MongoDB {
         public static final ConfigProperty<String> HOST = new ConfigProperty<>("mongodb.host");

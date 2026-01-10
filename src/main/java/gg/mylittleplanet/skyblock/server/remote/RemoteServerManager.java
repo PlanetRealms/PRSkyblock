@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.server.remote;
 
 import com.google.common.collect.BiMap;
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +28,7 @@ public class RemoteServerManager extends DataMapManager<String, RemoteServerData
                 .min(Comparator.comparingInt(serverData -> onlinePlayers.get(serverData.serverId()).size()));
     }
 
-    public boolean isServerTypeAvailable(@NotNull RemoteServerType serverType) {
+    public boolean isServerTypeAvailable(@NotNull ServerType serverType) {
         if (INSTANCE.getServerType() == serverType) return true;
 
         return this.getValues()
