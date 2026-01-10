@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.spawners;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.mobs.MobStackerManager;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -48,7 +49,7 @@ public class PlanetSpawnerInstance {
         this.planetInstance = planetInstance;
         this.planetSpawner = planetSpawner;
         this.planetSpawnerType = INSTANCE.getPlanetSpawnerTypeManager().getOrThrow(planetSpawner.getEntityType().name());
-        this.location = planetSpawner.getLocationData().toBukkitLocation();
+        this.location = LocationDataParser.toBukkitLocation(planetSpawner.getLocationData());
         this.timeRemaining = planetSpawner.getTimeRemaining();
     }
 

@@ -6,6 +6,7 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import gg.mylittleplanet.morphia.annotations.Indexed;
 import gg.mylittleplanet.morphia.annotations.Transient;
+import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
@@ -32,7 +33,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEven
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
 import lombok.*;
 import net.kyori.adventure.text.minimessage.MiniMessage;

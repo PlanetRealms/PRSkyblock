@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.leaderboard.hologram;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.protocol.location.LocationData;
 import org.jetbrains.annotations.NotNull;
 
 public record LeaderboardHologramData(@NotNull LocationData locationData,

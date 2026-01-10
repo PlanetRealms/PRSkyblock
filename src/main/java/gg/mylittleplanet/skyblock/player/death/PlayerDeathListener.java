@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -27,7 +27,7 @@ public class PlayerDeathListener implements Listener {
         if (mlpPlayer == null) return;
 
         mlpPlayer.setLastDeathData(new PlayerDeath(
-                LocationData.fromBukkitLocation(player.getLocation()),
+                LocationDataParser.fromBukkitLocation(player.getLocation()),
                 System.currentTimeMillis()
         ));
     }

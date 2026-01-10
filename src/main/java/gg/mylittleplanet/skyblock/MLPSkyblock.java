@@ -20,6 +20,7 @@ import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
@@ -31,7 +32,6 @@ import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonHandler;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
@@ -80,12 +80,12 @@ import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.server.proxy.ServerTypeManager;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.ProxyServerShutdownEvent;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.ProxyServerStartupEvent;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
+import gg.mylittleplanet.skyblock.server.proxy.ServerTypeManager;
+import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.ProxyServerShutdownEvent;
+import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.ProxyServerStartupEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
@@ -122,6 +122,7 @@ import org.reflections.scanners.Scanners;
 import org.reflections.util.ClasspathHelper;
 import org.reflections.util.ConfigurationBuilder;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
@@ -365,7 +366,12 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void initializeManagers() {
-        this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.sounds = new MLPSounds(
+                fileLoader,
+                new File(this.getDataFolder(), "sounds.json"),
+                dataSavingManager,
+                gson
+        );
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.serverTypeManager = new ServerTypeManager();
         this.remoteServerManager = new RemoteServerManager();

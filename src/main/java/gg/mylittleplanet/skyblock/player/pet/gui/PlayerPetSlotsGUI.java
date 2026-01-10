@@ -7,8 +7,9 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Mask;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.sound.MLPSound;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
@@ -18,7 +19,6 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
@@ -297,7 +297,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     private void killSpawnedPet(PlayerPetInstance spawnedPet, HumanEntity clicker) {
         spawnedPet.kill();
         player.setSpawnedPet(null);
-        final ConfigSound despawnSound = spawnedPet.getPlayerPet().getTypeConfig().despawnSound();
+        final MLPSound despawnSound = spawnedPet.getPlayerPet().getTypeConfig().despawnSound();
         if (despawnSound != null)
             despawnSound.play(clicker);
     }

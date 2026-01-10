@@ -3,8 +3,9 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.NumberUtils;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -16,7 +17,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
@@ -72,7 +73,7 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
         planetHomeLoc.setY(NumberUtils.roundBy(planetHomeLoc.getY(), 1));
         planetHomeLoc.setZ(NumberUtils.roundBy(planetHomeLoc.getZ(), 1));
 
-        final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
+        final LocationData planetHome = LocationDataParser.fromBukkitLocation(planetHomeLoc);
         planetData.setPlanetHomeLocation(planetHome);
 
         final String planetOwnerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
@@ -105,7 +106,7 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
             @NotNull LocationData planetHome,
             boolean deferredMessages
     ) {
-        final Location planetHomeLoc = planetHome.toBukkitLocation();
+        final Location planetHomeLoc = LocationDataParser.toBukkitLocation(planetHome);
 
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
 

@@ -1,15 +1,15 @@
 package gg.mylittleplanet.skyblock.player.pet.egg.listener;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -84,7 +84,7 @@ public class PetEggPlaceHandler implements Consumer<BlockPlaceEvent> {
         player.getInventory().removeItem(itemStack);
 
         planetInstance.addNewPetEgg(new PetEgg(
-                LocationData.fromBukkitLocation(eggLoc),
+                LocationDataParser.fromBukkitLocation(eggLoc),
                 System.currentTimeMillis() + PetConfig.Egg.HATCH_TIME.get()
         ));
     }

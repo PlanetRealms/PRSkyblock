@@ -20,9 +20,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -356,7 +356,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                         return CompletableFuture.completedFuture(null);
 
                     planetData.setPlanetHomeLocation(
-                            LocationData.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation())
+                            LocationDataParser.fromBukkitLocation(world.getBukkitWorld().getSpawnLocation())
                     );
 
                     // Save the planet data to the cache and database

@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.player.tp.data.adapter;
 
 import com.google.gson.*;
+import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportDataType;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 
 import java.lang.reflect.Type;
 import java.util.UUID;

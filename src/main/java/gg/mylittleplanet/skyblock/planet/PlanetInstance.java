@@ -12,8 +12,9 @@ import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
@@ -37,10 +38,10 @@ import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -234,7 +235,7 @@ public class PlanetInstance {
      */
     public @NotNull PlanetCropInstance addNewCrop(@NotNull Block block) {
         final CropType type = CropType.fromBlock(block);
-        final LocationData locationData = LocationData.fromBukkitLocation(block.getLocation());
+        final LocationData locationData = LocationDataParser.fromBukkitLocation(block.getLocation());
         final PlanetCrop crop = new PlanetCrop(locationData, type);
 
         final PlanetData planetData = this.getPlanetData();
@@ -253,14 +254,14 @@ public class PlanetInstance {
     }
 
     public void addPlayerOwnedBlock(@NotNull Block block) {
-        this.getPlanetData().addPlayerOwnedBlock(LocationData.fromBukkitLocation(block.getLocation()));
+        this.getPlanetData().addPlayerOwnedBlock(LocationDataParser.fromBukkitLocation(block.getLocation()));
         this.playerOwnedBlocks.add(block);
     }
 
     public void removePlayerOwnedBlock(@NotNull Block block) {
         if (!this.playerOwnedBlocks.contains(block)) return;
 
-        this.getPlanetData().removePlayerOwnedBlock(LocationData.fromBukkitLocation(block.getLocation()));
+        this.getPlanetData().removePlayerOwnedBlock(LocationDataParser.fromBukkitLocation(block.getLocation()));
         this.playerOwnedBlocks.remove(block);
     }
 
@@ -312,7 +313,7 @@ public class PlanetInstance {
 
         this.playerOwnedBlocks.addAll(
                 planetData.getPlayerOwnedBlocks().stream()
-                        .map(locationData -> locationData.toBukkitLocation().getBlock())
+                        .map(locationData -> LocationDataParser.toBukkitLocation(locationData).getBlock())
                         .collect(Collectors.toSet())
         );
 
@@ -440,7 +441,7 @@ public class PlanetInstance {
         final var planetData = this.getPlanetData();
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
-                : planetData.getPlanetHomeLocation().toBukkitLocation();
+                : LocationDataParser.toBukkitLocation(planetData.getPlanetHomeLocation());
         player.teleportAsync(tpLoc);
         SOUNDS.get("planet-home").play(player);
         planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
@@ -453,7 +454,7 @@ public class PlanetInstance {
      */
     public void warpPlayer(@NotNull Player player) {
         final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
-        final @Nullable Location homeLoc = planetHome.toBukkitLocation();
+        final Location homeLoc = LocationDataParser.toBukkitLocation(planetHome);
         player.teleportAsync(homeLoc);
     }
 

@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
@@ -25,7 +26,7 @@ public class PlanetOreGeneratorInstance {
         this.planetInstance = planetInstance;
         this.planetOreGenerator = planetOreGenerator;
         this.planetOreGeneratorType = INSTANCE.getPlanetOreGeneratorTypeManager().getOrThrow(planetOreGenerator.getOreGeneratorTypeStr());
-        this.location = planetOreGenerator.getLocationData().toBukkitLocation();
+        this.location = LocationDataParser.toBukkitLocation(planetOreGenerator.getLocationData());
         this.timeRemaining = planetOreGenerator.getTimeRemaining();
     }
 

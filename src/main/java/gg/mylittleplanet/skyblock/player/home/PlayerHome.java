@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.home;
 
-import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.skyblock.player.home.config.PlayerHomeConfig;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.bukkit.Material;

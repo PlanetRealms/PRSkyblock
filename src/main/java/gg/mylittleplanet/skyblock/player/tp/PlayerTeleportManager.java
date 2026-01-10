@@ -1,9 +1,10 @@
 package gg.mylittleplanet.skyblock.player.tp;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -17,8 +18,8 @@ import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -152,7 +153,7 @@ public class PlayerTeleportManager {
                 final var worldName = lastLoc.worldName();
                 final var planetInstance = this.planetManager.getInstanceFromWorld(worldName);
                 if (planetInstance != null) {
-                    planetInstance.joinPlayer(player, lastLoc.toBukkitLocation());
+                    planetInstance.joinPlayer(player, LocationDataParser.toBukkitLocation(lastLoc));
                 } else {
                     final UUID planetId = planetWorldManager.getPlanetOwnerId(worldName);
                     if (planetId == null) {
@@ -174,7 +175,7 @@ public class PlayerTeleportManager {
                     planetManager.resolveLocalPlanetInstanceAsync(player, planetId).
                             thenAccept(newPlanetInstance -> {
                                 if (newPlanetInstance != null) {
-                                    newPlanetInstance.joinPlayer(player, lastLoc.toBukkitLocation());
+                                    newPlanetInstance.joinPlayer(player, LocationDataParser.toBukkitLocation(lastLoc));
                                 } else {
                                     // should not happen
                                     DEBUG_LOGGER.error(
@@ -284,7 +285,8 @@ public class PlayerTeleportManager {
                         player,
                         planetId,
                         planetInstance ->
-                                player.teleportAsync(locationData.toBukkitLocation()).thenRun(() -> teleported.set(true)),
+                                player.teleportAsync(LocationDataParser.toBukkitLocation(locationData))
+                                        .thenRun(() -> teleported.set(true)),
                         (server, remotePlanetData2) -> {
                             remotePlayerManager.teleportToRemoteLocation(server, player, locationData);
                             teleported.set(true);
@@ -312,7 +314,7 @@ public class PlayerTeleportManager {
             );
         }
 
-        player.teleportAsync(locationData.toBukkitLocation());
+        player.teleportAsync(LocationDataParser.toBukkitLocation(locationData));
         return CompletableFuture.completedFuture(true);
     }
 }

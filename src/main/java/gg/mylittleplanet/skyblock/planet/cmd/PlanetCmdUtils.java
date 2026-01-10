@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.cmd;
 
+import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -11,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -42,7 +42,7 @@ public class PlanetCmdUtils {
             @NotNull Set<UUID> members,
             @Nullable UUID callerId,
             @NotNull Component msg,
-            @Nullable ConfigSound sound
+            @Nullable MLPSound sound
     ) {
         members.stream()
                 .filter(uuid -> !uuid.equals(callerId))

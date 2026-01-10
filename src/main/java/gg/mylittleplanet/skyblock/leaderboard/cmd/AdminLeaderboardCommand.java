@@ -20,9 +20,9 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerLeaderboardPointsModifyEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -50,7 +50,10 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                     final Location location = sender.getLocation().clone();
                                     final AbstractLeaderboard leaderboard = args.getUnchecked(0);
 
-                                    final LeaderboardHologramData data = new LeaderboardHologramData(LocationData.fromBukkitLocation(location), leaderboard.getLeaderboardName());
+                                    final LeaderboardHologramData data = new LeaderboardHologramData(
+                                            LocationDataParser.fromBukkitLocation(location),
+                                            leaderboard.getLeaderboardName()
+                                    );
                                     final LeaderboardHologram hologram = new LeaderboardHologram(data);
 
                                     this.leaderboardHologramManager.add(data, hologram);

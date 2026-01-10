@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.player.member;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;

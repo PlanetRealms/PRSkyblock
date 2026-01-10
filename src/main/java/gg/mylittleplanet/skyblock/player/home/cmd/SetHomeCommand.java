@@ -3,9 +3,10 @@ package gg.mylittleplanet.skyblock.player.home.cmd;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.NumberUtils;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -15,7 +16,7 @@ import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
@@ -92,7 +93,7 @@ public class SetHomeCommand extends UsageCommandTree {
                         planetHomeLoc.setY(NumberUtils.roundBy(planetHomeLoc.getY(), 1));
                         planetHomeLoc.setZ(NumberUtils.roundBy(planetHomeLoc.getZ(), 1));
 
-                        final LocationData planetHome = LocationData.fromBukkitLocation(planetHomeLoc);
+                        final LocationData planetHome = LocationDataParser.fromBukkitLocation(planetHomeLoc);
                         final PlayerHome home = new PlayerHome(
                                 homeName,
                                 planetHome

@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.ore_generator.listener;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -13,6 +13,7 @@ import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTy
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypePDC;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -63,7 +64,7 @@ public class PlanetOreGeneratorPlaceListener implements Listener {
             return;
         }
 
-        final LocationData locationData = LocationData.fromBukkitLocation(event.getBlockPlaced().getLocation());
+        final LocationData locationData = LocationDataParser.fromBukkitLocation(event.getBlockPlaced().getLocation());
 
         final PlanetOreGenerator planetOreGenerator = new PlanetOreGenerator(locationData, type.id());
         planet.addNewGenerator(planetOreGenerator);
