@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.entity.PetEggEntity;
 import gg.mylittleplanet.skyblock.player.pet.egg.gui.PetEggGUI;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -40,7 +41,7 @@ public class PetEggInstance {
                            @NotNull String modelId) {
         this.planetInstance = planetInstance;
         this.petEgg = petEgg;
-        this.location = petEgg.getLocationData().toBukkitLocation();
+        this.location = LocationDataParser.toBukkitLocation(petEgg.getLocationData());
         this.mob = mob;
         this.activeModel = activeModel;
         this.modelId = modelId;
@@ -80,7 +81,7 @@ public class PetEggInstance {
     }
 
     public void spawnEntity() {
-        final Mob mob = PetEggEntity.spawnNew(petEgg.getLocationData().toBukkitLocation());
+        final Mob mob = PetEggEntity.spawnNew(LocationDataParser.toBukkitLocation(petEgg.getLocationData()));
 
         final ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(mob);
 

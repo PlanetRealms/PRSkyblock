@@ -49,7 +49,6 @@ dependencies {
     }
 
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:all")
-    implementation("gg.mylittleplanet:MLPEvents:0.1-SNAPSHOT")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 

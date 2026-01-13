@@ -3,9 +3,9 @@ package gg.mylittleplanet.skyblock.player.remote.listener.tp;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToPlayerEvent;
@@ -45,7 +45,7 @@ public class RemotePlayerTeleportToPlayerListener implements Listener, EventSubs
         final Player targetPlayer = Bukkit.getPlayer(targetId);
         if (targetPlayer == null || !targetPlayer.isOnline()) {
             ErrorLog.unexpectedError(
-                    DebugSource.PLAYER_TP,
+                    DebugSourceImpl.PLAYER_TP,
                     "Tried to teleport player " + playerId + " to offline player " + targetId
             );
             return;

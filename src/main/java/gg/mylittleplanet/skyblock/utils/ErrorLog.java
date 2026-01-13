@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.utils;
 
+import gg.mylittleplanet.commons.logger.DebugSource;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;

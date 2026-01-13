@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.leaderboard.hologram;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.entry.LeaderboardEntry;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.holoeasy.hologram.Hologram;
@@ -22,7 +23,7 @@ public class LeaderboardHologram extends Hologram {
     private double offset = 0.0;
 
     public LeaderboardHologram(@NotNull LeaderboardHologramData data) {
-        super(INSTANCE.getHoloEasy(), data.locationData().toBukkitLocation());
+        super(INSTANCE.getHoloEasy(), LocationDataParser.toBukkitLocation(data.locationData()));
         this.hologramData = data;
         this.displayLines();
     }

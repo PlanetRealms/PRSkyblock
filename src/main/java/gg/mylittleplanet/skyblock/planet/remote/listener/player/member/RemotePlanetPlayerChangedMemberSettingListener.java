@@ -1,9 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.sound.MLPSound;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -13,7 +14,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingsGUI
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerChangedMemberSettingEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -79,7 +79,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements PlanetEve
     public static void notifyMembers(@NotNull Set<@NotNull UUID> members,
                                      @NotNull UUID playerId,
                                      @NotNull UUID memberId,
-                                     @NotNull ConfigSound sound,
+                                     @NotNull MLPSound sound,
                                      @NotNull PlanetMemberSettingImpl setting,
                                      @NotNull String value) {
         final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);

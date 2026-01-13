@@ -1,19 +1,20 @@
 package gg.mylittleplanet.skyblock.planet.spawners.listener;
 
-import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
-import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypePDC;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.World;
 import org.bukkit.block.CreatureSpawner;
@@ -73,7 +74,7 @@ public class PlanetSpawnerPlaceListener implements Listener {
             return;
         }
 
-        final LocationData locationData = LocationData.fromBukkitLocation(event.getBlockPlaced().getLocation());
+        final LocationData locationData = LocationDataParser.fromBukkitLocation(event.getBlockPlaced().getLocation());
 
         final PlanetSpawner planetSpawner = new PlanetSpawner(locationData, type.entityType(), 1, type.spawnCooldown());
         planet.addNewSpawner(planetSpawner);

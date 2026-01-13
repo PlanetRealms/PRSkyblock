@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.item.worth;
 
 import com.google.common.collect.Maps;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
@@ -52,7 +52,7 @@ public class ItemWorthConfig extends ConfigPropertyClass {
                     final NamespacedKey key = NamespacedKey.fromString(str);
                     if (key == null)
                         ErrorLog.unexpectedError(
-                                DebugSource.ITEM_WORTH,
+                                DebugSourceImpl.ITEM_WORTH,
                                 "Invalid NamespacedKey in item worth nbt-worth: " + str
                         );
 
@@ -80,7 +80,7 @@ public class ItemWorthConfig extends ConfigPropertyClass {
                     final NamespacedKey key = NamespacedKey.fromString(str);
                     if (key == null)
                         ErrorLog.unexpectedError(
-                                DebugSource.ITEM_WORTH,
+                                DebugSourceImpl.ITEM_WORTH,
                                 "Invalid NamespacedKey in item worth blacklist-nbt: " + str
                         );
 

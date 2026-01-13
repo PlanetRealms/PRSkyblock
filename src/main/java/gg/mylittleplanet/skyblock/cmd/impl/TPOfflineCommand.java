@@ -1,19 +1,19 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -55,7 +55,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                final RemoteServerType serverType = playerData.getLastServerType();
+                                final ProtocolServerType serverType = playerData.getLastServerType();
                                 if (serverType == null || !playerData.getLastSeenLocations().containsKey(serverType)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLAYER_TPOFFLINE_NO_LOCATION.get(),
@@ -67,12 +67,12 @@ public class TPOfflineCommand extends UsageCommandTree {
 
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
-                                if (serverType != RemoteServerType.PLANETS && serverType != INSTANCE.getServerType()) {
+                                if (serverType != ProtocolServerType.PLANETS && serverType != INSTANCE.getServerType()) {
                                     INSTANCE.getServerTypeManager().requestServer(sender.getUniqueId(), serverType)
                                             .thenAccept(server -> {
                                                 if (server == null) {
                                                     ErrorLog.unexpectedError(
-                                                            DebugSource.OFFLINE_PLAYER_TP,
+                                                            DebugSourceImpl.OFFLINE_PLAYER_TP,
                                                             sender,
                                                             "Unable to find an available server for teleporting."
                                                     );
@@ -93,7 +93,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                         })
                                         .exceptionally(ex -> {
                                             ErrorLog.unexpectedError(
-                                                    DebugSource.OFFLINE_PLAYER_TP,
+                                                    DebugSourceImpl.OFFLINE_PLAYER_TP,
                                                     sender,
                                                     "Failed exceptionally to teleport to offline player " + targetName + " at " + lastLoc,
                                                     ex

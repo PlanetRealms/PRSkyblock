@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.task.tick;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.meteor.task.MeteorSpawnTask;
 import gg.mylittleplanet.skyblock.meteor.task.MeteorTickTask;
 import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBidTask;
@@ -24,7 +24,7 @@ public class TickBalancedTasks {
             INSTANCE,
             INSTANCE.getTaskScheduler(),
             MLPSkyblock.DEBUG_LOGGER,
-            DebugSource.TICK_LOAD_DISTRIBUTOR
+            DebugSourceImpl.TICK_LOAD_DISTRIBUTOR
     ), 1, 10);
 
     public static void scheduleAll() {

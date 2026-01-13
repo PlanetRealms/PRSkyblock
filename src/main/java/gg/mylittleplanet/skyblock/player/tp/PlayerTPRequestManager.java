@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.player.tp;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
@@ -124,7 +124,7 @@ public class PlayerTPRequestManager {
         final String targetServer = playerManager.getServerByPlayerId(targetId);
         if (targetServer == null) {
             ErrorLog.unexpectedError(
-                    DebugSource.PLAYER_TP,
+                    DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Tried to send TPA request from " + sender.getUniqueId() + " to offline player " + targetId
             );
@@ -187,7 +187,7 @@ public class PlayerTPRequestManager {
             final Player sender = Bukkit.getPlayer(senderId);
             if (sender == null) {
                 ErrorLog.unexpectedError(
-                        DebugSource.PLAYER_TP,
+                        DebugSourceImpl.PLAYER_TP,
                         target,
                         "Tried to accept TPA request on server where sender is offline"
                 );

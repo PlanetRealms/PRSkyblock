@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.planet.crops.impl.AgeableCrop;
 import gg.mylittleplanet.skyblock.planet.crops.impl.BambooCrop;
 import gg.mylittleplanet.skyblock.planet.crops.impl.DirectionalCrop;
 import gg.mylittleplanet.skyblock.planet.crops.impl.VerticalCrop;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.block.Block;
@@ -25,7 +26,7 @@ public abstract class PlanetCropInstance {
                               @NotNull PlanetCrop planetCrop) {
         this.planetInstance = planetInstance;
         this.planetCrop = planetCrop;
-        this.baseBlock = planetCrop.getLocationData().toBukkitLocation().getBlock();
+        this.baseBlock = LocationDataParser.toBukkitLocation(planetCrop.getLocationData()).getBlock();
     }
 
     public static @NotNull PlanetCropInstance newInstance(@NotNull PlanetInstance planetInstance, @NotNull PlanetCrop planetCrop) {

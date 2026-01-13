@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.invite;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -49,7 +49,7 @@ public class PlanetInviteListener implements Listener {
             // otherwise all planet invites will be uncached on planet shutdown
             if (!planetManager.has(planetId)) {
                 DEBUG_LOGGER.debug(
-                        DebugSource.PLANET_DATA,
+                        DebugSourceImpl.PLANET_DATA,
                         String.format(
                                 "Unloading invites for player %s (%s) on quit (planet not loaded)",
                                 player.getName(),

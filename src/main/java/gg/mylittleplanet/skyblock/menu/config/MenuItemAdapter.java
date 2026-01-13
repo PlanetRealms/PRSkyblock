@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.menu.config;
 
 import com.google.gson.*;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -74,7 +74,7 @@ public class MenuItemAdapter implements JsonDeserializer<MenuConfig.MenuItem> {
 
                 if (requirement == null) {
                     DEBUG_LOGGER.warn(
-                            DebugSource.MENU,
+                            DebugSourceImpl.MENU,
                             "Unknown requirement type: " + requirementType
                     );
                     continue;

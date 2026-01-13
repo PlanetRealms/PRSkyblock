@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.cmd.sub.bank;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.bank.gui.PlanetBankGUI;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;

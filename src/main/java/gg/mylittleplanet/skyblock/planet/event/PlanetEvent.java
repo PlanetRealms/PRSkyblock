@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.event;
 
-import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -27,7 +27,7 @@ public abstract class PlanetEvent extends Event {
     @Override
     public boolean callEvent() {
         DEBUG_LOGGER.debug(
-                DebugSource.PLANET_EVENTS,
+                DebugSourceImpl.PLANET_EVENTS,
                 String.format(
                         "Calling planet event %s for planet %s",
                         this.getClass().getSimpleName(),

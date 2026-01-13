@@ -2,9 +2,9 @@
 package gg.mylittleplanet.skyblock.player.home.cmd;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -19,6 +19,7 @@ import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.task.Task;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -78,7 +79,7 @@ public class HomeCommand extends UsageCommandTree {
                             sender,
                             planetId,
                             planetInstance -> this.runWithCountdown(sender, () -> {
-                                planetInstance.joinPlayer(sender, home.getLocationData().toBukkitLocation());
+                                planetInstance.joinPlayer(sender, LocationDataParser.toBukkitLocation(home.getLocationData()));
                                 this.playTeleportStuff(sender, home);
                             }),
                             (server, remotePlanetData) -> this.runWithCountdown(sender, () -> {

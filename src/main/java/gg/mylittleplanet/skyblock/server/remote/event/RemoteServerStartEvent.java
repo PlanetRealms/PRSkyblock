@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.server.remote.event;
 
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -11,5 +11,5 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 @Getter
 public class RemoteServerStartEvent extends RemoteServerEvent {
-    private final @NotNull RemoteServerData remoteServerData;
+    private final @NotNull ProtocolServerData serverData;
 }

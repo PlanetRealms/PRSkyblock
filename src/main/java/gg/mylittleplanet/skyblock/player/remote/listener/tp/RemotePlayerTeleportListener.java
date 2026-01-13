@@ -2,13 +2,14 @@ package gg.mylittleplanet.skyblock.player.remote.listener.tp;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportEvent;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -40,7 +41,7 @@ public class RemotePlayerTeleportListener implements Listener, EventSubscriber<R
             return;
         }
         // Player is online, tp them immediately
-        bukkitPlayer.teleportAsync(location.toBukkitLocation());
+        bukkitPlayer.teleportAsync(LocationDataParser.toBukkitLocation((location)));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -52,6 +53,6 @@ public class RemotePlayerTeleportListener implements Listener, EventSubscriber<R
         final LocationData location = playerJoinCache.getIfPresent(playerId);
         if (location == null) return;
 
-        player.getOnlinePlayer().teleportAsync(location.toBukkitLocation());
+        player.getOnlinePlayer().teleportAsync(LocationDataParser.toBukkitLocation(location));
     }
 }

@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.skills.level;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -38,13 +38,13 @@ public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, Pl
             // If the key does not exist, return the amount required for the last level
             if (key < this.getFirstLevel()) {
                 DEBUG_LOGGER.warn(
-                        DebugSource.PLANET_SKILLS,
+                        DebugSourceImpl.PLANET_SKILLS,
                         "Key " + key + " is less than the first level. Returning first level amount."
                 );
                 return this.getFirstLevelAmount();
             } else if (key > this.getLastLevel()) {
                 DEBUG_LOGGER.warn(
-                        DebugSource.PLANET_SKILLS,
+                        DebugSourceImpl.PLANET_SKILLS,
                         "Key " + key + " is greater than the last level. Returning last level amount."
                 );
                 return this.getLastLevelAmount();
