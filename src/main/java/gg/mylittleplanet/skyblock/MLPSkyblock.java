@@ -7,7 +7,6 @@ import gg.mylittleplanet.commandapi.CommandAPI;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
-import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.logger.DebugLogger;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
 import gg.mylittleplanet.commons.utils.InitializeStatic;
@@ -20,7 +19,12 @@ import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.ProtocolEventBus;
+import gg.mylittleplanet.protocol.event.server.UpstreamServerShutdownEvent;
+import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
+import gg.mylittleplanet.protocol.server.ProtocolServerData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
@@ -82,10 +86,7 @@ import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
-import gg.mylittleplanet.skyblock.server.proxy.ServerTypeManager;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.UpstreamServerShutdownEvent;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.server.UpstreamServerStartupEvent;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.server.ServerTypeManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -98,7 +99,6 @@ import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
@@ -145,7 +145,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
     private String serverId;
-    private ServerType serverType;
+    private ProtocolServerType serverType;
     private Gson gson;
     private MLPSounds sounds;
     private CodecRegistry codecRegistry;
@@ -156,7 +156,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private RabbitManager rabbitManager;
     private EventBus<RemoteEvent> localEventBus;
     private RemoteEventBus remoteEventBus;
-    private RemoteEventBus proxyEventBus;
+    private ProtocolEventBus proxyEventBus;
     private RemoteListener rabbitListener;
     private PluginMessageBroker pluginMessageBroker;
 
@@ -258,7 +258,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
                     CustomBlockData.registerListener(this);
 
-                    final RemoteServerData remoteServerData = RemoteServerData.build();
+                    final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
                     proxyEventBus.post(new UpstreamServerStartupEvent(remoteServerData));
                 }))
@@ -452,8 +452,7 @@ public final class MLPSkyblock extends JavaPlugin {
                     rabbitManager.getChannel(),
                     serverId
             );
-            this.proxyEventBus = new RemoteEventBus(
-                    this,
+            this.proxyEventBus = new ProtocolEventBus(
                     RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
                     gson,
                     rabbitManager.getChannel(),

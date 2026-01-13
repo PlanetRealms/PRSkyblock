@@ -1,5 +1,7 @@
-package gg.mylittleplanet.skyblock.server.proxy.proxy_bound.listener;
+package gg.mylittleplanet.skyblock.planet.listener;
 
+import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetShutdownEvent;
+import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetUpdateEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberAddEvent;
@@ -7,9 +9,6 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberEvent;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberRemoveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.ProxyPlanetData;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.planet.UpstreamPlanetShutdownEvent;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.planet.UpstreamPlanetUpdateEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -19,7 +18,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
-public class ProxyPlanetListener implements Listener {
+public class UpstreamPlanetUpdateListener implements Listener {
 
     @EventHandler
     public void onPlanetShutdown(PlanetShutdownEvent event) {
@@ -41,6 +40,9 @@ public class ProxyPlanetListener implements Listener {
         final PlanetData instance = event.getPlanetData();
         final UUID planetId = instance.getPlanetId();
 
-        INSTANCE.getProxyEventBus().post(new UpstreamPlanetUpdateEvent(planetId, ProxyPlanetData.from(RemotePlanetData.of(instance))));
+        INSTANCE.getProxyEventBus().post(new UpstreamPlanetUpdateEvent(
+                planetId,
+                RemotePlanetData.of(instance).toProtocolData()
+        ));
     }
 }

@@ -12,8 +12,9 @@ import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -325,7 +326,7 @@ public class PlanetInstance {
                     "tp_members_to_spawn",
                     Tasks.sync(INSTANCE, ctx -> {
                         worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                                TELEPORT_MANAGER.teleportToServerSpawn(player, ServerType.LOBBY)
+                                TELEPORT_MANAGER.teleportToServerSpawn(player, ProtocolServerType.LOBBY)
                         );
                         planetScheduler.cancelAllTasks();
                     }),
@@ -557,7 +558,7 @@ public class PlanetInstance {
                 Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId))
         ));
         SOUNDS.get("planet-visitor-kick").play(visitor);
-        TELEPORT_MANAGER.teleportToServerSpawn(visitor, ServerType.LOBBY);
+        TELEPORT_MANAGER.teleportToServerSpawn(visitor, ProtocolServerType.LOBBY);
     }
 
     public void banVisitor(@NotNull UUID visitorId) {

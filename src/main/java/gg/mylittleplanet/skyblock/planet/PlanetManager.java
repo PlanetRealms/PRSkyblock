@@ -2,6 +2,8 @@ package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -16,7 +18,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -161,7 +162,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         }
 
         if (!INSTANCE.getServerType().isHostMode()) {
-            final Optional<RemoteServerData> server = remoteServerManager.findHostModeServer(false);
+            final Optional<ProtocolServerData> server = remoteServerManager.findHostModeServer(false);
             if (server.isEmpty())
                 throw new PlanetNoRemoteServerException(planetId);
 
@@ -254,7 +255,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         if (targetServer != null) return CompletableFuture.completedFuture(false);
 
         if (!INSTANCE.getServerType().isHostMode()) {
-            final Optional<RemoteServerData> server = plugin.getRemoteServerManager().findHostModeServer(false);
+            final Optional<ProtocolServerData> server = plugin.getRemoteServerManager().findHostModeServer(false);
             if (server.isEmpty()) {
                 throw new PlanetNoRemoteServerException(planetId);
             }

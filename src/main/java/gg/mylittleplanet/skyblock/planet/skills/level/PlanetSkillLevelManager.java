@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.skills.level;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;

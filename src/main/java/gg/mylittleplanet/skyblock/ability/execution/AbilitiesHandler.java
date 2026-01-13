@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.ability.execution;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.ability.Ability;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;

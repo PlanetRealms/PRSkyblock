@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.player.death;
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -39,6 +39,6 @@ public class PlayerDeathListener implements Listener {
         if (mlpPlayer == null) return;
 
         player.setFireTicks(0);
-        teleportManager.teleportToServerSpawn(player, ServerType.LOBBY);
+        teleportManager.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
     }
 }

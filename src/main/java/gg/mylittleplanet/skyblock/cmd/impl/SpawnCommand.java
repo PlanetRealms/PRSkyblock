@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.LocationArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -53,7 +53,7 @@ public class SpawnCommand extends UsageCommandTree {
 
                                 sounds.get("player-spawn-tp").play(sender);
                                 sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_SPAWN_TP.get()));
-                                teleportManager.teleportToServerSpawn(sender, ServerType.LOBBY);
+                                teleportManager.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
                             }
                     ));
                 })

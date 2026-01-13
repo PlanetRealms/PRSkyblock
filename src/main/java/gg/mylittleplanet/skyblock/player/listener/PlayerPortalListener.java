@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.listener;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfig;
 import gg.mylittleplanet.skyblock.menu.gui.MenuGUI;
@@ -87,7 +87,7 @@ public class PlayerPortalListener implements Listener {
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(player.getWorld().getName());
         if (planet == null) return;
 
-        teleportManager.teleportToServerSpawn(player, ServerType.NETHER);
+        teleportManager.teleportToServerSpawn(player, ProtocolServerType.NETHER);
         event.setCancelled(true);
     }
 

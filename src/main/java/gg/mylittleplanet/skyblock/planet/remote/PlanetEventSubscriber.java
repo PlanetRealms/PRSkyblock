@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;

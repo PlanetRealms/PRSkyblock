@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.player.tp;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -38,7 +39,7 @@ public class PlayerTeleportManager {
     private final RemotePlayerManager remotePlayerManager;
     private final MLPPlayerManager playerManager;
     private final MLPSounds sounds;
-    private final ServerType serverType;
+    private final ProtocolServerType serverType;
     private final IDTaskScheduler teleportScheduler = new IDTaskScheduler();
     private final RemoteServerManager remoteServerManager;
 
@@ -65,7 +66,7 @@ public class PlayerTeleportManager {
         if (player == null) return;
 
         if (planetWorldManager.isPlanetWorld(planetId, player.getWorld().getName()))
-            this.teleportToServerSpawn(player, ServerType.LOBBY);
+            this.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
     }
 
     /**
@@ -77,10 +78,10 @@ public class PlayerTeleportManager {
      * @param sender     The player to teleport.
      * @param serverType The type of server to teleport to (e.g., LOBBY).
      */
-    public void teleportToServerSpawn(@NotNull Player sender, @NotNull ServerType serverType) {
+    public void teleportToServerSpawn(@NotNull Player sender, @NotNull ProtocolServerType serverType) {
         if (!remoteServerManager.isServerTypeAvailable(serverType)) {
             ErrorLog.unexpectedError(
-                    DebugSourceImpl.PROXY_BACKEND_BOUND,
+                    DebugSourceImpl.PROTOCOL_COMMUNICATION,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to server type " + serverType +
                             " but no servers of that type are currently available."
@@ -96,7 +97,7 @@ public class PlayerTeleportManager {
                             "This is not allowed since PLANETS servers don't have a spawn and players should instead be moved" +
                             "to the LOBBY server."
             );
-            this.teleportToServerSpawn(sender, ServerType.LOBBY);
+            this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
             return;
         }
 
@@ -146,7 +147,7 @@ public class PlayerTeleportManager {
             teleportData.handleTeleport(mlpPlayer);
             mlpPlayer.setRemoteTeleportData(null);
             // it's an initial join to a planet server, meaning we should move him to his last location
-        } else if (initialJoin && serverType == ServerType.PLANETS) {
+        } else if (initialJoin && serverType == ProtocolServerType.PLANETS) {
             final LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
             if (lastLoc != null) {
                 final var worldName = lastLoc.worldName();
@@ -157,17 +158,17 @@ public class PlayerTeleportManager {
                     final UUID planetId = planetWorldManager.getPlanetOwnerId(worldName);
                     if (planetId == null) {
                         // should be impossible
-                        this.teleportToServerSpawn(player, ServerType.LOBBY);
+                        this.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
                         return;
                     }
 
                     if (remotePlanetManager.getServerByPlanetId(planetId) != null) {
                         DEBUG_LOGGER.error(
-                                DebugSourceImpl.PROXY_BACKEND_BOUND,
+                                DebugSourceImpl.PROTOCOL_COMMUNICATION,
                                 "Planet the player (" + player.getUniqueId() + ") was supposted to be teleported to on his first join is loaded on a different server." +
                                         " This means there is a flaw within the proxy backend server binding system."
                         );
-                        this.teleportToServerSpawn(player, ServerType.LOBBY);
+                        this.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
                         return;
                     }
                     // the planet should be loaded, and it's not loaded anywhere else
@@ -181,7 +182,7 @@ public class PlayerTeleportManager {
                                             DebugSourceImpl.PLANET_INSTANCE,
                                             "Failed to resolve local planet instance when initially joining planet server for player " + player.getUniqueId() + "(1)"
                                     );
-                                    this.teleportToServerSpawn(player, ServerType.LOBBY);
+                                    this.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
                                 }
                             })
                             .exceptionally(ex -> {

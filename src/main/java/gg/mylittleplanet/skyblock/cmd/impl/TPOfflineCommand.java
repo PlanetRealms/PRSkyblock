@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -54,7 +55,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                final ServerType serverType = playerData.getLastServerType();
+                                final ProtocolServerType serverType = playerData.getLastServerType();
                                 if (serverType == null || !playerData.getLastSeenLocations().containsKey(serverType)) {
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLAYER_TPOFFLINE_NO_LOCATION.get(),
@@ -66,7 +67,7 @@ public class TPOfflineCommand extends UsageCommandTree {
 
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
-                                if (serverType != ServerType.PLANETS && serverType != INSTANCE.getServerType()) {
+                                if (serverType != ProtocolServerType.PLANETS && serverType != INSTANCE.getServerType()) {
                                     INSTANCE.getServerTypeManager().requestServer(sender.getUniqueId(), serverType)
                                             .thenAccept(server -> {
                                                 if (server == null) {

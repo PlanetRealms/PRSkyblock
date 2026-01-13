@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
+import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetLoadEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
@@ -12,8 +13,6 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.ProxyPlanetData;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.planet.ProxyPlanetLoadEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -52,7 +51,7 @@ public class RemotePlanetEventConvertor implements Listener {
         final PlanetInstance instance = event.getPlanetInstance();
         final RemotePlanetData data = RemotePlanetData.of(instance);
 
-        INSTANCE.getProxyEventBus().post(new ProxyPlanetLoadEvent(instance.getPlanetId(), ProxyPlanetData.from(data)));
+        INSTANCE.getProxyEventBus().post(new UpstreamPlanetLoadEvent(instance.getPlanetId(), data.toProtocolData()));
         remoteEventBus.post(new RemotePlanetLoadEvent(data));
     }
 }

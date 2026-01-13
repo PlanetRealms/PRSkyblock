@@ -1,8 +1,10 @@
-package gg.mylittleplanet.skyblock.server.proxy.backend_bound.listener;
+package gg.mylittleplanet.skyblock.player.listener.downstream;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerDisconnectEvent;
+import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerDisconnectHandledEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -12,9 +14,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import gg.mylittleplanet.skyblock.server.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
-import gg.mylittleplanet.skyblock.server.proxy.backend_bound.event.ProxyPlayerDisconnectEvent;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.player.UpstreamPlayerDisconnectHandledEvent;
+import gg.mylittleplanet.skyblock.event.DownstreamEventSubscriber;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -27,14 +27,14 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@MLPRemoteListener(ProxyPlayerDisconnectEvent.class)
-public class ProxyPlayerDisconnectListener implements ProxyBackendBoundEventSubscriber<ProxyPlayerDisconnectEvent> {
+@MLPRemoteListener(DownstreamPlayerDisconnectEvent.class)
+public class DownstreamPlayerDisconnectListener implements DownstreamEventSubscriber<DownstreamPlayerDisconnectEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
 
     @Override
-    public void onEventInternal(@NotNull ProxyPlayerDisconnectEvent event) {
+    public void onEventInternal(@NotNull DownstreamPlayerDisconnectEvent event) {
         final UUID playerId = event.getPlayerId();
         final String playerName = event.getPlayerName();
 
@@ -65,8 +65,8 @@ public class ProxyPlayerDisconnectListener implements ProxyBackendBoundEventSubs
         }));
 
         UUID lastPlanetId = null;
-        if (INSTANCE.getServerType() == ServerType.PLANETS) {
-            final LocationData locationData = mlpPlayer.getLastSeenLocations().get(ServerType.PLANETS);
+        if (INSTANCE.getServerType() == ProtocolServerType.PLANETS) {
+            final LocationData locationData = mlpPlayer.getLastSeenLocations().get(ProtocolServerType.PLANETS);
 
             if (locationData != null) {
                 final String worldName = locationData.worldName();

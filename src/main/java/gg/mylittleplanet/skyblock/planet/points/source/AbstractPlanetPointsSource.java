@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import lombok.Getter;
 import lombok.ToString;

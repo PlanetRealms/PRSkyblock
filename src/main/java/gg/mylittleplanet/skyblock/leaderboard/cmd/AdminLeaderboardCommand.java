@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.leaderboard.cmd;
 import gg.mylittleplanet.commandapi.arguments.DoubleArgument;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.cmd.arg.AbstractLeaderboardArgument;

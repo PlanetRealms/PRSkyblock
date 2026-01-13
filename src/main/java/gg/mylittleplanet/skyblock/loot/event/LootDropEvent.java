@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.loot.event;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerEvent;
 import lombok.Getter;

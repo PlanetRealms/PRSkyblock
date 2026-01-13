@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.ServerType;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -48,7 +48,7 @@ public class NetherCommand extends UsageCommandTree {
 
                         sounds.get("player-nether-tp").play(sender);
                         sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_NETHER_TP.get()));
-                        teleportManager.teleportToServerSpawn(sender, ServerType.NETHER);
+                        teleportManager.teleportToServerSpawn(sender, ProtocolServerType.NETHER);
                     }
             ));
         });

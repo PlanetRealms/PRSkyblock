@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.server.remote.event;
 
 import com.google.common.collect.BiMap;
+import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +20,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Getter
 public class RemoteServerUpdateDataEvent extends RemoteServerEvent {
-    private final @NotNull RemoteServerData remoteServerData;
+    private final @NotNull ProtocolServerData serverData;
     private final @NotNull BiMap<@NotNull UUID, @NotNull RemotePlayerData> playerIdToDataMap;
     private final @NotNull Set<@NotNull RemotePlanetData> remotePlanetDataSet;
     private final @NotNull List<@NotNull TPRequest> pendingRequests;

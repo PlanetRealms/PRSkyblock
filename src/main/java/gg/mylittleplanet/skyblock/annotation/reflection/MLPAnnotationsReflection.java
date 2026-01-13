@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.annotation.reflection;
 import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.*;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;

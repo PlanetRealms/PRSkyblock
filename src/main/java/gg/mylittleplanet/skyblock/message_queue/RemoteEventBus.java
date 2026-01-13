@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.message_queue;
 import com.google.gson.Gson;
 import com.rabbitmq.client.Channel;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEventBus;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;

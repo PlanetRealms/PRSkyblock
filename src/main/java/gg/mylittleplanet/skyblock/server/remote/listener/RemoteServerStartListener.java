@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.server.remote.listener;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import gg.mylittleplanet.event.EventSubscriber;
+import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -10,7 +11,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerUpdateDataEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
@@ -33,7 +33,7 @@ public class RemoteServerStartListener implements EventSubscriber<RemoteServerSt
 
     @Override
     public void onEvent(@NotNull RemoteServerStartEvent event) {
-        this.remoteServerManager.add(event.getOriginServerId(), event.getRemoteServerData());
+        this.remoteServerManager.add(event.getOriginServerId(), event.getServerData());
 
         final BiMap<UUID, RemotePlayerData> playerIdToNameMap = HashBiMap.create();
         Bukkit.getOnlinePlayers().forEach(player -> {
@@ -50,7 +50,7 @@ public class RemoteServerStartListener implements EventSubscriber<RemoteServerSt
 
         INSTANCE.getRemoteEventBus().postToServer(
                 new RemoteServerUpdateDataEvent(
-                        RemoteServerData.build(),
+                        ProtocolServerData.build(),
                         playerIdToNameMap,
                         planetDataSet,
                         this.tpRequestManager.getPendingRequests()

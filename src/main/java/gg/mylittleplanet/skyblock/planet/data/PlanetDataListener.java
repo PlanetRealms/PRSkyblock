@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;

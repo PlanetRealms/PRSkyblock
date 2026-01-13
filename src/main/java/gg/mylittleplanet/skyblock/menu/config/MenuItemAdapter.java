@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.menu.config;
 
 import com.google.gson.*;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.Requirement;

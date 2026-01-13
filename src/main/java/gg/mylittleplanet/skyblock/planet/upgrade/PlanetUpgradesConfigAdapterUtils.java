@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 

@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.leaderboard;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.impl.CustomLeaderboard;
 import gg.mylittleplanet.toolkit.task.Tasks;
