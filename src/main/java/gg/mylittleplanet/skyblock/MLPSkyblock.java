@@ -215,7 +215,7 @@ public final class MLPSkyblock extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "MLPSkyblock", DebugLevel.INFO);
+        DEBUG_LOGGER = MLPToolkit.DEBUG_LOGGER;
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
         this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.compactNumberFormat.setMaximumFractionDigits(3);

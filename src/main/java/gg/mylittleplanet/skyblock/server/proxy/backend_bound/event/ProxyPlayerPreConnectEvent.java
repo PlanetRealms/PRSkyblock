@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.server.proxy.backend_bound.event;
 
-import gg.mylittleplanet.skyblock.annotation.MLPProxyEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -8,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 @Getter
-@MLPProxyEvent("player_pre_connect")
 public class ProxyPlayerPreConnectEvent extends ProxyPlayerConnectionEvent {
     private final @Nullable String previousServer;
     private final @NotNull String targetServer;

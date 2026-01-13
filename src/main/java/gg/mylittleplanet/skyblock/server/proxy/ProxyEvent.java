@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.server.proxy;
 
-import gg.mylittleplanet.skyblock.annotation.MLPProxyEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import org.jetbrains.annotations.NotNull;
 
