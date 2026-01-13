@@ -4,6 +4,6 @@ import gg.mylittleplanet.skyblock.annotation.MLPProxyEvent;
 import gg.mylittleplanet.skyblock.server.proxy.ProxyEvent;
 
 @MLPProxyEvent("server_ping_response")
-public class ProxyServerPingResponseEvent extends ProxyEvent {
+public class UpstreamServerPingResponseEvent extends ProxyEvent {
 
 }

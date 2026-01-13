@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.server.proxy.backend_bound.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -80,7 +79,7 @@ public class ProxyPlayerPreConnectListener implements ProxyBackendBoundEventSubs
                     // This should never happen, since the data was forwarded before the connection was initiated,
                     // or it was loaded by the method above.
                     DEBUG_LOGGER.error(
-                            DebugSource.PROXY_BACKEND_BOUND,
+                            DebugSourceImpl.PROXY_BACKEND_BOUND,
                             "Unable to find MLPPlayer object! Please report this!"
                     );
                     return;

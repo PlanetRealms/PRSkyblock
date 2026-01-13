@@ -14,7 +14,7 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.server.proxy.backend_bound.ProxyBackendBoundEventSubscriber;
 import gg.mylittleplanet.skyblock.server.proxy.backend_bound.event.ProxyPlayerDisconnectEvent;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.player.ProxyPlayerDisconnectHandledEvent;
+import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.player.UpstreamPlayerDisconnectHandledEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -76,7 +76,7 @@ public class ProxyPlayerDisconnectListener implements ProxyBackendBoundEventSubs
             }
         }
 
-        INSTANCE.getProxyEventBus().post(new ProxyPlayerDisconnectHandledEvent(playerId, lastPlanetId));
+        INSTANCE.getProxyEventBus().post(new UpstreamPlayerDisconnectHandledEvent(playerId, lastPlanetId));
 
         // we need to save the player data again to update the last seen timestamp
         mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());

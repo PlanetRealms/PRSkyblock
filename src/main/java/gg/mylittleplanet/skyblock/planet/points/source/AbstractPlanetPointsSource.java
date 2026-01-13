@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import lombok.Getter;
 import lombok.ToString;
@@ -52,7 +51,7 @@ public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsCon
         final V updated = this.updateValue(current, context);
         statsMap.put(key, updated);
         DEBUG_LOGGER.debug(
-                DebugSource.PLANET_DATA,
+                DebugSourceImpl.PLANET_DATA,
                 String.format(
                         "Added points to source %s for planet %s: %s -> %s",
                         this.getType(),

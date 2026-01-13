@@ -11,6 +11,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @MLPProxyEvent("broadcast")
 @Getter
-public class ProxyBroadcastEvent extends ProxyEvent {
+public class UpstreamPlayerBroadcastEvent extends ProxyEvent {
     private final String message;
 }

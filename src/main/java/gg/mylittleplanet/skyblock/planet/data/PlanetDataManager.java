@@ -11,7 +11,6 @@ import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.morphia.query.updates.UpdateOperators;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetLockedException;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -141,7 +140,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                     );
         } catch (Exception e) {
             DEBUG_LOGGER.error(
-                    DebugSource.PLANET_DATA,
+                    DebugSourceImpl.PLANET_DATA,
                     "Error acquiring lock for planet " + planetId + " by server " + serverId +
                             ". It may be locked by another server already.",
                     e
@@ -178,7 +177,7 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
             return dataList;
         } catch (Exception e) {
             DEBUG_LOGGER.error(
-                    DebugSource.PLANET_DATA,
+                    DebugSourceImpl.PLANET_DATA,
                     "Failed to load map from Morphia for " + this.getEntityClass().getSimpleName(),
                     e
             );

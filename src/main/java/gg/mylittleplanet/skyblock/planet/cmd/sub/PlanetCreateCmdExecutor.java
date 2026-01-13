@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -61,7 +60,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
                     ErrorLog.unexpectedError(
-                            DebugSource.PLANET_COMMANDS,
+                            DebugSourceImpl.PLANET_COMMANDS,
                             sender,
                             "Unable to find an available server for creating a planet."
                     );
@@ -85,7 +84,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 // something unexpected happened probably when creating the world
                 if (planet == null) {
                     ErrorLog.unexpectedError(
-                            DebugSource.PLANET_COMMANDS,
+                            DebugSourceImpl.PLANET_COMMANDS,
                             sender,
                             "Error while creating new planet instance"
                     );
@@ -98,7 +97,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 planet.joinPlayer(sender, null);
             }).exceptionally(throwable -> {
                 ErrorLog.unexpectedError(
-                        DebugSource.PLANET_COMMANDS,
+                        DebugSourceImpl.PLANET_COMMANDS,
                         sender,
                         "Error while creating new planet instance",
                         throwable

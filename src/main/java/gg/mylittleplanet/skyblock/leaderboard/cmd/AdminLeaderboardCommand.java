@@ -11,7 +11,6 @@ import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologram;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramData;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -83,7 +82,7 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<green>Added " + pointsToAdd + " points in leaderboard " + leaderboardName + " to " + targetName + "!"));
                                     else
                                         ErrorLog.unexpectedError(
-                                                DebugSource.LEADERBOARDS,
+                                                DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
                                         );
@@ -112,7 +111,7 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<green>Removed " + pointsToRemove + " points in leaderboard " + leaderboardName + " from " + targetName + "!"));
                                     else
                                         ErrorLog.unexpectedError(
-                                                DebugSource.LEADERBOARDS,
+                                                DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
                                         );
@@ -141,7 +140,7 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s points in leaderboard " + leaderboardName + " to " + pointsToSet + "!"));
                                     else
                                         ErrorLog.unexpectedError(
-                                                DebugSource.LEADERBOARDS,
+                                                DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
                                         );

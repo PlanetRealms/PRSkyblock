@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -60,7 +59,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                         final Player visitorPlayer = Bukkit.getPlayer(visitorId);
                         if (visitorPlayer == null) {
                             ErrorLog.unexpectedError(
-                                    DebugSource.PLANET_VISITORS,
+                                    DebugSourceImpl.PLANET_VISITORS,
                                     sender,
                                     "Kicking visitor from local planet but visitor is null: visitorId=%s, planetId=%s, kickerId=%s".formatted(
                                             visitorId,

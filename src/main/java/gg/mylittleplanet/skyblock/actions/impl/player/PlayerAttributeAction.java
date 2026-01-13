@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.actions.impl.player;
 
 import gg.mylittleplanet.skyblock.actions.CustomAction;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -56,7 +55,7 @@ public class PlayerAttributeAction extends CustomAction<PlayerActionContext> {
         } catch (IllegalArgumentException e) {
             player.sendMessage("Invalid arguments! Check attribute, operation, and numbers.");
             DEBUG_LOGGER.error(
-                    DebugSource.CUSTOM_ACTION,
+                    DebugSourceImpl.CUSTOM_ACTION,
                     "Error running player attribute pet ability",
                     e
             );

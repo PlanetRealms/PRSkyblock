@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.visitor;
 
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
@@ -39,7 +38,7 @@ public class RemotePlanetVisitorBanListener implements PlanetEventSubscriber<Rem
             final PlanetInstance planetInstance = planetManager.get(planetId);
             if (planetInstance == null) {
                 DEBUG_LOGGER.error(
-                        DebugSource.PLANET_VISITORS,
+                        DebugSourceImpl.PLANET_VISITORS,
                         "Could not ban visitor %s from planet %s because the planet instance is null on server %s".formatted(
                                 visitorId,
                                 planetId,

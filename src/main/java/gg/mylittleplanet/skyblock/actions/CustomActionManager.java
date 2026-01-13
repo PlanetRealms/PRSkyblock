@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.actions.impl.defaults.MessageAction;
 import gg.mylittleplanet.skyblock.actions.impl.defaults.SoundAction;
 import gg.mylittleplanet.skyblock.actions.impl.planet.PlanetBankModifyAction;
 import gg.mylittleplanet.skyblock.actions.impl.player.*;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.apache.commons.lang3.StringUtils;
@@ -48,7 +47,7 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
         // only support sync actions for now
         if (!Bukkit.isPrimaryThread()) {
             DEBUG_LOGGER.debug(
-                    DebugSource.CUSTOM_ACTION,
+                    DebugSourceImpl.CUSTOM_ACTION,
                     "CustomActionManager#runAction called async, scheduling sync task instead"
             );
             taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> this.runAction(actionContext, actions, runTimePlaceholders)));
@@ -65,12 +64,12 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
 
             final CustomAction<?> action = this.get(actionId);
             if (action == null) {
-                DEBUG_LOGGER.warn(DebugSource.CUSTOM_ACTION, "Unknown action id: " + actionId);
+                DEBUG_LOGGER.warn(DebugSourceImpl.CUSTOM_ACTION, "Unknown action id: " + actionId);
                 return;
             }
 
             if (!action.getContextClass().isAssignableFrom(actionContext.getClass())) {
-                DEBUG_LOGGER.warn(DebugSource.CUSTOM_ACTION, "Invalid context for action: " + actionId);
+                DEBUG_LOGGER.warn(DebugSourceImpl.CUSTOM_ACTION, "Invalid context for action: " + actionId);
                 return;
             }
 
@@ -80,7 +79,7 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
             this.parsePlaceholders(args, runTimePlaceholders);
 
             DEBUG_LOGGER.debug(
-                    DebugSource.CUSTOM_ACTION,
+                    DebugSourceImpl.CUSTOM_ACTION,
                     "Running action: " + actionId + " with args: " + String.join(", ", args)
                             + " for context: " + actionContext + " and placeholders: " + runTimePlaceholders
             );

@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -43,7 +42,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                 final PlanetInstance instance = INSTANCE.getPlanetManager().get(data.getPlanetId());
 
                 DEBUG_LOGGER.debug(
-                        DebugSource.PLANET_DATA,
+                        DebugSourceImpl.PLANET_DATA,
                         String.format(
                                 "Planet %s skill level up: %s (%s) %d -> %d",
                                 data.getPlanetId(),

@@ -6,8 +6,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 @MLPProxyEvent("player_purge")
-public class ProxyPlayerPurgeEvent extends ProxyPlayerEvent {
-    public ProxyPlayerPurgeEvent(@NotNull UUID playerId) {
+public class UpstreamPlayerPurgeEvent extends ProxyPlayerEvent {
+    public UpstreamPlayerPurgeEvent(@NotNull UUID playerId) {
         super(playerId);
     }
 }

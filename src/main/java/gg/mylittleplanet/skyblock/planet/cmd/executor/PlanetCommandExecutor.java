@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.cmd.executor;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commandapi.executors.PlayerCommandExecutor;
 import gg.mylittleplanet.protocol.ServerType;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.entity.Player;
@@ -24,7 +23,7 @@ public abstract class PlanetCommandExecutor implements PlayerCommandExecutor {
         }
 
         ErrorLog.unexpectedError(
-                DebugSource.PLANET_COMMANDS,
+                DebugSourceImpl.PLANET_COMMANDS,
                 sender,
                 "Unable to find online planet servers for handling a planet command."
         );

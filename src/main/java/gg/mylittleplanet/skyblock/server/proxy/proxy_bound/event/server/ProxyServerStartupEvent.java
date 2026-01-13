@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 @MLPProxyEvent("server_startup")
 @RequiredArgsConstructor
 @Getter
-public class ProxyServerStartupEvent extends ProxyEvent {
+public class UpstreamServerStartupEvent extends ProxyEvent {
     private final @NotNull RemoteServerData serverData;
 
 }

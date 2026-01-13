@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.meteor.task;
 
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
@@ -47,7 +46,7 @@ public class MeteorSpawnTask extends AbstractTask {
             return; // the task is still scheduled to not require a reload if they enable meteors
 
         DEBUG_LOGGER.debug(
-                DebugSource.METEOR,
+                DebugSourceImpl.METEOR,
                 String.format(
                         "Next meteor in %d seconds",
                         this.nextMeteorTime
@@ -57,7 +56,7 @@ public class MeteorSpawnTask extends AbstractTask {
             this.resetMeteorTime();
             final var loc = this.getRandomLocation();
             DEBUG_LOGGER.debug(
-                    DebugSource.METEOR,
+                    DebugSourceImpl.METEOR,
                     "Spawning meteor at " + loc
             );
             this.meteorTypeManager.getRandomMeteor().spawnMeteorite(loc);

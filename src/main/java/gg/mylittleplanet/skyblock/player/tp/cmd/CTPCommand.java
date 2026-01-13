@@ -4,7 +4,6 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
@@ -51,7 +50,7 @@ public class CTPCommand extends UsageCommandTree {
                             if (INSTANCE.getServerId().equals(server)) {
                                 final var bukkitTarget = Bukkit.getPlayer(targetId);
                                 if (bukkitTarget == null) {
-                                    ErrorLog.unexpectedError(DebugSource.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
+                                    ErrorLog.unexpectedError(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
                                     return;
                                 }
 
@@ -83,7 +82,7 @@ public class CTPCommand extends UsageCommandTree {
                                     if (INSTANCE.getServerId().equals(server)) {
                                         final var bukkitTarget = Bukkit.getPlayer(targetId);
                                         if (bukkitTarget == null) {
-                                            ErrorLog.unexpectedError(DebugSource.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
+                                            ErrorLog.unexpectedError(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
                                             return;
                                         }
 

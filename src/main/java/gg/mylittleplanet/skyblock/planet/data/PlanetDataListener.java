@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.data;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -37,7 +36,7 @@ public class PlanetDataListener implements Listener {
         }
 
         DEBUG_LOGGER.debug(
-                DebugSource.PLANET_DATA,
+                DebugSourceImpl.PLANET_DATA,
                 String.format(
                         "Saving player %s location on planet %s leave",
                         event.getPlayer().getPlayerName(),

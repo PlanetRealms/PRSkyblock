@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.crops.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
 import gg.mylittleplanet.skyblock.planet.crops.event.PlanetCropBreakEvent;
@@ -41,7 +40,7 @@ public class PlanetCropsListener implements Listener {
         cropInstance.setGrowthMultiplier(mlpPlayer.getAttributes().getCropTimeBonus().getValue().getFinalAmount());
 
         DEBUG_LOGGER.debug(
-                DebugSource.PLANET_CROPS,
+                DebugSourceImpl.PLANET_CROPS,
                 String.format(
                         "Player %s broke crop %s at planet %s (block=%s)",
                         mlpPlayer.getPlayerName(),
@@ -65,7 +64,7 @@ public class PlanetCropsListener implements Listener {
         if (event.getBlockAgainst().getType() == block.getType()) return;
 
         DEBUG_LOGGER.debug(
-                DebugSource.PLANET_CROPS,
+                DebugSourceImpl.PLANET_CROPS,
                 String.format(
                         "Player %s placed crop %s at planet %s (block=%s)",
                         event.getPlayer().getPlayerName(),

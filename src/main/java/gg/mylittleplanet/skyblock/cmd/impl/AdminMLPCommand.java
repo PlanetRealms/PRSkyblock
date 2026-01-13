@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.command.arg.EnumArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -78,7 +77,7 @@ public class AdminMLPCommand extends UsageCommandTree {
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("debug"),
-                        new EnumArgument<>(DebugSource.class),
+                        new EnumArgument<>(DebugSourceImpl.class),
                         new EnumArgument<>(DebugLevel.class)
                                 .executes((sender, args) -> {
                                             final DebugSource source = args.getUnchecked(0);

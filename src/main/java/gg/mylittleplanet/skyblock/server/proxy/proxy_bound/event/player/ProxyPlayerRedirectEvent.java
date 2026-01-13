@@ -9,11 +9,11 @@ import java.util.UUID;
 
 @Getter
 @MLPProxyEvent("player_redirect")
-public class ProxyPlayerRedirectEvent extends ProxyPlayerEvent {
+public class UpstreamPlayerRedirectRequestEvent extends ProxyPlayerEvent {
     private final @NotNull ServerType serverType;
     private final boolean sendToServer;
 
-    public ProxyPlayerRedirectEvent(@NotNull UUID playerId,
+    public UpstreamPlayerRedirectRequestEvent(@NotNull UUID playerId,
                                     @NotNull ServerType serverType,
                                     boolean sendToServer) {
         super(playerId);

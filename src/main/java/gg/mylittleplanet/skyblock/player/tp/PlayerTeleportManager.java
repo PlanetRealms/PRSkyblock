@@ -6,7 +6,6 @@ import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -81,7 +80,7 @@ public class PlayerTeleportManager {
     public void teleportToServerSpawn(@NotNull Player sender, @NotNull ServerType serverType) {
         if (!remoteServerManager.isServerTypeAvailable(serverType)) {
             ErrorLog.unexpectedError(
-                    DebugSource.PROXY_BACKEND_BOUND,
+                    DebugSourceImpl.PROXY_BACKEND_BOUND,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to server type " + serverType +
                             " but no servers of that type are currently available."
@@ -91,7 +90,7 @@ public class PlayerTeleportManager {
 
         if (serverType.isHostMode()) {
             ErrorLog.unexpectedError(
-                    DebugSource.PLAYER_TP,
+                    DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Attempted to teleport player " + sender.getUniqueId() + " to HOST server spawn. " +
                             "This is not allowed since PLANETS servers don't have a spawn and players should instead be moved" +
@@ -164,7 +163,7 @@ public class PlayerTeleportManager {
 
                     if (remotePlanetManager.getServerByPlanetId(planetId) != null) {
                         DEBUG_LOGGER.error(
-                                DebugSource.PROXY_BACKEND_BOUND,
+                                DebugSourceImpl.PROXY_BACKEND_BOUND,
                                 "Planet the player (" + player.getUniqueId() + ") was supposted to be teleported to on his first join is loaded on a different server." +
                                         " This means there is a flaw within the proxy backend server binding system."
                         );
@@ -179,7 +178,7 @@ public class PlayerTeleportManager {
                                 } else {
                                     // should not happen
                                     DEBUG_LOGGER.error(
-                                            DebugSource.PLANET_INSTANCE,
+                                            DebugSourceImpl.PLANET_INSTANCE,
                                             "Failed to resolve local planet instance when initially joining planet server for player " + player.getUniqueId() + "(1)"
                                     );
                                     this.teleportToServerSpawn(player, ServerType.LOBBY);
@@ -187,7 +186,7 @@ public class PlayerTeleportManager {
                             })
                             .exceptionally(ex -> {
                                 ErrorLog.unexpectedError(
-                                        DebugSource.PLANET_INSTANCE,
+                                        DebugSourceImpl.PLANET_INSTANCE,
                                         "Failed to resolve local planet instance when initially joining planet server for player " + player.getUniqueId() + "(2)",
                                         ex
                                 );
@@ -293,7 +292,7 @@ public class PlayerTeleportManager {
                         },
                         () -> {
                             ErrorLog.unexpectedError(
-                                    DebugSource.PLAYER_TP,
+                                    DebugSourceImpl.PLAYER_TP,
                                     player,
                                     "Failed to load planet " + planetId + " to teleport to. The planet is missing it seems."
                             );
@@ -304,7 +303,7 @@ public class PlayerTeleportManager {
             }).exceptionally(
                     ex -> {
                         ErrorLog.unexpectedError(
-                                DebugSource.PLAYER_TP,
+                                DebugSourceImpl.PLAYER_TP,
                                 player,
                                 "Failed exceptionally to teleport safely to planet location " + locationData,
                                 ex

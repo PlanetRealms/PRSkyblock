@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.upgrade.listener;
 
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.event.PlanetDataUpdateEvent;
@@ -62,7 +61,7 @@ public class PlanetLevelUpgradeListener implements Listener {
             }
 
             DEBUG_LOGGER.debug(
-                    DebugSource.PLANET_DATA,
+                    DebugSourceImpl.PLANET_DATA,
                     String.format(
                             "Planet %s level upgrade progress for requirement index %d: %.2f%%",
                             planetData.getPlanetId(),

@@ -9,10 +9,10 @@ import java.util.UUID;
 
 @Getter
 @MLPProxyEvent("player_planet_id_change")
-public class ProxyPlayerPlanetIdChangeEvent extends ProxyPlayerEvent {
+public class UpstreamPlayerPlanetIdChangeEvent extends ProxyPlayerEvent {
     private final @Nullable UUID newPlanetId;
 
-    public ProxyPlayerPlanetIdChangeEvent(@NotNull UUID playerId,
+    public UpstreamPlayerPlanetIdChangeEvent(@NotNull UUID playerId,
                                           @Nullable UUID newPlanetId) {
         super(playerId);
         this.newPlanetId = newPlanetId;

@@ -12,7 +12,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.player.ProxyPlayerPurgeEvent;
+import gg.mylittleplanet.skyblock.server.proxy.proxy_bound.event.player.UpstreamPlayerPurgeEvent;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -54,7 +54,7 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                INSTANCE.getProxyEventBus().post(new ProxyPlayerPurgeEvent(targetId));
+                                INSTANCE.getProxyEventBus().post(new UpstreamPlayerPurgeEvent(targetId));
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
                                     final MLPPlayer mlpPlayer = playerManager.get(targetId, false);

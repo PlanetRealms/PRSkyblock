@@ -12,6 +12,6 @@ import java.util.UUID;
 @MLPProxyEvent("server_shutdown")
 @RequiredArgsConstructor
 @Getter
-public class ProxyServerShutdownEvent extends ProxyEvent {
+public class UpstreamServerShutdownEvent extends ProxyEvent {
     private final @NotNull Set<@NotNull UUID> players;
 }

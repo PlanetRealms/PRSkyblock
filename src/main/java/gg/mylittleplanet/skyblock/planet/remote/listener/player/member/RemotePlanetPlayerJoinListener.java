@@ -4,7 +4,6 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
@@ -70,7 +69,7 @@ public class RemotePlanetPlayerJoinListener implements Listener, PlanetEventSubs
         System.out.println("Joining player");
         planetManager.resolveLocalPlanetInstanceAsync(player, planetId).thenAccept(planet -> {
             if (planet == null) {
-                DEBUG_LOGGER.error(DebugSource.PLANET_INSTANCE, "Player " + player.getName() + " (UUID: " + player.getUniqueId() + ") tried to join planet " + planetId + ", but the planet could not be found.");
+                DEBUG_LOGGER.error(DebugSourceImpl.PLANET_INSTANCE, "Player " + player.getName() + " (UUID: " + player.getUniqueId() + ") tried to join planet " + planetId + ", but the planet could not be found.");
                 return;
             }
 
@@ -80,7 +79,7 @@ public class RemotePlanetPlayerJoinListener implements Listener, PlanetEventSubs
             );
         }).exceptionally(e -> {
             ErrorLog.unexpectedError(
-                    DebugSource.PLANET_INSTANCE,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     player,
                     "Failed to join planet for player " + player.getName() + " (UUID: " + player.getUniqueId() + ")",
                     e

@@ -6,7 +6,6 @@ import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -72,7 +71,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                             .thenAccept(server -> {
                                                 if (server == null) {
                                                     ErrorLog.unexpectedError(
-                                                            DebugSource.OFFLINE_PLAYER_TP,
+                                                            DebugSourceImpl.OFFLINE_PLAYER_TP,
                                                             sender,
                                                             "Unable to find an available server for teleporting."
                                                     );
@@ -93,7 +92,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                         })
                                         .exceptionally(ex -> {
                                             ErrorLog.unexpectedError(
-                                                    DebugSource.OFFLINE_PLAYER_TP,
+                                                    DebugSourceImpl.OFFLINE_PLAYER_TP,
                                                     sender,
                                                     "Failed exceptionally to teleport to offline player " + targetName + " at " + lastLoc,
                                                     ex

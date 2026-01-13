@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.actions.impl.planet;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.actions.CustomAction;
 import gg.mylittleplanet.skyblock.actions.context.RemotePlanetActionContext;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -24,7 +23,7 @@ public class PlanetBankModifyAction extends CustomAction<RemotePlanetActionConte
         planetManager.modifyPlanetBankBalanceAsync(remotePlanetData.getPlanetId(), amount)
                 .exceptionally(ex -> {
                     ErrorLog.unexpectedError(
-                            DebugSource.PLANET_BANK,
+                            DebugSourceImpl.PLANET_BANK,
                             "modifying planet bank balance for planet " + remotePlanetData.getPlanetId(),
                             ex
                     );

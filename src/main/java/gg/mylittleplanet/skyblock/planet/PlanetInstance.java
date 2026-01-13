@@ -16,7 +16,6 @@ import gg.mylittleplanet.protocol.ServerType;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.CropType;
@@ -333,7 +332,7 @@ public class PlanetInstance {
                     (id, existingCtx) -> {
                         // should never happen twice at the same time
                         DEBUG_LOGGER.error(
-                                DebugSource.PLANET_INSTANCE,
+                                DebugSourceImpl.PLANET_INSTANCE,
                                 "Attempted to schedule planet shutdown task when one is already running for planet: " + this.planetId
                         );
                     }
@@ -347,7 +346,7 @@ public class PlanetInstance {
                 (id, existingCtx) -> {
                     // should never happen twice at the same time
                     DEBUG_LOGGER.error(
-                            DebugSource.PLANET_INSTANCE,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
                     );
                 });
@@ -497,7 +496,7 @@ public class PlanetInstance {
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
             ErrorLog.unexpectedError(
-                    DebugSource.PLANET_UPGRADES,
+                    DebugSourceImpl.PLANET_UPGRADES,
                     initiatorId,
                     "Player tried to upgrade island size but reached the maximum upgrade level. " +
                             "It should be checked before calling this method."
@@ -528,7 +527,7 @@ public class PlanetInstance {
                     Operations.complete(operation);
                 } catch (WorldEditException e) {
                     ErrorLog.unexpectedError(
-                            DebugSource.PLANET_UPGRADES,
+                            DebugSourceImpl.PLANET_UPGRADES,
                             "Failed to paste upgrade schematic for planet: " + this.planetId,
                             e
                     );

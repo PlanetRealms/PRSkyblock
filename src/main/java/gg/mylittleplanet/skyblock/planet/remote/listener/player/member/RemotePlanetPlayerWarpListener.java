@@ -4,7 +4,6 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -85,7 +84,7 @@ public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubs
             handlePlayerWarp(player, planet, targetName);
         }).exceptionally(throwable -> {
             ErrorLog.unexpectedError(
-                    DebugSource.PLANET_INSTANCE,
+                    DebugSourceImpl.PLANET_INSTANCE,
                     player,
                     "Failed to warp player to planet",
                     throwable

@@ -5,7 +5,6 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -66,7 +65,7 @@ public class TPACommand extends UsageCommandTree {
 
         if (!TELEPORT_MANAGER.sendTPRequest(sender, targetId, type)) {
             ErrorLog.unexpectedError(
-                    DebugSource.PLAYER_TP,
+                    DebugSourceImpl.PLAYER_TP,
                     sender,
                     "Could not send TPA request from " + sender.getName() + " to " + targetName + "!"
             );

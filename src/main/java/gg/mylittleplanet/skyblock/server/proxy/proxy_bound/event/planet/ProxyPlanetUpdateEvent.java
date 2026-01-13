@@ -12,10 +12,10 @@ import java.util.UUID;
  */
 @MLPProxyEvent("planet_update")
 @Getter
-public class ProxyPlanetUpdateEvent extends ProxyPlanetEvent {
+public class UpstreamPlanetUpdateEvent extends ProxyPlanetEvent {
     private final @NotNull ProxyPlanetData planetData;
 
-    public ProxyPlanetUpdateEvent(@NotNull UUID planetId, @NotNull ProxyPlanetData planetData) {
+    public UpstreamPlanetUpdateEvent(@NotNull UUID planetId, @NotNull ProxyPlanetData planetData) {
         super(planetId);
         this.planetData = planetData;
     }

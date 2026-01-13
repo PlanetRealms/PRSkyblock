@@ -9,9 +9,9 @@ import java.util.UUID;
  * Event sent by subservers when a planet is unloaded.
  */
 @MLPProxyEvent("planet_shutdown")
-public class ProxyPlanetShutdownEvent extends ProxyPlanetEvent {
+public class UpstreamPlanetShutdownEvent extends ProxyPlanetEvent {
 
-    public ProxyPlanetShutdownEvent(@NotNull UUID planetId) {
+    public UpstreamPlanetShutdownEvent(@NotNull UUID planetId) {
         super(planetId);
     }
 }
