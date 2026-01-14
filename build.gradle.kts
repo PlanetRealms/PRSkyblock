@@ -22,8 +22,6 @@ repositories {
     mavenCentral()
     // AdvancedSlimePaper
     maven("https://repo.infernalsuite.com/repository/maven-snapshots/")
-    // fo fix the Flow-NBT errors when building for AdvancedSlimePaper
-    maven("https://repo.rapture.pw/repository/maven-releases/")
 
     maven("https://jitpack.io")
     maven("https://maven.enginehub.org/repo/")

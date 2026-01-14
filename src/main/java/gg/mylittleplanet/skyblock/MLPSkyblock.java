@@ -37,7 +37,7 @@ import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
-import gg.mylittleplanet.skyblock.gson.GsonHandler;
+import gg.mylittleplanet.skyblock.gson.GsonFactory;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
 import gg.mylittleplanet.skyblock.item.FakeItemPacketHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
@@ -146,6 +146,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private FileLoader fileLoader;
     private String serverId;
     private ProtocolServerType serverType;
+    private final GsonFactory gsonFactory = new GsonFactory();
     private Gson gson;
     private MLPSounds sounds;
     private CodecRegistry codecRegistry;
@@ -217,14 +218,14 @@ public final class MLPSkyblock extends JavaPlugin {
         INSTANCE = this;
         DEBUG_LOGGER = MLPToolkit.DEBUG_LOGGER;
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
-        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.compactNumberFormat.setMaximumFractionDigits(3);
         this.compactNumberFormat.setMinimumFractionDigits(1);
     }
 
     @Override
     public void onEnable() {
-        this.gson = GsonHandler.withAnnotations().create();
+        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
+        this.gson = gsonFactory.withAnnotations().create();
 
         Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 

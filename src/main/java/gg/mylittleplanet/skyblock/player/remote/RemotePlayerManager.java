@@ -1,8 +1,10 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlaySoundEvent;
 import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
+import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportEvent;
@@ -65,5 +67,13 @@ public class RemotePlayerManager {
             remoteEventBus.postToServer(new RemotePlayerTeleportToPlayerEvent(playerToSendId, playerToSendToId), targetServer);
         }
         INSTANCE.getPluginMessagingChannel().sendToServer(Bukkit.getOnlinePlayers().stream().findFirst().orElseThrow(), playerToSendName, targetServer);
+    }
+
+
+    // FIXME finish and document. AND REPLACE ALL EVENTS WITH THIS AND PROTOCOL MSG EVENT! SOME EVENTS WILL BE REMOVED COMPLETELY (the ones which just notify members)!
+    public void playSoundOnProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
+        final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
+        final var eventBus = INSTANCE.getProxyEventBus();
+        eventBus.postToUpstream(event);
     }
 }

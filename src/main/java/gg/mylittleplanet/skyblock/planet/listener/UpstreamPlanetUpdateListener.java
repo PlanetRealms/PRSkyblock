@@ -23,6 +23,7 @@ public class UpstreamPlanetUpdateListener implements Listener {
     @EventHandler
     public void onPlanetShutdown(PlanetShutdownEvent event) {
         final UUID planetId = event.getPlanetInstance().getPlanetId();
+        // FIXME there should be no reason so far for upstream events to be posted to all. Should be using postToUpstream
         INSTANCE.getProxyEventBus().post(new UpstreamPlanetShutdownEvent(planetId));
     }
 
