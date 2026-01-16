@@ -17,6 +17,7 @@ import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
@@ -474,8 +475,18 @@ public final class MLPSkyblock extends JavaPlugin {
             this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
 
             try {
-                this.registerQueue(serverId + ".skyblock.events", RabbitMQ.EVENTS_EXCHANGE.get());
-                this.registerQueue(serverId + ".proxy.events", RabbitMQ.PROXY_EVENTS_EXCHANGE.get());
+                final String groupName = serverType.name().toLowerCase(); // e.g., "lobby", "proxy", "planets"
+
+                this.registerQueue(
+                        serverId + ".skyblock.events",
+                        RabbitMQ.EVENTS_EXCHANGE.get(),
+                        RabbitEventBus.BROADCAST_KEY, serverId, groupName
+                );
+                this.registerQueue(
+                        serverId + ".proxy.events",
+                        RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
+                        RabbitEventBus.BROADCAST_KEY, serverId, groupName
+                );
 
                 future.complete(null);
             } catch (IOException e) {
@@ -487,9 +498,8 @@ public final class MLPSkyblock extends JavaPlugin {
         return future;
     }
 
-    private void registerQueue(String queueName, String exchange) throws IOException {
-        this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange);
-        // all events will also be run asynchronously in their respective listeners
+    private void registerQueue(String queueName, String exchange, String... routingKeys) throws IOException {
+        this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange, routingKeys);
         this.rabbitListener.startListening(queueName);
     }
 
