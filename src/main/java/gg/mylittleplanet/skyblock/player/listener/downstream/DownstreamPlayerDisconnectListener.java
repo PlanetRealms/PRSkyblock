@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.listener.downstream;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.event.ProtocolEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerDisconnectEvent;
 import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerDisconnectHandledEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
@@ -14,7 +15,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import gg.mylittleplanet.skyblock.event.DownstreamEventSubscriber;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -28,7 +28,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(DownstreamPlayerDisconnectEvent.class)
-public class DownstreamPlayerDisconnectListener implements DownstreamEventSubscriber<DownstreamPlayerDisconnectEvent> {
+public class DownstreamPlayerDisconnectListener implements ProtocolEventSubscriber<DownstreamPlayerDisconnectEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();

@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.listener.downstream;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.ProtocolEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerPreConnectEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -9,7 +10,6 @@ import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
-import gg.mylittleplanet.skyblock.event.DownstreamEventSubscriber;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +22,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerJoinListener.notifyPlanetMembers;
 
 @MLPRemoteListener(DownstreamPlayerPreConnectEvent.class)
-public class DownstreamPlayerPreConnectListener implements DownstreamEventSubscriber<DownstreamPlayerPreConnectEvent> {
+public class DownstreamPlayerPreConnectListener implements ProtocolEventSubscriber<DownstreamPlayerPreConnectEvent> {
     private final String serverId = INSTANCE.getServerId();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 

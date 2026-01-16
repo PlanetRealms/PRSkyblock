@@ -12,5 +12,5 @@ rabbitmq:
   port: 5672
   username: guest
   password: guest
-  events-exchange: mylittleplanet.events
+  events-exchange: mylittleplanet.skyblock.events
   proxy-events-exchange: mylittleplanet.proxy.events
