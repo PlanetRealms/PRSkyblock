@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.player.tp.data.impl;
 
+import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportDataType;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 

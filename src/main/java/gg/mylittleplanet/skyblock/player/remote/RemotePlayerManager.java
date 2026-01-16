@@ -1,15 +1,5 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
-import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
-import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerRedirectEvent;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import org.jetbrains.annotations.NotNull;
-
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -24,8 +14,8 @@ public class RemotePlayerManager {
      * @param playerId   The UUID of the player to switch.
      * @param serverType The type of remote server to switch to.
      */
-    public void switchToRemoteServer(@NotNull UUID playerId, @NotNull RemoteServerType serverType) {
-        INSTANCE.getProxyEventBus().post(new ProxyPlayerRedirectEvent(
+    public void switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
+        INSTANCE.getProxyEventBus().post(new UpstreamPlayerRedirectRequestEvent(
                 playerId,
                 serverType,
                 true
@@ -76,5 +66,13 @@ public class RemotePlayerManager {
 
         mlpPlayer.setRemoteTeleportData(teleportData);
         INSTANCE.getPluginMessagingChannel().sendToServer(mlpPlayer.getOnlinePlayer(), targetServer);
+    }
+
+
+    // FIXME finish and document. AND REPLACE ALL EVENTS WITH THIS AND PROTOCOL MSG EVENT! SOME EVENTS WILL BE REMOVED COMPLETELY (the ones which just notify members)!
+    public void playSoundOnProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
+        final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
+        final var eventBus = INSTANCE.getProxyEventBus();
+        eventBus.postToUpstream(event);
     }
 }

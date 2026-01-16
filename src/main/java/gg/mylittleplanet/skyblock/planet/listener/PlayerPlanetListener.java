@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.listener;
 
+import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -10,7 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -59,7 +60,7 @@ public class PlayerPlanetListener implements Listener {
         if (planetWorldManager.isPlanetWorld(fromWorld.getName())) {
             final PlanetInstance fromPlanet = planetManager.getInstanceFromWorld(fromWorld.getName());
             if (fromPlanet != null)
-                new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationData.fromBukkitLocation(event.getFrom())).callEvent();
+                new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationDataParser.fromBukkitLocation(event.getFrom())).callEvent();
         }
 
         final World toWorld = event.getTo().getWorld();

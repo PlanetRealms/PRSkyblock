@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.crops.task;
 
-import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
@@ -49,7 +49,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
             for (PlanetCropInstance entry : planetInstance.getActiveCrops()) {
                 if (!entry.isValid()) {
                     DEBUG_LOGGER.debug(
-                            DebugSource.PLANET_CROPS,
+                            DebugSourceImpl.PLANET_CROPS,
                             String.format(
                                     "Removing invalid crop %s at planet %s",
                                     entry.getPlanetCrop().getCropType(),
@@ -69,7 +69,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
 
                 if (Math.random() <= finalChance && new PlanetCropGrowEvent(planetInstance, entry).callEvent()) {
                     DEBUG_LOGGER.debug(
-                            DebugSource.PLANET_CROPS,
+                            DebugSourceImpl.PLANET_CROPS,
                             String.format(
                                     "Growing crop %s at planet %s (growthMultiplier=%.2f, cropGrowthMultiplier=%.2f, finalChance=%.4f)",
                                     entry.getPlanetCrop().getCropType(),
@@ -89,7 +89,7 @@ public class PlanetCropsGrowthTask extends AbstractTask {
         if (instances.isEmpty()) return;
 
         DEBUG_LOGGER.debug(
-                DebugSource.PLANET_CROPS,
+                DebugSourceImpl.PLANET_CROPS,
                 String.format("Scheduling growth for %d crop instances", instances.size())
         );
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> instances.forEach(PlanetCropInstance::grow)));

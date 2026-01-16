@@ -1,7 +1,9 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerBroadcastEvent;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
@@ -14,11 +16,9 @@ import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.ProxyBroadcastEvent;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -48,7 +48,7 @@ public class MLPPlayerListener implements Listener {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final RemoteServerType serverType = INSTANCE.getServerType();
+    private final ProtocolServerType serverType = INSTANCE.getServerType();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @EventHandler(ignoreCancelled = true)
@@ -140,7 +140,7 @@ public class MLPPlayerListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(event.getPlayer().getUniqueId());
         if (mlpPlayer == null) return;
 
-        mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(event.getTo()));
+        mlpPlayer.getLastSeenLocations().put(serverType, LocationDataParser.fromBukkitLocation(event.getTo()));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -149,7 +149,7 @@ public class MLPPlayerListener implements Listener {
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer == null) return;
 
-        mlpPlayer.getLastSeenLocations().put(serverType, LocationData.fromBukkitLocation(player.getLocation()));
+        mlpPlayer.getLastSeenLocations().put(serverType, LocationDataParser.fromBukkitLocation(player.getLocation()));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -171,7 +171,7 @@ public class MLPPlayerListener implements Listener {
                             playerDataFileOld.delete();
                     } catch (Exception e) {
                         DEBUG_LOGGER.error(
-                                DebugSource.PLAYER_DATA,
+                                DebugSourceImpl.PLAYER_DATA,
                                 "Failed to delete player data files for player " + playerId,
                                 e
                         );
@@ -183,7 +183,7 @@ public class MLPPlayerListener implements Listener {
     private void broadcastConnectionMessage(@NotNull Player player, @NotNull String message) {
         if (message.isEmpty()) return;
 
-        INSTANCE.getProxyEventBus().post(new ProxyBroadcastEvent(
+        INSTANCE.getProxyEventBus().post(new UpstreamPlayerBroadcastEvent(
                 message.replace(
                         "<player>", player.getName()
                 )

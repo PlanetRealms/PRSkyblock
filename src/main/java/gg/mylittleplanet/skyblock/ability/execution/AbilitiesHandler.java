@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.ability.execution;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.ability.Ability;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -27,12 +27,12 @@ public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecu
     public @NotNull List<@NotNull T> handle(@NotNull E execution) {
         final var list = new ArrayList<>(this.getFilteredAbilities(execution));
         DEBUG_LOGGER.debug(
-                DebugSource.ABILITY,
+                DebugSourceImpl.ABILITY,
                 String.format("Handling %d abilities for execution %s", list.size(), execution)
         );
         list.removeIf(ability -> !executor.apply(ability, (C) execution.getContext()));
         DEBUG_LOGGER.debug(
-                DebugSource.ABILITY,
+                DebugSourceImpl.ABILITY,
                 String.format("Applied %d abilities for execution %s", list.size(), execution)
         );
         if (executor.isApplyOnEquip())
@@ -43,7 +43,7 @@ public abstract class AbilitiesHandler<T extends Ability, C extends AbilityExecu
 
     public void unHandleAll(@NotNull E execution, @NotNull List<@NotNull T> abilities) {
         DEBUG_LOGGER.debug(
-                DebugSource.ABILITY,
+                DebugSourceImpl.ABILITY,
                 String.format("Unhandling %d abilities for execution %s", abilities.size(), execution)
         );
         abilities.forEach(ability -> executor.unApply(ability, (C) execution.getContext()));

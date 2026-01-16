@@ -26,7 +26,7 @@ public class RemoteServerUpdateDataListener implements EventSubscriber<RemoteSer
     public void onEvent(@NotNull RemoteServerUpdateDataEvent event) {
         final String originServerId = event.getOriginServerId();
         // First, handle the remote server data.
-        this.remoteServerManager.add(originServerId, event.getRemoteServerData());
+        this.remoteServerManager.add(originServerId, event.getServerData());
 
         // Then, we handle planet data.
         this.remotePlanetManager.add(originServerId, event.getRemotePlanetDataSet());

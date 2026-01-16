@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.egg;
 
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.morphia.annotations.Entity;
+import gg.mylittleplanet.protocol.location.LocationData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

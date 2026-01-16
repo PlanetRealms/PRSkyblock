@@ -2,9 +2,10 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.server.ProtocolServerData;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -14,7 +15,6 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -58,10 +58,10 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
             }
 
             if (!INSTANCE.getServerType().isHostMode()) {
-                final Optional<RemoteServerData> server = SERVER_MANAGER.findHostModeServer(false);
+                final Optional<ProtocolServerData> server = SERVER_MANAGER.findHostModeServer(false);
                 if (server.isEmpty()) {
                     ErrorLog.unexpectedError(
-                            DebugSource.PLANET_COMMANDS,
+                            DebugSourceImpl.PLANET_COMMANDS,
                             sender,
                             "Unable to find an available server for creating a planet."
                     );
@@ -85,7 +85,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 // something unexpected happened probably when creating the world
                 if (planet == null) {
                     ErrorLog.unexpectedError(
-                            DebugSource.PLANET_COMMANDS,
+                            DebugSourceImpl.PLANET_COMMANDS,
                             sender,
                             "Error while creating new planet instance"
                     );
@@ -98,7 +98,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
                 planet.joinPlayer(sender, null);
             }).exceptionally(throwable -> {
                 ErrorLog.unexpectedError(
-                        DebugSource.PLANET_COMMANDS,
+                        DebugSourceImpl.PLANET_COMMANDS,
                         sender,
                         "Error while creating new planet instance",
                         throwable

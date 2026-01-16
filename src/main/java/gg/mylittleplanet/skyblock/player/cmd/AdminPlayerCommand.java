@@ -3,11 +3,11 @@ package gg.mylittleplanet.skyblock.player.cmd;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.LongArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -49,7 +49,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             sender.sendMessage(ColorUtils.color("<green>Added " + balanceToAdd + " " + economyType.name().toLowerCase() + " to " + targetName + "!"));
                                         else
                                             ErrorLog.unexpectedError(
-                                                    DebugSource.PLAYER_ECONOMY,
+                                                    DebugSourceImpl.PLAYER_ECONOMY,
                                                     sender,
                                                     "An error has occurred while trying to set the balance."
                                             );
@@ -76,7 +76,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             sender.sendMessage(ColorUtils.color("<green>Removed " + balanceToRemove + " " + economyType.name().toLowerCase() + " from " + targetName + "!"));
                                         else
                                             ErrorLog.unexpectedError(
-                                                    DebugSource.PLAYER_ECONOMY,
+                                                    DebugSourceImpl.PLAYER_ECONOMY,
                                                     sender,
                                                     "An error has occurred while trying to set the balance."
                                             );
@@ -103,7 +103,7 @@ public class AdminPlayerCommand extends UsageCommandTree {
                                             sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s " + economyType.name().toLowerCase() + " to " + balanceToSet + "!"));
                                         else
                                             ErrorLog.unexpectedError(
-                                                    DebugSource.PLAYER_ECONOMY,
+                                                    DebugSourceImpl.PLAYER_ECONOMY,
                                                     sender,
                                                     "An error has occurred while trying to set the balance."
                                             );

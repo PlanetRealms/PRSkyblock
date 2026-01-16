@@ -12,9 +12,11 @@ import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.CropType;
@@ -35,12 +37,11 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -234,7 +235,7 @@ public class PlanetInstance {
      */
     public @NotNull PlanetCropInstance addNewCrop(@NotNull Block block) {
         final CropType type = CropType.fromBlock(block);
-        final LocationData locationData = LocationData.fromBukkitLocation(block.getLocation());
+        final LocationData locationData = LocationDataParser.fromBukkitLocation(block.getLocation());
         final PlanetCrop crop = new PlanetCrop(locationData, type);
 
         final PlanetData planetData = this.getPlanetData();
@@ -253,14 +254,14 @@ public class PlanetInstance {
     }
 
     public void addPlayerOwnedBlock(@NotNull Block block) {
-        this.getPlanetData().addPlayerOwnedBlock(LocationData.fromBukkitLocation(block.getLocation()));
+        this.getPlanetData().addPlayerOwnedBlock(LocationDataParser.fromBukkitLocation(block.getLocation()));
         this.playerOwnedBlocks.add(block);
     }
 
     public void removePlayerOwnedBlock(@NotNull Block block) {
         if (!this.playerOwnedBlocks.contains(block)) return;
 
-        this.getPlanetData().removePlayerOwnedBlock(LocationData.fromBukkitLocation(block.getLocation()));
+        this.getPlanetData().removePlayerOwnedBlock(LocationDataParser.fromBukkitLocation(block.getLocation()));
         this.playerOwnedBlocks.remove(block);
     }
 
@@ -312,7 +313,7 @@ public class PlanetInstance {
 
         this.playerOwnedBlocks.addAll(
                 planetData.getPlayerOwnedBlocks().stream()
-                        .map(locationData -> locationData.toBukkitLocation().getBlock())
+                        .map(locationData -> LocationDataParser.toBukkitLocation(locationData).getBlock())
                         .collect(Collectors.toSet())
         );
 
@@ -325,14 +326,14 @@ public class PlanetInstance {
                     "tp_members_to_spawn",
                     Tasks.sync(INSTANCE, ctx -> {
                         worldInstance.getBukkitWorld().getPlayers().forEach(player ->
-                                TELEPORT_MANAGER.teleportToServerSpawn(player, RemoteServerType.LOBBY)
+                                TELEPORT_MANAGER.teleportToServerSpawn(player, ProtocolServerType.LOBBY)
                         );
                         planetScheduler.cancelAllTasks();
                     }),
                     (id, existingCtx) -> {
                         // should never happen twice at the same time
                         DEBUG_LOGGER.error(
-                                DebugSource.PLANET_INSTANCE,
+                                DebugSourceImpl.PLANET_INSTANCE,
                                 "Attempted to schedule planet shutdown task when one is already running for planet: " + this.planetId
                         );
                     }
@@ -346,7 +347,7 @@ public class PlanetInstance {
                 (id, existingCtx) -> {
                     // should never happen twice at the same time
                     DEBUG_LOGGER.error(
-                            DebugSource.PLANET_INSTANCE,
+                            DebugSourceImpl.PLANET_INSTANCE,
                             "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
                     );
                 });
@@ -440,7 +441,7 @@ public class PlanetInstance {
         final var planetData = this.getPlanetData();
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
-                : planetData.getPlanetHomeLocation().toBukkitLocation();
+                : LocationDataParser.toBukkitLocation(planetData.getPlanetHomeLocation());
         player.teleportAsync(tpLoc);
         SOUNDS.get("planet-home").play(player);
         planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
@@ -453,7 +454,7 @@ public class PlanetInstance {
      */
     public void warpPlayer(@NotNull Player player) {
         final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
-        final @Nullable Location homeLoc = planetHome.toBukkitLocation();
+        final Location homeLoc = LocationDataParser.toBukkitLocation(planetHome);
         player.teleportAsync(homeLoc);
     }
 
@@ -496,7 +497,7 @@ public class PlanetInstance {
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
             ErrorLog.unexpectedError(
-                    DebugSource.PLANET_UPGRADES,
+                    DebugSourceImpl.PLANET_UPGRADES,
                     initiatorId,
                     "Player tried to upgrade island size but reached the maximum upgrade level. " +
                             "It should be checked before calling this method."
@@ -527,7 +528,7 @@ public class PlanetInstance {
                     Operations.complete(operation);
                 } catch (WorldEditException e) {
                     ErrorLog.unexpectedError(
-                            DebugSource.PLANET_UPGRADES,
+                            DebugSourceImpl.PLANET_UPGRADES,
                             "Failed to paste upgrade schematic for planet: " + this.planetId,
                             e
                     );
@@ -558,7 +559,7 @@ public class PlanetInstance {
                 Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId))
         ));
         SOUNDS.get("planet-visitor-kick").play(visitor);
-        TELEPORT_MANAGER.teleportToServerSpawn(visitor, RemoteServerType.LOBBY);
+        TELEPORT_MANAGER.teleportToServerSpawn(visitor, ProtocolServerType.LOBBY);
     }
 
     public void banVisitor(@NotNull UUID visitorId) {

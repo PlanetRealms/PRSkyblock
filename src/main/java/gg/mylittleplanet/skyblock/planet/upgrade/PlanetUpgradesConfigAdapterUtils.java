@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,7 +25,7 @@ public class PlanetUpgradesConfigAdapterUtils {
             final File file = new File(INSTANCE.getDataFolder(), fileName);
             if (!file.exists()) {
                 DEBUG_LOGGER.error(
-                        DebugSource.PLANET_UPGRADES,
+                        DebugSourceImpl.PLANET_UPGRADES,
                         "Upgrade file does not exist: " + fileName
                 );
                 continue;

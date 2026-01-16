@@ -16,10 +16,21 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.ProtocolEventBus;
+import gg.mylittleplanet.protocol.event.server.DownstreamServerPingEvent;
+import gg.mylittleplanet.protocol.event.server.UpstreamServerShutdownEvent;
+import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
+import gg.mylittleplanet.protocol.server.ProtocolServerData;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
@@ -27,26 +38,22 @@ import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.cmd.CommandForwardsManager;
 import gg.mylittleplanet.skyblock.cmd.custom.CustomCommandManager;
-import gg.mylittleplanet.skyblock.config.MLPConfig;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
 import gg.mylittleplanet.skyblock.config.MLPConfig.RabbitMQ;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
-import gg.mylittleplanet.skyblock.gson.GsonHandler;
+import gg.mylittleplanet.skyblock.gson.GsonFactory;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
 import gg.mylittleplanet.skyblock.item.FakeItemPacketHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
 import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
@@ -81,15 +88,11 @@ import gg.mylittleplanet.skyblock.player.pet.skin.tier.PetSkinTierManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
-import gg.mylittleplanet.skyblock.proxy.ServerTypeManager;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.server.ProxyServerShutdownEvent;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.server.ProxyServerStartupEvent;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerData;
+import gg.mylittleplanet.skyblock.server.ServerTypeManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSettingCodec;
@@ -98,9 +101,9 @@ import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
-import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
@@ -123,9 +126,9 @@ import org.reflections.scanners.Scanners;
 import org.reflections.util.ClasspathHelper;
 import org.reflections.util.ConfigurationBuilder;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
-import java.lang.reflect.Type;
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.util.*;
@@ -143,11 +146,12 @@ public final class MLPSkyblock extends JavaPlugin {
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
     private final MLPEconomy economy = new MLPEconomy();
-    private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
+    private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
     private String serverId;
-    private RemoteServerType serverType;
+    private ProtocolServerType serverType;
+    private final GsonFactory gsonFactory = new GsonFactory();
     private Gson gson;
     private MLPSounds sounds;
     private CodecRegistry codecRegistry;
@@ -156,10 +160,11 @@ public final class MLPSkyblock extends JavaPlugin {
     private AdvancedSlimePaperAPI slimePaperAPI;
     private HoloEasy holoEasy;
     private RabbitManager rabbitManager;
-    private EventBus<RemoteEvent> localEventBus;
+    // needs to be RabbitEvent and not only RemoteEvent as ProtocolEvent also comes through here!
+    private EventBus<RabbitEvent> localEventBus;
     private RemoteEventBus remoteEventBus;
-    private RemoteEventBus proxyEventBus;
-    private RemoteListener rabbitListener;
+    private ProtocolEventBus proxyEventBus;
+    private RabbitListener<RabbitEvent> rabbitListener;
     private PluginMessageBroker pluginMessageBroker;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
@@ -218,22 +223,27 @@ public final class MLPSkyblock extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        DEBUG_LOGGER = DebugLoggerFactory.create(this.getLogger(), "MLPSkyblock", DebugLevel.INFO);
+        DEBUG_LOGGER = MLPToolkit.DEBUG_LOGGER;
+
+        DEBUG_LOGGER.setSourceLevel(DebugSourceImpl.PLAYER_CONNECTION, DebugLevel.TRACE);
+        DEBUG_LOGGER.setSourceLevel(DebugSourceImpl.PROTOCOL_EVENT_BUS, DebugLevel.TRACE);
+        DEBUG_LOGGER.setSourceLevel(DebugSourceImpl.PLANET_EVENTS, DebugLevel.TRACE);
+
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
-        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.compactNumberFormat.setMaximumFractionDigits(3);
         this.compactNumberFormat.setMinimumFractionDigits(1);
     }
 
     @Override
     public void onEnable() {
-        this.gson = GsonHandler.withAnnotations().create();
+        this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
+        this.gson = gsonFactory.withAnnotations().create();
 
         Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
         this.initializeConfigClasses();
-        this.serverId = MLPConfig.SERVER_ID.get();
-        this.serverType = MLPConfig.SERVER_TYPE.get();
+        this.serverId = MLPToolkit.INSTANCE.getServerId();
+        this.serverType = MLPToolkit.INSTANCE.getServerType();
         this.holoEasy = new HoloEasy(this);
         this.pluginMessageBroker = new PluginMessageBroker(this, "BungeeCord", "BungeeCord");
 
@@ -259,14 +269,16 @@ public final class MLPSkyblock extends JavaPlugin {
                     // and the remote listeners into the local event registry
                     MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
+                    System.out.println(localEventRegistry.subscriptions(DownstreamServerPingEvent.class));
+
                     CustomBlockData.registerListener(this);
 
-                    final RemoteServerData remoteServerData = RemoteServerData.build();
+                    final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
-                    proxyEventBus.post(new ProxyServerStartupEvent(remoteServerData));
+                    proxyEventBus.post(new UpstreamServerStartupEvent(remoteServerData));
                 }))
         ).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(DebugSource.RABBITMQ, "Failed to initialize message queue", throwable);
+            ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
             return null;
         });
 
@@ -299,12 +311,12 @@ public final class MLPSkyblock extends JavaPlugin {
                 .collect(Collectors.toSet());
 
         remoteEventBus.post(new RemoteServerStopEvent(players));
-        proxyEventBus.post(new ProxyServerShutdownEvent(players));
+        proxyEventBus.post(new UpstreamServerShutdownEvent(players));
 
         try {
             rabbitManager.shutdown();
         } catch (Exception e) {
-            DEBUG_LOGGER.error(DebugSource.RABBITMQ, "Failed to shutdown RabbitMQ manager", e);
+            DEBUG_LOGGER.error(DebugSourceImpl.RABBITMQ, "Failed to shutdown RabbitMQ manager", e);
         }
 
         this.cancelTasks();
@@ -367,7 +379,12 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void initializeManagers() {
-        this.sounds = new MLPSounds(this, dataSavingManager, gson);
+        this.sounds = new MLPSounds(
+                fileLoader,
+                new File(this.getDataFolder(), "sounds.json"),
+                dataSavingManager,
+                gson
+        );
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.serverTypeManager = new ServerTypeManager();
         this.remoteServerManager = new RemoteServerManager();
@@ -439,7 +456,7 @@ public final class MLPSkyblock extends JavaPlugin {
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
                 public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
-                    ErrorLog.unexpectedError(DebugSource.RABBITMQ, "Error dispatching event: " + e, throwable);
+                    ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
@@ -451,25 +468,32 @@ public final class MLPSkyblock extends JavaPlugin {
                     rabbitManager.getChannel(),
                     serverId
             );
-            this.proxyEventBus = new RemoteEventBus(
-                    this,
+            this.proxyEventBus = new ProtocolEventBus(
                     RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
                     gson,
                     rabbitManager.getChannel(),
                     serverId
             );
 
-            this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
-
-            MLPAnnotationsReflection.registerProxyEvents(this, this.getClass().getPackageName());
+            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
 
             try {
-                this.registerQueue(serverId + ".events", RabbitMQ.EVENTS_EXCHANGE.get());
-                this.registerQueue(serverId + ".backend_events", RabbitMQ.PROXY_EVENTS_EXCHANGE.get());
+                final String groupName = serverType.name().toLowerCase(); // e.g., "lobby", "proxy", "planets"
+
+                this.registerQueue(
+                        serverId + ".skyblock.events",
+                        RabbitMQ.EVENTS_EXCHANGE.get(),
+                        RabbitEventBus.BROADCAST_KEY, serverId, groupName
+                );
+                this.registerQueue(
+                        serverId + ".proxy.events",
+                        RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
+                        RabbitEventBus.BROADCAST_KEY, serverId, groupName
+                );
 
                 future.complete(null);
             } catch (IOException e) {
-                ErrorLog.unexpectedError(DebugSource.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
+                ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize RabbitMQ listener", e);
                 future.completeExceptionally(e);
             }
         }));
@@ -477,15 +501,8 @@ public final class MLPSkyblock extends JavaPlugin {
         return future;
     }
 
-    public void registerEventConstructor(String eventId, Type type) {
-        this.rabbitListener.registerEventConstructor(eventId, data ->
-                this.gson.fromJson(data, type)
-        );
-    }
-
-    private void registerQueue(String queueName, String exchange) throws IOException {
-        this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange);
-        // all events will also be run asynchronously in their respective listeners
+    private void registerQueue(String queueName, String exchange, String... routingKeys) throws IOException {
+        this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange, routingKeys);
         this.rabbitListener.startListening(queueName);
     }
 

@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.event.player;
 
+import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 

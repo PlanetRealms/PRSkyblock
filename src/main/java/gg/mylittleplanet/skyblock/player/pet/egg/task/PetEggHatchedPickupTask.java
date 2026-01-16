@@ -4,7 +4,7 @@ import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -60,7 +60,8 @@ public class PetEggHatchedPickupTask extends AbstractTask {
         animationHandler.playAnimation(anim, 0, 0, 1, true);
         this.lastAnimation = anim;
 
-        sounds.get("pet-egg-shake").play(petEggInstance.getLocation());
+        final var loc = petEggInstance.getLocation();
+        sounds.get("pet-egg-shake").play(loc.getWorld(), loc.getX(), loc.getY(), loc.getZ());
     }
 
     private void changeModel(PetEggInstance instance, int newCrackedIndex) {
@@ -79,7 +80,8 @@ public class PetEggHatchedPickupTask extends AbstractTask {
         ));
         instance.setActiveModel(activeModel);
 
-        sounds.get("pet-egg-crack").play(instance.getLocation());
+        final var loc = instance.getLocation();
+        sounds.get("pet-egg-crack").play(loc.getWorld(), loc.getX(), loc.getY(), loc.getZ());
 
         instance.setCrackStage(newCrackedIndex);
     }

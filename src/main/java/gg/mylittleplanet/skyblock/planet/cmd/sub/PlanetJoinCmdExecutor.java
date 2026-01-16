@@ -2,9 +2,9 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -229,7 +229,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         if (!PLANET_INVITES_MANAGER.removeValue(planetId, invite)) {
             final Player recipientPlayer = Bukkit.getPlayer(recipientId);
             ErrorLog.unexpectedError(
-                    DebugSource.PLANET_COMMANDS,
+                    DebugSourceImpl.PLANET_COMMANDS,
                     recipientPlayer,
                     "Failed to remove invite for planet: " + planetId + " for player: " + recipientId
             );

@@ -22,8 +22,6 @@ repositories {
     mavenCentral()
     // AdvancedSlimePaper
     maven("https://repo.infernalsuite.com/repository/maven-snapshots/")
-    // fo fix the Flow-NBT errors when building for AdvancedSlimePaper
-    maven("https://repo.rapture.pw/repository/maven-releases/")
 
     maven("https://jitpack.io")
     maven("https://maven.enginehub.org/repo/")
@@ -49,7 +47,6 @@ dependencies {
     }
 
     compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:all")
-    implementation("gg.mylittleplanet:MLPEvents:0.1-SNAPSHOT")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 

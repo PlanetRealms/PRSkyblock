@@ -3,8 +3,9 @@ package gg.mylittleplanet.skyblock.planet.settings;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.sound.MLPSound;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -20,7 +21,6 @@ import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingState;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.setttings.type.AbstractSetting;
-import gg.mylittleplanet.toolkit.config.sound.ConfigSound;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -136,7 +136,7 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
                         Placeholder.parsed("setting", settingImpl.name()),
                         Placeholder.parsed("value", setting.getStringRepresentation())
                 ));
-                final ConfigSound sound = state.clickSound();
+                final MLPSound sound = state.clickSound();
                 sound.play(clicker);
 
                 notifyMembers(

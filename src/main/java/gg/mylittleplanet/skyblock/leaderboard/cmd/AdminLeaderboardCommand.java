@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.leaderboard.cmd;
 import gg.mylittleplanet.commandapi.arguments.DoubleArgument;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.cmd.arg.AbstractLeaderboardArgument;
@@ -11,7 +12,6 @@ import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologram;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramData;
 import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManager;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -20,9 +20,9 @@ import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerLeaderboardPointsModifyEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
-import gg.mylittleplanet.toolkit.mongo.type.LocationData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -50,7 +50,10 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                     final Location location = sender.getLocation().clone();
                                     final AbstractLeaderboard leaderboard = args.getUnchecked(0);
 
-                                    final LeaderboardHologramData data = new LeaderboardHologramData(LocationData.fromBukkitLocation(location), leaderboard.getLeaderboardName());
+                                    final LeaderboardHologramData data = new LeaderboardHologramData(
+                                            LocationDataParser.fromBukkitLocation(location),
+                                            leaderboard.getLeaderboardName()
+                                    );
                                     final LeaderboardHologram hologram = new LeaderboardHologram(data);
 
                                     this.leaderboardHologramManager.add(data, hologram);
@@ -80,7 +83,7 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<green>Added " + pointsToAdd + " points in leaderboard " + leaderboardName + " to " + targetName + "!"));
                                     else
                                         ErrorLog.unexpectedError(
-                                                DebugSource.LEADERBOARDS,
+                                                DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
                                         );
@@ -109,7 +112,7 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<green>Removed " + pointsToRemove + " points in leaderboard " + leaderboardName + " from " + targetName + "!"));
                                     else
                                         ErrorLog.unexpectedError(
-                                                DebugSource.LEADERBOARDS,
+                                                DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
                                         );
@@ -138,7 +141,7 @@ public class AdminLeaderboardCommand extends UsageCommandTree {
                                         sender.sendMessage(ColorUtils.color("<green>Set " + targetName + "'s points in leaderboard " + leaderboardName + " to " + pointsToSet + "!"));
                                     else
                                         ErrorLog.unexpectedError(
-                                                DebugSource.LEADERBOARDS,
+                                                DebugSourceImpl.LEADERBOARDS,
                                                 sender,
                                                 "An error has occurred while trying to set the points."
                                         );

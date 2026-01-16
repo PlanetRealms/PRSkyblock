@@ -1,6 +1,3 @@
-server-id: GI1 # Game Instance 1 - every server should have a unique ID
-server-type: PLANETS
-
 mongodb:
   host: 127.0.0.1
   port: 27017
@@ -15,5 +12,5 @@ rabbitmq:
   port: 5672
   username: guest
   password: guest
-  events-exchange: mylittleplanet.events
+  events-exchange: mylittleplanet.skyblock.events
   proxy-events-exchange: mylittleplanet.proxy.events

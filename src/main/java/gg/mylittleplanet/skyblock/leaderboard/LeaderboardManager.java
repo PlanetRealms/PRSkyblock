@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.leaderboard;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardType;
 import gg.mylittleplanet.skyblock.leaderboard.impl.CustomLeaderboard;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -47,7 +47,7 @@ public class LeaderboardManager extends DataMapManager<String, AbstractLeaderboa
     public void updateHolograms() {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             DEBUG_LOGGER.debug(
-                    DebugSource.LEADERBOARDS,
+                    DebugSourceImpl.LEADERBOARDS,
                     "Updating leaderboard holograms"
             );
             INSTANCE.getLeaderboardHologramManager().updateHolograms();

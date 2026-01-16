@@ -4,7 +4,7 @@ import gg.mylittleplanet.commons.mongo.MongoDataMapListManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.filters.Filters;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
@@ -108,7 +108,7 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
             return invites;
         } catch (Exception e) {
             DEBUG_LOGGER.error(
-                    DebugSource.PLANET_DATA,
+                    DebugSourceImpl.PLANET_DATA,
                     "Failed to load invites by " + fieldName + " " + fieldValue + ": " + e.getMessage()
             );
             return new ArrayList<>();

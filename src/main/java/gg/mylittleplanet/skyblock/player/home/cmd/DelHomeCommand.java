@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.player.home.cmd;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
-import gg.mylittleplanet.skyblock.logger.DebugSource;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
@@ -42,7 +42,7 @@ public class DelHomeCommand extends UsageCommandTree {
 
                     if (!player.getHomes().remove(planetHome)) {
                         ErrorLog.unexpectedError(
-                                DebugSource.PLAYER_HOMES,
+                                DebugSourceImpl.PLAYER_HOMES,
                                 sender,
                                 "Failed to remove home: " + planetHome.getName() + " for player: " + sender.getName()
                         );

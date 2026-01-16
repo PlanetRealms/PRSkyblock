@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.loot.event;
 
-import gg.mylittleplanet.skyblock.logger.DebugSource;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerEvent;
 import lombok.Getter;
@@ -27,7 +27,7 @@ public abstract class LootDropEvent extends MLPPlayerEvent {
     @Override
     public boolean callEvent() {
         DEBUG_LOGGER.debug(
-                DebugSource.LOOT_EVENT,
+                DebugSourceImpl.LOOT_EVENT,
                 String.format(
                         "Calling LootDropEvent for player %s with cause %s and %s drops",
                         this.getPlayer().getPlayerName(),

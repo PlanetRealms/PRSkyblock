@@ -1,14 +1,13 @@
 package gg.mylittleplanet.skyblock.player.pet.egg.task;
 
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import gg.mylittleplanet.skyblock.config.MLPSounds;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
-import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -56,7 +55,9 @@ public class PetEggHatchingTask extends AbstractTask {
                                 : "shaking2";
 
                         animationHandler.playAnimation(animation, 0, 0, 1, false);
-                        sounds.get("pet-egg-shake").play(petEggInstance.getLocation());
+
+                        final var loc = petEggInstance.getLocation();
+                        sounds.get("pet-egg-shake").play(loc.getWorld(), loc.getX(), loc.getY(), loc.getZ());
                     }
                 });
     }

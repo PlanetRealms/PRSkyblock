@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
+import gg.mylittleplanet.protocol.planet.ProtocolPlanetData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -46,6 +47,13 @@ public final class RemotePlanetData {
     private final long lastMemberActivityTimestamp;
     private final @NotNull Set<@NotNull UUID> playersInWorld;
     private final @NotNull Set<@NotNull UUID> bannedVisitors;
+
+    public @NotNull ProtocolPlanetData toProtocolData() {
+        return new ProtocolPlanetData(
+                planetId,
+                this.getMembersUUIDs(false)
+        );
+    }
 
     public @NotNull PlanetConfig getPlanetConfig() {
         return INSTANCE.getPlanetConfigManager().getOrThrow(templateName);

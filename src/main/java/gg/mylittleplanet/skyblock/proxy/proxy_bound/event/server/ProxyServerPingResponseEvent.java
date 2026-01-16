@@ -1,9 +1,0 @@
-package gg.mylittleplanet.skyblock.proxy.proxy_bound.event.server;
-
-import gg.mylittleplanet.skyblock.annotation.MLPProxyEvent;
-import gg.mylittleplanet.skyblock.proxy.ProxyEvent;
-
-@MLPProxyEvent("server_ping_response")
-public class ProxyServerPingResponseEvent extends ProxyEvent {
-
-}

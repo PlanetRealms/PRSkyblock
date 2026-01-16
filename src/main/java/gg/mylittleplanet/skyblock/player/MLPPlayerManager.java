@@ -8,10 +8,10 @@ import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerPlanetIdChangeEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -207,7 +207,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         System.out.println(this.getPlanetIdForPlayer(playerId) + " vs " + planetId);
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
             System.out.println("Firing event change");
-            INSTANCE.getProxyEventBus().post(new ProxyPlayerPlanetIdChangeEvent(playerId, planetId));
+            INSTANCE.getProxyEventBus().post(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
         }
 
         playerToPlanetId.put(playerId, planetId);

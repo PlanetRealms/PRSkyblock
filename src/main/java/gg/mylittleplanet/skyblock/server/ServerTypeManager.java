@@ -1,8 +1,8 @@
-package gg.mylittleplanet.skyblock.proxy;
+package gg.mylittleplanet.skyblock.server;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
-import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerRedirectEvent;
-import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
+import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,8 +13,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class ServerTypeManager extends DataMapManager<UUID, CompletableFuture<String>> {
 
-    public @NotNull CompletableFuture<@Nullable String> requestServer(@NotNull UUID playerId, @NotNull RemoteServerType serverType) {
-        final ProxyPlayerRedirectEvent event = new ProxyPlayerRedirectEvent(playerId, serverType, false);
+    public @NotNull CompletableFuture<@Nullable String> requestServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
+        final UpstreamPlayerRedirectRequestEvent event = new UpstreamPlayerRedirectRequestEvent(playerId, serverType, false);
         INSTANCE.getProxyEventBus().post(event);
 
         final CompletableFuture<String> future = new CompletableFuture<>();
