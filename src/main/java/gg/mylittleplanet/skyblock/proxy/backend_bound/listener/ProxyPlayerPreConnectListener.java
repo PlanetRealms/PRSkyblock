@@ -41,7 +41,7 @@ public class ProxyPlayerPreConnectListener implements ProxyBackendBoundEventSubs
                         new MLPPlayerQuitEvent(mlpPlayer, true).callEvent()
                 ));
 
-                INSTANCE.getProxyEventBus().postToServer(new RemotePlayerForwardEvent(playerId, mlpPlayer), event.getTargetServer());
+                INSTANCE.getRemoteEventBus().postToServer(new RemotePlayerForwardEvent(playerId, mlpPlayer), event.getTargetServer());
 
                 this.playerManager.saveValue(mlpPlayer);
             }
@@ -72,13 +72,14 @@ public class ProxyPlayerPreConnectListener implements ProxyBackendBoundEventSubs
             }
 
             final CompletableFuture<Player> future = new CompletableFuture<>();
-            this.playerManager.getWaitingForPlayer().put(playerId, future);
+            this.playerManager.getWaitingForPlayer().add(playerId, future);
 
             future.thenAccept(player -> {
-                final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
+                final MLPPlayer mlpPlayer = this.playerManager.get(playerId, true);
                 if (mlpPlayer == null) {
                     // This should never happen, since the data was forwarded before the connection was initiated,
-                    // or it was loaded by the method above.
+                    // or it was loaded by the method above. If none of those happened,
+                    // then it's probably a server crash or a shutdown.
                     DEBUG_LOGGER.error(
                             DebugSource.PROXY_BACKEND_BOUND,
                             "Unable to find MLPPlayer object! Please report this!"

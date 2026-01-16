@@ -123,7 +123,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         final TagResolver[] array = this.resolvers.toArray(new TagResolver[0]);
         this.items.replaceAll((key, value) -> {
             final ConfigItemBuilder builder = value.itemBuilder().clone();
-            return new GUIConfig.GUIButton(value.slot(), builder.addTagResolvers(array));
+            return new GUIConfig.GUIButton(value.slots(), builder.addTagResolvers(array));
         });
 
         this.config.getButtonMappings().forEach((key, value) ->
@@ -156,15 +156,18 @@ public abstract class ConfigChestGUI extends ChestGui {
                              @NotNull TagResolver[] tagResolvers,
                              @NotNull Consumer<@NotNull InventoryClickEvent> consumer) {
         final GUIConfig.GUIButton button = this.items.get(buttonName);
-        pane.addItem(new GuiItem(button.itemBuilder().clone()
-                        .addTagResolvers(tagResolvers)
-                        .builder()
-                        .hideFlags()
-                        .build(),
-                        consumer
-                ),
-                Slot.fromIndex(button.slot())
-        );
+
+        for (int slot : button.slots()) {
+            pane.addItem(new GuiItem(button.itemBuilder().clone()
+                            .addTagResolvers(tagResolvers)
+                            .builder()
+                            .hideFlags()
+                            .build(),
+                            consumer
+                    ),
+                    Slot.fromIndex(slot)
+            );
+        }
     }
 
     protected void popupItem(@NotNull String buttonName,
@@ -191,26 +194,31 @@ public abstract class ConfigChestGUI extends ChestGui {
     protected void drawPageButtons(@NotNull PaginatedPane paginatedPane,
                                    @NotNull StaticPane staticPane) {
         final GUIConfig.GUIButton previousPage = this.items.get("previous_page");
-        final Slot previousPageSlot = Slot.fromIndex(previousPage.slot());
-        if (paginatedPane.getPage() > 0)
-            staticPane.addItem(new GuiItem(previousPage.itemBuilder().build(), event -> {
-                paginatedPane.setPage(paginatedPane.getPage() - 1);
-                this.drawPageButtons(paginatedPane, staticPane);
-                this.update();
-            }), previousPageSlot);
-        else
-            staticPane.removeItem(previousPageSlot);
+
+        for (int slotIndex : previousPage.slots()) {
+            Slot slot = Slot.fromIndex(slotIndex);
+            if (paginatedPane.getPage() > 0)
+                staticPane.addItem(new GuiItem(previousPage.itemBuilder().build(), event -> {
+                    paginatedPane.setPage(paginatedPane.getPage() - 1);
+                    this.drawPageButtons(paginatedPane, staticPane);
+                    this.update();
+                }), slot);
+            else
+                staticPane.removeItem(slot);
+        }
 
         final GUIConfig.GUIButton nextPage = this.items.get("next_page");
-        final Slot nextPageSlot = Slot.fromIndex(nextPage.slot());
-        if (paginatedPane.getPage() < (paginatedPane.getPages() - 1))
-            staticPane.addItem(new GuiItem(nextPage.itemBuilder().build(), event -> {
-                paginatedPane.setPage(paginatedPane.getPage() + 1);
-                this.drawPageButtons(paginatedPane, staticPane);
-                this.update();
-            }), nextPageSlot);
-        else
-            staticPane.removeItem(nextPageSlot);
+        for (int slotIndex : nextPage.slots()) {
+            Slot slot = Slot.fromIndex(slotIndex);
+            if (paginatedPane.getPage() < (paginatedPane.getPages() - 1))
+                staticPane.addItem(new GuiItem(nextPage.itemBuilder().build(), event -> {
+                    paginatedPane.setPage(paginatedPane.getPage() + 1);
+                    this.drawPageButtons(paginatedPane, staticPane);
+                    this.update();
+                }), slot);
+            else
+                staticPane.removeItem(slot);
+        }
     }
 
 }

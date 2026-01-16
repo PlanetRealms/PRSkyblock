@@ -22,19 +22,20 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class FakeItemRequirementApplier implements FakeItemApplier {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final PlanetLevelConfigManager levelConfigManager = INSTANCE.getPlanetLevelConfigManager();
 
     @Override
     public void accept(@NotNull MLPPlayer mlpPlayer, @NotNull FakeItemData fakeItemData) {
         final UUID planetId = this.playerManager.getPlanetIdForPlayer(mlpPlayer.getPlayerId());
         final RemotePlanetData planetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
-        if (planetData == null) return;
+        final int currentLevel = planetData == null ?
+                0 :
+                planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
 
-        final PlanetLevelConfig levelUpgrades = planetData.getPlanetConfig().levelConfig();
-        // FIXME this needs to work even when planet is not yet created though!!!
-        final int requiredLevel = levelUpgrades.getRequiredLevel(fakeItemData.material());
+        final PlanetLevelConfig levelUpgrades = this.levelConfigManager.getData();
+
+        final int requiredLevel = levelUpgrades.getRequiredLevel(fakeItemData.material(), fakeItemData.itemMeta());
         if (requiredLevel == -1) return;
-
-        final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
         if (currentLevel >= requiredLevel) return;
 
         final var meta = fakeItemData.itemMeta();

@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.config.MLPSounds;
 import gg.mylittleplanet.skyblock.logger.DebugSource;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
@@ -40,8 +39,6 @@ public class CTPCommand extends UsageCommandTree {
                             final UUID targetId = playerManager.getPlayerIdByName(targetName);
                             final String server = playerManager.getServerByPlayerId(targetId);
 
-                            final MLPPlayer mlpPlayer = this.playerManager.getFromCache(sender.getUniqueId());
-
                             sender.sendMessage(ColorUtils.color(
                                     MLPMessages.PLAYER_CTP.get(),
                                     Placeholder.parsed("player", targetName)
@@ -57,7 +54,7 @@ public class CTPCommand extends UsageCommandTree {
 
                                 sender.teleportAsync(bukkitTarget.getLocation(), PlayerTeleportEvent.TeleportCause.COMMAND);
                             } else {
-                                remotePlayerManager.teleportToRemotePlayer(server, mlpPlayer, targetId);
+                                remotePlayerManager.teleportToRemotePlayer(sender.getUniqueId(), targetId);
                             }
                         })
                 )
@@ -70,7 +67,7 @@ public class CTPCommand extends UsageCommandTree {
 
                                     final UUID targetId = playerManager.getPlayerIdByName(targetName);
                                     final UUID targetToId = playerManager.getPlayerIdByName(targetToName);
-                                    final String server = playerManager.getServerByPlayerId(targetId);
+                                    final String sourceServer = playerManager.getServerByPlayerId(targetId);
 
                                     sender.sendMessage(ColorUtils.color(
                                             MLPMessages.PLAYER_CTP_OTHER.get(),
@@ -80,10 +77,10 @@ public class CTPCommand extends UsageCommandTree {
                                     if (sender instanceof Player pSender)
                                         sounds.get("player-ctp").play(pSender);
 
-                                    if (INSTANCE.getServerId().equals(server)) {
+                                    if (INSTANCE.getServerId().equals(sourceServer)) {
                                         final var bukkitTarget = Bukkit.getPlayer(targetId);
                                         if (bukkitTarget == null) {
-                                            ErrorLog.unexpectedError(DebugSource.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
+                                            ErrorLog.unexpectedError(DebugSource.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + sourceServer + "!");
                                             return;
                                         }
 
@@ -91,21 +88,16 @@ public class CTPCommand extends UsageCommandTree {
                                         if (bukkitTargetTo != null) {
                                             bukkitTarget.teleportAsync(bukkitTargetTo.getLocation(), PlayerTeleportEvent.TeleportCause.COMMAND);
                                         } else {
-                                            final var targetServer = playerManager.getServerByPlayerId(targetToId);
-                                            // FIXME add support for remote players
-//                                            remotePlayerManager.teleportToRemotePlayer(
-//                                                    targetServer,
-//                                                    targetId,
-//                                                    targetToId
-//                                            );
+                                            remotePlayerManager.teleportToRemotePlayer(
+                                                    targetId,
+                                                    targetToId
+                                            );
                                         }
                                     } else {
-                                        // FIXME add support for remote players
-//                                        remotePlayerManager.teleportToRemotePlayer(
-//                                                server,
-//                                                targetId,
-//                                                targetToId
-//                                        );
+                                        remotePlayerManager.teleportToRemotePlayer(
+                                                targetId,
+                                                targetToId
+                                        );
                                     }
                                 })
                 );

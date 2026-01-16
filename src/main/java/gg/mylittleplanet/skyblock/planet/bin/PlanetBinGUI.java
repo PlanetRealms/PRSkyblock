@@ -79,7 +79,7 @@ public class PlanetBinGUI extends ConfigChestGUI {
         );
 
         final GUIConfig.GUIButton clearButton = this.items.get("clear");
-        this.optionsPane.addItem(new GuiItem(clearButton.itemBuilder().build(), event -> {
+        final GuiItem guiItem = new GuiItem(clearButton.itemBuilder().build(), event -> {
             final HumanEntity player = event.getWhoClicked();
 
             if (!event.isShiftClick()) {
@@ -105,7 +105,10 @@ public class PlanetBinGUI extends ConfigChestGUI {
 
                 this.reloadGui();
             }));
-        }), Slot.fromIndex(clearButton.slot()));
+        });
+
+        for (int slot : clearButton.slots())
+            this.optionsPane.addItem(guiItem, Slot.fromIndex(slot));
 
         this.addPane(itemsPane);
         this.addPane(optionsPane);

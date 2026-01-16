@@ -21,6 +21,7 @@ public class RemoteTeleportLocationData extends RemoteTeleportData<LocationData>
     public void handleTeleport(@NotNull MLPPlayer mlpPlayer) {
         final Player player = mlpPlayer.getOnlinePlayer();
 
+        System.out.println("Handling teleport for " + player + " and " + this.getTarget().toBukkitLocation());
         this.teleportManager.teleportSafelyAsync(player, this.getTarget(), false);
     }
 }

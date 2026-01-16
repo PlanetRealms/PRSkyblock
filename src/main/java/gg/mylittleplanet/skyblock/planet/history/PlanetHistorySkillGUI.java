@@ -76,20 +76,20 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
             this.pane.addItem(this.getEntryButton(entry));
 
         final GUIConfig.GUIButton item = this.items.get("change-skill");
-        this.staticPane.addItem(new GuiItem(item.itemBuilder().clone()
-                        .build(), event ->
-                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                                new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())
-                        ))
-                ),
-                Slot.fromIndex(item.slot())
+        final GuiItem changeGui = new GuiItem(item.itemBuilder().clone()
+                .build(), event ->
+                INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                        new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())
+                ))
         );
 
+        for (int slot : item.slots())
+            this.staticPane.addItem(changeGui, Slot.fromIndex(slot));
+
         final GUIConfig.GUIButton totalItem = this.items.get("total");
-        this.staticPane.addItem(
-                new GuiItem(totalItem.itemBuilder().clone().build()),
-                Slot.fromIndex(totalItem.slot())
-        );
+        final GuiItem totalGuiItem = new GuiItem(totalItem.itemBuilder().clone().build());
+        for (int slot : totalItem.slots())
+            this.staticPane.addItem(totalGuiItem, Slot.fromIndex(slot));
 
         this.addPane(this.pane);
         this.addPane(this.staticPane);

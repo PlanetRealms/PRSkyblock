@@ -5,32 +5,6 @@ default-auction-limit: 3
 collection-bin-time: 604800000
 no-search-filter-placeholder: ""
 
-gui-titles:
-  confirm-listing: "Confirm Listing?"
-  confirm-purchase: "Confirm Purchase?"
-
-gui-items:
-  accept-purchase:
-    material: LIME_STAINED_GLASS_PANE
-    display: "<green><bold>Confirm Purchase"
-    lore:
-      - "<gray>Click here to accept this purchase for $<price>."
-  cancel-purchase:
-    material: RED_STAINED_GLASS_PANE
-    display: "<red><bold>Cancel Purchase"
-    lore:
-      - "<gray>Click here to cancel this purchase."
-  accept-listing:
-    material: LIME_STAINED_GLASS_PANE
-    display: "<green><bold>Confirm Listing"
-    lore:
-      - "<gray>Click here to list this item for $<price>."
-  cancel-listing:
-    material: RED_STAINED_GLASS_PANE
-    display: "<red><bold>Cancel Listing"
-    lore:
-      - "<gray>Click here to cancel this listing."
-
 auction-buy-lore:
   - "<gray>------------------"
   - "<yellow><bold>Click item to buy!"

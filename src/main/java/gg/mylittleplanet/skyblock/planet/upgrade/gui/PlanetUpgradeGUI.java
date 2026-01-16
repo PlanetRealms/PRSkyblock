@@ -105,8 +105,9 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         this.addPane(this.levelsPane);
     }
 
-    private void addItem(@NotNull GuiItem item, @NotNull String slot) {
-        this.staticPane.addItem(item, Slot.fromIndex(this.items.get(slot).slot()));
+    private void addItem(@NotNull GuiItem item, @NotNull String slotName) {
+        for (int slot : this.items.get(slotName).slots())
+            this.staticPane.addItem(item, Slot.fromIndex(slot));
     }
 
     private GuiItem getLevelUpgradeButton(RemotePlanetRequirementContext context, PlanetLevelUpgrade upgrade, int index) {

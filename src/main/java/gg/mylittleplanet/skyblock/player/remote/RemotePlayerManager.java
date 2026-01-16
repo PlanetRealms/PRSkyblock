@@ -1,24 +1,21 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportEvent;
-import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportToPlayerEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
+import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
 import gg.mylittleplanet.skyblock.proxy.proxy_bound.event.player.ProxyPlayerRedirectEvent;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerType;
 import gg.mylittleplanet.toolkit.mongo.type.LocationData;
-import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@RequiredArgsConstructor
 public class RemotePlayerManager {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     /**
      * Switches the player to a remote server of the specified type.
@@ -35,35 +32,49 @@ public class RemotePlayerManager {
         ));
     }
 
-    public void teleportToRemoteLocation(@NotNull String targetServer, @NotNull Player player, @NotNull LocationData locationData) {
-        final var event = new RemotePlayerTeleportEvent(player.getUniqueId(), locationData);
-        if (targetServer.equals(INSTANCE.getServerId())) {
-            final var localEventBus = INSTANCE.getLocalEventBus();
-            localEventBus.post(event);
-        } else {
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.postToServer(event, targetServer);
+    /**
+     * Teleport a player (can be remote) to a target remote location and server.
+     * @param playerId Player ID to teleport. Can be local or remote, but must be online.
+     * @param targetServer Target server to teleport the player to.
+     * @param locationData Location data of where to teleport the player.
+     */
+    public void teleportToRemoteLocation(@NotNull UUID playerId, @NotNull String targetServer, @NotNull LocationData locationData) {
+        final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
+        if (mlpPlayer == null) {
+            // Player is not here therefore we need to send the data to another server.
+            final var event = new RemotePlayerTeleportHandleEvent(playerId, targetServer, teleportData);
+
+            final String playerServer = this.playerManager.getServerByPlayerId(playerId);
+            INSTANCE.getRemoteEventBus().postToServer(event, playerServer);
+            return;
         }
-        INSTANCE.getPluginMessagingChannel().sendToServer(player, targetServer);
+
+        mlpPlayer.setRemoteTeleportData(teleportData);
+        INSTANCE.getPluginMessagingChannel().sendToServer(mlpPlayer.getOnlinePlayer(), targetServer);
     }
 
-    public void teleportToRemotePlayer(@NotNull String targetServer, @NotNull MLPPlayer playerToSend, @NotNull UUID playerToSendToId) {
-        final UUID playerToSendId = playerToSend.getPlayerId();
-        final String playerToSendName = playerToSend.getPlayerName();
+    /**
+     * Teleport a player to another player. One of the players needs to be remote, doesn't matter which.
+     * @param playerToSendId Player ID of the player to teleport.
+     * @param targetPlayerId Player ID of the target player.
+     */
+    public void teleportToRemotePlayer(@NotNull UUID playerToSendId, @NotNull UUID targetPlayerId) {
+        final RemoteTeleportPlayerData teleportData = new RemoteTeleportPlayerData(targetPlayerId);
+        final String targetServer = this.playerManager.getServerByPlayerId(targetPlayerId);
+        if (targetServer == null) return;
 
-        playerToSend.setRemoteTeleportData(new RemoteTeleportPlayerData(
-                playerToSendToId
-        ));
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerToSendId);
+        if (mlpPlayer == null) {
+            // Player is not here therefore we need to send the data to another server.
+            final var event = new RemotePlayerTeleportHandleEvent(playerToSendId, targetServer, teleportData);
 
-        final var event = new RemotePlayerTeleportToPlayerEvent(playerToSendId, playerToSendToId);
-
-        if (targetServer.equals(INSTANCE.getServerId())) {
-            final var localEventBus = INSTANCE.getLocalEventBus();
-            localEventBus.post(event);
-        } else {
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.postToServer(new RemotePlayerTeleportToPlayerEvent(playerToSendId, playerToSendToId), targetServer);
+            final String playerServer = this.playerManager.getServerByPlayerId(playerToSendId);
+            INSTANCE.getRemoteEventBus().postToServer(event, playerServer);
+            return;
         }
-        INSTANCE.getPluginMessagingChannel().sendToServer(Bukkit.getOnlinePlayers().stream().findFirst().orElseThrow(), playerToSendName, targetServer);
+
+        mlpPlayer.setRemoteTeleportData(teleportData);
+        INSTANCE.getPluginMessagingChannel().sendToServer(mlpPlayer.getOnlinePlayer(), targetServer);
     }
 }
