@@ -26,7 +26,7 @@ public class RemoteEventBus extends RabbitEventBus<RemoteEvent> {
                           @NotNull Gson gson,
                           @NotNull Channel channel,
                           @NotNull String instanceId) {
-        super(exchangeName, gson, channel, instanceId, RemoteEvent.class);
+        super(exchangeName, gson, channel, instanceId);
         this.plugin = plugin;
         this.taskScheduler = plugin.getTaskScheduler();
     }
