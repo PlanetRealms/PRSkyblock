@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
 import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -20,7 +20,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetPlayerUpgradeListener implements PlanetEventSubscriber<RemotePlanetPlayerUpgradeEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-    private final EventBus<RemoteEvent> localEventBus = INSTANCE.getLocalEventBus();
+    private final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetPlayerUpgradeEvent event) {

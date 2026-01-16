@@ -6,8 +6,8 @@ import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -53,7 +53,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-    private final EventBus<RemoteEvent> localEventBus = INSTANCE.getLocalEventBus();
+    private final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
 
     private final MLPPlayer player;
     private final UUID playerId;

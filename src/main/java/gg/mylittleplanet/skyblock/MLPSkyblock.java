@@ -16,12 +16,15 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.event.ProtocolEventBus;
+import gg.mylittleplanet.protocol.event.server.DownstreamServerPingEvent;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerShutdownEvent;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
@@ -50,7 +53,6 @@ import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
-import gg.mylittleplanet.skyblock.message_queue.RemoteListener;
 import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
@@ -142,7 +144,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
     private final MLPEconomy economy = new MLPEconomy();
-    private final EventRegistry<RemoteEvent> localEventRegistry = new SimpleEventRegistry<>(RemoteEvent.class);
+    private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
     private String serverId;
@@ -156,10 +158,11 @@ public final class MLPSkyblock extends JavaPlugin {
     private AdvancedSlimePaperAPI slimePaperAPI;
     private HoloEasy holoEasy;
     private RabbitManager rabbitManager;
-    private EventBus<RemoteEvent> localEventBus;
+    // needs to be RabbitEvent and not only RemoteEvent as ProtocolEvent also comes through here!
+    private EventBus<RabbitEvent> localEventBus;
     private RemoteEventBus remoteEventBus;
     private ProtocolEventBus proxyEventBus;
-    private RemoteListener rabbitListener;
+    private RabbitListener<RabbitEvent> rabbitListener;
     private PluginMessageBroker pluginMessageBroker;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
@@ -262,6 +265,8 @@ public final class MLPSkyblock extends JavaPlugin {
                     // automatically puts the bukkit listeners into the listeners set
                     // and the remote listeners into the local event registry
                     MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
+
+                    System.out.println(localEventRegistry.subscriptions(DownstreamServerPingEvent.class));
 
                     CustomBlockData.registerListener(this);
 
@@ -466,7 +471,7 @@ public final class MLPSkyblock extends JavaPlugin {
                     serverId
             );
 
-            this.rabbitListener = new RemoteListener(rabbitManager.getChannel(), gson, localEventBus, serverId);
+            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
 
             try {
                 this.registerQueue(serverId + ".skyblock.events", RabbitMQ.EVENTS_EXCHANGE.get());
