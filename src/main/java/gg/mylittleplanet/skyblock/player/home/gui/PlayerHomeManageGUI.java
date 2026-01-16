@@ -101,7 +101,7 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
         });
 
         final GUIConfig.GUIButton button = this.items.get("pick-icon");
-        this.pane.addItem(new GuiItem(button.itemBuilder().clone()
+        final GuiItem guiItem = new GuiItem(button.itemBuilder().clone()
                 .builder()
                 .material(this.home.getIcon())
                 .hideFlags()
@@ -109,7 +109,10 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
             final HumanEntity clicker = event.getWhoClicked();
 
             this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> new PlayerHomeIconPickerGUI(player, home).show(clicker)));
-        }), Slot.fromIndex(button.slot()));
+        });
+
+        for (int slot : button.slots())
+            this.pane.addItem(guiItem, Slot.fromIndex(slot));
 
         this.addPane(pane);
     }

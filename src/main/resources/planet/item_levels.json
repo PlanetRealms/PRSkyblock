@@ -1,0 +1,25 @@
+{
+  "levels": {
+    "1": {
+      "materials": [
+        "COBBLESTONE",
+        "STONE"
+      ],
+      "spawners": [
+        "PIG"
+      ]
+    },
+    "2": {
+      "materials": [
+        "IRON_INGOT",
+        "IRON_ORE"
+      ],
+      "spawners": [
+        "COW"
+      ]
+    }
+  },
+  "lockedLore": [
+    "<red>This item is locked until level <level>!"
+  ]
+}

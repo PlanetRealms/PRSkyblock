@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
+import java.util.Set;
 
 @RequiredArgsConstructor
 @Getter
@@ -16,7 +17,7 @@ public class GUIConfig {
     private final @NotNull Map<@NotNull String, @NotNull GUIButton> items;
 
     public record GUIButton(
-            int slot,
+            @NotNull Set<@NotNull Integer> slots,
             @NotNull ConfigItemBuilder itemBuilder) {
     }
 }

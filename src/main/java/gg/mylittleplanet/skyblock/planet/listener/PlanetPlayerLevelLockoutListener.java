@@ -4,7 +4,7 @@ import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.level.PlanetLevelConfig;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.config.level.PlanetLevelConfigManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -13,28 +13,37 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class PlanetPlayerLevelLockoutListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+    private final PlanetLevelConfigManager levelConfigManager = INSTANCE.getPlanetLevelConfigManager();
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
+        if (!event.hasItem()) return;
+
         final Player player = event.getPlayer();
         final World world = player.getWorld();
 
+        final PlanetLevelConfig levelUpgrades = this.levelConfigManager.getData();
+
         final PlanetInstance planet = this.planetManager.getInstanceFromWorld(world.getName());
-        if (planet == null) return;
+        final int currentLevel = planet == null ?
+                0 :
+                planet.getPlanetData().getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
 
-        final PlanetData planetData = planet.getPlanetData();
-        final PlanetLevelConfig levelConfig = planetData.getPlanetConfig().levelConfig();
+        final ItemStack itemStack = event.getItem();
+        if (!itemStack.hasItemMeta()) return;
 
-        final int planetLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+        final Material type = itemStack.getType();
+        final ItemMeta itemMeta = itemStack.getItemMeta();
 
-        final Material type = event.getMaterial();
-        if (levelConfig.getRequiredLevel(type) <= planetLevel) return;
+        if (levelUpgrades.getRequiredLevel(type, itemMeta) <= currentLevel) return;
 
         event.setCancelled(true);
     }

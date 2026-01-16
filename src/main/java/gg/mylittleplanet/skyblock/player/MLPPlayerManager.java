@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import com.google.common.collect.Maps;
+import gg.mylittleplanet.commons.map.ExpiringMap;
 import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
@@ -41,9 +41,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     @Getter
     private final Map<UUID, UUID> playerToPlanetId = new HashMap<>();
     @Getter
-    // FIXME is there any timeout to remove entries from this map?
-    //      also for other usages of this logic
-    private final Map<UUID, CompletableFuture<Player>> waitingForPlayer = Maps.newConcurrentMap(); // Used when the player isn't yet available, forwarding for example
+    private final ExpiringMap<UUID, CompletableFuture<Player>> waitingForPlayer = new ExpiringMap<>(10000); // Used when the player isn't yet available, forwarding for example
 
     public MLPPlayerManager(
             @NotNull MLPSkyblock plugin,
@@ -206,8 +204,11 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param planetId The UUID of the planet to associate with the player.
      */
     public void setPlayerPlanetId(@NotNull UUID playerId, @NotNull UUID planetId) {
-        if (!this.getPlanetIdForPlayer(playerId).equals(planetId))
+        System.out.println(this.getPlanetIdForPlayer(playerId) + " vs " + planetId);
+        if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
+            System.out.println("Firing event change");
             INSTANCE.getProxyEventBus().post(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
+        }
 
         playerToPlanetId.put(playerId, planetId);
     }

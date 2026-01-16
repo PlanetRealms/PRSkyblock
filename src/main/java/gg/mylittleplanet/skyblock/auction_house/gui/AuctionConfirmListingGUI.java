@@ -1,10 +1,8 @@
 package gg.mylittleplanet.skyblock.auction_house.gui;
 
-import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
-import gg.mylittleplanet.IF.gui.type.ChestGui;
-import gg.mylittleplanet.IF.pane.PatternPane;
-import gg.mylittleplanet.IF.pane.util.Pattern;
+import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
@@ -12,55 +10,54 @@ import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.config.AuctionHouseConfig;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
+import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-public class AuctionConfirmListingGUI extends ChestGui {
-
+public class AuctionConfirmListingGUI extends ConfigChestGUI {
     private static final DecimalFormat BALANCE_FORMAT = new DecimalFormat(AuctionHouseConfig.DECIMAL_FORMAT.get());
 
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sound = INSTANCE.getSounds();
     private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();
 
-    private final Pattern pattern = new Pattern(
-            "111102222"
-    );
-
     private final @NotNull ItemStack item;
     private final long price;
 
-    private final PatternPane pane = new PatternPane(0, 0, 9, 1, this.pattern);
+    private final StaticPane staticPane;
 
     public AuctionConfirmListingGUI(@NotNull ItemStack item, long price) {
-        super(1, ComponentHolder.of(ColorUtils.color(AuctionHouseConfig.CONFIRM_LISTING_GUI_TITLE.get())));
+        super("auction_confirm_listing");
         this.item = item;
         this.price = price;
+        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
         this.initialize();
     }
 
-    private void initialize() {
-        this.setOnGlobalClick(event -> event.setCancelled(true));
-
+    @Override
+    protected void fill() {
         final ItemStack clone = this.item.clone();
         final String priceFormatted = BALANCE_FORMAT.format(this.price);
-        this.pane.bindItem(
-                '1',
-                new GuiItem(AuctionHouseConfig.ACCEPT_LISTING.get().clone()
-                        .setTagResolvers(
-                                Placeholder.parsed("price", priceFormatted)
-                        )
-                        .build(), event -> {
+
+        this.setButton(
+                this.staticPane,
+                "accept",
+                new TagResolver[] {
+                        Placeholder.parsed("price", priceFormatted)
+                },
+                event -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
@@ -81,21 +78,28 @@ public class AuctionConfirmListingGUI extends ChestGui {
                             Placeholder.parsed("price", priceFormatted)
                     ));
                     this.sound.get("auction-item-added").play(player);
-                }));
+                }
+        );
 
-        this.pane.bindItem('2', new GuiItem(
-                AuctionHouseConfig.CANCEL_LISTING.get().build(),
+        this.setButton(
+                this.staticPane,
+                "cancel",
+                new TagResolver[0],
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
                     this.sound.get("auction-house-click").play(player);
                     this.taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx ->
                             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
                     ));
-                }));
+                }
+        );
 
-        this.pane.bindItem('0', new GuiItem(clone));
+        final GuiItem display = new GuiItem(clone);
+        final Set<Integer> slots = this.items.get("item").slots();
+        for (int slot : slots)
+            this.staticPane.addItem(display, Slot.fromIndex(slot));
 
-        this.addPane(this.pane);
+        this.addPane(this.staticPane);
     }
 
     private @NotNull UUID getRandomId() {

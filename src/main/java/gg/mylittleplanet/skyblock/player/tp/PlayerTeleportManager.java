@@ -146,6 +146,7 @@ public class PlayerTeleportManager {
         if (teleportData != null) {
             teleportData.handleTeleport(mlpPlayer);
             mlpPlayer.setRemoteTeleportData(null);
+            return;
             // it's an initial join to a planet server, meaning we should move him to his last location
         } else if (initialJoin && serverType == ProtocolServerType.PLANETS) {
             final LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
@@ -227,7 +228,7 @@ public class PlayerTeleportManager {
     ) {
         final boolean isMember = remotePlanetData.getMembersUUIDs(true).contains(visitor.getUniqueId());
         // members can always warp
-        if (isMember) return true;
+        if (isMember) return false;
 
         final String ownerName = playerManager.getPlayerNameByIdSafe(remotePlanetData.getPlanetId());
         final boolean publicWarp = Boolean.TRUE.equals(remotePlanetData.getSettings()
@@ -288,7 +289,7 @@ public class PlayerTeleportManager {
                                 player.teleportAsync(LocationDataParser.toBukkitLocation(locationData))
                                         .thenRun(() -> teleported.set(true)),
                         (server, remotePlanetData2) -> {
-                            remotePlayerManager.teleportToRemoteLocation(server, player, locationData);
+                            remotePlayerManager.teleportToRemoteLocation(player.getUniqueId(), server, locationData);
                             teleported.set(true);
                         },
                         () -> {

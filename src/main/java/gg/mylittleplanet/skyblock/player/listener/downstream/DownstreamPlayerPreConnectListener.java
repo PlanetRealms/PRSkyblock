@@ -41,9 +41,6 @@ public class DownstreamPlayerPreConnectListener implements ProtocolEventSubscrib
                         new MLPPlayerQuitEvent(mlpPlayer, true).callEvent()
                 ));
 
-                // FIXME this is how it previously was an it makes no sense as proxy never listened to this event
-                //      so if it worked before, maybe this is not needed at all? TEST IT PROPERLY AND RESOLVE!!
-                // INSTANCE.getProxyEventBus().postToServer(new RemotePlayerForwardEvent(playerId, mlpPlayer), event.getTargetServer());
                 INSTANCE.getRemoteEventBus().postToServer(new RemotePlayerForwardEvent(playerId, mlpPlayer), event.getTargetServer());
 
                 this.playerManager.saveValue(mlpPlayer);
@@ -75,13 +72,14 @@ public class DownstreamPlayerPreConnectListener implements ProtocolEventSubscrib
             }
 
             final CompletableFuture<Player> future = new CompletableFuture<>();
-            this.playerManager.getWaitingForPlayer().put(playerId, future);
+            this.playerManager.getWaitingForPlayer().add(playerId, future);
 
             future.thenAccept(player -> {
-                final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
+                final MLPPlayer mlpPlayer = this.playerManager.get(playerId, true);
                 if (mlpPlayer == null) {
                     // This should never happen, since the data was forwarded before the connection was initiated,
-                    // or it was loaded by the method above.
+                    // or it was loaded by the method above. If none of those happened,
+                    // then it's probably a server crash or a shutdown.
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PROTOCOL_COMMUNICATION,
                             "Unable to find MLPPlayer object! Please report this!"

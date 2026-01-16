@@ -26,6 +26,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -110,13 +111,11 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                             return;
 
                         REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, server, planetId, targetId);
-                        notifyEveryoneAboutPlayerKick(
+                        handlePlayerKick(
                                 planetId,
-                                senderId,
                                 targetId,
-                                targetName,
-                                remotePlanetData.getMembersUUIDs(true),
-                                true
+                                senderId,
+                                remotePlanetData.getMembersUUIDs(true)
                         );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500)
@@ -250,15 +249,19 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
             @NotNull Set<UUID> members
     ) {
         final @Nullable String playerServerId = PLAYER_MANAGER.getServerByPlayerId(targetId);
-
         final boolean onlineOnRemoteServer = playerServerId != null && !playerServerId.equals(SERVER_ID);
         // if the player is not online on some other server, we can safely remove the planet from his player data here
         // otherwise we need to make sure to remove the planet from his player data on the remote server because
         // that's where the player data is currently loaded
         if (!onlineOnRemoteServer) {
+            System.out.println("Are you actually doing this");
             final MLPPlayer targetPlayer = PLAYER_MANAGER.get(targetId, false);
             removePlanetFromPlayerData(targetPlayer, planetId);
         }
+
+        // new set cuz I need it to be modifiable
+        final Set<UUID> filteredMembers = new HashSet<>(members);
+        filteredMembers.remove(targetId);
 
         final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
         notifyEveryoneAboutPlayerKick(
@@ -266,7 +269,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                 senderId,
                 targetId,
                 targetName,
-                members,
+                filteredMembers,
                 true
         );
     }

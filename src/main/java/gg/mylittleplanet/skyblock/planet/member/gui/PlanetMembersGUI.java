@@ -92,16 +92,19 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         );
 
         final GUIConfig.GUIButton button = this.items.get("owner");
-        this.staticPane.addItem(new GuiItem(button.itemBuilder().clone()
-                        .setMaterial("PLAYER_HEAD")
-                        .setTagResolvers(
-                                Placeholder.parsed("owner_name", ownerName),
-                                lastSeenPlaceholder
-                        )
-                        .builder()
-                        .hideFlags()
-                        .buildToSkull(planetId)),
-                Slot.fromIndex(button.slot()));
+        final GuiItem guiItem = new GuiItem(button.itemBuilder().clone()
+                .setMaterial("PLAYER_HEAD")
+                .setTagResolvers(
+                        Placeholder.parsed("owner_name", ownerName),
+                        lastSeenPlaceholder
+                )
+                .builder()
+                .hideFlags()
+                .buildToSkull(this.planetId)
+        );
+
+        for (int slot : button.slots())
+            this.staticPane.addItem(guiItem, Slot.fromIndex(slot));
     }
 
     private GuiItem getMemberButton(UUID memberId, RemotePlanetMember member) {

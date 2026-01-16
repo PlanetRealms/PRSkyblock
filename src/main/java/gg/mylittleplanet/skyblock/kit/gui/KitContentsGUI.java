@@ -69,6 +69,8 @@ public class KitContentsGUI extends ConfigChestGUI {
                 }
         );
 
-        this.backPane.addItem(guiItem, Slot.fromIndex(backButton.slot()));
+        for (int slot : backButton.slots())
+            this.backPane.addItem(guiItem, Slot.fromIndex(slot));
+
     }
 }

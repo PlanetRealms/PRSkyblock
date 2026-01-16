@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.chat.MLPChat;
 import gg.mylittleplanet.chat.event.MLPChatMessageBroadcastEvent;
 import gg.mylittleplanet.chat.event.MLPPlayerChatEvent;
-import gg.mylittleplanet.chat.player.MLPChatPlayer;
 import gg.mylittleplanet.chat.player.MLPChatPlayerManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
@@ -59,7 +58,7 @@ public class PlanetPlayerChatListener implements Listener {
 
         this.chatPlayerManager.getValues().stream()
                 .filter(mlpPlayer -> !allowedViewers.contains(mlpPlayer.getPlayerId()))
-                .filter(MLPChatPlayer::isSpying)
+                .filter(chatPlayer -> chatPlayer.isSpying(event.getSender()))
                 .forEach(mlpPlayer -> {
                     final Player player = mlpPlayer.getOnlinePlayer();
                     if (player != null)

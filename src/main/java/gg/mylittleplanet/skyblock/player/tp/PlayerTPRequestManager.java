@@ -200,10 +200,9 @@ public class PlayerTPRequestManager {
                 sender.teleportAsync(target.getLocation());
         } else {
             if (request.type() == Type.TP_HERE) {
-                remotePlayerManager.teleportToRemotePlayer(senderServer, targetMlpPlayer, senderId);
+                remotePlayerManager.teleportToRemotePlayer(targetId, senderId);
             } else if (request.type() == Type.TP_AWAY) {
-                // FIXME add support for remote players
-                //remotePlayerManager.teleportToRemotePlayer(INSTANCE.getServerId(), senderId, targetId);
+                remotePlayerManager.teleportToRemotePlayer(senderId, targetId);
             }
         }
 

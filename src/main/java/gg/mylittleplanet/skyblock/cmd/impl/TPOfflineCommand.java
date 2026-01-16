@@ -80,7 +80,7 @@ public class TPOfflineCommand extends UsageCommandTree {
                                                 }
 
                                                 this.sendMsg(sender, targetName);
-                                                this.remotePlayerManager.teleportToRemoteLocation(server, sender, lastLoc);
+                                                this.remotePlayerManager.teleportToRemoteLocation(sender.getUniqueId(), server, lastLoc);
                                             });
                                 }
 

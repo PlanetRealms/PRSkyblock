@@ -61,6 +61,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.advertisement.PlanetAdvertisementManager;
 import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
+import gg.mylittleplanet.skyblock.planet.config.level.PlanetLevelConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
@@ -217,6 +218,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private PlanetAdvertisementBidManager planetAdvertisementBidManager;
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
     private ServerTypeManager serverTypeManager;
+    private PlanetLevelConfigManager planetLevelConfigManager;
 
     @Override
     public void onLoad() {
@@ -434,6 +436,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetAdvertisementManager = new PlanetAdvertisementManager(mongoDatastore);
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
+        this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -543,6 +546,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.customLootActionManager.loadAction(true);
         this.planetAdvertisementManager.loadAction();
         this.planetAdvertisementBidManager.loadAction();
+        this.planetLevelConfigManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

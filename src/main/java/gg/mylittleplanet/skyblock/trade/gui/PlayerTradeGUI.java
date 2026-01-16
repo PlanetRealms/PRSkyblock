@@ -223,17 +223,19 @@ public class PlayerTradeGUI extends ConfigChestGUI {
     public void setCountdown(int countdown) {
         INSTANCE.getSounds().get("trade-gui-tick").play(this.player);
         final GUIConfig.GUIButton button = this.items.get("countdown");
-        this.optionsPane.addItem(new GuiItem(button.itemBuilder().clone()
-                        .setTagResolvers(
-                                Placeholder.parsed("time", countdown + "")
-                        )
-                        .builder()
-                        .amount(countdown)
-                        .hideFlags()
-                        .build()
-                ),
-                Slot.fromIndex(button.slot())
+
+        final GuiItem guiItem = new GuiItem(button.itemBuilder().clone()
+                .setTagResolvers(
+                        Placeholder.parsed("time", countdown + "")
+                )
+                .builder()
+                .amount(countdown)
+                .hideFlags()
+                .build()
         );
+
+        for (int slot : button.slots())
+            this.optionsPane.addItem(guiItem, Slot.fromIndex(slot));
 
         this.update();
     }

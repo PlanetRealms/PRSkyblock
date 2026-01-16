@@ -1,0 +1,36 @@
+{
+  "title": "Confirm Purchase?",
+  "pattern": [
+    "000000000"
+  ],
+  "buttonMappings": {},
+  "items": {
+    "accept": {
+      "slot": [0, 1, 2, 3],
+      "itemBuilder": {
+        "material": "LIME_STAINED_GLASS_PANE",
+        "display": "<green><bold>Confirm Purchase",
+        "lore": [
+          "<gray>Click here to accept this purchase for $<price>."
+        ]
+      }
+    },
+    "cancel": {
+      "slot": [5, 6, 7, 8],
+      "itemBuilder": {
+        "material": "RED_STAINED_GLASS_PANE",
+        "display": "<red><bold>Cancel Purchase",
+        "lore": [
+          "<gray>Click here to cancel this purchase."
+        ]
+      }
+    },
+    "item": {
+      "slot": 4,
+      "itemBuilder": {
+        "material": "BARRIER",
+        "display": "<red>Placeholder Item"
+      }
+    }
+  }
+}
