@@ -34,8 +34,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
@@ -44,7 +43,6 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
-    private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
 
     @Override
@@ -92,6 +90,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
 
             final String targetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(planetId);
 
+            // FIXME can probably use runActionLocalOrRemote and merge checks using only remote data??
             // If the planet is loaded on a remote server, accept the invite there
             if (targetServer != null) {
                 final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(targetServer, planetId);
@@ -106,7 +105,9 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                     return;
                 }
 
-                REMOTE_PLANET_MANAGER.acceptRemotePlanetInvite(planetInvite, targetServer);
+                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                remoteEventBus.postToServer(new RemotePlanetPlayerInviteAcceptEvent(planetId, planetInvite.getRecipientId(), planetInvite), targetServer);
+
                 PLANET_INVITES_MANAGER.removeFromCache(planetId, planetInvite);
 
                 notifyEveryoneAboutInviteAccept(
@@ -146,14 +147,6 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                 SOUNDS.get("planet-received-invite-not-found").play(sender);
                 return;
             }
-
-            final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(
-                    planetId,
-                    playerId,
-                    SERVER_ID,
-                    planetInvite
-            ));
         }));
     }
 
@@ -172,7 +165,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-join-success-notify-members";
 
-        notifyLocalMembers(members, inviteAccepterId, msg, SOUNDS.get(sound));
+        notifyAllOnlineMembers(members, inviteAccepterId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(
