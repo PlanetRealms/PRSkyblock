@@ -25,15 +25,6 @@ public class AuctionHouseConfig extends ConfigPropertyClass {
     public static final ConfigProperty<Integer> COLLECTION_BIN_TIME = new ConfigProperty<>("collection-bin-time");
     public static final ConfigProperty<String> NO_SEARCH_FILTER_PLACEHOLDER = new ConfigProperty<>("no-search-filter-placeholder");
 
-    public static final ConfigProperty<String> CONFIRM_LISTING_GUI_TITLE = new ConfigProperty<>("gui-titles.confirm-listing");
-    public static final ConfigProperty<String> CONFIRM_PURCHASE_GUI_TITLE = new ConfigProperty<>("gui-titles.confirm-purchase");
-
-    public static final ConfigItemBuilderConfigProperty ACCEPT_PURCHASE = new ConfigItemBuilderConfigProperty("gui-items.accept-purchase");
-    public static final ConfigItemBuilderConfigProperty CANCEL_PURCHASE = new ConfigItemBuilderConfigProperty("gui-items.cancel-purchase");
-
-    public static final ConfigItemBuilderConfigProperty ACCEPT_LISTING = new ConfigItemBuilderConfigProperty("gui-items.accept-listing");
-    public static final ConfigItemBuilderConfigProperty CANCEL_LISTING = new ConfigItemBuilderConfigProperty("gui-items.cancel-listing");
-
     public static final ConfigProperty<List<String>> AUCTION_BUY_LORE = new ConfigProperty<>("auction-buy-lore");
     public static final ConfigProperty<List<String>> AUCTION_CANCEL_LORE = new ConfigProperty<>("auction-cancel-lore");
     public static final ConfigProperty<List<String>> AUCTION_CLAIM_LORE = new ConfigProperty<>("auction-claim-lore");
