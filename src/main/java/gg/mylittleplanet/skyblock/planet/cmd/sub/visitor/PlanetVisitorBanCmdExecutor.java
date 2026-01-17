@@ -25,7 +25,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.closeMemberSettingsGUI;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
 
 // FIXME finish because visitor will not get a msg he's banned right now I think
 //
@@ -36,7 +36,6 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
-    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -202,6 +201,6 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("kicked_player", targetName)
         );
-        notifyMembers(members, callerId, msg, SOUNDS.get("planet-visitor-banned-notify-members"));
+        notifyLocalMembers(members, callerId, msg, SOUNDS.get("planet-visitor-banned-notify-members"));
     }
 }

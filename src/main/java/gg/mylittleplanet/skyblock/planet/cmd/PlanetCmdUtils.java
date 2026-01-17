@@ -38,7 +38,15 @@ public class PlanetCmdUtils {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
 
-    public static void notifyMembers(
+    /**
+     * Notifies all members online on this server with a message and optional sound, excluding the caller if provided.
+     *
+     * @param members  Set of member UUIDs to notify.
+     * @param callerId UUID of the caller to exclude from notification (can be null).
+     * @param msg      Message to send to the members.
+     * @param sound    Optional sound to play for the members (can be null).
+     */
+    public static void notifyLocalMembers(
             @NotNull Set<UUID> members,
             @Nullable UUID callerId,
             @NotNull Component msg,

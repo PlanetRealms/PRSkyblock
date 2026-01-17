@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
 
 @UtilityClass
 public class PlanetUpgradesActions {
@@ -40,7 +40,7 @@ public class PlanetUpgradesActions {
         );
         final String sound = "planet-level-threshold-reached";
 
-        notifyMembers(
+        notifyLocalMembers(
                 members,
                 null,
                 msg,

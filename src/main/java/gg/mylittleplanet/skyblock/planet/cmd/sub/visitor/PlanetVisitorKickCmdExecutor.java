@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
 
 public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
@@ -136,6 +136,6 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("kicked_player", targetName)
         );
-        notifyMembers(members, callerId, msg, SOUNDS.get("planet-visitor-kicked-notify-members"));
+        notifyLocalMembers(members, callerId, msg, SOUNDS.get("planet-visitor-kicked-notify-members"));
     }
 }

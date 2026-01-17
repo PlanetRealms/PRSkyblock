@@ -35,7 +35,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
 
 public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
@@ -172,7 +172,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-join-success-notify-members";
 
-        notifyMembers(members, inviteAccepterId, msg, SOUNDS.get(sound));
+        notifyLocalMembers(members, inviteAccepterId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(

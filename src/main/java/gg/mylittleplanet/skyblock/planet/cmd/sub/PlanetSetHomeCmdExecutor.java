@@ -30,7 +30,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
 
 public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
@@ -119,7 +119,7 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-home-set-notify-members";
 
-        notifyMembers(members, callerId, msg, SOUNDS.get(sound));
+        notifyLocalMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages)
             addDeferredMessageToOfflineMembers(

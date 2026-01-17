@@ -83,7 +83,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
                                      @NotNull PlanetSettingImpl setting,
                                      @NotNull String value) {
         final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
-        PlanetCmdUtils.notifyMembers(
+        PlanetCmdUtils.notifyLocalMembers(
                 members,
                 playerId,
                 ColorUtils.color(

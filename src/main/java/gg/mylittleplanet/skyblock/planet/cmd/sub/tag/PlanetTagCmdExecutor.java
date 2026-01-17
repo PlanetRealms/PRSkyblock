@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
 
 public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -232,7 +232,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
 
         final String soundName = "planet-tag-success-notify-members";
-        notifyMembers(
+        notifyLocalMembers(
                 members,
                 senderId,
                 message,
@@ -262,7 +262,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
 
         final String soundName = "planet-tag-stolen-notify-members";
-        notifyMembers(
+        notifyLocalMembers(
                 members,
                 null,
                 message,

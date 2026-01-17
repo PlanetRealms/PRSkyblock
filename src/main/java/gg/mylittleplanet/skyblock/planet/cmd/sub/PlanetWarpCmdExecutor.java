@@ -174,7 +174,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
             @NotNull UUID callerId
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
-        PlanetCmdUtils.notifyMembers(
+        PlanetCmdUtils.notifyLocalMembers(
                 members,
                 callerId,
                 ColorUtils.color(

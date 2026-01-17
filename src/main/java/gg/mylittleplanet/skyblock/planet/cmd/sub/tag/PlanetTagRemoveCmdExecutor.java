@@ -112,7 +112,7 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
         final Component message = ColorUtils.color(MLPMessages.PLANET_TAG_REMOVE_NOTIFY_MEMBERS.get());
 
         final String soundName = "planet-tag-remove-notify-members";
-        PlanetCmdUtils.notifyMembers(
+        PlanetCmdUtils.notifyLocalMembers(
                 members,
                 senderId,
                 message,

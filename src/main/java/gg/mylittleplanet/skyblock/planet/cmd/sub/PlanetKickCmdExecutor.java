@@ -173,7 +173,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-kick-notify-members";
 
-        notifyMembers(members, callerId, msg, SOUNDS.get(sound));
+        notifyLocalMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(
