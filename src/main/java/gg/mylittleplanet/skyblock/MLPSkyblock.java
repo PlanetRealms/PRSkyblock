@@ -24,7 +24,6 @@ import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.event.ProtocolEventBus;
-import gg.mylittleplanet.protocol.event.server.DownstreamServerPingEvent;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerShutdownEvent;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
@@ -263,8 +262,6 @@ public final class MLPSkyblock extends JavaPlugin {
                     // automatically puts the bukkit listeners into the listeners set
                     // and the remote listeners into the local event registry
                     MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
-
-                    System.out.println(localEventRegistry.subscriptions(DownstreamServerPingEvent.class));
 
                     CustomBlockData.registerListener(this);
 
