@@ -11,7 +11,6 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalance
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
@@ -203,20 +202,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void inviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
-                planetId,
-                player.getUniqueId(),
-                invite,
-                remoteServer
-        ));
-    }
-
-    /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player removing the invite.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player removing the invite.
-     */
-    public void deInviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
                 planetId,
                 player.getUniqueId(),
                 invite,

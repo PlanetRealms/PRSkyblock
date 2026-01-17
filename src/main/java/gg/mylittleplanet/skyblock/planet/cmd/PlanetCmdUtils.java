@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -20,7 +19,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,12 +33,19 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 // FIXME not sure if these methods should belong here. Not sure if I like this class at all
 @UtilityClass
 public class PlanetCmdUtils {
-    private static final RemotePlayerManager REMOTE_PLAYER_MANAGER = INSTANCE.getRemotePlayerManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
 
+    /**
+     * Notifies all members online across the proxy with a message and optional sound, excluding the caller if provided.
+     *
+     * @param members  Set of member UUIDs to notify.
+     * @param callerId UUID of the caller to exclude from notification (can be null).
+     * @param msg      Message to send to the members.
+     * @param sound    Optional sound to play for the members (can be null).
+     */
     public static void notifyAllOnlineMembers(
             @NotNull Set<UUID> members,
             @Nullable UUID callerId,
@@ -50,18 +55,9 @@ public class PlanetCmdUtils {
         members.stream()
                 .filter(memberId -> !memberId.equals(callerId))
                 .forEach(memberId -> {
-                    final @Nullable Player onlineMember = Bukkit.getPlayer(memberId);
-                    if (onlineMember != null && onlineMember.isOnline()) {
-                        // online on this server
-                        onlineMember.sendMessage(msg);
-                        if (sound != null)
-                            sound.play(onlineMember);
-                    } else if (PLAYER_MANAGER.isOnline(memberId)) {
-                        // online on another server
-                        REMOTE_PLAYER_MANAGER.sendMessageToProxyPlayer(memberId, msg);
-                        if (sound != null)
-                            REMOTE_PLAYER_MANAGER.playSoundToProxyPlayer(memberId, sound);
-                    }
+                    PLAYER_MANAGER.sendMessageToProxyPlayer(memberId, msg);
+                    if (sound != null)
+                        PLAYER_MANAGER.playSoundToProxyPlayer(memberId, sound);
                 });
     }
 

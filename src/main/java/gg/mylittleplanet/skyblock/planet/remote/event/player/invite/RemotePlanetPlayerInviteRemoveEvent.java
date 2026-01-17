@@ -15,15 +15,11 @@ import java.util.UUID;
 @Getter
 public class RemotePlanetPlayerInviteRemoveEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetInvite invite;
-    // The server the planet is currently loaded on
-    private final @NotNull String remoteServer;
 
     public RemotePlanetPlayerInviteRemoveEvent(@NotNull UUID planetId,
                                                @NotNull UUID playerId,
-                                               @NotNull PlanetInvite invite,
-                                               @NotNull String remoteServer) {
+                                               @NotNull PlanetInvite invite) {
         super(planetId, playerId);
         this.invite = invite;
-        this.remoteServer = remoteServer;
     }
 }

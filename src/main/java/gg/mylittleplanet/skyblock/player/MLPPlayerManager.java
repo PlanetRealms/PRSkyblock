@@ -9,11 +9,15 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlaySoundEvent;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerSendMessageEvent;
+import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -493,5 +497,44 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard() {
         return this.getProjectionPlayers("currencies", "customLeaderboardValues", "playerName");
+    }
+
+    /**
+     * Plays a sound for a player. If the player is remote, the sound will be played on the proxy server.
+     * Otherwise, the sound can be played directly on this server.
+     *
+     * @param playerId The UUID of the player to play the sound for.
+     * @param sound    The sound to play.
+     * @implNote Only per-player sounds are supported and no location-based sounds.
+     */
+    public void playSoundToProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
+        final @Nullable var player = Bukkit.getPlayer(playerId);
+        if (player != null) {
+            sound.play(player);
+            return;
+        }
+
+        final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
+        final var eventBus = INSTANCE.getProxyEventBus();
+        eventBus.postToUpstream(event);
+    }
+
+    /**
+     * Sends a chat message to a player. If the player is remote, the message will be sent via the proxy server.
+     * Otherwise, the message can be sent directly on this server.
+     *
+     * @param playerId The UUID of the player to send the message to.
+     * @param message  The message component to send.
+     */
+    public void sendMessageToProxyPlayer(@NotNull UUID playerId, @NotNull Component message) {
+        final @Nullable var player = Bukkit.getPlayer(playerId);
+        if (player != null) {
+            player.sendMessage(message);
+            return;
+        }
+
+        final var event = new UpstreamPlayerSendMessageEvent(playerId, message);
+        final var eventBus = INSTANCE.getProxyEventBus();
+        eventBus.postToUpstream(event);
     }
 }

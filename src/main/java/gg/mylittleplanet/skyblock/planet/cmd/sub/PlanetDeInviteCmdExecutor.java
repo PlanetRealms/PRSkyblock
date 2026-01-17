@@ -11,8 +11,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -29,13 +29,11 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
@@ -76,7 +74,15 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                             return;
                         }
 
-                        REMOTE_PLANET_MANAGER.deInviteRemotePlanetPlayer(sender, server, planetId, invite);
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(
+                                new RemotePlanetPlayerInviteRemoveEvent(
+                                        planetId,
+                                        sender.getUniqueId(),
+                                        invite
+                                ),
+                                server
+                        );
 
                         notifyEveryoneAboutDeInvite(
                                 playerId,
@@ -99,14 +105,17 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         // If the invite is not found, we cannot remove it
         if (!PLANET_INVITES_MANAGER.removeValue(planetId, invite)) {
-            final Player sender = Bukkit.getPlayer(inviteSenderId);
-            if (sender != null) {
-                sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
-                        Placeholder.parsed("player", inviteRecipientName)
-                ));
-                SOUNDS.get("planet-sent-invite-not-found").play(sender);
-            }
+            PLAYER_MANAGER.sendMessageToProxyPlayer(
+                    inviteSenderId,
+                    ColorUtils.color(
+                            MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
+                            Placeholder.parsed("player", inviteRecipientName)
+                    )
+            );
+            PLAYER_MANAGER.playSoundToProxyPlayer(
+                    inviteSenderId,
+                    SOUNDS.get("planet-sent-invite-not-found")
+            );
             return false;
         }
 
@@ -164,7 +173,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-deinvite-notify-members";
 
-        notifyLocalMembers(members, callerId, msg, SOUNDS.get(sound));
+        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(
