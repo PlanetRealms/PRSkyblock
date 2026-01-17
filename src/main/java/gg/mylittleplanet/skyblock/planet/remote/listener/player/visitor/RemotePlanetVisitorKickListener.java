@@ -20,6 +20,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor.notifyMembersAboutVisitorKick;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor.notifySenderAndMembersAboutVisitorKick;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetVisitorKickEvent.class)
 public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<RemotePlanetVisitorKickEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();

@@ -25,6 +25,7 @@ public class RemoteAuctionListingPurchaseListener implements EventSubscriber<Rem
         final Player seller = Bukkit.getPlayer(item.getSellerId());
 
         if (seller != null) {
+            // FIXME does it have deferred message if not online at the time of sale? And any other auction actions?
             final Component message = ColorUtils.color(MLPMessages.AUCTION_ITEM_SOLD.get(),
                     Placeholder.parsed("player", item.getBuyerName()),
                     Placeholder.parsed("price", event.getItem().getFormattedPrice()));

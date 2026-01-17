@@ -16,6 +16,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetLeaveCmdExecutor.handlePlayerLeavePlanet;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetLeaveCmdExecutor.notifyMembersAboutPlanetLeave;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerLeaveEvent.class)
 public class RemotePlanetPlayerLeaveListener implements PlanetEventSubscriber<RemotePlanetPlayerLeaveEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

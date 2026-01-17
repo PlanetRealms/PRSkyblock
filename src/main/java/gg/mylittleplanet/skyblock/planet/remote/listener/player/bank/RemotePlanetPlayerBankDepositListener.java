@@ -14,6 +14,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankDepositCmdExecutor.notifyMembersAboutPlanetBankDeposit;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerBankDepositEvent.class)
 public class RemotePlanetPlayerBankDepositListener implements PlanetEventSubscriber<RemotePlanetPlayerBankDepositEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

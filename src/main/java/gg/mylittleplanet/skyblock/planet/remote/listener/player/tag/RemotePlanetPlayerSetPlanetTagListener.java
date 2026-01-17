@@ -14,6 +14,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor.notifyMembersAboutTagSet;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerSetPlanetTagEvent.class)
 public class RemotePlanetPlayerSetPlanetTagListener implements PlanetEventSubscriber<RemotePlanetPlayerSetPlanetTagEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

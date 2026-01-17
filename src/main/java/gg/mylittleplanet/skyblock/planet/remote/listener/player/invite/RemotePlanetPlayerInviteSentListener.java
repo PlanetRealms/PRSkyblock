@@ -17,6 +17,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetInviteCmdExecutor.handleInviteSend;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetInviteCmdExecutor.notifyEveryoneAboutInviteSent;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerInviteSentEvent.class)
 public class RemotePlanetPlayerInviteSentListener implements PlanetEventSubscriber<RemotePlanetPlayerInviteSentEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

@@ -35,6 +35,7 @@ public class RemotePlayerCurrencyModifyListener implements EventSubscriber<Remot
         if (event.getContext() instanceof PaymentEconomyContext economyContext) {
             final Player player = mlpPlayer.getOnlinePlayer();
             if (player != null)
+                // FIXME no sound?
                 player.sendMessage(ColorUtils.color(
                         MLPMessages.PAYMENT_RECEIVED.get(),
                         Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(economyContext.getSourceId())),

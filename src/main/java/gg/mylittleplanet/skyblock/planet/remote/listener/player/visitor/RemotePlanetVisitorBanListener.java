@@ -20,6 +20,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorBan
 
 // FIXME does not work completely + not even sure if kick works 100% although seems to?
 //      also need to add the actual logic to not allow the warp for banned visitors. And /tpa, /back etc..
+// FIXME should also be posted to the server in need only and other stuff should be handled by remote sound and message send
 @MLPRemoteListener(RemotePlanetVisitorBanEvent.class)
 public class RemotePlanetVisitorBanListener implements PlanetEventSubscriber<RemotePlanetVisitorBanEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();

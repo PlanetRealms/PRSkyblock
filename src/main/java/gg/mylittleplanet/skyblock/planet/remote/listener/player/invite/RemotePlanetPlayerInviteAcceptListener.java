@@ -17,6 +17,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetJoinCmdExecutor.handleInviteAccept;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetJoinCmdExecutor.notifyMembersAboutInviteAccept;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerInviteAcceptEvent.class)
 public class RemotePlanetPlayerInviteAcceptListener implements PlanetEventSubscriber<RemotePlanetPlayerInviteAcceptEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();

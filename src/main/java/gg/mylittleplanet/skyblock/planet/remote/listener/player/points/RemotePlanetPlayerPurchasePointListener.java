@@ -14,6 +14,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyMembersAboutBonusPointsPurchase;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerPurchasePointEvent.class)
 public class RemotePlanetPlayerPurchasePointListener implements PlanetEventSubscriber<RemotePlanetPlayerPurchasePointEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

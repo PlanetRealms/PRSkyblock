@@ -15,7 +15,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteSeasonEndEvent.class)
 public class RemoteSeasonEndListener implements EventSubscriber<RemoteSeasonEndEvent> {
-
     private final GlobalSeasonManager seasonManager = INSTANCE.getGlobalSeasonManager();
 
     @Override

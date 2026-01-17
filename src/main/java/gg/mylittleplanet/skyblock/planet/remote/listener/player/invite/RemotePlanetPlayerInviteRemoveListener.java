@@ -20,6 +20,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetDeInviteCmdExecutor.handleDeInvite;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetDeInviteCmdExecutor.notifyMembersAboutInviteRemove;
 
+// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerInviteRemoveEvent.class)
 public class RemotePlanetPlayerInviteRemoveListener implements PlanetEventSubscriber<RemotePlanetPlayerInviteRemoveEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();

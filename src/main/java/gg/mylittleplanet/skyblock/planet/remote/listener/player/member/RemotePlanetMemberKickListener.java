@@ -19,6 +19,7 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.removePlayerF
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor.handlePlayerKick;
 import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor.notifyEveryoneAboutPlayerKick;
 
+// FIXME this! only go to target server (MAYBE??)
 @MLPRemoteListener(RemotePlanetMemberKickEvent.class)
 public class RemotePlanetMemberKickListener implements PlanetEventSubscriber<RemotePlanetMemberKickEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();

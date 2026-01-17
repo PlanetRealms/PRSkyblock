@@ -16,6 +16,9 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME why is this not posted to the target server only?
+//  Maybe there used to be member notify? If so why was it removed?
+//  figure out and fix (at the least post to target server only for sure)
 @MLPRemoteListener(RemotePlanetPlayerUpgradeEvent.class)
 public class RemotePlanetPlayerUpgradeListener implements PlanetEventSubscriber<RemotePlanetPlayerUpgradeEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
