@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME add remote event subscriber with debug logging
+// FIXME add remote event subscriber with debug logging like we do with protocol already
 @MLPRemoteListener(RemotePlayerTradeMoneyOfferEvent.class)
 public class RemotePlayerTradeMoneyOfferListener implements EventSubscriber<RemotePlayerTradeMoneyOfferEvent> {
 

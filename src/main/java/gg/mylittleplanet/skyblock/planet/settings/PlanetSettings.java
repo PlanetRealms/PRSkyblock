@@ -46,7 +46,7 @@ public class PlanetSettings {
         new PlanetSettingChangeEvent(planetInstance, settingImpl).callEvent();
     }
 
-    // FIXME finish
+    // FIXME finish. Or is it finished already?? CHECK - MAKE SURE
     public void setPreviousValueAndCallEvent(@NotNull PlanetInstance planetInstance,
                                          @NotNull PlanetSettingImpl settingImpl,
                                          @NotNull AbstractSetting<?> setting) {

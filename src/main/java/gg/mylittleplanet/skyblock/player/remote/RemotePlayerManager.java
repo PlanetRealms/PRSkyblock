@@ -82,6 +82,7 @@ public class RemotePlayerManager {
 
 
     // FIXME finish and document. AND REPLACE ALL EVENTS WITH THIS AND PROTOCOL MSG EVENT! SOME EVENTS WILL BE REMOVED COMPLETELY (the ones which just notify members)!
+    //      I think proxy doesn't handle that at all now? Not 100% sure where it was left off
     public void playSoundOnProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
         final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
         final var eventBus = INSTANCE.getProxyEventBus();
