@@ -36,7 +36,8 @@ public class RemotePlayerManager {
 
     /**
      * Teleport a player (can be remote) to a target remote location and server.
-     * @param playerId Player ID to teleport. Can be local or remote, but must be online.
+     *
+     * @param playerId     Player ID to teleport. Can be local or remote, but must be online.
      * @param targetServer Target server to teleport the player to.
      * @param locationData Location data of where to teleport the player.
      */
@@ -58,6 +59,7 @@ public class RemotePlayerManager {
 
     /**
      * Teleport a player to another player. One of the players needs to be remote, doesn't matter which.
+     *
      * @param playerToSendId Player ID of the player to teleport.
      * @param targetPlayerId Player ID of the target player.
      */
@@ -81,11 +83,14 @@ public class RemotePlayerManager {
     }
 
 
-    // FIXME finish and document. AND REPLACE ALL EVENTS WITH THIS AND PROTOCOL MSG EVENT! SOME EVENTS WILL BE REMOVED COMPLETELY (the ones which just notify members)!
-    //      I think proxy doesn't handle that at all now? Not 100% sure where it was left off
     public void playSoundOnProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
         final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
         final var eventBus = INSTANCE.getProxyEventBus();
         eventBus.postToUpstream(event);
+    }
+
+    public void sendMessageToRemotePlayer(@NotNull UUID playerId, @NotNull String message) {
+        // FIXME need to use events instead of this so we don't have to have one player on here
+        // INSTANCE.getPluginMessagingChannel().sendMessageToPlayer();
     }
 }

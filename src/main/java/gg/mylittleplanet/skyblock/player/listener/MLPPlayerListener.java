@@ -121,6 +121,7 @@ public class MLPPlayerListener implements Listener {
 
         final Player player = event.getPlayer().getOnlinePlayer();
 
+        // FIXME the player can already be null here, so that's an issue. We do need to send the quit message though
         PlayerConfig.getConnectionConfigData(player)
                 .ifPresent(data -> {
                     final String message = data.quitMessage();
