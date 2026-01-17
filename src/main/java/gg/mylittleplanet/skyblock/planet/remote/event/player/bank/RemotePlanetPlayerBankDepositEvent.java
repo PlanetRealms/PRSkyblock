@@ -13,16 +13,12 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerBankDepositEvent extends RemotePlanetPlayerEvent {
-    // The server the planet is currently loaded on
-    private final @NotNull String remoteServer;
     private final long amount;
 
     public RemotePlanetPlayerBankDepositEvent(@NotNull UUID planetId,
                                               @NotNull UUID playerId,
-                                              long amount,
-                                              @NotNull String remoteServer) {
+                                              long amount) {
         super(planetId, playerId);
         this.amount = amount;
-        this.remoteServer = remoteServer;
     }
 }

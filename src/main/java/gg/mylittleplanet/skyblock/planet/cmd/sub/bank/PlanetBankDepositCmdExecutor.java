@@ -29,8 +29,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -156,7 +155,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-bank-deposit-notify-members";
 
-        notifyLocalMembers(
+        notifyAllOnlineMembers(
                 members,
                 playerId,
                 msg,

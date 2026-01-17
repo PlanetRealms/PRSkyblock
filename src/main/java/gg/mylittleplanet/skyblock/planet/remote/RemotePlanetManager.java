@@ -32,6 +32,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME remove unnecessary simple event sending methods here which have only one usage or same usages in one class (Wega)
 /**
  * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
  * This is useful when we want to check if a planet is already loaded on another server
@@ -230,7 +231,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
     public void depositRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerBankDepositEvent(planetId, player.getUniqueId(), amount, remoteServer));
+        remoteEventBus.postToServer(new RemotePlanetPlayerBankDepositEvent(planetId, player.getUniqueId(), amount), remoteServer);
     }
 
     public void purgeRemotePlanet(@NotNull UUID planetId, @NotNull String remoteServer) {
