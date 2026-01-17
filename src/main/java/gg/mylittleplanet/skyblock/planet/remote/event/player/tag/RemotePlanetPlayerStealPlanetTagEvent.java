@@ -12,16 +12,13 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerStealPlanetTagEvent extends RemotePlanetPlayerEvent {
-    private final @NotNull String remoteServer;
     // the planet which will now own the tag
     private final @NotNull UUID otherPlanetId;
 
     public RemotePlanetPlayerStealPlanetTagEvent(@NotNull UUID planetId,
                                                  @NotNull UUID playerId,
-                                                 @NotNull String remoteServer,
                                                  @NotNull UUID otherPlanetId) {
         super(planetId, playerId);
-        this.remoteServer = remoteServer;
         this.otherPlanetId = otherPlanetId;
     }
 }
