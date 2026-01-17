@@ -6,7 +6,6 @@ import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
@@ -27,6 +26,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
 public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -76,7 +76,7 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
                         },
                         (server, remotePlanetData1) -> {
                             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                            remoteEventBus.post(new RemotePlanetPlayerRemovePlanetTagEvent(planetId, playerId, server));
+                            remoteEventBus.postToServer(new RemotePlanetPlayerRemovePlanetTagEvent(planetId, playerId), server);
 
                             notifyEveryoneAboutTagRemove(
                                     sender,
@@ -112,7 +112,7 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
         final Component message = ColorUtils.color(MLPMessages.PLANET_TAG_REMOVE_NOTIFY_MEMBERS.get());
 
         final String soundName = "planet-tag-remove-notify-members";
-        PlanetCmdUtils.notifyLocalMembers(
+        notifyAllOnlineMembers(
                 members,
                 senderId,
                 message,
