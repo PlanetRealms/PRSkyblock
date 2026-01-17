@@ -104,7 +104,7 @@ public class RemotePlayerManager {
      * @param playerId The UUID of the player to send the message to.
      * @param message  The message component to send.
      */
-    public void sendMessageToRemotePlayer(@NotNull UUID playerId, @NotNull Component message) {
+    public void sendMessageToProxyPlayer(@NotNull UUID playerId, @NotNull Component message) {
         final var event = new UpstreamPlayerSendMessageEvent(playerId, message);
         final var eventBus = INSTANCE.getProxyEventBus();
         eventBus.postToUpstream(event);
