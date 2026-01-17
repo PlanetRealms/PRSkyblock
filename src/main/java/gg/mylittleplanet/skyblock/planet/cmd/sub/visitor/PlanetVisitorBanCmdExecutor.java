@@ -28,7 +28,6 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.closeMemberSe
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
 
 // FIXME finish because visitor will not get a msg he's banned right now I think
-//
 public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
