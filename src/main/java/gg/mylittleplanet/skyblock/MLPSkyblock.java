@@ -7,7 +7,6 @@ import gg.mylittleplanet.commandapi.CommandAPI;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.file.FileLoader;
-import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.logger.DebugLogger;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
 import gg.mylittleplanet.commons.utils.InitializeStatic;
@@ -224,10 +223,6 @@ public final class MLPSkyblock extends JavaPlugin {
     public void onLoad() {
         INSTANCE = this;
         DEBUG_LOGGER = MLPToolkit.DEBUG_LOGGER;
-
-        DEBUG_LOGGER.setSourceLevel(DebugSourceImpl.PLAYER_CONNECTION, DebugLevel.TRACE);
-        DEBUG_LOGGER.setSourceLevel(DebugSourceImpl.PROTOCOL_EVENT_BUS, DebugLevel.TRACE);
-        DEBUG_LOGGER.setSourceLevel(DebugSourceImpl.PLANET_EVENTS, DebugLevel.TRACE);
 
         this.slimePaperAPI = AdvancedSlimePaperAPI.instance();
         this.compactNumberFormat.setMaximumFractionDigits(3);

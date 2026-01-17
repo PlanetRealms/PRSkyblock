@@ -80,7 +80,7 @@ public class CTPCommand extends UsageCommandTree {
                                     if (INSTANCE.getServerId().equals(sourceServer)) {
                                         final var bukkitTarget = Bukkit.getPlayer(targetId);
                                         if (bukkitTarget == null) {
-                                            ErrorLog.unexpectedError(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + server + "!");
+                                            ErrorLog.unexpectedError(DebugSourceImpl.PLAYER_TP, sender, "Could not find player " + targetName + " on server " + sourceServer + "!");
                                             return;
                                         }
 
