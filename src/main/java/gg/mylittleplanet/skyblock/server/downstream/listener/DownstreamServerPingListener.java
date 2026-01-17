@@ -13,6 +13,6 @@ public class DownstreamServerPingListener implements ProtocolEventSubscriber<Dow
 
     @Override
     public void onEventInternal(@NotNull DownstreamServerPingEvent event) {
-        INSTANCE.getProxyEventBus().post(new UpstreamServerPingResponseEvent());
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamServerPingResponseEvent());
     }
 }

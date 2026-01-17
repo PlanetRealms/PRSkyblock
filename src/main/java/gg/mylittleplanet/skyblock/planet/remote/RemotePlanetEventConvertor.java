@@ -51,7 +51,7 @@ public class RemotePlanetEventConvertor implements Listener {
         final PlanetInstance instance = event.getPlanetInstance();
         final RemotePlanetData data = RemotePlanetData.of(instance);
 
-        INSTANCE.getProxyEventBus().post(new UpstreamPlanetLoadEvent(instance.getPlanetId(), data.toProtocolData()));
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetLoadEvent(instance.getPlanetId(), data.toProtocolData()));
         remoteEventBus.post(new RemotePlanetLoadEvent(data));
     }
 }

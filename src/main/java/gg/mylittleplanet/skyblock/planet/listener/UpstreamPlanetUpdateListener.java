@@ -23,8 +23,7 @@ public class UpstreamPlanetUpdateListener implements Listener {
     @EventHandler
     public void onPlanetShutdown(PlanetShutdownEvent event) {
         final UUID planetId = event.getPlanetInstance().getPlanetId();
-        // FIXME there should be no reason so far for upstream events to be posted to all servers. Should be using postToUpstream method. Or at least I think so?
-        INSTANCE.getProxyEventBus().post(new UpstreamPlanetShutdownEvent(planetId));
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetShutdownEvent(planetId));
     }
 
     @EventHandler
@@ -41,7 +40,7 @@ public class UpstreamPlanetUpdateListener implements Listener {
         final PlanetData instance = event.getPlanetData();
         final UUID planetId = instance.getPlanetId();
 
-        INSTANCE.getProxyEventBus().post(new UpstreamPlanetUpdateEvent(
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetUpdateEvent(
                 planetId,
                 RemotePlanetData.of(instance).toProtocolData()
         ));

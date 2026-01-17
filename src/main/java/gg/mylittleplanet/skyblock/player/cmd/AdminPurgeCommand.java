@@ -54,7 +54,7 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                     return;
                                 }
 
-                                INSTANCE.getProxyEventBus().post(new UpstreamPlayerPurgeEvent(targetId));
+                                INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPurgeEvent(targetId));
 
                                 taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20, ctx2 -> {
                                     final MLPPlayer mlpPlayer = playerManager.get(targetId, false);

@@ -183,7 +183,7 @@ public class MLPPlayerListener implements Listener {
     private void broadcastConnectionMessage(@NotNull Player player, @NotNull String message) {
         if (message.isEmpty()) return;
 
-        INSTANCE.getProxyEventBus().post(new UpstreamPlayerBroadcastEvent(
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerBroadcastEvent(
                 message.replace(
                         "<player>", player.getName()
                 )

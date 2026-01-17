@@ -269,7 +269,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
-                    proxyEventBus.post(new UpstreamServerStartupEvent(remoteServerData));
+                    proxyEventBus.postToUpstream(new UpstreamServerStartupEvent(remoteServerData));
                 }))
         ).exceptionally(throwable -> {
             ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
@@ -305,7 +305,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 .collect(Collectors.toSet());
 
         remoteEventBus.post(new RemoteServerStopEvent(players));
-        proxyEventBus.post(new UpstreamServerShutdownEvent(players));
+        proxyEventBus.postToUpstream(new UpstreamServerShutdownEvent(players));
 
         try {
             rabbitManager.shutdown();

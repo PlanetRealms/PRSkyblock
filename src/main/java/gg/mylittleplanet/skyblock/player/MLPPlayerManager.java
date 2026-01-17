@@ -207,7 +207,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         System.out.println(this.getPlanetIdForPlayer(playerId) + " vs " + planetId);
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
             System.out.println("Firing event change");
-            INSTANCE.getProxyEventBus().post(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
+            INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
         }
 
         playerToPlanetId.put(playerId, planetId);

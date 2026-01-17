@@ -16,6 +16,6 @@ public class DownstreamServerInfoRequestListener implements ProtocolEventSubscri
     @Override
     public void onEventInternal(@NotNull DownstreamServerInfoRequestEvent event) {
         // we resend the event since the proxy just requested it
-        INSTANCE.getProxyEventBus().post(new UpstreamServerStartupEvent(ProtocolServerData.build()));
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamServerStartupEvent(ProtocolServerData.build()));
     }
 }

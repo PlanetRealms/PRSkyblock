@@ -76,7 +76,7 @@ public class DownstreamPlayerDisconnectListener implements ProtocolEventSubscrib
             }
         }
 
-        INSTANCE.getProxyEventBus().post(new UpstreamPlayerDisconnectHandledEvent(playerId, lastPlanetId));
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerDisconnectHandledEvent(playerId, lastPlanetId));
 
         // we need to save the player data again to update the last seen timestamp
         mlpPlayer.setLastSeenTimestamp(System.currentTimeMillis());
