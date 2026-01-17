@@ -1,10 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.points.source;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.event.skills.RemotePlanetSkillLevelUpEvent;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.skills.event.PlanetSkillLevelUpEvent;
 import lombok.Getter;
@@ -54,16 +52,6 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                         )
                 );
                 new PlanetSkillLevelUpEvent(instance, skillType, subtype).callEvent();
-
-                final RemotePlanetSkillLevelUpEvent remoteEvent = new RemotePlanetSkillLevelUpEvent(
-                        data.getPlanetId(),
-                        skillType,
-                        subtype,
-                        newLevel
-                );
-
-                final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                eventBus.post(remoteEvent);
             }
         }
     }

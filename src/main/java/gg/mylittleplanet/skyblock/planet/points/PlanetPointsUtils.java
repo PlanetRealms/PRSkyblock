@@ -24,8 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 @UtilityClass
 public class PlanetPointsUtils {
@@ -112,7 +111,7 @@ public class PlanetPointsUtils {
                 Placeholder.parsed("type", subtype));
 
         final String soundName = "planet-skill-level-up";
-        notifyLocalMembers(
+        notifyAllOnlineMembers(
                 members,
                 null,
                 message,
