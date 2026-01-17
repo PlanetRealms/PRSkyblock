@@ -17,8 +17,6 @@ public class TestCommand extends CommandAPICommand {
         this.executesPlayer((sender, args) -> {
             final MLPPlayer player = INSTANCE.getPlayerManager().getFromCache(sender.getUniqueId());
             final PlanetInstance planetInstance = INSTANCE.getPlanetManager().get(sender.getUniqueId());
-
-            INSTANCE.getRemotePlayerManager().playSoundOnProxyPlayer(sender.getUniqueId(), INSTANCE.getSounds().get("unexpected-error"));
            
             //MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
 

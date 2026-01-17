@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlaySoundEvent;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerSendMessageEvent;
 import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
@@ -10,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -83,14 +85,28 @@ public class RemotePlayerManager {
     }
 
 
+    /**
+     * Plays a sound for a remote player.
+     *
+     * @param playerId The UUID of the player to play the sound for.
+     * @param sound    The sound to play.
+     * @implNote Only per-player sounds are supported and no location-based sounds.
+     */
     public void playSoundOnProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
         final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
         final var eventBus = INSTANCE.getProxyEventBus();
         eventBus.postToUpstream(event);
     }
 
-    public void sendMessageToRemotePlayer(@NotNull UUID playerId, @NotNull String message) {
-        // FIXME need to use events instead of this so we don't have to have one player on here
-        // INSTANCE.getPluginMessagingChannel().sendMessageToPlayer();
+    /**
+     * Sends a chat message to a remote player. The sound will be played on the proxy server.
+     *
+     * @param playerId The UUID of the player to send the message to.
+     * @param message  The message component to send.
+     */
+    public void sendMessageToRemotePlayer(@NotNull UUID playerId, @NotNull Component message) {
+        final var event = new UpstreamPlayerSendMessageEvent(playerId, message);
+        final var eventBus = INSTANCE.getProxyEventBus();
+        eventBus.postToUpstream(event);
     }
 }
