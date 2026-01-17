@@ -22,10 +22,7 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -47,18 +44,18 @@ public class PlanetCmdUtils {
      * @param sound    Optional sound to play for the members (can be null).
      */
     public static void notifyAllOnlineMembers(
-            @NotNull Set<UUID> members,
+            @NotNull Collection<UUID> members,
             @Nullable UUID callerId,
             @NotNull Component msg,
             @Nullable MLPSound sound
     ) {
-        members.stream()
+        final Set<UUID> membersIds = members.stream()
                 .filter(memberId -> !memberId.equals(callerId))
-                .forEach(memberId -> {
-                    PLAYER_MANAGER.sendMessageToProxyPlayer(memberId, msg);
-                    if (sound != null)
-                        PLAYER_MANAGER.playSoundToProxyPlayer(memberId, sound);
-                });
+                .collect(Collectors.toUnmodifiableSet());
+
+        PLAYER_MANAGER.sendMessageToProxyPlayers(membersIds, msg);
+        if (sound != null)
+            PLAYER_MANAGER.playSoundToProxyPlayers(membersIds, sound);
     }
 
     /**

@@ -500,40 +500,49 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     }
 
     /**
-     * Plays a sound for a player. If the player is remote, the sound will be played on the proxy server.
-     * Otherwise, the sound can be played directly on this server.
+     * Plays a sound to a set of players, handling both local and remote players.
      *
-     * @param playerId The UUID of the player to play the sound for.
-     * @param sound    The sound to play.
-     * @implNote Only per-player sounds are supported and no location-based sounds.
+     * @param playersIds Set of player UUIDs to play the sound to.
+     * @param sound      The MLPSound to be played.
      */
-    public void playSoundToProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
-        final @Nullable var player = Bukkit.getPlayer(playerId);
-        if (player != null) {
+    public void playSoundToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull MLPSound sound) {
+        final List<Player> localPlayers = playersIds.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
+        for (final var player : localPlayers) {
             sound.play(player);
             return;
         }
 
-        final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
+        final Set<UUID> remotePlayerIds = playersIds.stream()
+                .filter(playerId -> Bukkit.getPlayer(playerId) == null)
+                .collect(Collectors.toUnmodifiableSet());
+        final var event = new UpstreamPlayerPlaySoundEvent(remotePlayerIds, sound);
         final var eventBus = INSTANCE.getProxyEventBus();
         eventBus.postToUpstream(event);
     }
 
     /**
-     * Sends a chat message to a player. If the player is remote, the message will be sent via the proxy server.
-     * Otherwise, the message can be sent directly on this server.
+     * Sends a message to a set of players, handling both local and remote players.
      *
-     * @param playerId The UUID of the player to send the message to.
-     * @param message  The message component to send.
+     * @param playersIds Set of player UUIDs to send the message to.
+     * @param message    The Component message to be sent.
      */
-    public void sendMessageToProxyPlayer(@NotNull UUID playerId, @NotNull Component message) {
-        final @Nullable var player = Bukkit.getPlayer(playerId);
-        if (player != null) {
+    public void sendMessageToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull Component message) {
+        final List<Player> localPlayers = playersIds.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
+        for (final var player : localPlayers) {
             player.sendMessage(message);
             return;
         }
 
-        final var event = new UpstreamPlayerSendMessageEvent(playerId, message);
+        final Set<UUID> remotePlayerIds = playersIds.stream()
+                .filter(playerId -> Bukkit.getPlayer(playerId) == null)
+                .collect(Collectors.toUnmodifiableSet());
+        final var event = new UpstreamPlayerSendMessageEvent(remotePlayerIds, message);
         final var eventBus = INSTANCE.getProxyEventBus();
         eventBus.postToUpstream(event);
     }
