@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
 @UtilityClass
 public class PlanetUpgradesActions {
@@ -36,11 +36,11 @@ public class PlanetUpgradesActions {
     ) {
         final Component msg = ColorUtils.color(
                 requirement.thresholdMessage(),
-                Placeholder.parsed("threshold", (int)threshold + "")
+                Placeholder.parsed("threshold", (int) threshold + "")
         );
         final String sound = "planet-level-threshold-reached";
 
-        notifyLocalMembers(
+        notifyAllOnlineMembers(
                 members,
                 null,
                 msg,

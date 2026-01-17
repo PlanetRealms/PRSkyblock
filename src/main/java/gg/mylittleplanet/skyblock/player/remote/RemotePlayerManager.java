@@ -92,7 +92,7 @@ public class RemotePlayerManager {
      * @param sound    The sound to play.
      * @implNote Only per-player sounds are supported and no location-based sounds.
      */
-    public void playSoundOnProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
+    public void playSoundToProxyPlayer(@NotNull UUID playerId, @NotNull MLPSound sound) {
         final var event = new UpstreamPlayerPlaySoundEvent(playerId, sound);
         final var eventBus = INSTANCE.getProxyEventBus();
         eventBus.postToUpstream(event);

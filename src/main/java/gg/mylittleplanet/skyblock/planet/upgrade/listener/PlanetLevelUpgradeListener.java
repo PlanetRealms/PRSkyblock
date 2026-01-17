@@ -2,11 +2,9 @@ package gg.mylittleplanet.skyblock.planet.upgrade.listener;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.event.level.RemotePlanetLevelThresholdReachedEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
@@ -19,7 +17,6 @@ import org.bukkit.event.Listener;
 import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
-import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.notifyMembersAboutPlanetLevelThreshold;
 
 @MLPListener
@@ -44,14 +41,6 @@ public class PlanetLevelUpgradeListener implements Listener {
 
             for (float progressInterval : levelUpgrade.progressIntervals()) {
                 if (lastProgress >= progressInterval || percentage < progressInterval) continue;
-
-                final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-
-                eventBus.post(new RemotePlanetLevelThresholdReachedEvent(
-                        planetData.getPlanetId(),
-                        index,
-                        progressInterval
-                ));
 
                 notifyMembersAboutPlanetLevelThreshold(
                         planetData.getMembersUUIDs(true),
