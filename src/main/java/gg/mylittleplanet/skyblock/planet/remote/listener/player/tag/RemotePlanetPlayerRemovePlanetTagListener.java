@@ -11,7 +11,6 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME this! only go to target server
 @MLPRemoteListener(RemotePlanetPlayerRemovePlanetTagEvent.class)
 public class RemotePlanetPlayerRemovePlanetTagListener implements PlanetEventSubscriber<RemotePlanetPlayerRemovePlanetTagEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
