@@ -5,7 +5,6 @@ import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
-import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -21,9 +20,9 @@ public class RemotePlayerTeleportHandleListener implements EventSubscriber<Remot
 
         mlpPlayer.setRemoteTeleportData(event.getTeleportData());
 
+        // If we're here, we can safely use the online player instance since we got MLPPlayer
         INSTANCE.getPluginMessagingChannel().sendToServer(
-                Bukkit.getOnlinePlayers().stream().findFirst().orElseThrow(),
-                mlpPlayer.getPlayerName(),
+                mlpPlayer.getOnlinePlayer(),
                 event.getTargetServer()
         );
     }
