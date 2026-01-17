@@ -159,12 +159,11 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
                                                 this.planetId,
                                                 player.getUniqueId(),
-                                                targetServer,
                                                 finalAmount
                                         );
 
                                         final RemoteEventBus eventBus = INSTANCE.getRemoteEventBus();
-                                        eventBus.post(remoteEvent);
+                                        eventBus.postToServer(remoteEvent, targetServer);
 
                                         player.sendMessage(ColorUtils.color(
                                                 MLPMessages.BONUS_POINTS_PURCHASED.get(),

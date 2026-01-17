@@ -78,7 +78,7 @@ public class PlanetPointsUtils {
         );
         final String sound = "planet-bonus-points-purchase-notify";
 
-        notifyLocalMembers(
+        notifyAllOnlineMembers(
                 members,
                 playerId,
                 msg,
