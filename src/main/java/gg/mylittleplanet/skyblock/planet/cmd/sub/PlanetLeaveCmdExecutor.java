@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -33,10 +32,8 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
-    private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
@@ -79,22 +76,10 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                     planetInstance -> {
                         final PlanetData planetData = planetInstance.getPlanetData();
                         handlePlayerLeavePlanet(planetData, playerId);
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(
-                                planetId,
-                                playerId,
-                                SERVER_ID
-                        ));
                     },
                     (server, remotePlanetData) -> {
-                        REMOTE_PLANET_MANAGER.leaveRemovePlanet(sender, server, planetId);
-                        notifyEveryoneAboutPlanetLeave(
-                                playerId,
-                                planetId,
-                                remotePlanetData.getMembersUUIDs(true),
-                                true
-                        );
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetId, sender.getUniqueId()), server);
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500)
             );
@@ -128,7 +113,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-leave-notify-members";
 
-        notifyLocalMembers(members, callerId, msg, SOUNDS.get(sound));
+        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(
@@ -142,6 +127,8 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
         }
     }
 
+    // FIXME this! notifyEveryone methods should have only one usage! make them private as well!!
+    //  also can have player instance not just id!
     public static void notifyEveryoneAboutPlanetLeave(
             @NotNull UUID playerId,
             @NotNull UUID planetId,

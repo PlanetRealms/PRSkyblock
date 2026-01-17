@@ -15,6 +15,7 @@ import java.util.UUID;
 @Getter
 public class RemotePlanetPlayerInviteSentEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetInvite invite;
+    // FIXME this! search
     // The server the planet is currently loaded on
     private final @NotNull String remoteServer;
 

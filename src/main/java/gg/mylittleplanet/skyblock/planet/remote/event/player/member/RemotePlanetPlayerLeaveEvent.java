@@ -11,11 +11,8 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerLeaveEvent extends RemotePlanetPlayerEvent {
-    // The server the planet is currently loaded on
-    private final @NotNull String remoteServer;
 
-    public RemotePlanetPlayerLeaveEvent(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull String remoteServer) {
+    public RemotePlanetPlayerLeaveEvent(@NotNull UUID planetId, @NotNull UUID playerId) {
         super(planetId, playerId);
-        this.remoteServer = remoteServer;
     }
 }
