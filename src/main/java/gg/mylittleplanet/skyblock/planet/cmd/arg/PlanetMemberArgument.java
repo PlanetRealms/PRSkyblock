@@ -4,16 +4,15 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
-import java.util.Collections;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -79,21 +78,29 @@ public class PlanetMemberArgument extends CustomArgument<UUID, String> {
             if (!(info.sender() instanceof Player player))
                 return CompletableFuture.completedFuture(Collections.emptyList());
 
-            return CompletableFuture.supplyAsync(() -> {
-                final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
+            return CompletableFuture.<Collection<String>>supplyAsync(() -> {
+                        final UUID planetId = INSTANCE.getPlayerManager().getPlanetIdForPlayer(player.getUniqueId());
 
-                final RemotePlanetData planetData = INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false);
-                if (planetData == null)
-                    return Collections.emptyList();
+                        final RemotePlanetData planetData = INSTANCE.getRemotePlanetManager().getPlanetDataByPlanetId(planetId, false);
+                        if (planetData == null)
+                            return Collections.emptyList();
 
-                final Set<UUID> planetMembers = planetData.getMembersUUIDs(includeOwner);
+                        final Set<UUID> planetMembers = planetData.getMembersUUIDs(includeOwner);
 
-                return planetMembers.stream()
-                        .map(INSTANCE.getPlayerManager()::getPlayerNameById)
-                        .filter(Objects::nonNull)
-                        .sorted()
-                        .toList();
-            });
+                        return planetMembers.stream()
+                                .map(INSTANCE.getPlayerManager()::getPlayerNameById)
+                                .filter(Objects::nonNull)
+                                .sorted()
+                                .toList();
+                    })
+                    .exceptionally(ex -> {
+                        ErrorLog.unexpectedError(
+                                DebugSourceImpl.COMMAND_ARGUMENTS,
+                                "Failed to replace suggestions for a command",
+                                ex
+                        );
+                        return List.of();
+                    });
         }));
     }
 }
