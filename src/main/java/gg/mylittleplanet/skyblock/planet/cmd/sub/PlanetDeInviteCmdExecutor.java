@@ -130,7 +130,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         return true;
     }
 
-    public static void notifyEveryoneAboutDeInvite(
+    private static void notifyEveryoneAboutDeInvite(
             @NotNull UUID inviteSenderId,
             @NotNull UUID inviteRecipientId,
             @NotNull Set<UUID> members,

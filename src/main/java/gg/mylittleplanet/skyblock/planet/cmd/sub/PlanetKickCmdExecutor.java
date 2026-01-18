@@ -203,7 +203,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         }
     }
 
-    public static void notifyEveryoneAboutPlayerKick(
+    private static void notifyEveryoneAboutPlayerKick(
             @NotNull UUID planetId,
             @NotNull UUID playerId,
             @NotNull UUID targetId,

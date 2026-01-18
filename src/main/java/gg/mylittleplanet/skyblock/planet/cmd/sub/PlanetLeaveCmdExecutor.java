@@ -128,9 +128,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
         }
     }
 
-    // FIXME this! notifyEveryone methods should have only one usage! make them private as well!!
-    //  also can have player instance not just id!
-    public static void notifyEveryoneAboutPlanetLeave(
+    private static void notifyEveryoneAboutPlanetLeave(
             @NotNull UUID playerId,
             @NotNull UUID planetId,
             @NotNull Set<UUID> members,

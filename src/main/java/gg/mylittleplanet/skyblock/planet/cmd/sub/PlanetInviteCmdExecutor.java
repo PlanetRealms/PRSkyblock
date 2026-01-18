@@ -265,7 +265,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         PLAYER_MANAGER.sendSoundToProxyPlayers(Set.of(senderId), SOUNDS.get("planet-invite-success"));
     }
 
-    public static void notifyEveryoneAboutInviteSent(
+    private static void notifyEveryoneAboutInviteSent(
             @NotNull PlanetInvite invite,
             @NotNull Set<UUID> members,
             boolean deferredMessages
