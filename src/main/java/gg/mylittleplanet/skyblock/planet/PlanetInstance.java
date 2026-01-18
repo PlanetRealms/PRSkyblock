@@ -30,6 +30,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
+import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -487,7 +488,21 @@ public class PlanetInstance {
         return this.getPlanetData().getRemoteOnlineMembers(includeOwner);
     }
 
-    // FIXME needs javadocs
+    /**
+     * Asynchronously upgrades the island size to the next level by pasting
+     * the corresponding upgrade schematic at the world's spawn location.
+     *
+     * <p>The schematic is pasted ignoring air blocks while preserving biomes
+     * and entities. On success, the planet's upgrade level and region box
+     * are updated accordingly.
+     *
+     * @param initiatorId the UUID of the player initiating the upgrade,
+     *                    used for error logging
+     * @return a CompletableFuture completing with {@code true} if successful,
+     *         {@code false} if max level reached or schematic paste failed
+     * @implNote Callers should verify the player has not reached the maximum upgrade
+     * level before invoking this method.
+     */
     public @NotNull CompletableFuture<@NotNull Boolean> upgradeIslandSizeAsync(@NotNull UUID initiatorId) {
         final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
         final PlanetData planetData = this.getPlanetData();
@@ -533,6 +548,7 @@ public class PlanetInstance {
                             e
                     );
                     future.complete(false);
+                    return;
                 }
             }
 
