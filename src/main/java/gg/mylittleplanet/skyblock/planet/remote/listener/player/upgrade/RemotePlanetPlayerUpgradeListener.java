@@ -16,9 +16,6 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME why is this not posted to the target server only?
-//  Maybe there used to be member notify? If so why was it removed?
-//  figure out and fix (at the least post to target server only for sure)
 @MLPRemoteListener(RemotePlanetPlayerUpgradeEvent.class)
 public class RemotePlanetPlayerUpgradeListener implements PlanetEventSubscriber<RemotePlanetPlayerUpgradeEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
@@ -31,29 +28,27 @@ public class RemotePlanetPlayerUpgradeListener implements PlanetEventSubscriber<
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getPlanetUpgrade();
 
-        if (event.getRemoteServer().equals(INSTANCE.getServerId())) {
-            planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance -> {
-                        if (planetInstance == null) {
-                            this.callCallbackEvent(event, false);
-                            return;
-                        }
-                        final PlanetData planetData = planetInstance.getPlanetData();
-
-                        if (upgrade == PlanetUpgrade.LEVEL) {
-                            planetInstance.upgradeIslandSizeAsync(playerId).thenAccept(upgradeResult ->
-                                            this.callCallbackEvent(event, upgradeResult)
-                                    )
-                                    .exceptionally(ex -> {
-                                        this.callCallbackEvent(event, false);
-                                        return null;
-                                    });
-                        } else {
-                            final boolean result = planetData.getUpgrades().upgrade(upgrade);
-                            this.callCallbackEvent(event, result);
-                        }
+        planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance -> {
+                    if (planetInstance == null) {
+                        this.callCallbackEvent(event, false);
+                        return;
                     }
-            );
-        }
+                    final PlanetData planetData = planetInstance.getPlanetData();
+
+                    if (upgrade == PlanetUpgrade.LEVEL) {
+                        planetInstance.upgradeIslandSizeAsync(playerId).thenAccept(upgradeResult ->
+                                        this.callCallbackEvent(event, upgradeResult)
+                                )
+                                .exceptionally(ex -> {
+                                    this.callCallbackEvent(event, false);
+                                    return null;
+                                });
+                    } else {
+                        final boolean result = planetData.getUpgrades().upgrade(upgrade);
+                        this.callCallbackEvent(event, result);
+                    }
+                }
+        );
     }
 
     private void callCallbackEvent(RemotePlanetPlayerUpgradeEvent event, boolean upgradeResult) {

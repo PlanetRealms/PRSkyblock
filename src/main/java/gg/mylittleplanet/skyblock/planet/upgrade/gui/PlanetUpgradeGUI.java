@@ -348,22 +348,23 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         "planet_upgrade_gui",
                         player.getOnlinePlayer(),
                         planetId,
-                        planet -> localEventBus.post(
-                                new RemotePlanetPlayerUpgradeEvent(
-                                        planetId,
-                                        playerId,
-                                        INSTANCE.getServerId(),
-                                        upgrade
-                                )
-                        ),
-                        (server, remotePlanetData) -> remoteEventBus.post(
-                                new RemotePlanetPlayerUpgradeEvent(
-                                        planetId,
-                                        playerId,
-                                        server,
-                                        upgrade
-                                )
-                        ),
+                        planet ->
+                                localEventBus.post(
+                                        new RemotePlanetPlayerUpgradeEvent(
+                                                planetId,
+                                                playerId,
+                                                upgrade
+                                        )
+                                ),
+                        (server, remotePlanetData) ->
+                                remoteEventBus.postToServer(
+                                        new RemotePlanetPlayerUpgradeEvent(
+                                                planetId,
+                                                playerId,
+                                                upgrade
+                                        ),
+                                        server
+                                ),
                         () -> {
                         }
                 )
