@@ -112,7 +112,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                             Placeholder.parsed("player", inviteRecipientName)
                     )
             );
-            PLAYER_MANAGER.playSoundToProxyPlayers(
+            PLAYER_MANAGER.sendSoundToProxyPlayers(
                     Set.of(inviteSenderId),
                     SOUNDS.get("planet-sent-invite-not-found")
             );

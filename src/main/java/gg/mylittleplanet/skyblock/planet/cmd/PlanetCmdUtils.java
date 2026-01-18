@@ -55,7 +55,7 @@ public class PlanetCmdUtils {
 
         PLAYER_MANAGER.sendMessageToProxyPlayers(membersIds, msg);
         if (sound != null)
-            PLAYER_MANAGER.playSoundToProxyPlayers(membersIds, sound);
+            PLAYER_MANAGER.sendSoundToProxyPlayers(membersIds, sound);
     }
 
     /**

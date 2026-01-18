@@ -5,10 +5,8 @@ import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
@@ -170,20 +168,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId(), remoteServer));
-    }
-
-    /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player declining the invite.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player declining the invite.
-     */
-    public void inviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
-                planetId,
-                player.getUniqueId(),
-                invite,
-                remoteServer
-        ));
     }
 
     /**

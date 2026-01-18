@@ -14,7 +14,6 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
@@ -25,7 +24,6 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bson.types.ObjectId;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -40,10 +38,8 @@ import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMe
 public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
-    private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
@@ -97,14 +93,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                         )) return;
 
                         handleInviteSend(planetInstance.getPlanetData(), invite);
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
-                                planetId,
-                                playerId,
-                                invite,
-                                SERVER_ID
-                        ));
                     },
                     (server, remotePlanetData) -> {
                         if (!this.passPreInviteSendChecks(
@@ -113,12 +101,14 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                 targetPlayerId
                         )) return;
 
-                        REMOTE_PLANET_MANAGER.inviteRemotePlanetPlayer(sender, server, playerId, invite);
-
-                        notifyEveryoneAboutInviteSent(
-                                invite,
-                                remotePlanetData.getMembersUUIDs(true),
-                                true
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(
+                                new RemotePlanetPlayerInviteSentEvent(
+                                        planetId,
+                                        sender.getUniqueId(),
+                                        invite
+                                ),
+                                server
                         );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-invite", 3000)
@@ -128,8 +118,8 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
 
     private boolean passPreInviteSendChecks(Player sender,
-                                           RemotePlanetData remotePlanetData,
-                                           UUID targetPlayerId
+                                            RemotePlanetData remotePlanetData,
+                                            UUID targetPlayerId
     ) {
         final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
 
@@ -225,21 +215,24 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-invite-received";
 
-        final Player targetBukkitPlayer = Bukkit.getPlayer(targetPlayerId);
-        if (targetBukkitPlayer != null && targetBukkitPlayer.isOnline()) {
+        // FIXME here
 
-            targetBukkitPlayer.sendMessage(msg);
-            SOUNDS.get(sound).play(targetBukkitPlayer);
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(targetPlayerId),
+                msg
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(
+                Set.of(targetPlayerId),
+                SOUNDS.get(sound)
+        );
 
-            /*
-             we need to load the invites again for the player because he can be on
-             a remote server where the invites might not be loaded. Also we have just added
-             a new invite to the DB so we just need to make sure the player has the latest invites
-             in the memory cache
-            */
-            PLANET_INVITES_MANAGER.loadInvitesForRecipient(targetPlayerId);
-            return;
-        }
+        /*
+        we need to load the invites again for the player because he can be on
+        a remote server where the invites might not be loaded. Also we have just added
+        a new invite to the DB so we just need to make sure the player has the latest invites
+        in the memory cache
+        */
+        PLANET_INVITES_MANAGER.loadInvitesForRecipient(targetPlayerId);
 
         if (deferredMessages)
             addDeferredMessageToOfflineMembers(
@@ -263,16 +256,15 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         final String planetOwnerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
 
-        final Player senderBukkitPlayer = Bukkit.getPlayer(senderId);
-        if (senderBukkitPlayer != null) {
-            senderBukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_INVITE_SUCCESS.get(),
-                    Placeholder.parsed("planet_owner", planetOwnerName),
-                    Placeholder.parsed("player", targetName)
-            ));
-
-            SOUNDS.get("planet-invite-success").play(senderBukkitPlayer);
-        }
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(senderId),
+                ColorUtils.color(
+                        MLPMessages.PLANET_INVITE_SUCCESS.get(),
+                        Placeholder.parsed("planet_owner", planetOwnerName),
+                        Placeholder.parsed("player", targetName)
+                )
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(Set.of(senderId), SOUNDS.get("planet-invite-success"));
     }
 
     public static void notifyEveryoneAboutInviteSent(

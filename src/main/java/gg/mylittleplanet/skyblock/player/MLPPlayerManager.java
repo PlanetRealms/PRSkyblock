@@ -505,7 +505,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param playersIds Set of player UUIDs to play the sound to.
      * @param sound      The MLPSound to be played.
      */
-    public void playSoundToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull MLPSound sound) {
+    public void sendSoundToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull MLPSound sound) {
         final List<Player> localPlayers = playersIds.stream()
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
