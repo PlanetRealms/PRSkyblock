@@ -167,7 +167,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId(), remoteServer));
+        remoteEventBus.postToServer(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId()), remoteServer);
     }
 
     /**
