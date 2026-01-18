@@ -31,6 +31,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 // FIXME remove unnecessary simple event sending methods here which have only one usage or same usages in one class (Wega)
 
 /**
@@ -39,16 +41,12 @@ import java.util.UUID;
  */
 public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
     private final @NotNull PluginMessagingChannel messenger;
-    private final @NotNull RemoteEventBus remoteEventBus;
-    private final @NotNull EventBus<RabbitEvent> localEventBus;
     private final @NotNull PlanetDataManager planetDataManager;
     private final @NotNull MLPPlayerManager playerManager;
     private final @NotNull String serverId;
 
     public RemotePlanetManager(@NotNull MLPSkyblock plugin) {
         this.messenger = plugin.getPluginMessagingChannel();
-        this.remoteEventBus = plugin.getRemoteEventBus();
-        this.localEventBus = plugin.getLocalEventBus();
         this.planetDataManager = plugin.getPlanetDataManager();
         this.playerManager = plugin.getPlayerManager();
         this.serverId = plugin.getServerId();
@@ -166,6 +164,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         mlpPlayer.setRemoteTeleportData(teleportData);
 
         messenger.sendToServer(player, remoteServer);
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId(), teleportLocation), remoteServer);
     }
 
@@ -181,6 +181,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         ));
 
         messenger.sendToServer(player, remoteServer);
+
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId()), remoteServer);
     }
 
@@ -189,6 +191,9 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player being kicked.
      */
     public void kickRemotePlanetMember(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+
         remoteEventBus.postToServer(
                 new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLANET),
                 remoteServer
@@ -205,6 +210,9 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     public void removeRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+
         remoteEventBus.postToServer(
                 new RemotePlanetPlayerInviteRemoveEvent(
                         planetId,
@@ -236,6 +244,9 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     public void sendRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+
         remoteEventBus.postToServer(
                 new RemotePlanetPlayerInviteSentEvent(
                         planetId,
@@ -267,10 +278,12 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     }
 
     public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new RemotePlanetBankSetBalanceEvent(planetId, amount), remoteServer);
     }
 
     public void purgeRemotePlanet(@NotNull UUID planetId, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(planetId), remoteServer);
     }
 }
