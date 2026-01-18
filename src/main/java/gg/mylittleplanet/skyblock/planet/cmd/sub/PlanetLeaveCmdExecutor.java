@@ -19,7 +19,6 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -87,15 +86,17 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     }
 
     public static void notifySenderAboutPlanetLeave(UUID senderId, String planetOwnerName) {
-        final Player sender = Bukkit.getPlayer(senderId);
-
-        if (sender != null) {
-            sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_LEAVE_SUCCESS.get(),
-                    Placeholder.parsed("planet_owner", planetOwnerName)
-            ));
-            SOUNDS.get("planet-leave-success").play(sender);
-        }
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(senderId),
+                ColorUtils.color(
+                        MLPMessages.PLANET_LEAVE_SUCCESS.get(),
+                        Placeholder.parsed("planet_owner", planetOwnerName)
+                )
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(
+                Set.of(senderId),
+                SOUNDS.get("planet-leave-success")
+        );
     }
 
     public static void notifyMembersAboutPlanetLeave(
