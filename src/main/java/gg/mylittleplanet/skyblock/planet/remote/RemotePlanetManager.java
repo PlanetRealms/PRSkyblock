@@ -1,8 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
-import gg.mylittleplanet.event.bus.EventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -42,14 +40,10 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
     private final @NotNull PluginMessagingChannel messenger;
     private final @NotNull PlanetDataManager planetDataManager;
-    private final @NotNull MLPPlayerManager playerManager;
-    private final @NotNull String serverId;
 
     public RemotePlanetManager(@NotNull MLPSkyblock plugin) {
         this.messenger = plugin.getPluginMessagingChannel();
         this.planetDataManager = plugin.getPlanetDataManager();
-        this.playerManager = plugin.getPlayerManager();
-        this.serverId = plugin.getServerId();
     }
 
     /**
@@ -201,7 +195,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
     public void removeRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
 
         remoteEventBus.postToServer(
                 new RemotePlanetPlayerInviteRemoveEvent(
@@ -212,25 +205,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 ),
                 remoteServer
         );
-
-        final String targetPlayerServer = playerManager.getServerByPlayerId(invite.getRecipientId());
-        if (targetPlayerServer == null || targetPlayerServer.equals(serverId))
-            localEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
-                    planetId,
-                    playerId,
-                    invite,
-                    RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-            ));
-        else
-            remoteEventBus.postToServer(
-                    new RemotePlanetPlayerInviteRemoveEvent(
-                            planetId,
-                            playerId,
-                            invite,
-                            RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-                    ),
-                    targetPlayerServer
-            );
     }
 
     public void sendRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {

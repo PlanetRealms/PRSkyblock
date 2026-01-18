@@ -2,6 +2,8 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -13,6 +15,7 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -39,6 +42,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
+    private static final String SERVER_ID = INSTANCE.getServerId();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -55,7 +59,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-            final UUID targetPlayerId = invite.getSenderId();
+            final UUID targetPlayerId = invite.getRecipientId();
             final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
 
             PLANET_MANAGER.runActionLocalOrRemoteSync(
@@ -95,6 +99,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         // If the invite is not found, we cannot remove it
         if (!PLANET_INVITES_MANAGER.removeValue(planetId, invite)) {
+            System.out.println("2");
             PLAYER_MANAGER.sendMessageToProxyPlayers(
                     Set.of(inviteSenderId),
                     ColorUtils.color(
@@ -122,6 +127,27 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+
+        final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
+        if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
+            localEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
+                    planetId,
+                    inviteSenderId,
+                    invite,
+                    RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+            ));
+        else
+            remoteEventBus.postToServer(
+                    new RemotePlanetPlayerInviteRemoveEvent(
+                            planetId,
+                            inviteSenderId,
+                            invite,
+                            RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+                    ),
+                    targetPlayerServer
+            );
+
         // the planet data has technically not changed but the remote planet data holds the invites so we need to update it
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
 
