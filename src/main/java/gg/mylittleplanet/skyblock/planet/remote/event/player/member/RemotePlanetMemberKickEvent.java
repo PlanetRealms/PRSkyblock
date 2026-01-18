@@ -12,6 +12,7 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetMemberKickEvent extends RemotePlanetPlayerEvent {
+    // FIXME this! search
     // The server the planet is currently loaded on
     private final @NotNull String remoteServer;
     private final @NotNull UUID kickedPlayerId;
