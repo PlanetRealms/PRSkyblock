@@ -148,7 +148,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
         ));
     }
 
-    public static void notifyMembersAboutWarpUse(
+    private static void notifyMembersAboutWarpUse(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId
     ) {

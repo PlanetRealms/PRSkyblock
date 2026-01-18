@@ -86,7 +86,7 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
         notifyMembersAboutHomeSet(planetData.getMembersUUIDs(true), playerId, planetHome, true);
     }
 
-    public static void notifyMembersAboutHomeSet(
+    private static void notifyMembersAboutHomeSet(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull LocationData planetHome,

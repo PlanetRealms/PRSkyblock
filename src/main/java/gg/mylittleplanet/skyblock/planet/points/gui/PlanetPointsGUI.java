@@ -19,24 +19,29 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.points.RemotePlanetPlayerPurchasePointEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils.notifyMembersAboutBonusPointsPurchase;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
 public class PlanetPointsGUI extends ConfigChestGUI {
-
+    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
-    private final MLPSounds sounds = INSTANCE.getSounds();
+    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     private final StaticPane pane;
@@ -100,7 +105,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                             .onCondition(amount -> {
                                 if (amount <= 0) {
                                     player.sendMessage(ColorUtils.color(MLPMessages.POSITIVE_NUMBER.get()));
-                                    this.sounds.get("positive-number").play(player);
+                                    this.SOUNDS.get("positive-number").play(player);
                                     return false;
                                 }
 
@@ -111,11 +116,11 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         MLPMessages.NOT_VALID_NUMBER.get(),
                                         Placeholder.parsed("input", amountStr)
                                 ));
-                                sounds.get("not-valid-number").play(player);
+                                SOUNDS.get("not-valid-number").play(player);
                             })
                             .onCancel(() -> {
                                 player.sendMessage(ColorUtils.color(MLPMessages.POINT_PURCHASE_CANCELLED.get()));
-                                this.sounds.get("planet-points-purchase-cancelled").play(player);
+                                this.SOUNDS.get("planet-points-purchase-cancelled").play(player);
                             })
                             .onSuccess(pointsToPurchase ->
                                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx2 -> {
@@ -183,6 +188,43 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                 senderId,
                 finalAmount,
                 planetData.getPlanetConfig().pointPurchases().maxPlanetPoints() - planetData.getPurchasedPointsToday()
+        );
+    }
+
+    private static void notifyMembersAboutBonusPointsPurchase(
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull UUID playerId,
+            long amount,
+            long bonusPoints
+    ) {
+        final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
+
+        final Component msg = ColorUtils.color(
+                MLPMessages.BONUS_POINTS_PURCHASE_NOTIFY.get(),
+                Placeholder.parsed("player", playerName),
+                Placeholder.parsed("amount", String.valueOf(amount)),
+                Placeholder.parsed("points_left", String.valueOf(bonusPoints))
+        );
+        final String sound = "planet-bonus-points-purchase-notify";
+
+        notifyAllOnlineMembers(
+                members,
+                playerId,
+                msg,
+                SOUNDS.get(sound)
+        );
+
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_bonus_points_purchase",
+                Map.of(
+                        "amount", String.valueOf(amount),
+                        "planetId", planetId.toString()
+                )
         );
     }
 

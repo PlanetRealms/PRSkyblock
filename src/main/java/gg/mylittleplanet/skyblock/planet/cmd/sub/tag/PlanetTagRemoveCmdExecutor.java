@@ -104,7 +104,7 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifyMembersAboutTagRemove(
+    private static void notifyMembersAboutTagRemove(
             @NotNull UUID senderId,
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members

@@ -124,7 +124,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-visitor-kicked").play(sender);
     }
 
-    public static void notifyMembersAboutVisitorKick(
+    private static void notifyMembersAboutVisitorKick(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull String targetName

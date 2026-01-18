@@ -150,7 +150,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifyMembersAboutInviteRemove(
+    private static void notifyMembersAboutInviteRemove(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull String targetName,

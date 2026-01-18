@@ -142,7 +142,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-kick-success").play(sender);
     }
 
-    public static void notifyMembersAboutPlayerKick(
+    private static void notifyMembersAboutPlayerKick(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull String targetName,

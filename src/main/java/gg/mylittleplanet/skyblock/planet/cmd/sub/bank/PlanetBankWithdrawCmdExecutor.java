@@ -135,7 +135,7 @@ public class PlanetBankWithdrawCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-bank-withdraw-not-enough").play(sender);
     }
 
-    public static void notifyMembersAboutPlanetBankWithdraw(
+    private static void notifyMembersAboutPlanetBankWithdraw(
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull UUID playerId,

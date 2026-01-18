@@ -223,7 +223,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifyMembersAboutTagSet(
+    private static void notifyMembersAboutTagSet(
             @NotNull UUID senderId,
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
@@ -255,7 +255,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifyMembersAboutTagSteal(
+    private static void notifyMembersAboutTagSteal(
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull UUID otherPlanetId

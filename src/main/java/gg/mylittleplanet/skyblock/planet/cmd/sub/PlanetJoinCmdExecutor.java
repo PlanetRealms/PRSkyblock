@@ -143,7 +143,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         }));
     }
 
-    public static void notifyMembersAboutInviteAccept(
+    private static void notifyMembersAboutInviteAccept(
             @NotNull Set<UUID> members,
             @NotNull UUID inviteAccepterId,
             @NotNull String planetOwnerName,

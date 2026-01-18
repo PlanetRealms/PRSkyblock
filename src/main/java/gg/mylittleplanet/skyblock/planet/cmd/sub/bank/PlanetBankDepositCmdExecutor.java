@@ -133,7 +133,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-bank-deposit-not-enough").play(sender);
     }
 
-    public static void notifyMembersAboutPlanetBankDeposit(
+    private static void notifyMembersAboutPlanetBankDeposit(
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull UUID playerId,

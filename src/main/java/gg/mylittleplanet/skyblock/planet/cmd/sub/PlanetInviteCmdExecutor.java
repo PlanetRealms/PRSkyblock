@@ -162,7 +162,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         return true;
     }
 
-    public static void notifyMembersAboutInviteSent(
+    private static void notifyMembersAboutInviteSent(
             @NotNull PlanetInvite invite,
             @NotNull Set<UUID> members,
             boolean deferredMessages

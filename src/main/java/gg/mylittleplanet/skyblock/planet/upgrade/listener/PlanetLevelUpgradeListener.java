@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.upgrade.listener;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -11,13 +12,19 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelRequireme
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
-import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.notifyMembersAboutPlanetLevelThreshold;
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
 @MLPListener
 public class PlanetLevelUpgradeListener implements Listener {
@@ -42,7 +49,7 @@ public class PlanetLevelUpgradeListener implements Listener {
             for (float progressInterval : levelUpgrade.progressIntervals()) {
                 if (lastProgress >= progressInterval || percentage < progressInterval) continue;
 
-                notifyMembersAboutPlanetLevelThreshold(
+                this.notifyMembersAboutPlanetLevelThreshold(
                         planetData.getMembersUUIDs(true),
                         requirement,
                         progressInterval
@@ -61,5 +68,24 @@ public class PlanetLevelUpgradeListener implements Listener {
             );
             upgrades.getLastLevelProgress().put(index, percentage);
         }
+    }
+
+    private void notifyMembersAboutPlanetLevelThreshold(
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull PlanetLevelRequirement requirement,
+            float threshold
+    ) {
+        final Component msg = ColorUtils.color(
+                requirement.thresholdMessage(),
+                Placeholder.parsed("threshold", (int) threshold + "")
+        );
+        final String sound = "planet-level-threshold-reached";
+
+        notifyAllOnlineMembers(
+                members,
+                null,
+                msg,
+                INSTANCE.getSounds().get(sound)
+        );
     }
 }

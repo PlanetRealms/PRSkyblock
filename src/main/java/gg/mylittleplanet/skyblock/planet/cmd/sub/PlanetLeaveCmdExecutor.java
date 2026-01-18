@@ -99,7 +99,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifyMembersAboutPlanetLeave(
+    private static void notifyMembersAboutPlanetLeave(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull String planetOwnerName,

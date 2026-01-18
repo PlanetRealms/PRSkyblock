@@ -92,7 +92,13 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServer(new RemotePlanetVisitorBanEvent(planetId, playerId, visitorId), server);
 
-                        notifySenderAboutVisitorBan(sender, visitorName);
+                        notifySenderAndMembersAboutVisitorBan(
+                                planetId,
+                                sender,
+                                visitorId,
+                                visitorName,
+                                remotePlanetData.getMembersUUIDs(true)
+                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-ban", 3000)
             );
@@ -182,7 +188,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-visitor-banned").play(sender);
     }
 
-    public static void notifyMembersAboutVisitorBan(
+    private static void notifyMembersAboutVisitorBan(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull String targetName
