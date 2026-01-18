@@ -20,7 +20,6 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -82,13 +81,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                                         invite
                                 ),
                                 server
-                        );
-
-                        notifyEveryoneAboutDeInvite(
-                                playerId,
-                                targetPlayerId,
-                                remotePlanetData.getMembersUUIDs(true),
-                                true
                         );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-deinvite", 3000)
@@ -195,15 +187,16 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     ) {
         final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
 
-        final Player senderBukkitPlayer = Bukkit.getPlayer(senderId);
-
-        if (senderBukkitPlayer != null) {
-            senderBukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_DEINVITE_SUCCESS.get(),
-                    Placeholder.parsed("player", targetName)
-            ));
-
-            SOUNDS.get("planet-deinvite-success").play(senderBukkitPlayer);
-        }
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(senderId),
+                ColorUtils.color(
+                        MLPMessages.PLANET_DEINVITE_SUCCESS.get(),
+                        Placeholder.parsed("player", targetName)
+                )
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(
+                Set.of(senderId),
+                SOUNDS.get("planet-deinvite-success")
+        );
     }
 }

@@ -32,8 +32,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyLocalMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
@@ -182,7 +181,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-invite-notify-members";
 
-        notifyLocalMembers(members, callerId, msg, SOUNDS.get(sound));
+        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(
@@ -214,8 +213,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("sender", targetName)
         );
         final String sound = "planet-invite-received";
-
-        // FIXME here
 
         PLAYER_MANAGER.sendMessageToProxyPlayers(
                 Set.of(targetPlayerId),
