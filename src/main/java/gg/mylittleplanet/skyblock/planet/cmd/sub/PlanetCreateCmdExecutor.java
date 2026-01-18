@@ -14,7 +14,7 @@ import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;

@@ -6,7 +6,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;

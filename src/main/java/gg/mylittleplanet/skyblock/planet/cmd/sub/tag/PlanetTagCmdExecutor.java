@@ -15,7 +15,7 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPla
 import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
 import gg.mylittleplanet.skyblock.planet.tag.PlanetTagConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.callback.AbstractCallback.Parser;
 import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;

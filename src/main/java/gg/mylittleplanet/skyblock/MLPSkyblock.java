@@ -74,7 +74,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.item.held.PlayerHeldItemCheckTask;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
@@ -382,7 +382,12 @@ public final class MLPSkyblock extends JavaPlugin {
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.serverTypeManager = new ServerTypeManager();
         this.remoteServerManager = new RemoteServerManager();
-        this.playerActionCooldownManager = new PlayerActionCooldownManager();
+        this.playerActionCooldownManager = new PlayerActionCooldownManager(
+                this,
+                taskScheduler,
+                MLPMessages.ACTION_RATE_LIMIT.get(),
+                sounds.get("action-rate-limit")
+        );
         this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
