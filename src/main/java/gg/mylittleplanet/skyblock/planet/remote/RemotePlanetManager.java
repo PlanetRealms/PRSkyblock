@@ -245,8 +245,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
 
     public void sendRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
-
         remoteEventBus.postToServer(
                 new RemotePlanetPlayerInviteSentEvent(
                         planetId,
@@ -256,25 +254,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 ),
                 remoteServer
         );
-
-        final String targetPlayerServer = playerManager.getServerByPlayerId(invite.getRecipientId());
-        if (targetPlayerServer == null || targetPlayerServer.equals(serverId))
-            localEventBus.post(new RemotePlanetPlayerInviteSentEvent(
-                    planetId,
-                    playerId,
-                    invite,
-                    RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-            ));
-        else
-            remoteEventBus.postToServer(
-                    new RemotePlanetPlayerInviteSentEvent(
-                            planetId,
-                            playerId,
-                            invite,
-                            RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-                    ),
-                    targetPlayerServer
-            );
     }
 
     public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {

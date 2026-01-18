@@ -2,6 +2,8 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
@@ -17,6 +19,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -43,6 +46,8 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
+    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
+    private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -222,15 +227,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 SOUNDS.get(sound)
         );
 
-        // FIXME this! issue!
-        /*
-        we need to load the invites again for the player because he can be on
-        a remote server where the invites might not be loaded. Also we have just added
-        a new invite to the DB so we just need to make sure the player has the latest invites
-        in the memory cache
-        */
-        PLANET_INVITES_MANAGER.loadInvitesForRecipient(targetPlayerId);
-
         if (deferredMessages)
             addDeferredMessageToOfflineMembers(
                     Set.of(targetPlayerId),
@@ -307,8 +303,26 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 true
         );
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
+        if (targetPlayerServer == null || targetPlayerServer.equals(INSTANCE.getServerId()))
+            LOCAL_EVENT_BUS.post(new RemotePlanetPlayerInviteSentEvent(
+                    planetId,
+                    invite.getSenderId(),
+                    invite,
+                    RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+            ));
+        else
+            REMOTE_EVENT_BUS.postToServer(
+                    new RemotePlanetPlayerInviteSentEvent(
+                            planetId,
+                            invite.getSenderId(),
+                            invite,
+                            RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+                    ),
+                    targetPlayerServer
+            );
+
         // the planet data has technically not changed but the remote planet data holds the invites so we need to update it
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        REMOTE_EVENT_BUS.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
     }
 }

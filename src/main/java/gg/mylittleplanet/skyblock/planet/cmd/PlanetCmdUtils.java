@@ -51,6 +51,7 @@ public class PlanetCmdUtils {
     ) {
         final Set<UUID> membersIds = members.stream()
                 .filter(memberId -> !memberId.equals(callerId))
+                .filter(PLAYER_MANAGER::isOnline)
                 .collect(Collectors.toUnmodifiableSet());
 
         PLAYER_MANAGER.sendMessageToProxyPlayers(membersIds, msg);
