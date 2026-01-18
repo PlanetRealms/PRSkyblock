@@ -30,7 +30,6 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrades;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
