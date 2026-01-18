@@ -2,8 +2,11 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -11,7 +14,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
@@ -21,7 +24,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -37,6 +39,8 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final String SERVER_ID = INSTANCE.getServerId();
+    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
+    private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
@@ -233,16 +237,14 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
             @NotNull UUID senderId,
             @NotNull Set<UUID> members
     ) {
-        final @Nullable String targetServerId = PLAYER_MANAGER.getServerByPlayerId(targetId);
-        final boolean onlineOnRemoteServer = targetServerId != null && !targetServerId.equals(SERVER_ID);
-        // if the player is not online on some other server, we can safely remove the planet from his player data here
-        // otherwise we need to make sure to remove the planet from his player data on the remote server because
-        // that's where the player data is currently loaded
-        if (!onlineOnRemoteServer) {
-            System.out.println("Are you actually doing this");
-            final MLPPlayer targetPlayer = PLAYER_MANAGER.get(targetId, false);
-            removePlanetFromPlayerData(targetPlayer, planetId);
-        }
+        final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
+        if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
+            LOCAL_EVENT_BUS.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetId, RemotePlanetMemberKickEvent.HandlingType.PLAYER));
+        else
+            REMOTE_EVENT_BUS.postToServer(
+                    new RemotePlanetMemberKickEvent(planetId, senderId, targetId, RemotePlanetMemberKickEvent.HandlingType.PLAYER),
+                    targetPlayerServer
+            );
 
         // new set cuz I need it to be modifiable
         final Set<UUID> filteredMembers = new HashSet<>(members);

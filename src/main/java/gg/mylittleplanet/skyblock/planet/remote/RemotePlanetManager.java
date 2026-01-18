@@ -192,21 +192,11 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      */
     public void kickRemotePlanetMember(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
 
         remoteEventBus.postToServer(
                 new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLANET),
                 remoteServer
         );
-
-        final String targetPlayerServer = playerManager.getServerByPlayerId(targetPlayerId);
-        if (targetPlayerServer == null || targetPlayerServer.equals(serverId))
-            localEventBus.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLAYER));
-        else
-            remoteEventBus.postToServer(
-                    new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLAYER),
-                    targetPlayerServer
-            );
     }
 
     public void removeRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
