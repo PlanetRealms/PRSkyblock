@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
@@ -12,7 +11,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
@@ -97,14 +95,6 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                                 senderId,
                                 planetData.getMembersUUIDs(true)
                         );
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.post(new RemotePlanetMemberKickEvent(
-                                planetId,
-                                senderId,
-                                targetId,
-                                SERVER_ID
-                        ));
                     },
                     (server, remotePlanetData) -> {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
@@ -173,7 +163,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-kick-notify-members";
 
-        notifyLocalMembers(members, callerId, msg, SOUNDS.get(sound));
+        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages) {
             addDeferredMessageToOfflineMembers(
@@ -198,10 +188,15 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-kick-success-member";
 
-        final Player kickedPlayer = Bukkit.getPlayer(playerId);
-        if (kickedPlayer != null) {
-            kickedPlayer.sendMessage(msg);
-            SOUNDS.get(sound).play(kickedPlayer);
+        if (PLAYER_MANAGER.isOnline(playerId)) {
+            PLAYER_MANAGER.sendMessageToProxyPlayers(
+                    Set.of(playerId),
+                    msg
+            );
+            PLAYER_MANAGER.sendSoundToProxyPlayers(
+                    Set.of(playerId),
+                    SOUNDS.get(sound)
+            );
         } else if (deferredMessages) {
             addDeferredMessageToOfflineMembers(
                     Set.of(playerId),

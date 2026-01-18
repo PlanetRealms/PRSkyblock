@@ -64,6 +64,7 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                         final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                         // is on different server
                                         if (remotePlanetServer != null)
+                                            // FIXME this! test notifications on all server properly
                                             remotePlanetManager.kickRemotePlanetMember(targetId, remotePlanetServer, planetId, targetId);
                                         else {
                                             // is either here or is not loaded anywhere so we can load it here

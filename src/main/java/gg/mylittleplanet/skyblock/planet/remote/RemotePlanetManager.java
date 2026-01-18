@@ -176,7 +176,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      */
     public void kickRemotePlanetMember(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, remoteServer));
+        remoteEventBus.postToServer(new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId), remoteServer);
     }
 
     public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {

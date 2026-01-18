@@ -504,23 +504,26 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      *
      * @param playersIds Set of player UUIDs to play the sound to.
      * @param sound      The MLPSound to be played.
+     * @return true if at least one sound was played, false otherwise.
      */
-    public void sendSoundToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull MLPSound sound) {
+    public boolean sendSoundToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull MLPSound sound) {
         final List<Player> localPlayers = playersIds.stream()
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
                 .toList();
-        for (final var player : localPlayers) {
+        for (final var player : localPlayers)
             sound.play(player);
-            return;
-        }
 
         final Set<UUID> remotePlayerIds = playersIds.stream()
                 .filter(playerId -> Bukkit.getPlayer(playerId) == null)
                 .collect(Collectors.toUnmodifiableSet());
-        final var event = new UpstreamPlayerPlaySoundEvent(remotePlayerIds, sound);
-        final var eventBus = INSTANCE.getProxyEventBus();
-        eventBus.postToUpstream(event);
+        if (!remotePlayerIds.isEmpty()) {
+            final var event = new UpstreamPlayerPlaySoundEvent(remotePlayerIds, sound);
+            final var eventBus = INSTANCE.getProxyEventBus();
+            eventBus.postToUpstream(event);
+        }
+
+        return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
     }
 
     /**
@@ -528,22 +531,25 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      *
      * @param playersIds Set of player UUIDs to send the message to.
      * @param message    The Component message to be sent.
+     * @return true if at least one message was sent, false otherwise.
      */
-    public void sendMessageToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull Component message) {
+    public boolean sendMessageToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull Component message) {
         final List<Player> localPlayers = playersIds.stream()
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
                 .toList();
-        for (final var player : localPlayers) {
+        for (final var player : localPlayers)
             player.sendMessage(message);
-            return;
-        }
 
         final Set<UUID> remotePlayerIds = playersIds.stream()
                 .filter(playerId -> Bukkit.getPlayer(playerId) == null)
                 .collect(Collectors.toUnmodifiableSet());
-        final var event = new UpstreamPlayerSendMessageEvent(remotePlayerIds, message);
-        final var eventBus = INSTANCE.getProxyEventBus();
-        eventBus.postToUpstream(event);
+        if (!remotePlayerIds.isEmpty()) {
+            final var event = new UpstreamPlayerSendMessageEvent(remotePlayerIds, message);
+            final var eventBus = INSTANCE.getProxyEventBus();
+            eventBus.postToUpstream(event);
+        }
+
+        return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
     }
 }
