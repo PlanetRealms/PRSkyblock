@@ -28,7 +28,7 @@ public class RemotePlanetPlayerInviteRemoveListener implements PlanetEventSubscr
 
         final UUID inviteRecipientId = invite.getRecipientId();
 
-        // FIXME not sure??
+        // FIXME this! will probably need a separate event or smth to load the invites again after removal
         final Player recipient = Bukkit.getPlayer(inviteRecipientId);
         if (recipient != null) {
             // load the invites for the recipient on this server again to reflect the removal of the invite

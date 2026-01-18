@@ -223,6 +223,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 SOUNDS.get(sound)
         );
 
+        // FIXME this! issue!
         /*
         we need to load the invites again for the player because he can be on
         a remote server where the invites might not be loaded. Also we have just added

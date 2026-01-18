@@ -109,13 +109,6 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                 remoteEventBus.postToServer(new RemotePlanetPlayerInviteAcceptEvent(planetId, planetInvite.getRecipientId(), planetInvite), targetServer);
 
                 PLANET_INVITES_MANAGER.removeFromCache(planetId, planetInvite);
-
-                notifyEveryoneAboutInviteAccept(
-                        remotePlanetData.getMembersUUIDs(true),
-                        playerId,
-                        planetId,
-                        true
-                );
                 return;
             }
 
@@ -183,14 +176,17 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
             @NotNull UUID recipientID,
             @NotNull String planetOwnerName
     ) {
-        final Player senderBukkitPlayer = Bukkit.getPlayer(recipientID);
-        if (senderBukkitPlayer != null) {
-            senderBukkitPlayer.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_JOIN_SUCCESS.get(),
-                    Placeholder.parsed("planet_owner", planetOwnerName)
-            ));
-            SOUNDS.get("planet-join-success").play(senderBukkitPlayer);
-        }
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(recipientID),
+                ColorUtils.color(
+                        MLPMessages.PLANET_JOIN_SUCCESS.get(),
+                        Placeholder.parsed("planet_owner", planetOwnerName)
+                )
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(
+                Set.of(recipientID),
+                SOUNDS.get("planet-join-success")
+        );
     }
 
     public static void notifyEveryoneAboutInviteAccept(
