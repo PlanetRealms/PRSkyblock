@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.trade.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeGUI;
@@ -13,12 +13,12 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(RemotePlayerTradeRequestAcceptEvent.class)
-public class RemotePlayerTradeRequestAcceptListener implements EventSubscriber<RemotePlayerTradeRequestAcceptEvent> {
+public class RemotePlayerTradeRequestAcceptListener implements SkyblockRemoteEventSubscriber<RemotePlayerTradeRequestAcceptEvent> {
 
     private final TradeManager tradeManager = MLPSkyblock.INSTANCE.getTradeManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlayerTradeRequestAcceptEvent event) throws Throwable {
+    public void onEventInternal(@NotNull RemotePlayerTradeRequestAcceptEvent event) {
         MLPSkyblock.INSTANCE.getTaskScheduler().schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
             final Player player = Bukkit.getPlayer(event.getSourceId());
             if (player == null) return;

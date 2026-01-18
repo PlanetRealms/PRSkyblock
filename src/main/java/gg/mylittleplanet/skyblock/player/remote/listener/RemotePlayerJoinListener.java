@@ -1,13 +1,13 @@
 package gg.mylittleplanet.skyblock.player.remote.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -20,11 +20,11 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlayerJoinEvent.class)
-public class RemotePlayerJoinListener implements EventSubscriber<RemotePlayerJoinEvent> {
+public class RemotePlayerJoinListener implements SkyblockRemoteEventSubscriber<RemotePlayerJoinEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlayerJoinEvent event) {
+    public void onEventInternal(@NotNull RemotePlayerJoinEvent event) {
         final UUID playerId = event.getPlayerId();
         final String playerName = event.getPlayerName();
         final RemotePlayerData playerData = event.getRemotePlayerData();

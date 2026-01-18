@@ -3,13 +3,13 @@ package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeHandledEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;

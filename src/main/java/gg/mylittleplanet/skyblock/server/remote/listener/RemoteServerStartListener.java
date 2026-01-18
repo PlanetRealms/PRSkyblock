@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.server.remote.listener;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -12,8 +11,9 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
-import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerUpdateDataEvent;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
+import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerUpdateDataEvent;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,14 +25,14 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteServerStartEvent.class)
-public class RemoteServerStartListener implements EventSubscriber<RemoteServerStartEvent> {
+public class RemoteServerStartListener implements SkyblockRemoteEventSubscriber<RemoteServerStartEvent> {
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
 
     @Override
-    public void onEvent(@NotNull RemoteServerStartEvent event) {
+    public void onEventInternal(@NotNull RemoteServerStartEvent event) {
         this.remoteServerManager.add(event.getOriginServerId(), event.getServerData());
 
         final BiMap<UUID, RemotePlayerData> playerIdToNameMap = HashBiMap.create();

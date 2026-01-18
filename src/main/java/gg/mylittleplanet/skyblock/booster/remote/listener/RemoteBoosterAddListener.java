@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.booster.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
@@ -9,18 +8,19 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteBoosterAddEvent.class)
-public class RemoteBoosterAddListener implements EventSubscriber<RemoteBoosterAddEvent> {
+public class RemoteBoosterAddListener implements SkyblockRemoteEventSubscriber<RemoteBoosterAddEvent> {
     private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public void onEvent(@NotNull RemoteBoosterAddEvent event) throws Throwable {
+    public void onEventInternal(@NotNull RemoteBoosterAddEvent event) {
         final Booster booster = event.getBooster();
 
         // if it's planet or player type then this server holds the data

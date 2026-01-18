@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.auction_house.remote.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryItem;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingPurchaseEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -15,10 +15,10 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteAuctionListingPurchaseEvent.class)
-public class RemoteAuctionListingPurchaseListener implements EventSubscriber<RemoteAuctionListingPurchaseEvent> {
+public class RemoteAuctionListingPurchaseListener implements SkyblockRemoteEventSubscriber<RemoteAuctionListingPurchaseEvent> {
 
     @Override
-    public void onEvent(@NotNull RemoteAuctionListingPurchaseEvent event) throws Throwable {
+    public void onEventInternal(@NotNull RemoteAuctionListingPurchaseEvent event) {
         final AuctionHistoryItem item = event.getItem();
         INSTANCE.getAuctionHouseManager().removeFromCache(item.getAuctionId());
         INSTANCE.getAuctionHistoryManager().addToCache(item);

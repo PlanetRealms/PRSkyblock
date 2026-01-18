@@ -1,12 +1,12 @@
 package gg.mylittleplanet.skyblock.season.remote.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonData;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.remote.event.RemoteSeasonEndEvent;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -14,11 +14,11 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteSeasonEndEvent.class)
-public class RemoteSeasonEndListener implements EventSubscriber<RemoteSeasonEndEvent> {
+public class RemoteSeasonEndListener implements SkyblockRemoteEventSubscriber<RemoteSeasonEndEvent> {
     private final GlobalSeasonManager seasonManager = INSTANCE.getGlobalSeasonManager();
 
     @Override
-    public void onEvent(@NotNull RemoteSeasonEndEvent event) throws Throwable {
+    public void onEventInternal(@NotNull RemoteSeasonEndEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final GlobalSeasonData data = event.getData();
             this.seasonManager.add(data.getSeasonNumber(), data);

@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.server.remote.event;
 
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 
 /**
  * Represents an event that is triggered on the remote server.

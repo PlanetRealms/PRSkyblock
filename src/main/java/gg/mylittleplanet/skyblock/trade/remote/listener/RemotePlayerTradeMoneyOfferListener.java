@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.trade.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeGUI;
@@ -13,12 +13,12 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 // FIXME add remote event subscriber with debug logging like we do with protocol already
 @MLPRemoteListener(RemotePlayerTradeMoneyOfferEvent.class)
-public class RemotePlayerTradeMoneyOfferListener implements EventSubscriber<RemotePlayerTradeMoneyOfferEvent> {
+public class RemotePlayerTradeMoneyOfferListener implements SkyblockRemoteEventSubscriber<RemotePlayerTradeMoneyOfferEvent> {
 
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlayerTradeMoneyOfferEvent event) {
+    public void onEventInternal(@NotNull RemotePlayerTradeMoneyOfferEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final PlayerTrade trade = this.tradeManager.get(event.getTargetId());
             if (trade == null) return;

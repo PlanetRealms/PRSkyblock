@@ -51,8 +51,6 @@ import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManage
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
@@ -104,6 +102,8 @@ import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
@@ -457,6 +457,8 @@ public final class MLPSkyblock extends JavaPlugin {
 
             this.remoteEventBus = new RemoteEventBus(
                     this,
+                    taskScheduler,
+                    DEBUG_LOGGER,
                     RabbitMQ.EVENTS_EXCHANGE.get(),
                     gson,
                     rabbitManager.getChannel(),
