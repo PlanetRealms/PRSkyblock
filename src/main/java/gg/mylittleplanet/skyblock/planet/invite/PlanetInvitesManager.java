@@ -121,6 +121,7 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      * @param playerId The UUID of the player to load invites for
      * @return List of PlanetInvite objects for the specified player
      */
+    // FIXME should be called ASYNC!!
     public @NotNull List<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID playerId) {
         this.unLoadInvitesForRecipient(playerId);
         return this.loadInvitesByField("recipientId", playerId);
@@ -151,6 +152,8 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      * @param senderId The UUID of the player who sent the invites
      * @return List of PlanetInvite objects sent by the specified player
      */
+    // FIXME should be called ASYNC!!
+    // FIXME this! this is never called and that's an issue for sync!!
     public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
         this.unLoadInvitesForSender(senderId);
         return this.loadInvitesByField("senderId", senderId);
