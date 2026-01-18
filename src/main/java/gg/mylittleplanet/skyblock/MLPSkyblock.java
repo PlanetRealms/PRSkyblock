@@ -393,7 +393,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
         this.planetManager = new PlanetManager(this);
-        this.remotePlanetManager = new RemotePlanetManager(pluginMessagingChannel);
+        this.remotePlanetManager = new RemotePlanetManager(this);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
         this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
