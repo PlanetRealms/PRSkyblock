@@ -405,10 +405,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                             (v1, v2) -> v2,  // In case of duplicate keys (shouldn't happen here)
                             HashMap::new
                     ));
-        }
-
-        // If includeLocal is true, add the local server's online players
-        if (includeLocal) {
+        } else {
             final BiMap<UUID, RemotePlayerData> localPlayers = HashBiMap.create();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 final MLPPlayer mlpPlayer = this.getFromCache(player.getUniqueId());
