@@ -19,7 +19,6 @@ import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -71,8 +70,6 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                 return;
             }
 
-            final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
-
             PLANET_MANAGER.runActionLocalOrRemoteSync(
                     "planet_kick_cmd",
                     sender,
@@ -95,18 +92,15 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                                 senderId,
                                 planetData.getMembersUUIDs(true)
                         );
+
+                        notifySenderAboutPlayerKick(sender, planetId, targetId);
                     },
                     (server, remotePlanetData) -> {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
                         REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, server, planetId, targetId);
-                        handlePlayerKick(
-                                planetId,
-                                targetId,
-                                senderId,
-                                remotePlanetData.getMembersUUIDs(true)
-                        );
+                        notifySenderAboutPlayerKick(sender, planetId, targetId);
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500)
             );
@@ -217,10 +211,6 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
             @NotNull Set<UUID> members,
             boolean deferredMessages
     ) {
-        final Player sender = Bukkit.getPlayer(playerId);
-        if (sender != null)
-            notifySenderAboutPlayerKick(sender, planetId, targetId);
-
         notifyKickedPlayerAboutKick(
                 targetId,
                 planetId,
@@ -243,8 +233,8 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
             @NotNull UUID senderId,
             @NotNull Set<UUID> members
     ) {
-        final @Nullable String playerServerId = PLAYER_MANAGER.getServerByPlayerId(targetId);
-        final boolean onlineOnRemoteServer = playerServerId != null && !playerServerId.equals(SERVER_ID);
+        final @Nullable String targetServerId = PLAYER_MANAGER.getServerByPlayerId(targetId);
+        final boolean onlineOnRemoteServer = targetServerId != null && !targetServerId.equals(SERVER_ID);
         // if the player is not online on some other server, we can safely remove the planet from his player data here
         // otherwise we need to make sure to remove the planet from his player data on the remote server because
         // that's where the player data is currently loaded

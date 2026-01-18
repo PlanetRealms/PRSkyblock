@@ -39,17 +39,15 @@ public class RemotePlanetMemberKickListener implements PlanetEventSubscriber<Rem
 
         final PlanetData planetData = planetDataManager.getFromCache(planetId);
         // if the planet instance is handled here, we can remove the player from the planet data here
-        if (planetData != null) {
-            removePlayerFromPlanetData(
-                    targetId,
-                    planetData
-            );
-            handlePlayerKick(
-                    planetId,
-                    targetId,
-                    playerId,
-                    planetData.getMembersUUIDs(true)
-            );
-        }
+        removePlayerFromPlanetData(
+                targetId,
+                planetData
+        );
+        handlePlayerKick(
+                planetId,
+                targetId,
+                playerId,
+                planetData.getMembersUUIDs(true)
+        );
     }
 }

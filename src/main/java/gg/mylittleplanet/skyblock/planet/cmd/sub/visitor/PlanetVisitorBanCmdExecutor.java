@@ -64,6 +64,8 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                                 planet.getPlanetData().getBannedVisitors()
                         )) return;
 
+                        // FIXME move this and the kick visitor to a method and call that here and in the listener. That way it's simpler
+                        //  and handles the issue that the kick is not called on remote
                         planet.banVisitor(visitorId);
 
                         final Player visitorPlayer = Bukkit.getPlayer(visitorId);

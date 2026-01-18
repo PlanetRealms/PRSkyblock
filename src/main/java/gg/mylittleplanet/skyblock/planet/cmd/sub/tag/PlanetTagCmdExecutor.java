@@ -138,6 +138,11 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                                                     return;
                                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                                                 remoteEventBus.postToServer(new RemotePlanetPlayerStealPlanetTagEvent(tagPlanetId, playerId, planetId), server);
+                                                notifyMembersAboutTagSteal(
+                                                        tagPlanetId,
+                                                        remotePlanetData1.getMembersUUIDs(true),
+                                                        planetId
+                                                );
 
                                                 stoleTag.set(true);
                                             },

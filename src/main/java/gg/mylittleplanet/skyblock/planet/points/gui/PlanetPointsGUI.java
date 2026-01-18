@@ -87,6 +87,8 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                 new TagResolver[0],
                 event -> {
                     final Player player = (Player) event.getWhoClicked();
+                    final UUID playerId = player.getUniqueId();
+
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory()));
                     if (this.getPlanetData().getPurchasedPointsToday() >= purchaseConfig.maxPlanetPoints()) {
                         player.sendMessage(ColorUtils.color(MLPMessages.MAX_POINTS_PURCHASE_REACHED.get(), this.getResolvers().toArray(new TagResolver[0])));
@@ -129,13 +131,14 @@ public class PlanetPointsGUI extends ConfigChestGUI {
 
                                         final MLPEconomyType economyType = MLPEconomyType.MONEY;
                                         final long finalPrice = price * pointsToPurchase;
-                                        if (economyType.getBalance(player.getUniqueId()) < finalPrice) {
+                                        if (economyType.getBalance(playerId) < finalPrice) {
                                             player.sendMessage(ColorUtils.color(MLPMessages.POINTS_NOT_ENOUGH_MONEY.get()));
                                             return;
                                         }
 
                                         final EconomyContext context = new EconomyContext(EconomyAction.POINTS_PURCHASE);
-                                        economyType.withdraw(player.getUniqueId(), context, finalPrice);
+                                        economyType.withdraw(playerId, context, finalPrice);
+
                                         String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
                                         if (targetServer == null)
                                             targetServer = INSTANCE.getServerId();
@@ -145,20 +148,12 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                                         // planet is loaded here, so we also call the local bus
                                         if (targetServer.equals(INSTANCE.getServerId())) {
                                             final PlanetData planetData = this.planetDataManager.getFromCache(planetId);
-                                            planetData.purchasePoint(finalAmount);
-
-                                            notifyMembersAboutBonusPointsPurchase(
-                                                    planetId,
-                                                    planetData.getMembersUUIDs(true),
-                                                    player.getUniqueId(),
-                                                    finalAmount,
-                                                    planetData.getPlanetConfig().pointPurchases().maxPlanetPoints() - planetData.getPurchasedPointsToday()
-                                            );
+                                            handlePurchasePoints(planetData, playerId, finalAmount);
                                         }
 
                                         final RemotePlanetPlayerPurchasePointEvent remoteEvent = new RemotePlanetPlayerPurchasePointEvent(
                                                 this.planetId,
-                                                player.getUniqueId(),
+                                                playerId,
                                                 finalAmount
                                         );
 
@@ -175,6 +170,20 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                 });
 
         this.addPane(this.pane);
+    }
+
+    public static void handlePurchasePoints(@NotNull PlanetData planetData, @NotNull UUID senderId, int finalAmount) {
+        final UUID planetId = planetData.getPlanetId();
+
+        planetData.purchasePoint(finalAmount);
+
+        notifyMembersAboutBonusPointsPurchase(
+                planetId,
+                planetData.getMembersUUIDs(true),
+                senderId,
+                finalAmount,
+                planetData.getPlanetConfig().pointPurchases().maxPlanetPoints() - planetData.getPurchasedPointsToday()
+        );
     }
 
     private void runUpdateTask() {
