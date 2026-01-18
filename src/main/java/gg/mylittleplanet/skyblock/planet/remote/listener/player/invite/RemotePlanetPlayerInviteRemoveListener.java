@@ -7,8 +7,6 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -28,15 +26,13 @@ public class RemotePlanetPlayerInviteRemoveListener implements PlanetEventSubscr
 
         final UUID inviteRecipientId = invite.getRecipientId();
 
-        // FIXME this! will probably need a separate event or smth to load the invites again after removal
-        final Player recipient = Bukkit.getPlayer(inviteRecipientId);
-        if (recipient != null) {
-            // load the invites for the recipient on this server again to reflect the removal of the invite
-            planetInvitesManager.loadInvitesForRecipient(inviteRecipientId);
+        switch (event.getHandlingType()) {
+            case LOAD_INVITES_FOR_RECIPIENT ->
+                planetInvitesManager.loadInvitesForRecipient(inviteRecipientId);
+            case REMOVE_INVITE -> {
+                final PlanetData planetData = planetDataManager.getFromCache(planetId);
+                handleDeInvite(planetData, invite);
+            }
         }
-
-        // if the planet is loaded on this server, handle the invite removal here
-        final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        handleDeInvite(planetData, invite);
     }
 }

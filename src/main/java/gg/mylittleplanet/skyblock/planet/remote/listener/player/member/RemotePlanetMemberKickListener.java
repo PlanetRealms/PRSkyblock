@@ -27,27 +27,29 @@ public class RemotePlanetMemberKickListener implements PlanetEventSubscriber<Rem
         final UUID planetId = event.getPlanetId();
         final UUID targetId = event.getKickedPlayerId();
 
-        // FIXME this! will probably need a separate event or smth to load the invites again after removal
         // if the player data is handled here, we can remove the planet from the player data here
-        if (playerManager.has(targetId)) {
-            final MLPPlayer targetPlayer = playerManager.getFromCache(targetId);
-            removePlanetFromPlayerData(
-                    targetPlayer,
-                    planetId
-            );
+        switch (event.getHandlingType()) {
+            case PLAYER -> {
+                final MLPPlayer targetPlayer = playerManager.getFromCache(targetId);
+                removePlanetFromPlayerData(
+                        targetPlayer,
+                        planetId
+                );
+            }
+            case PLANET -> {
+                final PlanetData planetData = planetDataManager.getFromCache(planetId);
+                // if the planet instance is handled here, we can remove the player from the planet data here
+                removePlayerFromPlanetData(
+                        targetId,
+                        planetData
+                );
+                handlePlayerKick(
+                        planetId,
+                        targetId,
+                        playerId,
+                        planetData.getMembersUUIDs(true)
+                );
+            }
         }
-
-        final PlanetData planetData = planetDataManager.getFromCache(planetId);
-        // if the planet instance is handled here, we can remove the player from the planet data here
-        removePlayerFromPlanetData(
-                targetId,
-                planetData
-        );
-        handlePlayerKick(
-                planetId,
-                targetId,
-                playerId,
-                planetData.getMembersUUIDs(true)
-        );
     }
 }

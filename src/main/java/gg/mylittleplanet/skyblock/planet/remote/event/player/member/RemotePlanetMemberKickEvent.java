@@ -13,11 +13,19 @@ import java.util.UUID;
 @Getter
 public class RemotePlanetMemberKickEvent extends RemotePlanetPlayerEvent {
     private final @NotNull UUID kickedPlayerId;
+    private final @NotNull HandlingType handlingType;
 
     public RemotePlanetMemberKickEvent(@NotNull UUID planetId,
                                        @NotNull UUID playerId,
-                                       @NotNull UUID kickedPlayerId) {
+                                       @NotNull UUID kickedPlayerId,
+                                       @NotNull HandlingType handlingType) {
         super(planetId, playerId);
         this.kickedPlayerId = kickedPlayerId;
+        this.handlingType = handlingType;
+    }
+
+    public enum HandlingType {
+        PLAYER,
+        PLANET
     }
 }

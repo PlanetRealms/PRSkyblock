@@ -1,21 +1,28 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
+import gg.mylittleplanet.event.bus.EventBus;
+import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent.HandlingType;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -27,13 +34,23 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 // FIXME remove unnecessary simple event sending methods here which have only one usage or same usages in one class (Wega)
+
 /**
  * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
  * This is useful when we want to check if a planet is already loaded on another server
  */
-@RequiredArgsConstructor
 public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
     private final @NotNull PluginMessagingChannel messenger;
+    private final @NotNull PlanetDataManager planetDataManager;
+    private final @NotNull MLPPlayerManager playerManager;
+    private final @NotNull String serverId;
+
+    public RemotePlanetManager(@NotNull MLPSkyblock plugin) {
+        this.messenger = plugin.getPluginMessagingChannel();
+        this.planetDataManager = plugin.getPlanetDataManager();
+        this.playerManager = plugin.getPlayerManager();
+        this.serverId = plugin.getServerId();
+    }
 
     /**
      * Adds a planet to the set of planets associated with the given key.
@@ -117,7 +134,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .findFirst()
                 .orElse(null);
 
-        final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
         if (remotePlanetData == null && planetDataManager.has(value))
             return RemotePlanetData.of(planetDataManager.getFromCache(value));
 
@@ -176,7 +192,89 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      */
     public void kickRemotePlanetMember(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId), remoteServer);
+        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+
+        remoteEventBus.postToServer(
+                new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLANET),
+                remoteServer
+        );
+
+        final String targetPlayerServer = playerManager.getServerByPlayerId(targetPlayerId);
+        if (targetPlayerServer == null || targetPlayerServer.equals(serverId))
+            localEventBus.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLAYER));
+        else
+            remoteEventBus.postToServer(
+                    new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLAYER),
+                    targetPlayerServer
+            );
+    }
+
+    public void removeRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+
+        remoteEventBus.postToServer(
+                new RemotePlanetPlayerInviteRemoveEvent(
+                        planetId,
+                        playerId,
+                        invite,
+                        RemotePlanetPlayerInviteRemoveEvent.HandlingType.REMOVE_INVITE
+                ),
+                remoteServer
+        );
+
+        final String targetPlayerServer = playerManager.getServerByPlayerId(invite.getRecipientId());
+        if (targetPlayerServer == null || targetPlayerServer.equals(serverId))
+            localEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
+                    planetId,
+                    playerId,
+                    invite,
+                    RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+            ));
+        else
+            remoteEventBus.postToServer(
+                    new RemotePlanetPlayerInviteRemoveEvent(
+                            planetId,
+                            playerId,
+                            invite,
+                            RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+                    ),
+                    targetPlayerServer
+            );
+    }
+
+    public void sendRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+
+        remoteEventBus.postToServer(
+                new RemotePlanetPlayerInviteSentEvent(
+                        planetId,
+                        playerId,
+                        invite,
+                        RemotePlanetPlayerInviteSentEvent.HandlingType.SEND_INVITE
+                ),
+                remoteServer
+        );
+
+        final String targetPlayerServer = playerManager.getServerByPlayerId(invite.getRecipientId());
+        if (targetPlayerServer == null || targetPlayerServer.equals(serverId))
+            localEventBus.post(new RemotePlanetPlayerInviteSentEvent(
+                    planetId,
+                    playerId,
+                    invite,
+                    RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+            ));
+        else
+            remoteEventBus.postToServer(
+                    new RemotePlanetPlayerInviteSentEvent(
+                            planetId,
+                            playerId,
+                            invite,
+                            RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+                    ),
+                    targetPlayerServer
+            );
     }
 
     public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {
