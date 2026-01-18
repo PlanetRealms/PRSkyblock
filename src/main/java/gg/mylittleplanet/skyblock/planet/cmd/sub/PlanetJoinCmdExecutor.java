@@ -33,6 +33,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
@@ -67,23 +68,31 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
             // already be cached anyway
             final MLPPlayer player = PLAYER_MANAGER.getFromCache(playerId);
 
-            final String playerPlanetServer = REMOTE_PLANET_MANAGER.getServerByPlanetId(playerId);
-            // If the planet is loaded on a remote server
-            if (playerPlanetServer != null) {
-                final RemotePlanetData remotePlanetData = REMOTE_PLANET_MANAGER.getPlanetDataByPlanetId(playerPlanetServer, playerId);
-
-                if (!remotePlanetData.getMembers().isEmpty()) {
-                    notifySenderAboutNeedingToKickPlanetMembers(sender);
-                    return;
-                }
-            } else {
-                final PlanetData planetData = PLANET_DATA_MANAGER.get(playerId, false);
-
-                if (planetData != null && !planetData.getMembers().isEmpty()) {
-                    notifySenderAboutNeedingToKickPlanetMembers(sender);
-                    return;
-                }
-            }
+            final AtomicBoolean passOwnerChecks = new AtomicBoolean(true);
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_join_check_current_planet",
+                    sender,
+                    playerId,
+                    planetInstance -> {
+                        final var planetData = planetInstance.getPlanetData();
+                        if (!passOwnerPreInviteAcceptChecks(
+                                RemotePlanetData.of(planetData),
+                                sender
+                        ))
+                            passOwnerChecks.set(false);
+                    },
+                    (server, remotePlanetData) -> {
+                        if (!passOwnerPreInviteAcceptChecks(
+                                remotePlanetData,
+                                sender
+                        ))
+                            passOwnerChecks.set(false);
+                    },
+                    () -> {
+                        // player is not on any planet, we can continue
+                    }
+            );
+            if (!passOwnerChecks.get()) return;
 
             // we can modify only the player data here
             // for the planet data we need to make sure it's not loaded on a remote server first
@@ -124,6 +133,18 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                     }
             );
         }));
+    }
+
+    private boolean passOwnerPreInviteAcceptChecks(
+            @NotNull RemotePlanetData remotePlanetData,
+            @NotNull Player sender
+    ) {
+        if (!remotePlanetData.getMembers().isEmpty()) {
+            notifySenderAboutNeedingToKickPlanetMembers(sender);
+            return false;
+        }
+
+        return true;
     }
 
     private boolean passPreInviteAcceptChecks(
