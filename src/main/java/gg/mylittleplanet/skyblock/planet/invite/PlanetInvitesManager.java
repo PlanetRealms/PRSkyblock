@@ -153,7 +153,7 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      * @return List of PlanetInvite objects sent by the specified player
      */
     // FIXME should be called ASYNC!!
-    // FIXME this! this is never called. Should it be??? seems to work fine without this lol
+    // FIXME is never called. Should it be??? seems to work fine without this lol
     public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
         this.unLoadInvitesForSender(senderId);
         return this.loadInvitesByField("senderId", senderId);
