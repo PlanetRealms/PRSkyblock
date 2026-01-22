@@ -14,7 +14,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME need to add the actual logic to not allow the warp for banned visitors. And /tpa, /back etc..
+// FIXME this! need to add the actual logic to not allow the warp for banned visitors
 @MLPRemoteListener(RemotePlanetVisitorBanEvent.class)
 public class RemotePlanetVisitorBanListener implements PlanetEventSubscriber<RemotePlanetVisitorBanEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

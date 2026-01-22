@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankWithdrawCmdExecu
 import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagRemoveCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorBanCmdExecutor;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickAllCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorUnBanCmdExecutor;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -120,10 +121,16 @@ public class PlanetCommand extends UsageCommandTree {
                         .executesPlayer(new PlanetChatCmdExecutor())
                 )
                 .thenNestedWithUsage(
+                        // FIXME add visitor limit
                         new LiteralArgument("visitor"),
                         new LiteralArgument("kick"),
                         new PlanetVisitorArgument()
                                 .executesPlayer(new PlanetVisitorKickCmdExecutor())
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("visitor"),
+                        new LiteralArgument("kickall")
+                                .executesPlayer(new PlanetVisitorKickAllCmdExecutor())
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("visitor"),

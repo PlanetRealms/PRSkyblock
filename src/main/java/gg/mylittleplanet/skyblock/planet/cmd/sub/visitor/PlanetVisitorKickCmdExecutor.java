@@ -84,10 +84,11 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
         }));
     }
 
-    public static void notifyVisitorAboutKick(@NotNull UUID planetId, @NotNull Player visitor) {
+    public static void notifyVisitorAboutKick(@NotNull UUID planetId, @NotNull UUID senderId, @NotNull Player visitor) {
         visitor.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_VISITOR_KICK.get(),
-                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId))
+                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId)),
+                Placeholder.parsed("player", PLAYER_MANAGER.getPlayerNameByIdSafe(senderId))
         ));
         SOUNDS.get("planet-visitor-kick").play(visitor);
     }
@@ -110,6 +111,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
 
         notifyVisitorAboutKick(
                 planetId,
+                playerId,
                 visitor
         );
     }
