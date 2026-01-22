@@ -41,6 +41,7 @@ public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<Re
         }
         PlanetVisitorKickCmdExecutor.handleVisitorKick(
                 planetInstance,
+                playerId,
                 visitorPlayer
         );
     }

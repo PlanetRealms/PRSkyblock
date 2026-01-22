@@ -71,6 +71,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                         }
                         handleVisitorKick(
                                 planet,
+                                playerId,
                                 visitorPlayer
                         );
                     },
@@ -142,17 +143,16 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get("planet-visitor-kicked-notify-members"));
     }
 
-    public static void handleVisitorKick(@NotNull PlanetInstance planet, @NotNull Player visitor) {
+    public static void handleVisitorKick(@NotNull PlanetInstance planet, @NotNull UUID senderId, @NotNull Player visitor) {
         final PlanetData planetData = planet.getPlanetData();
         final UUID planetId = planetData.getPlanetId();
-        final UUID playerId = visitor.getUniqueId();
 
-        planet.kickVisitor(visitor);
         notifyEveryoneAboutVisitorKick(
                 planetId,
-                playerId,
+                senderId,
                 visitor,
                 planetData.getMembersUUIDs(true)
         );
+        planet.kickVisitor(visitor);
     }
 }
