@@ -107,6 +107,10 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_VISITOR_BANNED_NOTIFY = new ConfigProperty<>("planet-visitor-banned-notify");
     public static final ConfigProperty<String> PLANET_WARP_VISITOR_BANNED = new ConfigProperty<>("planet-warp-visitor-banned");
 
+    public static final ConfigProperty<String> PLANET_VISITOR_UNBANNED = new ConfigProperty<>("planet-visitor-unbanned");
+    public static final ConfigProperty<String> PLANET_VISITOR_UNBANNED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-unbanned-notify-members");
+    public static final ConfigProperty<String> PLANET_VISITOR_UNBANNED_NOTIFY = new ConfigProperty<>("planet-visitor-unbanned-notify");
+
     public static final ConfigProperty<String> PLANET_VISITOR_KICK = new ConfigProperty<>("planet-visitor-kick");
     public static final ConfigProperty<String> PLANET_VISITOR_KICKED = new ConfigProperty<>("planet-visitor-kicked");
     public static final ConfigProperty<String> PLANET_VISITOR_KICKED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-kicked-notify-members");

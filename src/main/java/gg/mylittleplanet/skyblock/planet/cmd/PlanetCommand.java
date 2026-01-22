@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagRemoveCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorBanCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorUnBanCmdExecutor;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
@@ -129,14 +130,12 @@ public class PlanetCommand extends UsageCommandTree {
                         new LiteralArgument("ban"),
                         new KnownPlayerNameArgument("player", true)
                                 .executesPlayer(new PlanetVisitorBanCmdExecutor())
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("visitor"),
+                        new LiteralArgument("unban"),
+                        new PlanetBannedVisitorArgument()
+                                .executesPlayer(new PlanetVisitorUnBanCmdExecutor())
                 );
-        // FIXME finish
-//                .thenNestedWithUsage(
-//                        new LiteralArgument("visitor"),
-//                        new LiteralArgument("unban"),
-//                        // FIXME custom arg
-//                        new KnownPlayerNameArgument("player", true)
-//                                .executesPlayer(new PlanetVisitorUnbanCmdExecutor())
-//                );
     }
 }

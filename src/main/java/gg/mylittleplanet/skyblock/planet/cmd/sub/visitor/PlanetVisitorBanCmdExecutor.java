@@ -194,14 +194,12 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_VISITOR_BANNED_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("player", senderName),
-                Placeholder.parsed("kicked_player", targetName)
+                Placeholder.parsed("banned_player", targetName)
         );
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get("planet-visitor-banned-notify-members"));
     }
 
     public static void handleVisitorBan(@NotNull PlanetInstance planet, @NotNull UUID senderId, @NotNull UUID visitorId) {
-        planet.banVisitor(visitorId);
-
         final UUID planetId = planet.getPlanetId();
         final String visitorName = PLAYER_MANAGER.getPlayerNameByIdSafe(visitorId);
 
@@ -210,6 +208,8 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 senderId,
                 visitorId
         );
+        planet.banVisitor(visitorId);
+
         final Player visitorPlayer = Bukkit.getPlayer(visitorId);
         if (visitorPlayer != null)
             planet.kickVisitor(visitorPlayer);
