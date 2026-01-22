@@ -279,7 +279,7 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
-    public void unbanVisitor(@NotNull UUID visitorId) {
+    public void unBanVisitor(@NotNull UUID visitorId) {
         this.bannedVisitors.remove(visitorId);
         this.postRemoteChange();
     }

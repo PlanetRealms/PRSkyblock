@@ -162,6 +162,8 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
     }
 
     public static void handleVisitorUnBan(@NotNull PlanetInstance planet, @NotNull UUID senderId, @NotNull UUID visitorId) {
+        planet.unBanVisitor(visitorId);
+
         final UUID planetId = planet.getPlanetId();
         final String visitorName = PLAYER_MANAGER.getPlayerNameByIdSafe(visitorId);
 
