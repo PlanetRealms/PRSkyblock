@@ -379,6 +379,9 @@ public final class MLPSkyblock extends JavaPlugin {
                 dataSavingManager,
                 gson
         );
+        // need to load sounds before initializing the cooldown manager
+        // so that's why it's here and not in loadData()
+        this.sounds.loadAction(true);
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.serverTypeManager = new ServerTypeManager();
         this.remoteServerManager = new RemoteServerManager();
@@ -528,7 +531,6 @@ public final class MLPSkyblock extends JavaPlugin {
     }
 
     private void loadData() {
-        this.sounds.loadAction(true);
         this.requirementTemplateManager.loadAction(true);
         this.planetWorldManager.loadTemplateWorldsAsync();
         this.auctionHouseManager.loadAction();
