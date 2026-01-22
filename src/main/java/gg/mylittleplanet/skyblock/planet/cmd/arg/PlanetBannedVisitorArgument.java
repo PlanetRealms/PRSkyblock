@@ -56,9 +56,9 @@ public class PlanetBannedVisitorArgument extends CustomArgument<UUID, String> {
             final Set<UUID> bannedVisitors = planetData.getBannedVisitors();
 
             if (!bannedVisitors.contains(bannedVisitorId)) {
-                INSTANCE.getSounds().get("planet-not-banned-visitor").play(bukkitPlayer);
+                INSTANCE.getSounds().get("planet-player-not-banned-visitor").play(bukkitPlayer);
                 throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_NOT_BANNED_VISITOR.get(),
+                        MLPMessages.PLANET_PLAYER_NOT_BANNED_VISITOR.get(),
                         Placeholder.parsed("player", bannedVisitorName)
                 ));
             }
