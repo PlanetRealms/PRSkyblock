@@ -4,21 +4,27 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorBanEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
+import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -26,7 +32,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.closeMemberSettingsGUI;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
-// FIXME finish because visitor will not get a msg he's banned right now I think
 public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -34,6 +39,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
+    private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -64,21 +70,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                                 planet.getPlanetData().getBannedVisitors()
                         )) return;
 
-                        // FIXME move this and the kick visitor to a method and call that here and in the listener. That way it's simpler
-                        //  and handles the issue that the kick is not called on remote
-                        planet.banVisitor(visitorId);
-
-                        final Player visitorPlayer = Bukkit.getPlayer(visitorId);
-                        if (visitorPlayer != null)
-                            planet.kickVisitor(visitorPlayer);
-
-                        notifySenderAndMembersAboutVisitorBan(
-                                planetId,
-                                sender,
-                                visitorId,
-                                visitorName,
-                                planet.getPlanetData().getMembersUUIDs(true)
-                        );
+                        handleVisitorBan(planet, playerId, visitorId);
                     },
                     (server, remotePlanetData) -> {
                         if (this.handleVisitorAlreadyBanned(
@@ -88,17 +80,8 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                                 remotePlanetData.getBannedVisitors()
                         )) return;
 
-                        // FIXME kick on remote. Somehow merge these logics well
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServer(new RemotePlanetVisitorBanEvent(planetId, playerId, visitorId), server);
-
-                        notifySenderAndMembersAboutVisitorBan(
-                                planetId,
-                                sender,
-                                visitorId,
-                                visitorName,
-                                remotePlanetData.getMembersUUIDs(true)
-                        );
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-ban", 3000)
             );
@@ -125,54 +108,61 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
 
     public static void notifyBannedVisitor(
             @NotNull UUID planetId,
-            @NotNull UUID targetId,
-            @NotNull String targetName
+            @NotNull UUID senderId,
+            @NotNull UUID visitorId
     ) {
-        // FIXME add msg and sound and probs rename it lol
-//        final Component msg = ColorUtils.color(
-//                MLPMessages.PLANET_YOU_WERE_BANNED_AS_VISITOR_NOTIFY_OFFLINE.get(),
-//                Placeholder.parsed("planet_id", planetId.toString())
-//        );
-//        final String sound = "planet-you-were-banned-as-visitor";
-//
-//        if (!PLAYER_MANAGER.isOnline(targetId)) {
-//            final String message = MiniMessage.miniMessage().serialize(msg);
-//            // FIXME remove if unbanned later on
-//            final DeferredMessage deferredMessage = new DeferredMessage(
-//                    new ObjectId(),
-//                    targetId,
-//                    message,
-//                    sound,
-//                    -1,
-//                    "planet_visitor_ban_notification",
-//                    Map.of(
-//                            "planet_id", planetId.toString(),
-//                            "visitor_id", targetId.toString()
-//                    )
-//            );
-//            DEFERRED_MESSAGES_MANAGER.addValue(targetId, deferredMessage);
-//            return;
-//        }
-//
-//        final Player targetPlayer = Bukkit.getPlayer(targetId);
-//        if (targetPlayer != null) {
-//            targetPlayer.sendMessage(msg);
-//            SOUNDS.get(sound).play(targetPlayer);
-//        }
+        final String planetOwnerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
+        final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(senderId);
+
+        final Component msg = ColorUtils.color(
+                MLPMessages.PLANET_VISITOR_BANNED_NOTIFY.get(),
+                Placeholder.parsed("planet_owner", planetOwnerName),
+                Placeholder.parsed("player", senderName)
+        );
+        final String sound = "planet-visitor-banned-notify";
+
+        if (!PLAYER_MANAGER.isOnline(visitorId)) {
+            final String message = MiniMessage.miniMessage().serialize(msg);
+            // FIXME remove if unbanned later on
+            final DeferredMessage deferredMessage = new DeferredMessage(
+                    new ObjectId(),
+                    visitorId,
+                    message,
+                    sound,
+                    -1,
+                    "planet_visitor_ban_notification",
+                    Map.of(
+                            "planet_id", planetId.toString(),
+                            "visitor_id", visitorId.toString()
+                    )
+            );
+            DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage);
+            return;
+        }
+
+
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(visitorId),
+                msg
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(
+                Set.of(visitorId),
+                SOUNDS.get(sound)
+        );
     }
 
     public static void notifySenderAndMembersAboutVisitorBan(
             @NotNull UUID planetId,
-            @NotNull Player sender,
+            @NotNull UUID senderId,
             @NotNull UUID targetId,
             @NotNull String targetName,
             @NotNull Set<UUID> members
     ) {
-        notifySenderAboutVisitorBan(sender, targetName);
+        notifySenderAboutVisitorBan(senderId, targetName);
 
         notifyMembersAboutVisitorBan(
                 members,
-                sender.getUniqueId(),
+                senderId,
                 targetName
         );
 
@@ -180,12 +170,18 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         closeMemberSettingsGUI(planetId, targetId);
     }
 
-    public static void notifySenderAboutVisitorBan(@NotNull Player sender, @NotNull String visitorName) {
-        sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_VISITOR_BANNED.get(),
-                Placeholder.parsed("player", visitorName)
-        ));
-        SOUNDS.get("planet-visitor-banned").play(sender);
+    public static void notifySenderAboutVisitorBan(@NotNull UUID senderId, @NotNull String visitorName) {
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(senderId),
+                ColorUtils.color(
+                        MLPMessages.PLANET_VISITOR_BANNED.get(),
+                        Placeholder.parsed("player", visitorName)
+                )
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(
+                Set.of(senderId),
+                SOUNDS.get("planet-visitor-banned")
+        );
     }
 
     private static void notifyMembersAboutVisitorBan(
@@ -201,5 +197,29 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("kicked_player", targetName)
         );
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get("planet-visitor-banned-notify-members"));
+    }
+
+    public static void handleVisitorBan(@NotNull PlanetInstance planet, @NotNull UUID senderId, @NotNull UUID visitorId) {
+        planet.banVisitor(visitorId);
+
+        final UUID planetId = planet.getPlanetId();
+        final String visitorName = PLAYER_MANAGER.getPlayerNameByIdSafe(visitorId);
+
+        notifyBannedVisitor(
+                planetId,
+                senderId,
+                visitorId
+        );
+        final Player visitorPlayer = Bukkit.getPlayer(visitorId);
+        if (visitorPlayer != null)
+            planet.kickVisitor(visitorPlayer);
+
+        notifySenderAndMembersAboutVisitorBan(
+                planetId,
+                senderId,
+                visitorId,
+                visitorName,
+                planet.getPlanetData().getMembersUUIDs(true)
+        );
     }
 }

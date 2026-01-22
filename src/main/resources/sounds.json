@@ -279,6 +279,11 @@
     "volume": 0.8,
     "pitch": 1.0
   },
+  "planet-visitor-banned-notify": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-warp-visitor-banned": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,

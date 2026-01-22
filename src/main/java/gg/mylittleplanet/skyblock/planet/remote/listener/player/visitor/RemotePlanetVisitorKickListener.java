@@ -4,15 +4,16 @@ import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorKickEvent;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetVisitorKickEvent.class)
@@ -28,8 +29,8 @@ public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<Re
         final Player visitorPlayer = Bukkit.getPlayer(visitorId);
         final PlanetInstance planetInstance = planetManager.get(planetId);
         if (visitorPlayer == null || planetInstance == null) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_VISITORS,
+            ErrorLog.unexpectedError(
+                    DebugSourceImpl.PLANET_EVENTS,
                     "Kicking visitor from local planet but visitor or planet is null: visitorId=%s, planetId=%s, kickerId=%s".formatted(
                             visitorId,
                             planetId,
@@ -38,6 +39,9 @@ public class RemotePlanetVisitorKickListener implements PlanetEventSubscriber<Re
             );
             return;
         }
-        planetInstance.kickVisitor(visitorPlayer);
+        PlanetVisitorKickCmdExecutor.handleVisitorKick(
+                planetInstance,
+                visitorPlayer
+        );
     }
 }

@@ -11,12 +11,10 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
-import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.CropType;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
@@ -43,7 +41,6 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -78,7 +75,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  */
 public class PlanetInstance {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
-    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
     @Getter
@@ -568,21 +564,25 @@ public class PlanetInstance {
         return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
     }
 
+    /**
+     * Kicks the visitor from the planet, teleporting them to the lobby server spawn.
+     *
+     * @param visitor The visitor to kick.
+     * @implNote This method does not notify anyone about the kick; that should be handled separately.
+     */
     public void kickVisitor(@NotNull Player visitor) {
-        visitor.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_VISITOR_KICK.get(),
-                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId))
-        ));
-        SOUNDS.get("planet-visitor-kick").play(visitor);
         TELEPORT_MANAGER.teleportToServerSpawn(visitor, ProtocolServerType.LOBBY);
     }
 
+    /**
+     * Bans the visitor from the planet.
+     *
+     * @param visitorId The UUID of the visitor to ban.
+     * @implNote This method does not notify anyone about the ban; that should be handled separately.
+     */
     public void banVisitor(@NotNull UUID visitorId) {
         final PlanetData planetData = this.getPlanetData();
         planetData.banVisitor(visitorId);
         planetData.postRemoteChange();
-        // FIXME add msg and to the visitor that they have been banned
-        //      also add a deferred msg if offline
-        //      and needs to work remotely as well
     }
 }

@@ -16,8 +16,8 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -118,7 +118,13 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         // make sure to save the changes to the DB so other servers can re-fetch the invites appropriately
         PLANET_INVITES_MANAGER.saveAction();
 
-        DEFERRED_MESSAGES_MANAGER.removePlanetInviteMessages(inviteRecipientId, planetId);
+        DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
+                inviteRecipientId,
+                "planet_invite",
+                Map.of(
+                        "planetId", planetId.toString()
+                )
+        );
 
         notifyEveryoneAboutDeInvite(
                 inviteSenderId,
@@ -156,7 +162,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     }
 
     // FIXME should also notify the invite recipient if they are online and if not offline it should remove the deferred messages.
-    //  I thought that was already done but doesn't seem like that
+    //  I thought that was already done but doesn't seem like that. Test for that first
     private static void notifyEveryoneAboutDeInvite(
             @NotNull UUID inviteSenderId,
             @NotNull UUID inviteRecipientId,
