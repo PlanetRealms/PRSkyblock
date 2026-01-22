@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -18,8 +17,8 @@ public class PlaytimeCommand extends UsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
-    public PlaytimeCommand(@NotNull String commandName) {
-        super(commandName);
+    public PlaytimeCommand() {
+        super("playtime");
 
         this.executesPlayer((sender, args) -> {
             final MLPPlayer player = playerManager.getFromCache(sender.getUniqueId());
