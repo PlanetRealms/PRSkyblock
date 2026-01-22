@@ -316,6 +316,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_CTP = new ConfigProperty<>("player-ctp");
     public static final ConfigProperty<String> PLAYER_CTP_OTHER = new ConfigProperty<>("player-ctp-other");
 
+    public static final ConfigProperty<String> PLAYER_PLAYTIME_CMD = new ConfigProperty<>("player-playtime-cmd");
+
     public static final ConfigProperty<String> MOMENTUM_STREAK_ENDED_MANUALLY = new ConfigProperty<>("momentum-streak-ended-manually");
     public static final ConfigProperty<String> NO_MOMENTUM_STREAK = new ConfigProperty<>("no-momentum-streak");
     public static final ConfigProperty<String> TRADE_SUMMARY_RECEIVED_ENTRY = new ConfigProperty<>("trade-summary-received-entry");

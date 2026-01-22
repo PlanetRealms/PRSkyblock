@@ -1343,5 +1343,15 @@
     "sound": "minecraft:entity.enderman.teleport",
     "volume": 0.9,
     "pitch": 1.4
+  },
+  "player-vault-locked": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "player-playtime-cmd": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

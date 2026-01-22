@@ -74,6 +74,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
+import gg.mylittleplanet.skyblock.player.playtime.PlayerPlaytimeTask;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.item.held.PlayerHeldItemCheckTask;
@@ -257,6 +258,7 @@ public final class MLPSkyblock extends JavaPlugin {
                 taskScheduler.schedule(Tasks.sync(this, ctx -> {
                     CommandAPI.unregister("gamemode");
 
+                    // FIXME some commands are not having cooldowns at all. Need to check which ones and add them
                     this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
 
                     this.commandForwardsManager.loadAction(true);
@@ -581,6 +583,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private void scheduleTasks() {
         TickBalancedTasks.scheduleAll();
         taskScheduler.schedule(new PlayerHeldItemCheckTask(this));
+        taskScheduler.schedule(new PlayerPlaytimeTask(this));
     }
 
     private void cancelTasks() {

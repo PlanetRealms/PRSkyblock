@@ -86,6 +86,13 @@ public class MLPPlayer {
     // is saved on player quit
     @Setter
     private long lastSeenTimestamp;
+    /*
+     if we ever need to display the playtime for anyone else than the player themselves we will need to
+     postRemote changes when this value is changed, which will also mean changing the task so it's not
+     ran every second for every player online
+    */
+    @Setter
+    private long totalPlayTimeMillis;
     private @NotNull Set<@NotNull PlayerHome> homes = Sets.newConcurrentHashSet();
     private @NotNull ConcurrentHashMap<@NotNull Integer, @NotNull PlayerVault> vaults = new ConcurrentHashMap<>();
     @Getter(value = AccessLevel.NONE)

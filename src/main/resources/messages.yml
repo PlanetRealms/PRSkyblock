@@ -217,6 +217,8 @@ player-command-only: "<red>This command can only be used by players!"
 
 player-vault-locked: "<red>This vault number is locked! Purchase a rank to unlock more vaults."
 
+player-playtime-cmd: "<green>Your total playtime is <playtime>."
+
 player-lost-items-expired: "<red>This lost item has already expired!"
 player-lost-items-deleted: "<green>This lost item has been successfully deleted from your lost items."
 player-lost-items-take-inv-full: "<red>Your inventory is full! Please make sure to have an empty slot before taking items from your lost items."
