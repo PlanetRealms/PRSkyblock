@@ -5,14 +5,14 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.visitor.RemotePlanetVisitorKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
 public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
@@ -81,7 +81,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                     },
                     (server, remotePlanetData) -> {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.post(new RemotePlanetVisitorKickEvent(planetId, playerId, visitorId, server));
+                        remoteEventBus.postToServer(new RemotePlanetVisitorKickEvent(planetId, playerId, visitorId), server);
 
                         notifySenderAndMembersAboutVisitorKick(
                                 planetId,
@@ -124,7 +124,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-visitor-kicked").play(sender);
     }
 
-    public static void notifyMembersAboutVisitorKick(
+    private static void notifyMembersAboutVisitorKick(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull String targetName
@@ -136,6 +136,6 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("player", senderName),
                 Placeholder.parsed("kicked_player", targetName)
         );
-        notifyMembers(members, callerId, msg, SOUNDS.get("planet-visitor-kicked-notify-members"));
+        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get("planet-visitor-kicked-notify-members"));
     }
 }

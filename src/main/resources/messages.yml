@@ -101,7 +101,7 @@ planet-visitor-kicked-notify-members: "<green>Planet visitor <kicked_player> has
 planet-kick-owner: "<red>You cannot kick the owner of the planet!"
 planet-kick-success: "<green>You have successfully kicked <player> from your planet! They can no longer access your planet."
 planet-kick-yourself: "<red>You cannot kick yourself! If you want to leave the planet, use the /planet leave command instead."
-planet-kick-notify-members: "<green><player> has been kicked from the planet by <kicked_player>! They can no longer access the planet."
+planet-kick-notify-members: "<green><kicked_player> has been kicked from the planet by <player>! They can no longer access the planet."
 planet-kick-success-member: "<green>You have been kicked from <planet_owner>'s planet! You can no longer access their planet."
 planet-player-network-join: "<green><player> has joined the skyblock!"
 planet-player-network-quit: "<green><player> has left the skyblock!"

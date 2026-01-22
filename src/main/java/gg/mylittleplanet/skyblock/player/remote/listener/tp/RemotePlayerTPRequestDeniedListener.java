@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.player.remote.listener.tp;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTPRequestDeniedEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -16,11 +16,11 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlayerTPRequestDeniedEvent.class)
-public class RemotePlayerTPRequestDeniedListener implements EventSubscriber<RemotePlayerTPRequestDeniedEvent> {
+public class RemotePlayerTPRequestDeniedListener implements SkyblockRemoteEventSubscriber<RemotePlayerTPRequestDeniedEvent> {
     private final PlayerTPRequestManager tpRequestManager = INSTANCE.getPlayerTPRequestManager();
 
     @Override
-    public void onEvent(@NotNull RemotePlayerTPRequestDeniedEvent event) {
+    public void onEventInternal(@NotNull RemotePlayerTPRequestDeniedEvent event) {
         final TPRequest request = event.getRequest();
         final UUID requestSenderId = request.senderId();
 

@@ -4,16 +4,15 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -73,13 +72,22 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
             if (!(info.sender() instanceof Player player))
                 return CompletableFuture.completedFuture(Collections.emptyList());
 
-            return CompletableFuture.supplyAsync(() ->
-                    INSTANCE.getPlanetInvitesManager().getInvitesForSender(player.getUniqueId()).stream()
-                            .map(invite ->
-                                    INSTANCE.getPlayerManager().getPlayerNameById(invite.getRecipientId())
-                            )
-                            .filter(Objects::nonNull)
-                            .toList());
+            return CompletableFuture.<Collection<String>>supplyAsync(() ->
+                            INSTANCE.getPlanetInvitesManager().getInvitesForSender(player.getUniqueId()).stream()
+                                    .map(invite ->
+                                            INSTANCE.getPlayerManager().getPlayerNameById(invite.getRecipientId())
+                                    )
+                                    .filter(Objects::nonNull)
+                                    .toList()
+                    )
+                    .exceptionally(ex -> {
+                        ErrorLog.unexpectedError(
+                                DebugSourceImpl.COMMAND_ARGUMENTS,
+                                "Failed to replace suggestions for a command",
+                                ex
+                        );
+                        return List.of();
+                    });
         }));
     }
 }

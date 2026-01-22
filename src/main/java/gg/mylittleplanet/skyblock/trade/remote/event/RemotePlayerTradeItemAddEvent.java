@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.trade.remote.event;
 
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;

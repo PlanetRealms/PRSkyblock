@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.upgrade;
 
-import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.RemotePlanetActionContext;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -8,7 +7,6 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.bank.PlanetBankLimitUpgrad
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.crops.PlanetCropsGrowthUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.fishing.PlanetFishingTimeUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.generator.PlanetGeneratorCooldownUpgrade;
-import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelRequirement;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
@@ -16,37 +14,15 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawner
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import lombok.experimental.UtilityClass;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
 
 @UtilityClass
 public class PlanetUpgradesActions {
-
-    public static void notifyMembersAboutPlanetLevelThreshold(
-            @NotNull Set<@NotNull UUID> members,
-            @NotNull PlanetLevelRequirement requirement,
-            float threshold
-    ) {
-        final Component msg = ColorUtils.color(
-                requirement.thresholdMessage(),
-                Placeholder.parsed("threshold", (int)threshold + "")
-        );
-        final String sound = "planet-level-threshold-reached";
-
-        notifyMembers(
-                members,
-                null,
-                msg,
-                INSTANCE.getSounds().get(sound)
-        );
-    }
 
     public static void runInitiatorActionsAfterUpgrade(@NotNull MLPPlayer player,
                                                        @NotNull RemotePlanetData planetData,

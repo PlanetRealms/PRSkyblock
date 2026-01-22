@@ -5,8 +5,10 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -39,13 +41,21 @@ public class OnlinePlayerNameArgument extends CustomArgument<String, String> {
         });
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollectionAsync(info ->
-                CompletableFuture.supplyAsync(() ->
-                        INSTANCE.getPlayerManager().getOnlinePlayers(includeLocal).values().stream()
-                                .map(BiMap::values)
-                                .flatMap(Set::stream)
-                                .map(RemotePlayerData::getPlayerName)
-                                .toList()
-                )
+                CompletableFuture.<Collection<String>>supplyAsync(() ->
+                                INSTANCE.getPlayerManager().getOnlinePlayers(includeLocal).values().stream()
+                                        .map(BiMap::values)
+                                        .flatMap(Set::stream)
+                                        .map(RemotePlayerData::getPlayerName)
+                                        .toList()
+                        )
+                        .exceptionally(ex -> {
+                            ErrorLog.unexpectedError(
+                                    DebugSourceImpl.COMMAND_ARGUMENTS,
+                                    "Failed to replace suggestions for a command",
+                                    ex
+                            );
+                            return List.of();
+                        })
         ));
     }
 }

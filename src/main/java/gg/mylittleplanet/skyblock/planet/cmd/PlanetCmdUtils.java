@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.protocol.sound.MLPSound;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberRemoveEvent;
@@ -12,6 +11,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
@@ -22,10 +22,7 @@ import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -38,7 +35,39 @@ public class PlanetCmdUtils {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
 
-    public static void notifyMembers(
+    /**
+     * Notifies all members online across the proxy with a message and optional sound, excluding the caller if provided.
+     *
+     * @param members  Set of member UUIDs to notify.
+     * @param callerId UUID of the caller to exclude from notification (can be null).
+     * @param msg      Message to send to the members.
+     * @param sound    Optional sound to play for the members (can be null).
+     */
+    public static void notifyAllOnlineMembers(
+            @NotNull Collection<UUID> members,
+            @Nullable UUID callerId,
+            @NotNull Component msg,
+            @Nullable MLPSound sound
+    ) {
+        final Set<UUID> membersIds = members.stream()
+                .filter(memberId -> !memberId.equals(callerId))
+                .filter(PLAYER_MANAGER::isOnline)
+                .collect(Collectors.toUnmodifiableSet());
+
+        PLAYER_MANAGER.sendMessageToProxyPlayers(membersIds, msg);
+        if (sound != null)
+            PLAYER_MANAGER.sendSoundToProxyPlayers(membersIds, sound);
+    }
+
+    /**
+     * Notifies all members online on this server with a message and optional sound, excluding the caller if provided.
+     *
+     * @param members  Set of member UUIDs to notify.
+     * @param callerId UUID of the caller to exclude from notification (can be null).
+     * @param msg      Message to send to the members.
+     * @param sound    Optional sound to play for the members (can be null).
+     */
+    public static void notifyLocalMembers(
             @NotNull Set<UUID> members,
             @Nullable UUID callerId,
             @NotNull Component msg,

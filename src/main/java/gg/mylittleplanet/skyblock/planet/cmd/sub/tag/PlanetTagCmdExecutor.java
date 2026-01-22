@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
@@ -16,9 +15,10 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPla
 import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
 import gg.mylittleplanet.skyblock.planet.tag.PlanetTagConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.callback.AbstractCallback.Parser;
 import gg.mylittleplanet.toolkit.callback.ChatCallback;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
 public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -138,7 +138,12 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                                                 if (!this.shouldStealOldPlanetTag(remotePlanetData1.getLastMemberActivityTimestamp()))
                                                     return;
                                                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                                remoteEventBus.post(new RemotePlanetPlayerStealPlanetTagEvent(tagPlanetId, playerId, server, planetId));
+                                                remoteEventBus.postToServer(new RemotePlanetPlayerStealPlanetTagEvent(tagPlanetId, playerId, planetId), server);
+                                                notifyMembersAboutTagSteal(
+                                                        tagPlanetId,
+                                                        remotePlanetData1.getMembersUUIDs(true),
+                                                        planetId
+                                                );
 
                                                 stoleTag.set(true);
                                             },
@@ -192,7 +197,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                 },
                 (server, remotePlanetData) -> {
                     final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                    remoteEventBus.post(new RemotePlanetPlayerSetPlanetTagEvent(planetId, sender.getUniqueId(), tag, server));
+                    remoteEventBus.postToServer(new RemotePlanetPlayerSetPlanetTagEvent(planetId, sender.getUniqueId(), tag), server);
 
                     notifyEveryoneAboutTagSet(sender, planetId, remotePlanetData.getMembersUUIDs(true), tag);
                 },
@@ -219,7 +224,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifyMembersAboutTagSet(
+    private static void notifyMembersAboutTagSet(
             @NotNull UUID senderId,
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
@@ -232,7 +237,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
 
         final String soundName = "planet-tag-success-notify-members";
-        notifyMembers(
+        notifyAllOnlineMembers(
                 members,
                 senderId,
                 message,
@@ -251,7 +256,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifyMembersAboutTagSteal(
+    private static void notifyMembersAboutTagSteal(
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull UUID otherPlanetId
@@ -262,7 +267,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         );
 
         final String soundName = "planet-tag-stolen-notify-members";
-        notifyMembers(
+        notifyAllOnlineMembers(
                 members,
                 null,
                 message,

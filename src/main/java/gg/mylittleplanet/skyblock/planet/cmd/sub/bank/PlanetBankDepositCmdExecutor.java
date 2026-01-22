@@ -13,9 +13,10 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
@@ -30,15 +31,13 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
 
 public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
-    private static final String SERVER_ID = INSTANCE.getServerId();
     private static final NumberFormat NUMBER_FORMAT = INSTANCE.getCompactNumberFormat();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
@@ -86,12 +85,8 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                         );
                     },
                     (server, remotePlanetData) -> {
-                        REMOTE_PLANET_MANAGER.depositRemotePlanetBank(
-                                sender,
-                                server,
-                                planetId,
-                                amount
-                        );
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(new RemotePlanetPlayerBankDepositEvent(planetId, sender.getUniqueId(), amount), server);
 
                         final EconomyContext context = new EconomyContext(EconomyAction.BANK_DEPOSIT);
                         MLPEconomyType.MONEY.withdraw(playerId, context, amount);
@@ -107,7 +102,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
 
                         notifySenderAboutPlanetBankDeposit(
                                 sender,
-                                remotePlanetData.getBankBalance() + amount,
+                                newBankBalance,
                                 amount
                         );
                     },
@@ -139,7 +134,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-bank-deposit-not-enough").play(sender);
     }
 
-    public static void notifyMembersAboutPlanetBankDeposit(
+    private static void notifyMembersAboutPlanetBankDeposit(
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull UUID playerId,
@@ -156,7 +151,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-bank-deposit-notify-members";
 
-        notifyMembers(
+        notifyAllOnlineMembers(
                 members,
                 playerId,
                 msg,
@@ -202,12 +197,6 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
         }
 
         final UUID planetId = planetData.getPlanetId();
-        REMOTE_PLANET_MANAGER.depositRemotePlanetBank(
-                sender,
-                SERVER_ID,
-                planetId,
-                amount
-        );
 
         notifyMembersAboutPlanetBankDeposit(
                 planetId,

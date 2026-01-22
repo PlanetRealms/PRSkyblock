@@ -26,7 +26,12 @@ public class RemoteServerManager extends DataMapManager<String, ProtocolServerDa
         return this.getValues()
                 .stream()
                 .filter(serverData -> serverData.serverType().isHostMode())
-                .min(Comparator.comparingInt(serverData -> onlinePlayers.get(serverData.serverId()).size()));
+                .min(Comparator.comparingInt(serverData -> {
+                    final BiMap<UUID, RemotePlayerData> serverPlayers = onlinePlayers.get(serverData.serverId());
+                    if (serverPlayers == null) return 0;
+
+                    return serverPlayers.size();
+                }));
     }
 
     public boolean isServerTypeAvailable(@NotNull ProtocolServerType serverType) {

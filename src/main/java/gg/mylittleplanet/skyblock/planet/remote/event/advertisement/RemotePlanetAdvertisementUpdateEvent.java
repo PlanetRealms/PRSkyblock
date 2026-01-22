@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote.event.advertisement;
 
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
 import gg.mylittleplanet.skyblock.planet.advertisement.PlanetAdvertisementEntry;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;

@@ -9,16 +9,12 @@ import java.util.UUID;
 
 @Getter
 public class RemotePlanetPlayerUpgradeEvent extends RemotePlanetPlayerEvent {
-    // The server the planet is currently loaded on
-    private final @NotNull String remoteServer;
     private final @NotNull PlanetUpgrade planetUpgrade;
 
     public RemotePlanetPlayerUpgradeEvent(@NotNull UUID planetId,
                                           @NotNull UUID playerId,
-                                          @NotNull String remoteServer,
                                           @NotNull PlanetUpgrade planetUpgrade) {
         super(planetId, playerId);
-        this.remoteServer = remoteServer;
         this.planetUpgrade = planetUpgrade;
     }
 }

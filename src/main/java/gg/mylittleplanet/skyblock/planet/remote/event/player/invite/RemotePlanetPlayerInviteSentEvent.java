@@ -15,15 +15,20 @@ import java.util.UUID;
 @Getter
 public class RemotePlanetPlayerInviteSentEvent extends RemotePlanetPlayerEvent {
     private final @NotNull PlanetInvite invite;
-    // The server the planet is currently loaded on
-    private final @NotNull String remoteServer;
+    private final @NotNull HandlingType handlingType;
 
     public RemotePlanetPlayerInviteSentEvent(@NotNull UUID planetId,
                                              @NotNull UUID playerId,
                                              @NotNull PlanetInvite invite,
-                                             @NotNull String remoteServer) {
+                                             @NotNull HandlingType handlingType) {
         super(planetId, playerId);
         this.invite = invite;
-        this.remoteServer = remoteServer;
+        this.handlingType = handlingType;
+    }
+
+    public enum HandlingType {
+        LOAD_INVITES_FOR_RECIPIENT,
+        SEND_INVITE
+
     }
 }

@@ -4,7 +4,6 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
@@ -13,11 +12,10 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.pvp.PlanetPVPMode;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.task.Task;
@@ -38,7 +36,6 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
-    private static final String SERVER_ID = INSTANCE.getServerId();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
 
@@ -71,16 +68,6 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
         }));
     }
 
-    private static void handleRemoteWarp(@NotNull MLPPlayer mlpPlayer, @NotNull String targetServer, @NotNull RemotePlanetData remotePlanetData) {
-        final Player sender = mlpPlayer.getOnlinePlayer();
-
-        REMOTE_PLANET_MANAGER.warpToRemotePlanet(mlpPlayer, targetServer, remotePlanetData.getPlanetId());
-        notifyMembersAboutWarpUse(
-                remotePlanetData.getMembersUUIDs(true),
-                sender.getUniqueId()
-        );
-    }
-
     public static void warpToPlanet(
             @NotNull MLPPlayer mlpPlayer,
             @NotNull UUID planetId,
@@ -101,16 +88,8 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                     runWarpWithCountdown(
                             sender,
                             ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> {
-                                if (handlePlayerWarp(sender, planet, targetName)) {
-                                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                    remoteEventBus.post(new RemotePlanetPlayerWarpEvent(
-                                            planetId,
-                                            sender.getUniqueId(),
-                                            SERVER_ID
-                                    ));
-                                }
-                            });
+                            () -> handlePlayerWarp(sender, planet, targetName)
+                    );
                 },
                 (server, remotePlanetData) -> {
                     if (TELEPORT_MANAGER.handleFailedPlanetWarpChecks(
@@ -121,7 +100,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                     runWarpWithCountdown(
                             sender,
                             ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> handleRemoteWarp(mlpPlayer, server, remotePlanetData)
+                            () -> REMOTE_PLANET_MANAGER.warpToRemotePlanet(mlpPlayer, server, remotePlanetData.getPlanetId())
                     );
                 },
                 () -> {
@@ -169,12 +148,12 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
         ));
     }
 
-    public static void notifyMembersAboutWarpUse(
+    private static void notifyMembersAboutWarpUse(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
-        PlanetCmdUtils.notifyMembers(
+        PlanetCmdUtils.notifyAllOnlineMembers(
                 members,
                 callerId,
                 ColorUtils.color(

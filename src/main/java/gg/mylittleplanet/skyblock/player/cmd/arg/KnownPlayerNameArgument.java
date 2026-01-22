@@ -5,12 +5,15 @@ import gg.mylittleplanet.commandapi.arguments.ArgumentSuggestions;
 import gg.mylittleplanet.commandapi.arguments.CustomArgument;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -46,15 +49,23 @@ public class KnownPlayerNameArgument extends CustomArgument<String, String> {
 
         this.replaceSuggestions(ArgumentSuggestions.stringCollectionAsync(info ->
                 CompletableFuture.supplyAsync(() -> {
-                    if (suggestOnlyOnline)
-                        return INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
-                                .map(BiMap::values)
-                                .flatMap(Set::stream)
-                                .map(RemotePlayerData::getPlayerName)
-                                .toList();
+                            if (suggestOnlyOnline)
+                                return INSTANCE.getPlayerManager().getOnlinePlayers(true).values().stream()
+                                        .map(BiMap::values)
+                                        .flatMap(Set::stream)
+                                        .map(RemotePlayerData::getPlayerName)
+                                        .toList();
 
-                    return INSTANCE.getPlayerManager().getAllDatabasePlayers().values();
-                })
+                            return INSTANCE.getPlayerManager().getAllDatabasePlayers().values();
+                        })
+                        .exceptionally(ex -> {
+                            ErrorLog.unexpectedError(
+                                    DebugSourceImpl.COMMAND_ARGUMENTS,
+                                    "Failed to replace suggestions for a command",
+                                    ex
+                            );
+                            return List.of();
+                        })
         ));
     }
 }

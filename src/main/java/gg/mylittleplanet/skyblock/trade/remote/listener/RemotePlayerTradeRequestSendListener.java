@@ -1,16 +1,16 @@
 package gg.mylittleplanet.skyblock.trade.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.skyblock.trade.remote.event.RemotePlayerTradeRequestSendEvent;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(RemotePlayerTradeRequestSendEvent.class)
-public class RemotePlayerTradeRequestSendListener implements EventSubscriber<RemotePlayerTradeRequestSendEvent> {
+public class RemotePlayerTradeRequestSendListener implements SkyblockRemoteEventSubscriber<RemotePlayerTradeRequestSendEvent> {
 
     @Override
-    public void onEvent(@NotNull RemotePlayerTradeRequestSendEvent event) throws Throwable {
+    public void onEventInternal(@NotNull RemotePlayerTradeRequestSendEvent event) {
         MLPSkyblock.INSTANCE.getTradeRequestManager().addRequest(event.getTargetPlayerId(), event.getSourceInfo());
     }
 }

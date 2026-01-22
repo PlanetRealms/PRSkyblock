@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.season.remote.event;
 
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.RequiredArgsConstructor;
 
 /**

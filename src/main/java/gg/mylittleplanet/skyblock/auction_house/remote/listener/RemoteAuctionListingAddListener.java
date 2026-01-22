@@ -1,16 +1,16 @@
 package gg.mylittleplanet.skyblock.auction_house.remote.listener;
 
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingAddEvent;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 @MLPRemoteListener(RemoteAuctionListingAddEvent.class)
-public class RemoteAuctionListingAddListener implements EventSubscriber<RemoteAuctionListingAddEvent> {
+public class RemoteAuctionListingAddListener implements SkyblockRemoteEventSubscriber<RemoteAuctionListingAddEvent> {
 
     @Override
-    public void onEvent(@NotNull RemoteAuctionListingAddEvent event) throws Throwable {
+    public void onEventInternal(@NotNull RemoteAuctionListingAddEvent event) {
         MLPSkyblock.INSTANCE.getAuctionHouseManager().addToCache(event.getItem());
     }
 }

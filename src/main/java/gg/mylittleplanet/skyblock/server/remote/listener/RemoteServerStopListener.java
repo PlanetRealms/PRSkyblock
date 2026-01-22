@@ -1,11 +1,11 @@
 package gg.mylittleplanet.skyblock.server.remote.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
+import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -16,13 +16,13 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemoteServerStopEvent.class)
-public class RemoteServerStopListener implements EventSubscriber<RemoteServerStopEvent> {
+public class RemoteServerStopListener implements SkyblockRemoteEventSubscriber<RemoteServerStopEvent> {
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
     private final RemoteServerManager remoteServerManager = INSTANCE.getRemoteServerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
 
     @Override
-    public void onEvent(@NotNull RemoteServerStopEvent event)  {
+    public void onEventInternal(@NotNull RemoteServerStopEvent event)  {
         this.handleTradeCancel(event);
 
         final String instance = event.getOriginServerId();

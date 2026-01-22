@@ -2,27 +2,24 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.protocol.location.LocationData;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankDepositEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.bank.RemotePlanetPlayerBankWithdrawEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteAcceptEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent.HandlingType;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,13 +30,20 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME remove unnecessary simple event sending methods here which have only one usage or same usages in one class (Wega)
+
 /**
  * Holds an in-memory cache of other servers and the planets they are currently managing (have loaded).
  * This is useful when we want to check if a planet is already loaded on another server
  */
-@RequiredArgsConstructor
 public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanetData>> {
     private final @NotNull PluginMessagingChannel messenger;
+    private final @NotNull PlanetDataManager planetDataManager;
+
+    public RemotePlanetManager(@NotNull MLPSkyblock plugin) {
+        this.messenger = plugin.getPluginMessagingChannel();
+        this.planetDataManager = plugin.getPlanetDataManager();
+    }
 
     /**
      * Adds a planet to the set of planets associated with the given key.
@@ -123,7 +127,6 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                 .findFirst()
                 .orElse(null);
 
-        final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
         if (remotePlanetData == null && planetDataManager.has(value))
             return RemotePlanetData.of(planetDataManager.getFromCache(value));
 
@@ -173,55 +176,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         messenger.sendToServer(player, remoteServer);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId(), remoteServer));
-    }
-
-    /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player leaving the planet.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player leaving.
-     */
-    public void leaveRemovePlanet(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerLeaveEvent(planetId, player.getUniqueId(), remoteServer));
-    }
-
-    /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player accepting the invite.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player accepting the invite.
-     */
-    public void acceptRemotePlanetInvite(@NotNull PlanetInvite invite, @NotNull String remoteServer) {
-        final UUID planetId = invite.getPlanetId();
-
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerInviteAcceptEvent(planetId, invite.getRecipientId(), remoteServer, invite));
-    }
-
-    /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player declining the invite.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player declining the invite.
-     */
-    public void inviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerInviteSentEvent(
-                planetId,
-                player.getUniqueId(),
-                invite,
-                remoteServer
-        ));
-    }
-
-    /**
-     * Sends an event to all remote servers while specifying the remote server to which should handle the player removing the invite.
-     * Other servers will still listen to this event, but they will only notify the planet members online on that server about the player removing the invite.
-     */
-    public void deInviteRemotePlanetPlayer(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull PlanetInvite invite) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
-                planetId,
-                player.getUniqueId(),
-                invite,
-                remoteServer
-        ));
+        remoteEventBus.postToServer(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId()), remoteServer);
     }
 
     /**
@@ -230,22 +185,43 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
      */
     public void kickRemotePlanetMember(@NotNull UUID senderId, @NotNull String remoteServer, @NotNull UUID planetId, @NotNull UUID targetPlayerId) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, remoteServer));
+
+        remoteEventBus.postToServer(
+                new RemotePlanetMemberKickEvent(planetId, senderId, targetPlayerId, HandlingType.PLANET),
+                remoteServer
+        );
+    }
+
+    public void removeRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+
+        remoteEventBus.postToServer(
+                new RemotePlanetPlayerInviteRemoveEvent(
+                        planetId,
+                        playerId,
+                        invite,
+                        RemotePlanetPlayerInviteRemoveEvent.HandlingType.REMOVE_INVITE
+                ),
+                remoteServer
+        );
+    }
+
+    public void sendRemotePlanetInvite(@NotNull UUID planetId, @NotNull UUID playerId, @NotNull PlanetInvite invite, @NotNull String remoteServer) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postToServer(
+                new RemotePlanetPlayerInviteSentEvent(
+                        planetId,
+                        playerId,
+                        invite,
+                        RemotePlanetPlayerInviteSentEvent.HandlingType.SEND_INVITE
+                ),
+                remoteServer
+        );
     }
 
     public void setRemotePlanetBank(@NotNull String remoteServer, @NotNull UUID planetId, long amount) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         remoteEventBus.postToServer(new RemotePlanetBankSetBalanceEvent(planetId, amount), remoteServer);
-    }
-
-    public void withdrawRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerBankWithdrawEvent(planetId, player.getUniqueId(), amount, remoteServer));
-    }
-
-    public void depositRemotePlanetBank(@NotNull Player player, @NotNull String remoteServer, @NotNull UUID planetId, long amount) {
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetPlayerBankDepositEvent(planetId, player.getUniqueId(), amount, remoteServer));
     }
 
     public void purgeRemotePlanet(@NotNull UUID planetId, @NotNull String remoteServer) {

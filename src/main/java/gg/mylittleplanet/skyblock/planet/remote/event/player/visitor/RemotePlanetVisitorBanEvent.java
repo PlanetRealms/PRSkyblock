@@ -12,16 +12,12 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetVisitorBanEvent extends RemotePlanetPlayerEvent {
-    // The server the planet is currently loaded on
-    private final @NotNull String remoteServer;
     private final @NotNull UUID bannedVisitorId;
 
     public RemotePlanetVisitorBanEvent(@NotNull UUID planetId,
                                        @NotNull UUID playerId,
-                                       @NotNull UUID bannedVisitorId,
-                                       @NotNull String remoteServer) {
+                                       @NotNull UUID bannedVisitorId) {
         super(planetId, playerId);
         this.bannedVisitorId = bannedVisitorId;
-        this.remoteServer = remoteServer;
     }
 }

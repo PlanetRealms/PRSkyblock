@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.booster.remote.event;
 
 import gg.mylittleplanet.skyblock.booster.remote.RemoteBoosterTarget;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;

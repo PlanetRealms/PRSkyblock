@@ -6,7 +6,6 @@ import gg.mylittleplanet.commons.utils.NumberUtils;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -14,9 +13,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerSetHomeEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -29,8 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyMembers;
+import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
 
 public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
@@ -87,20 +84,9 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
         SOUNDS.get("planet-home-set").play(sender);
 
         notifyMembersAboutHomeSet(planetData.getMembersUUIDs(true), playerId, planetHome, true);
-
-        // Notify members on remote servers about the warp set
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-
-        // this will notify the remote servers about the home set so they can
-        // notify the planet members on that server about it
-        remoteEventBus.post(new RemotePlanetPlayerSetHomeEvent(
-                planetId,
-                playerId,
-                planetHome
-        ));
     }
 
-    public static void notifyMembersAboutHomeSet(
+    private static void notifyMembersAboutHomeSet(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
             @NotNull LocationData planetHome,
@@ -119,7 +105,7 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-home-set-notify-members";
 
-        notifyMembers(members, callerId, msg, SOUNDS.get(sound));
+        notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
         if (deferredMessages)
             addDeferredMessageToOfflineMembers(

@@ -89,7 +89,7 @@ public class RemotePlanetPlayerChangedMemberSettingListener implements PlanetEve
                 .filter(id -> !id.equals(memberId))
                 .collect(Collectors.toSet());
 
-        PlanetCmdUtils.notifyMembers(
+        PlanetCmdUtils.notifyLocalMembers(
                 filtered,
                 playerId,
                 ColorUtils.color(

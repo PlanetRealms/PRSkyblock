@@ -51,8 +51,6 @@ import gg.mylittleplanet.skyblock.leaderboard.hologram.LeaderboardHologramManage
 import gg.mylittleplanet.skyblock.loot.custom.CustomLootActionManager;
 import gg.mylittleplanet.skyblock.loot.table.LootTableManager;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfigManager;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEvent;
-import gg.mylittleplanet.skyblock.message_queue.RemoteEventBus;
 import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorTypeManager;
 import gg.mylittleplanet.skyblock.papi.MLPPlaceholderHook;
@@ -76,7 +74,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
-import gg.mylittleplanet.skyblock.player.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.item.held.PlayerHeldItemCheckTask;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBagManager;
@@ -104,6 +102,8 @@ import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.mongo.codec.ItemStackCodec;
@@ -382,7 +382,12 @@ public final class MLPSkyblock extends JavaPlugin {
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
         this.serverTypeManager = new ServerTypeManager();
         this.remoteServerManager = new RemoteServerManager();
-        this.playerActionCooldownManager = new PlayerActionCooldownManager();
+        this.playerActionCooldownManager = new PlayerActionCooldownManager(
+                this,
+                taskScheduler,
+                MLPMessages.ACTION_RATE_LIMIT.get(),
+                sounds.get("action-rate-limit")
+        );
         this.customActionManager = new CustomActionManager();
         this.planetConfigManager = new PlanetConfigManager(this, dataSavingManager, gson);
         this.planetWorldManager = new PlanetWorldManager(this);
@@ -393,7 +398,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
         this.planetManager = new PlanetManager(this);
-        this.remotePlanetManager = new RemotePlanetManager(pluginMessagingChannel);
+        this.remotePlanetManager = new RemotePlanetManager(this);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
         this.auctionHouseManager = new AuctionHouseManager(mongoDatastore);
         this.commandForwardsManager = new CommandForwardsManager(this, dataSavingManager, gson);
@@ -457,6 +462,8 @@ public final class MLPSkyblock extends JavaPlugin {
 
             this.remoteEventBus = new RemoteEventBus(
                     this,
+                    taskScheduler,
+                    DEBUG_LOGGER,
                     RabbitMQ.EVENTS_EXCHANGE.get(),
                     gson,
                     rabbitManager.getChannel(),

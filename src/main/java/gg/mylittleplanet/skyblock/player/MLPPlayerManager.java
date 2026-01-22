@@ -9,11 +9,15 @@ import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlaySoundEvent;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerSendMessageEvent;
+import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -401,10 +405,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                             (v1, v2) -> v2,  // In case of duplicate keys (shouldn't happen here)
                             HashMap::new
                     ));
-        }
-
-        // If includeLocal is true, add the local server's online players
-        if (includeLocal) {
+        } else {
             final BiMap<UUID, RemotePlayerData> localPlayers = HashBiMap.create();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 final MLPPlayer mlpPlayer = this.getFromCache(player.getUniqueId());
@@ -493,5 +494,59 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
 
     public @NotNull List<MLPPlayer> getPlayerLeaderboard() {
         return this.getProjectionPlayers("currencies", "customLeaderboardValues", "playerName");
+    }
+
+    /**
+     * Plays a sound to a set of players, handling both local and remote players.
+     *
+     * @param playersIds Set of player UUIDs to play the sound to.
+     * @param sound      The MLPSound to be played.
+     * @return true if at least one sound was played, false otherwise.
+     */
+    public boolean sendSoundToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull MLPSound sound) {
+        final List<Player> localPlayers = playersIds.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
+        for (final var player : localPlayers)
+            sound.play(player);
+
+        final Set<UUID> remotePlayerIds = playersIds.stream()
+                .filter(playerId -> Bukkit.getPlayer(playerId) == null)
+                .collect(Collectors.toUnmodifiableSet());
+        if (!remotePlayerIds.isEmpty()) {
+            final var event = new UpstreamPlayerPlaySoundEvent(remotePlayerIds, sound);
+            final var eventBus = INSTANCE.getProxyEventBus();
+            eventBus.postToUpstream(event);
+        }
+
+        return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
+    }
+
+    /**
+     * Sends a message to a set of players, handling both local and remote players.
+     *
+     * @param playersIds Set of player UUIDs to send the message to.
+     * @param message    The Component message to be sent.
+     * @return true if at least one message was sent, false otherwise.
+     */
+    public boolean sendMessageToProxyPlayers(@NotNull Collection<@NotNull UUID> playersIds, @NotNull Component message) {
+        final List<Player> localPlayers = playersIds.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
+        for (final var player : localPlayers)
+            player.sendMessage(message);
+
+        final Set<UUID> remotePlayerIds = playersIds.stream()
+                .filter(playerId -> Bukkit.getPlayer(playerId) == null)
+                .collect(Collectors.toUnmodifiableSet());
+        if (!remotePlayerIds.isEmpty()) {
+            final var event = new UpstreamPlayerSendMessageEvent(remotePlayerIds, message);
+            final var eventBus = INSTANCE.getProxyEventBus();
+            eventBus.postToUpstream(event);
+        }
+
+        return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
     }
 }
