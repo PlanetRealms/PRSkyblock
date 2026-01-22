@@ -369,9 +369,13 @@ public class MLPPlayer {
                             lostItem.expiration(),
                             "player-lost-item-notify",
                             Map.of()
-                    )
+                    ),
+                    false
             );
         }
+
+        if (player == null)
+            deferredMessagesManager.saveAction();
 
         this.postRemoteChange();
     }

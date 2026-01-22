@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.deferred_messages;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -14,6 +15,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import java.util.List;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
@@ -33,6 +35,11 @@ public class PlayerDeferredMessagesListener implements Listener {
 
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final List<DeferredMessage> messageList = deferredMessagesManager.get(playerId);
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                    "Processing deferred messages for player " + playerId + ": " +
+                            (messageList == null ? "no messages" : messageList.size() + " messages")
+            );
             if (messageList == null)
                 return; // no messages to process
 

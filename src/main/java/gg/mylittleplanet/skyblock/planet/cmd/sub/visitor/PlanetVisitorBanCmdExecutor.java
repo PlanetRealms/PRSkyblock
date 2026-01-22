@@ -123,7 +123,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
 
         if (!PLAYER_MANAGER.isOnline(visitorId)) {
             final String message = MiniMessage.miniMessage().serialize(msg);
-            // FIXME remove if unbanned later on
+            System.out.println("ADD DEFERRED MESSAGE FOR BANNED VISITOR");
             final DeferredMessage deferredMessage = new DeferredMessage(
                     new ObjectId(),
                     visitorId,
@@ -136,7 +136,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                             "visitor_id", visitorId.toString()
                     )
             );
-            DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage);
+            DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage, true);
             return;
         }
 

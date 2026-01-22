@@ -99,7 +99,7 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                             "visitor_id", visitorId.toString()
                     )
             );
-            DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage);
+            DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage, true);
             return;
         }
 

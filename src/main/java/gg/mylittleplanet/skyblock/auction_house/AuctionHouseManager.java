@@ -53,7 +53,10 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(item)));
     }
 
-    public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<Boolean> callback) {
+    // FIXME are the usages of the callback ran on the main thread?
+    //  because I see a lot of code ran in the callback which should be main thread only while the callback is being called from an async task.
+    //  I haven't tested this, but if true you need to be careful about this. Check for any other methods which might do the same mistake.
+    public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<@NotNull Boolean> callback) {
         super.removeFromCache(item.getAuctionId());
         final Object id = this.getKeyToId().apply(item.getAuctionId());
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
