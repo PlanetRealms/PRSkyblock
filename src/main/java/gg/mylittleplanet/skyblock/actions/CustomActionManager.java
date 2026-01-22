@@ -47,7 +47,7 @@ public class CustomActionManager extends DataMapManager<String, CustomAction<? e
                                                     @NotNull Map<@NotNull String, @NotNull String> runTimePlaceholders) {
         // only support sync actions for now
         if (!Bukkit.isPrimaryThread()) {
-            DEBUG_LOGGER.debug(
+            DEBUG_LOGGER.warn(
                     DebugSourceImpl.CUSTOM_ACTION,
                     "CustomActionManager#runAction called async, scheduling sync task instead"
             );

@@ -4,6 +4,8 @@ import gg.mylittleplanet.commons.mongo.MongoDataMapListManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.Query;
 import gg.mylittleplanet.morphia.query.filters.Filters;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID, DeferredMessage> {
 
@@ -34,6 +38,61 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
         return value.getPlayerId();
     }
 
+    /**
+     * Adds a deferred message for the specified player.
+     *
+     * @param key             The UUID of the player to receive the message
+     * @param value           The DeferredMessage to add
+     * @param saveImmediately If true, saves the data to the database immediately after adding
+     * @return True if the message was added successfully, false otherwise
+     * @implNote Do note that if saveImmediately is true the save will be done on the same thread that called this method.
+     * So be careful to not call this from the main server thread to avoid potential lag.
+     * Also, the in-memory cache will be cleared after saving.
+     */
+    public boolean addValue(@NotNull UUID key, @NotNull DeferredMessage value, boolean saveImmediately) {
+        if (Bukkit.isPrimaryThread()) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                    "addValue called from primary thread for player " + key
+            );
+        }
+        final var result = super.addValue(key, value);
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                "Added deferred message for player " + key + ": " + value + ". Save immediately: " + saveImmediately +
+                        ". Result: " + result
+        );
+        if (result && saveImmediately)
+            this.saveAction();
+
+        return result;
+    }
+
+    /**
+     * Adds a deferred message for the specified player and saves immediately.
+     *
+     * @param key   The UUID of the player to receive the message
+     * @param value The DeferredMessage to add
+     * @return True if the message was added successfully, false otherwise
+     * @see #addValue(UUID, DeferredMessage, boolean)
+     */
+    @Override
+    public boolean addValue(@NotNull UUID key, @NotNull DeferredMessage value) {
+        return this.addValue(key, value, true);
+    }
+
+    @Override
+    public boolean saveAction() {
+        final var result = super.saveAction();
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                "Saved deferred messages (keys: " + this.getMap().size() + "). Result: " + result
+        );
+        if (result)
+            // we don't need to have it in memory after saving like other data managers
+            this.clear();
+        return result;
+    }
 
     /**
      * Removes all deferred messages matching the provided criteria from both cache and database.
@@ -43,6 +102,7 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
      * @param metadata    Key-value pairs that must ALL match in the message metadata (optional, null/empty to skip)
      * @return The number of messages removed
      */
+    // FIXME add debug logger debug
     public long removeDeferredMessages(
             @NotNull UUID recipientId,
             @Nullable String messageType,

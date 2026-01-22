@@ -30,7 +30,6 @@ import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.level.PlanetLevelUpgradeConfig;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
@@ -583,6 +582,18 @@ public class PlanetInstance {
     public void banVisitor(@NotNull UUID visitorId) {
         final PlanetData planetData = this.getPlanetData();
         planetData.banVisitor(visitorId);
+        planetData.postRemoteChange();
+    }
+
+    /**
+     * Unbans the visitor from the planet.
+     *
+     * @param visitorId The UUID of the visitor to unban.
+     * @implNote This method does not notify anyone about the unban; that should be handled separately.
+     */
+    public void unBanVisitor(@NotNull UUID visitorId) {
+        final PlanetData planetData = this.getPlanetData();
+        planetData.unBanVisitor(visitorId);
         planetData.postRemoteChange();
     }
 }

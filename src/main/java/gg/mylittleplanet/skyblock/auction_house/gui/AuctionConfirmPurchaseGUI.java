@@ -121,8 +121,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                                         Map.of()
                                 );
                                 final PlayerDeferredMessagesManager messagesManager = INSTANCE.getPlayerDeferredMessagesManager();
-                                messagesManager.addValue(this.item.getSellerId(), deferredMessage);
-                                messagesManager.saveAction();
+                                messagesManager.addValue(this.item.getSellerId(), deferredMessage, true);
                             }
 
                             return;

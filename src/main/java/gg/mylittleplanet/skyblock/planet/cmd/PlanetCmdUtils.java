@@ -135,7 +135,7 @@ public class PlanetCmdUtils {
         for (UUID memberId : offlineMembers) {
             final String message = MiniMessage.miniMessage().serialize(msg);
             final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), memberId, message, sound, expiration, type, metadata);
-            DEFERRED_MESSAGES_MANAGER.addValue(memberId, deferredMessage);
+            DEFERRED_MESSAGES_MANAGER.addValue(memberId, deferredMessage, false);
         }
 
         DEFERRED_MESSAGES_MANAGER.saveAction();

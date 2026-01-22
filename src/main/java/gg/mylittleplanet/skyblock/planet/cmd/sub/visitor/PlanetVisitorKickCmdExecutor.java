@@ -71,6 +71,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
                         }
                         handleVisitorKick(
                                 planet,
+                                playerId,
                                 visitorPlayer
                         );
                     },
@@ -83,10 +84,11 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
         }));
     }
 
-    public static void notifyVisitorAboutKick(@NotNull UUID planetId, @NotNull Player visitor) {
+    public static void notifyVisitorAboutKick(@NotNull UUID planetId, @NotNull UUID senderId, @NotNull Player visitor) {
         visitor.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_VISITOR_KICK.get(),
-                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId))
+                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId)),
+                Placeholder.parsed("player", PLAYER_MANAGER.getPlayerNameByIdSafe(senderId))
         ));
         SOUNDS.get("planet-visitor-kick").play(visitor);
     }
@@ -109,6 +111,7 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
 
         notifyVisitorAboutKick(
                 planetId,
+                playerId,
                 visitor
         );
     }
@@ -142,17 +145,16 @@ public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get("planet-visitor-kicked-notify-members"));
     }
 
-    public static void handleVisitorKick(@NotNull PlanetInstance planet, @NotNull Player visitor) {
+    public static void handleVisitorKick(@NotNull PlanetInstance planet, @NotNull UUID senderId, @NotNull Player visitor) {
         final PlanetData planetData = planet.getPlanetData();
         final UUID planetId = planetData.getPlanetId();
-        final UUID playerId = visitor.getUniqueId();
 
-        planet.kickVisitor(visitor);
         notifyEveryoneAboutVisitorKick(
                 planetId,
-                playerId,
+                senderId,
                 visitor,
                 planetData.getMembersUUIDs(true)
         );
+        planet.kickVisitor(visitor);
     }
 }

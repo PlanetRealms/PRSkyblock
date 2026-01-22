@@ -107,9 +107,18 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_VISITOR_BANNED_NOTIFY = new ConfigProperty<>("planet-visitor-banned-notify");
     public static final ConfigProperty<String> PLANET_WARP_VISITOR_BANNED = new ConfigProperty<>("planet-warp-visitor-banned");
 
+    public static final ConfigProperty<String> PLANET_VISITOR_UNBANNED = new ConfigProperty<>("planet-visitor-unbanned");
+    public static final ConfigProperty<String> PLANET_VISITOR_UNBANNED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-unbanned-notify-members");
+    public static final ConfigProperty<String> PLANET_VISITOR_UNBANNED_NOTIFY = new ConfigProperty<>("planet-visitor-unbanned-notify");
+
     public static final ConfigProperty<String> PLANET_VISITOR_KICK = new ConfigProperty<>("planet-visitor-kick");
     public static final ConfigProperty<String> PLANET_VISITOR_KICKED = new ConfigProperty<>("planet-visitor-kicked");
     public static final ConfigProperty<String> PLANET_VISITOR_KICKED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-kicked-notify-members");
+
+    public static final ConfigProperty<String> PLANET_VISITOR_ALL_KICKED = new ConfigProperty<>("planet-visitor-all-kicked");
+    public static final ConfigProperty<String> PLANET_VISITOR_ALL_KICKED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-all-kicked-notify-members");
+    public static final ConfigProperty<String> PLANET_VISITOR_KICK_ALL_NO_VISITORS = new ConfigProperty<>("planet-visitor-kick-all-no-visitors");
+
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>("planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>("planet-kick-success");
     public static final ConfigProperty<String> PLANET_KICK_YOURSELF = new ConfigProperty<>("planet-kick-yourself");
