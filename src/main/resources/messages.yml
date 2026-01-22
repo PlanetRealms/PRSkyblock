@@ -106,6 +106,13 @@ planet-visitor-all-kicked: "<green>All visitors have been kicked from your plane
 planet-visitor-all-kicked-notify-members: "<green><player> has kicked all visitors from the planet!"
 planet-visitor-kick-all-no-visitors: "<red>There are no visitors on your planet to kick!"
 
+planet-playerlist: "<green>Your Planet's PlayerList:<newline><yellow>Owner:<newline><owner_entry><newline><yellow>Members (<members_count>/<max_members_count>):<newline><members_list_entries><newline><yellow>Visitors (<visitors_count>/<max_visitors_count>):<newline><visitors_list_entries>"
+planet-playerlist-owner-online-entry: "<gold>★ <green><planet_owner> <green>(online)"
+planet-playerlist-owner-offline-entry: "<gold>★ <red><planet_owner> <gray>(offline)"
+planet-playerlist-member-online-entry: "<gray>- <green><planet_member> <green>(online)"
+planet-playerlist-member-offline-entry: "<gray>- <red><planet_member> <gray>(offline)"
+planet-playerlist-visitor-entry: "<gray>- <white><visitor>"
+
 planet-kick-owner: "<red>You cannot kick the owner of the planet!"
 planet-kick-success: "<green>You have successfully kicked <player> from your planet! They can no longer access your planet."
 planet-kick-yourself: "<red>You cannot kick yourself! If you want to leave the planet, use the /planet leave command instead."

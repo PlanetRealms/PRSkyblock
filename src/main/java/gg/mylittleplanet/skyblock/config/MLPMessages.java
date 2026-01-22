@@ -119,6 +119,13 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_VISITOR_ALL_KICKED_NOTIFY_MEMBERS = new ConfigProperty<>("planet-visitor-all-kicked-notify-members");
     public static final ConfigProperty<String> PLANET_VISITOR_KICK_ALL_NO_VISITORS = new ConfigProperty<>("planet-visitor-kick-all-no-visitors");
 
+    public static final ConfigProperty<String> PLANET_PLAYERLIST = new ConfigProperty<>("planet-playerlist");
+    public static final ConfigProperty<String> PLANET_PLAYERLIST_OWNER_ONLINE_ENTRY = new ConfigProperty<>("planet-playerlist-owner-online-entry");
+    public static final ConfigProperty<String> PLANET_PLAYERLIST_OWNER_OFFLINE_ENTRY = new ConfigProperty<>("planet-playerlist-owner-offline-entry");
+    public static final ConfigProperty<String> PLANET_PLAYERLIST_MEMBER_ONLINE_ENTRY = new ConfigProperty<>("planet-playerlist-member-online-entry");
+    public static final ConfigProperty<String> PLANET_PLAYERLIST_MEMBER_OFFLINE_ENTRY = new ConfigProperty<>("planet-playerlist-member-offline-entry");
+    public static final ConfigProperty<String> PLANET_PLAYERLIST_VISITOR_ENTRY = new ConfigProperty<>("planet-playerlist-visitor-entry");
+
     public static final ConfigProperty<String> PLANET_KICK_OWNER = new ConfigProperty<>("planet-kick-owner");
     public static final ConfigProperty<String> PLANET_KICK_SUCCESS = new ConfigProperty<>("planet-kick-success");
     public static final ConfigProperty<String> PLANET_KICK_YOURSELF = new ConfigProperty<>("planet-kick-yourself");
