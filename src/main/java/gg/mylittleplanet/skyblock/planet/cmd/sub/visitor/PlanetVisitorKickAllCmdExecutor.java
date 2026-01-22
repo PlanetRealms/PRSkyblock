@@ -78,10 +78,10 @@ public class PlanetVisitorKickAllCmdExecutor extends PlanetCommandExecutor {
                     MLPMessages.PLANET_VISITOR_KICK_ALL_NO_VISITORS.get()
             ));
             SOUNDS.get("planet-visitor-kick-all-no-visitors").play(sender);
-            return false;
+            return true;
         }
 
-        return true;
+        return false;
     }
 
     public static void notifySenderAndMembersAboutKick(
