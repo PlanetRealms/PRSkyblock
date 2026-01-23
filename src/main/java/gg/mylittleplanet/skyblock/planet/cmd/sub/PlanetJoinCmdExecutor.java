@@ -168,8 +168,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static void notifyMembersAboutInviteAccept(
             @NotNull Set<UUID> members,
             @NotNull UUID inviteAccepterId,
-            @NotNull String planetOwnerName,
-            boolean deferredMessages
+            @NotNull String planetOwnerName
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(inviteAccepterId);
 
@@ -182,16 +181,14 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, inviteAccepterId, msg, SOUNDS.get(sound));
 
-        if (deferredMessages) {
-            addDeferredMessageToOfflineMembers(
-                    members,
-                    msg,
-                    sound,
-                    -1,
-                    "planet_join",
-                    Map.of()
-            );
-        }
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_join",
+                Map.of()
+        );
     }
 
     public static void notifyRecipientAboutInviteAccept(
@@ -214,8 +211,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static void notifyEveryoneAboutInviteAccept(
             @NotNull Set<UUID> members,
             @NotNull UUID recipientId,
-            @NotNull UUID planetId,
-            boolean deferredMessages
+            @NotNull UUID planetId
     ) {
         final String planetOwnerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
 
@@ -224,8 +220,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         notifyMembersAboutInviteAccept(
                 members,
                 recipientId,
-                planetOwnerName,
-                deferredMessages
+                planetOwnerName
         );
     }
 
@@ -261,8 +256,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         notifyEveryoneAboutInviteAccept(
                 planetData.getMembersUUIDs(true),
                 recipientId,
-                planetId,
-                true
+                planetId
         );
 
         // call this event locally

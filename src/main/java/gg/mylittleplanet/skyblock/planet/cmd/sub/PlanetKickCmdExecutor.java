@@ -153,8 +153,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     private static void notifyMembersAboutPlayerKick(
             @NotNull Set<UUID> members,
             @Nullable UUID callerId,
-            @NotNull String targetName,
-            boolean deferredMessages
+            @NotNull String targetName
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
 
@@ -167,22 +166,19 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        if (deferredMessages) {
-            addDeferredMessageToOfflineMembers(
-                    members,
-                    msg,
-                    sound,
-                    -1,
-                    "planet_kick",
-                    Map.of()
-            );
-        }
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_kick",
+                Map.of()
+        );
     }
 
     public static void notifyKickedPlayerAboutKick(
             @NotNull UUID playerId,
-            @NotNull UUID planetId,
-            boolean deferredMessages
+            @NotNull UUID planetId
     ) {
         final Component msg = ColorUtils.color(
                 MLPMessages.PLANET_KICK_SUCCESS_MEMBER.get(),
@@ -199,7 +195,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                     Set.of(playerId),
                     SOUNDS.get(sound)
             );
-        } else if (deferredMessages) {
+        } else {
             addDeferredMessageToOfflineMembers(
                     Set.of(playerId),
                     msg,
@@ -216,22 +212,19 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
             @Nullable UUID playerId,
             @NotNull UUID targetId,
             @NotNull String targetName,
-            @NotNull Set<UUID> members,
-            boolean deferredMessages
+            @NotNull Set<UUID> members
     ) {
         if (playerId != null)
             notifySenderAboutPlayerKick(playerId, planetId, targetId);
 
         notifyKickedPlayerAboutKick(
                 targetId,
-                planetId,
-                deferredMessages
+                planetId
         );
         notifyMembersAboutPlayerKick(
                 members,
                 playerId,
-                targetName,
-                deferredMessages
+                targetName
         );
 
         TELEPORT_MANAGER.teleportPlayerAwayFromPlanet(targetId, planetId);
@@ -263,8 +256,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                 senderId,
                 targetId,
                 targetName,
-                filteredMembers,
-                true
+                filteredMembers
         );
     }
 }
