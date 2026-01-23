@@ -15,8 +15,8 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -24,6 +24,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -96,15 +97,12 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                                 senderId,
                                 planetData.getMembersUUIDs(true)
                         );
-
-                        notifySenderAboutPlayerKick(sender, planetId, targetId);
                     },
                     (server, remotePlanetData) -> {
                         if (!passPreKickChecks(sender, remotePlanetData, targetId))
                             return;
 
                         REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, server, planetId, targetId);
-                        notifySenderAboutPlayerKick(sender, planetId, targetId);
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500)
             );
@@ -133,22 +131,28 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    public static void notifySenderAboutPlayerKick(@NotNull Player sender,
+    public static void notifySenderAboutPlayerKick(@NotNull UUID senderId,
                                                    @NotNull UUID planetId,
                                                    @NotNull UUID playerId) {
         final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
 
-        sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_KICK_SUCCESS.get(),
-                Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId)),
-                Placeholder.parsed("player", targetName)
-        ));
-        SOUNDS.get("planet-kick-success").play(sender);
+        PLAYER_MANAGER.sendMessageToProxyPlayers(
+                Set.of(senderId),
+                ColorUtils.color(
+                        MLPMessages.PLANET_KICK_SUCCESS.get(),
+                        Placeholder.parsed("planet_owner", PLAYER_MANAGER.getPlayerNameByIdSafe(planetId)),
+                        Placeholder.parsed("player", targetName)
+                )
+        );
+        PLAYER_MANAGER.sendSoundToProxyPlayers(
+                Set.of(senderId),
+                SOUNDS.get("planet-kick-success")
+        );
     }
 
     private static void notifyMembersAboutPlayerKick(
             @NotNull Set<UUID> members,
-            @NotNull UUID callerId,
+            @Nullable UUID callerId,
             @NotNull String targetName,
             boolean deferredMessages
     ) {
@@ -209,12 +213,15 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
 
     private static void notifyEveryoneAboutPlayerKick(
             @NotNull UUID planetId,
-            @NotNull UUID playerId,
+            @Nullable UUID playerId,
             @NotNull UUID targetId,
             @NotNull String targetName,
             @NotNull Set<UUID> members,
             boolean deferredMessages
     ) {
+        if (playerId != null)
+            notifySenderAboutPlayerKick(playerId, planetId, targetId);
+
         notifyKickedPlayerAboutKick(
                 targetId,
                 planetId,
@@ -234,7 +241,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
     public static void handlePlayerKick(
             @NotNull UUID planetId,
             @NotNull UUID targetId,
-            @NotNull UUID senderId,
+            @Nullable UUID senderId,
             @NotNull Set<UUID> members
     ) {
         final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(targetId);

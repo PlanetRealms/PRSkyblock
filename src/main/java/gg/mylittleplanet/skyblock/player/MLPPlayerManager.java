@@ -111,7 +111,9 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param playerId The UUID of the player.
      * @return The player's name if found, or "N/A" if not found.
      */
-    public @NotNull String getPlayerNameByIdSafe(@NotNull UUID playerId) {
+    public @NotNull String getPlayerNameByIdSafe(@Nullable UUID playerId) {
+        if (playerId == null)
+            return "N/A";
         final String name = this.getPlayerNameById(playerId);
         if (name == null)
             return "N/A";

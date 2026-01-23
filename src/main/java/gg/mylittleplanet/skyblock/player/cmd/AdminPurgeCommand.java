@@ -6,8 +6,10 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPurgeEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -17,6 +19,7 @@ import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.identity.Identity;
 import net.william278.husksync.api.HuskSyncAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -63,17 +66,30 @@ public class AdminPurgeCommand extends UsageCommandTree {
                                     if (planetId != null) {
                                         final String remotePlanetServer = remotePlanetManager.getServerByPlanetId(planetId);
                                         // is on different server
-                                        if (remotePlanetServer != null)
-                                            // FIXME this! might not work correctly anymore. The command changed logic
+                                        if (remotePlanetServer != null) {
+                                            final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(remotePlanetServer, planetId);
+                                            PlanetKickCmdExecutor.handlePlayerKick(
+                                                    planetId,
+                                                    targetId,
+                                                    sender.get(Identity.UUID).orElse(null),
+                                                    remotePlanetData.getMembersUUIDs(true)
+                                            );
                                             remotePlanetManager.kickRemotePlanetMember(targetId, remotePlanetServer, planetId, targetId);
-                                        else {
+                                        } else {
                                             // is either here or is not loaded anywhere so we can load it here
                                             final PlanetData planetData = planetDataManager.get(planetId, false);
-                                            if (planetData != null)
+                                            if (planetData != null) {
+                                                PlanetKickCmdExecutor.handlePlayerKick(
+                                                        planetId,
+                                                        targetId,
+                                                        sender.get(Identity.UUID).orElse(null),
+                                                        planetData.getMembersUUIDs(true)
+                                                );
                                                 removePlayerFromPlanetData(
                                                         targetId,
                                                         planetData
                                                 );
+                                            }
                                         }
                                     }
 
