@@ -6,7 +6,7 @@ import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
+import gg.mylittleplanet.skyblock.planet.PlanetUtils;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.pvp.PlanetPVPMode;
@@ -153,7 +153,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
             @NotNull UUID callerId
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
-        PlanetCmdUtils.notifyAllOnlineMembers(
+        PlanetUtils.notifyAllOnlineMembers(
                 members,
                 callerId,
                 ColorUtils.color(

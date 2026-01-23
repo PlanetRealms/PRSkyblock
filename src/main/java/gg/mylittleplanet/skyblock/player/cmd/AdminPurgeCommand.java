@@ -29,7 +29,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.removePlayerFromPlanetData;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.removePlayerFromPlanetData;
 
 @MLPCommand
 public class AdminPurgeCommand extends UsageCommandTree {

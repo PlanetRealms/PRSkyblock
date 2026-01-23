@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetVisitorKickCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
