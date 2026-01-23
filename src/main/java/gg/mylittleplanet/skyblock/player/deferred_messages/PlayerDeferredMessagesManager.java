@@ -102,7 +102,6 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
      * @param metadata    Key-value pairs that must ALL match in the message metadata (optional, null/empty to skip)
      * @return The number of messages removed
      */
-    // FIXME add debug logger debug
     public long removeDeferredMessages(
             @NotNull UUID recipientId,
             @Nullable String messageType,
@@ -121,6 +120,12 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
                 this.removeFromCache(recipientId, msg);
                 totalRemoved++;
             }
+
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                    "Removed " + toRemove.size() + " deferred messages from cache for player " + recipientId +
+                            " matching criteria. Total removed so far: " + totalRemoved
+            );
             cacheUpdated = !toRemove.isEmpty();
         }
 
@@ -136,6 +141,12 @@ public class PlayerDeferredMessagesManager extends MongoDataMapListManager<UUID,
                 query = query.filter(Filters.eq("metadata." + entry.getKey(), entry.getValue()));
 
         final long dbRemoved = query.delete(DELETE_OPTIONS).getDeletedCount();
+
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
+                "Removed " + dbRemoved + " deferred messages from database for player " + recipientId +
+                        " matching criteria."
+        );
 
         if (cacheUpdated)
             this.saveAction();

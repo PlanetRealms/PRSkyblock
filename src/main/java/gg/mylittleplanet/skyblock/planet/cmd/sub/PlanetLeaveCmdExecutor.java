@@ -12,8 +12,8 @@ import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEven
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.*;
 
 public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -38,7 +38,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
 
     @Override
-    public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-leave", 1500))
@@ -102,8 +102,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
     private static void notifyMembersAboutPlanetLeave(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
-            @NotNull String planetOwnerName,
-            boolean deferredMessages
+            @NotNull String planetOwnerName
     ) {
         final String callerName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
 
@@ -116,23 +115,20 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        if (deferredMessages) {
-            addDeferredMessageToOfflineMembers(
-                    members,
-                    msg,
-                    sound,
-                    -1,
-                    "planet_leave",
-                    Map.of()
-            );
-        }
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_leave",
+                Map.of()
+        );
     }
 
     private static void notifyEveryoneAboutPlanetLeave(
             @NotNull UUID playerId,
             @NotNull UUID planetId,
-            @NotNull Set<UUID> members,
-            boolean deferredMessages
+            @NotNull Set<UUID> members
     ) {
         final String planetOwnerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
 
@@ -140,8 +136,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
         notifyMembersAboutPlanetLeave(
                 members,
                 playerId,
-                planetOwnerName,
-                deferredMessages
+                planetOwnerName
         );
         TELEPORT_MANAGER.teleportPlayerAwayFromPlanet(playerId, planetId);
         closeMemberSettingsGUI(planetId, playerId);
@@ -162,8 +157,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
         notifyEveryoneAboutPlanetLeave(
                 playerId,
                 planetId,
-                planetData.getMembersUUIDs(true),
-                true
+                planetData.getMembersUUIDs(true)
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();

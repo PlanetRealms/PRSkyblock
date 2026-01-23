@@ -98,7 +98,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param playerId The UUID of the player.
      * @return The player's name if found, or null if not found.
      */
-    // FIXME check if the safe variant should not be used in these usages and if it can, use it
     public @Nullable String getPlayerNameById(@NotNull UUID playerId) {
         // Check if the ID exists in the BiMap
         return this.allDatabasePlayers.get(playerId);
@@ -111,7 +110,9 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param playerId The UUID of the player.
      * @return The player's name if found, or "N/A" if not found.
      */
-    public @NotNull String getPlayerNameByIdSafe(@NotNull UUID playerId) {
+    public @NotNull String getPlayerNameByIdSafe(@Nullable UUID playerId) {
+        if (playerId == null)
+            return "N/A";
         final String name = this.getPlayerNameById(playerId);
         if (name == null)
             return "N/A";

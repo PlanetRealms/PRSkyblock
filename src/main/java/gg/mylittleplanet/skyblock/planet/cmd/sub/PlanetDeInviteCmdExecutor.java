@@ -31,8 +31,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
@@ -129,8 +129,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         notifyEveryoneAboutDeInvite(
                 inviteSenderId,
                 inviteRecipientId,
-                planetData.getMembersUUIDs(true),
-                true
+                planetData.getMembersUUIDs(true)
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
@@ -166,8 +165,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static void notifyEveryoneAboutDeInvite(
             @NotNull UUID inviteSenderId,
             @NotNull UUID inviteRecipientId,
-            @NotNull Set<UUID> members,
-            boolean deferredMessages
+            @NotNull Set<UUID> members
     ) {
         notifySenderAboutInviteRemove(
                 inviteSenderId,
@@ -178,16 +176,14 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         notifyMembersAboutInviteRemove(
                 members,
                 inviteSenderId,
-                inviteRecipientName,
-                deferredMessages
+                inviteRecipientName
         );
     }
 
     private static void notifyMembersAboutInviteRemove(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
-            @NotNull String targetName,
-            boolean deferredMessages
+            @NotNull String targetName
     ) {
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
 
@@ -200,18 +196,17 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        if (deferredMessages) {
-            addDeferredMessageToOfflineMembers(
-                    members,
-                    msg,
-                    sound,
-                    -1,
-                    "planet_deinvite",
-                    Map.of(
-                            "playerId", targetName
-                    )
-            );
-        }
+
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_deinvite",
+                Map.of(
+                        "playerId", targetName
+                )
+        );
     }
 
     public static void notifySenderAboutInviteRemove(

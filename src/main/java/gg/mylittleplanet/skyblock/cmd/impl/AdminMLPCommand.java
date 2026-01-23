@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.cmd.impl;
 
+import gg.mylittleplanet.chat.MLPChat;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -58,8 +59,6 @@ public class AdminMLPCommand extends UsageCommandTree {
                             ));
                         })
                 )
-                // FIXME add debug command same as this for chat, 2fa, proxy
-                //      maybe merge the logic or logger somehow?
                 .thenNestedWithUsage(
                         new LiteralArgument("debuglevel"),
                         new EnumArgument<>(DebugLevel.class)
@@ -69,6 +68,10 @@ public class AdminMLPCommand extends UsageCommandTree {
 
                                             DEBUG_LOGGER.resetSourceLevels();
                                             DEBUG_LOGGER.setMinLevel(level);
+
+                                            MLPChat.DEBUG_LOGGER.resetSourceLevels();
+                                            MLPChat.DEBUG_LOGGER.setMinLevel(level);
+
                                             sender.sendMessage(ColorUtils.color(
                                                     "<green>Set global debug level to <yellow><level>",
                                                     Placeholder.parsed("level", level.name())
@@ -86,6 +89,8 @@ public class AdminMLPCommand extends UsageCommandTree {
                                             assert source != null && level != null;
 
                                             DEBUG_LOGGER.setSourceLevel(source, level);
+                                            MLPChat.DEBUG_LOGGER.setSourceLevel(source, level);
+
                                             sender.sendMessage(ColorUtils.color(
                                                     "<green>Set debug level of <yellow><source> to <yellow><level>",
                                                     Placeholder.parsed("source", source.name()),

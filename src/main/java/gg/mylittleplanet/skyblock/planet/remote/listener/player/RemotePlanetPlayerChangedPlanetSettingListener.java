@@ -5,7 +5,7 @@ import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils;
+import gg.mylittleplanet.skyblock.planet.PlanetUtils;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
@@ -83,7 +83,7 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
                                      @NotNull PlanetSettingImpl setting,
                                      @NotNull String value) {
         final String playerName = PLAYER_MANAGER.getPlayerNameByIdSafe(playerId);
-        PlanetCmdUtils.notifyLocalMembers(
+        PlanetUtils.notifyLocalMembers(
                 members,
                 playerId,
                 ColorUtils.color(

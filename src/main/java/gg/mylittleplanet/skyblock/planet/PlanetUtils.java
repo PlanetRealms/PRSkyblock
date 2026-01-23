@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.planet.cmd;
+package gg.mylittleplanet.skyblock.planet;
 
 import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -27,9 +27,8 @@ import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME not sure if these methods should belong here. Not sure if I like this class at all
 @UtilityClass
-public class PlanetCmdUtils {
+public class PlanetUtils {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();

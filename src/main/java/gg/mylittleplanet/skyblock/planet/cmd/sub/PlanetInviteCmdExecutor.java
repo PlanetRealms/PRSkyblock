@@ -35,8 +35,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.notifyAllOnlineMembers;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
@@ -168,8 +168,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
     private static void notifyMembersAboutInviteSent(
             @NotNull PlanetInvite invite,
-            @NotNull Set<UUID> members,
-            boolean deferredMessages
+            @NotNull Set<UUID> members
     ) {
         final UUID planetId = invite.getPlanetId();
         final UUID callerId = invite.getSenderId();
@@ -187,23 +186,20 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        if (deferredMessages) {
-            addDeferredMessageToOfflineMembers(
-                    members,
-                    msg,
-                    sound,
-                    -1,
-                    "planet_invite",
-                    Map.of(
-                            "planetId", planetId.toString()
-                    )
-            );
-        }
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_invite",
+                Map.of(
+                        "planetId", planetId.toString()
+                )
+        );
     }
 
     public static void handleRecipientInviteReceive(
-            @NotNull PlanetInvite invite,
-            boolean deferredMessages
+            @NotNull PlanetInvite invite
     ) {
         final UUID planetId = invite.getPlanetId();
         final UUID targetPlayerId = invite.getRecipientId();
@@ -227,17 +223,16 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 SOUNDS.get(sound)
         );
 
-        if (deferredMessages)
-            addDeferredMessageToOfflineMembers(
-                    Set.of(targetPlayerId),
-                    msg,
-                    sound,
-                    invite.getExpiryTimestamp(),
-                    "planet_invite",
-                    Map.of(
-                            "planetId", planetId.toString()
-                    )
-            );
+        addDeferredMessageToOfflineMembers(
+                Set.of(targetPlayerId),
+                msg,
+                sound,
+                invite.getExpiryTimestamp(),
+                "planet_invite",
+                Map.of(
+                        "planetId", planetId.toString()
+                )
+        );
     }
 
     public static void notifySenderAboutInviteSent(
@@ -262,8 +257,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
     private static void notifyEveryoneAboutInviteSent(
             @NotNull PlanetInvite invite,
-            @NotNull Set<UUID> members,
-            boolean deferredMessages
+            @NotNull Set<UUID> members
     ) {
         final UUID planetId = invite.getPlanetId();
         final UUID senderId = invite.getSenderId();
@@ -275,15 +269,11 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 planetId
         );
 
-        handleRecipientInviteReceive(
-                invite,
-                deferredMessages
-        );
+        handleRecipientInviteReceive(invite);
 
         notifyMembersAboutInviteSent(
                 invite,
-                members,
-                deferredMessages
+                members
         );
     }
 
@@ -299,8 +289,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         notifyEveryoneAboutInviteSent(
                 invite,
-                planetData.getMembersUUIDs(true),
-                true
+                planetData.getMembersUUIDs(true)
         );
 
         final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());

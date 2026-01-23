@@ -143,6 +143,10 @@ public class PlanetCommand extends UsageCommandTree {
                         new LiteralArgument("unban"),
                         new PlanetBannedVisitorArgument()
                                 .executesPlayer(new PlanetVisitorUnBanCmdExecutor())
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("playerlist")
+                                .executesPlayer(new PlanetPlayerListCmdExecutor())
                 );
     }
 }

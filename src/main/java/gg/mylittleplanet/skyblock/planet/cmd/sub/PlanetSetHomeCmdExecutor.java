@@ -27,7 +27,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.PlanetCmdUtils.*;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
@@ -37,7 +38,7 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
     @Override
-    public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
         final UUID playerId = sender.getUniqueId();
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-set-home", 1500))
@@ -83,14 +84,13 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
         ));
         SOUNDS.get("planet-home-set").play(sender);
 
-        notifyMembersAboutHomeSet(planetData.getMembersUUIDs(true), playerId, planetHome, true);
+        notifyMembersAboutHomeSet(planetData.getMembersUUIDs(true), playerId, planetHome);
     }
 
     private static void notifyMembersAboutHomeSet(
             @NotNull Set<UUID> members,
             @NotNull UUID callerId,
-            @NotNull LocationData planetHome,
-            boolean deferredMessages
+            @NotNull LocationData planetHome
     ) {
         final Location planetHomeLoc = LocationDataParser.toBukkitLocation(planetHome);
 
@@ -107,14 +107,13 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
 
-        if (deferredMessages)
-            addDeferredMessageToOfflineMembers(
-                    members,
-                    msg,
-                    sound,
-                    -1,
-                    "planet_home_set",
-                    Map.of()
-            );
+        addDeferredMessageToOfflineMembers(
+                members,
+                msg,
+                sound,
+                -1,
+                "planet_home_set",
+                Map.of()
+        );
     }
 }
