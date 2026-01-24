@@ -16,10 +16,12 @@ import gg.mylittleplanet.skyblock.planet.exception.PlanetNotCreatedException;
 import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
@@ -513,7 +515,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                 " from " + planetBankBalance +
                                 " to " + newBalance
                 );
-                remotePlanetManager.setRemotePlanetBank(targetServer, planetId, newBalance);
+
+                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                remoteEventBus.postToServer(new RemotePlanetBankSetBalanceEvent(planetId, newBalance), targetServer);
+                // FIXME maybe could benefit from a response event to confirm the change?? This is a pretty critical operation after all
                 return newBalance;
             }
 

@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -42,7 +41,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
-    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final String SERVER_ID = INSTANCE.getServerId();
 
     @Override
@@ -79,10 +77,14 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                             return;
                         }
 
-                        REMOTE_PLANET_MANAGER.removeRemotePlanetInvite(
-                                remotePlanetData.getPlanetId(),
-                                sender.getUniqueId(),
-                                invite,
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(
+                                new RemotePlanetPlayerInviteRemoveEvent(
+                                        remotePlanetData.getPlanetId(),
+                                        playerId,
+                                        invite,
+                                        RemotePlanetPlayerInviteRemoveEvent.HandlingType.REMOVE_INVITE
+                                ),
                                 server
                         );
                     },

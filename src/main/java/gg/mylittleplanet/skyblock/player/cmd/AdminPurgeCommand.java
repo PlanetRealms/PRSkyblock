@@ -11,12 +11,13 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
-import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.identity.Identity;
@@ -39,7 +40,6 @@ public class AdminPurgeCommand extends UsageCommandTree {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
-    private final PluginMessagingChannel pluginMessagingChannel = INSTANCE.getPluginMessagingChannel();
 
     public AdminPurgeCommand() {
         super("adminpurge");
@@ -99,7 +99,8 @@ public class AdminPurgeCommand extends UsageCommandTree {
 
                                     // shutdown the planet. Either locally if loaded here or remotely if loaded on another server
                                     if (remoteServer != null) {
-                                        remotePlanetManager.purgeRemotePlanet(targetId, remoteServer);
+                                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                        remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(targetId), remoteServer);
                                     } else {
                                         planetManager.purgePlanet(targetId);
                                     }
