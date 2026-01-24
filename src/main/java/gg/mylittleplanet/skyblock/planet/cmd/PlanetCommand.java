@@ -121,7 +121,7 @@ public class PlanetCommand extends UsageCommandTree {
                         .executesPlayer(new PlanetChatCmdExecutor())
                 )
                 .thenNestedWithUsage(
-                        // FIXME add visitor limit
+                        // FIXME add visitor limit to planet config
                         new LiteralArgument("visitor"),
                         new LiteralArgument("kick"),
                         new PlanetVisitorArgument()
