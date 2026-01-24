@@ -334,6 +334,11 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "planet-warp-visitor-limit-reached": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-kick-owner": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,

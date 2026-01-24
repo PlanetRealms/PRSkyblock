@@ -557,8 +557,6 @@ public class PlanetInstance {
         return future;
     }
 
-    // FIXME planet shuts down when only player online dies and is moved to spawn
-    //      Couldn't replicate this?
     public boolean isPlanetActive() {
         return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
     }

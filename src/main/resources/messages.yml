@@ -105,6 +105,7 @@ planet-visitor-kicked-notify-members: "<green>Planet visitor <kicked_player> has
 planet-visitor-all-kicked: "<green>All visitors have been kicked from your planet!"
 planet-visitor-all-kicked-notify-members: "<green><player> has kicked all visitors from the planet!"
 planet-visitor-kick-all-no-visitors: "<red>There are no visitors on your planet to kick!"
+planet-warp-visitor-limit-reached: "<red>The visitor limit for <planet_owner>'s planet has been reached (<visitor_limit>/<visitor_limit>)! You cannot access their planet at this time."
 
 planet-playerlist: "<green>Your Planet's PlayerList:<newline><yellow>Owner:<newline><owner_entry><newline><yellow>Members (<members_count>/<max_members_count>):<newline><members_list_entries><newline><yellow>Visitors (<visitors_count>/<max_visitors_count>):<newline><visitors_list_entries>"
 planet-playerlist-owner-online-entry: "<gold>★ <green><planet_owner> <green>(online)"

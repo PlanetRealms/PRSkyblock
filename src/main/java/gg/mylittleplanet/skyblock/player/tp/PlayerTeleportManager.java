@@ -244,6 +244,17 @@ public class PlayerTeleportManager {
             return true;
         }
 
+        final int visitorLimit = remotePlanetData.getPlanetConfig().visitorLimit();
+        if (remotePlanetData.getVisitorsUUIDs().size() >= visitorLimit) {
+            visitor.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_WARP_VISITOR_LIMIT_REACHED.get(),
+                    Placeholder.parsed("planet_owner", ownerName),
+                    Placeholder.parsed("visitor_limit", String.valueOf(visitorLimit))
+            ));
+            sounds.get("planet-warp-visitor-limit-reached").play(visitor);
+            return true;
+        }
+
         final boolean visitorNotBanned = !remotePlanetData.getBannedVisitors().contains(visitor.getUniqueId());
         if (!visitorNotBanned) {
             visitor.sendMessage(ColorUtils.color(

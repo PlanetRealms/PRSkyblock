@@ -4,6 +4,7 @@
     "max": {"x": 7, "y": -64, "z": 6}
   },
   "defaultOreGeneratorSlots": 5,
+  "visitorLimit": 10,
   "pointPurchases": {
     "planetPointPrice": 500,
     "maxPlanetPoints": 5

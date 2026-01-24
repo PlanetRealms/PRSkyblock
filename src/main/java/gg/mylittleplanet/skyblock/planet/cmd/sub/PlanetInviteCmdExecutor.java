@@ -15,7 +15,6 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
@@ -45,7 +44,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
-    private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
     private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
 
@@ -107,10 +105,14 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                 targetPlayerId
                         )) return;
 
-                        REMOTE_PLANET_MANAGER.sendRemotePlanetInvite(
-                                remotePlanetData.getPlanetId(),
-                                sender.getUniqueId(),
-                                invite,
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(
+                                new RemotePlanetPlayerInviteSentEvent(
+                                        remotePlanetData.getPlanetId(),
+                                        playerId,
+                                        invite,
+                                        RemotePlanetPlayerInviteSentEvent.HandlingType.SEND_INVITE
+                                ),
                                 server
                         );
                     },
