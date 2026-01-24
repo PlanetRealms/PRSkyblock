@@ -2,16 +2,15 @@ package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -65,21 +64,10 @@ public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubs
     }
 
     private void warpPlayer(@NotNull Player player, @NotNull UUID planetId) {
-        // This method is used to warp the player to the specified planet
-        // FIXME maybe not resolve but just get from cache? Should be enough
-        planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planet -> {
-            if (planet == null) return;
+        final PlanetInstance planet = planetManager.get(planetId);
+        if (planet == null) return;
 
-            final String targetName = playerManager.getPlayerNameByIdSafe(planetId);
-            handlePlayerWarp(player, planet, targetName);
-        }).exceptionally(throwable -> {
-            ErrorLog.unexpectedError(
-                    DebugSourceImpl.PLANET_INSTANCE,
-                    player,
-                    "Failed to warp player to planet",
-                    throwable
-            );
-            return null;
-        });
+        final String targetName = playerManager.getPlayerNameByIdSafe(planetId);
+        handlePlayerWarp(player, planet, targetName);
     }
 }
