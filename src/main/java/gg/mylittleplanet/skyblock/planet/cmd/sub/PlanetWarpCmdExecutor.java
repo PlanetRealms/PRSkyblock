@@ -87,6 +87,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
 
                     runWarpWithCountdown(
                             sender,
+                            planetId,
                             ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
                             () -> handlePlayerWarp(sender, planet, targetName)
                     );
@@ -99,6 +100,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
 
                     runWarpWithCountdown(
                             sender,
+                            planetId,
                             ((PlanetPVPMode) remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
                             () -> REMOTE_PLANET_MANAGER.warpToRemotePlanet(mlpPlayer, server, remotePlanetData.getPlanetId())
                     );
@@ -114,7 +116,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
         );
     }
 
-    private static void runWarpWithCountdown(@NotNull Player player, @NotNull PlanetPVPMode pvpMode, @NotNull Runnable action) {
+    private static void runWarpWithCountdown(@NotNull Player player, @NotNull UUID planetId, @NotNull PlanetPVPMode pvpMode, @NotNull Runnable action) {
         // warn about pvp mode
         if (pvpMode == PlanetPVPMode.EVERYONE) {
             player.sendMessage(ColorUtils.color(
@@ -122,6 +124,8 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
             ));
             SOUNDS.get("planet-warp-pvp-warning").play(player);
         }
+
+        final String planetOwnerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
         TELEPORT_MANAGER.teleportWithCountdown(player, new PlayerTeleportCountdownTask(
                 INSTANCE,
                 Set.of(player),
@@ -131,14 +135,16 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                     SOUNDS.get("planet-warp-tp-countdown").play(player);
                     return ColorUtils.color(
                             MLPMessages.PLANET_WARP_TP_COUNTDOWN.get(),
-                            Placeholder.unparsed("time", String.valueOf(secs - 1))
+                            Placeholder.unparsed("time", String.valueOf(secs - 1)),
+                            Placeholder.parsed("planet_owner", planetOwnerName)
                     );
                 },
                 completionReason -> {
                     if (completionReason == Task.CompletionReason.CANCELLED) {
                         SOUNDS.get("planet-warp-tp-countdown-cancelled").play(player);
                         player.sendMessage(ColorUtils.color(
-                                MLPMessages.PLANET_WARP_TP_COUNTDOWN_CANCELLED.get()
+                                MLPMessages.PLANET_WARP_TP_COUNTDOWN_CANCELLED.get(),
+                                Placeholder.parsed("planet_owner", planetOwnerName)
                         ));
                         return;
                     }
