@@ -106,6 +106,9 @@ planet-visitor-all-kicked: "<green>All visitors have been kicked from your plane
 planet-visitor-all-kicked-notify-members: "<green><player> has kicked all visitors from the planet!"
 planet-visitor-kick-all-no-visitors: "<red>There are no visitors on your planet to kick!"
 planet-warp-visitor-limit-reached: "<red>The visitor limit for <planet_owner>'s planet has been reached (<visitor_limit>/<visitor_limit>)! You cannot access their planet at this time."
+planet-visitor-invite: "<green>You have been invited to visit <planet_owner>'s planet! Use the command <yellow>/planet warp <planet_owner> <green> or click <click:run_command:'/planet warp <planet_owner>'><hover:show_text:'<green>Visit Planet'>HERE</hover></click> to accept the invitation."
+planet-visitor-invited: "<green><player> has been invited to visit your planet!"
+planet-visitor-invite-warp-not-public: "<red>The warp is not set to public. You cannot invite visitors to your planet unless you set the warp to public."
 
 planet-playerlist: "<green>Your Planet's PlayerList:<newline><yellow>Owner:<newline><owner_entry><newline><yellow>Members (<members_count>/<max_members_count>):<newline><members_list_entries><newline><yellow>Visitors (<visitors_count>/<max_visitors_count>):<newline><visitors_list_entries>"
 planet-playerlist-owner-online-entry: "<gold>★ <green><planet_owner> <green>(online)"

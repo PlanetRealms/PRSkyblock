@@ -41,7 +41,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
-        final String targetName = args.getUnchecked(0);
+        final String targetName = args.getUnchecked(1);
         assert targetName != null;
 
         if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-warp"))

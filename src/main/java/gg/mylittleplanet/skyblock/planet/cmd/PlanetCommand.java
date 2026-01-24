@@ -10,10 +10,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankDepositCmdExecut
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankWithdrawCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagRemoveCmdExecutor;
-import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorBanCmdExecutor;
-import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickAllCmdExecutor;
-import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorKickCmdExecutor;
-import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.PlanetVisitorUnBanCmdExecutor;
+import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.*;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
 import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
@@ -40,7 +37,7 @@ public class PlanetCommand extends UsageCommandTree {
                         .executesPlayer(new PlanetSetHomeCmdExecutor())
                 )
                 .thenNestedWithUsage(
-                        new LiteralArgument("warp"),
+                        new MultiLiteralArgument("warp", "warp", "visit"),
                         new KnownPlayerNameArgument("player", false)
                                 .executesPlayer(new PlanetWarpCmdExecutor())
                 )
@@ -119,6 +116,12 @@ public class PlanetCommand extends UsageCommandTree {
                 )
                 .then(new LiteralArgument("chat")
                         .executesPlayer(new PlanetChatCmdExecutor())
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("visitor"),
+                        new LiteralArgument("invite"),
+                        new KnownPlayerNameArgument("player", true)
+                                .executesPlayer(new PlanetVisitorInviteCmdExecutor())
                 )
                 .thenNestedWithUsage(
                         new LiteralArgument("visitor"),
