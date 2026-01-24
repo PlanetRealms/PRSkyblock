@@ -23,20 +23,6 @@ public class PlanetFireSpreadListener implements Listener {
 
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
-    // FIXME test if now works fine and remove this if not needed anymore
-//    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-//    private void onSpread(BlockSpreadEvent event) {
-//        final Block block = event.getBlock();
-//        final World blockWorld = block.getWorld();
-//        final PlanetInstance planet = this.planetManager.getInstanceFromWorld(blockWorld.getName());
-//        if (planet == null) return;
-//
-//        if (!planet.contains(block)
-//                || Objects.equals(planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.FIRE_SPREAD).getValue(), false)
-//        )
-//            event.setCancelled(true);
-//    }
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpread(BlockSpreadEvent event) {
         // this event also has the mushroom spread, so check if it's fire
