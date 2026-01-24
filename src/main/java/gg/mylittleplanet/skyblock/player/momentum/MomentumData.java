@@ -128,9 +128,9 @@ public class MomentumData {
 
     @Transient
     public boolean isExpired() {
-        final long timeout = this.momentumBooster == null ?
-                PlayerConfig.NO_MOMENTUM_TIMEOUT_MILLIS.get() :
-                this.momentumBooster.timeout();
+        final long timeout = this.momentumBooster == null
+                ? PlayerConfig.NO_MOMENTUM_TIMEOUT_MILLIS.get()
+                : this.momentumBooster.timeout();
 
         return System.currentTimeMillis() - this.getLastTimestamp() > timeout;
     }
