@@ -354,6 +354,11 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "planet-visitor-invite-cooldown": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-kick-owner": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
