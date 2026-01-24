@@ -120,6 +120,11 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_VISITOR_KICK_ALL_NO_VISITORS = new ConfigProperty<>("planet-visitor-kick-all-no-visitors");
     public static final ConfigProperty<String> PLANET_WARP_VISITOR_LIMIT_REACHED = new ConfigProperty<>("planet-warp-visitor-limit-reached");
 
+    public static final ConfigProperty<String> PLANET_VISITOR_INVITE = new ConfigProperty<>("planet-visitor-invite");
+    public static final ConfigProperty<String> PLANET_VISITOR_INVITED = new ConfigProperty<>("planet-visitor-invited");
+    public static final ConfigProperty<String> PLANET_VISITOR_INVITE_WARP_NOT_PUBLIC = new ConfigProperty<>("planet-visitor-invite-warp-not-public");
+    public static final ConfigProperty<String> PLANET_VISITOR_INVITE_COOLDOWN = new ConfigProperty<>("planet-visitor-invite-cooldown");
+
     public static final ConfigProperty<String> PLANET_PLAYERLIST = new ConfigProperty<>("planet-playerlist");
     public static final ConfigProperty<String> PLANET_PLAYERLIST_OWNER_ONLINE_ENTRY = new ConfigProperty<>("planet-playerlist-owner-online-entry");
     public static final ConfigProperty<String> PLANET_PLAYERLIST_OWNER_OFFLINE_ENTRY = new ConfigProperty<>("planet-playerlist-owner-offline-entry");

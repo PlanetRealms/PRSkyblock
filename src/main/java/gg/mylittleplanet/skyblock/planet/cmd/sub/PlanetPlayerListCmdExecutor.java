@@ -110,7 +110,7 @@ public class PlanetPlayerListCmdExecutor extends PlanetCommandExecutor {
                 Placeholder.parsed("max_members_count", String.valueOf(planetData.getUpgrades().getMemberLimit())),
                 Placeholder.component("members_list_entries", membersEntries),
                 Placeholder.parsed("visitors_count", String.valueOf(visitors.size())),
-                Placeholder.parsed("max_visitors_count", "FIXME"),
+                Placeholder.parsed("max_visitors_count", String.valueOf(planetData.getPlanetConfig().visitorLimit())),
                 Placeholder.component("visitors_list_entries", visitorsEntries)
         ));
     }

@@ -77,7 +77,7 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
      *
      * @param fieldName  The name of the field to filter by
      * @param fieldValue The value to filter for
-     * @return List of PlanetInvite objects matching the filter
+     * @return a new List of PlanetInvite objects matching the filter
      */
     private @NotNull List<@NotNull PlanetInvite> loadInvitesByField(@NotNull String fieldName, @NotNull UUID fieldValue) {
         final List<PlanetInvite> invites = new ArrayList<>();

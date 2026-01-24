@@ -339,6 +339,26 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "planet-visitor-invite": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "planet-visitor-invited": {
+    "sound": "minecraft:entity.experience_orb.pickup",
+    "volume": 1.0,
+    "pitch": 0.8
+  },
+  "planet-visitor-invite-warp-not-public": {
+    "sound": "minecraft:entity.villager.hurt",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-visitor-invite-cooldown": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-kick-owner": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,
