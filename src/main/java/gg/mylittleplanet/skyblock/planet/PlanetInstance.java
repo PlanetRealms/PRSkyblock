@@ -454,10 +454,18 @@ public class PlanetInstance {
     }
 
     public void addOnlineMember(@NotNull UUID memberId) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLANET_INSTANCE,
+                "Adding online member " + memberId + " to planet " + this.planetId
+        );
         this.onlineMembers.add(memberId);
     }
 
     public void removeOnlineMember(@NotNull UUID memberId) {
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.PLANET_INSTANCE,
+                "Removing online member " + memberId + " from planet " + this.planetId
+        );
         this.onlineMembers.remove(memberId);
     }
 
@@ -493,7 +501,7 @@ public class PlanetInstance {
      * @param initiatorId the UUID of the player initiating the upgrade,
      *                    used for error logging
      * @return a CompletableFuture completing with {@code true} if successful,
-     *         {@code false} if max level reached or schematic paste failed
+     * {@code false} if max level reached or schematic paste failed
      * @implNote Callers should verify the player has not reached the maximum upgrade
      * level before invoking this method.
      */

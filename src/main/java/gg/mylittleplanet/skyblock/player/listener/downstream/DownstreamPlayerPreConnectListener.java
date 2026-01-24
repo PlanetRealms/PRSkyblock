@@ -4,6 +4,7 @@ import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.event.ProtocolEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerPreConnectEvent;
 import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -25,11 +26,16 @@ import static gg.mylittleplanet.skyblock.player.remote.listener.RemotePlayerJoin
 public class DownstreamPlayerPreConnectListener implements ProtocolEventSubscriber<DownstreamPlayerPreConnectEvent> {
     private final String serverId = INSTANCE.getServerId();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
     public void onEventInternal(@NotNull DownstreamPlayerPreConnectEvent event) {
         final UUID playerId = event.getPlayerId();
 
+        // FIXME what about this?
+        this.planetManager.addOnlineMemberToPlanet(playerId);
+
+        // FIXME can't we move this out of this event to something else and make this event go directly to the target server?
         if (event.getPreviousServer() != null) {
             this.playerManager.removeOnlinePlayer(event.getPreviousServer(), playerId);
 

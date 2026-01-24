@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
-import gg.mylittleplanet.skyblock.player.event.PlayerNetworkJoinEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
@@ -127,13 +126,6 @@ public class MLPPlayerListener implements Listener {
                     final String message = data.quitMessage();
                     this.broadcastConnectionMessage(player, message);
                 });
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onNetworkJoin(PlayerNetworkJoinEvent event) {
-        final MLPPlayer player = event.getPlayer();
-
-        this.planetManager.addOnlineMemberToPlanet(player.getPlayerId());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
