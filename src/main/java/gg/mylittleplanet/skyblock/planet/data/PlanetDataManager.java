@@ -19,7 +19,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +30,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for PlanetData entities using Morphia.
  */
+// FIXME prevent uses of #get(). Rather use #getSafely() where appropriate or even #getFromCache(). That one is the best to use when possible.
 @Getter
 public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     private final @NotNull Map<@NotNull UUID, @NotNull String> planetIdToTag = new ConcurrentHashMap<>();
@@ -56,19 +56,6 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
                         this.getValues().forEach(this::saveValue)
                 )
         );
-    }
-
-    /**
-     * Retrieves all planets that involve a specific player. The player is either a member or the owner of the planet.
-     *
-     * @param playerId The UUID of the player to check.
-     * @return A set of PlanetData objects that involve the specified player.
-     */
-    @Unmodifiable
-    public @NotNull Set<@NotNull PlanetData> getLoadedPlanetsInvolvingPlayer(@NotNull UUID playerId) {
-        return this.getValues().stream()
-                .filter(planet -> planet.getMembersUUIDs(true).contains(playerId))
-                .collect(Collectors.toUnmodifiableSet());
     }
 
     public @Nullable PlanetData getWithMessage(@NotNull CommandSender sender, @NotNull UUID planetId, boolean cache) {

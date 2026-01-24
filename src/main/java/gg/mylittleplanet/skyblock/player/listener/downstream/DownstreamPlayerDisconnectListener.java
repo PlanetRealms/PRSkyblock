@@ -50,7 +50,7 @@ public class DownstreamPlayerDisconnectListener implements ProtocolEventSubscrib
 
             this.notifyPlanetMembers(playerId, playerName, memberPlanet);
             this.playerManager.removeFromNetwork(playerId);
-            this.planetManager.shutdownPlanetsForPlayer(playerId);
+            this.planetManager.shutdownInactivePlanetsForPlayer(playerId);
             return;
         }
 
@@ -61,7 +61,7 @@ public class DownstreamPlayerDisconnectListener implements ProtocolEventSubscrib
             final UUID memberPlanet = this.playerManager.getPlanetIdForPlayer(playerId);
             this.notifyPlanetMembers(playerId, playerName, memberPlanet);
 
-            this.planetManager.shutdownPlanetsForPlayer(playerId);
+            this.planetManager.shutdownInactivePlanetsForPlayer(playerId);
         }));
 
         UUID lastPlanetId = null;

@@ -30,6 +30,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -39,6 +40,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -74,11 +76,11 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                         .forEach(entry -> {
                             // shutdown inactive planets
                             final PlanetInstance planetInstance = entry.getValue();
-                            this.shutdownPlanet(planetInstance);
                             DEBUG_LOGGER.info(
                                     DebugSourceImpl.PLANET_INSTANCE,
-                                    "Shut down inactive planet with ID: " + entry.getKey() + " using active check task."
+                                    "Shutting down inactive planet with ID: " + entry.getKey() + " using active check task."
                             );
+                            this.shutdownPlanet(planetInstance);
                         })
         ));
     }
@@ -207,6 +209,19 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 throw (PlanetNotCreatedException) cause;
             else throw e;
         }
+    }
+
+    /**
+     * Retrieves all planets that involve a specific player. The player is either a member or the owner of the planet.
+     *
+     * @param playerId The UUID of the player to check.
+     * @return A set of PlanetInstance objects that involve the specified player.
+     */
+    @Unmodifiable
+    public @NotNull Set<@NotNull PlanetInstance> getLoadedPlanetsInvolvingPlayer(@NotNull UUID playerId) {
+        return this.getValues().stream()
+                .filter(planet -> planet.getPlanetData().getMembersUUIDs(true).contains(playerId))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**
@@ -437,15 +452,10 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     }
 
     public void addOnlineMemberToPlanet(@NotNull UUID playerId) {
-        final Set<PlanetData> planetDataList = this.planetDataManager.getLoadedPlanetsInvolvingPlayer(playerId);
-
-        for (PlanetData planetData : planetDataList) {
-            final UUID planetId = planetData.getPlanetId();
-            final PlanetInstance planetInstance = this.get(planetId);
-            if (planetInstance == null) continue;
-
-            planetInstance.addOnlineMember(playerId);
-        }
+        this.getLoadedPlanetsInvolvingPlayer(playerId)
+                .forEach(planetInstance ->
+                        planetInstance.addOnlineMember(playerId)
+                );
     }
 
     public void purgePlanet(@NotNull UUID planetId) {
@@ -470,20 +480,27 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
     /**
      * Shuts down all planets which involve the given player and are no longer in use.
-     * Planets are considered no longer in use if there are no online members left except the player in question.
+     * Planets are considered no longer in use if there are no online members after the player in question is removed.
      * This will save the planet data and remove it from the cache if there are no online members left.
      *
      * @param playerId The UUID of the player whose planets should be shut down
      */
-    public void shutdownPlanetsForPlayer(@NotNull UUID playerId) {
-        final Set<PlanetData> planetDataList = planetDataManager.getLoadedPlanetsInvolvingPlayer(playerId);
+    public void shutdownInactivePlanetsForPlayer(@NotNull UUID playerId) {
+        final Set<PlanetInstance> planetDataList = this.getLoadedPlanetsInvolvingPlayer(playerId);
 
-        for (PlanetData planetData : planetDataList) {
-            final UUID planetId = planetData.getPlanetId();
-            final PlanetInstance planetInstance = this.get(planetId);
-            if (planetInstance == null) continue;
+        for (PlanetInstance planetInstance : planetDataList) {
+            final UUID planetId = planetInstance.getPlanetId();
 
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLANET_INSTANCE,
+                    "Testing possible shutdown of planet with ID: " + planetId + " for player ID: " + playerId + "." +
+                            " Is planet currently active? " + planetInstance.isPlanetActive()
+            );
             planetInstance.removeOnlineMember(playerId);
+            DEBUG_LOGGER.debug(
+                    DebugSourceImpl.PLANET_INSTANCE,
+                    "After removal online member, is planet with ID: " + planetId + " still active? " + planetInstance.isPlanetActive()
+            );
             if (!planetInstance.isPlanetActive())
                 this.shutdownPlanet(planetInstance);
         }
