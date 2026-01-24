@@ -136,7 +136,7 @@ planet-bin-cleared: "<green>Your planet's bin has been successfully cleared! All
 planet-bin-notify: "<yellow><item_count>x <item> has fallen into the void and has been automatically added to the planet bin. You can retrieve it using the /planet bin command or clicking <click:run_command:'/planet bin'><hover:show_text:'<green>Open Planet Bin'>HERE</hover></click>"
 
 planet-setting-cannot-enable-pvp-with-visitors: "<red>You cannot enable PvP on your planet while there are visitors present! Please ask all visitors to leave your planet before enabling PvP."
-planet-setting-changed: "<green>Changed <setting> setting to <value> for <planet_owner>'s planet!"
+planet-setting-changed: "<green>Changed <setting> planet setting to <value>!"
 planet-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value>!"
 planet-member-setting-changed: "<green>Changed <setting> setting to <value> for <player>!"
 planet-member-setting-changed-notify-members: "<green><player> has changed the <setting> setting to <value> for <planet_member>!"
