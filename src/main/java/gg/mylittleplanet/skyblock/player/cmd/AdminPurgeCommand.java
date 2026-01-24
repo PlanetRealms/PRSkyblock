@@ -100,6 +100,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                     // shutdown the planet. Either locally if loaded here or remotely if loaded on another server
                                     if (remoteServer != null) {
                                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                                        // FIXME this is never actually handled :)
                                         remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(targetId), remoteServer);
                                     } else {
                                         planetManager.purgePlanet(targetId);

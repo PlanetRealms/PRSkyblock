@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.player.remote.listener;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerForwardEvent;
 import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import org.jetbrains.annotations.NotNull;
 

@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
@@ -22,6 +23,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @MLPRemoteListener(RemotePlayerJoinEvent.class)
 public class RemotePlayerJoinListener implements SkyblockRemoteEventSubscriber<RemotePlayerJoinEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
     public void onEventInternal(@NotNull RemotePlayerJoinEvent event) {
@@ -40,25 +42,26 @@ public class RemotePlayerJoinListener implements SkyblockRemoteEventSubscriber<R
             notifyPlanetMembers(playerId, playerName, playerData.getMemberPlanet());
     }
 
-    public static void notifyPlanetMembers(@NotNull UUID playerId, @NotNull String playerName, @Nullable UUID memberPlanet) {
-        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-        final MLPSounds sounds = INSTANCE.getSounds();
-
-        final List<UUID> involvingPlanets = new ArrayList<>();
-        involvingPlanets.add(playerId);
-        if (memberPlanet != null)
-            involvingPlanets.add(memberPlanet);
-
-        // had concurrency issues, so copying to a new list first
-        List.copyOf(Bukkit.getOnlinePlayers()).stream()
-                .filter(member -> !member.getUniqueId().equals(playerId))
-                .filter(player -> involvingPlanets.contains(playerManager.getPlanetIdForPlayer(player.getUniqueId())))
-                .forEach(memberPlayer -> {
-                    memberPlayer.sendMessage(ColorUtils.color(
-                            MLPMessages.PLANET_PLAYER_NETWORK_JOIN.get(),
-                            Placeholder.parsed("player", playerName)
-                    ));
-                    sounds.get("planet-player-network-join").play(memberPlayer);
-                });
-    }
+    // FIXME can be done on the one server and just send proxy-wide msg and sounds
+//    public static void notifyPlanetMembers(@NotNull UUID playerId, @NotNull String playerName, @Nullable UUID memberPlanet) {
+//        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+//        final MLPSounds sounds = INSTANCE.getSounds();
+//
+//        final List<UUID> involvingPlanets = new ArrayList<>();
+//        involvingPlanets.add(playerId);
+//        if (memberPlanet != null)
+//            involvingPlanets.add(memberPlanet);
+//
+//        // had concurrency issues, so copying to a new list first
+//        List.copyOf(Bukkit.getOnlinePlayers()).stream()
+//                .filter(member -> !member.getUniqueId().equals(playerId))
+//                .filter(player -> involvingPlanets.contains(playerManager.getPlanetIdForPlayer(player.getUniqueId())))
+//                .forEach(memberPlayer -> {
+//                    memberPlayer.sendMessage(ColorUtils.color(
+//                            MLPMessages.PLANET_PLAYER_NETWORK_JOIN.get(),
+//                            Placeholder.parsed("player", playerName)
+//                    ));
+//                    sounds.get("planet-player-network-join").play(memberPlayer);
+//                });
+//    }
 }
