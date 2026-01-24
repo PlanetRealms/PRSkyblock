@@ -42,7 +42,7 @@ public class RemotePlayerJoinListener implements SkyblockRemoteEventSubscriber<R
             notifyPlanetMembers(playerId, playerName, playerData.getMemberPlanet());
     }
 
-    // FIXME can be done on the one server and just send proxy-wide msg and sounds
+    // FIXME can be done on the one server and just send proxy-wide msg and sounds. No other remote event needed at all, just handle locally and send msg and sound to proxy
 //    public static void notifyPlanetMembers(@NotNull UUID playerId, @NotNull String playerName, @Nullable UUID memberPlanet) {
 //        final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 //        final MLPSounds sounds = INSTANCE.getSounds();
