@@ -16,6 +16,7 @@ import java.util.Map;
 public record PlanetConfig(
         @NotNull BoundingBox defaultBoundingBox,
         int defaultOreGeneratorSlots,
+        int visitorLimit,
         @NotNull PlanetPointPurchaseConfig pointPurchases,
         @NotNull PlanetBinConfig bin,
         @NotNull PlanetUpgradesConfig upgrades,
