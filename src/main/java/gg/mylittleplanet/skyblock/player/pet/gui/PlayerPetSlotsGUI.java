@@ -261,10 +261,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
                 this.fillPetsPane();
                 this.update();
 
-                clicker.sendMessage(ColorUtils.color(
-                        MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.get(),
-                        Placeholder.component("pet_display", ColorUtils.color(pet.getDisplayName()))
-                ));
+                this.sendDespawnMsgAndSound(clicker, petInstance);
             }
         });
 
@@ -297,8 +294,17 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     private void killSpawnedPet(PlayerPetInstance spawnedPet, HumanEntity clicker) {
         spawnedPet.kill();
         player.setSpawnedPet(null);
+        this.sendDespawnMsgAndSound(clicker, spawnedPet);
+    }
+
+    private void sendDespawnMsgAndSound(HumanEntity clicker, PlayerPetInstance spawnedPet) {
+        clicker.sendMessage(ColorUtils.color(
+                MLPMessages.PLAYER_PET_DESPAWN_SUCCESS.get(),
+                Placeholder.component("pet_display", ColorUtils.color(spawnedPet.getPlayerPet().getDisplayName()))
+        ));
         final MLPSound despawnSound = spawnedPet.getPlayerPet().getTypeConfig().despawnSound();
         if (despawnSound != null)
             despawnSound.play(clicker);
+
     }
 }
