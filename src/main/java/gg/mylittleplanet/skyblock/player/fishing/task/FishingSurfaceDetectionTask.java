@@ -1,11 +1,13 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerThrowFishingHookEvent;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -50,6 +52,14 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
                 taskContext.cancel();
                 return;
             }
+            final var fishingLiquidType = FishingLiquidType.fromBlock(surface.getBlock().getRelative(BlockFace.DOWN));
+            System.out.println("FISHING LIQUID TYPE = " + fishingLiquidType);
+            if (fishingLiquidType == null) {
+                fishHook.remove();
+                taskContext.cancel();
+                return;
+            }
+
             final var carrier = this.createCarrier(surface.clone().add(0, 0.1, 0));
             fishHook.setInvulnerable(true);
             fishHook.setFireTicks(0);
@@ -57,6 +67,7 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
             new PlayerStartFishingEvent(
                     event,
                     carrier,
+                    fishingLiquidType,
                     surface.getBlock(),
                     fishHook.getMinWaitTime(),
                     fishHook.getMaxWaitTime()

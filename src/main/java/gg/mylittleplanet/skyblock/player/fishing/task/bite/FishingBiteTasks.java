@@ -31,11 +31,10 @@ public class FishingBiteTasks {
 
         if (startLoc == null) return null;
 
-        final FishType fishType = startLoc.getBlock().getType() == Material.LAVA ? FishType.LAVA : FishType.WATER;
-
+        final var liquidType = task.getLiquidType();
         final var biteTask = RANDOM.nextDouble() > 0.5
-                ? new FishLineBiteTask(task, fishHook, startLoc, fishType)
-                : new FishJumpBiteTask(task, fishHook, startLoc, fishType);
+                ? new FishLineBiteTask(task, fishHook, startLoc, liquidType)
+                : new FishJumpBiteTask(task, fishHook, startLoc, liquidType);
         return TASK_SCHEDULER.schedule(biteTask);
     }
 
@@ -65,8 +64,4 @@ public class FishingBiteTasks {
         return null;
     }
 
-    public enum FishType {
-        LAVA,
-        WATER
-    }
 }

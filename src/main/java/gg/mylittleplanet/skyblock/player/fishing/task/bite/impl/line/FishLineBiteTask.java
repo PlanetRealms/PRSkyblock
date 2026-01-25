@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.line;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks.FishType;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
@@ -24,18 +24,18 @@ public class FishLineBiteTask extends FishingBiteTask {
     public FishLineBiteTask(@NotNull FishingFloatHookTask floatHookTask,
                             @NotNull FishHook fishHook,
                             @NotNull Location startLoc,
-                            @NotNull FishType fishType) {
+                            @NotNull FishingLiquidType liquidType) {
         super(floatHookTask);
         this.fishHook = fishHook;
         @NotNull Location startLoc1 = startLoc.clone();
         this.durationTicks = 40 + RANDOM.nextInt(20);
         this.pathPoints = FishLinePath.createCurve(startLoc1, fishHook.getLocation());
-        this.particles = new FishLineParticles(fishType);
+        this.particles = new FishLineParticles(liquidType);
 
         final World world = startLoc1.getWorld();
         if (world != null) this.particles.spawnStartBurst(world, startLoc1);
 
-        System.out.println("[" + fishType + "] LINE bite started, duration=" + this.durationTicks);
+        System.out.println("[" + liquidType + "] LINE bite started, duration=" + this.durationTicks);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -9,8 +10,6 @@ import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -22,8 +21,10 @@ import java.util.concurrent.ThreadLocalRandom;
 public class FishingFloatHookTask extends AbstractTask {
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
+    private final @NotNull FishingLiquidType liquidType;
     private final int minWaitTicks;
     private final int maxWaitTicks;
+    private final @NotNull FishingFloatHookParticles particles;
 
     // Bobbing animation parameters
     private static final double BOB_AMPLITUDE = 0.016;
@@ -44,6 +45,7 @@ public class FishingFloatHookTask extends AbstractTask {
     public FishingFloatHookTask(@NotNull JavaPlugin plugin,
                                 @NotNull FishHook fishHook,
                                 @NotNull ArmorStand carrier,
+                                @NotNull FishingLiquidType liquidType,
                                 int minWaitTicks,
                                 int maxWaitTicks) {
         super(plugin);
@@ -52,6 +54,8 @@ public class FishingFloatHookTask extends AbstractTask {
         this.baseY = carrier.getLocation().getY();
         this.minWaitTicks = minWaitTicks;
         this.maxWaitTicks = maxWaitTicks;
+        this.liquidType = liquidType;
+        this.particles = new FishingFloatHookParticles(liquidType);
         this.startNewCycle();
     }
 
@@ -100,7 +104,7 @@ public class FishingFloatHookTask extends AbstractTask {
             // Detect when bobber reaches lowest point (bottom of wave)
             // This happens when bobOffset transitions from decreasing to increasing
             if (previousBobOffset < bobOffset && bobOffset < 0)
-                this.spawnBobParticle();
+                particles.spawnSplashEffect(fishHook.getLocation());
 
             final Location newLocation = carrier.getLocation().clone();
             newLocation.setY(baseY + bobOffset);
@@ -112,46 +116,6 @@ public class FishingFloatHookTask extends AbstractTask {
 
         executionCount++;
     }
-
-    private void spawnBobParticle() {
-        final Location hookLocation = fishHook.getLocation();
-        final Material liquidType = hookLocation.getBlock().getType();
-
-        if (liquidType == Material.LAVA) {
-            final Location spawnBelow = hookLocation.clone().subtract(0.0, 0.04, 0.0);
-
-            spawnBelow.getWorld().spawnParticle(
-                    Particle.FLAME,
-                    spawnBelow,
-                    1,
-                    0.15,
-                    0.04,
-                    0.15,
-                    0.02
-            );
-
-            hookLocation.getWorld().spawnParticle(
-                    Particle.SMOKE,
-                    hookLocation.clone().add(0.0, 0.06, 0.0),
-                    1,
-                    0.15,
-                    0.04,
-                    0.15,
-                    0.02
-            );
-        } else if (liquidType == Material.WATER) {
-            hookLocation.getWorld().spawnParticle(
-                    Particle.SPLASH,
-                    hookLocation,
-                    3,
-                    0.15,
-                    0.05,
-                    0.15,
-                    0.1
-            );
-        }
-    }
-
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {

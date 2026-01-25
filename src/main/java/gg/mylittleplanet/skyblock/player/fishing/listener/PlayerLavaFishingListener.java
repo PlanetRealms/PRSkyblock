@@ -23,6 +23,7 @@ public class PlayerLavaFishingListener implements Listener {
                 INSTANCE,
                 hook,
                 event.getCarrier(),
+                event.getLiquidType(),
                 event.getMinWaitTicks(),
                 event.getMaxWaitTicks()
         ));

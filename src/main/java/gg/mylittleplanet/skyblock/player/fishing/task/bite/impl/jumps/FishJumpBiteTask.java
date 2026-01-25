@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks.FishType;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
@@ -22,7 +22,7 @@ import java.util.List;
  */
 public class FishJumpBiteTask extends FishingBiteTask {
     private final @NotNull FishHook fishHook;
-    private final @NotNull FishType fishType;
+    private final @NotNull FishingLiquidType liquidType;
     private final @NotNull Location startLoc;
     private @NotNull List<Location> jumpTargets;
     private final @NotNull FishJumpParticles particles;
@@ -33,12 +33,12 @@ public class FishJumpBiteTask extends FishingBiteTask {
     public FishJumpBiteTask(@NotNull FishingFloatHookTask floatHookTask,
                             @NotNull FishHook fishHook,
                             @NotNull Location startLoc,
-                            @NotNull FishType fishType) {
+                            @NotNull FishingLiquidType liquidType) {
         super(floatHookTask);
         this.fishHook = fishHook;
-        this.fishType = fishType;
+        this.liquidType = liquidType;
         this.startLoc = startLoc;
-        this.particles = new FishJumpParticles(fishType);
+        this.particles = new FishJumpParticles(liquidType);
         this.jumpTargets = new ArrayList<>();
     }
 
@@ -66,7 +66,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
         this.currentJumpIndex = 0;
         this.currentPhaseTick = 0;
 
-        System.out.println("[" + this.fishType + "] JUMP bite started, jumps=" + this.totalJumps);
+        System.out.println("[" + this.liquidType + "] JUMP bite started, jumps=" + this.totalJumps);
     }
 
     @Override

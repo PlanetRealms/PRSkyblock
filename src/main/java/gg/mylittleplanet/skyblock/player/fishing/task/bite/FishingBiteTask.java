@@ -17,7 +17,7 @@ public abstract class FishingBiteTask extends AbstractTask {
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
         System.out.println("BITE TASK COMPLETE - reason: " + reason);
         // the player didn't reel the fish in time, otherwise it would've been cancelled
-        if (reason.wasSuccessful())
+        if (reason != CompletionReason.CANCELLED)
             floatHookTask.startNewCycle();
     }
 }
