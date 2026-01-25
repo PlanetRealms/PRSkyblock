@@ -110,6 +110,16 @@ public class FishingFloatHookTask extends AbstractTask {
                     0.15,
                     0.02
             );
+
+            hookLocation.getWorld().spawnParticle(
+                    Particle.SMOKE,
+                    hookLocation.clone().add(0.0, 0.06, 0.0),
+                    1,
+                    0.15,
+                    0.04,
+                    0.15,
+                    0.02
+            );
         } else if (liquidType == Material.WATER) {
             hookLocation.getWorld().spawnParticle(
                     Particle.SPLASH,
