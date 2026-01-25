@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -19,13 +19,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Getter
-@Setter
 public class FishingFloatHookTask extends AbstractTask {
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
     private final int minWaitTicks;
     private final int maxWaitTicks;
-    private int waitTicks;
 
     // Bobbing animation parameters
     private static final double BOB_AMPLITUDE = 0.016;
@@ -36,6 +34,12 @@ public class FishingFloatHookTask extends AbstractTask {
     private double previousBobOffset = 0.0;
 
     private TaskContext fishBiteTask;
+
+    private int executionCount = 0;
+    private int waitTicks = 0;
+
+    @Setter
+    private boolean frozen;
 
     public FishingFloatHookTask(@NotNull JavaPlugin plugin,
                                 @NotNull FishHook fishHook,
@@ -48,7 +52,16 @@ public class FishingFloatHookTask extends AbstractTask {
         this.baseY = carrier.getLocation().getY();
         this.minWaitTicks = minWaitTicks;
         this.maxWaitTicks = maxWaitTicks;
+        this.startNewCycle();
+    }
+
+    public void startNewCycle() {
+        this.executionCount = 0;
         this.waitTicks = ThreadLocalRandom.current().nextInt(this.minWaitTicks, this.maxWaitTicks + 1);
+        if (this.fishBiteTask != null) {
+            this.fishBiteTask.cancel();
+            this.fishBiteTask = null;
+        }
     }
 
     @Override
@@ -70,11 +83,15 @@ public class FishingFloatHookTask extends AbstractTask {
         this.fishHook.setFireTicks(0);
         this.carrier.setFireTicks(0);
 
+        if (frozen) return;
+
         // Bobber animation (starts after 10 ticks for stability)
-        if (taskContext.getExecutionCount() > 10) {
+        if (executionCount > 10) {
             // Try to start the bite task once, after the wait time has passed
-            if (fishBiteTask == null && (taskContext.getExecutionCount() - 10) >= waitTicks)
-                fishBiteTask = FishingBiteTask.startRandomFishBite(this);
+            if (fishBiteTask == null && (executionCount - 10) >= waitTicks) {
+                fishBiteTask = FishingBiteTasks.startRandomFishBite(this);
+                return;
+            }
 
             baseY = fishHook.getLocation().getY();
             bobPhase += BOB_SPEED;
@@ -92,6 +109,8 @@ public class FishingFloatHookTask extends AbstractTask {
 
             previousBobOffset = bobOffset;
         }
+
+        executionCount++;
     }
 
     private void spawnBobParticle() {

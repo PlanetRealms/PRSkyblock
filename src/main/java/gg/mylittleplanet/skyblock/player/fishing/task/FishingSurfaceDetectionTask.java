@@ -11,6 +11,7 @@ import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class FishingSurfaceDetectionTask extends AbstractTask {
     private final @NotNull PlayerThrowFishingHookEvent event;
@@ -40,26 +41,30 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
         if (predicted.getBlock().isLiquid()) {
             taskContext.cancel();
 
-            final var carrier = this.createCarrier(predicted);
+            System.out.println("PREDICTED BLOCK = " + predicted.getBlock());
+            final Location surface = this.calculateLiquidSurface(predicted);
+            System.out.println("SURFACE BLOCK = " + (surface != null ? surface.getBlock() : "null"));
+
+            if (surface == null) {
+                fishHook.remove();
+                taskContext.cancel();
+                return;
+            }
+            final var carrier = this.createCarrier(surface.clone().add(0, 0.1, 0));
             fishHook.setInvulnerable(true);
             fishHook.setFireTicks(0);
+
             new PlayerStartFishingEvent(
                     event,
                     carrier,
+                    surface.getBlock(),
                     fishHook.getMinWaitTime(),
                     fishHook.getMaxWaitTime()
             ).callEvent();
         }
     }
 
-    private ArmorStand createCarrier(@NotNull Location targetLocation) {
-        // go a little up just to be sure we're above the surface
-        final Location loc = targetLocation.clone().add(0, 5, 0);
-        // align to block grid
-        loc.setY((int) loc.getY());
-        final double surfaceY = this.calculateLiquidSurfaceY(loc);
-        loc.setY(surfaceY);
-
+    private ArmorStand createCarrier(@NotNull Location loc) {
         final ArmorStand as = loc.getWorld().spawn(loc, ArmorStand.class, stand -> {
             stand.setInvisible(true);
             stand.setPersistent(false);
@@ -75,12 +80,18 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
         return as;
     }
 
-    private double calculateLiquidSurfaceY(@NotNull Location location) {
+    private @Nullable Location calculateLiquidSurface(@NotNull Location location) {
         final Location check = location.clone();
+        check.setY((int) check.getY());
+        int maxChecks = 30;
 
-        while (!check.getBlock().isLiquid())
-            check.subtract(0, 1, 0);
+        System.out.println("START CHECK BLOCK = " + check.getBlock());
 
-        return check.getBlockY() + 1.1;
+        while (check.getBlock().isLiquid()) {
+            check.add(0, 1, 0);
+            if (--maxChecks <= 0) return null;
+        }
+
+        return check;
     }
 }

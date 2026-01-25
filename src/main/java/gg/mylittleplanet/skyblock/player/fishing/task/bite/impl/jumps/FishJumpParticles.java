@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask.FishType;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks.FishType;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
 import org.bukkit.Particle;

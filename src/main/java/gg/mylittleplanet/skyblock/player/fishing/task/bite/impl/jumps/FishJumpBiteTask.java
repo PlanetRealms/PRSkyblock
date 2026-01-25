@@ -1,14 +1,14 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask.FishType;
+import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks.FishType;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
-import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.FishHook;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -20,7 +20,7 @@ import java.util.List;
  * - Each jump arcs toward the hook with some sideways variability
  * - Material-specific splash when hitting liquid between jumps
  */
-public class FishJumpBiteTask extends AbstractTask {
+public class FishJumpBiteTask extends FishingBiteTask {
     private final @NotNull FishHook fishHook;
     private final @NotNull FishType fishType;
     private final @NotNull Location startLoc;
@@ -30,11 +30,11 @@ public class FishJumpBiteTask extends AbstractTask {
     private int currentJumpIndex;
     private int currentPhaseTick;
 
-    public FishJumpBiteTask(@NotNull JavaPlugin plugin,
+    public FishJumpBiteTask(@NotNull FishingFloatHookTask floatHookTask,
                             @NotNull FishHook fishHook,
                             @NotNull Location startLoc,
                             @NotNull FishType fishType) {
-        super(plugin);
+        super(floatHookTask);
         this.fishHook = fishHook;
         this.fishType = fishType;
         this.startLoc = startLoc;

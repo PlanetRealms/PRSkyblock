@@ -1,19 +1,19 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.line;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask.FishType;
+import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks.FishType;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
-import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.FishHook;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
-public class FishLineBiteTask extends AbstractTask {
+public class FishLineBiteTask extends FishingBiteTask {
     private static final Random RANDOM = new Random();
 
     private final @NotNull FishHook fishHook;
@@ -21,11 +21,11 @@ public class FishLineBiteTask extends AbstractTask {
     private final @NotNull FishLineParticles particles;
     private final int durationTicks;
 
-    public FishLineBiteTask(@NotNull JavaPlugin plugin,
+    public FishLineBiteTask(@NotNull FishingFloatHookTask floatHookTask,
                             @NotNull FishHook fishHook,
                             @NotNull Location startLoc,
                             @NotNull FishType fishType) {
-        super(plugin);
+        super(floatHookTask);
         this.fishHook = fishHook;
         @NotNull Location startLoc1 = startLoc.clone();
         this.durationTicks = 40 + RANDOM.nextInt(20);
