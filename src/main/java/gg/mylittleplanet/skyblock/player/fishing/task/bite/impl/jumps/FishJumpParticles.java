@@ -18,9 +18,8 @@ public class FishJumpParticles {
     
     public void spawnStartBurst(@NotNull World world, @NotNull Location loc) {
         world.spawnParticle(this.getStartParticle(), loc, 12, 0.3, 0.3, 0.3, 0.02);
-        if (this.type != FishingLiquidType.LAVA) {
+        if (this.type != FishingLiquidType.LAVA)
             world.spawnParticle(Particle.DRIPPING_WATER, loc, 8, 0.25, 0.25, 0.25, 0.01);
-        }
     }
     
     public void spawnSplash(@NotNull World world, @NotNull Location pos) {
@@ -39,21 +38,18 @@ public class FishJumpParticles {
     }
     
     public void spawnPhaseEffect(@NotNull World world, @NotNull Location pos, final boolean isJump) {
-        if (isJump) {
+        if (isJump)
             this.spawnTrail(world, pos);
-        } else {
+         else
             this.spawnSubmerged(world, pos);
-        }
     }
     
     private void spawnTrail(@NotNull World world, @NotNull Location pos) {
         world.spawnParticle(this.getTrailParticle(), pos, 3, 0.08, 0.08, 0.08, 0.02);
-        if (this.type != FishingLiquidType.LAVA) {
+        if (this.type != FishingLiquidType.LAVA)
             world.spawnParticle(Particle.SPLASH, pos, 1, 0.07, 0.07, 0.07, 0.01);
-        }
-        if (RANDOM.nextFloat() < 0.4f) {
+        if (RANDOM.nextFloat() < 0.4f)
             world.spawnParticle(Particle.BUBBLE_POP, pos, 1, 0.07, 0.07, 0.07, 0.0);
-        }
     }
     
     private void spawnSubmerged(@NotNull World world, @NotNull Location pos) {
