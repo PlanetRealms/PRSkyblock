@@ -9,6 +9,8 @@ import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -31,6 +33,7 @@ public class FishingFloatHookTask extends AbstractTask {
 
     private double bobPhase = 0.0;
     private double baseY;
+    private double previousBobOffset = 0.0;
 
     private TaskContext fishBiteTask;
 
@@ -45,7 +48,6 @@ public class FishingFloatHookTask extends AbstractTask {
         this.baseY = carrier.getLocation().getY();
         this.minWaitTicks = minWaitTicks;
         this.maxWaitTicks = maxWaitTicks;
-        // generate initial wait using min/max properly
         this.waitTicks = ThreadLocalRandom.current().nextInt(this.minWaitTicks, this.maxWaitTicks + 1);
     }
 
@@ -70,7 +72,7 @@ public class FishingFloatHookTask extends AbstractTask {
 
         // Bobber animation (starts after 10 ticks for stability)
         if (taskContext.getExecutionCount() > 10) {
-            // Try to start the bite task once, after the wait time has passed,
+            // Try to start the bite task once, after the wait time has passed
             if (fishBiteTask == null && (taskContext.getExecutionCount() - 10) >= waitTicks)
                 fishBiteTask = FishingBiteTask.startRandomFishBite(this);
 
@@ -78,13 +80,49 @@ public class FishingFloatHookTask extends AbstractTask {
             bobPhase += BOB_SPEED;
             final double bobOffset = -Math.sin(bobPhase) * BOB_AMPLITUDE;
 
+            // Detect when bobber reaches lowest point (bottom of wave)
+            // This happens when bobOffset transitions from decreasing to increasing
+            if (previousBobOffset < bobOffset && bobOffset < 0)
+                this.spawnBobParticle();
+
             final Location newLocation = carrier.getLocation().clone();
             newLocation.setY(baseY + bobOffset);
 
-            // Eject passengers before teleporting, then re-add
             carrier.teleport(newLocation, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+
+            previousBobOffset = bobOffset;
         }
     }
+
+    private void spawnBobParticle() {
+        final Location hookLocation = fishHook.getLocation();
+        final Material liquidType = hookLocation.getBlock().getType();
+
+        if (liquidType == Material.LAVA) {
+            final Location spawnBelow = hookLocation.clone().subtract(0.0, 0.04, 0.0);
+
+            spawnBelow.getWorld().spawnParticle(
+                    Particle.FLAME,
+                    spawnBelow,
+                    1,
+                    0.15,
+                    0.04,
+                    0.15,
+                    0.02
+            );
+        } else if (liquidType == Material.WATER) {
+            hookLocation.getWorld().spawnParticle(
+                    Particle.SPLASH,
+                    hookLocation,
+                    3,
+                    0.15,
+                    0.05,
+                    0.15,
+                    0.1
+            );
+        }
+    }
+
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
