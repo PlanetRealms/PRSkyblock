@@ -22,10 +22,5 @@ public class PlanetGlobalConfig extends ConfigPropertyClass {
         public static final ConfigProperty<Integer> EXPIRE_TIME = new ConfigProperty<>("planet-invite.expire-time");
     }
 
-    public static class PlanetChat {
-        public static final ConfigProperty<String> PLANET_CHAT_FORMAT = new ConfigProperty<>("planet-chat.format");
-        public static final ConfigProperty<String> PLANET_CHAT_SPY_PREFIX = new ConfigProperty<>("planet-chat.spy-prefix");
-    }
-
     public static final ConfigProperty<String> PLANET_CREATION_MENU = new ConfigProperty<>("planet-creation-menu");
 }

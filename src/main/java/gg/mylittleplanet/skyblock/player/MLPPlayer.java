@@ -130,6 +130,9 @@ public class MLPPlayer {
     private boolean teamChatEnabled;
     @Setter
     private @Transient @Nullable RemoteTeleportData<?> remoteTeleportData;
+    private @Transient @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
+    @Setter
+    private @Transient @Nullable UUID lastMessageSender;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -172,6 +175,20 @@ public class MLPPlayer {
     @Unmodifiable
     public @NotNull Set<@NotNull UUID> getBlockedPlayers() {
         return Set.copyOf(this.blockedPlayers);
+    }
+
+    public boolean isSpying(@NotNull UUID playerId) {
+        return this.spyingPlayers.contains(playerId);
+    }
+
+    public void addBlockedPlayer(@NotNull UUID uuid) {
+        this.blockedPlayers.add(uuid);
+        this.postRemoteChange();
+    }
+
+    public void removeBlockedPlayer(@NotNull UUID uuid) {
+        this.blockedPlayers.remove(uuid);
+        this.postRemoteChange();
     }
 
     @Unmodifiable

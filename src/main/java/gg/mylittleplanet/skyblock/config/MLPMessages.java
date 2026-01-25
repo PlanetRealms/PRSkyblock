@@ -366,4 +366,24 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> TEAM_CHAT_DISABLED = new ConfigProperty<>("team-chat-disabled");
 
     public static final ConfigProperty<String> MAX_SPAWNERS_REACHED = new ConfigProperty<>("max-spawners-reached");
+
+    public static final ConfigProperty<String> MESSAGE_FILTERED = new ConfigProperty<>("message-filtered");
+    public static final ConfigProperty<String> NO_ITEM_IN_HAND_CHAT = new ConfigProperty<>("no-item-in-hand-chat");
+    public static final ConfigProperty<String> PLAYER_HAS_BLOCKED_YOU = new ConfigProperty<>("player-has-blocked-you");
+    public static final ConfigProperty<String> PLAYER_ALREADY_BLOCKED = new ConfigProperty<>("player-already-blocked");
+    public static final ConfigProperty<String> PLAYER_BLOCKED = new ConfigProperty<>("player-blocked");
+    public static final ConfigProperty<String> PLAYER_BLOCK_LIST = new ConfigProperty<>("player-block-list");
+    public static final ConfigProperty<String> PLAYER_BLOCK_LIST_CLEARED = new ConfigProperty<>("player-block-list-cleared");
+    public static final ConfigProperty<String> NO_BLOCKED_PLAYERS = new ConfigProperty<>("no-blocked-players");
+    public static final ConfigProperty<String> PLAYER_NOT_BLOCKED = new ConfigProperty<>("player-not-blocked");
+    public static final ConfigProperty<String> PLAYER_UNBLOCKED = new ConfigProperty<>("player-unblocked");
+    public static final ConfigProperty<String> CANNOT_MESSAGE_BLOCKED_PLAYER = new ConfigProperty<>("cannot-message-blocked-player");
+    public static final ConfigProperty<String> NO_PLAYER_TO_REPLY = new ConfigProperty<>("no-player-to-reply");
+    public static final ConfigProperty<String> NOT_SPYING_PLAYER = new ConfigProperty<>("not-spying-player");
+    public static final ConfigProperty<String> ALREADY_SPYING_PLAYER = new ConfigProperty<>("already-spying-player");
+    public static final ConfigProperty<String> CLEARED_SPYING_PLAYERS = new ConfigProperty<>("cleared-spying-players");
+    public static final ConfigProperty<String> SOCIAL_SPY_ENABLED = new ConfigProperty<>("social-spy-enabled");
+    public static final ConfigProperty<String> SOCIAL_SPY_DISABLED = new ConfigProperty<>("social-spy-disabled");
+    public static final ConfigProperty<String> EMPTY_SPYING_LIST = new ConfigProperty<>("empty-spying-list");
+    public static final ConfigProperty<String> PLAYER_SPY_LIST = new ConfigProperty<>("player-spy-list");
 }

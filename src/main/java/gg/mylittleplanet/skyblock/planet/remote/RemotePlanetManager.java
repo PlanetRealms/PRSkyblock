@@ -145,7 +145,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         if (teleportLocation != null)
             teleportData = new RemoteTeleportLocationData(teleportLocation);
         else
-            teleportData = new RemoteTeleportPlanetData(planetId);
+            teleportData = new RemoteTeleportPlanetData(planetId, false);
 
         mlpPlayer.setRemoteTeleportData(teleportData);
 
@@ -163,7 +163,8 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         final Player player = mlpPlayer.getOnlinePlayer();
 
         mlpPlayer.setRemoteTeleportData(new RemoteTeleportPlanetData(
-                planetId
+                planetId,
+                true
         ));
 
         messenger.sendToServer(player, remoteServer);

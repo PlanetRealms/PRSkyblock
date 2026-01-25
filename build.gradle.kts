@@ -63,8 +63,6 @@ dependencies {
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.8")
 
     compileOnly("net.william278.husksync:husksync-bukkit:3.8.7+1.21.4")
-
-    compileOnly("gg.mylittleplanet:MLPChat:1.0-SNAPSHOT")
 }
 
 tasks {

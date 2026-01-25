@@ -29,8 +29,9 @@ public class RemoteTeleportDataAdapter implements JsonSerializer<RemoteTeleportD
             }
             case PLANET -> {
                 final UUID planetId = context.deserialize(target, UUID.class);
+                final boolean warp = jsonObject.get("warp").getAsBoolean();
 
-                yield new RemoteTeleportPlanetData(planetId);
+                yield new RemoteTeleportPlanetData(planetId, warp);
             }
             case PLAYER -> {
                 final UUID playerId = context.deserialize(target, UUID.class);
@@ -43,12 +44,19 @@ public class RemoteTeleportDataAdapter implements JsonSerializer<RemoteTeleportD
     @Override
     public JsonElement serialize(RemoteTeleportData<?> remoteTeleportData, Type type, JsonSerializationContext context) {
         final JsonObject jsonObject = new JsonObject();
-        final RemoteTeleportDataType dataType = remoteTeleportData.getDataType();
-        jsonObject.addProperty("type", dataType.name());
+        jsonObject.addProperty("type", remoteTeleportData.getDataType().name());
 
-        switch (dataType) {
-            case PLANET, PLAYER -> jsonObject.add("target", context.serialize(remoteTeleportData.getTarget(), UUID.class));
-            case LOCATION -> jsonObject.add("target", context.serialize(remoteTeleportData.getTarget(), LocationData.class));
+        if (remoteTeleportData instanceof RemoteTeleportLocationData locationData) {
+            jsonObject.add("target", context.serialize(locationData.getTarget(), LocationData.class));
+        }
+
+        if (remoteTeleportData instanceof RemoteTeleportPlanetData planetData) {
+            jsonObject.add("target", context.serialize(planetData.getTarget(), UUID.class));
+            jsonObject.addProperty("warp", planetData.isWarp());
+        }
+
+        if (remoteTeleportData instanceof RemoteTeleportPlayerData playerData) {
+            jsonObject.add("target", context.serialize(playerData.getTarget(), UUID.class));
         }
 
         return jsonObject;
