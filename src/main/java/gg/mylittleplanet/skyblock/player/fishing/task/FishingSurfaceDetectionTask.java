@@ -54,7 +54,10 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     }
 
     private ArmorStand createCarrier(@NotNull Location targetLocation) {
-        final Location loc = targetLocation.clone();
+        // go a little up just to be sure we're above the surface
+        final Location loc = targetLocation.clone().add(0, 5, 0);
+        // align to block grid
+        loc.setY((int) loc.getY());
         final double surfaceY = this.calculateLiquidSurfaceY(loc);
         loc.setY(surfaceY);
 
@@ -76,15 +79,9 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     private double calculateLiquidSurfaceY(@NotNull Location location) {
         final Location check = location.clone();
 
-        while (check.getBlock().getType() == Material.LAVA)
-            check.add(0, 1, 0);
+        while (!check.getBlock().isLiquid())
+            check.subtract(0, 1, 0);
 
-        final var type = check.getBlock().getType();
-        if (type == Material.LAVA)
-            return check.getBlockY() + 0.1;
-        else if (type == Material.WATER)
-            return check.getBlockY() + 1;
-
-        return check.getBlockY();
+        return check.getBlockY() + 1.1;
     }
 }
