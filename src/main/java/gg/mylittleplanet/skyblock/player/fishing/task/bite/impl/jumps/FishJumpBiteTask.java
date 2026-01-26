@@ -31,11 +31,10 @@ public class FishJumpBiteTask extends FishingBiteTask {
     private int currentPhaseTick;
 
     public FishJumpBiteTask(@NotNull FishingFloatHookTask floatHookTask,
-                            @NotNull FishHook fishHook,
                             @NotNull Location startLoc,
                             @NotNull FishingLiquidType liquidType) {
         super(floatHookTask);
-        this.fishHook = fishHook;
+        this.fishHook = floatHookTask.getFishHook();
         this.liquidType = liquidType;
         this.startLoc = startLoc;
         this.particles = new FishJumpParticles(liquidType);
@@ -45,15 +44,10 @@ public class FishJumpBiteTask extends FishingBiteTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(this::isValid)
+                .continueCondition(() -> this.currentJumpIndex >= this.totalJumps)
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
-                .continueCondition(() -> this.currentJumpIndex >= this.totalJumps)
                 .build();
-    }
-
-    private boolean isValid() {
-        return this.fishHook.isValid();
     }
 
     @Override

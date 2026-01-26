@@ -33,8 +33,8 @@ public class FishingBiteTasks {
 
         final var liquidType = task.getLiquidType();
         final var biteTask = RANDOM.nextDouble() > 0.5
-                ? new FishLineBiteTask(task, fishHook, startLoc, liquidType)
-                : new FishJumpBiteTask(task, fishHook, startLoc, liquidType);
+                ? new FishLineBiteTask(task, startLoc, liquidType)
+                : new FishJumpBiteTask(task, startLoc, liquidType);
         return TASK_SCHEDULER.schedule(biteTask);
     }
 

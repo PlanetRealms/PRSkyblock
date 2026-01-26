@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
 import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
@@ -19,6 +20,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 @Getter
 public class FishingFloatHookTask extends AbstractTask {
+    private final @NotNull FishHookInstance fishHookInstance;
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
     private final @NotNull FishingLiquidType liquidType;
@@ -43,14 +45,14 @@ public class FishingFloatHookTask extends AbstractTask {
     private boolean frozen;
 
     public FishingFloatHookTask(@NotNull JavaPlugin plugin,
-                                @NotNull FishHook fishHook,
-                                @NotNull ArmorStand carrier,
+                                @NotNull FishHookInstance fishHookInstance,
                                 @NotNull FishingLiquidType liquidType,
                                 int minWaitTicks,
                                 int maxWaitTicks) {
         super(plugin);
-        this.fishHook = fishHook;
-        this.carrier = carrier;
+        this.fishHookInstance = fishHookInstance;
+        this.fishHook = fishHookInstance.getFishHook();
+        this.carrier = fishHookInstance.getCarrier();
         this.baseY = carrier.getLocation().getY();
         this.minWaitTicks = minWaitTicks;
         this.maxWaitTicks = maxWaitTicks;

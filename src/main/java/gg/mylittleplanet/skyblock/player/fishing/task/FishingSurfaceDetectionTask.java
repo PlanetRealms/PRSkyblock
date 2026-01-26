@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
 import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerThrowFishingHookEvent;
@@ -64,9 +65,15 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
             fishHook.setInvulnerable(true);
             fishHook.setFireTicks(0);
 
+            final FishHookInstance fishHookInstance = new FishHookInstance(
+                    event.getRodItem(),
+                    event.getHook(),
+                    carrier
+            );
+
             new PlayerStartFishingEvent(
-                    event,
-                    carrier,
+                    event.getPlayer(),
+                    fishHookInstance,
                     fishingLiquidType,
                     surface.getBlock(),
                     fishHook.getMinWaitTime(),

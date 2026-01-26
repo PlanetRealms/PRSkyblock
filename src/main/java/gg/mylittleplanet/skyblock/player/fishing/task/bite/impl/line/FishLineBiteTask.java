@@ -22,11 +22,10 @@ public class FishLineBiteTask extends FishingBiteTask {
     private final int durationTicks;
 
     public FishLineBiteTask(@NotNull FishingFloatHookTask floatHookTask,
-                            @NotNull FishHook fishHook,
                             @NotNull Location startLoc,
                             @NotNull FishingLiquidType liquidType) {
         super(floatHookTask);
-        this.fishHook = fishHook;
+        this.fishHook = floatHookTask.getFishHook();
         @NotNull Location startLoc1 = startLoc.clone();
         this.durationTicks = 40 + RANDOM.nextInt(20);
         this.pathPoints = FishLinePath.createCurve(startLoc1, fishHook.getLocation());
@@ -41,7 +40,6 @@ public class FishLineBiteTask extends FishingBiteTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(this.fishHook::isValid)
                 .interval(1L)
                 .duration((long) durationTicks)
                 .timeUnit(CustomTimeUnit.TICKS)
