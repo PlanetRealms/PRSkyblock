@@ -20,11 +20,8 @@ import gg.mylittleplanet.skyblock.planet.crops.CropType;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGenerator;
 import gg.mylittleplanet.skyblock.planet.ore_generator.PlanetOreGeneratorInstance;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawner;
 import gg.mylittleplanet.skyblock.planet.spawners.PlanetSpawnerInstance;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
@@ -34,7 +31,6 @@ import gg.mylittleplanet.skyblock.player.pet.egg.PetEgg;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
@@ -316,7 +312,12 @@ public class PlanetInstance {
     }
 
     public void shutdown() {
-        if (!Bukkit.isStopping())
+        this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
+        this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
+        this.getActiveCrops().forEach(PlanetCropInstance::save);
+
+        // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
+        if (!Bukkit.isStopping()) {
             planetScheduler.schedule(
                     "tp_members_to_spawn",
                     Tasks.sync(INSTANCE, ctx -> {
@@ -334,40 +335,27 @@ public class PlanetInstance {
                     }
             );
 
-        planetScheduler.schedule(
-                "spawned_eggs_kill",
-                Tasks.sync(INSTANCE, ctx ->
-                        this.getSpawnedPetEggs().forEach(PetEggInstance::kill)
-                ),
-                (id, existingCtx) -> {
-                    // should never happen twice at the same time
-                    DEBUG_LOGGER.error(
-                            DebugSourceImpl.PLANET_INSTANCE,
-                            "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
-                    );
-                });
-        this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
-        this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
-        this.getActiveCrops().forEach(PlanetCropInstance::save);
+            planetScheduler.schedule(
+                    "spawned_eggs_kill",
+                    Tasks.sync(INSTANCE, ctx ->
+                            this.getSpawnedPetEggs().forEach(PetEggInstance::kill)
+                    ),
+                    (id, existingCtx) -> {
+                        // should never happen twice at the same time
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_INSTANCE,
+                                "Attempted to schedule planet shutdown egg kill task when one is already running for planet: " + this.planetId
+                        );
+                    });
 
-        new PlanetShutdownEvent(this).callEvent();
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.post(new RemotePlanetShutdownEvent(RemotePlanetData.of(this)));
-    }
 
-    /**
-     * Should ONLY be called when the server is shutting down.
-     */
-    // FIXME do we need this? Why not run everything in the normal planet shutdown method above?
-    public void serverShutdown() {
+            return;
+        }
+
+        // If we're here, server is shutting down therefore we can't schedule anything, so just cancel everything
+        // and kill all spawned pet eggs
         this.planetScheduler.cancelAllTasks();
-
         this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
-        this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
-        this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
-        this.getActiveCrops().forEach(PlanetCropInstance::save);
-
-        // don't call events since this will be handled by remote server shutdown events
     }
 
     // FIXME shouldn't this be called on crops upgrades as well??

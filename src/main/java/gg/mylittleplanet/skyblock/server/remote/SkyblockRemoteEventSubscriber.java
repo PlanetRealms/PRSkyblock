@@ -4,7 +4,7 @@ import gg.mylittleplanet.commons.logger.DebugLogger;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventSubscriber;
 import org.jetbrains.annotations.NotNull;
 
-import static gg.mylittleplanet.chat.MLPChat.DEBUG_LOGGER;
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 public interface SkyblockRemoteEventSubscriber<E> extends RemoteEventSubscriber<E> {
 
