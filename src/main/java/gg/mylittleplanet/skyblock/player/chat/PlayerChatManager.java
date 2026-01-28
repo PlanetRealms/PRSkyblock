@@ -57,7 +57,7 @@ public class PlayerChatManager {
             return;
         }
 
-        if (!player.hasPermission("mlp.chat.bypass")
+        if (!player.hasPermission("mlp.admin.chat.bypass")
                 && !COOLDOWN_MANAGER.addAndHandleActionCooldown(player, "chat-message", COOLDOWN)
         ) return;
 

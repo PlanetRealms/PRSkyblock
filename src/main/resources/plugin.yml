@@ -13,8 +13,7 @@ depend: [
   Vault,
   packetevents,
   ModelEngine,
-  HuskSync,
-  MLPChat
+  HuskSync
 ]
 
 permissions:
@@ -129,3 +128,9 @@ permissions:
   mlp.command.heal.cooldown.N:
     description: How long the player must wait before using the /heal command again, in milliseconds
     default: true
+  mlp.admin.chat.bypass:
+    description: Allows the player to bypass chat restrictions.
+    default: op
+  mlp.admin.command.socialspy:
+    description: Allows the player to use the /socialspy command.
+    default: op
