@@ -33,7 +33,9 @@ public class FishCaughtHandler {
     public static void handleFishCaught(@NotNull PlayerFishingSuccessEvent event) {
         final var mlpPlayer = event.getPlayer();
         final var player = mlpPlayer.getOnlinePlayer();
-        final var tool = event.getFishingRod();
+        final var fishHookInstance = event.getFishHookInstance();
+        final var fishHook = fishHookInstance.getFishHook();
+        final var tool = fishHookInstance.getRodItem();
         final var originalDrop = event.getCaughtItem();
 
         boolean smelted;
@@ -58,7 +60,7 @@ public class FishCaughtHandler {
             lootLoops *= context.getNewLootLoops();
 
             for (int i = 0; i < lootLoops; i++) {
-                final List<ItemStack> loopDrops = new ArrayList<>(NMSFishing.getDrops(player, tool, event.getHook()));
+                final List<ItemStack> loopDrops = new ArrayList<>(NMSFishing.getDrops(player, tool, fishHook));
                 final var dropCause = LootDropEvent.DropCause.FISHING;
                 new FishingLootDropEvent(mlpPlayer, dropCause, loopDrops).callEvent();
                 drops.addAll(loopDrops);

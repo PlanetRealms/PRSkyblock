@@ -1,14 +1,14 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask.FishType;
+import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
+import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
-import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.FishHook;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -20,9 +20,9 @@ import java.util.List;
  * - Each jump arcs toward the hook with some sideways variability
  * - Material-specific splash when hitting liquid between jumps
  */
-public class FishJumpBiteTask extends AbstractTask {
+public class FishJumpBiteTask extends FishingBiteTask {
     private final @NotNull FishHook fishHook;
-    private final @NotNull FishType fishType;
+    private final @NotNull FishingLiquidType liquidType;
     private final @NotNull Location startLoc;
     private @NotNull List<Location> jumpTargets;
     private final @NotNull FishJumpParticles particles;
@@ -30,29 +30,24 @@ public class FishJumpBiteTask extends AbstractTask {
     private int currentJumpIndex;
     private int currentPhaseTick;
 
-    public FishJumpBiteTask(@NotNull JavaPlugin plugin,
-                            @NotNull FishHook fishHook,
+    public FishJumpBiteTask(@NotNull FishingFloatHookTask floatHookTask,
                             @NotNull Location startLoc,
-                            @NotNull FishType fishType) {
-        super(plugin);
-        this.fishHook = fishHook;
-        this.fishType = fishType;
+                            @NotNull FishingLiquidType liquidType) {
+        super(floatHookTask);
+        this.fishHook = floatHookTask.getFishHook();
+        this.liquidType = liquidType;
         this.startLoc = startLoc;
-        this.particles = new FishJumpParticles(fishType);
+        this.particles = new FishJumpParticles(liquidType);
         this.jumpTargets = new ArrayList<>();
     }
 
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(this::isValid)
+                .continueCondition(() -> this.currentJumpIndex >= this.totalJumps)
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
-    }
-
-    private boolean isValid() {
-        return this.fishHook.isValid();
     }
 
     @Override
@@ -65,16 +60,11 @@ public class FishJumpBiteTask extends AbstractTask {
         this.currentJumpIndex = 0;
         this.currentPhaseTick = 0;
 
-        System.out.println("[" + this.fishType + "] JUMP bite started, jumps=" + this.totalJumps);
+        System.out.println("[" + this.liquidType + "] JUMP bite started, jumps=" + this.totalJumps);
     }
 
     @Override
     public void execute(@NotNull TaskContext context) {
-        if (this.currentJumpIndex >= this.totalJumps) {
-            context.cancel();
-            return;
-        }
-
         final World world = this.fishHook.getWorld();
         final Location from = this.currentJumpIndex == 0 ? this.startLoc : this.jumpTargets.get(this.currentJumpIndex - 1);
         final Location to = this.jumpTargets.get(this.currentJumpIndex);

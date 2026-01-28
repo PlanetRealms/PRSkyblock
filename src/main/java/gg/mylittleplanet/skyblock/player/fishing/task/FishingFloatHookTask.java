@@ -1,6 +1,8 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
+import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTasks;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -17,13 +19,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Getter
-@Setter
 public class FishingFloatHookTask extends AbstractTask {
+    private final @NotNull FishHookInstance fishHookInstance;
     private final @NotNull FishHook fishHook;
     private final @NotNull ArmorStand carrier;
+    private final @NotNull FishingLiquidType liquidType;
     private final int minWaitTicks;
     private final int maxWaitTicks;
-    private int waitTicks;
+    private final @NotNull FishingFloatHookParticles particles;
 
     // Bobbing animation parameters
     private static final double BOB_AMPLITUDE = 0.016;
@@ -31,22 +34,40 @@ public class FishingFloatHookTask extends AbstractTask {
 
     private double bobPhase = 0.0;
     private double baseY;
+    private double previousBobOffset = 0.0;
 
     private TaskContext fishBiteTask;
 
+    private int executionCount = 0;
+    private int waitTicks = 0;
+
+    @Setter
+    private boolean frozen;
+
     public FishingFloatHookTask(@NotNull JavaPlugin plugin,
-                                @NotNull FishHook fishHook,
-                                @NotNull ArmorStand carrier,
+                                @NotNull FishHookInstance fishHookInstance,
+                                @NotNull FishingLiquidType liquidType,
                                 int minWaitTicks,
                                 int maxWaitTicks) {
         super(plugin);
-        this.fishHook = fishHook;
-        this.carrier = carrier;
+        this.fishHookInstance = fishHookInstance;
+        this.fishHook = fishHookInstance.getFishHook();
+        this.carrier = fishHookInstance.getCarrier();
         this.baseY = carrier.getLocation().getY();
         this.minWaitTicks = minWaitTicks;
         this.maxWaitTicks = maxWaitTicks;
-        // generate initial wait using min/max properly
+        this.liquidType = liquidType;
+        this.particles = new FishingFloatHookParticles(liquidType);
+        this.startNewCycle();
+    }
+
+    public void startNewCycle() {
+        this.executionCount = 0;
         this.waitTicks = ThreadLocalRandom.current().nextInt(this.minWaitTicks, this.maxWaitTicks + 1);
+        if (this.fishBiteTask != null) {
+            this.fishBiteTask.cancel();
+            this.fishBiteTask = null;
+        }
     }
 
     @Override
@@ -68,22 +89,34 @@ public class FishingFloatHookTask extends AbstractTask {
         this.fishHook.setFireTicks(0);
         this.carrier.setFireTicks(0);
 
+        if (frozen) return;
+
         // Bobber animation (starts after 10 ticks for stability)
-        if (taskContext.getExecutionCount() > 10) {
-            // Try to start the bite task once, after the wait time has passed,
-            if (fishBiteTask == null && (taskContext.getExecutionCount() - 10) >= waitTicks)
-                fishBiteTask = FishingBiteTask.startRandomFishBite(this);
+        if (executionCount > 10) {
+            // Try to start the bite task once, after the wait time has passed
+            if (fishBiteTask == null && (executionCount - 10) >= waitTicks) {
+                fishBiteTask = FishingBiteTasks.startRandomFishBite(this);
+                return;
+            }
 
             baseY = fishHook.getLocation().getY();
             bobPhase += BOB_SPEED;
             final double bobOffset = -Math.sin(bobPhase) * BOB_AMPLITUDE;
 
+            // Detect when bobber reaches lowest point (bottom of wave)
+            // This happens when bobOffset transitions from decreasing to increasing
+            if (previousBobOffset < bobOffset && bobOffset < 0)
+                particles.spawnSplashEffect(fishHook.getLocation());
+
             final Location newLocation = carrier.getLocation().clone();
             newLocation.setY(baseY + bobOffset);
 
-            // Eject passengers before teleporting, then re-add
             carrier.teleport(newLocation, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+
+            previousBobOffset = bobOffset;
         }
+
+        executionCount++;
     }
 
     @Override

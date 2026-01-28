@@ -16,13 +16,14 @@ public class PlayerLavaFishingListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onStartLavaFishing(PlayerStartFishingEvent event) {
-        final var hook = event.getHook();
+        final var fishHookInstance = event.getFishHookInstance();
+        final var hook = fishHookInstance.getFishHook();
         hook.setFireTicks(0);
         hook.setWaitTime(Integer.MAX_VALUE);
         taskScheduler.schedule(new FishingFloatHookTask(
                 INSTANCE,
-                hook,
-                event.getCarrier(),
+                fishHookInstance,
+                event.getLiquidType(),
                 event.getMinWaitTicks(),
                 event.getMaxWaitTicks()
         ));

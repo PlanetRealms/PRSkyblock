@@ -74,6 +74,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
+import gg.mylittleplanet.skyblock.player.fishing.FishHookInstanceManager;
 import gg.mylittleplanet.skyblock.player.playtime.PlayerPlaytimeTask;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -220,6 +221,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
     private ServerTypeManager serverTypeManager;
     private PlanetLevelConfigManager planetLevelConfigManager;
+    private final FishHookInstanceManager fishHookInstanceManager = new FishHookInstanceManager();
 
     @Override
     public void onLoad() {
