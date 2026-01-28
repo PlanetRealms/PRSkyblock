@@ -1,8 +1,4 @@
 planet-invite:
   expire-time: 60 # in seconds
 
-planet-chat:
-  format: "<green>[PC] <papi:luckperms_prefix> <yellow><player>: <white><message>"
-  spy-prefix: "<blue>[Planet Spy] <message>"
-
 planet-creation-menu: planet_creation

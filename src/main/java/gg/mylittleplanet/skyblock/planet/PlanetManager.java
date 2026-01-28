@@ -438,7 +438,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 "Shutting down all planet instances due to server shutdown."
         );
         for (PlanetInstance instance : this.getValues()) {
-            instance.serverShutdown();
+            instance.shutdown();
 
             final PlanetData planetData = instance.getPlanetData();
             planetData.setLockedBy(null);

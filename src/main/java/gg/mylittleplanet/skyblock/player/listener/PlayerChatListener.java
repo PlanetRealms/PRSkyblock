@@ -1,0 +1,20 @@
+package gg.mylittleplanet.skyblock.player.listener;
+
+import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.player.chat.PlayerChatManager;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+
+import java.util.HashSet;
+
+@MLPListener
+public class PlayerChatListener implements Listener {
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onChat(AsyncChatEvent event) {
+        PlayerChatManager.sendMessage(event.getPlayer(), new HashSet<>(), event.signedMessage().message());
+        event.viewers().clear();
+    }
+}

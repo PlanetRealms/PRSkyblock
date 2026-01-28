@@ -250,6 +250,8 @@ public final class MLPSkyblock extends JavaPlugin {
         this.initializeMongoDatastore();
         this.initializeManagers();
 
+        CommandAPI.unregister("msg");
+
         this.loadData();
 
         UsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
