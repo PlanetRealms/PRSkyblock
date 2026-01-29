@@ -74,7 +74,6 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
                     fishHook,
                     carrier
             );
-            // FIXME need to remove it somewhere when no longer valid entity
             fishHookManager.add(fishHook.getUniqueId(), fishHookInstance);
 
             new PlayerStartFishingEvent(

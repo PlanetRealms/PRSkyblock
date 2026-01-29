@@ -32,16 +32,25 @@ public class PlayerBukkitFishingListener implements Listener {
         final var hook = event.getHook();
 
         if (state == PlayerFishEvent.State.FISHING) {
-            if (!new PlayerThrowFishingHookEvent(mlpPlayer, event).callEvent())
+            if (!new PlayerThrowFishingHookEvent(mlpPlayer, event).callEvent()) {
                 event.setCancelled(true);
+                return;
+            }
+
+            return;
         } else if (state == PlayerFishEvent.State.REEL_IN) {
             final FishHookInstance fishHookInstance = fishHookManager.get(hook.getUniqueId());
             if (fishHookInstance == null) {
                 System.out.println("HOOK INSTANCE NULL ON REEL IN");
                 return;
             }
-            if (!new PlayerFishingReelInEvent(mlpPlayer, fishHookInstance).callEvent())
+            if (!new PlayerFishingReelInEvent(mlpPlayer, fishHookInstance).callEvent()) {
                 event.setCancelled(true);
+                return;
+            }
         } else event.setCancelled(true);
+
+        fishHookManager.remove(hook.getUniqueId());
+        // FIXME maybe also kill the hook entity?
     }
 }
