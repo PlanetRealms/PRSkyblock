@@ -64,7 +64,10 @@ public class FishJumpBiteTask extends FishingBiteTask {
     }
 
     @Override
-    public void execute(@NotNull TaskContext context) {
+    public void execute(@NotNull TaskContext ctx) {
+        super.execute(ctx);
+        if (ctx.isCancelled()) return;
+
         final World world = this.fishHook.getWorld();
         final Location from = this.currentJumpIndex == 0 ? this.startLoc : this.jumpTargets.get(this.currentJumpIndex - 1);
         final Location to = this.jumpTargets.get(this.currentJumpIndex);

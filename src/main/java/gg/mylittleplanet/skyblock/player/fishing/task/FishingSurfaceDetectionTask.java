@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.fishing.task;
 
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
+import gg.mylittleplanet.skyblock.player.fishing.FishHookInstanceManager;
 import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerThrowFishingHookEvent;
@@ -16,7 +17,10 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 public class FishingSurfaceDetectionTask extends AbstractTask {
+    private final FishHookInstanceManager fishHookManager = INSTANCE.getFishHookInstanceManager();
     private final @NotNull PlayerThrowFishingHookEvent event;
     private final FishHook fishHook;
 
@@ -67,9 +71,11 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
 
             final FishHookInstance fishHookInstance = new FishHookInstance(
                     event.getRodItem(),
-                    event.getHook(),
+                    fishHook,
                     carrier
             );
+            // FIXME need to remove it somewhere when no longer valid entity
+            fishHookManager.add(fishHook.getUniqueId(), fishHookInstance);
 
             new PlayerStartFishingEvent(
                     event.getPlayer(),
