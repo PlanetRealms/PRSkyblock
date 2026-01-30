@@ -51,6 +51,5 @@ public class PlayerBukkitFishingListener implements Listener {
         } else event.setCancelled(true);
 
         fishHookManager.remove(hook.getUniqueId());
-        // FIXME maybe also kill the hook entity?
     }
 }

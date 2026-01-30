@@ -24,8 +24,8 @@ public class FishHookInstance {
 
     public void killHook() {
         System.out.println("Kill Hook");
+        taskScheduler.cancelAllTasks();
         if (fishHook.isValid()) fishHook.remove();
         if (carrier.isValid()) carrier.remove();
-        taskScheduler.cancelAllTasks();
     }
 }

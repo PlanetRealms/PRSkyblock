@@ -221,7 +221,7 @@ public final class MLPSkyblock extends JavaPlugin {
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
     private ServerTypeManager serverTypeManager;
     private PlanetLevelConfigManager planetLevelConfigManager;
-    private final FishHookInstanceManager fishHookInstanceManager = new FishHookInstanceManager();
+    private FishHookInstanceManager fishHookInstanceManager;
 
     @Override
     public void onLoad() {
@@ -445,6 +445,7 @@ public final class MLPSkyblock extends JavaPlugin {
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
+        this.fishHookInstanceManager = new FishHookInstanceManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
