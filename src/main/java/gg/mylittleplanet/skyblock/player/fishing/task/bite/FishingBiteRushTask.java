@@ -10,6 +10,7 @@ import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -59,11 +60,11 @@ public class FishingBiteRushTask extends AbstractTask {
     private Vector currentVelocity = new Vector(0, 0, 0);
     private int panicTicksRemaining = 0;
     private int ticksInCurrentDirection = 0;
-    private FishingLiquidType requiredLiquidType = null;
     private double bobPhase = 0;
 
     // Manual duration tracking
     private long elapsedTicks = 0;
+    @Setter
     private long maxDuration = DEFAULT_DURATION;
 
     public FishingBiteRushTask(@NotNull JavaPlugin plugin,
@@ -86,21 +87,11 @@ public class FishingBiteRushTask extends AbstractTask {
     @Override
     public void onStart(@NotNull TaskContext context) {
         floatHookTask.setFrozen(false);
-        currentSpeed = 0;
-        targetSpeed = BASE_SPEED;
-        panicTicksRemaining = 0;
-        bobPhase = 0;
-        currentVelocity = new Vector(0, 0, 0);
-        currentDirection = null;
-        targetDirection = null;
-        ticksInCurrentDirection = 0;
-        requiredLiquidType = floatHookTask.getLiquidType();
-        elapsedTicks = 0;
-        maxDuration = DEFAULT_DURATION;
 
         // Start the minigame task alongside this task
-        FishingReelMinigameTask minigameTask = new FishingReelMinigameTask(plugin, floatHookTask, this);
-        fishHookInstance.getTaskScheduler().schedule(minigameTask);
+        fishHookInstance.getTaskScheduler().schedule(
+                new FishingReelMinigameTask(plugin, floatHookTask, this)
+        );
     }
 
     @Override
@@ -108,6 +99,7 @@ public class FishingBiteRushTask extends AbstractTask {
         final MLPPlayer mlpPlayer = fishHookInstance.getOwner();
         final Player player = mlpPlayer.getOnlinePlayer();
 
+        // FIXME ??? needed? What happens if I leave while any fishing task is running?
         if (player == null) {
             context.cancel();
             return;
@@ -126,9 +118,8 @@ public class FishingBiteRushTask extends AbstractTask {
 
         // === Determine base direction (away from player) ===
         Vector awayFromPlayer = carrierLoc.toVector().subtract(playerEye.toVector());
-        if (awayFromPlayer.lengthSquared() < 0.001) {
+        if (awayFromPlayer.lengthSquared() < 0.001)
             awayFromPlayer = playerEye.getDirection().multiply(-1);
-        }
         awayFromPlayer.setY(0).normalize();
 
         // === Initialize directions on first tick ===
@@ -168,19 +159,19 @@ public class FishingBiteRushTask extends AbstractTask {
         currentSpeed = lerp(currentSpeed, targetSpeed, SPEED_SMOOTHING);
 
         // === Apply subtle per-tick micro-wobble ===
-        Vector wobbledDirection = rotateVectorY(currentDirection, random.nextDouble(-0.03, 0.03));
+        final Vector wobbledDirection = rotateVectorY(currentDirection, random.nextDouble(-0.03, 0.03));
         wobbledDirection.normalize();
 
         // === Build intended velocity ===
-        Vector intendedVelocity = wobbledDirection.clone().multiply(currentSpeed);
+        final Vector intendedVelocity = wobbledDirection.clone().multiply(currentSpeed);
 
         // === Boundary-aware movement ===
-        Vector finalMovement = findValidMovement(carrierLoc, intendedVelocity, random);
+        final Vector finalMovement = findValidMovement(carrierLoc, intendedVelocity, random);
 
         if (finalMovement == null) {
             bobPhase += 0.4;
-            double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
-            double baseY = floatHookTask.getCarrier().getLocation().getY();
+            final double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
+            final double baseY = floatHookTask.getCarrier().getLocation().getY();
             carrierLoc.setY(baseY + verticalOffset);
             floatHookTask.getCarrier().teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
             return;
@@ -191,34 +182,20 @@ public class FishingBiteRushTask extends AbstractTask {
 
         // === Smooth vertical bobbing ===
         bobPhase += 0.4;
-        double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
+        final double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
 
-        double currentY = currentVelocity.getY();
-        double targetY = verticalOffset * 0.5;
+        final double currentY = currentVelocity.getY();
+        final double targetY = verticalOffset * 0.5;
         currentVelocity.setY(lerp(currentY, targetY, 0.2));
 
         // === Apply movement ===
         carrierLoc.add(currentVelocity);
 
-        double baseY = floatHookTask.getCarrier().getLocation().getY();
-        double targetSurfaceY = baseY + verticalOffset;
+        final double baseY = floatHookTask.getCarrier().getLocation().getY();
+        final double targetSurfaceY = baseY + verticalOffset;
         carrierLoc.setY(lerp(carrierLoc.getY(), targetSurfaceY, 0.3));
 
         floatHookTask.getCarrier().teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-    }
-
-    /**
-     * Extends the rush duration by the specified amount.
-     */
-    public void extendDuration(long additionalTicks) {
-        maxDuration += additionalTicks;
-    }
-
-    /**
-     * Sets the max duration directly.
-     */
-    public void setMaxDuration(long ticks) {
-        maxDuration = ticks;
     }
 
     /**
@@ -229,27 +206,13 @@ public class FishingBiteRushTask extends AbstractTask {
     }
 
     /**
-     * Returns elapsed ticks.
-     */
-    public long getElapsedTicks() {
-        return elapsedTicks;
-    }
-
-    /**
-     * Returns max duration.
-     */
-    public long getMaxDuration() {
-        return maxDuration;
-    }
-
-    /**
      * Pulls the fish closer to the player by a given amount.
      */
     public void pullCloser(@NotNull Player player, double amount) {
         final Location carrierLoc = floatHookTask.getCarrier().getLocation();
         final Location playerLoc = player.getEyeLocation();
 
-        Vector towardPlayer = playerLoc.toVector().subtract(carrierLoc.toVector());
+        final Vector towardPlayer = playerLoc.toVector().subtract(carrierLoc.toVector());
         if (towardPlayer.lengthSquared() < 0.01) return;
 
         towardPlayer.setY(0).normalize().multiply(amount);
@@ -275,11 +238,10 @@ public class FishingBiteRushTask extends AbstractTask {
     private @Nullable Vector findValidMovement(@NotNull Location origin,
                                                @NotNull Vector preferredVelocity,
                                                @NotNull ThreadLocalRandom random) {
-        if (isValidDestination(origin, preferredVelocity)) {
+        if (this.isValidDestination(origin, preferredVelocity))
             return preferredVelocity;
-        }
 
-        double[] angleOffsets = {
+        final double[] angleOffsets = {
                 Math.PI / 4,
                 -Math.PI / 4,
                 Math.PI / 2,
@@ -290,11 +252,11 @@ public class FishingBiteRushTask extends AbstractTask {
         };
 
         for (double angleOffset : angleOffsets) {
-            double jitteredAngle = angleOffset + random.nextDouble(-0.15, 0.15);
-            Vector alternativeDir = rotateVectorY(preferredVelocity, jitteredAngle);
+            final double jitteredAngle = angleOffset + random.nextDouble(-0.15, 0.15);
+            final Vector alternativeDir = rotateVectorY(preferredVelocity, jitteredAngle);
             alternativeDir.normalize().multiply(currentSpeed);
 
-            if (isValidDestination(origin, alternativeDir)) {
+            if (this.isValidDestination(origin, alternativeDir)) {
                 targetDirection = alternativeDir.clone().normalize();
                 currentDirection = lerpDirection(currentDirection, targetDirection, BOUNDARY_SMOOTHING);
                 ticksInCurrentDirection = 0;
@@ -307,31 +269,29 @@ public class FishingBiteRushTask extends AbstractTask {
     }
 
     private boolean isValidDestination(@NotNull Location origin, @NotNull Vector movement) {
-        Location immediateCheck = origin.clone().add(movement);
-        Location lookaheadCheck = origin.clone().add(movement.clone().normalize().multiply(LOOKAHEAD_DISTANCE));
-        return isInRequiredLiquid(immediateCheck) && isInRequiredLiquid(lookaheadCheck);
+        final Location immediateCheck = origin.clone().add(movement);
+        final Location lookaheadCheck = origin.clone().add(
+                movement.clone().normalize().multiply(LOOKAHEAD_DISTANCE)
+        );
+        return this.isInRequiredLiquid(immediateCheck) && this.isInRequiredLiquid(lookaheadCheck);
     }
 
     private boolean isInRequiredLiquid(@NotNull Location location) {
-        if (requiredLiquidType == null) {
-            return FishingLiquidType.fromBlock(location.getBlock()) != null;
-        }
-        FishingLiquidType liquidAtLocation = FishingLiquidType.fromBlock(location.getBlock());
-        return liquidAtLocation == requiredLiquidType;
+        final FishingLiquidType liquidAtLocation = FishingLiquidType.fromBlock(location.getBlock());
+        return liquidAtLocation == floatHookTask.getLiquidType();
     }
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
+        System.out.println("RUN TASK COMPLETE - " + reason);
         // Transition to catch or cleanup
     }
 
-    // === Utility Methods ===
-
     private Vector rotateVectorY(Vector vec, double angleRadians) {
-        double cos = Math.cos(angleRadians);
-        double sin = Math.sin(angleRadians);
-        double x = vec.getX() * cos - vec.getZ() * sin;
-        double z = vec.getX() * sin + vec.getZ() * cos;
+        final double cos = Math.cos(angleRadians);
+        final double sin = Math.sin(angleRadians);
+        final double x = vec.getX() * cos - vec.getZ() * sin;
+        final double z = vec.getX() * sin + vec.getZ() * cos;
         return new Vector(x, vec.getY(), z);
     }
 
@@ -348,14 +308,16 @@ public class FishingBiteRushTask extends AbstractTask {
     }
 
     private Vector lerpDirection(Vector current, Vector target, double t) {
-        double currentAngle = Math.atan2(current.getZ(), current.getX());
-        double targetAngle = Math.atan2(target.getZ(), target.getX());
+        final double currentAngle = Math.atan2(current.getZ(), current.getX());
+        final double targetAngle = Math.atan2(target.getZ(), target.getX());
 
         double delta = targetAngle - currentAngle;
-        if (delta > Math.PI) delta -= 2 * Math.PI;
-        if (delta < -Math.PI) delta += 2 * Math.PI;
+        if (delta > Math.PI)
+            delta -= 2 * Math.PI;
+        if (delta < -Math.PI)
+            delta += 2 * Math.PI;
 
-        double newAngle = currentAngle + delta * t;
+        final double newAngle = currentAngle + delta * t;
         return new Vector(Math.cos(newAngle), 0, Math.sin(newAngle));
     }
 

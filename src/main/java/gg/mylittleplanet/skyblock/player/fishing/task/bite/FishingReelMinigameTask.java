@@ -74,13 +74,7 @@ public class FishingReelMinigameTask extends AbstractTask {
 
     @Override
     public void onStart(@NotNull TaskContext context) {
-        cursorPosition = 0;
-        cursorDirection = 1;
-        cursorSpeed = BASE_CURSOR_SPEED;
-        successCount = 0;
-        failCount = 0;
-        reelAttempted = false;
-        randomizeTargetZone();
+        this.randomizeTargetZone();
     }
 
     @Override
@@ -100,24 +94,24 @@ public class FishingReelMinigameTask extends AbstractTask {
         if (cursorPosition >= 1.0) {
             cursorPosition = 1.0;
             cursorDirection = -1;
-            randomizeCursorSpeed();
+            this.randomizeCursorSpeed();
         } else if (cursorPosition <= 0.0) {
             cursorPosition = 0.0;
             cursorDirection = 1;
-            randomizeCursorSpeed();
+            this.randomizeCursorSpeed();
         }
 
         // === Check for reel attempt ===
         if (reelAttempted) {
             reelAttempted = false;
-            handleReelAttempt(player, context);
+            this.handleReelAttempt(player, context);
         }
 
         // === Check win condition ===
-        double distance = rushTask.getDistanceToPlayer(player);
+        final double distance = rushTask.getDistanceToPlayer(player);
         if (distance <= CATCH_DISTANCE) {
             context.cancel();
-            onFishCaught(player);
+            this.onFishCaught(player);
             return;
         }
 
@@ -126,13 +120,12 @@ public class FishingReelMinigameTask extends AbstractTask {
     }
 
     private void handleReelAttempt(@NotNull Player player, @NotNull TaskContext context) {
-        boolean inTargetZone = isInTargetZone();
+        final boolean inTargetZone = isInTargetZone();
 
-        if (inTargetZone) {
-            onSuccess(player, context);
-        } else {
-            onFailure(player);
-        }
+        if (inTargetZone)
+            this.onSuccess(player, context);
+        else
+            this.onFailure(player);
     }
 
     private void onSuccess(@NotNull Player player, @NotNull TaskContext context) {
@@ -143,17 +136,17 @@ public class FishingReelMinigameTask extends AbstractTask {
         rushTask.pullCloser(player, PULL_AMOUNT_ON_SUCCESS);
 
         // Extend rush duration so player has more time
-        rushTask.extendDuration(EXTEND_TICKS_ON_SUCCESS);
+        rushTask.setMaxDuration(rushTask.getMaxDuration() + EXTEND_TICKS_ON_SUCCESS);
 
         // Move target zone and increase difficulty slightly
-        randomizeTargetZone();
+        this.randomizeTargetZone();
         cursorSpeed = Math.min(BASE_CURSOR_SPEED + (successCount * 0.01), 0.18);
 
         // Check if caught after pulling
-        double distance = rushTask.getDistanceToPlayer(player);
+        final double distance = rushTask.getDistanceToPlayer(player);
         if (distance <= CATCH_DISTANCE) {
             context.cancel();
-            onFishCaught(player);
+            this.onFishCaught(player);
             return;
         }
 
@@ -166,7 +159,7 @@ public class FishingReelMinigameTask extends AbstractTask {
         failCount++;
 
         // Move target zone
-        randomizeTargetZone();
+        this.randomizeTargetZone();
 
         player.sendMessage(Component.text("Missed! Wait for the marker...", NamedTextColor.RED));
     }
@@ -180,12 +173,12 @@ public class FishingReelMinigameTask extends AbstractTask {
     }
 
     private boolean isInTargetZone() {
-        double targetZoneEnd = targetZoneStart + ((double) TARGET_ZONE_SIZE / SLIDER_WIDTH);
+        final double targetZoneEnd = targetZoneStart + ((double) TARGET_ZONE_SIZE / SLIDER_WIDTH);
         return cursorPosition >= targetZoneStart && cursorPosition <= targetZoneEnd;
     }
 
     private void randomizeTargetZone() {
-        double maxStart = 1.0 - ((double) TARGET_ZONE_SIZE / SLIDER_WIDTH);
+        final double maxStart = 1.0 - ((double) TARGET_ZONE_SIZE / SLIDER_WIDTH);
         targetZoneStart = ThreadLocalRandom.current().nextDouble(0, maxStart);
     }
 
@@ -196,15 +189,16 @@ public class FishingReelMinigameTask extends AbstractTask {
     }
 
     private Component buildSliderComponent(@NotNull Player player) {
-        int cursorIndex = (int) (cursorPosition * (SLIDER_WIDTH - 1));
-        int targetStart = (int) (targetZoneStart * SLIDER_WIDTH);
-        int targetEnd = targetStart + TARGET_ZONE_SIZE;
+        final int cursorIndex = (int) (cursorPosition * (SLIDER_WIDTH - 1));
+        final int targetStart = (int) (targetZoneStart * SLIDER_WIDTH);
+        final int targetEnd = targetStart + TARGET_ZONE_SIZE;
 
+        // FIXME make a builder
         Component result = Component.empty();
 
         for (int i = 0; i < SLIDER_WIDTH; i++) {
-            boolean isTarget = i >= targetStart && i < targetEnd;
-            boolean isCursor = i == cursorIndex;
+            final boolean isTarget = i >= targetStart && i < targetEnd;
+            final boolean isCursor = i == cursorIndex;
 
             if (isCursor) {
                 TextColor cursorColor = isTarget ? NamedTextColor.GREEN : NamedTextColor.WHITE;
@@ -217,13 +211,13 @@ public class FishingReelMinigameTask extends AbstractTask {
         }
 
         // Add distance indicator
-        double distance = rushTask.getDistanceToPlayer(player);
+        final double distance = rushTask.getDistanceToPlayer(player);
         result = result.append(Component.text(String.format(" %.1fm", distance), NamedTextColor.GRAY));
 
         // Add remaining time indicator
-        long remainingTicks = rushTask.getRemainingTicks();
-        double remainingSeconds = remainingTicks / 20.0;
-        TextColor timeColor = remainingSeconds <= 2.0 ? NamedTextColor.RED : NamedTextColor.GRAY;
+        final long remainingTicks = rushTask.getRemainingTicks();
+        final double remainingSeconds = remainingTicks / 20.0;
+        final TextColor timeColor = remainingSeconds <= 2.0 ? NamedTextColor.RED : NamedTextColor.GRAY;
         result = result.append(Component.text(String.format(" (%.1fs)", remainingSeconds), timeColor));
 
         return result;
@@ -231,14 +225,14 @@ public class FishingReelMinigameTask extends AbstractTask {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        Player player = fishHookInstance.getOwner().getOnlinePlayer();
-        if (player != null) {
-            player.sendActionBar(Component.empty());
+        final Player player = fishHookInstance.getOwner().getOnlinePlayer();
 
-            // If task ended because rush task ran out of time (not because fish was caught)
-            if (reason == CompletionReason.CONDITION_FALSE && rushTask.getRemainingTicks() <= 0) {
-                player.sendMessage(Component.text("The fish got away!", NamedTextColor.RED));
-            }
-        }
+        // FIXME sure??
+        if (player == null) return;
+        player.sendActionBar(Component.empty());
+
+        // If task ended because rush task ran out of time (not because fish was caught)
+        if (reason == CompletionReason.CONDITION_FALSE && rushTask.getRemainingTicks() <= 0)
+            player.sendMessage(Component.text("The fish got away!", NamedTextColor.RED));
     }
 }
