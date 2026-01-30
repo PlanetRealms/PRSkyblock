@@ -63,6 +63,12 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
         if (this.reeledInTime) {
             System.out.println("PULL TASK COMPLETE - REELED IN ON TIME");
+            fishHookInstance.getTaskScheduler().schedule(
+                    new FishingBiteRushTask(
+                            INSTANCE,
+                            floatHookTask
+                    )
+            );
             return;
         }
         if (reason == CompletionReason.DURATION_REACHED) {

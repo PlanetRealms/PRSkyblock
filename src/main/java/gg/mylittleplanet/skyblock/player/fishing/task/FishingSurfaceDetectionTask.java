@@ -74,6 +74,7 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
                     new TaskScheduler(),
                     event.getRodItem(),
                     fishHook,
+                    event.getPlayer(),
                     carrier
             );
             fishHookManager.add(fishHook.getUniqueId(), fishHookInstance);
