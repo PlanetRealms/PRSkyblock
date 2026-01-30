@@ -44,7 +44,10 @@ public class FishJumpBiteTask extends FishingBiteTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(() -> this.currentJumpIndex >= this.totalJumps)
+                .continueCondition(() -> {
+                    System.out.println("CONDITION: " + this.currentJumpIndex + " < " + this.totalJumps);
+                    return this.currentJumpIndex < this.totalJumps;
+                })
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
