@@ -39,15 +39,17 @@ public class FishingBiteRushTask extends AbstractTask {
     private static final double DIRECTION_CHANGE_CHANCE = 0.12;
     private static final double VERTICAL_BOB_AMPLITUDE = 0.015;
 
-    // Smoothing factors (0 = no smoothing, 1 = instant)
-    private static final double DIRECTION_SMOOTHING = 0.12;      // How fast direction catches up
-    private static final double SPEED_SMOOTHING = 0.08;          // How fast speed changes
-    private static final double PANIC_DIRECTION_SMOOTHING = 0.25; // Faster turning during panic
-    private static final double BOUNDARY_SMOOTHING = 0.2;        // Turn speed when avoiding land
+    // Smoothing factors
+    private static final double DIRECTION_SMOOTHING = 0.12;
+    private static final double SPEED_SMOOTHING = 0.08;
+    private static final double PANIC_DIRECTION_SMOOTHING = 0.25;
+    private static final double BOUNDARY_SMOOTHING = 0.2;
 
     // Boundary detection
     private static final double LOOKAHEAD_DISTANCE = 0.5;
-    private static final int MAX_DIRECTION_ATTEMPTS = 8;
+
+    // Duration settings
+    private static final long DEFAULT_DURATION = 80L;
 
     // State
     private double currentSpeed = 0;
@@ -58,9 +60,11 @@ public class FishingBiteRushTask extends AbstractTask {
     private int panicTicksRemaining = 0;
     private int ticksInCurrentDirection = 0;
     private FishingLiquidType requiredLiquidType = null;
-
-    // Vertical bob state (for smooth sine wave)
     private double bobPhase = 0;
+
+    // Manual duration tracking
+    private long elapsedTicks = 0;
+    private long maxDuration = DEFAULT_DURATION;
 
     public FishingBiteRushTask(@NotNull JavaPlugin plugin,
                                @NotNull FishingFloatHookTask floatHookTask) {
@@ -74,7 +78,6 @@ public class FishingBiteRushTask extends AbstractTask {
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
                 .continueCondition(fishHookInstance::isValid)
-                .duration(80L)
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
@@ -83,11 +86,21 @@ public class FishingBiteRushTask extends AbstractTask {
     @Override
     public void onStart(@NotNull TaskContext context) {
         floatHookTask.setFrozen(false);
-        currentSpeed = 0; // Start from zero for smooth acceleration
+        currentSpeed = 0;
         targetSpeed = BASE_SPEED;
         panicTicksRemaining = 0;
         bobPhase = 0;
+        currentVelocity = new Vector(0, 0, 0);
+        currentDirection = null;
+        targetDirection = null;
+        ticksInCurrentDirection = 0;
         requiredLiquidType = floatHookTask.getLiquidType();
+        elapsedTicks = 0;
+        maxDuration = DEFAULT_DURATION;
+
+        // Start the minigame task alongside this task
+        FishingReelMinigameTask minigameTask = new FishingReelMinigameTask(plugin, floatHookTask, this);
+        fishHookInstance.getTaskScheduler().schedule(minigameTask);
     }
 
     @Override
@@ -96,6 +109,13 @@ public class FishingBiteRushTask extends AbstractTask {
         final Player player = mlpPlayer.getOnlinePlayer();
 
         if (player == null) {
+            context.cancel();
+            return;
+        }
+
+        // === Manual duration check ===
+        elapsedTicks++;
+        if (elapsedTicks >= maxDuration) {
             context.cancel();
             return;
         }
@@ -131,7 +151,7 @@ public class FishingBiteRushTask extends AbstractTask {
         if (panicTicksRemaining > 0) {
             panicTicksRemaining--;
             targetSpeed = Math.min(MAX_SPEED, BASE_SPEED * PANIC_SPEED_MULTIPLIER);
-            currentSmoothing = PANIC_DIRECTION_SMOOTHING; // Turn faster during panic
+            currentSmoothing = PANIC_DIRECTION_SMOOTHING;
         } else if (random.nextDouble() < PANIC_BURST_CHANCE) {
             panicTicksRemaining = PANIC_BURST_DURATION;
             targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-Math.PI / 3, Math.PI / 3));
@@ -147,7 +167,7 @@ public class FishingBiteRushTask extends AbstractTask {
         // === Smoothly interpolate speed ===
         currentSpeed = lerp(currentSpeed, targetSpeed, SPEED_SMOOTHING);
 
-        // === Apply subtle per-tick micro-wobble (very small for organic feel) ===
+        // === Apply subtle per-tick micro-wobble ===
         Vector wobbledDirection = rotateVectorY(currentDirection, random.nextDouble(-0.03, 0.03));
         wobbledDirection.normalize();
 
@@ -158,7 +178,6 @@ public class FishingBiteRushTask extends AbstractTask {
         Vector finalMovement = findValidMovement(carrierLoc, intendedVelocity, random);
 
         if (finalMovement == null) {
-            // Stuck - just do smooth bobbing in place
             bobPhase += 0.4;
             double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
             double baseY = floatHookTask.getCarrier().getLocation().getY();
@@ -174,15 +193,13 @@ public class FishingBiteRushTask extends AbstractTask {
         bobPhase += 0.4;
         double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
 
-        // Add eased vertical component to velocity
         double currentY = currentVelocity.getY();
-        double targetY = verticalOffset * 0.5; // Scale down for subtlety
+        double targetY = verticalOffset * 0.5;
         currentVelocity.setY(lerp(currentY, targetY, 0.2));
 
         // === Apply movement ===
         carrierLoc.add(currentVelocity);
 
-        // Keep Y relatively stable around water surface with gentle bob
         double baseY = floatHookTask.getCarrier().getLocation().getY();
         double targetSurfaceY = baseY + verticalOffset;
         carrierLoc.setY(lerp(carrierLoc.getY(), targetSurfaceY, 0.3));
@@ -191,9 +208,70 @@ public class FishingBiteRushTask extends AbstractTask {
     }
 
     /**
-     * Attempts to find a movement vector that keeps the fish in liquid.
-     * Updates direction smoothly when boundary is hit.
+     * Extends the rush duration by the specified amount.
      */
+    public void extendDuration(long additionalTicks) {
+        maxDuration += additionalTicks;
+    }
+
+    /**
+     * Sets the max duration directly.
+     */
+    public void setMaxDuration(long ticks) {
+        maxDuration = ticks;
+    }
+
+    /**
+     * Returns remaining ticks before task ends.
+     */
+    public long getRemainingTicks() {
+        return Math.max(0, maxDuration - elapsedTicks);
+    }
+
+    /**
+     * Returns elapsed ticks.
+     */
+    public long getElapsedTicks() {
+        return elapsedTicks;
+    }
+
+    /**
+     * Returns max duration.
+     */
+    public long getMaxDuration() {
+        return maxDuration;
+    }
+
+    /**
+     * Pulls the fish closer to the player by a given amount.
+     */
+    public void pullCloser(@NotNull Player player, double amount) {
+        final Location carrierLoc = floatHookTask.getCarrier().getLocation();
+        final Location playerLoc = player.getEyeLocation();
+
+        Vector towardPlayer = playerLoc.toVector().subtract(carrierLoc.toVector());
+        if (towardPlayer.lengthSquared() < 0.01) return;
+
+        towardPlayer.setY(0).normalize().multiply(amount);
+
+        targetDirection = towardPlayer.clone().multiply(-1).normalize();
+        currentVelocity.add(towardPlayer.multiply(0.5));
+    }
+
+    /**
+     * Returns distance from fish to player.
+     */
+    public double getDistanceToPlayer(@NotNull Player player) {
+        return floatHookTask.getCarrier().getLocation().distance(player.getLocation());
+    }
+
+    /**
+     * Checks if the task is still running.
+     */
+    public boolean isRunning() {
+        return elapsedTicks < maxDuration && fishHookInstance.isValid();
+    }
+
     private @Nullable Vector findValidMovement(@NotNull Location origin,
                                                @NotNull Vector preferredVelocity,
                                                @NotNull ThreadLocalRandom random) {
@@ -201,7 +279,6 @@ public class FishingBiteRushTask extends AbstractTask {
             return preferredVelocity;
         }
 
-        // Boundary hit - find alternative and smoothly redirect
         double[] angleOffsets = {
                 Math.PI / 4,
                 -Math.PI / 4,
@@ -218,12 +295,10 @@ public class FishingBiteRushTask extends AbstractTask {
             alternativeDir.normalize().multiply(currentSpeed);
 
             if (isValidDestination(origin, alternativeDir)) {
-                // Smoothly update target direction rather than snapping
                 targetDirection = alternativeDir.clone().normalize();
                 currentDirection = lerpDirection(currentDirection, targetDirection, BOUNDARY_SMOOTHING);
                 ticksInCurrentDirection = 0;
 
-                // Return smoothed velocity toward new direction
                 return currentDirection.clone().multiply(currentSpeed);
             }
         }
@@ -247,7 +322,7 @@ public class FishingBiteRushTask extends AbstractTask {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        // Transition to minigame or cleanup
+        // Transition to catch or cleanup
     }
 
     // === Utility Methods ===
@@ -272,15 +347,10 @@ public class FishingBiteRushTask extends AbstractTask {
         );
     }
 
-    /**
-     * Spherical-ish lerp for directions on XZ plane.
-     * Interpolates the angle rather than the components for smoother turns.
-     */
     private Vector lerpDirection(Vector current, Vector target, double t) {
         double currentAngle = Math.atan2(current.getZ(), current.getX());
         double targetAngle = Math.atan2(target.getZ(), target.getX());
 
-        // Handle angle wrapping (take shortest path)
         double delta = targetAngle - currentAngle;
         if (delta > Math.PI) delta -= 2 * Math.PI;
         if (delta < -Math.PI) delta += 2 * Math.PI;
