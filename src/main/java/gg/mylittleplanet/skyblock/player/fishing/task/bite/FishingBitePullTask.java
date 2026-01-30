@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingReelInEvent;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
@@ -20,13 +21,15 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 public class FishingBitePullTask extends AbstractTask implements Listener {
     private final FishingFloatHookTask floatHookTask;
-    private static final double PULL_DOWN_AMOUNT = 0.15;
+    private final FishHookInstance fishHookInstance;
+    private static final double PULL_DOWN_AMOUNT = 0.2;
     private boolean reeledInTime;
 
     public FishingBitePullTask(@NotNull JavaPlugin plugin,
                                @NotNull FishingFloatHookTask floatHookTask) {
         super(plugin);
         this.floatHookTask = floatHookTask;
+        this.fishHookInstance = floatHookTask.getFishHookInstance();
     }
 
     @Override
@@ -56,27 +59,25 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
+        INSTANCE.unregisterListener(this);
+
+        if (this.reeledInTime) {
+            System.out.println("PULL TASK COMPLETE - REELED IN ON TIME");
+            return;
+        }
         if (reason == CompletionReason.DURATION_REACHED) {
             System.out.println("NOT PULLED IN ON TIME - STARTING NEW CYCLE");
             floatHookTask.startNewCycle();
-            return;
-        }
-        if (reason == CompletionReason.COMPLETED && this.reeledInTime) {
-            INSTANCE.unregisterListener(this);
-            floatHookTask.resetHookLocation();
-            floatHookTask.setFrozen(false);
-
-            System.out.println("PULL TASK COMPLETE - REELED IN ON TIME");
-            return;
         }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onReelIn(PlayerFishingReelInEvent event) {
         System.out.println("REEL IN EVENT");
-        if (!event.getFishHookInstance().equals(floatHookTask.getFishHookInstance())) return;
+        if (!event.getFishHookInstance().equals(fishHookInstance)) return;
 
         System.out.println("SET BITE TASK CANCELLED");
         this.reeledInTime = true;
+        event.setCancelled(true);
     }
 }
