@@ -70,17 +70,19 @@ public class FishingFloatHookTask extends AbstractTask {
         }
     }
 
+    public void resetHookLocation() {
+        final Location loc = fishHook.getLocation().clone();
+        loc.setY(baseY);
+        carrier.teleport(loc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+    }
+
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(this::isValid)
+                .continueCondition(fishHookInstance::isValid)
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
-    }
-
-    private boolean isValid() {
-        return fishHook.isValid() && carrier.isValid();
     }
 
     @Override
@@ -121,15 +123,6 @@ public class FishingFloatHookTask extends AbstractTask {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        if (fishBiteTask != null)
-            fishBiteTask.cancel();
-
-        this.killEntities();
-    }
-
-    private void killEntities() {
-        System.out.println("KILL ENTITIES");
-        if (fishHook.isValid()) fishHook.remove();
-        if (carrier.isValid()) carrier.remove();
+        fishHookInstance.killHook();
     }
 }

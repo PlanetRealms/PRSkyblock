@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.player.fishing.event.PlayerThrowFishingHookEve
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ArmorStand;
@@ -70,6 +71,7 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
             fishHook.setFireTicks(0);
 
             final FishHookInstance fishHookInstance = new FishHookInstance(
+                    new TaskScheduler(),
                     event.getRodItem(),
                     fishHook,
                     carrier

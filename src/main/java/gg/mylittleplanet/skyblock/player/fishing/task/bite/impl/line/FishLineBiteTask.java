@@ -48,9 +48,6 @@ public class FishLineBiteTask extends FishingBiteTask {
 
     @Override
     public void execute(@NotNull TaskContext ctx) {
-        super.execute(ctx);
-        if (ctx.isCancelled()) return;
-
         final World world = this.fishHook.getWorld();
 
         final int tick = (int) ctx.getExecutionCount();
