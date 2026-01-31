@@ -77,6 +77,13 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private int cursorDirection = 1;
     private double targetZoneStart = 0;
 
+    // ===== Slider Display Timing =====
+    private static final Title.Times SLIDER_TITLE_TIMES = Title.Times.times(
+            Duration.ZERO,           // No fade in - instant
+            Duration.ofMillis(100),  // Short stay - will be refreshed every tick
+            Duration.ZERO            // No fade out - next update replaces it
+    );
+
     // Captured click state for latency fix
     private final AtomicReference<Double> capturedClickPosition = new AtomicReference<>(null);
 
@@ -171,8 +178,22 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         // === Update Boss Bar ===
         updateBossBar(player);
 
-        // === Render action bar (slider only) ===
-        player.sendActionBar(buildSliderComponent());
+        // === Render slider in SUBTITLE (center screen) ===
+        sendSliderTitle(player);
+    }
+
+    private void sendSliderTitle(@NotNull Player player) {
+        // Build the main title - empty or shows brief feedback
+        Component mainTitle = Component.empty();
+
+        // If we're in the middle of showing feedback, we handled it in the feedback method
+        // Otherwise just show empty main title with slider as subtitle
+
+        player.showTitle(Title.title(
+                mainTitle,
+                buildSliderComponent(),
+                SLIDER_TITLE_TIMES
+        ));
     }
 
     private void updateCursorPosition() {
@@ -389,36 +410,50 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     }
 
     private void showFeedbackTitle(@NotNull Player player, @NotNull HitResult result, double pullAmount) {
-        final Title.Times times = Title.Times.times(TITLE_FADE_IN, TITLE_STAY, TITLE_FADE_OUT);
+        // Feedback shows in the MAIN title area (above slider)
+        // Slider continues in subtitle, uninterrupted
 
         Component title;
-        Component subtitle = Component.empty();
 
         switch (result) {
             case PERFECT -> {
-                title = Component.text("★ PERFECT", NamedTextColor.GOLD).decorate(TextDecoration.BOLD);
-                subtitle = Component.text(String.format("+%.1fm", pullAmount), NamedTextColor.YELLOW);
-                if (currentCombo >= COMBO_BONUS_THRESHOLD) {
-                    subtitle = subtitle.append(Component.text(String.format(" (%dx)", currentCombo), NamedTextColor.LIGHT_PURPLE));
-                }
+                Component combo = currentCombo >= COMBO_BONUS_THRESHOLD
+                        ? Component.text(String.format(" %dx", currentCombo), NamedTextColor.LIGHT_PURPLE)
+                        : Component.empty();
+
+                title = Component.text("★ PERFECT ", NamedTextColor.GOLD).decorate(TextDecoration.BOLD)
+                        .append(Component.text(String.format("+%.1fm", pullAmount), NamedTextColor.YELLOW))
+                        .append(combo);
             }
             case SUCCESS -> {
-                title = Component.text("Good!", NamedTextColor.GREEN);
-                subtitle = Component.text(String.format("+%.1fm", pullAmount), NamedTextColor.YELLOW);
-                if (currentCombo >= COMBO_BONUS_THRESHOLD) {
-                    subtitle = subtitle.append(Component.text(String.format(" (%dx)", currentCombo), NamedTextColor.LIGHT_PURPLE));
-                }
+                Component combo = currentCombo >= COMBO_BONUS_THRESHOLD
+                        ? Component.text(String.format(" %dx", currentCombo), NamedTextColor.LIGHT_PURPLE)
+                        : Component.empty();
+
+                title = Component.text("Good! ", NamedTextColor.GREEN)
+                        .append(Component.text(String.format("+%.1fm", pullAmount), NamedTextColor.YELLOW))
+                        .append(combo);
             }
             case MISS -> {
                 title = Component.text("Miss!", NamedTextColor.RED);
-                subtitle = Component.text("Wait for target...", NamedTextColor.GRAY);
             }
             default -> {
                 return;
             }
         }
 
-        player.showTitle(Title.title(title, subtitle, times));
+        // Show feedback in main title, slider stays in subtitle
+        final Title.Times feedbackTimes = Title.Times.times(
+                Duration.ZERO,
+                Duration.ofMillis(600),  // Feedback visible for 600ms
+                Duration.ofMillis(200)
+        );
+
+        player.showTitle(Title.title(
+                title,
+                buildSliderComponent(),  // Slider always in subtitle
+                feedbackTimes
+        ));
     }
 
     private boolean checkCatch(@NotNull Player player, @NotNull TaskContext context) {
@@ -562,6 +597,8 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         if (player == null) return;
 
         player.sendActionBar(Component.empty());
+        // Clear the title/subtitle display
+        player.clearTitle();
 
         // Only show "got away" if we didn't catch the fish
         if (!fishCaught && reason == CompletionReason.CONDITION_FALSE && rushTask.getRemainingTicks() <= 0) {
