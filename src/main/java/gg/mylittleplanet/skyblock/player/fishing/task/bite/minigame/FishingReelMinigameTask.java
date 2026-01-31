@@ -128,10 +128,11 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
             final FishingHitResult result = slider.checkHit();
             comboTracker.recordHit(result);
 
-            if (result.isSuccessful()) {
+            if (result.isSuccessful())
                 fishMovement.pullCloser(player, comboTracker.calculatePull(result));
-                fishMovement.setMaxDuration(fishMovement.getMaxDuration() + result.getTimeExtension());
-            }
+
+            // Always apply time change (positive or negative)
+            fishMovement.setMaxDuration(fishMovement.getMaxDuration() + result.getTimeExtension());
 
             feedback.trigger(result);
             feedback.playHitSound(player, result);
