@@ -90,19 +90,18 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
 
     // ===== Slider Visual Configuration =====
-    private static final int SLIDER_SEGMENTS = 32; // Adjust this to match boss bar width
-    private static final String SEGMENT_EMPTY = "᠁"; // Mongolian ellipsis - very thin, subtle
-    private static final String SEGMENT_ZONE = "┃";  // Box drawing vertical - clean look
-    private static final String SEGMENT_PERFECT = "█"; // Full block for perfect zone
+    private static final int SLIDER_SEGMENTS = 21; // Matches boss bar width closely
+    private static final TextColor COLOR_EMPTY = TextColor.color(60, 60, 60);      // Dark gray
+    private static final TextColor COLOR_ZONE = TextColor.color(85, 255, 85);       // Green
+    private static final TextColor COLOR_PERFECT = TextColor.color(255, 215, 0);    // Gold
 
     private void updateSliderBar() {
         if (sliderBar == null) return;
 
-        // Cursor position directly maps to boss bar progress (0.0 - 1.0)
         sliderBar.progress((float) Math.clamp(cursorPosition, 0.0, 1.0));
         sliderBar.name(buildSliderTitle());
 
-        // Boss bar color matches the zone state
+        // Bar color reflects cursor state
         if (flashColor != null) {
             sliderBar.color(flashColor);
         } else if (isInPerfectZone(cursorPosition)) {
@@ -123,7 +122,6 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         final double perfectStart = zoneCenter - (perfectSize / 2.0);
         final double perfectEnd = zoneCenter + (perfectSize / 2.0);
 
-        // Calculate segment indices
         final int zoneStartIdx = (int) (targetZoneStart * SLIDER_SEGMENTS);
         final int zoneEndIdx = (int) (targetZoneEnd * SLIDER_SEGMENTS);
         final int perfectStartIdx = (int) (perfectStart * SLIDER_SEGMENTS);
@@ -132,21 +130,17 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         Component title = Component.empty();
 
         for (int i = 0; i < SLIDER_SEGMENTS; i++) {
-            String segment;
             TextColor color;
 
             if (i >= perfectStartIdx && i < perfectEndIdx) {
-                segment = SEGMENT_PERFECT;
-                color = NamedTextColor.GOLD;
+                color = COLOR_PERFECT;
             } else if (i >= zoneStartIdx && i < zoneEndIdx) {
-                segment = SEGMENT_ZONE;
-                color = NamedTextColor.GREEN;
+                color = COLOR_ZONE;
             } else {
-                segment = SEGMENT_EMPTY;
-                color = NamedTextColor.DARK_GRAY;
+                color = COLOR_EMPTY;
             }
 
-            title = title.append(Component.text(segment, color));
+            title = title.append(Component.text("█", color));
         }
 
         return title;
