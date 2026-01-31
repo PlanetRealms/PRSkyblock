@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.player.fishing;
 
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -12,9 +14,20 @@ import org.jetbrains.annotations.NotNull;
 @Setter
 @RequiredArgsConstructor
 public class FishHookInstance {
+    private final @NotNull TaskScheduler taskScheduler;
     private final @NotNull ItemStack rodItem;
     private final @NotNull FishHook fishHook;
+    private final @NotNull MLPPlayer owner;
     private final @NotNull ArmorStand carrier;
-    private boolean valid;
-    private boolean pulled;
+
+    public boolean isValid() {
+        return fishHook.isValid() && carrier.isValid();
+    }
+
+    public void killHook() {
+        System.out.println("Kill Hook");
+        taskScheduler.cancelAllTasks();
+        if (fishHook.isValid()) fishHook.remove();
+        if (carrier.isValid()) carrier.remove();
+    }
 }

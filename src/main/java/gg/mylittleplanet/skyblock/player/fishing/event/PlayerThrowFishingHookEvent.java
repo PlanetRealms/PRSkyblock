@@ -25,10 +25,6 @@ public class PlayerThrowFishingHookEvent extends MLPPlayerEvent implements Cance
         super(player);
         this.bukkitEvent = bukkitEvent;
         this.hook = bukkitEvent.getHook();
-        this.rodItem = bukkitEvent.getPlayer().getInventory().getItem(
-                bukkitEvent.getHand() == org.bukkit.inventory.EquipmentSlot.HAND
-                        ? 0
-                        : 1
-        );
+        this.rodItem = bukkitEvent.getPlayer().getInventory().getItem(bukkitEvent.getHand());
     }
 }

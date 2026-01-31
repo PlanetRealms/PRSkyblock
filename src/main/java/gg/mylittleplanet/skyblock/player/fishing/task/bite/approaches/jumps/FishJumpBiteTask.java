@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps;
+package gg.mylittleplanet.skyblock.player.fishing.task.bite.approaches.jumps;
 
 import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
@@ -44,7 +44,10 @@ public class FishJumpBiteTask extends FishingBiteTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(() -> this.currentJumpIndex >= this.totalJumps)
+                .continueCondition(() -> {
+                    System.out.println("CONDITION: " + this.currentJumpIndex + " < " + this.totalJumps);
+                    return this.currentJumpIndex < this.totalJumps;
+                })
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
@@ -64,7 +67,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
     }
 
     @Override
-    public void execute(@NotNull TaskContext context) {
+    public void execute(@NotNull TaskContext ctx) {
         final World world = this.fishHook.getWorld();
         final Location from = this.currentJumpIndex == 0 ? this.startLoc : this.jumpTargets.get(this.currentJumpIndex - 1);
         final Location to = this.jumpTargets.get(this.currentJumpIndex);

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.line;
+package gg.mylittleplanet.skyblock.player.fishing.task.bite.approaches.line;
 
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
