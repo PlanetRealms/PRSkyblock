@@ -39,8 +39,13 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private static final String CURSOR_CHAR = "⬤";
 
     // Timing
-    private static final double BASE_CURSOR_SPEED = 0.08;
-    private static final double SPEED_VARIANCE = 0.03;
+    private static final double BASE_CURSOR_SPEED = 0.01;
+
+    // Variable speed by difficulty/fish type
+    private static final double EASY_SPEED = 0.001;
+    private static final double MEDIUM_SPEED = 0.005;
+    private static final double HARD_SPEED = 0.01;
+    private static final double SPEED_VARIANCE = 0.015;
 
     // Rewards/penalties
     private static final double PULL_AMOUNT_ON_SUCCESS = 0.8;
@@ -81,6 +86,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     @Override
     public void onStart(@NotNull TaskContext context) {
         INSTANCE.registerListener(this);
+        this.randomizeCursorSpeed();
         this.randomizeTargetZone();
     }
 
@@ -201,10 +207,29 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         targetZoneStart = ThreadLocalRandom.current().nextDouble(0, maxStart);
     }
 
+    private double getBaseCursorSpeed() {
+        // Example: easier for water, harder for lava
+        // Or scale by successCount, fish rarity, etc.
+        return switch (floatHookTask.getLiquidType()) {
+            case WATER -> {
+                System.out.println("EASY SPEED");
+                yield EASY_SPEED;
+            }
+            case LAVA -> {
+                System.out.println("HARD SPEED");
+                yield HARD_SPEED;
+            }
+            default -> {
+                System.out.println("MEDIUM SPEED");
+                yield MEDIUM_SPEED;
+            }
+        };
+    }
+
     private void randomizeCursorSpeed() {
-        cursorSpeed = BASE_CURSOR_SPEED + ThreadLocalRandom.current().nextDouble(-SPEED_VARIANCE, SPEED_VARIANCE);
-        cursorSpeed += successCount * 0.005;
-        cursorSpeed = Math.min(cursorSpeed, 0.2);
+        cursorSpeed = getBaseCursorSpeed() + ThreadLocalRandom.current().nextDouble(-SPEED_VARIANCE, SPEED_VARIANCE);
+        cursorSpeed += successCount * 0.003;  // Gradually harder
+        cursorSpeed = Math.min(cursorSpeed, 0.12);  // Max cap
     }
 
     private Component buildSliderComponent(@NotNull Player player) {
