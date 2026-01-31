@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps;
+package gg.mylittleplanet.skyblock.player.fishing.task.bite.approaches.jumps;
 
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;

@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite;
 
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.jumps.FishJumpBiteTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.impl.line.FishLineBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.approaches.jumps.FishJumpBiteTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.approaches.line.FishLineBiteTask;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
