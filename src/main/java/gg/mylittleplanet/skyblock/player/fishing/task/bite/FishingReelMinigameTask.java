@@ -22,7 +22,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.concurrent.ThreadLocalRandom;
@@ -33,67 +32,170 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
+    // ===== Dependencies =====
     private final @NotNull JavaPlugin plugin;
     private final @NotNull FishingFloatHookTask floatHookTask;
     private final @NotNull FishHookInstance fishHookInstance;
     private final @NotNull FishingBiteRushTask rushTask;
 
     // ===== Slider Configuration =====
-    private static final int SLIDER_WIDTH = 40;
-    private static final int TARGET_ZONE_SIZE = 7;
-    private static final int PERFECT_ZONE_SIZE = 3;
+    private static final int SLIDER_SEGMENTS = 22;
+    private static final int TARGET_ZONE_SEGMENTS = 6;
+    private static final int PERFECT_ZONE_SEGMENTS = 2;
 
-    // ===== Speed Configuration =====
-    private static final double EASY_SPEED = 0.018;
-    private static final double MEDIUM_SPEED = 0.028;
-    private static final double HARD_SPEED = 0.04;
-    private static final double SPEED_VARIANCE_RATIO = 0.3;
-    private static final double MAX_CURSOR_SPEED = 0.10;
-    private static final double DIFFICULTY_SCALING_PER_SUCCESS = 0.002;
+    // ===== Cursor Speed =====
+    private static final double CURSOR_BASE_SPEED = 0.02;
+    private static final double CURSOR_MAX_SPEED = 0.045;
+    private static final double SPEED_SCALING_PER_SUCCESS = 0.0015;
 
-    // ===== Rewards & Penalties =====
-    private static final double PULL_AMOUNT_NORMAL = 1.5;
-    private static final double PULL_AMOUNT_PERFECT = 3.0;
-    private static final long EXTEND_TICKS_ON_SUCCESS = 30L;
-    private static final long EXTEND_TICKS_ON_PERFECT = 50L;
+    // ===== Rewards =====
+    private static final double PULL_NORMAL = 1.5;
+    private static final double PULL_PERFECT = 3.0;
+    private static final long TIME_EXTEND_NORMAL = 30L;
+    private static final long TIME_EXTEND_PERFECT = 50L;
     private static final double CATCH_DISTANCE = 2.5;
-    private static final int COMBO_BONUS_THRESHOLD = 3;
-    private static final double COMBO_PULL_MULTIPLIER = 1.3;
 
-    // ===== Title Timing =====
-    private static final Duration TITLE_FADE_IN = Duration.ofMillis(50);
-    private static final Duration TITLE_STAY = Duration.ofMillis(400);
-    private static final Duration TITLE_FADE_OUT = Duration.ofMillis(150);
+    // ===== Combo =====
+    private static final int COMBO_THRESHOLD = 3;
+    private static final double COMBO_MULTIPLIER = 1.3;
 
-    // ===== State =====
+    // ===== Colors =====
+    private static final TextColor COLOR_EMPTY = TextColor.color(50, 50, 50);
+    private static final TextColor COLOR_ZONE = TextColor.color(85, 255, 85);
+    private static final TextColor COLOR_PERFECT = TextColor.color(255, 200, 0);
+
+    // ===== Cursor State =====
     private double cursorPosition = 0.5;
-    private double cursorSpeed;
     private int cursorDirection = 1;
-    private double targetZoneStart = 0;
+    private double cursorSpeed = CURSOR_BASE_SPEED;
 
-    // Captured click state for latency fix
+    // ===== Zone State =====
+    private double targetZoneStart = 0.0;
+
+    // ===== Click Handling =====
     private final AtomicReference<Double> capturedClickPosition = new AtomicReference<>(null);
 
-    // Flash state for visual feedback
-    private int flashTicksRemaining = 0;
+    // ===== Flash Feedback =====
     private BossBar.Color flashColor = null;
+    private int flashTicksRemaining = 0;
 
-    // Statistics & Difficulty
+    // ===== Statistics =====
     private int successCount = 0;
-    private int failCount = 0;
     private int currentCombo = 0;
     private boolean fishCaught = false;
 
-    // Boss Bars
-    private BossBar progressBar;  // Shows distance, time, combo
-    private BossBar sliderBar;    // Shows the actual slider
+    // ===== Boss Bars =====
+    private BossBar progressBar;
+    private BossBar sliderBar;
 
+    public FishingReelMinigameTask(@NotNull JavaPlugin plugin,
+                                   @NotNull FishingFloatHookTask floatHookTask,
+                                   @NotNull FishingBiteRushTask rushTask) {
+        super(plugin);
+        this.plugin = plugin;
+        this.floatHookTask = floatHookTask;
+        this.fishHookInstance = floatHookTask.getFishHookInstance();
+        this.rushTask = rushTask;
+    }
 
-    // ===== Slider Visual Configuration =====
-    private static final int SLIDER_SEGMENTS = 21; // Matches boss bar width closely
-    private static final TextColor COLOR_EMPTY = TextColor.color(60, 60, 60);      // Dark gray
-    private static final TextColor COLOR_ZONE = TextColor.color(85, 255, 85);       // Green
-    private static final TextColor COLOR_PERFECT = TextColor.color(255, 215, 0);    // Gold
+    @Override
+    protected @NotNull TaskConfiguration createConfiguration() {
+        return TaskConfiguration.builder()
+                .continueCondition(() -> fishHookInstance.isValid() && rushTask.isRunning())
+                .interval(1L)
+                .timeUnit(CustomTimeUnit.TICKS)
+                .build();
+    }
+
+    @Override
+    public void onStart(@NotNull TaskContext context) {
+        INSTANCE.registerListener(this);
+
+        randomizeSpeed();
+        randomizeZone();
+
+        final Player player = fishHookInstance.getOwner().getOnlinePlayer();
+        if (player == null) return;
+
+        progressBar = BossBar.bossBar(
+                buildProgressBarTitle(player),
+                1.0f,
+                BossBar.Color.GREEN,
+                BossBar.Overlay.PROGRESS
+        );
+
+        sliderBar = BossBar.bossBar(
+                buildSliderTitle(),
+                (float) cursorPosition,
+                BossBar.Color.WHITE,
+                BossBar.Overlay.PROGRESS
+        );
+
+        player.showBossBar(sliderBar);
+        player.showBossBar(progressBar);
+    }
+
+    @Override
+    public void execute(@NotNull TaskContext context) {
+        final MLPPlayer mlpPlayer = fishHookInstance.getOwner();
+        final Player player = mlpPlayer.getOnlinePlayer();
+
+        if (player == null) {
+            context.cancel();
+            return;
+        }
+
+        updateCursor();
+
+        final Double clickPos = capturedClickPosition.getAndSet(null);
+        if (clickPos != null) {
+            handleClick(player, context, clickPos);
+        }
+
+        if (flashTicksRemaining > 0) {
+            flashTicksRemaining--;
+            if (flashTicksRemaining == 0) {
+                flashColor = null;
+            }
+        }
+
+        final double distance = rushTask.getDistanceToPlayer(player);
+        if (distance <= CATCH_DISTANCE) {
+            context.cancel();
+            onFishCaught(player);
+            return;
+        }
+
+        updateProgressBar(player);
+        updateSliderBar();
+    }
+
+    private void updateCursor() {
+        cursorPosition += cursorSpeed * cursorDirection;
+
+        if (cursorPosition >= 1.0) {
+            cursorPosition = 1.0;
+            cursorDirection = -1;
+            randomizeSpeed();
+        } else if (cursorPosition <= 0.0) {
+            cursorPosition = 0.0;
+            cursorDirection = 1;
+            randomizeSpeed();
+        }
+    }
+
+    private void updateProgressBar(@NotNull Player player) {
+        if (progressBar == null) return;
+
+        final long remainingTicks = rushTask.getRemainingTicks();
+        final long maxTicks = rushTask.getMaxDuration();
+        final float progress = Math.clamp((float) remainingTicks / maxTicks, 0f, 1f);
+
+        progressBar.progress(progress);
+        progressBar.name(buildProgressBarTitle(player));
+        progressBar.color(progress <= 0.2f ? BossBar.Color.RED :
+                progress <= 0.4f ? BossBar.Color.YELLOW : BossBar.Color.GREEN);
+    }
 
     private void updateSliderBar() {
         if (sliderBar == null) return;
@@ -101,7 +203,6 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         sliderBar.progress((float) Math.clamp(cursorPosition, 0.0, 1.0));
         sliderBar.name(buildSliderTitle());
 
-        // Bar color reflects cursor state
         if (flashColor != null) {
             sliderBar.color(flashColor);
         } else if (isInPerfectZone(cursorPosition)) {
@@ -114,10 +215,10 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     }
 
     private Component buildSliderTitle() {
-        final double zoneSize = (double) TARGET_ZONE_SIZE / SLIDER_WIDTH;
+        final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
         final double targetZoneEnd = targetZoneStart + zoneSize;
 
-        final double perfectSize = (double) PERFECT_ZONE_SIZE / SLIDER_WIDTH;
+        final double perfectSize = (double) PERFECT_ZONE_SEGMENTS / SLIDER_SEGMENTS;
         final double zoneCenter = targetZoneStart + (zoneSize / 2.0);
         final double perfectStart = zoneCenter - (perfectSize / 2.0);
         final double perfectEnd = zoneCenter + (perfectSize / 2.0);
@@ -146,207 +247,127 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         return title;
     }
 
-    public FishingReelMinigameTask(@NotNull JavaPlugin plugin,
-                                   @NotNull FishingFloatHookTask floatHookTask,
-                                   @NotNull FishingBiteRushTask rushTask) {
-        super(plugin);
-        this.plugin = plugin;
-        this.floatHookTask = floatHookTask;
-        this.fishHookInstance = floatHookTask.getFishHookInstance();
-        this.rushTask = rushTask;
-    }
-
-    @Override
-    protected @NotNull TaskConfiguration createConfiguration() {
-        return TaskConfiguration.builder()
-                .continueCondition(() -> fishHookInstance.isValid() && rushTask.isRunning())
-                .interval(1L)
-                .timeUnit(CustomTimeUnit.TICKS)
-                .build();
-    }
-
-    @Override
-    public void onStart(@NotNull TaskContext context) {
-        INSTANCE.registerListener(this);
-        randomizeCursorSpeed();
-        randomizeTargetZone();
-
-        final Player player = fishHookInstance.getOwner().getOnlinePlayer();
-        if (player == null) return;
-
-        // Initialize progress boss bar (top bar - shows stats)
-        progressBar = BossBar.bossBar(
-                buildProgressBarName(null),
-                1.0f,
-                BossBar.Color.GREEN,
-                BossBar.Overlay.PROGRESS
-        );
-
-        // Initialize slider boss bar (bottom bar - the actual slider)
-        sliderBar = BossBar.bossBar(
-                buildSliderTitle(),
-                (float) cursorPosition,
-                BossBar.Color.WHITE,
-                BossBar.Overlay.PROGRESS
-        );
-
-        // Show both boss bars to player (slider first so it appears below progress)
-        player.showBossBar(sliderBar);
-        player.showBossBar(progressBar);
-    }
-
-    @Override
-    public void execute(@NotNull TaskContext context) {
-        final MLPPlayer mlpPlayer = fishHookInstance.getOwner();
-        final Player player = mlpPlayer.getOnlinePlayer();
-
-        if (player == null) {
-            context.cancel();
-            return;
-        }
-
-        // === Move cursor ===
-        updateCursorPosition();
-
-        // === Process captured click (latency fix!) ===
-        final Double clickPos = capturedClickPosition.getAndSet(null);
-        if (clickPos != null) {
-            handleReelAttempt(player, context, clickPos);
-        }
-
-        // === Decrement flash timer ===
-        if (flashTicksRemaining > 0) {
-            flashTicksRemaining--;
-            if (flashTicksRemaining == 0) {
-                flashColor = null;
-            }
-        }
-
-        // === Check win condition ===
+    private Component buildProgressBarTitle(@NotNull Player player) {
         final double distance = rushTask.getDistanceToPlayer(player);
-        if (distance <= CATCH_DISTANCE) {
-            context.cancel();
-            onFishCaught(player);
-            return;
+        final double remainingSeconds = rushTask.getRemainingTicks() / 20.0;
+
+        TextColor distanceColor = distance <= 5.0 ? NamedTextColor.GREEN :
+                distance <= 10.0 ? NamedTextColor.YELLOW : NamedTextColor.WHITE;
+
+        TextColor timeColor = remainingSeconds <= 2.0 ? NamedTextColor.RED :
+                remainingSeconds <= 5.0 ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
+
+        Component title = Component.text("🎣 ", NamedTextColor.AQUA)
+                .append(Component.text(String.format("%.1fm", distance), distanceColor))
+                .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(String.format("%.1fs", remainingSeconds), timeColor));
+
+        if (currentCombo >= COMBO_THRESHOLD) {
+            title = title.append(Component.text(" | ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text("🔥" + currentCombo + "x", NamedTextColor.GOLD)
+                            .decorate(TextDecoration.BOLD));
         }
 
-        // === Update Boss Bars ===
-        updateProgressBar(player);
-        updateSliderBar();
-    }
-
-    private void updateCursorPosition() {
-        cursorPosition += cursorSpeed * cursorDirection;
-
-        if (cursorPosition >= 1.0) {
-            cursorPosition = 1.0;
-            cursorDirection = -1;
-            randomizeCursorSpeed();
-        } else if (cursorPosition <= 0.0) {
-            cursorPosition = 0.0;
-            cursorDirection = 1;
-            randomizeCursorSpeed();
-        }
-    }
-
-    private void updateProgressBar(@NotNull Player player) {
-        if (progressBar == null) return;
-
-        // Calculate progress based on time remaining
-        final long remainingTicks = rushTask.getRemainingTicks();
-        final long maxTicks = rushTask.getMaxDuration();
-        final float progress = Math.max(0f, Math.min(1f, (float) remainingTicks / maxTicks));
-
-        progressBar.progress(progress);
-        progressBar.name(buildProgressBarName(player));
-        progressBar.color(getProgressBarColor(progress, player));
+        return title;
     }
 
     private boolean isInTargetZone(double position) {
-        final double zoneSize = (double) TARGET_ZONE_SIZE / SLIDER_WIDTH;
-        final double targetZoneEnd = targetZoneStart + zoneSize;
-        return position >= targetZoneStart && position <= targetZoneEnd;
+        final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
+        return position >= targetZoneStart && position <= targetZoneStart + zoneSize;
     }
 
     private boolean isInPerfectZone(double position) {
-        final double zoneSize = (double) TARGET_ZONE_SIZE / SLIDER_WIDTH;
-        final double perfectSize = (double) PERFECT_ZONE_SIZE / SLIDER_WIDTH;
+        final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
+        final double perfectSize = (double) PERFECT_ZONE_SEGMENTS / SLIDER_SEGMENTS;
         final double zoneCenter = targetZoneStart + (zoneSize / 2.0);
         final double perfectStart = zoneCenter - (perfectSize / 2.0);
-        final double perfectEnd = zoneCenter + (perfectSize / 2.0);
-        return position >= perfectStart && position <= perfectEnd;
+        return position >= perfectStart && position <= perfectStart + perfectSize;
     }
 
-    private Component buildProgressBarName(@Nullable Player player) {
-        Component name = Component.text("🎣 ", NamedTextColor.AQUA);
-
-        if (player != null) {
-            final double distance = rushTask.getDistanceToPlayer(player);
-
-            // Distance with color coding
-            TextColor distanceColor = distance <= 5.0 ? NamedTextColor.GREEN :
-                    distance <= 10.0 ? NamedTextColor.YELLOW : NamedTextColor.WHITE;
-
-            name = name.append(Component.text("Distance: ", NamedTextColor.GRAY))
-                    .append(Component.text(String.format("%.1fm", distance), distanceColor));
-
-            // Time remaining
-            final long remainingTicks = rushTask.getRemainingTicks();
-            final double remainingSeconds = remainingTicks / 20.0;
-            TextColor timeColor = remainingSeconds <= 2.0 ? NamedTextColor.RED :
-                    remainingSeconds <= 5.0 ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
-
-            name = name.append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                    .append(Component.text("Time: ", NamedTextColor.GRAY))
-                    .append(Component.text(String.format("%.1fs", remainingSeconds), timeColor));
-
-            // Combo indicator
-            if (currentCombo >= COMBO_BONUS_THRESHOLD) {
-                name = name.append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                        .append(Component.text("🔥 ", NamedTextColor.GOLD))
-                        .append(Component.text(currentCombo + "x COMBO", NamedTextColor.LIGHT_PURPLE)
-                                .decorate(TextDecoration.BOLD));
-            } else if (currentCombo > 0) {
-                name = name.append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                        .append(Component.text(currentCombo + "x", NamedTextColor.GRAY));
-            }
+    private void handleClick(@NotNull Player player, @NotNull TaskContext context, double clickPosition) {
+        if (isInPerfectZone(clickPosition)) {
+            onPerfect(player);
+        } else if (isInTargetZone(clickPosition)) {
+            onSuccess(player);
         } else {
-            name = name.append(Component.text("Reeling in...", NamedTextColor.GRAY));
+            onMiss(player);
         }
-
-        return name;
     }
 
-    private BossBar.Color getProgressBarColor(float progress, @NotNull Player player) {
-        final double distance = rushTask.getDistanceToPlayer(player);
+    private void onPerfect(@NotNull Player player) {
+        successCount++;
+        currentCombo++;
 
-        // Priority: low time = red
-        if (progress <= 0.2f) {
-            return BossBar.Color.RED;
+        double pull = PULL_PERFECT;
+        if (currentCombo >= COMBO_THRESHOLD) {
+            pull *= COMBO_MULTIPLIER;
         }
 
-        // Close to catching = green
-        if (distance <= 5.0) {
-            return BossBar.Color.GREEN;
-        }
+        rushTask.pullCloser(player, pull);
+        rushTask.setMaxDuration(rushTask.getMaxDuration() + TIME_EXTEND_PERFECT);
 
-        // Medium time or distance = yellow
-        if (progress <= 0.4f || distance <= 10.0) {
-            return BossBar.Color.YELLOW;
-        }
+        flashColor = BossBar.Color.YELLOW;
+        flashTicksRemaining = 5;
 
-        // Good state = green
-        return BossBar.Color.GREEN;
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.5f);
+
+        randomizeZone();
     }
 
-    private void handleReelAttempt(@NotNull Player player, @NotNull TaskContext context, double clickPosition) {
-        final HitResult hitResult = evaluateHit(clickPosition);
+    private void onSuccess(@NotNull Player player) {
+        successCount++;
+        currentCombo++;
 
-        switch (hitResult) {
-            case PERFECT -> onPerfectHit(player, context);
-            case SUCCESS -> onSuccess(player, context);
-            case MISS -> onFailure(player);
+        double pull = PULL_NORMAL;
+        if (currentCombo >= COMBO_THRESHOLD) {
+            pull *= COMBO_MULTIPLIER;
         }
+
+        rushTask.pullCloser(player, pull);
+        rushTask.setMaxDuration(rushTask.getMaxDuration() + TIME_EXTEND_NORMAL);
+
+        flashColor = BossBar.Color.GREEN;
+        flashTicksRemaining = 4;
+
+        player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 1.0f, 1.2f);
+
+        randomizeZone();
+    }
+
+    private void onMiss(@NotNull Player player) {
+        currentCombo = 0;
+
+        flashColor = BossBar.Color.RED;
+        flashTicksRemaining = 5;
+
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f);
+
+        randomizeZone();
+    }
+
+    private void randomizeSpeed() {
+        final double difficultyBonus = successCount * SPEED_SCALING_PER_SUCCESS;
+        final double baseSpeed = Math.min(CURSOR_BASE_SPEED + difficultyBonus, CURSOR_MAX_SPEED);
+        final double variance = baseSpeed * 0.25;
+        cursorSpeed = baseSpeed + ThreadLocalRandom.current().nextDouble(-variance, variance);
+    }
+
+    private void randomizeZone() {
+        final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
+        final double maxStart = 1.0 - zoneSize;
+        targetZoneStart = ThreadLocalRandom.current().nextDouble() * maxStart;
+    }
+
+    private void onFishCaught(@NotNull Player player) {
+        fishCaught = true;
+
+        player.showTitle(Title.title(
+                Component.text("🎣 CAUGHT!", NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
+                Component.text("Excellent fishing!", NamedTextColor.YELLOW),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(2), Duration.ofMillis(500))
+        ));
+
+        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
@@ -355,200 +376,36 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
             return;
         }
 
-        // Capture the cursor position at the moment of click (latency fix)
         capturedClickPosition.set(cursorPosition);
         event.setCancelled(true);
     }
 
-    private HitResult evaluateHit(double position) {
-        if (isInPerfectZone(position)) {
-            return HitResult.PERFECT;
-        } else if (isInTargetZone(position)) {
-            return HitResult.SUCCESS;
-        } else {
-            return HitResult.MISS;
-        }
-    }
-
-    private void onPerfectHit(@NotNull Player player, @NotNull TaskContext context) {
-        successCount++;
-        currentCombo++;
-
-        double pullAmount = PULL_AMOUNT_PERFECT;
-        if (currentCombo >= COMBO_BONUS_THRESHOLD) {
-            pullAmount *= COMBO_PULL_MULTIPLIER;
-        }
-
-        rushTask.pullCloser(player, pullAmount);
-        rushTask.setMaxDuration(rushTask.getMaxDuration() + EXTEND_TICKS_ON_PERFECT);
-
-        // Visual feedback
-        flashColor = BossBar.Color.YELLOW;
-        flashTicksRemaining = 5;
-
-        showFeedbackTitle(player, HitResult.PERFECT, pullAmount);
-        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.5f);
-
-        // Increase difficulty
-        increaseDifficulty();
-        randomizeTargetZone();
-    }
-
-    private void onSuccess(@NotNull Player player, @NotNull TaskContext context) {
-        successCount++;
-        currentCombo++;
-
-        double pullAmount = PULL_AMOUNT_NORMAL;
-        if (currentCombo >= COMBO_BONUS_THRESHOLD) {
-            pullAmount *= COMBO_PULL_MULTIPLIER;
-        }
-
-        rushTask.pullCloser(player, pullAmount);
-        rushTask.setMaxDuration(rushTask.getMaxDuration() + EXTEND_TICKS_ON_SUCCESS);
-
-        // Visual feedback
-        flashColor = BossBar.Color.GREEN;
-        flashTicksRemaining = 4;
-
-        showFeedbackTitle(player, HitResult.SUCCESS, pullAmount);
-        player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 1.0f, 1.2f);
-
-        // Slight difficulty increase
-        increaseDifficulty();
-        randomizeTargetZone();
-    }
-
-    private void onFailure(@NotNull Player player) {
-        failCount++;
-        currentCombo = 0;
-
-        // Visual feedback
-        flashColor = BossBar.Color.RED;
-        flashTicksRemaining = 5;
-
-        showFeedbackTitle(player, HitResult.MISS, 0);
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f);
-
-        // Reset difficulty slightly on miss
-        decreaseDifficulty();
-        randomizeTargetZone();
-    }
-
-    private void showFeedbackTitle(@NotNull Player player, @NotNull HitResult result, double pullAmount) {
-        Component title;
-        Component subtitle = Component.empty();
-
-        switch (result) {
-            case PERFECT -> {
-                Component comboText = currentCombo >= COMBO_BONUS_THRESHOLD
-                        ? Component.text(" " + currentCombo + "x", NamedTextColor.LIGHT_PURPLE).decorate(TextDecoration.BOLD)
-                        : Component.empty();
-
-                title = Component.text("★ PERFECT ★", NamedTextColor.GOLD).decorate(TextDecoration.BOLD);
-                subtitle = Component.text("+" + String.format("%.1f", pullAmount) + "m", NamedTextColor.YELLOW)
-                        .append(comboText);
-            }
-            case SUCCESS -> {
-                Component comboText = currentCombo >= COMBO_BONUS_THRESHOLD
-                        ? Component.text(" " + currentCombo + "x", NamedTextColor.LIGHT_PURPLE)
-                        : Component.empty();
-
-                title = Component.text("Good!", NamedTextColor.GREEN);
-                subtitle = Component.text("+" + String.format("%.1f", pullAmount) + "m", NamedTextColor.YELLOW)
-                        .append(comboText);
-            }
-            case MISS -> {
-                title = Component.text("✗ Miss!", NamedTextColor.RED);
-            }
-            default -> {
-                return;
-            }
-        }
-
-        final Title.Times times = Title.Times.times(TITLE_FADE_IN, TITLE_STAY, TITLE_FADE_OUT);
-        player.showTitle(Title.title(title, subtitle, times));
-    }
-
-    private void randomizeCursorSpeed() {
-        final double baseSpeed = getBaseSpeedForDifficulty();
-        final double variance = baseSpeed * SPEED_VARIANCE_RATIO;
-        final double randomVariance = (ThreadLocalRandom.current().nextDouble() * 2 - 1) * variance;
-        cursorSpeed = Math.min(baseSpeed + randomVariance, MAX_CURSOR_SPEED);
-    }
-
-    private double getBaseSpeedForDifficulty() {
-        // Scale speed based on success count
-        final double difficultyBonus = successCount * DIFFICULTY_SCALING_PER_SUCCESS;
-        return Math.min(EASY_SPEED + difficultyBonus, HARD_SPEED);
-    }
-
-    private void randomizeTargetZone() {
-        final double zoneSize = (double) TARGET_ZONE_SIZE / SLIDER_WIDTH;
-        final double maxStart = 1.0 - zoneSize;
-        targetZoneStart = ThreadLocalRandom.current().nextDouble() * maxStart;
-    }
-
-    private void increaseDifficulty() {
-        // Difficulty naturally increases via successCount in getBaseSpeedForDifficulty()
-    }
-
-    private void decreaseDifficulty() {
-        // Reduce effective difficulty by decrementing success count slightly
-        if (successCount > 0) {
-            successCount = Math.max(0, successCount - 2);
-        }
-    }
-
-    private void onFishCaught(@NotNull Player player) {
-        fishCaught = true;
-
-        // Victory feedback
-        player.showTitle(Title.title(
-                Component.text("🎣 CAUGHT!", NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
-                Component.text("Excellent fishing!", NamedTextColor.YELLOW),
-                Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(2), Duration.ofMillis(500))
-        ));
-
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
-
-        // TODO: Award the catch here or signal to parent task
-    }
-
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        // Unregister listener
         PlayerFishingReelInEvent.getHandlerList().unregister(this);
 
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
-        if (player != null) {
-            // Remove boss bars
-            if (progressBar != null) {
-                player.hideBossBar(progressBar);
-                progressBar = null;
-            }
-            if (sliderBar != null) {
-                player.hideBossBar(sliderBar);
-                sliderBar = null;
-            }
+        if (player == null) return;
 
-            // Clear any lingering titles
-            player.clearTitle();
-
-            // If fish wasn't caught, show failure message
-            if (!fishCaught) {
-                player.showTitle(Title.title(
-                        Component.text("Fish Escaped!", NamedTextColor.RED),
-                        Component.text("Better luck next time", NamedTextColor.GRAY),
-                        Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(1), Duration.ofMillis(500))
-                ));
-                player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, 1.0f, 0.8f);
-            }
+        if (progressBar != null) {
+            player.hideBossBar(progressBar);
+            progressBar = null;
         }
-    }
 
-    private enum HitResult {
-        PERFECT,
-        SUCCESS,
-        MISS
+        if (sliderBar != null) {
+            player.hideBossBar(sliderBar);
+            sliderBar = null;
+        }
+
+        player.clearTitle();
+
+        if (!fishCaught) {
+            player.showTitle(Title.title(
+                    Component.text("Fish Escaped!", NamedTextColor.RED),
+                    Component.text("Better luck next time", NamedTextColor.GRAY),
+                    Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(1), Duration.ofMillis(500))
+            ));
+            player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, 1.0f, 0.8f);
+        }
     }
 }
