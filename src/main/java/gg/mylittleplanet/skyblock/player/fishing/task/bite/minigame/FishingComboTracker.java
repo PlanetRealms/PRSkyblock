@@ -29,7 +29,7 @@ public class FishingComboTracker {
     }
 
     public double calculatePull(@NotNull FishingHitResult result) {
-        return result.getPullDistance() * getMultiplier();
+        return result.getPullDistance() * this.getMultiplier();
     }
 
     public void reset() {

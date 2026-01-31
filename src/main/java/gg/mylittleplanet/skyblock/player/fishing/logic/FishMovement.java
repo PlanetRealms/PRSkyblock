@@ -66,6 +66,12 @@ public class FishMovement {
     //  and probably make this not here, as we don't need it. This should just be tickable for as long as needed
     private long maxDuration = 2000L;
 
+    // Catch requirements
+    @Getter
+    private int successfulReelCount = 0;
+    private static final double FLEE_URGENCY_CLOSE = 8.0;  // Distance at which fish panics more
+    private static final double FLEE_URGENCY_CRITICAL = 4.0; // Distance at which fish desperately flees
+
     // Dependencies (provided)
     private final @NotNull Entity carrier;
     private final @NotNull Supplier<FishingLiquidType> liquidTypeSupplier;
@@ -92,6 +98,8 @@ public class FishMovement {
 
         // Compute "away from player" base direction
         Vector awayFromPlayer = carrierLoc.toVector().subtract(playerEye.toVector());
+        double distanceToPlayer = awayFromPlayer.length();
+
         if (awayFromPlayer.lengthSquared() < 0.001) {
             awayFromPlayer = playerEye.getDirection().multiply(-1);
         }
@@ -112,26 +120,61 @@ public class FishMovement {
             return true;
         }
 
-        // Randomly change direction periodically
+        // === FLEE BEHAVIOR BASED ON PLAYER PROXIMITY ===
         double currentSmoothing = DIRECTION_SMOOTHING;
-        if (random.nextDouble() < DIRECTION_CHANGE_CHANCE || ticksInCurrentDirection > 15) {
-            targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-DIRECTION_WOBBLE_ANGLE, DIRECTION_WOBBLE_ANGLE));
-            ticksInCurrentDirection = 0;
+        double speedMultiplier = 1.0;
+        double fleeWeight = 0.3; // How much the fish prioritizes fleeing vs random movement
+
+        if (distanceToPlayer < FLEE_URGENCY_CRITICAL) {
+            // Critical distance - desperate flee
+            speedMultiplier = PANIC_SPEED_MULTIPLIER;
+            fleeWeight = 0.95;
+            currentSmoothing = PANIC_DIRECTION_SMOOTHING;
+
+            // Force flee direction with slight randomness
+            targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-0.2, 0.2));
+
+        } else if (distanceToPlayer < FLEE_URGENCY_CLOSE) {
+            // Getting close - urgent flee
+            speedMultiplier = 1.5 + (1.0 - distanceToPlayer / FLEE_URGENCY_CLOSE);
+            fleeWeight = 0.7;
+            currentSmoothing = PANIC_DIRECTION_SMOOTHING * 0.7;
+
+            // Bias heavily toward away direction
+            if (random.nextDouble() < fleeWeight || ticksInCurrentDirection > 10) {
+                targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-0.4, 0.4));
+                ticksInCurrentDirection = 0;
+            }
+
+        } else {
+            // Normal behavior - still prefers to move away but with more randomness
+            if (random.nextDouble() < DIRECTION_CHANGE_CHANCE || ticksInCurrentDirection > 15) {
+                // Blend between away direction and random wandering
+                if (random.nextDouble() < fleeWeight) {
+                    targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-DIRECTION_WOBBLE_ANGLE, DIRECTION_WOBBLE_ANGLE));
+                } else {
+                    // Occasional perpendicular movement for variety
+                    double angle = random.nextBoolean() ? Math.PI / 2 : -Math.PI / 2;
+                    targetDirection = rotateVectorY(awayFromPlayer, angle + random.nextDouble(-0.5, 0.5));
+                }
+                ticksInCurrentDirection = 0;
+            }
         }
 
-        // Handle panic bursts
+        // Handle panic bursts (random sudden escapes)
         if (panicTicksRemaining > 0) {
             panicTicksRemaining--;
-            targetSpeed = Math.min(MAX_SPEED, BASE_SPEED * PANIC_SPEED_MULTIPLIER);
+            speedMultiplier = Math.max(speedMultiplier, PANIC_SPEED_MULTIPLIER);
             currentSmoothing = PANIC_DIRECTION_SMOOTHING;
         } else if (random.nextDouble() < PANIC_BURST_CHANCE) {
             panicTicksRemaining = PANIC_BURST_DURATION;
             targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-Math.PI / 3, Math.PI / 3));
             currentSmoothing = PANIC_DIRECTION_SMOOTHING;
-        } else {
-            targetSpeed = BASE_SPEED + random.nextDouble(-0.015, 0.015);
-            targetSpeed = clamp(targetSpeed, MIN_SPEED, MAX_SPEED);
         }
+
+        // Calculate target speed
+        targetSpeed = BASE_SPEED * speedMultiplier + random.nextDouble(-0.01, 0.01);
+        targetSpeed = clamp(targetSpeed, MIN_SPEED, MAX_SPEED);
 
         // Smoothly interpolate direction and speed
         currentDirection = lerpDirection(currentDirection, targetDirection, currentSmoothing);
@@ -146,15 +189,11 @@ public class FishMovement {
 
         // Boundary-aware movement
         Vector finalMovement = findValidMovement(carrierLoc, intendedVelocity, random);
-
         if (finalMovement == null) {
-            // Try to skitter along the boundary
             if (tryStartSkitter(carrierLoc, random)) {
                 applySkitterMovement(carrierLoc, random);
                 return true;
             }
-
-            // Fully stuck: just bob in place
             applyBobOnly(carrierLoc);
             return true;
         }
@@ -171,30 +210,64 @@ public class FishMovement {
 
         // Apply movement
         carrierLoc.add(currentVelocity);
-
         double baseY = carrier.getLocation().getY();
         double targetSurfaceY = baseY + verticalOffset;
         carrierLoc.setY(lerp(carrierLoc.getY(), targetSurfaceY, 0.3));
 
         carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-
         return true;
     }
 
     /**
      * Pulls the fish closer to the player by a given amount.
      */
-    public void pullCloser(@NotNull Player player, double amount) {
-        final Location carrierLoc = carrier.getLocation();
+    /**
+     * Pulls the fish closer to the player by a given amount.
+     * Returns true if the pull was successful.
+     */
+    public boolean pullCloser(@NotNull Player player, double amount) {
+        final Location carrierLoc = carrier.getLocation().clone();
         final Location playerLoc = player.getEyeLocation();
-
         final Vector towardPlayer = playerLoc.toVector().subtract(carrierLoc.toVector());
-        if (towardPlayer.lengthSquared() < 0.01) return;
 
-        towardPlayer.setY(0).normalize().multiply(amount);
+        if (towardPlayer.lengthSquared() < 0.01) return false;
 
-        targetDirection = towardPlayer.clone().multiply(-1).normalize();
-        currentVelocity.add(towardPlayer.multiply(0.5));
+        towardPlayer.setY(0).normalize();
+
+        Vector pullMovement = towardPlayer.clone().multiply(amount);
+
+        if (isValidDestination(carrierLoc, pullMovement)) {
+            carrierLoc.add(pullMovement);
+            carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            currentVelocity = lerpVector(currentVelocity, pullMovement, 0.5);
+            successfulReelCount++;
+
+            skitterTicksRemaining = 0;
+            skitterDirection = null;
+            panicTicksRemaining = Math.max(0, panicTicksRemaining - 3);
+            targetDirection = lerpDirection(targetDirection, towardPlayer, 0.3);
+            return true;
+        } else {
+            Vector reducedPull = pullMovement.clone().multiply(0.5);
+            if (isValidDestination(carrierLoc, reducedPull)) {
+                carrierLoc.add(reducedPull);
+                carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+                currentVelocity = lerpVector(currentVelocity, reducedPull, 0.5);
+                successfulReelCount++;
+
+                skitterTicksRemaining = 0;
+                skitterDirection = null;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Returns whether the player has reeled at least the minimum required times.
+     */
+    public boolean hasMinimumReels(int minimumRequired) {
+        return successfulReelCount >= minimumRequired;
     }
 
     /**
@@ -233,6 +306,7 @@ public class FishMovement {
         elapsedTicks = 0;
         skitterTicksRemaining = 0;
         skitterDirection = null;
+        successfulReelCount = 0;
     }
 
     // ==================== Skitter (Edge) Logic ====================

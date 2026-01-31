@@ -28,6 +28,9 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
 public class FishingReelMinigameTask extends AbstractTask implements Listener {
+    // Add constant at top of class
+    private static final int MINIMUM_REELS_TO_CATCH = 1;
+    private static final double CATCH_DISTANCE = 2.5;
 
     private final @NotNull JavaPlugin plugin;
     private final @NotNull FishingFloatHookTask floatHookTask;
@@ -150,8 +153,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
                 )
         );
 
-        // === Check win condition ===
-        if (distance <= 2.5) {
+        if (distance <= CATCH_DISTANCE && fishMovement.hasMinimumReels(MINIMUM_REELS_TO_CATCH)) {
             context.cancel();
             this.onFishCaught(player);
             return;
