@@ -11,6 +11,7 @@ import gg.mylittleplanet.toolkit.task.TaskContext;
 import lombok.Getter;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -31,24 +32,22 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
 public class FishingReelMinigameTask extends AbstractTask implements Listener {
-
-    // ===== Dependencies =====
     private final @NotNull JavaPlugin plugin;
     private final @NotNull FishingFloatHookTask floatHookTask;
     private final @NotNull FishHookInstance fishHookInstance;
     private final @NotNull FishingBiteRushTask rushTask;
 
     // ===== Slider Configuration =====
-    private static final int SLIDER_SEGMENTS = 22;
-    private static final int TARGET_ZONE_SEGMENTS = 6;
-    private static final int PERFECT_ZONE_SEGMENTS = 2;
+    private static final int SLIDER_SEGMENTS = 21;
+    private static final int TARGET_ZONE_SEGMENTS = 7;
+    private static final int PERFECT_ZONE_SEGMENTS = 3;
 
     // ===== Cursor Speed =====
     private static final double CURSOR_BASE_SPEED = 0.02;
     private static final double CURSOR_MAX_SPEED = 0.045;
     private static final double SPEED_SCALING_PER_SUCCESS = 0.0015;
 
-    // ===== Rewards =====
+    // ===== Successful pulls bonuses =====
     private static final double PULL_NORMAL = 1.5;
     private static final double PULL_PERFECT = 3.0;
     private static final long TIME_EXTEND_NORMAL = 30L;
@@ -111,21 +110,24 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     public void onStart(@NotNull TaskContext context) {
         INSTANCE.registerListener(this);
 
-        randomizeSpeed();
-        randomizeZone();
+        this.randomizeSpeed();
+        this.randomizeZone();
 
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
-        if (player == null) return;
+        if (player == null) {
+            context.cancel();
+            return;
+        }
 
-        progressBar = BossBar.bossBar(
-                buildProgressBarTitle(player),
+        this.progressBar = BossBar.bossBar(
+                this.buildProgressBarTitle(player),
                 1.0f,
                 BossBar.Color.GREEN,
                 BossBar.Overlay.PROGRESS
         );
 
-        sliderBar = BossBar.bossBar(
-                buildSliderTitle(),
+        this.sliderBar = BossBar.bossBar(
+                this.buildSliderTitle(),
                 (float) cursorPosition,
                 BossBar.Color.WHITE,
                 BossBar.Overlay.PROGRESS
@@ -145,12 +147,11 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
             return;
         }
 
-        updateCursor();
+        this.updateCursor();
 
         final Double clickPos = capturedClickPosition.getAndSet(null);
-        if (clickPos != null) {
-            handleClick(player, context, clickPos);
-        }
+        if (clickPos != null)
+            this.handleClick(player, context, clickPos);
 
         if (flashTicksRemaining > 0) {
             flashTicksRemaining--;
@@ -162,12 +163,12 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         final double distance = rushTask.getDistanceToPlayer(player);
         if (distance <= CATCH_DISTANCE) {
             context.cancel();
-            onFishCaught(player);
+            this.onFishCaught(player);
             return;
         }
 
-        updateProgressBar(player);
-        updateSliderBar();
+        this.updateProgressBar(player);
+        this.updateSliderBar();
     }
 
     private void updateCursor() {
@@ -176,11 +177,11 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         if (cursorPosition >= 1.0) {
             cursorPosition = 1.0;
             cursorDirection = -1;
-            randomizeSpeed();
+            this.randomizeSpeed();
         } else if (cursorPosition <= 0.0) {
             cursorPosition = 0.0;
             cursorDirection = 1;
-            randomizeSpeed();
+            this.randomizeSpeed();
         }
     }
 
@@ -201,17 +202,16 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         if (sliderBar == null) return;
 
         sliderBar.progress((float) Math.clamp(cursorPosition, 0.0, 1.0));
-        sliderBar.name(buildSliderTitle());
+        sliderBar.name(this.buildSliderTitle());
 
-        if (flashColor != null) {
+        if (flashColor != null)
             sliderBar.color(flashColor);
-        } else if (isInPerfectZone(cursorPosition)) {
+        else if (this.isInPerfectZone(cursorPosition))
             sliderBar.color(BossBar.Color.YELLOW);
-        } else if (isInTargetZone(cursorPosition)) {
+        else if (this.isInTargetZone(cursorPosition))
             sliderBar.color(BossBar.Color.GREEN);
-        } else {
+        else
             sliderBar.color(BossBar.Color.WHITE);
-        }
     }
 
     private Component buildSliderTitle() {
@@ -228,34 +228,35 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         final int perfectStartIdx = (int) (perfectStart * SLIDER_SEGMENTS);
         final int perfectEndIdx = (int) (perfectEnd * SLIDER_SEGMENTS);
 
-        Component title = Component.empty();
+        TextComponent.Builder builder = Component.text();
 
         for (int i = 0; i < SLIDER_SEGMENTS; i++) {
             TextColor color;
 
-            if (i >= perfectStartIdx && i < perfectEndIdx) {
+            if (i >= perfectStartIdx && i < perfectEndIdx)
                 color = COLOR_PERFECT;
-            } else if (i >= zoneStartIdx && i < zoneEndIdx) {
+            else if (i >= zoneStartIdx && i < zoneEndIdx)
                 color = COLOR_ZONE;
-            } else {
+            else
                 color = COLOR_EMPTY;
-            }
 
-            title = title.append(Component.text("█", color));
+            builder.append(Component.text("█", color));
         }
 
-        return title;
+        return builder.build();
     }
 
     private Component buildProgressBarTitle(@NotNull Player player) {
         final double distance = rushTask.getDistanceToPlayer(player);
         final double remainingSeconds = rushTask.getRemainingTicks() / 20.0;
 
-        TextColor distanceColor = distance <= 5.0 ? NamedTextColor.GREEN :
-                distance <= 10.0 ? NamedTextColor.YELLOW : NamedTextColor.WHITE;
+        final TextColor distanceColor = distance <= 5.0
+                ? NamedTextColor.GREEN
+                : distance <= 10.0 ? NamedTextColor.YELLOW : NamedTextColor.WHITE;
 
-        TextColor timeColor = remainingSeconds <= 2.0 ? NamedTextColor.RED :
-                remainingSeconds <= 5.0 ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
+        final TextColor timeColor = remainingSeconds <= 2.0
+                ? NamedTextColor.RED
+                : remainingSeconds <= 5.0 ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
 
         Component title = Component.text("🎣 ", NamedTextColor.AQUA)
                 .append(Component.text(String.format("%.1fm", distance), distanceColor))
@@ -285,13 +286,13 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     }
 
     private void handleClick(@NotNull Player player, @NotNull TaskContext context, double clickPosition) {
-        if (isInPerfectZone(clickPosition)) {
-            onPerfect(player);
-        } else if (isInTargetZone(clickPosition)) {
-            onSuccess(player);
-        } else {
-            onMiss(player);
-        }
+        if (this.isInPerfectZone(clickPosition))
+            this.onPerfect(player);
+        else if (this.isInTargetZone(clickPosition))
+            this.onSuccess(player);
+        else
+            this.onMiss(player);
+
     }
 
     private void onPerfect(@NotNull Player player) {
@@ -299,9 +300,8 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         currentCombo++;
 
         double pull = PULL_PERFECT;
-        if (currentCombo >= COMBO_THRESHOLD) {
+        if (currentCombo >= COMBO_THRESHOLD)
             pull *= COMBO_MULTIPLIER;
-        }
 
         rushTask.pullCloser(player, pull);
         rushTask.setMaxDuration(rushTask.getMaxDuration() + TIME_EXTEND_PERFECT);
@@ -311,7 +311,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.5f);
 
-        randomizeZone();
+        this.randomizeZone();
     }
 
     private void onSuccess(@NotNull Player player) {
@@ -319,9 +319,8 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         currentCombo++;
 
         double pull = PULL_NORMAL;
-        if (currentCombo >= COMBO_THRESHOLD) {
+        if (currentCombo >= COMBO_THRESHOLD)
             pull *= COMBO_MULTIPLIER;
-        }
 
         rushTask.pullCloser(player, pull);
         rushTask.setMaxDuration(rushTask.getMaxDuration() + TIME_EXTEND_NORMAL);
@@ -331,7 +330,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
         player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 1.0f, 1.2f);
 
-        randomizeZone();
+        this.randomizeZone();
     }
 
     private void onMiss(@NotNull Player player) {
@@ -342,7 +341,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f);
 
-        randomizeZone();
+        this.randomizeZone();
     }
 
     private void randomizeSpeed() {
@@ -372,9 +371,8 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     public void onReelIn(PlayerFishingReelInEvent event) {
-        if (!event.getFishHookInstance().equals(fishHookInstance)) {
+        if (!event.getFishHookInstance().equals(fishHookInstance))
             return;
-        }
 
         capturedClickPosition.set(cursorPosition);
         event.setCancelled(true);
@@ -382,7 +380,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        PlayerFishingReelInEvent.getHandlerList().unregister(this);
+        INSTANCE.unregisterListener(this);
 
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
         if (player == null) return;
