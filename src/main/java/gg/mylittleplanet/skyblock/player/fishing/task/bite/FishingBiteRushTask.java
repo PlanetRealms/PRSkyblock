@@ -49,9 +49,6 @@ public class FishingBiteRushTask extends AbstractTask {
     // Boundary detection
     private static final double LOOKAHEAD_DISTANCE = 0.5;
 
-    // Duration settings
-    private static final long DEFAULT_DURATION = 80L;
-
     // State
     private double currentSpeed = 0;
     private double targetSpeed = BASE_SPEED;
@@ -65,7 +62,7 @@ public class FishingBiteRushTask extends AbstractTask {
     // Manual duration tracking
     private long elapsedTicks = 0;
     @Setter
-    private long maxDuration = DEFAULT_DURATION;
+    private long maxDuration = 200L;
 
     public FishingBiteRushTask(@NotNull JavaPlugin plugin,
                                @NotNull FishingFloatHookTask floatHookTask) {
@@ -108,6 +105,7 @@ public class FishingBiteRushTask extends AbstractTask {
         // === Manual duration check ===
         elapsedTicks++;
         if (elapsedTicks >= maxDuration) {
+            System.out.println("DURATION EXCEEDED");
             context.cancel();
             return;
         }

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.fishing.task.bite;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
+import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingReelInEvent;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
@@ -13,13 +14,18 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @Getter
-public class FishingReelMinigameTask extends AbstractTask {
+public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     private final @NotNull JavaPlugin plugin;
     private final @NotNull FishingFloatHookTask floatHookTask;
@@ -74,6 +80,7 @@ public class FishingReelMinigameTask extends AbstractTask {
 
     @Override
     public void onStart(@NotNull TaskContext context) {
+        INSTANCE.registerListener(this);
         this.randomizeTargetZone();
     }
 
@@ -110,6 +117,7 @@ public class FishingReelMinigameTask extends AbstractTask {
         // === Check win condition ===
         final double distance = rushTask.getDistanceToPlayer(player);
         if (distance <= CATCH_DISTANCE) {
+            System.out.println("FISH CAUGHT BY DISTANCE!");
             context.cancel();
             this.onFishCaught(player);
             return;
@@ -126,6 +134,16 @@ public class FishingReelMinigameTask extends AbstractTask {
             this.onSuccess(player, context);
         else
             this.onFailure(player);
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
+    private void onReelIn(PlayerFishingReelInEvent event) {
+        System.out.println("REEL IN EVENT");
+        if (!event.getFishHookInstance().equals(fishHookInstance)) return;
+
+        System.out.println("SET BITE TASK CANCELLED");
+        this.reelAttempted = true;
+        event.setCancelled(true);
     }
 
     private void onSuccess(@NotNull Player player, @NotNull TaskContext context) {
@@ -145,6 +163,7 @@ public class FishingReelMinigameTask extends AbstractTask {
         // Check if caught after pulling
         final double distance = rushTask.getDistanceToPlayer(player);
         if (distance <= CATCH_DISTANCE) {
+            System.out.println("FISH CAUGHT BY SUCCESS!");
             context.cancel();
             this.onFishCaught(player);
             return;
@@ -225,6 +244,8 @@ public class FishingReelMinigameTask extends AbstractTask {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
+        INSTANCE.unregisterListener(this);
+
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
 
         // FIXME sure??
