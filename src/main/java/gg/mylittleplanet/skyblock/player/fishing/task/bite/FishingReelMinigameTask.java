@@ -13,12 +13,14 @@ import lombok.Setter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -130,7 +132,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         }
 
         // === Render action bar ===
-        player.sendActionBar(buildSliderComponent(player));
+        player.sendActionBar(buildSliderComponent(player, null));
     }
 
     private void handleReelAttempt(@NotNull Player player, @NotNull TaskContext context) {
@@ -147,14 +149,20 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         System.out.println("REEL IN EVENT");
         if (!event.getFishHookInstance().equals(fishHookInstance)) return;
 
-        System.out.println("SET BITE TASK CANCELLED");
+        final Player player = event.getPlayer().getOnlinePlayer();
         this.reelAttempted = true;
         event.setCancelled(true);
+
+        // INSTANT FEEDBACK: flash immediately + sound
+        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f,
+                isInTargetZone() ? 1.2f : 0.8f);
     }
 
     private void onSuccess(@NotNull Player player, @NotNull TaskContext context) {
         System.out.println("Reel SUCCESS");
         successCount++;
+
+        player.sendActionBar(buildSliderComponent(player, NamedTextColor.GREEN));
 
         // Pull fish closer
         rushTask.pullCloser(player, PULL_AMOUNT_ON_SUCCESS);
@@ -182,6 +190,8 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private void onFailure(@NotNull Player player) {
         System.out.println("Reel FAILURE");
         failCount++;
+
+        player.sendActionBar(buildSliderComponent(player, NamedTextColor.RED));
 
         // Move target zone
         this.randomizeTargetZone();
@@ -232,33 +242,36 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         cursorSpeed = Math.min(cursorSpeed, 0.12);  // Max cap
     }
 
-    private Component buildSliderComponent(@NotNull Player player) {
+    private Component buildSliderComponent(@NotNull Player player, @Nullable TextColor cursorFlash) {
         final int cursorIndex = (int) (cursorPosition * (SLIDER_WIDTH - 1));
         final int targetStart = (int) (targetZoneStart * SLIDER_WIDTH);
         final int targetEnd = targetStart + TARGET_ZONE_SIZE;
 
-        // FIXME make a builder
         Component result = Component.empty();
 
         for (int i = 0; i < SLIDER_WIDTH; i++) {
             final boolean isTarget = i >= targetStart && i < targetEnd;
             final boolean isCursor = i == cursorIndex;
 
-            if (isCursor) {
+            if (isCursor && cursorFlash != null) {
+                // FLASHING cursor on right-click
+                result = result.append(Component.text(CURSOR_CHAR, cursorFlash));
+            } else if (isCursor) {
+                // Normal cursor - green if in target, else white
                 TextColor cursorColor = isTarget ? NamedTextColor.GREEN : NamedTextColor.WHITE;
                 result = result.append(Component.text(CURSOR_CHAR, cursorColor));
             } else if (isTarget) {
-                result = result.append(Component.text(SLIDER_CHAR, NamedTextColor.AQUA));
+                // GLOWING TARGET ZONE - bright green background effect
+                result = result.append(Component.text(SLIDER_CHAR, NamedTextColor.GREEN));
             } else {
                 result = result.append(Component.text(SLIDER_CHAR, NamedTextColor.DARK_GRAY));
             }
         }
 
-        // Add distance indicator
+        // Distance + time (unchanged)
         final double distance = rushTask.getDistanceToPlayer(player);
         result = result.append(Component.text(String.format(" %.1fm", distance), NamedTextColor.GRAY));
 
-        // Add remaining time indicator
         final long remainingTicks = rushTask.getRemainingTicks();
         final double remainingSeconds = remainingTicks / 20.0;
         final TextColor timeColor = remainingSeconds <= 2.0 ? NamedTextColor.RED : NamedTextColor.GRAY;
@@ -278,7 +291,9 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         player.sendActionBar(Component.empty());
 
         // If task ended because rush task ran out of time (not because fish was caught)
-        if (reason == CompletionReason.CONDITION_FALSE && rushTask.getRemainingTicks() <= 0)
+        if (reason == CompletionReason.CONDITION_FALSE && rushTask.getRemainingTicks() <= 0) {
             player.sendMessage(Component.text("The fish got away!", NamedTextColor.RED));
+            fishHookInstance.killHook();
+        }
     }
 }
