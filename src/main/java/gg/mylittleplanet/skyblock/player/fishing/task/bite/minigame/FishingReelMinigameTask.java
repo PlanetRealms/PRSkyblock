@@ -29,6 +29,8 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 // FIXME gets stuck when it hits the padded boundary once. Then it doesn't recover.
 // FIXME if player stands too far from the lake, the fish gets stuck too far away and can never be caught.
 // FIXME fish should should move at least a bit when it's on the padded boundary.
+// FIXME fish movement needs to be optimized and properly commented + cleaned up
+// FIXME reset should not be necessary to have in events. It can technically stay in the movement, but not sure if it's even needed?
 @Getter
 public class FishingReelMinigameTask extends AbstractTask implements Listener {
     // Add constant at top of class
