@@ -68,8 +68,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private int cursorDirection = 1;
     private double cursorSpeed = CURSOR_BASE_SPEED;
 
-    // ===== Zone State =====
-    private double targetZoneStart = 0.0;
+    private ZoneState currentZone;
 
     // ===== Click Handling =====
     private final AtomicReference<Double> capturedClickPosition = new AtomicReference<>(null);
@@ -206,9 +205,9 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
         if (flashColor != null)
             sliderBar.color(flashColor);
-        else if (this.isInPerfectZone(cursorPosition))
+        else if (currentZone.containsPerfect(cursorPosition))
             sliderBar.color(BossBar.Color.YELLOW);
-        else if (this.isInTargetZone(cursorPosition))
+        else if (currentZone.containsTarget(cursorPosition))
             sliderBar.color(BossBar.Color.GREEN);
         else
             sliderBar.color(BossBar.Color.WHITE);
@@ -216,6 +215,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     private Component buildSliderTitle() {
         final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
+        final double targetZoneStart = currentZone.targetStart;
         final double targetZoneEnd = targetZoneStart + zoneSize;
 
         final double perfectSize = (double) PERFECT_ZONE_SEGMENTS / SLIDER_SEGMENTS;
@@ -272,23 +272,10 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         return title;
     }
 
-    private boolean isInTargetZone(double position) {
-        final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
-        return position >= targetZoneStart && position <= targetZoneStart + zoneSize;
-    }
-
-    private boolean isInPerfectZone(double position) {
-        final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
-        final double perfectSize = (double) PERFECT_ZONE_SEGMENTS / SLIDER_SEGMENTS;
-        final double zoneCenter = targetZoneStart + (zoneSize / 2.0);
-        final double perfectStart = zoneCenter - (perfectSize / 2.0);
-        return position >= perfectStart && position <= perfectStart + perfectSize;
-    }
-
     private void handleClick(@NotNull Player player, @NotNull TaskContext context, double clickPosition) {
-        if (this.isInPerfectZone(clickPosition))
+        if (currentZone.containsPerfect(clickPosition))
             this.onPerfect(player);
-        else if (this.isInTargetZone(clickPosition))
+        else if (currentZone.containsTarget(clickPosition))
             this.onSuccess(player);
         else
             this.onMiss(player);
@@ -352,9 +339,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     }
 
     private void randomizeZone() {
-        final double zoneSize = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
-        final double maxStart = 1.0 - zoneSize;
-        targetZoneStart = ThreadLocalRandom.current().nextDouble() * maxStart;
+        this.currentZone = ZoneState.randomize();
     }
 
     private void onFishCaught(@NotNull Player player) {
@@ -404,6 +389,34 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
                     Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(1), Duration.ofMillis(500))
             ));
             player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, 1.0f, 0.8f);
+        }
+    }
+
+    private record ZoneState(
+            double targetStart,
+            double targetEnd,
+            double perfectStart,
+            double perfectEnd
+    ) {
+        private static final double ZONE_SIZE = (double) TARGET_ZONE_SEGMENTS / SLIDER_SEGMENTS;
+        private static final double PERFECT_SIZE = (double) PERFECT_ZONE_SEGMENTS / SLIDER_SEGMENTS;
+
+        static ZoneState randomize() {
+            final double maxStart = 1.0 - ZONE_SIZE;
+            final double targetStart = ThreadLocalRandom.current().nextDouble() * maxStart;
+            final double targetEnd = targetStart + ZONE_SIZE;
+            final double zoneCenter = targetStart + (ZONE_SIZE / 2.0);
+            final double perfectStart = zoneCenter - (PERFECT_SIZE / 2.0);
+            final double perfectEnd = zoneCenter + (PERFECT_SIZE / 2.0);
+            return new ZoneState(targetStart, targetEnd, perfectStart, perfectEnd);
+        }
+
+        boolean containsTarget(double position) {
+            return position >= targetStart && position <= targetEnd;
+        }
+
+        boolean containsPerfect(double position) {
+            return position >= perfectStart && position <= perfectEnd;
         }
     }
 }
