@@ -16,90 +16,65 @@ import java.util.function.Supplier;
 
 @Getter
 public class FishMovement {
-
-    // === SPEED & MOVEMENT ===
+    // Speed settings
     private static final double BASE_SPEED = 0.06;
     private static final double MAX_SPEED = 0.18;
-    private static final double SMOOTHING_FACTOR = 0.15;
+    private static final double MIN_SPEED = 0.02;
 
-    // === FLEE BEHAVIOR ===
-    private static final double FLEE_RADIUS = 8.0;
-    private static final double CRITICAL_RADIUS = 4.0;
-    private static final double DESPERATE_FLEE_MULTIPLIER = 2.5;
-    private static final double URGENT_FLEE_MULTIPLIER = 1.5;
-    private static final double MILD_FLEE_MULTIPLIER = 0.3;
+    // Behavior tuning
+    private static final double DIRECTION_WOBBLE_ANGLE = Math.toRadians(35);
+    private static final double PANIC_BURST_CHANCE = 0.08;
+    private static final int PANIC_BURST_DURATION = 8;
+    private static final double PANIC_SPEED_MULTIPLIER = 2.5;
+    private static final double DIRECTION_CHANGE_CHANCE = 0.12;
+    private static final double VERTICAL_BOB_AMPLITUDE = 0.015;
 
-    // === WANDER BEHAVIOR ===
-    private static final double WANDER_STRENGTH = 0.3;
+    // Smoothing factors
+    private static final double DIRECTION_SMOOTHING = 0.12;
+    private static final double SPEED_SMOOTHING = 0.08;
+    private static final double PANIC_DIRECTION_SMOOTHING = 0.25;
+    private static final double BOUNDARY_SMOOTHING = 0.2;
 
-    // === BOUNDARY AVOIDANCE ===
-    private static final double BOUNDARY_SENSE_RADIUS = 1.2;
-    private static final double BOUNDARY_PUSH_STRENGTH = 1.5;
-    private static final int BOUNDARY_CACHE_TICKS = 3;
-    private static final int BOUNDARY_PROBE_SAMPLES = 6;
+    // Boundary detection
+    private static final double LOOKAHEAD_DISTANCE = 0.5;
+    private static final double BOUNDARY_PADDING = 1; // New: minimum distance from edge
+    private static final double BOUNDARY_CHECK_INTERVAL = 0.2; // How far apart to check points
 
-    // === VERTICAL BOBBING ===
-    private static final double BOB_AMPLITUDE = 0.015;
-    private static final double BOB_SPEED = 0.4;
-    private static final double TWO_PI = 2.0 * Math.PI;
+    // Skitter settings (edge behavior)
+    private static final int MIN_SKITTER_TICKS = 5;
+    private static final int MAX_SKITTER_TICKS = 15;
 
-    // === PULL MECHANICS ===
-    private static final double PULL_LERP_FACTOR = 0.5;
-    private static final double PULL_FALLBACK_MULTIPLIER = 0.5;
 
-    // === SLIDE MECHANICS ===
-    private static final double SLIDE_PRIMARY_MULTIPLIER = 0.7;
-    private static final double SLIDE_SECONDARY_MULTIPLIER = 0.5;
-
-    // === MINIMUM THRESHOLDS ===
-    private static final double MIN_VECTOR_LENGTH_SQ = 0.0001;
-    private static final double MIN_DISTANCE_THRESHOLD = 0.01;
-    private static final double SPEED_VARIANCE = 0.01;
-
-    // === PRE-COMPUTED BOUNDARY PROBE OFFSETS (cos, sin pairs) ===
-    private static final double[][] PROBE_OFFSETS;
-
-    static {
-        PROBE_OFFSETS = new double[BOUNDARY_PROBE_SAMPLES][2];
-        for (int i = 0; i < BOUNDARY_PROBE_SAMPLES; i++) {
-            double angle = (TWO_PI * i) / BOUNDARY_PROBE_SAMPLES;
-            PROBE_OFFSETS[i][0] = Math.cos(angle) * BOUNDARY_SENSE_RADIUS;
-            PROBE_OFFSETS[i][1] = Math.sin(angle) * BOUNDARY_SENSE_RADIUS;
-        }
-    }
-
-    // === PRE-COMPUTED SLIDE ANGLES ===
-    private static final double[] SLIDE_ANGLES = {
-            Math.PI / 2,        // 90° left
-            -Math.PI / 2,       // 90° right
-            Math.PI / 4,        // 45° left
-            -Math.PI / 4,       // 45° right
-            3 * Math.PI / 4,    // 135° left
-            -3 * Math.PI / 4    // 135° right
-    };
-
-    // === REUSABLE VECTOR INSTANCES (reduces GC pressure) ===
-    private final Vector tempVec1 = new Vector();
-    private final Vector tempVec2 = new Vector();
-    private final Vector steerVec = new Vector();
-    private final Vector cachedBoundaryAvoidance = new Vector();
-
-    // === MUTABLE STATE ===
-    private final Vector velocity = new Vector();
+    // Movement state
+    private double currentSpeed = 0;
+    private double targetSpeed = BASE_SPEED;
+    private Vector currentDirection = null;
+    private Vector targetDirection = null;
+    private Vector currentVelocity = new Vector(0, 0, 0);
+    private int panicTicksRemaining = 0;
+    private int ticksInCurrentDirection = 0;
     private double bobPhase = 0;
-    private long elapsedTicks = 0;
-    private long lastBoundaryCheckTick = -BOUNDARY_CACHE_TICKS;
 
+    // Skitter state (for edge movement)+
+    private int skitterTicksRemaining = 0;
+    private Vector skitterDirection = null;
+
+    // Duration tracking
+    private long elapsedTicks = 0;
     @Setter
+    // FIXME bring back to 200
+    //  and probably make this not here, as we don't need it. This should just be tickable for as long as needed
     private long maxDuration = 2000L;
 
+    // Catch requirements
     @Getter
     private int successfulReelCount = 0;
+    private static final double FLEE_URGENCY_CLOSE = 8.0;  // Distance at which fish panics more
+    private static final double FLEE_URGENCY_CRITICAL = 4.0; // Distance at which fish desperately flees
 
-    // === DEPENDENCIES ===
+    // Dependencies (provided)
     private final @NotNull Entity carrier;
     private final @NotNull Supplier<FishingLiquidType> liquidTypeSupplier;
-    private final ThreadLocalRandom random = ThreadLocalRandom.current();
 
     public FishMovement(@NotNull Entity carrier,
                         @NotNull Supplier<FishingLiquidType> liquidTypeSupplier) {
@@ -108,294 +83,406 @@ public class FishMovement {
     }
 
     /**
-     * Core tick - returns false when duration exceeded.
+     * Ticks fish movement. Call once per game tick.
+     * @return true if still active, false if duration exceeded
      */
     public boolean tick(@NotNull Player player) {
-        if (++elapsedTicks >= maxDuration) {
+        elapsedTicks++;
+        if (elapsedTicks >= maxDuration) {
             return false;
         }
 
-        Location loc = carrier.getLocation();
-        Location playerEye = player.getEyeLocation();
+        final ThreadLocalRandom random = ThreadLocalRandom.current();
+        final Location carrierLoc = carrier.getLocation().clone();
+        final Location playerEye = player.getEyeLocation();
 
-        // Calculate horizontal distance to player using reusable vector
-        tempVec1.setX(playerEye.getX() - loc.getX())
-                .setY(0)
-                .setZ(playerEye.getZ() - loc.getZ());
+        // Compute "away from player" base direction
+        Vector awayFromPlayer = carrierLoc.toVector().subtract(playerEye.toVector());
+        double distanceToPlayer = awayFromPlayer.length();
 
-        double distToPlayerSq = tempVec1.lengthSquared();
-        double distToPlayer = Math.sqrt(distToPlayerSq);
+        if (awayFromPlayer.lengthSquared() < 0.001) {
+            awayFromPlayer = playerEye.getDirection().multiply(-1);
+        }
+        awayFromPlayer.setY(0).normalize();
 
-        // Reset steering vector
-        steerVec.setX(0).setY(0).setZ(0);
-
-        // 1. Flee influence (stronger when closer)
-        if (distToPlayer > MIN_DISTANCE_THRESHOLD) {
-            double fleeUrgency = computeFleeUrgency(distToPlayer);
-            // Normalize tempVec1 in place and apply flee (negative direction)
-            double invDist = 1.0 / distToPlayer;
-            steerVec.setX(-tempVec1.getX() * invDist * fleeUrgency)
-                    .setZ(-tempVec1.getZ() * invDist * fleeUrgency);
+        // Initialize directions on first tick
+        if (currentDirection == null) {
+            currentDirection = awayFromPlayer.clone();
+            targetDirection = awayFromPlayer.clone();
         }
 
-        // 2. Wander influence (adds organic randomness)
-        double wanderAngle = random.nextDouble() * TWO_PI;
-        steerVec.setX(steerVec.getX() + Math.cos(wanderAngle) * WANDER_STRENGTH)
-                .setZ(steerVec.getZ() + Math.sin(wanderAngle) * WANDER_STRENGTH);
+        ticksInCurrentDirection++;
 
-        // 3. Boundary avoidance (cached, recalculates every N ticks)
-        updateBoundaryAvoidanceIfNeeded(loc);
-        steerVec.add(cachedBoundaryAvoidance);
-
-        // Normalize steering or fallback
-        double steerLengthSq = steerVec.lengthSquared();
-        if (steerLengthSq > MIN_VECTOR_LENGTH_SQ) {
-            double invLen = 1.0 / Math.sqrt(steerLengthSq);
-            steerVec.multiply(invLen);
-        } else if (velocity.lengthSquared() > MIN_VECTOR_LENGTH_SQ) {
-            copyNormalized(velocity, steerVec);
-        } else {
-            setRandomDirection(steerVec);
+        // If we're in skitter mode, continue that before normal AI
+        if (skitterTicksRemaining > 0 && skitterDirection != null) {
+            skitterTicksRemaining--;
+            applySkitterMovement(carrierLoc, random);
+            return true;
         }
 
-        // Apply speed
-        double speed = computeSpeed(distToPlayer);
-        steerVec.multiply(speed);
+        // === FLEE BEHAVIOR BASED ON PLAYER PROXIMITY ===
+        double currentSmoothing = DIRECTION_SMOOTHING;
+        double speedMultiplier = 1.0;
+        double fleeWeight = 0.3; // How much the fish prioritizes fleeing vs random movement
 
-        // Smooth velocity transition (in-place lerp)
-        lerpInPlace(velocity, steerVec, SMOOTHING_FACTOR);
+        if (distanceToPlayer < FLEE_URGENCY_CRITICAL) {
+            // Critical distance - desperate flee
+            speedMultiplier = PANIC_SPEED_MULTIPLIER;
+            fleeWeight = 0.95;
+            currentSmoothing = PANIC_DIRECTION_SMOOTHING;
 
-        // Apply vertical bob with phase wrapping
-        bobPhase = (bobPhase + BOB_SPEED) % TWO_PI;
-        velocity.setY(Math.sin(bobPhase) * BOB_AMPLITUDE);
+            // Force flee direction with slight randomness
+            targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-0.2, 0.2));
 
-        // Validate and move
-        Location destination = loc.clone().add(velocity);
-        if (isValidLiquid(destination)) {
-            carrier.teleport(destination, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-        } else {
-            // Attempt slide along boundary
-            Vector slideVelocity = findSlideVector(loc, velocity);
-            if (slideVelocity != null) {
-                carrier.teleport(loc.clone().add(slideVelocity), TeleportFlag.EntityState.RETAIN_PASSENGERS);
-                velocity.copy(slideVelocity);
+        } else if (distanceToPlayer < FLEE_URGENCY_CLOSE) {
+            // Getting close - urgent flee
+            speedMultiplier = 1.5 + (1.0 - distanceToPlayer / FLEE_URGENCY_CLOSE);
+            fleeWeight = 0.7;
+            currentSmoothing = PANIC_DIRECTION_SMOOTHING * 0.7;
+
+            // Bias heavily toward away direction
+            if (random.nextDouble() < fleeWeight || ticksInCurrentDirection > 10) {
+                targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-0.4, 0.4));
+                ticksInCurrentDirection = 0;
             }
-            // If no slide possible, fish bobs in place
+
+        } else {
+            // Normal behavior - still prefers to move away but with more randomness
+            if (random.nextDouble() < DIRECTION_CHANGE_CHANCE || ticksInCurrentDirection > 15) {
+                // Blend between away direction and random wandering
+                if (random.nextDouble() < fleeWeight) {
+                    targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-DIRECTION_WOBBLE_ANGLE, DIRECTION_WOBBLE_ANGLE));
+                } else {
+                    // Occasional perpendicular movement for variety
+                    double angle = random.nextBoolean() ? Math.PI / 2 : -Math.PI / 2;
+                    targetDirection = rotateVectorY(awayFromPlayer, angle + random.nextDouble(-0.5, 0.5));
+                }
+                ticksInCurrentDirection = 0;
+            }
         }
 
+        // Handle panic bursts (random sudden escapes)
+        if (panicTicksRemaining > 0) {
+            panicTicksRemaining--;
+            speedMultiplier = Math.max(speedMultiplier, PANIC_SPEED_MULTIPLIER);
+            currentSmoothing = PANIC_DIRECTION_SMOOTHING;
+        } else if (random.nextDouble() < PANIC_BURST_CHANCE) {
+            panicTicksRemaining = PANIC_BURST_DURATION;
+            targetDirection = rotateVectorY(awayFromPlayer, random.nextDouble(-Math.PI / 3, Math.PI / 3));
+            currentSmoothing = PANIC_DIRECTION_SMOOTHING;
+        }
+
+        // Calculate target speed
+        targetSpeed = BASE_SPEED * speedMultiplier + random.nextDouble(-0.01, 0.01);
+        targetSpeed = clamp(targetSpeed, MIN_SPEED, MAX_SPEED);
+
+        // Smoothly interpolate direction and speed
+        currentDirection = lerpDirection(currentDirection, targetDirection, currentSmoothing);
+        currentSpeed = lerp(currentSpeed, targetSpeed, SPEED_SMOOTHING);
+
+        // Apply micro-wobble
+        Vector wobbledDirection = rotateVectorY(currentDirection, random.nextDouble(-0.03, 0.03));
+        wobbledDirection.normalize();
+
+        // Build intended velocity
+        Vector intendedVelocity = wobbledDirection.clone().multiply(currentSpeed);
+
+        // Boundary-aware movement
+        Vector finalMovement = findValidMovement(carrierLoc, intendedVelocity, random);
+        if (finalMovement == null) {
+            if (tryStartSkitter(carrierLoc, random)) {
+                applySkitterMovement(carrierLoc, random);
+                return true;
+            }
+            applyBobOnly(carrierLoc);
+            return true;
+        }
+
+        // Smooth velocity transition (momentum)
+        currentVelocity = lerpVector(currentVelocity, finalMovement, 0.3);
+
+        // Smooth vertical bobbing
+        bobPhase += 0.4;
+        double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
+        double currentY = currentVelocity.getY();
+        double targetY = verticalOffset * 0.5;
+        currentVelocity.setY(lerp(currentY, targetY, 0.2));
+
+        // Apply movement
+        carrierLoc.add(currentVelocity);
+        double baseY = carrier.getLocation().getY();
+        double targetSurfaceY = baseY + verticalOffset;
+        carrierLoc.setY(lerp(carrierLoc.getY(), targetSurfaceY, 0.3));
+
+        carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
         return true;
     }
 
     /**
-     * Pull fish toward player - returns true if successful.
+     * Pulls the fish closer to the player by a given amount.
+     */
+    /**
+     * Pulls the fish closer to the player by a given amount.
+     * Returns true if the pull was successful.
      */
     public boolean pullCloser(@NotNull Player player, double amount) {
-        Location loc = carrier.getLocation();
-        Location playerEye = player.getEyeLocation();
+        final Location carrierLoc = carrier.getLocation().clone();
+        final Location playerLoc = player.getEyeLocation();
+        final Vector towardPlayer = playerLoc.toVector().subtract(carrierLoc.toVector());
 
-        // Calculate horizontal pull direction using reusable vector
-        tempVec1.setX(playerEye.getX() - loc.getX())
-                .setY(0)
-                .setZ(playerEye.getZ() - loc.getZ());
+        if (towardPlayer.lengthSquared() < 0.01) return false;
 
-        double distSq = tempVec1.lengthSquared();
-        if (distSq < MIN_DISTANCE_THRESHOLD * MIN_DISTANCE_THRESHOLD) {
-            return false;
-        }
+        towardPlayer.setY(0).normalize();
 
-        // Normalize and apply pull amount
-        double invDist = 1.0 / Math.sqrt(distSq);
-        tempVec1.setX(tempVec1.getX() * invDist * amount)
-                .setZ(tempVec1.getZ() * invDist * amount);
+        Vector pullMovement = towardPlayer.clone().multiply(amount);
 
-        Location dest = loc.clone().add(tempVec1);
-        if (isValidLiquid(dest)) {
-            carrier.teleport(dest, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-            lerpInPlace(velocity, tempVec1, PULL_LERP_FACTOR);
+        if (isValidDestination(carrierLoc, pullMovement)) {
+            carrierLoc.add(pullMovement);
+            carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            currentVelocity = lerpVector(currentVelocity, pullMovement, 0.5);
             successfulReelCount++;
-            return true;
-        }
 
-        // Try half pull
-        tempVec1.multiply(PULL_FALLBACK_MULTIPLIER);
-        dest = loc.clone().add(tempVec1);
-        if (isValidLiquid(dest)) {
-            carrier.teleport(dest, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-            lerpInPlace(velocity, tempVec1, PULL_LERP_FACTOR);
-            successfulReelCount++;
+            skitterTicksRemaining = 0;
+            skitterDirection = null;
+            panicTicksRemaining = Math.max(0, panicTicksRemaining - 3);
+            targetDirection = lerpDirection(targetDirection, towardPlayer, 0.3);
             return true;
-        }
+        } else {
+            Vector reducedPull = pullMovement.clone().multiply(0.5);
+            if (isValidDestination(carrierLoc, reducedPull)) {
+                carrierLoc.add(reducedPull);
+                carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+                currentVelocity = lerpVector(currentVelocity, reducedPull, 0.5);
+                successfulReelCount++;
 
+                skitterTicksRemaining = 0;
+                skitterDirection = null;
+                return true;
+            }
+        }
         return false;
     }
 
-    // === STEERING COMPUTATIONS ===
-
-    private double computeFleeUrgency(double distance) {
-        if (distance < CRITICAL_RADIUS) {
-            return DESPERATE_FLEE_MULTIPLIER;
-        } else if (distance < FLEE_RADIUS) {
-            return 1.0 + (FLEE_RADIUS - distance) / FLEE_RADIUS;
-        }
-        return MILD_FLEE_MULTIPLIER;
+    /**
+     * Returns whether the player has reeled at least the minimum required times.
+     */
+    public boolean hasMinimumReels(int minimumRequired) {
+        return successfulReelCount >= minimumRequired;
     }
 
-    private double computeSpeed(double distToPlayer) {
-        double urgencyMultiplier;
-        if (distToPlayer < CRITICAL_RADIUS) {
-            urgencyMultiplier = DESPERATE_FLEE_MULTIPLIER;
-        } else if (distToPlayer < FLEE_RADIUS) {
-            urgencyMultiplier = URGENT_FLEE_MULTIPLIER;
+    /**
+     * Returns distance from fish carrier to player.
+     */
+    public double getDistanceToPlayer(@NotNull Player player) {
+        return carrier.getLocation().distance(player.getLocation());
+    }
+
+    /**
+     * Returns remaining ticks before duration ends.
+     */
+    public long getRemainingTicks() {
+        return Math.max(0, maxDuration - elapsedTicks);
+    }
+
+    /**
+     * Checks if the fish movement is still within its allowed duration.
+     */
+    public boolean isActive() {
+        return elapsedTicks < maxDuration;
+    }
+
+    /**
+     * Resets all movement state (call at start of minigame).
+     */
+    public void reset() {
+        currentSpeed = 0;
+        targetSpeed = BASE_SPEED;
+        currentDirection = null;
+        targetDirection = null;
+        currentVelocity = new Vector(0, 0, 0);
+        panicTicksRemaining = 0;
+        ticksInCurrentDirection = 0;
+        bobPhase = 0;
+        elapsedTicks = 0;
+        skitterTicksRemaining = 0;
+        skitterDirection = null;
+        successfulReelCount = 0;
+    }
+
+    // ==================== Skitter (Edge) Logic ====================
+
+    private boolean tryStartSkitter(@NotNull Location origin, @NotNull ThreadLocalRandom random) {
+        Vector tangentLeft = rotateVectorY(currentDirection, Math.PI / 2).normalize();
+        Vector tangentRight = rotateVectorY(currentDirection, -Math.PI / 2).normalize();
+
+        boolean canMoveLeft = isValidDestination(origin, tangentLeft.clone().multiply(currentSpeed));
+        boolean canMoveRight = isValidDestination(origin, tangentRight.clone().multiply(currentSpeed));
+
+        if (!canMoveLeft && !canMoveRight) {
+            return false;
+        }
+
+        if (canMoveLeft && canMoveRight) {
+            skitterDirection = random.nextBoolean() ? tangentLeft : tangentRight;
         } else {
-            urgencyMultiplier = 1.0;
+            skitterDirection = canMoveLeft ? tangentLeft : tangentRight;
         }
 
-        double speed = BASE_SPEED * urgencyMultiplier;
-        speed += random.nextDouble(-SPEED_VARIANCE, SPEED_VARIANCE);
-        return Math.min(speed, MAX_SPEED);
+        skitterTicksRemaining = random.nextInt(MIN_SKITTER_TICKS, MAX_SKITTER_TICKS + 1);
+        return true;
     }
 
-    private void updateBoundaryAvoidanceIfNeeded(Location loc) {
-        if (elapsedTicks - lastBoundaryCheckTick < BOUNDARY_CACHE_TICKS) {
-            return;
-        }
-
-        lastBoundaryCheckTick = elapsedTicks;
-        cachedBoundaryAvoidance.setX(0).setY(0).setZ(0);
-
-        for (double[] offset : PROBE_OFFSETS) {
-            double probeX = offset[0];
-            double probeZ = offset[1];
-
-            // Use tempVec2 for probe location to avoid allocation
-            Location probe = loc.clone().add(probeX, 0, probeZ);
-
-            if (!isValidLiquid(probe)) {
-                // Push away from invalid direction (normalize and scale)
-                double invLen = BOUNDARY_PUSH_STRENGTH / BOUNDARY_SENSE_RADIUS;
-                cachedBoundaryAvoidance.setX(cachedBoundaryAvoidance.getX() - probeX * invLen)
-                        .setZ(cachedBoundaryAvoidance.getZ() - probeZ * invLen);
-            }
-        }
-    }
-
-    @Nullable
-    private Vector findSlideVector(Location origin, Vector blocked) {
-        double blockedLengthSq = blocked.lengthSquared();
-        if (blockedLengthSq < MIN_VECTOR_LENGTH_SQ) {
-            return null;
-        }
-
-        double blockedLength = Math.sqrt(blockedLengthSq);
-
-        // Try perpendicular directions first (90° rotations)
-        for (int i = 0; i < 2; i++) {
-            double angle = SLIDE_ANGLES[i];
-
-            rotateYInPlace(blocked, angle, tempVec2);
-            normalizeInPlace(tempVec2);
-            tempVec2.multiply(blockedLength * SLIDE_PRIMARY_MULTIPLIER);
-
-            if (isValidLiquid(origin.clone().add(tempVec2))) {
-                return tempVec2.clone();
+    private void applySkitterMovement(@NotNull Location carrierLoc, @NotNull ThreadLocalRandom random) {
+        // Validate skitter direction is still good
+        if (!isValidDestination(carrierLoc, skitterDirection.clone().multiply(currentSpeed))) {
+            // Try to flip direction
+            Vector flipped = skitterDirection.clone().multiply(-1);
+            if (isValidDestination(carrierLoc, flipped.clone().multiply(currentSpeed))) {
+                skitterDirection = flipped;
+            } else {
+                // Can't skitter anymore, just bob
+                skitterTicksRemaining = 0;
+                skitterDirection = null;
+                applyBobOnly(carrierLoc);
+                return;
             }
         }
 
-        // Try angled slides (45°, 135° variants)
-        for (int i = 2; i < SLIDE_ANGLES.length; i++) {
-            double angle = SLIDE_ANGLES[i];
+        // Apply skitter movement with slight randomness
+        currentDirection = lerpDirection(currentDirection, skitterDirection, 0.3);
+        Vector skitterVelocity = currentDirection.clone().multiply(currentSpeed * 0.8);
 
-            rotateYInPlace(blocked, angle, tempVec2);
-            normalizeInPlace(tempVec2);
-            tempVec2.multiply(blockedLength * SLIDE_SECONDARY_MULTIPLIER);
+        // Add subtle wobble
+        skitterVelocity = rotateVectorY(skitterVelocity, random.nextDouble(-0.05, 0.05));
 
-            if (isValidLiquid(origin.clone().add(tempVec2))) {
-                return tempVec2.clone();
+        currentVelocity = lerpVector(currentVelocity, skitterVelocity, 0.4);
+
+        // Bobbing
+        bobPhase += 0.5;
+        double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE * 1.5;
+        currentVelocity.setY(lerp(currentVelocity.getY(), verticalOffset, 0.3));
+
+        carrierLoc.add(currentVelocity);
+        carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+    }
+
+    private void applyBobOnly(@NotNull Location carrierLoc) {
+        bobPhase += 0.4;
+        double verticalOffset = Math.sin(bobPhase) * VERTICAL_BOB_AMPLITUDE;
+        double baseY = carrier.getLocation().getY();
+        double proposedY = baseY + verticalOffset;
+
+        // Validate before applying
+        Location check = carrierLoc.clone();
+        check.setY(proposedY);
+        if (isInRequiredLiquid(check)) {
+            carrierLoc.setY(proposedY);
+        }
+
+        carrier.teleport(carrierLoc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+    }
+
+    // ==================== Movement Helpers ====================
+
+    private @Nullable Vector findValidMovement(@NotNull Location origin,
+                                               @NotNull Vector preferredVelocity,
+                                               @NotNull ThreadLocalRandom random) {
+        if (isValidDestination(origin, preferredVelocity)) {
+            return preferredVelocity;
+        }
+
+        double[] angleOffsets = {
+                Math.PI / 4,
+                -Math.PI / 4,
+                Math.PI / 2,
+                -Math.PI / 2,
+                3 * Math.PI / 4,
+                -3 * Math.PI / 4,
+                Math.PI
+        };
+
+        for (double angleOffset : angleOffsets) {
+            double jitteredAngle = angleOffset + random.nextDouble(-0.15, 0.15);
+            Vector alternativeDir = rotateVectorY(preferredVelocity, jitteredAngle);
+            alternativeDir.normalize().multiply(currentSpeed);
+
+            if (isValidDestination(origin, alternativeDir)) {
+                targetDirection = alternativeDir.clone().normalize();
+                currentDirection = lerpDirection(currentDirection, targetDirection, BOUNDARY_SMOOTHING);
+                ticksInCurrentDirection = 0;
+                return currentDirection.clone().multiply(currentSpeed);
             }
         }
 
         return null;
     }
 
-    // === UTILITY METHODS ===
+    private boolean isValidDestination(@NotNull Location origin, @NotNull Vector movement) {
+        Location destination = origin.clone().add(movement);
 
-    private boolean isValidLiquid(Location loc) {
-        return FishingLiquidType.fromBlock(loc.getBlock()) == liquidTypeSupplier.get();
-    }
-
-    private void setRandomDirection(Vector target) {
-        double angle = random.nextDouble() * TWO_PI;
-        target.setX(Math.cos(angle)).setY(0).setZ(Math.sin(angle));
-    }
-
-    private void copyNormalized(Vector source, Vector target) {
-        double lengthSq = source.lengthSquared();
-        if (lengthSq > MIN_VECTOR_LENGTH_SQ) {
-            double invLen = 1.0 / Math.sqrt(lengthSq);
-            target.setX(source.getX() * invLen)
-                    .setY(source.getY() * invLen)
-                    .setZ(source.getZ() * invLen);
-        } else {
-            target.setX(0).setY(0).setZ(0);
+        // Check the destination itself
+        if (!isInRequiredLiquid(destination)) {
+            return false;
         }
-    }
 
-    private void normalizeInPlace(Vector v) {
-        double lengthSq = v.lengthSquared();
-        if (lengthSq > MIN_VECTOR_LENGTH_SQ) {
-            double invLen = 1.0 / Math.sqrt(lengthSq);
-            v.setX(v.getX() * invLen)
-                    .setY(v.getY() * invLen)
-                    .setZ(v.getZ() * invLen);
+        // Check lookahead (momentum)
+        Location lookahead = origin.clone().add(movement.clone().normalize().multiply(LOOKAHEAD_DISTANCE));
+        if (!isInRequiredLiquid(lookahead)) {
+            return false;
         }
+
+        // Check padding in all cardinal directions from destination
+        // This ensures the fish has "room to breathe" and won't get stuck at edges
+        for (double angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) { // 8 directions
+            double checkX = Math.cos(angle) * BOUNDARY_PADDING;
+            double checkZ = Math.sin(angle) * BOUNDARY_PADDING;
+            Location paddingCheck = destination.clone().add(checkX, 0, checkZ);
+
+            if (!isInRequiredLiquid(paddingCheck)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    private void rotateYInPlace(Vector source, double radians, Vector target) {
-        double cos = Math.cos(radians);
-        double sin = Math.sin(radians);
-        target.setX(source.getX() * cos - source.getZ() * sin)
-                .setY(source.getY())
-                .setZ(source.getX() * sin + source.getZ() * cos);
+    private boolean isInRequiredLiquid(@NotNull Location location) {
+        FishingLiquidType atLocation = FishingLiquidType.fromBlock(location.getBlock());
+        return atLocation == liquidTypeSupplier.get();
     }
 
-    private void lerpInPlace(Vector current, Vector target, double t) {
-        double oneMinusT = 1.0 - t;
-        current.setX(current.getX() * oneMinusT + target.getX() * t)
-                .setY(current.getY() * oneMinusT + target.getY() * t)
-                .setZ(current.getZ() * oneMinusT + target.getZ() * t);
+    // ==================== Math Utilities ====================
+    private Vector rotateVectorY(Vector vec, double angleRadians) {
+        double cos = Math.cos(angleRadians);
+        double sin = Math.sin(angleRadians);
+        double x = vec.getX() * cos - vec.getZ() * sin;
+        double z = vec.getX() * sin + vec.getZ() * cos;
+        return new Vector(x, vec.getY(), z);
     }
 
-    // === PUBLIC ACCESSORS ===
-
-    public boolean hasMinimumReels(int required) {
-        return successfulReelCount >= required;
+    private double lerp(double a, double b, double t) {
+        return a + (b - a) * t;
     }
 
-    /**
-     * Returns horizontal (XZ plane) distance to player.
-     */
-    public double getDistanceToPlayer(@NotNull Player player) {
-        Location loc = carrier.getLocation();
-        Location pLoc = player.getLocation();
-        double dx = loc.getX() - pLoc.getX();
-        double dz = loc.getZ() - pLoc.getZ();
-        return Math.sqrt(dx * dx + dz * dz);
+    private Vector lerpVector(Vector a, Vector b, double t) {
+        return new Vector(
+                lerp(a.getX(), b.getX(), t),
+                lerp(a.getY(), b.getY(), t),
+                lerp(a.getZ(), b.getZ(), t)
+        );
     }
 
-    public long getRemainingTicks() {
-        return Math.max(0, maxDuration - elapsedTicks);
+    private Vector lerpDirection(Vector current, Vector target, double t) {
+        double currentAngle = Math.atan2(current.getZ(), current.getX());
+        double targetAngle = Math.atan2(target.getZ(), target.getX());
+        double delta = targetAngle - currentAngle;
+        if (delta > Math.PI) delta -= 2 * Math.PI;
+        if (delta < -Math.PI) delta += 2 * Math.PI;
+        double newAngle = currentAngle + delta * t;
+        return new Vector(Math.cos(newAngle), 0, Math.sin(newAngle));
     }
 
-    public boolean isActive() {
-        return elapsedTicks < maxDuration;
-    }
-
-    public void reset() {
-        velocity.setX(0).setY(0).setZ(0);
-        cachedBoundaryAvoidance.setX(0).setY(0).setZ(0);
-        bobPhase = 0;
-        elapsedTicks = 0;
-        lastBoundaryCheckTick = -BOUNDARY_CACHE_TICKS;
-        successfulReelCount = 0;
+    private double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 }
