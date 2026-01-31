@@ -37,10 +37,13 @@ public class FishMovement {
 
     // Boundary detection
     private static final double LOOKAHEAD_DISTANCE = 0.5;
+    private static final double BOUNDARY_PADDING = 1; // New: minimum distance from edge
+    private static final double BOUNDARY_CHECK_INTERVAL = 0.2; // How far apart to check points
 
     // Skitter settings (edge behavior)
     private static final int MIN_SKITTER_TICKS = 5;
     private static final int MAX_SKITTER_TICKS = 15;
+
 
     // Movement state
     private double currentSpeed = 0;
@@ -341,9 +344,32 @@ public class FishMovement {
     }
 
     private boolean isValidDestination(@NotNull Location origin, @NotNull Vector movement) {
-        Location immediateCheck = origin.clone().add(movement);
-        Location lookaheadCheck = origin.clone().add(movement.clone().normalize().multiply(LOOKAHEAD_DISTANCE));
-        return isInRequiredLiquid(immediateCheck) && isInRequiredLiquid(lookaheadCheck);
+        Location destination = origin.clone().add(movement);
+
+        // Check the destination itself
+        if (!isInRequiredLiquid(destination)) {
+            return false;
+        }
+
+        // Check lookahead (momentum)
+        Location lookahead = origin.clone().add(movement.clone().normalize().multiply(LOOKAHEAD_DISTANCE));
+        if (!isInRequiredLiquid(lookahead)) {
+            return false;
+        }
+
+        // Check padding in all cardinal directions from destination
+        // This ensures the fish has "room to breathe" and won't get stuck at edges
+        for (double angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) { // 8 directions
+            double checkX = Math.cos(angle) * BOUNDARY_PADDING;
+            double checkZ = Math.sin(angle) * BOUNDARY_PADDING;
+            Location paddingCheck = destination.clone().add(checkX, 0, checkZ);
+
+            if (!isInRequiredLiquid(paddingCheck)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private boolean isInRequiredLiquid(@NotNull Location location) {
