@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.player.fishing.task.bite;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingReelInEvent;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
+import gg.mylittleplanet.skyblock.player.fishing.task.bite.minigame.FishingReelMinigameTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -13,8 +14,8 @@ import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.jetbrains.annotations.NotNull;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -64,7 +65,7 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
         if (this.reeledInTime) {
             System.out.println("PULL TASK COMPLETE - REELED IN ON TIME");
             fishHookInstance.getTaskScheduler().schedule(
-                    new FishingBiteRushTask(
+                    new FishingReelMinigameTask(
                             INSTANCE,
                             floatHookTask
                     )
