@@ -22,12 +22,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 // FIXME if player stands too far from the lake, the fish gets stuck too far away and can never be caught.
-// FIXME fish should should move at least a bit when it's on the padded boundary.
 // FIXME fish movement needs to be optimized and properly commented + cleaned up
 // FIXME reset should not be necessary to have in events. It can technically stay in the movement, but not sure if it's even needed?
 @Getter
@@ -48,7 +47,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private final FishingComboTracker comboTracker;
     private final FishingMinigameBossBars bossBars;
 
-    private final AtomicReference<Boolean> clickDetected = new AtomicReference<>(false);
+    private final AtomicBoolean clickDetected = new AtomicBoolean(false);
     private boolean fishCaught = false;
 
     private long maxDuration = 200L;

@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  */
 @Getter
 public class FishMovement {
-    private static final double SPEED = 0.06;
+    private static final double SPEED = 0.08;
     private static final double DIRECTION_CHANGE_CHANCE = 0.08;
     private static final double WOBBLE_ANGLE = Math.toRadians(25);
 
@@ -33,32 +33,28 @@ public class FishMovement {
         this.liquidTypeSupplier = liquidTypeSupplier;
     }
 
-    /**
-     * Ticks fish movement. Call once per game tick.
-     * Does NOT check duration - that's your job externally.
-     */
     public void tick(@NotNull Player player) {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         final Location loc = carrier.getLocation().clone();
 
-        // Initialize or occasionally change direction
         if (direction == null || random.nextDouble() < DIRECTION_CHANGE_CHANCE)
-            direction = pickNewDirection(loc, player, random);
+            direction = this.pickNewDirection(loc, player, random);
 
-        // Calculate movement
-        Vector movement = direction.clone().multiply(SPEED);
+        // Try moving, rotate if blocked
+        if (!this.tryMove(loc, direction)) {
+            direction = rotateY(direction, Math.PI / 2); // 90° turn
+            this.tryMove(loc, direction);
+        }
+    }
 
-        // Add tiny wobble for natural feel
-        movement = this.rotateY(movement, random.nextDouble(-0.05, 0.05));
-
-        // Only move if destination is valid
+    private boolean tryMove(@NotNull Location loc, @NotNull Vector dir) {
+        final Vector movement = dir.clone().multiply(SPEED);
         if (this.isValidMove(loc, movement)) {
             loc.add(movement);
             carrier.teleport(loc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-        } else {
-            // Hit boundary? Just pick a new direction next tick
-            direction = null;
+            return true;
         }
+        return false;
     }
 
     /**
