@@ -85,7 +85,7 @@ public class FishingFloatHookTask extends AbstractTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(fishHookInstance::isValid)
+                .continueCondition(ctx -> fishHookInstance.isValid())
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();

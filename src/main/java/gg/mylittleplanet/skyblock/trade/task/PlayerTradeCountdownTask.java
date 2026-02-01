@@ -26,7 +26,7 @@ public class PlayerTradeCountdownTask extends AbstractTask {
         return TaskConfiguration.builder()
                 .timeUnit(CustomTimeUnit.SECONDS)
                 .interval(1L)
-                .continueCondition(() -> this.tradeManager.has(this.trade.getPlayer().getUniqueId()) && this.trade.hasMutualAccept())
+                .continueCondition(ctx -> this.tradeManager.has(this.trade.getPlayer().getUniqueId()) && this.trade.hasMutualAccept())
                 .duration(5L)
                 .build();
     }
