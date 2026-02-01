@@ -431,16 +431,30 @@ public class FishMovement {
             return false;
         }
 
-        // Check padding in all cardinal directions from destination
-        // This ensures the fish has "room to breathe" and won't get stuck at edges
-        for (double angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) { // 8 directions
-            double checkX = Math.cos(angle) * BOUNDARY_PADDING;
-            double checkZ = Math.sin(angle) * BOUNDARY_PADDING;
-            Location paddingCheck = destination.clone().add(checkX, 0, checkZ);
+        // NEW: Only check padding in the DIRECTION of movement
+        // This prevents moving toward edges but ALLOWS escaping from edges
+        Vector moveDir = movement.clone().normalize();
+        Location forwardPadding = destination.clone().add(
+                moveDir.getX() * BOUNDARY_PADDING,
+                0,
+                moveDir.getZ() * BOUNDARY_PADDING
+        );
 
-            if (!isInRequiredLiquid(paddingCheck)) {
-                return false;
-            }
+        if (!isInRequiredLiquid(forwardPadding)) {
+            return false;
+        }
+
+        // Optional: Check perpendicular directions with reduced strictness
+        Vector perpLeft = rotateVectorY(moveDir, Math.PI / 2);
+        Vector perpRight = rotateVectorY(moveDir, -Math.PI / 2);
+
+        double reducedPadding = BOUNDARY_PADDING * 0.5; // Less strict for sides
+        Location leftCheck = destination.clone().add(perpLeft.getX() * reducedPadding, 0, perpLeft.getZ() * reducedPadding);
+        Location rightCheck = destination.clone().add(perpRight.getX() * reducedPadding, 0, perpRight.getZ() * reducedPadding);
+
+        // Only fail if BOTH sides are blocked (allows sliding along edges)
+        if (!isInRequiredLiquid(leftCheck) && !isInRequiredLiquid(rightCheck)) {
+            return false;
         }
 
         return true;
