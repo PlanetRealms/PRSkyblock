@@ -17,19 +17,28 @@ import java.util.Random;
 public class FishJumpBiteTask extends FishingBiteTask {
     private static final Random RANDOM = new Random();
 
-    // Color Palettes - Water now uses a cool blue-to-aqua gradient (no yellow)
+    // Water: blue-to-aqua
     private static final Color WATER_START = Color.fromRGB(30, 90, 180);
     private static final Color WATER_END = Color.fromRGB(100, 200, 220);
 
-    // Lava uses deep red to bright orange (removed yellow)
-    private static final Color LAVA_START = Color.fromRGB(180, 20, 0);
-    private static final Color LAVA_END = Color.fromRGB(255, 120, 20);
+    // Lava: dark gray smoke to light ashy gray
+    private static final Color LAVA_START = Color.fromRGB(60, 50, 45);
+    private static final Color LAVA_END = Color.fromRGB(140, 130, 120);
 
     // Timing
-    private static final int JUMP_TICKS = 12;
+    private static final int JUMP_TICKS = 16;      // Longer airtime for higher jumps
     private static final int SUBMERGE_TICKS = 8;
     private static final int PHASE_TICKS = JUMP_TICKS + SUBMERGE_TICKS;
-    private static final int TRAIL_LENGTH = 6;
+    private static final int TRAIL_LENGTH = 8;
+
+    // Arc tuning
+    private static final double BASE_ARC_HEIGHT = 0.8;
+    private static final double ARC_HEIGHT_SCALE = 0.35;
+    private static final double MAX_ARC_HEIGHT = 2.2;
+
+    // Lateral offset tuning
+    private static final double SIDE_OFFSET_MIN = 0.5;
+    private static final double SIDE_OFFSET_RANGE = 0.8;
 
     // Instance Fields
     private final @NotNull FishHook fishHook;
@@ -68,7 +77,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
     public void onStart(@NotNull TaskContext context) {
         Location hookLoc = this.fishHook.getLocation();
         double dist = this.startLoc.distanceSquared(hookLoc);
-        this.totalJumps = dist < 2.25 ? 1 : dist < 9 ? 2 : dist < 25 ? 3 : 4;
+        this.totalJumps = dist < 4 ? 1 : dist < 16 ? 2 : dist < 36 ? 3 : 4;
         this.jumpTargets = this.buildJumpTargets(hookLoc);
         this.jumpIndex = 0;
         this.phaseTick = 0;
@@ -94,7 +103,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
             }
             double t = (double) (i + 1) / this.totalJumps;
             double sideDir = (i % 2 == 0) ? 1.0 : -1.0;
-            double sideStrength = 0.3 + RANDOM.nextDouble() * 0.5;
+            double sideStrength = SIDE_OFFSET_MIN + RANDOM.nextDouble() * SIDE_OFFSET_RANGE;
             double perpX = len > 0.01 ? (-dz / len) * sideDir * sideStrength : 0;
             double perpZ = len > 0.01 ? (dx / len) * sideDir * sideStrength : 0;
 
@@ -110,7 +119,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
         double dx = to.getX() - from.getX();
         double dz = to.getZ() - from.getZ();
         double distXZ = Math.hypot(dx, dz);
-        double arcHeight = Math.min(1.2, 0.4 + distXZ * 0.2);
+        double arcHeight = Math.min(MAX_ARC_HEIGHT, BASE_ARC_HEIGHT + distXZ * ARC_HEIGHT_SCALE);
 
         double x = from.getX() + dx * progress;
         double z = from.getZ() + dz * progress;
@@ -143,7 +152,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
-    // Particle Effects (Consolidated)
+    // Particle Effects
     // ─────────────────────────────────────────────────────────────────────────────
 
     private void spawnSplash(@NotNull World world, @NotNull Location loc, boolean isEntry) {
@@ -153,8 +162,8 @@ public class FishJumpBiteTask extends FishingBiteTask {
 
         if (isLava()) {
             world.spawnParticle(Particle.LAVA, pos, (int) (8 * intensity), 0.2, 0.1, 0.2, 0);
-            world.spawnParticle(Particle.SMOKE, pos, (int) (5 * intensity), 0.15, 0.08, 0.15, 0.02);
-            if (isEntry) world.spawnParticle(Particle.SMALL_FLAME, pos, 3, 0.1, 0.06, 0.1, 0.02);
+            world.spawnParticle(Particle.SMOKE, pos, (int) (6 * intensity), 0.15, 0.1, 0.15, 0.03);
+            world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, pos, (int) (2 * intensity), 0.1, 0.05, 0.1, 0.01);
             world.playSound(loc, Sound.BLOCK_LAVA_POP, 0.6f * intensity, 0.7f + RANDOM.nextFloat() * 0.3f);
         } else {
             for (int i = 0; i < (int) (8 * intensity); i++) {
@@ -178,10 +187,12 @@ public class FishJumpBiteTask extends FishingBiteTask {
         while (this.trailHistory.size() > TRAIL_LENGTH) this.trailHistory.removeFirst();
         spawnTrail(world);
 
-        // Body glow
+        // Body glow / smoke puff
         if (isLava()) {
-            world.spawnParticle(Particle.FLAME, pos, 1, 0.02, 0.02, 0.02, 0.005);
-            world.spawnParticle(Particle.SMALL_FLAME, pos, 2, 0.04, 0.03, 0.04, 0.01);
+            world.spawnParticle(Particle.SMOKE, pos, 2, 0.03, 0.03, 0.03, 0.008);
+            for (int i = 0; i < 2; i++) {
+                world.spawnParticle(Particle.DUST, pos, 1, 0.04, 0.03, 0.04, 0, dust(0.7f, 1.2f));
+            }
         } else {
             for (int i = 0; i < 3; i++) {
                 world.spawnParticle(Particle.DUST, pos, 1, 0.04, 0.03, 0.04, 0, dust(0.8f, 1.1f));
@@ -191,8 +202,10 @@ public class FishJumpBiteTask extends FishingBiteTask {
         // Accents every other tick
         if (tick % 2 == 0) {
             if (isLava()) {
-                if (RANDOM.nextFloat() < 0.25f) world.spawnParticle(Particle.DRIPPING_LAVA, pos.clone().subtract(0, 0.1, 0), 1, 0.06, 0.02, 0.06, 0);
-                world.spawnParticle(Particle.SMOKE, pos, 1, 0.08, 0.04, 0.08, 0.005);
+                world.spawnParticle(Particle.SMOKE, pos, 1, 0.1, 0.05, 0.1, 0.01);
+                if (RANDOM.nextFloat() < 0.2f) {
+                    world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, pos, 1, 0.05, 0.03, 0.05, 0.005);
+                }
             } else {
                 world.spawnParticle(Particle.DUST, pos, 2, 0.1, 0.06, 0.1, 0, dust(progress, 0.7f));
                 if (RANDOM.nextFloat() < 0.4f) world.spawnParticle(Particle.RAIN, pos, 1, 0.08, 0.04, 0.08, 0);
@@ -201,7 +214,11 @@ public class FishJumpBiteTask extends FishingBiteTask {
 
         // Apex glint
         if (progress > 0.4f && progress < 0.6f && tick % 3 == 0) {
-            world.spawnParticle(isLava() ? Particle.FLAME : Particle.END_ROD, pos, 1, 0.02, 0.02, 0.02, 0.003);
+            if (isLava()) {
+                world.spawnParticle(Particle.FLAME, pos, 1, 0.02, 0.02, 0.02, 0.002);
+            } else {
+                world.spawnParticle(Particle.END_ROD, pos, 1, 0.02, 0.02, 0.02, 0.003);
+            }
         }
     }
 
@@ -212,12 +229,14 @@ public class FishJumpBiteTask extends FishingBiteTask {
         for (int i = 0; i < size; i++) {
             Location pos = this.trailHistory.get(i);
             float fade = (float) i / size;
-            float particleSize = 0.4f + 0.8f * fade;
+            float particleSize = 0.5f + 0.9f * fade;
 
+            // Both use dust trail now
             world.spawnParticle(Particle.DUST, pos, 1, 0.015, 0.015, 0.015, 0, dust(fade, particleSize));
 
-            if (isLava() && fade > 0.3f) {
-                world.spawnParticle(Particle.SMALL_FLAME, pos, 1, 0.01, 0.01, 0.01, 0.002);
+            // Lava gets wispy smoke, water gets mist
+            if (isLava() && fade > 0.3f && i % 2 == 0) {
+                world.spawnParticle(Particle.SMOKE, pos, 1, 0.02, 0.02, 0.02, 0.003);
             } else if (!isLava() && i % 2 == 0 && fade > 0.5f) {
                 world.spawnParticle(Particle.CLOUD, pos, 1, 0.02, 0.02, 0.02, 0.001);
             }
@@ -233,8 +252,10 @@ public class FishJumpBiteTask extends FishingBiteTask {
         if (tick % 2 != 0) return;
 
         if (isLava()) {
-            world.spawnParticle(Particle.SMOKE, pos, 1, 0.06, 0.02, 0.06, 0.003);
-            if (RANDOM.nextFloat() < 0.3f) world.spawnParticle(Particle.SMALL_FLAME, pos, 1, 0.04, 0.02, 0.04, 0.005);
+            world.spawnParticle(Particle.SMOKE, pos, 2, 0.08, 0.03, 0.08, 0.005);
+            if (RANDOM.nextFloat() < 0.25f) {
+                world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, pos, 1, 0.04, 0.02, 0.04, 0.003);
+            }
         } else {
             world.spawnParticle(Particle.BUBBLE, pos, 2, 0.08, 0.04, 0.08, 0.02);
             world.spawnParticle(Particle.DUST, pos, 1, 0.05, 0.02, 0.05, 0, dust(0.5f, 0.6f));
