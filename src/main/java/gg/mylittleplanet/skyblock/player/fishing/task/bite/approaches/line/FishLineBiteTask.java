@@ -6,6 +6,7 @@ import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -19,12 +20,19 @@ public class FishLineBiteTask extends FishingBiteTask {
 
     private static final Random RANDOM = new Random();
 
+    // Water colors: deep blue -> cyan -> white
+    private static final Color WATER_COLOR_START = Color.fromRGB(30, 90, 180);
+    private static final Color WATER_COLOR_END = Color.fromRGB(180, 240, 255);
+
+    // Lava colors: deep red -> orange -> bright yellow
+    private static final Color LAVA_COLOR_START = Color.fromRGB(180, 5, 0);
+    private static final Color LAVA_COLOR_END = Color.fromRGB(219, 120, 0);
+
     private final @NotNull FishHook fishHook;
     private final @NotNull FishingLiquidType liquidType;
     private final @NotNull Location startLocation;
     private final int durationTicks;
 
-    // Curve offset for smooth arc (randomized once at start)
     private final double curveOffsetX;
     private final double curveOffsetZ;
 
@@ -37,7 +45,6 @@ public class FishLineBiteTask extends FishingBiteTask {
         this.startLocation = startLoc.clone();
         this.durationTicks = 50 + RANDOM.nextInt(30);
 
-        // Pre-calculate a gentle perpendicular curve offset
         final double dx = this.fishHook.getLocation().getX() - startLoc.getX();
         final double dz = this.fishHook.getLocation().getZ() - startLoc.getZ();
         final double len = Math.hypot(dx, dz);
@@ -47,7 +54,6 @@ public class FishLineBiteTask extends FishingBiteTask {
         this.curveOffsetX = perpX * curveMagnitude;
         this.curveOffsetZ = perpZ * curveMagnitude;
 
-        // Initial burst
         final World world = startLoc.getWorld();
         if (world != null) {
             this.spawnStartBurst(world, startLoc);
@@ -74,7 +80,6 @@ public class FishLineBiteTask extends FishingBiteTask {
 
         this.spawnTrailParticles(world, pos, progress, tick);
 
-        // Anticipation effect near the hook
         if (progress > 0.85f) {
             this.spawnApproachEffect(world, hookLoc, tick);
         }
@@ -86,94 +91,201 @@ public class FishLineBiteTask extends FishingBiteTask {
         final double endX = end.getX();
         final double endZ = end.getZ();
 
-        // Quadratic bezier with single control point
-        // Control point is at midpoint + perpendicular offset
         final double midX = (startX + endX) / 2 + this.curveOffsetX;
         final double midZ = (startZ + endZ) / 2 + this.curveOffsetZ;
 
-        // Quadratic bezier formula: (1-t)²·P0 + 2(1-t)t·P1 + t²·P2
         final double oneMinusT = 1 - t;
         final double x = oneMinusT * oneMinusT * startX + 2 * oneMinusT * t * midX + t * t * endX;
         final double z = oneMinusT * oneMinusT * startZ + 2 * oneMinusT * t * midZ + t * t * endZ;
 
-        // KEY FIX: Spawn particles ABOVE the liquid surface
-        // Liquid surface is typically at blockY + 0.9, so we add offset to be visible
-        final double surfaceY = this.startLocation.getY() + 0.5;
-        final double y = surfaceY + Math.sin(t * Math.PI) * 0.05;
+        final double surfaceY = this.startLocation.getY() + 0.3;
 
-        return new Location(end.getWorld(), x, y, z);
+        return new Location(end.getWorld(), x, surfaceY, z);
     }
 
     private float easeInOut(float t) {
-        // Smooth ease-in-out: starts slow, speeds up, slows at end
         return t < 0.5f
                 ? 2 * t * t
                 : 1 - (float) Math.pow(-2 * t + 2, 2) / 2;
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
+    // Color Utilities
+    // ─────────────────────────────────────────────────────────────────────────────
+    private static int clampChannel(int v) {
+        return Math.max(0, Math.min(255, v));
+    }
+
+    private @NotNull Color lerpColor(@NotNull Color a, @NotNull Color b, float t) {
+        final float tt = Math.max(0f, Math.min(1f, t)); // ensure t in [0,1]
+        int r = Math.round(a.getRed() + (b.getRed() - a.getRed()) * tt);
+        int g = Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * tt);
+        int bl = Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * tt);
+        return Color.fromRGB(clampChannel(r), clampChannel(g), clampChannel(bl));
+    }
+
+    private @NotNull Particle.DustOptions createDust(float progress, float sizeMultiplier) {
+        final Color start = this.liquidType == FishingLiquidType.LAVA ? LAVA_COLOR_START : WATER_COLOR_START;
+        final Color end = this.liquidType == FishingLiquidType.LAVA ? LAVA_COLOR_END : WATER_COLOR_END;
+
+        // Add slight color variation for organic feel
+        final float rawColorProgress = progress + (RANDOM.nextFloat() - 0.5f) * 0.15f;
+        final float colorProgress = Math.max(0f, Math.min(1f, rawColorProgress)); // clamp [0,1]
+        final Color color = this.lerpColor(start, end, colorProgress);
+
+        // Size grows slightly as it approaches hook
+        final float size = (0.6f + 0.6f * progress) * sizeMultiplier;
+
+        return new Particle.DustOptions(color, size);
+    }
+
+
+    // ─────────────────────────────────────────────────────────────────────────────
     // Particle Effects
     // ─────────────────────────────────────────────────────────────────────────────
 
-    private void spawnStartBurst(@NotNull World world, @NotNull Location loc) {
-        if (this.liquidType == FishingLiquidType.LAVA) {
-            world.spawnParticle(Particle.LAVA, loc, 6, 0.3, 0.1, 0.3, 0);
-            world.spawnParticle(Particle.SMOKE, loc, 8, 0.25, 0.15, 0.25, 0.02);
-            world.playSound(loc, Sound.BLOCK_LAVA_POP, 0.7f, 0.7f + RANDOM.nextFloat() * 0.3f);
-        } else {
-            world.spawnParticle(Particle.SPLASH, loc, 15, 0.3, 0.1, 0.3, 0);
-            world.spawnParticle(Particle.BUBBLE_POP, loc, 6, 0.2, 0.1, 0.2, 0.01);
-            world.playSound(loc, Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.5f, 1.1f + RANDOM.nextFloat() * 0.2f);
-        }
-    }
-
     private void spawnTrailParticles(@NotNull World world, @NotNull Location pos, float progress, int tick) {
-        // Particle intensity increases as it approaches the hook
-        final int baseCount = 1 + (int) (3 * progress);
+        this.spawnTrailLine(world, pos, progress);
+
+        if (tick % 3 != 0) return;
 
         if (this.liquidType == FishingLiquidType.LAVA) {
-            // Use SMALL_FLAME - stays in place, very visible against lava
-            world.spawnParticle(Particle.SMALL_FLAME, pos, baseCount, 0.06, 0.03, 0.06, 0.005);
-
-            // Smoke for contrast/visibility
-            if (tick % 2 == 0) {
-                world.spawnParticle(Particle.SMOKE, pos, 1, 0.08, 0.04, 0.08, 0.01);
-            }
-
-            // Occasional lava pop particle
-            if (RANDOM.nextFloat() < 0.15f * progress) {
-                world.spawnParticle(Particle.LAVA, pos, 1, 0.05, 0.02, 0.05, 0);
-            }
+            this.spawnLavaTrail(world, pos, progress, tick);
         } else {
-            // WATER_WAKE - the fishing "V" wake particle, perfect for this
-            world.spawnParticle(Particle.FISHING, pos, baseCount + 1, 0.08, 0.02, 0.08, 0);
-
-            // Subtle bubbles
-            if (RANDOM.nextFloat() < 0.3f) {
-                world.spawnParticle(Particle.BUBBLE_POP, pos, 1, 0.05, 0.02, 0.05, 0.005);
-            }
-
-            // Small splash accents
-            if (RANDOM.nextFloat() < 0.2f * progress) {
-                world.spawnParticle(Particle.SPLASH, pos, 1, 0.03, 0.01, 0.03, 0);
-            }
+            this.spawnWaterTrail(world, pos, progress, tick);
         }
 
-        // Ambient sound every ~15 ticks
         if (tick % 15 == 0) {
             this.playAmbientSound(world, pos, progress);
         }
     }
 
-    private void spawnApproachEffect(@NotNull World world, @NotNull Location hookLoc, int tick) {
-        if (tick % 4 != 0) return;
+    private void spawnLavaTrail(@NotNull World world, @NotNull Location pos, float progress, int tick) {
+        // Calculate movement direction for directional particles
+        final Location hookLoc = this.fishHook.getLocation();
+        final double dirX = (hookLoc.getX() - pos.getX());
+        final double dirZ = (hookLoc.getZ() - pos.getZ());
+        final double len = Math.hypot(dirX, dirZ);
+        final double normX = len > 0.01 ? dirX / len : 0;
+        final double normZ = len > 0.01 ? dirZ / len : 0;
 
-        final Location effectLoc = hookLoc.clone().add(0, -0.1, 0);
+        // ── Core: Subtle disturbance bubbles rising from the "wake" ──
+        if (tick % 2 == 0) {
+            // Spawn slightly behind current position for trail effect
+            final Location trailPos = pos.clone().subtract(normX * 0.15, 0, normZ * 0.15);
+            world.spawnParticle(Particle.LAVA, trailPos, 1, 0.08, 0.02, 0.08, 0);
+        }
+
+        // ── Smoke wisps that drift upward - sells the "heat" ──
+        if (tick % 4 == 0) {
+            world.spawnParticle(Particle.SMOKE, pos.clone().add(0, 0.1, 0), 1, 0.03, 0.01, 0.03, 0.015);
+        }
+
+        // ── Occasional bright spark for visual interest ──
+        if (RANDOM.nextFloat() < 0.08f) {
+            world.spawnParticle(Particle.SMALL_FLAME, pos, 1, 0.02, 0.03, 0.02, 0.02);
+        }
+
+        // ── Sizzle sound occasionally - not just ambient ──
+        if (RANDOM.nextFloat() < 0.06f) {
+            world.playSound(pos, Sound.BLOCK_LAVA_POP, 0.3f, 1.2f + RANDOM.nextFloat() * 0.5f);
+        }
+    }
+
+    private void spawnWaterTrail(@NotNull World world, @NotNull Location pos, float progress, int tick) {
+        // Dust is primary for water
+        final int dustCount = 2 + (int) (4 * progress);
+        for (int i = 0; i < dustCount; i++) {
+            final Particle.DustOptions dust = this.createDust(progress, 0.8f + RANDOM.nextFloat() * 0.4f);
+            world.spawnParticle(Particle.DUST, pos, 1, 0.08, 0.03, 0.08, 0, dust);
+        }
+
+        if (tick % 2 == 0) {
+            world.spawnParticle(Particle.FISHING, pos, 1, 0.06, 0.01, 0.06, 0);
+        }
+
+        if (RANDOM.nextFloat() < 0.25f) {
+            world.spawnParticle(Particle.BUBBLE_POP, pos, 1, 0.04, 0.02, 0.04, 0.003);
+        }
+    }
+
+    private void spawnApproachEffect(@NotNull World world, @NotNull Location hookLoc, int tick) {
+        if (tick % 5 != 0) return;
+
+        final Location effectLoc = hookLoc.clone().add(0, 0.15, 0);
 
         if (this.liquidType == FishingLiquidType.LAVA) {
-            world.spawnParticle(Particle.SMOKE, effectLoc, 2, 0.15, 0.05, 0.15, 0.01);
+            // Bubbling at the hook - something is about to surface
+            world.spawnParticle(Particle.LAVA, effectLoc, 2, 0.06, 0.02, 0.06, 0);
+            world.spawnParticle(Particle.SMOKE, effectLoc, 1, 0.04, 0.02, 0.04, 0.01);
+
+            // Anticipation sound
+            if (RANDOM.nextFloat() < 0.4f) {
+                world.playSound(effectLoc, Sound.BLOCK_LAVA_POP, 0.4f, 0.8f + RANDOM.nextFloat() * 0.3f);
+            }
         } else {
-            world.spawnParticle(Particle.BUBBLE_COLUMN_UP, effectLoc, 2, 0.1, 0.05, 0.1, 0.02);
+            for (int i = 0; i < 3; i++) {
+                final Particle.DustOptions dust = this.createDust(0.9f + RANDOM.nextFloat() * 0.1f, 1.0f);
+                world.spawnParticle(Particle.DUST, effectLoc, 1, 0.12, 0.04, 0.12, 0, dust);
+            }
+            world.spawnParticle(Particle.BUBBLE_COLUMN_UP, effectLoc, 1, 0.08, 0.03, 0.08, 0.015);
+        }
+    }
+
+    private void spawnStartBurst(@NotNull World world, @NotNull Location loc) {
+        final Location spawnLoc = loc.clone().add(0, 0.15, 0);
+
+        if (this.liquidType == FishingLiquidType.LAVA) {
+            // Something surfaced and dove back down
+            world.spawnParticle(Particle.LAVA, spawnLoc, 8, 0.25, 0.08, 0.25, 0);
+            world.spawnParticle(Particle.SMOKE, spawnLoc, 6, 0.2, 0.12, 0.2, 0.02);
+            world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, spawnLoc, 2, 0.1, 0.05, 0.1, 0.01);
+
+            world.playSound(loc, Sound.BLOCK_LAVA_POP, 0.9f, 0.5f + RANDOM.nextFloat() * 0.2f);
+            world.playSound(loc, Sound.BLOCK_LAVA_EXTINGUISH, 0.4f, 0.8f);
+        } else {
+            for (int i = 0; i < 8; i++) {
+                final Particle.DustOptions dust = this.createDust(0.3f + RANDOM.nextFloat() * 0.4f, 1.2f);
+                world.spawnParticle(Particle.DUST, spawnLoc, 1, 0.25, 0.1, 0.25, 0, dust);
+            }
+            world.spawnParticle(Particle.SPLASH, spawnLoc, 12, 0.25, 0.05, 0.25, 0);
+            world.playSound(loc, Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.5f, 1.1f + RANDOM.nextFloat() * 0.2f);
+        }
+    }
+
+    /**
+     * Spawns a continuous, subtle particle line for visual tracking.
+     * Runs every tick for smooth trail appearance.
+     */
+    private void spawnTrailLine(@NotNull World world, @NotNull Location pos, float progress) {
+        if (this.liquidType == FishingLiquidType.LAVA) {
+            // Thin smoke wisp - very tight spread for "line" effect
+            world.spawnParticle(
+                    Particle.SMOKE,
+                    pos.clone().add(0, 0.05, 0),
+                    1,                    // just 1 particle
+                    0.015, 0.01, 0.015,   // very tight spread
+                    0.005                 // minimal velocity - drifts gently
+            );
+
+            // Occasional ember along the line for warmth
+            if (RANDOM.nextFloat() < 0.15f) {
+                world.spawnParticle(Particle.SMALL_FLAME, pos, 1, 0.01, 0.02, 0.01, 0.008);
+            }
+        } else {
+            // Water: faint dust mist line
+            final Particle.DustOptions dust = new Particle.DustOptions(
+                    this.lerpColor(WATER_COLOR_START, WATER_COLOR_END, progress),
+                    0.4f + 0.2f * progress  // small, grows slightly
+            );
+            world.spawnParticle(
+                    Particle.DUST,
+                    pos.clone().add(0, 0.03, 0),
+                    1,
+                    0.02, 0.01, 0.02,
+                    0,
+                    dust
+            );
         }
     }
 
