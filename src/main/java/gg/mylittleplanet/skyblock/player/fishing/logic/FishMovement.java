@@ -88,6 +88,7 @@ public class FishMovement {
      */
     public boolean tick(@NotNull Player player) {
         elapsedTicks++;
+        // FIXME move the ticks elsewhere, to the task!
         if (elapsedTicks >= maxDuration) {
             return false;
         }
