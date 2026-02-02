@@ -3,8 +3,8 @@ package gg.mylittleplanet.skyblock.player.fishing.task.bite.minigame;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingReelInEvent;
+import gg.mylittleplanet.skyblock.player.fishing.logic.FishMovement;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
-import gg.mylittleplanet.skyblock.player.fishing.task.bite.FishingBiteRushTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
@@ -22,34 +22,49 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME if player stands too far from the lake, the fish gets stuck too far away and can never be caught.
+// FIXME fish movement needs to be optimized and properly commented + cleaned up
+// FIXME reset should not be necessary to have in events. It can technically stay in the movement, but not sure if it's even needed?
 @Getter
 public class FishingReelMinigameTask extends AbstractTask implements Listener {
+    // Add constant at top of class
+    private static final int MINIMUM_REELS_TO_CATCH = 1;
+    private static final double CATCH_DISTANCE = 2.5;
+
     private final @NotNull JavaPlugin plugin;
     private final @NotNull FishingFloatHookTask floatHookTask;
     private final @NotNull FishHookInstance fishHookInstance;
-    private final @NotNull FishingBiteRushTask rushTask;
+
+    // Fish movement (replaces rushTask)
+    private final @NotNull FishMovement fishMovement;
 
     private final FishingMinigameSlider slider;
     private final FishingMinigameFeedback feedback;
     private final FishingComboTracker comboTracker;
     private final FishingMinigameBossBars bossBars;
 
-    private final AtomicReference<Boolean> clickDetected = new AtomicReference<>(false);
-
+    private final AtomicBoolean clickDetected = new AtomicBoolean(false);
     private boolean fishCaught = false;
 
+    private long maxDuration = 200L;
+    private int successfulReels = 0;
+
     public FishingReelMinigameTask(@NotNull JavaPlugin plugin,
-                                   @NotNull FishingFloatHookTask floatHookTask,
-                                   @NotNull FishingBiteRushTask rushTask) {
+                                   @NotNull FishingFloatHookTask floatHookTask) {
         super(plugin);
         this.plugin = plugin;
         this.floatHookTask = floatHookTask;
         this.fishHookInstance = floatHookTask.getFishHookInstance();
-        this.rushTask = rushTask;
+
+        // Create the fish movement handler
+        this.fishMovement = new FishMovement(
+                floatHookTask.getCarrier(),
+                floatHookTask::getLiquidType
+        );
 
         this.slider = new FishingMinigameSlider();
         this.feedback = new FishingMinigameFeedback();
@@ -60,7 +75,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(() -> fishHookInstance.isValid() && rushTask.isRunning())
+                .continueCondition(ctx -> fishHookInstance.isValid() && (ctx.getExecutionCount() < maxDuration))
                 .interval(1L)
                 .timeUnit(CustomTimeUnit.TICKS)
                 .build();
@@ -69,9 +84,15 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     @Override
     public void onStart(@NotNull TaskContext context) {
         INSTANCE.registerListener(this);
+
+        // Reset all state
         comboTracker.reset();
         feedback.reset();
         slider.reset();
+        fishMovement.reset();
+
+        // Unfreeze the float so it can move
+        floatHookTask.setFrozen(false);
 
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
         if (player == null) {
@@ -80,38 +101,50 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         }
 
         bossBars.showAll(player);
-        // Progress bar will be updated in execute
     }
 
     @Override
     public void execute(@NotNull TaskContext context) {
         final MLPPlayer mlpPlayer = fishHookInstance.getOwner();
         final Player player = mlpPlayer.getOnlinePlayer();
+
         if (player == null) {
             context.cancel();
             return;
         }
 
+        // === Tick fish movement ===
+        fishMovement.tick(player);
+
+        // === Tick minigame components ===
         feedback.tick();
         slider.tick(feedback, comboTracker.getSuccessCount());
 
+        // === Handle player input ===
         if (clickDetected.getAndSet(false)) {
             final FishingHitResult result = slider.checkHit();
             comboTracker.recordHit(result);
+
             if (result.isSuccessful()) {
-                rushTask.pullCloser(player, comboTracker.calculatePull(result));
-                rushTask.setMaxDuration(rushTask.getMaxDuration() + result.getTimeExtension());
+                fishMovement.pullCloser(player, comboTracker.calculatePull(result));
+                successfulReels++;
             }
+
+            // Always apply time change (positive or negative)
+            maxDuration += result.getTimeExtension();
+
             feedback.trigger(result);
             feedback.playHitSound(player, result);
             slider.randomizeZone();
         }
 
-        double distance = rushTask.getDistanceToPlayer(player);
-        double remainingSeconds = rushTask.getRemainingTicks() / 20.0;
+        // === Update UI ===
+        double distance = fishMovement.getDistanceToPlayer(player);
+        double remainingSeconds = this.getRemainingDuration(context) / 20.0;
+
         bossBars.updateProgressBar(
-                rushTask.getRemainingTicks(),
-                rushTask.getMaxDuration(),
+                this.getRemainingDuration(context),
+                maxDuration,
                 bossBars.buildProgressBarTitle(
                         distance,
                         remainingSeconds,
@@ -120,7 +153,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
                 )
         );
 
-        if (distance <= 2.5) {
+        if (distance <= CATCH_DISTANCE && successfulReels >= MINIMUM_REELS_TO_CATCH) {
             context.cancel();
             this.onFishCaught(player);
             return;
@@ -129,11 +162,13 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     private void onFishCaught(@NotNull Player player) {
         fishCaught = true;
+
         player.showTitle(Title.title(
                 Component.text("🎣 CAUGHT!", NamedTextColor.GOLD).decorate(TextDecoration.BOLD),
                 Component.text("Excellent fishing!", NamedTextColor.YELLOW),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(2), Duration.ofMillis(500))
         ));
+
         feedback.playCatchSound(player);
     }
 
@@ -147,10 +182,13 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
         INSTANCE.unregisterListener(this);
+
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
+
         if (player != null) {
             bossBars.hideAll(player);
             player.clearTitle();
+
             if (!fishCaught) {
                 player.showTitle(Title.title(
                         Component.text("Fish Escaped!", NamedTextColor.RED),
@@ -158,8 +196,15 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
                         Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(1), Duration.ofMillis(500))
                 ));
                 feedback.playEscapeSound(player);
+                fishHookInstance.killHook();
             }
         }
+
         bossBars.reset();
+    }
+
+
+    public long getRemainingDuration(TaskContext taskContext) {
+        return maxDuration - taskContext.getExecutionCount();
     }
 }

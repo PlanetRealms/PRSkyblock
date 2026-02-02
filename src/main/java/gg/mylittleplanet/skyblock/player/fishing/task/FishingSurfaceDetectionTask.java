@@ -34,7 +34,7 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     @Override
     protected @NotNull TaskConfiguration createConfiguration() {
         return TaskConfiguration.builder()
-                .continueCondition(fishHook::isValid)
+                .continueCondition(ctx -> fishHook.isValid())
                 .interval(1L)
                 .build();
     }
