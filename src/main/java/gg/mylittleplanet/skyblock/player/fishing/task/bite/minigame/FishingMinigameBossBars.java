@@ -9,15 +9,20 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class FishingMinigameBossBars {
-    private BossBar progressBar;
+    private final BossBar progressBar;
     private final FishingMinigameSlider slider;
 
     public FishingMinigameBossBars(@NotNull FishingMinigameSlider slider) {
+        this.progressBar = BossBar.bossBar(
+                Component.text(""),
+                1.0f,
+                BossBar.Color.GREEN,
+                BossBar.Overlay.PROGRESS
+        );
         this.slider = slider;
     }
 
     public void showAll(@NotNull Player player) {
-        this.getOrCreateProgressBar();
         slider.show(player);
         player.showBossBar(progressBar);
     }
@@ -28,23 +33,11 @@ public class FishingMinigameBossBars {
         slider.hide(player);
     }
 
-    private BossBar getOrCreateProgressBar() {
-        if (progressBar == null)
-            progressBar = BossBar.bossBar(
-                    Component.text(""),
-                    1.0f,
-                    BossBar.Color.GREEN,
-                    BossBar.Overlay.PROGRESS
-            );
-        return progressBar;
-    }
-
     public void updateProgressBar(double remainingTicks, double maxTicks, Component title) {
         final float progress = Math.min(Math.max((float) remainingTicks / (float) maxTicks, 0f), 1f);
-        final BossBar bar = this.getOrCreateProgressBar();
-        bar.progress(progress);
-        bar.name(title);
-        bar.color(progress <= 0.2f
+        progressBar.progress(progress);
+        progressBar.name(title);
+        progressBar.color(progress <= 0.2f
                 ? BossBar.Color.RED
                 : progress <= 0.4f
                 ? BossBar.Color.YELLOW : BossBar.Color.GREEN
@@ -71,9 +64,5 @@ public class FishingMinigameBossBars {
                     .append(Component.text("🔥" + comboStreak + "x", NamedTextColor.GOLD)
                             .decorate(TextDecoration.BOLD));
         return title;
-    }
-
-    public void reset() {
-        progressBar = null;
     }
 }

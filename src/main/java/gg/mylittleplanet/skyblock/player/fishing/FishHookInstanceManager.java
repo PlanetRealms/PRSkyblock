@@ -24,11 +24,13 @@ public class FishHookInstanceManager extends DataMapManager<UUID, FishHookInstan
         if (this.has(key)) {
             final var hookInstance = this.get(key);
             hookInstance.killHook();
+            System.out.println("HOOK REMOVE TASKS = " + this.get(key).getTaskScheduler().getRunningTasks().stream()
+                    .map(task -> task.getTask().getClass().getSimpleName())
+                    .toList()
+            );
+        } else {
+            System.out.println("HOOK REMOVE: key not found");
         }
-        System.out.println("HOOK REMOVE TASKS = " + this.get(key).getTaskScheduler().getRunningTasks().stream()
-                .map(task -> task.getTask().getClass().getSimpleName())
-                .toList()
-        );
         return super.remove(key);
     }
 }

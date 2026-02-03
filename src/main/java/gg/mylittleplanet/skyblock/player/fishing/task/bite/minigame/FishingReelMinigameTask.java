@@ -26,9 +26,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME if player stands too far from the lake, the fish gets stuck too far away and can never be caught.
-// FIXME fish movement needs to be optimized and properly commented + cleaned up
-// FIXME reset should not be necessary to have in events. It can technically stay in the movement, but not sure if it's even needed?
 @Getter
 public class FishingReelMinigameTask extends AbstractTask implements Listener {
     // Add constant at top of class
@@ -95,11 +92,6 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         floatHookTask.setFrozen(false);
 
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
-        if (player == null) {
-            context.cancel();
-            return;
-        }
-
         bossBars.showAll(player);
     }
 
@@ -196,11 +188,11 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
                         Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(1), Duration.ofMillis(500))
                 ));
                 feedback.playEscapeSound(player);
-                fishHookInstance.killHook();
             }
         }
 
-        bossBars.reset();
+        fishHookInstance.killHook();
+        INSTANCE.getFishHookInstanceManager().remove(fishHookInstance.getFishHook().getUniqueId());
     }
 
 

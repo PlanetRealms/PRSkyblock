@@ -21,7 +21,7 @@ public class FishHookInstance {
     private final @NotNull ArmorStand carrier;
 
     public boolean isValid() {
-        return fishHook.isValid() && carrier.isValid();
+        return fishHook.isValid() && carrier.isValid() && owner.getOnlinePlayer() != null;
     }
 
     public void killHook() {
