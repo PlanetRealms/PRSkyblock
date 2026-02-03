@@ -136,9 +136,8 @@ public class PlayerTeleportManager {
      *
      * @param mlpPlayer   the {@link MLPPlayer} object representing the player being handled; provides access to
      *                    both in-game and persisted player data
-     * @param initialJoin indicates whether this is the player’s first join on this server instance
      */
-    public void handleJoinLocation(MLPPlayer mlpPlayer, boolean initialJoin) {
+    public void handleJoinLocation(MLPPlayer mlpPlayer) {
         final var player = mlpPlayer.getOnlinePlayer();
         final var teleportData = mlpPlayer.getRemoteTeleportData();
 
@@ -148,7 +147,7 @@ public class PlayerTeleportManager {
             mlpPlayer.setRemoteTeleportData(null);
             return;
             // it's an initial join to a planet server, meaning we should move him to his last location
-        } else if (initialJoin && serverType == ProtocolServerType.PLANETS) {
+        } else if (mlpPlayer.isInitialJoin() && serverType == ProtocolServerType.PLANETS) {
             final LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
             if (lastLoc != null) {
                 final var worldName = lastLoc.worldName();

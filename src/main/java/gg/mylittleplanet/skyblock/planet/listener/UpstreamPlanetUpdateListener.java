@@ -2,6 +2,9 @@ package gg.mylittleplanet.skyblock.planet.listener;
 
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetShutdownEvent;
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetUpdateEvent;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberAddEvent;
@@ -19,7 +22,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class UpstreamPlanetUpdateListener implements Listener {
-
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     @EventHandler
     public void onPlanetShutdown(PlanetShutdownEvent event) {
         final UUID planetId = event.getPlanetInstance().getPlanetId();
@@ -28,11 +31,19 @@ public class UpstreamPlanetUpdateListener implements Listener {
 
     @EventHandler
     public void onPlanetMemberAdd(PlanetMemberAddEvent event) {
+        final PlanetInstance instance = this.planetManager.get(event.getPlanetData().getPlanetId());
+        if (instance == null) return;
+
+        instance.addOnlineMember(event.getPlayerId());
         this.updateMembers(event);
     }
 
     @EventHandler
     public void onPlanetMemberRemove(PlanetMemberRemoveEvent event) {
+        final PlanetInstance instance = this.planetManager.get(event.getPlanetData().getPlanetId());
+        if (instance == null) return;
+
+        instance.removeOnlineMember(event.getPlayerId());
         this.updateMembers(event);
     }
 

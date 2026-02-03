@@ -554,6 +554,8 @@ public class PlanetInstance {
     }
 
     public boolean isPlanetActive() {
+        System.out.println(onlineMembers);
+        System.out.println(this.getPlanetData().getPlayersInWorld());
         return !this.onlineMembers.isEmpty() || !this.getPlanetData().getPlayersInWorld().isEmpty();
     }
 

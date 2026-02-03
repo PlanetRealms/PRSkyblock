@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetCreateEvent;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -13,6 +14,7 @@ import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetLockedException;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNoRemoteServerException;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetNotCreatedException;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetBankSetBalanceEvent;
@@ -50,6 +52,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PlanetWorldManager planetWorldManager;
     private final @NotNull MLPPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
+    private final @NotNull ForwardPlanetManager forwardPlanetManager;
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
@@ -57,6 +60,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetWorldManager = plugin.getPlanetWorldManager();
         this.playerManager = plugin.getPlayerManager();
         this.taskScheduler = plugin.getTaskScheduler();
+        this.forwardPlanetManager = plugin.getForwardPlanetManager();
 
         this.runActiveCheckTask();
     }
@@ -144,7 +148,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     ) throws PlanetNoRemoteServerException, PlanetNotCreatedException {
         // these are null when the constructor is called so i moved them here for now
         final RemoteServerManager remoteServerManager = plugin.getRemoteServerManager();
-        final ForwardPlanetManager forwardPlanetManager = plugin.getForwardPlanetManager();
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -167,22 +170,25 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
             final String serverId = server.get().serverId();
 
-            try {
-                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(null, serverId, planetId).join();
-                if (remotePlanetData == null)
-                    throw new PlanetNotCreatedException(planetId);
-
-                DEBUG_LOGGER.debug(
-                        DebugSourceImpl.PLANET_ACTION,
-                        "Running forwarded remote action for planet ID: " + planetId + " on server: " + serverId
-                );
-                remoteAction.accept(serverId, remotePlanetData);
-            } catch (CompletionException e) {
-                final Throwable cause = e.getCause();
-                if (cause instanceof PlanetNotCreatedException)
-                    throw (PlanetNotCreatedException) cause;
-                else throw e;
-            }
+            // Why does it try to load the planet, when the comment says
+            // If the planet is not loaded anywhere, a PlanetNotLoadedAnywhereException is thrown.
+            // and then contradicts itself further down
+//            try {
+//                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(null, serverId, planetId).join();
+//                if (remotePlanetData == null)
+//                    throw new PlanetNotCreatedException(planetId);
+//
+//                DEBUG_LOGGER.debug(
+//                        DebugSourceImpl.PLANET_ACTION,
+//                        "Running forwarded remote action for planet ID: " + planetId + " on server: " + serverId
+//                );
+//                remoteAction.accept(serverId, remotePlanetData);
+//            } catch (CompletionException e) {
+//                final Throwable cause = e.getCause();
+//                if (cause instanceof PlanetNotCreatedException)
+//                    throw (PlanetNotCreatedException) cause;
+//                else throw e;
+//            }
             return;
         }
 
@@ -334,6 +340,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     // Fire the event
                     new PlanetCreateEvent(planetInstance).callEvent();
+                    INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetCreateEvent(planetId));
 
                     return CompletableFuture.completedFuture(planetInstance);
                 })

@@ -18,7 +18,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class RemotePlanetCreateListener implements PlanetEventSubscriber<RemotePlanetCreateEvent> {
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
-    private final ForwardPlanetCreateManager forwardPlanetCreateManager = INSTANCE.getForwardPlanetCreateManager();
+
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetCreateEvent event) {
@@ -36,6 +36,6 @@ public class RemotePlanetCreateListener implements PlanetEventSubscriber<RemoteP
         }
 
         this.remotePlanetManager.add(event.getOriginServerId(), data);
-        this.forwardPlanetCreateManager.onRemotePlanetCreate(data);
+
     }
 }

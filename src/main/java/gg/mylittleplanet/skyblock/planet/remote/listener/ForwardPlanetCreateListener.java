@@ -1,0 +1,48 @@
+package gg.mylittleplanet.skyblock.planet.remote.listener;
+
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
+import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import gg.mylittleplanet.toolkit.message_queue.RemoteRequestEventSubscriber;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.concurrent.CompletableFuture;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
+@MLPRemoteListener(ForwardPlanetCreateEvent.class)
+public class ForwardPlanetCreateListener implements RemoteRequestEventSubscriber<ForwardPlanetCreateEvent> {
+    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
+
+    @Override
+    public @NotNull CompletableFuture<Void> onEventInternal(@NotNull ForwardPlanetCreateEvent event) {
+        // will create the world and the planet instance
+        final PlanetData newPlanetData = new PlanetData(event.getPlayerId(), event.getTemplate());
+        return this.planetManager.createNewPlanetInstanceAsync(newPlanetData)
+                .thenAccept(planet -> {
+                    // something unexpected happened probably when creating the world
+                    if (planet == null) {
+                        ErrorLog.unexpectedError(
+                                DebugSourceImpl.PLANET_COMMANDS,
+                                "Error while creating new planet instance"
+                        );
+                        return;
+                    }
+                    planet.addOnlineMember(event.getPlayerId());
+
+                    event.setResponse(new RemotePlanetLoadEvent(RemotePlanetData.of(planet)));
+                }).exceptionally(throwable -> {
+                    ErrorLog.unexpectedError(
+                            DebugSourceImpl.PLANET_COMMANDS,
+                            "Error while creating new planet instance",
+                            throwable
+                    );
+                    return null;
+                });
+    }
+}

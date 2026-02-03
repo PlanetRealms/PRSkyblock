@@ -3,17 +3,22 @@ package gg.mylittleplanet.skyblock.player;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
+import com.mongodb.client.model.ReturnDocument;
 import gg.mylittleplanet.commons.map.ExpiringMap;
 import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.morphia.ModifyOptions;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
+import gg.mylittleplanet.morphia.query.filters.Filters;
+import gg.mylittleplanet.morphia.query.updates.UpdateOperators;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlaySoundEvent;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerSendMessageEvent;
 import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.player.exception.PlayerLockedException;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
@@ -71,6 +76,108 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                         this.getValues().forEach(this::saveValue)
                 )
         );
+    }
+
+    public void serverShutdown() {
+        for (MLPPlayer player : this.getValues()) {
+            player.setLockedBy(null);
+            this.add(player.getPlayerId(), player);
+        }
+    }
+
+    public @Nullable MLPPlayer loadFromDatabase(@NotNull UUID key, boolean initialJoin) throws PlayerLockedException {
+        final String serverId = INSTANCE.getServerId();
+        final Object id = this.keyToId.apply(key);
+
+        // Check if the player exists.
+        final var existsCheck = this.datastore.find(entityClass)
+                .filter(Filters.eq("playerId", id))
+                .first();
+
+        if (existsCheck == null) {
+            final MLPPlayer mlpPlayer = new MLPPlayer(key);
+            mlpPlayer.setLockedBy(serverId); // Lock immediately!
+            mlpPlayer.setInitialJoin(initialJoin);
+
+            try {
+                // Save immediately. If this fails, another server beat us to it.
+                this.datastore.save(mlpPlayer);
+            } catch (Exception e) {
+                // If there's an exception, it likely means another
+                // server created the player in the last few milliseconds.
+                return loadFromDatabase(key, initialJoin);
+            }
+
+            this.add(key, mlpPlayer);
+            return mlpPlayer;
+        }
+
+        MLPPlayer data = null;
+        int attempts = 0;
+
+        // Handle locked players.
+        while (data == null && attempts < 30) {
+            data = this.datastore.find(entityClass)
+                    .filter(Filters.eq("playerId", id), Filters.eq("lockedBy", null))
+                    .modify(
+                            new ModifyOptions().returnDocument(ReturnDocument.AFTER),
+                            UpdateOperators.set("lockedBy", serverId)
+                    );
+
+            if (data == null) {
+                attempts++;
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException ignored) {
+                }
+            }
+        }
+
+        // If we're still locked, check if the server is dead
+        if (data == null) {
+            final String currentlyLockedBy = existsCheck.getLockedBy();
+
+            if (currentlyLockedBy != null && !INSTANCE.getRemoteServerManager().has(currentlyLockedBy)) {
+                data = forceLoad(id, currentlyLockedBy);
+            }
+        }
+
+        if (data != null) {
+            this.add(key, data);
+            data.setInitialJoin(initialJoin);
+            return data;
+        }
+
+        // If we still have no data, they are truly locked by an active server
+        throw new PlayerLockedException(key);
+    }
+
+    /**
+     * Forcibly takes the server lock for a player and loads it anyway.
+     * This should only be called if the server is unresponsive or crashed.
+     */
+    private @Nullable MLPPlayer forceLoad(@NotNull Object id, @NotNull String deadServerId) {
+        try {
+            return this.datastore.find(entityClass)
+                    .filter(
+                            Filters.eq("playerId", id),
+                            Filters.eq("lockedBy", deadServerId)
+                    )
+                    .modify(
+                            new ModifyOptions().returnDocument(ReturnDocument.AFTER),
+                            UpdateOperators.set("lockedBy", INSTANCE.getServerId())
+                    );
+        } catch (Exception e) {
+            this.logger.severe("Unable to force acquire " + id + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    public MLPPlayer unlockPlayer(@NotNull UUID playerId) {
+        final MLPPlayer mlpPlayer = this.getFromCache(playerId);
+        mlpPlayer.setLockedBy(null);
+        this.saveValue(mlpPlayer);
+        return mlpPlayer;
     }
 
     @Override

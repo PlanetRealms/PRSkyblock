@@ -14,3 +14,4 @@ rabbitmq:
   password: guest
   events-exchange: mylittleplanet.skyblock.events
   proxy-events-exchange: mylittleplanet.proxy.events
+  rpc-exchange: mylittleplanet.rpc

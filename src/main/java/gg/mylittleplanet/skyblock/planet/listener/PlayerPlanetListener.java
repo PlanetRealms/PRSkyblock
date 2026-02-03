@@ -18,6 +18,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 
@@ -32,16 +33,18 @@ public class PlayerPlanetListener implements Listener {
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
-    private void onPlayerQuit(MLPPlayerQuitEvent event) {
-        final MLPPlayer player = event.getPlayer();
-        final LocationData locationData = player.getLastSeenLocations().get(INSTANCE.getServerType());
+    private void onPlayerQuit(PlayerQuitEvent event) {
+        final Player bukkitPlayer = event.getPlayer();
+        final MLPPlayer player = this.playerManager.getFromCache(bukkitPlayer.getUniqueId());
 
-        if (locationData != null) {
-            final String worldName = locationData.worldName();
-            final PlanetInstance planet = planetManager.getInstanceFromWorld(worldName);
-            if (planet != null)
-                new PlayerPlanetLeaveEvent(planet, player, locationData).callEvent();
-        }
+        final String worldName = bukkitPlayer.getWorld().getName();
+        final PlanetInstance planet = planetManager.getInstanceFromWorld(worldName);
+        if (planet != null)
+            new PlayerPlanetLeaveEvent(
+                    planet,
+                    player,
+                    LocationDataParser.fromBukkitLocation(bukkitPlayer.getLocation())
+            ).callEvent();
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

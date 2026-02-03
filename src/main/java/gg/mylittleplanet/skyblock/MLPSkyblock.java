@@ -15,10 +15,7 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
+import gg.mylittleplanet.event.impl.rabbitmq.*;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
@@ -66,6 +63,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSett
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCodec;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
@@ -161,6 +159,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private ProtocolEventBus proxyEventBus;
     private RabbitListener<RabbitEvent> rabbitListener;
     private PluginMessageBroker pluginMessageBroker;
+    private RabbitRPCManager<RabbitEvent> rpcManager;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
     private PlanetConfigManager planetConfigManager;
@@ -201,8 +200,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private CustomCommandManager customCommandManager;
     private MeteorTypeManager meteorTypeManager;
     private RemoteServerManager remoteServerManager;
-    private ForwardPlanetManager forwardPlanetManager;
-    private ForwardPlanetCreateManager forwardPlanetCreateManager;
     private RequirementTemplateManager requirementTemplateManager;
     private MenuConfigManager menuConfigManager;
     private MeteorManager meteorManager;
@@ -214,6 +211,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
     private ServerTypeManager serverTypeManager;
     private PlanetLevelConfigManager planetLevelConfigManager;
+    private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
 
     @Override
@@ -402,8 +400,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
-        this.forwardPlanetManager = new ForwardPlanetManager();
-        this.forwardPlanetCreateManager = new ForwardPlanetCreateManager();
         this.requirementTemplateManager = new RequirementTemplateManager(this, dataSavingManager, gson);
         this.menuConfigManager = new MenuConfigManager(this, dataSavingManager, gson);
         this.meteorManager = new MeteorManager();
@@ -413,6 +409,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
+        this.forwardPlanetManager = new ForwardPlanetManager();
         this.fishHookInstanceManager = new FishHookInstanceManager();
     }
 
@@ -455,8 +452,11 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
             );
 
             this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
+            this.rpcManager = new RabbitRPCManager<>(rabbitManager, RabbitMQ.RPC_EXCHANGE.get(), gson, localEventBus, serverId);
 
             try {
+                this.rpcManager.startListening();
+
                 final String groupName = serverType.name().toLowerCase(); // e.g., "lobby", "proxy", "planets"
 
                 this.registerQueue(
@@ -538,6 +538,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private void saveData() {
         this.planetWorldManager.saveAllWorldsSync();
         this.planetDataManager.saveAction();
+        this.playerManager.serverShutdown();
         this.playerManager.saveAction();
         this.boosterManager.saveAction();
         this.leaderboardHologramManager.saveAction();
