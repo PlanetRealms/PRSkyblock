@@ -50,7 +50,6 @@ dependencies {
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
-    implementation("org.reflections:reflections:0.10.2")
     // implementation("com.github.unldenis.holoeasy:holoeasy-core:5.0.0-rc.1")
     // use fork instead for the meantime until the PR is merged
     implementation("com.github.ThomasWega.holoeasy:holoeasy-core:master-SNAPSHOT")
@@ -66,10 +65,6 @@ dependencies {
 }
 
 tasks {
-    shadowJar {
-        relocate("org.reflections", "gg.mylittleplanet.skyblock.reflections")
-    }
-
     assemble {
         dependsOn(reobfJar)
     }
