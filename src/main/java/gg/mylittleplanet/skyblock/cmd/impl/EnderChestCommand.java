@@ -4,11 +4,11 @@ import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.entity.Player;
 
 @MLPCommand
-public class EnderChestCommand extends UsageCommandTree {
+public class EnderChestCommand extends PaperUsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public EnderChestCommand() {

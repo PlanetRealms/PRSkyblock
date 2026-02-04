@@ -15,7 +15,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class AuctionHouseCommand extends UsageCommandTree {
+public class AuctionHouseCommand extends PaperUsageCommandTree {
 
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final AuctionHouseManager auctionHouseManager = INSTANCE.getAuctionHouseManager();

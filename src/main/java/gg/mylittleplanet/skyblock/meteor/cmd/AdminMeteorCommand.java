@@ -6,11 +6,11 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.meteor.cmd.arg.MeteorTypeArgument;
 import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorType;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.Location;
 
 @MLPCommand
-public class AdminMeteorCommand extends UsageCommandTree {
+public class AdminMeteorCommand extends PaperUsageCommandTree {
 
     public AdminMeteorCommand() {
         super("adminmeteor");

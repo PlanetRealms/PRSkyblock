@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class TradeCommand extends UsageCommandTree {
+public class TradeCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TradeManager tradeManager = INSTANCE.getTradeManager();
     private final TradeRequestManager tradeRequestManager = INSTANCE.getTradeRequestManager();

@@ -3,11 +3,11 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.inventory.MenuType;
 
 @MLPCommand
-public class WorkbenchCommand extends UsageCommandTree {
+public class WorkbenchCommand extends PaperUsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public WorkbenchCommand() {

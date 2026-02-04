@@ -4,12 +4,12 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.Inventory;
 
 @MLPCommand
-public class DisposalCommand extends UsageCommandTree {
+public class DisposalCommand extends PaperUsageCommandTree {
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 
     public DisposalCommand() {

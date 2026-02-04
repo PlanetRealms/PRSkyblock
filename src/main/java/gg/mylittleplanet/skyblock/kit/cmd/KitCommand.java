@@ -8,10 +8,10 @@ import gg.mylittleplanet.skyblock.kit.config.KitConfig;
 import gg.mylittleplanet.skyblock.kit.gui.KitsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 
 @MLPCommand
-public class KitCommand extends UsageCommandTree {
+public class KitCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
     private final MLPSounds sounds = MLPSkyblock.INSTANCE.getSounds();
 

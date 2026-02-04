@@ -4,9 +4,9 @@ import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.command.AbstractUsageCommandTree;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.*;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
 import lombok.experimental.UtilityClass;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +28,7 @@ public class MLPAnnotationsReflection {
         for (Class<?> clazz : commandClasses) {
             try {
                 ExecutableCommand<?, ?> command = (ExecutableCommand<?, ?>) clazz.getDeclaredConstructor().newInstance();
-                if (command instanceof UsageCommandTree tree)
+                if (command instanceof AbstractUsageCommandTree<?, ?, ?> tree)
                     tree.load();
 
                 command.register();

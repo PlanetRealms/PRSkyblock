@@ -8,13 +8,13 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
 import gg.mylittleplanet.skyblock.player.filter.gui.PlayerFilterGUI;
 import gg.mylittleplanet.skyblock.player.filter.gui.PlayerFilterSelectionGUI;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 
 import java.util.ArrayList;
 import java.util.Optional;
 
 @MLPCommand
-public class FilterCommand extends UsageCommandTree {
+public class FilterCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     public FilterCommand() {

@@ -8,11 +8,11 @@ import gg.mylittleplanet.skyblock.kit.cmd.arg.KitArgument;
 import gg.mylittleplanet.skyblock.kit.config.KitConfig;
 import gg.mylittleplanet.skyblock.kit.gui.AdminKitContentsGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.entity.Player;
 
 @MLPCommand
-public class AdminKitCommand extends UsageCommandTree {
+public class AdminKitCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     public AdminKitCommand() {

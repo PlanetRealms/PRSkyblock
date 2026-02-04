@@ -8,7 +8,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.spawners.cmd.arg.PlanetSpawnerTypeArgument;
 import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerType;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
@@ -16,7 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 @MLPCommand
-public class AdminSpawnerCommand extends UsageCommandTree {
+public class AdminSpawnerCommand extends PaperUsageCommandTree {
 
     public AdminSpawnerCommand() {
         super("adminspawner");
