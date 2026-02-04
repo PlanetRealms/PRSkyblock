@@ -10,7 +10,6 @@ import gg.mylittleplanet.commons.file.FileLoader;
 import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.logger.DebugLogger;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
-import gg.mylittleplanet.commons.utils.InitializeStatic;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
@@ -123,14 +122,9 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.holoeasy.HoloEasy;
 import org.jetbrains.annotations.NotNull;
-import org.reflections.Reflections;
-import org.reflections.scanners.Scanners;
-import org.reflections.util.ClasspathHelper;
-import org.reflections.util.ConfigurationBuilder;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Modifier;
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.util.*;
@@ -144,7 +138,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
-    private final Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs = new HashMap<>();
+    private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
     private final MLPEconomy economy = new MLPEconomy();
@@ -240,7 +234,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
-        this.initializeConfigClasses();
+        this.registeredConfigs = MLPAnnotationsReflection.registerConfigs(this.getClass().getPackageName());
         this.serverId = MLPToolkit.INSTANCE.getServerId();
         this.serverType = MLPToolkit.INSTANCE.getServerType();
         this.holoEasy = new HoloEasy(this);
@@ -320,29 +314,6 @@ public final class MLPSkyblock extends JavaPlugin {
         }
 
         this.cancelTasks();
-    }
-
-    private void initializeConfigClasses() {
-        final Reflections reflections = new Reflections(
-                new ConfigurationBuilder()
-                        .setUrls(ClasspathHelper.forPackage(this.getClass().getPackageName()))
-                        .setScanners(Scanners.SubTypes)
-        );
-
-        final Set<Class<? extends ConfigPropertyClass>> configClasses = reflections.getSubTypesOf(ConfigPropertyClass.class)
-                .stream()
-                .filter(clazz -> !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers()) || !clazz.isRecord())
-                .collect(Collectors.toSet());
-        configClasses.forEach(clazz ->
-                registeredConfigs.putAll(InitializeStatic.initializeAll(clazz).stream()
-                        .filter(instance -> instance instanceof ConfigPropertyClass)
-                        .map(instance -> (ConfigPropertyClass) instance)
-                        .collect(Collectors.toMap(
-                                instance -> (Class<? extends ConfigPropertyClass>) instance.getClass(),
-                                instance -> instance
-                        ))
-                )
-        );
     }
 
     private void initializeSlimeWorldManager() {

@@ -2,23 +2,53 @@ package gg.mylittleplanet.skyblock.annotation.reflection;
 
 import com.google.gson.GsonBuilder;
 import gg.mylittleplanet.commandapi.ExecutableCommand;
+import gg.mylittleplanet.commons.utils.InitializeStatic;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.command.AbstractUsageCommandTree;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.*;
+import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import lombok.experimental.UtilityClass;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
+import org.reflections.scanners.Scanners;
+import org.reflections.util.ClasspathHelper;
+import org.reflections.util.ConfigurationBuilder;
 
+import java.lang.reflect.Modifier;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 @UtilityClass
 public class MLPAnnotationsReflection {
+
+    public static @NotNull Map<@NotNull Class<? extends ConfigPropertyClass>, @NotNull ConfigPropertyClass> registerConfigs(@NotNull String packageName) {
+        final Reflections reflections = new Reflections(
+                new ConfigurationBuilder()
+                        .setUrls(ClasspathHelper.forPackage(packageName))
+                        .setScanners(Scanners.SubTypes)
+        );
+
+        return reflections.getSubTypesOf(ConfigPropertyClass.class)
+                .stream()
+                .filter(clazz -> !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers()) || !clazz.isRecord())
+                .map(clazz -> InitializeStatic.initializeAll(clazz).stream()
+                        .filter(instance -> instance instanceof ConfigPropertyClass)
+                        .map(instance -> (ConfigPropertyClass) instance)
+                        .collect(Collectors.toMap(
+                                instance -> (Class<? extends ConfigPropertyClass>) instance.getClass(),
+                                instance -> instance
+                        ))
+                )
+                .flatMap(map -> map.entrySet().stream())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
 
     public static @NotNull Set<@NotNull ExecutableCommand<?, ?>> registerCommands(@NotNull MLPSkyblock plugin, @NotNull String packageName) {
         final Reflections reflections = new Reflections(packageName);
@@ -34,7 +64,7 @@ public class MLPAnnotationsReflection {
                 command.register();
                 registeredCommands.add(command);
             } catch (Exception e) {
-               DEBUG_LOGGER.error(DebugSourceImpl.REFLECTION, "Failed to register command annotation: " + clazz.getName(), e);
+                DEBUG_LOGGER.error(DebugSourceImpl.REFLECTION, "Failed to register command annotation: " + clazz.getName(), e);
             }
         }
         return registeredCommands;
@@ -63,7 +93,8 @@ public class MLPAnnotationsReflection {
             } catch (Exception e) {
                 DEBUG_LOGGER.error(DebugSourceImpl.REFLECTION, "Failed to register listener annotation: " + clazz.getName(), e);
             }
-        }}
+        }
+    }
 
     public static void registerGsonAdapters(@NotNull MLPSkyblock plugin, @NotNull String packageName, @NotNull GsonBuilder builder) {
         final Reflections reflections = new Reflections(packageName);
