@@ -4,7 +4,7 @@ import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;

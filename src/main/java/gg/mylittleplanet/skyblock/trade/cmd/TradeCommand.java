@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.trade.cmd;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;

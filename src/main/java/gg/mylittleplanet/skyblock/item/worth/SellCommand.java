@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.item.worth;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;

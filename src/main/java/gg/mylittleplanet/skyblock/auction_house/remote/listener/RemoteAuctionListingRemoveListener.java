@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.auction_house.remote.listener;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingRemoveEvent;
 import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;

@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.loot.table;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 
 import java.lang.reflect.Type;
 import java.util.*;

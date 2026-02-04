@@ -10,7 +10,6 @@ import gg.mylittleplanet.commons.file.FileLoader;
 import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.logger.DebugLogger;
 import gg.mylittleplanet.commons.mongo.MongoHandler;
-import gg.mylittleplanet.commons.utils.InitializeStatic;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
@@ -24,6 +23,8 @@ import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.MLPProtocolPlatform;
+import gg.mylittleplanet.protocol.event.ProtocolEvent;
 import gg.mylittleplanet.protocol.event.ProtocolEventBus;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerShutdownEvent;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
@@ -31,7 +32,7 @@ import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
-import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.protocol.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
@@ -104,7 +105,6 @@ import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
@@ -123,14 +123,9 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.holoeasy.HoloEasy;
 import org.jetbrains.annotations.NotNull;
-import org.reflections.Reflections;
-import org.reflections.scanners.Scanners;
-import org.reflections.util.ClasspathHelper;
-import org.reflections.util.ConfigurationBuilder;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Modifier;
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.util.*;
@@ -138,13 +133,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Getter
-public final class MLPSkyblock extends JavaPlugin {
+public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform {
     public static MLPSkyblock INSTANCE;
     public static DebugLogger DEBUG_LOGGER;
 
     private final TaskScheduler taskScheduler = new TaskScheduler();
     private final DataSavingManager dataSavingManager = new DataSavingManager(10, Duration.ofSeconds(1));
-    private final Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs = new HashMap<>();
+    private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
     private final MLPEconomy economy = new MLPEconomy();
@@ -240,7 +235,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
-        this.initializeConfigClasses();
+        this.registeredConfigs = MLPAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
         this.serverId = MLPToolkit.INSTANCE.getServerId();
         this.serverType = MLPToolkit.INSTANCE.getServerType();
         this.holoEasy = new HoloEasy(this);
@@ -263,7 +258,7 @@ public final class MLPSkyblock extends JavaPlugin {
                     CommandAPI.unregister("gamemode");
 
                     // FIXME some commands are not having cooldowns at all. Need to check which ones and add them
-                    this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
+                    this.commands.addAll(MLPAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
 
                     this.commandForwardsManager.loadAction(true);
 
@@ -320,29 +315,6 @@ public final class MLPSkyblock extends JavaPlugin {
         }
 
         this.cancelTasks();
-    }
-
-    private void initializeConfigClasses() {
-        final Reflections reflections = new Reflections(
-                new ConfigurationBuilder()
-                        .setUrls(ClasspathHelper.forPackage(this.getClass().getPackageName()))
-                        .setScanners(Scanners.SubTypes)
-        );
-
-        final Set<Class<? extends ConfigPropertyClass>> configClasses = reflections.getSubTypesOf(ConfigPropertyClass.class)
-                .stream()
-                .filter(clazz -> !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers()) || !clazz.isRecord())
-                .collect(Collectors.toSet());
-        configClasses.forEach(clazz ->
-                registeredConfigs.putAll(InitializeStatic.initializeAll(clazz).stream()
-                        .filter(instance -> instance instanceof ConfigPropertyClass)
-                        .map(instance -> (ConfigPropertyClass) instance)
-                        .collect(Collectors.toMap(
-                                instance -> (Class<? extends ConfigPropertyClass>) instance.getClass(),
-                                instance -> instance
-                        ))
-                )
-        );
     }
 
     private void initializeSlimeWorldManager() {
@@ -522,16 +494,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.commands.add(command);
     }
 
-    public void registerListener(@NotNull Listener listener) {
-        Bukkit.getPluginManager().registerEvents(listener, this);
-        this.listeners.add(listener);
-    }
-
-    @SuppressWarnings("unchecked")
-    public <E extends RemoteEvent> void registerRemoteListener(@NotNull Class<?> eventType, @NotNull EventSubscriber<?> subscriber) {
-        this.localEventRegistry.subscribe((Class<E>) eventType, (EventSubscriber<E>) subscriber);
-    }
-
     public void unregisterListener(@NotNull Listener listener) {
         this.listeners.remove(listener);
         HandlerList.unregisterAll(listener);
@@ -594,5 +556,18 @@ public final class MLPSkyblock extends JavaPlugin {
     private void cancelTasks() {
         taskScheduler.cancelAllTasks();
         TickBalancedTasks.cancelAll();
+    }
+
+    @Override
+    public void registerListener(@NotNull Object o) {
+        if (!(o instanceof Listener listener))
+            throw new IllegalArgumentException("Object is not a Bukkit Listener");
+        Bukkit.getPluginManager().registerEvents(listener, this);
+        this.listeners.add(listener);
+    }
+
+    @Override
+    public <E extends ProtocolEvent> void registerRemoteListener(@NotNull Class<?> aClass, @NotNull EventSubscriber<?> eventSubscriber) {
+        this.localEventRegistry.subscribe((Class<E>) aClass, (EventSubscriber<E>) eventSubscriber);
     }
 }

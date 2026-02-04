@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
 import gg.mylittleplanet.skyblock.ability.impl.sell_boost.SellBoostAbilityExecutionContext;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.event.sell.PlayerSellEvent;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;

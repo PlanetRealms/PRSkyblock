@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.deferred_messages;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.entity.Player;

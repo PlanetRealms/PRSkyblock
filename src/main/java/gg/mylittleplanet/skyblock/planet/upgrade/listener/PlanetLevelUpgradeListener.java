@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.upgrade.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.event.PlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;

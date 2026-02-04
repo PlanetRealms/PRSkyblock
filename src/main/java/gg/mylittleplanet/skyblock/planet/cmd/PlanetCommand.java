@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.MultiLiteralArgument;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.cmd.arg.*;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.*;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.bank.PlanetBankCmdExecutor;

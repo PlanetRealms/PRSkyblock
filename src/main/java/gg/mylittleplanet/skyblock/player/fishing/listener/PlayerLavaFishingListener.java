@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.listener;
 
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerStartFishingEvent;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import org.bukkit.event.EventHandler;

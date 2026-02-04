@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.tp.data.adapter;
 
 import com.google.gson.*;
 import gg.mylittleplanet.protocol.location.LocationData;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportDataType;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;

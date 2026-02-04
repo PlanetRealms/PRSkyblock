@@ -11,11 +11,9 @@ import java.io.File;
  * This configuration file contains settings that apply to all planets.
  */
 public class PlanetGlobalConfig extends ConfigPropertyClass {
-    public static PlanetGlobalConfig INSTANCE = new PlanetGlobalConfig();
 
     public PlanetGlobalConfig() {
         super(MLPSkyblock.INSTANCE, MLPSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(MLPSkyblock.INSTANCE.getDataFolder(), "planet/planet_global_config.yml")));
-        INSTANCE = this;
     }
 
     public static class PlanetInvite {

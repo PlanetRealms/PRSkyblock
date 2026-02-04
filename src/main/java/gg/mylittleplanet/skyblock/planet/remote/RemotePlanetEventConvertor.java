@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetLoadEvent;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardType;

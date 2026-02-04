@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;

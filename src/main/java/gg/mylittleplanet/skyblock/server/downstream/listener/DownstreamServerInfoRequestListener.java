@@ -4,7 +4,7 @@ import gg.mylittleplanet.protocol.event.ProtocolEventSubscriber;
 import gg.mylittleplanet.protocol.event.server.DownstreamServerInfoRequestEvent;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 
 import org.jetbrains.annotations.NotNull;
 

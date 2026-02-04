@@ -22,7 +22,7 @@ import gg.mylittleplanet.skyblock.ability.impl.no_hunger.NoHungerAbility;
 import gg.mylittleplanet.skyblock.ability.impl.potion.PotionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.sell_boost.SellBoostAbility;
 import gg.mylittleplanet.skyblock.ability.impl.smelt.SmeltAbility;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;

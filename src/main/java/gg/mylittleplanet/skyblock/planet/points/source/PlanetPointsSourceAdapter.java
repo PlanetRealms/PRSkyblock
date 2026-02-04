@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.points.source;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.blocks_broken.BlocksBrokenSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.crops_farmed.CropsFarmedSource;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsSource;

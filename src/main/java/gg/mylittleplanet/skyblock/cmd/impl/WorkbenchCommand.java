@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.inventory.MenuType;
 

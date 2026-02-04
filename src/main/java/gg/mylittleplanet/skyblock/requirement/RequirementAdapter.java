@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.requirement;
 
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.requirement.defaults.impl.ConstantRequirement;

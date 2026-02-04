@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.advertisement;
 
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.advertisement.PlanetAdvertisementManager;
 import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBidData;
 import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBidManager;

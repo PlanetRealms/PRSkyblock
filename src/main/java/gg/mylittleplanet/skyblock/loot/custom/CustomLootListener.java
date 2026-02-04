@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.loot.custom;
 
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.loot.event.BlockLootDropEvent;
 import gg.mylittleplanet.skyblock.loot.event.FishingLootDropEvent;
 import gg.mylittleplanet.skyblock.loot.event.LootDropEvent;

@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.season.info;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 
 import java.lang.reflect.Type;

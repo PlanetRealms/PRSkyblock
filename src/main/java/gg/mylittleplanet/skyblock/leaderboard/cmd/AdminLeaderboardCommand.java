@@ -4,7 +4,7 @@ import gg.mylittleplanet.commandapi.arguments.DoubleArgument;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.cmd.arg.AbstractLeaderboardArgument;
 import gg.mylittleplanet.skyblock.leaderboard.cmd.arg.CustomLeaderboardTypeArgument;

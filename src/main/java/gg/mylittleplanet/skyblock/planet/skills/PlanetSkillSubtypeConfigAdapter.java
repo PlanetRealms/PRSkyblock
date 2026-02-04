@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.skills;
 
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevel;
 import gg.mylittleplanet.skyblock.planet.skills.level.PlanetSkillLevelManager;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
