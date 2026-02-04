@@ -16,7 +16,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -33,7 +33,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.PlanetUtils.removePlayerFromPlanetData;
 
 @MLPCommand
-public class AdminPurgeCommand extends UsageCommandTree {
+public class AdminPurgeCommand extends PaperUsageCommandTree {
     private final MongoLoader slimeLoader = INSTANCE.getSlimeLoader();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();

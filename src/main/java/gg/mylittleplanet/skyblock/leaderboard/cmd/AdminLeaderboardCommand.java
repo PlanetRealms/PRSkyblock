@@ -18,7 +18,7 @@ import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerLeaderboardPointsModifyEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -33,7 +33,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class AdminLeaderboardCommand extends UsageCommandTree {
+public class AdminLeaderboardCommand extends PaperUsageCommandTree {
     private final LeaderboardHologramManager leaderboardHologramManager = INSTANCE.getLeaderboardHologramManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();

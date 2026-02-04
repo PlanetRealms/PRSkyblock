@@ -13,13 +13,13 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 @MLPCommand
-public class AdminPetCommand extends UsageCommandTree {
+public class AdminPetCommand extends PaperUsageCommandTree {
 
     public AdminPetCommand() {
         super("adminpet");

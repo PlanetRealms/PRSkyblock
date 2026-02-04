@@ -43,7 +43,6 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void onStart(@NotNull TaskContext context) {
-        System.out.println("PLAY PULL TASK");
         INSTANCE.registerListener(this);
         floatHookTask.setFrozen(true);
         floatHookTask.resetHookLocation();
@@ -51,7 +50,6 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void execute(@NotNull TaskContext taskContext) {
-        System.out.println("EXECUTE PULL TASK STEP");
         // Pull the carrier (float) slightly down during bite
         final Location loc = floatHookTask.getCarrier().getLocation().clone();
         loc.setY(loc.getY() - PULL_DOWN_AMOUNT);
@@ -63,7 +61,6 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
         INSTANCE.unregisterListener(this);
 
         if (this.reeledInTime) {
-            System.out.println("PULL TASK COMPLETE - REELED IN ON TIME");
             fishHookInstance.getTaskScheduler().schedule(
                     new FishingReelMinigameTask(
                             INSTANCE,
@@ -72,18 +69,14 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
             );
             return;
         }
-        if (reason == CompletionReason.DURATION_REACHED) {
-            System.out.println("NOT PULLED IN ON TIME - STARTING NEW CYCLE");
+        if (reason == CompletionReason.DURATION_REACHED)
             floatHookTask.startNewCycle();
-        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
     private void onReelIn(PlayerFishingReelInEvent event) {
-        System.out.println("REEL IN EVENT");
         if (!event.getFishHookInstance().equals(fishHookInstance)) return;
 
-        System.out.println("SET BITE TASK CANCELLED");
         this.reeledInTime = true;
         event.setCancelled(true);
     }

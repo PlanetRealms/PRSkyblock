@@ -15,7 +15,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -26,7 +26,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class SetHomeCommand extends UsageCommandTree {
+public class SetHomeCommand extends PaperUsageCommandTree {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();

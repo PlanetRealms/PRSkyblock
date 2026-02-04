@@ -7,13 +7,13 @@ import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class PlaytimeCommand extends UsageCommandTree {
+public class PlaytimeCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 

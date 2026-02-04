@@ -102,7 +102,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         // If the invite is not found, we cannot remove it
         if (!PLANET_INVITES_MANAGER.removeValue(planetId, invite)) {
-            System.out.println("2");
             PLAYER_MANAGER.sendMessageToProxyPlayers(
                     Set.of(inviteSenderId),
                     ColorUtils.color(

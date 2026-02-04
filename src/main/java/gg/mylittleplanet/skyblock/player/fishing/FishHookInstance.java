@@ -21,11 +21,10 @@ public class FishHookInstance {
     private final @NotNull ArmorStand carrier;
 
     public boolean isValid() {
-        return fishHook.isValid() && carrier.isValid();
+        return fishHook.isValid() && carrier.isValid() && owner.getOnlinePlayer() != null;
     }
 
     public void killHook() {
-        System.out.println("Kill Hook");
         taskScheduler.cancelAllTasks();
         if (fishHook.isValid()) fishHook.remove();
         if (carrier.isValid()) carrier.remove();

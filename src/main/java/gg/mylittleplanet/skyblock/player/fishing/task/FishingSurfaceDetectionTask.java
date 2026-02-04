@@ -48,10 +48,7 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
 
         if (predicted.getBlock().isLiquid()) {
             taskContext.cancel();
-
-            System.out.println("PREDICTED BLOCK = " + predicted.getBlock());
             final Location surface = this.calculateLiquidSurface(predicted);
-            System.out.println("SURFACE BLOCK = " + (surface != null ? surface.getBlock() : "null"));
 
             if (surface == null) {
                 fishHook.remove();
@@ -59,7 +56,6 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
                 return;
             }
             final var fishingLiquidType = FishingLiquidType.fromBlock(surface.getBlock().getRelative(BlockFace.DOWN));
-            System.out.println("FISHING LIQUID TYPE = " + fishingLiquidType);
             if (fishingLiquidType == null) {
                 fishHook.remove();
                 taskContext.cancel();
@@ -110,8 +106,6 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
         final Location check = location.clone();
         check.setY((int) check.getY());
         int maxChecks = 30;
-
-        System.out.println("START CHECK BLOCK = " + check.getBlock());
 
         while (check.getBlock().isLiquid()) {
             check.add(0, 1, 0);

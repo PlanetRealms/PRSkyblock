@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.sell.PlayerSellEvent;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class SellCommand extends UsageCommandTree {
+public class SellCommand extends PaperUsageCommandTree {
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 

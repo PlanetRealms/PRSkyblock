@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.skyblock.player.vault.gui.PlayerVaultGUI;
 import gg.mylittleplanet.skyblock.player.vault.gui.PlayerVaultListGUI;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 
 import java.util.Optional;
@@ -18,7 +18,7 @@ import java.util.Optional;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class PvCommand extends UsageCommandTree {
+public class PvCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 

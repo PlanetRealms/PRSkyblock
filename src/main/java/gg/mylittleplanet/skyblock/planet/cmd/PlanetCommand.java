@@ -13,14 +13,14 @@ import gg.mylittleplanet.skyblock.planet.cmd.sub.tag.PlanetTagRemoveCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.visitor.*;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.arg.FormattedLongArgument;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 
 /**
  * Command for managing planets, including creating, joining, inviting, and leaving planets.
  * This command is registered with the CommandAPI and provides various subcommands for planet management.
  */
 @MLPCommand
-public class PlanetCommand extends UsageCommandTree {
+public class PlanetCommand extends PaperUsageCommandTree {
 
     public PlanetCommand() {
         super("planet");

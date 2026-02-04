@@ -6,11 +6,11 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.command.CommandSender;
 
 @MLPCommand
-public class AdminSeasonCommand extends UsageCommandTree {
+public class AdminSeasonCommand extends PaperUsageCommandTree {
 
     private final GlobalSeasonManager seasonManager = MLPSkyblock.INSTANCE.getGlobalSeasonManager();
 

@@ -101,7 +101,7 @@ import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.MLPToolkit;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
@@ -254,8 +254,8 @@ public final class MLPSkyblock extends JavaPlugin {
 
         this.loadData();
 
-        UsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
-        UsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
+        PaperUsageCommandTree.INCORRECT_USAGE_MSG = MLPMessages.COMMAND_INCORRECT_USAGE.get();
+        PaperUsageCommandTree.INCORRECT_USAGE_SOUND = sounds.get("command-incorrect-usage");
 
         // all in the thenAccept is run asynchronously as well as the initializeMessageQueue
         this.initializeMessageQueue().thenAccept(unused ->

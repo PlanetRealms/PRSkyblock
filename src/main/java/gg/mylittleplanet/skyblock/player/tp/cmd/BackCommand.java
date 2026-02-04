@@ -11,7 +11,7 @@ import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.Task;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
@@ -20,7 +20,7 @@ import java.util.Set;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
-public class BackCommand extends UsageCommandTree {
+public class BackCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();

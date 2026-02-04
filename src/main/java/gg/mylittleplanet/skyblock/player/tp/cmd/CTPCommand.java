@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.command.tree.UsageCommandTree;
+import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -24,7 +24,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * So it moves players across servers if needed.
  */
 @MLPCommand
-public class CTPCommand extends UsageCommandTree {
+public class CTPCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlayerManager remotePlayerManager = INSTANCE.getRemotePlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();

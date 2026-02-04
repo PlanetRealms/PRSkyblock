@@ -18,6 +18,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+
 @Getter
 public class FishingFloatHookTask extends AbstractTask {
     private final @NotNull FishHookInstance fishHookInstance;
@@ -130,5 +132,6 @@ public class FishingFloatHookTask extends AbstractTask {
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
         fishHookInstance.killHook();
+        INSTANCE.getFishHookInstanceManager().remove(fishHook.getUniqueId());
     }
 }
