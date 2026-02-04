@@ -24,9 +24,6 @@ public class PlayerBukkitFishingListener implements Listener {
         final Player player = event.getPlayer();
         final MLPPlayer mlpPlayer = playerManager.getFromCache(player.getUniqueId());
 
-        System.out.println("FISH EVENT = " + event.getState());
-        System.out.println("HOOK STATE = " + event.getHook().getState());
-
         if (mlpPlayer == null) return;
         final var state = event.getState();
         final var hook = event.getHook();
@@ -40,10 +37,9 @@ public class PlayerBukkitFishingListener implements Listener {
             return;
         } else if (state == PlayerFishEvent.State.REEL_IN) {
             final FishHookInstance fishHookInstance = fishHookManager.get(hook.getUniqueId());
-            if (fishHookInstance == null) {
-                System.out.println("HOOK INSTANCE NULL ON REEL IN");
+            if (fishHookInstance == null)
                 return;
-            }
+
             if (!new PlayerFishingReelInEvent(mlpPlayer, fishHookInstance).callEvent()) {
                 event.setCancelled(true);
                 return;

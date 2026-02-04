@@ -17,7 +17,6 @@ public abstract class FishingBiteTask extends AbstractTask {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        System.out.println("BITE TASK COMPLETE: " + reason);
         if (reason == CompletionReason.CANCELLED) return;
 
         floatHookTask.getFishHookInstance().getTaskScheduler().schedule(
