@@ -3,12 +3,15 @@ package gg.mylittleplanet.skyblock.cmd.custom;
 import com.google.gson.Gson;
 import gg.mylittleplanet.commons.data.DataSavingManager;
 import gg.mylittleplanet.commons.data.SavingDataFilesMapManager;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.lang.reflect.Type;
 import java.util.Set;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 public class CustomCommandManager extends SavingDataFilesMapManager<String, CustomCommandData> {
     private static final Set<String> DEFAULT_FILES = Set.of(
@@ -33,6 +36,11 @@ public class CustomCommandManager extends SavingDataFilesMapManager<String, Cust
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String key) {
         return CustomCommandData.class;
+    }
+
+    @Override
+    public void reload() {
+       DEBUG_LOGGER.error(DebugSourceImpl.UNKNOWN, "Command reloading is not recommended. This operation is disabled.");
     }
 
     @Override

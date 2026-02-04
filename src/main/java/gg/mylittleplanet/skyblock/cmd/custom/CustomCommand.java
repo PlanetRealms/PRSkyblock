@@ -15,8 +15,8 @@ import java.util.List;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class CustomCommand extends CommandAPICommand {
-
     private final @NotNull CustomCommandData customCommandData;
+
     public CustomCommand(@NotNull CustomCommandData customCommandData) {
         super(customCommandData.commandName());
         this.customCommandData = customCommandData;
