@@ -30,7 +30,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 /**
  * MongoDB-backed manager for PlanetData entities using Morphia.
  */
-// FIXME prevent uses of #get(). Rather use #getSafely() where appropriate or even #getFromCache(). That one is the best to use when possible.
 @Getter
 public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     private final @NotNull Map<@NotNull UUID, @NotNull String> planetIdToTag = new ConcurrentHashMap<>();

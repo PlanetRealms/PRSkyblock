@@ -547,6 +547,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                             " to " + (planetData.getBankBalance() + amount)
             );
             planetData.setBankBalance(planetData.getBankBalance() + amount);
+            planetDataManager.saveValue(planetData);
             return planetData.getBankBalance();
         });
     }
