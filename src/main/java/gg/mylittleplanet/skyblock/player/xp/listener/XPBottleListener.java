@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.player.xp.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.xp.pdc.XPBottlePDC;
 import gg.mylittleplanet.toolkit.utils.ExperienceUtils;

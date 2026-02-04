@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.auction_house.remote.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryItem;
 import gg.mylittleplanet.skyblock.auction_house.remote.event.RemoteAuctionListingPurchaseEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;

@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.season.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import org.bukkit.event.EventHandler;

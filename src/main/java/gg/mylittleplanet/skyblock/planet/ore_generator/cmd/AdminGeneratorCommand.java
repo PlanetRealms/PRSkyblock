@@ -5,7 +5,7 @@ import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.ore_generator.cmd.arg.PlanetOreGeneratorTypeArgument;

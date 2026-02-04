@@ -7,7 +7,7 @@ import gg.mylittleplanet.commandapi.arguments.UUIDArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.booster.BoosterType;

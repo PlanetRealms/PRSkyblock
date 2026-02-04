@@ -7,7 +7,7 @@ import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerDisconne
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;

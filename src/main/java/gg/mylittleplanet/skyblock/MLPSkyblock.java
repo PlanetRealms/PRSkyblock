@@ -23,6 +23,8 @@ import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.MLPProtocolPlatform;
+import gg.mylittleplanet.protocol.event.ProtocolEvent;
 import gg.mylittleplanet.protocol.event.ProtocolEventBus;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerShutdownEvent;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
@@ -30,7 +32,7 @@ import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
-import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.protocol.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
@@ -103,7 +105,6 @@ import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
@@ -132,7 +133,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Getter
-public final class MLPSkyblock extends JavaPlugin {
+public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform {
     public static MLPSkyblock INSTANCE;
     public static DebugLogger DEBUG_LOGGER;
 
@@ -234,7 +235,7 @@ public final class MLPSkyblock extends JavaPlugin {
 
         Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
-        this.registeredConfigs = MLPAnnotationsReflection.registerConfigs(this.getClass().getPackageName());
+        this.registeredConfigs = MLPAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
         this.serverId = MLPToolkit.INSTANCE.getServerId();
         this.serverType = MLPToolkit.INSTANCE.getServerType();
         this.holoEasy = new HoloEasy(this);
@@ -257,7 +258,7 @@ public final class MLPSkyblock extends JavaPlugin {
                     CommandAPI.unregister("gamemode");
 
                     // FIXME some commands are not having cooldowns at all. Need to check which ones and add them
-                    this.commands.addAll(MLPAnnotationsReflection.registerCommands(this, this.getClass().getPackageName()));
+                    this.commands.addAll(MLPAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
 
                     this.commandForwardsManager.loadAction(true);
 
@@ -493,16 +494,6 @@ public final class MLPSkyblock extends JavaPlugin {
         this.commands.add(command);
     }
 
-    public void registerListener(@NotNull Listener listener) {
-        Bukkit.getPluginManager().registerEvents(listener, this);
-        this.listeners.add(listener);
-    }
-
-    @SuppressWarnings("unchecked")
-    public <E extends RemoteEvent> void registerRemoteListener(@NotNull Class<?> eventType, @NotNull EventSubscriber<?> subscriber) {
-        this.localEventRegistry.subscribe((Class<E>) eventType, (EventSubscriber<E>) subscriber);
-    }
-
     public void unregisterListener(@NotNull Listener listener) {
         this.listeners.remove(listener);
         HandlerList.unregisterAll(listener);
@@ -565,5 +556,18 @@ public final class MLPSkyblock extends JavaPlugin {
     private void cancelTasks() {
         taskScheduler.cancelAllTasks();
         TickBalancedTasks.cancelAll();
+    }
+
+    @Override
+    public void registerListener(@NotNull Object o) {
+        if (!(o instanceof Listener listener))
+            throw new IllegalArgumentException("Object is not a Bukkit Listener");
+        Bukkit.getPluginManager().registerEvents(listener, this);
+        this.listeners.add(listener);
+    }
+
+    @Override
+    public <E extends ProtocolEvent> void registerRemoteListener(@NotNull Class<?> aClass, @NotNull EventSubscriber<?> eventSubscriber) {
+        this.localEventRegistry.subscribe((Class<E>) aClass, (EventSubscriber<E>) eventSubscriber);
     }
 }

@@ -6,7 +6,7 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 import org.bukkit.util.BoundingBox;
 

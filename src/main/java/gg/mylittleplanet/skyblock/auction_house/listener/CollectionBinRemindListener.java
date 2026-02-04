@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.auction_house.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;

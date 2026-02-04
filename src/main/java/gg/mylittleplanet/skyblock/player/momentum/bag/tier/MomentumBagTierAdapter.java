@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.player.momentum.bag.tier;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.player.momentum.bag.reward.MomentumBagReward;
 
 import java.lang.reflect.Type;

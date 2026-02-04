@@ -4,7 +4,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.block.BlockBreakHandler;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.meteor.Meteor;

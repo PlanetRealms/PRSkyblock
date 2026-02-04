@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.player.chat.PlayerChatManager;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.event.EventHandler;

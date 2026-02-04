@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.menu.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.menu.cmd.arg.MenuConfigArgument;
 import gg.mylittleplanet.skyblock.menu.config.MenuConfig;
 import gg.mylittleplanet.skyblock.menu.gui.MenuGUI;

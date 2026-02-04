@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.setttings.type;
 
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.setttings.SettingFactory;
 import gg.mylittleplanet.skyblock.setttings.impl.EnumSettings;
 

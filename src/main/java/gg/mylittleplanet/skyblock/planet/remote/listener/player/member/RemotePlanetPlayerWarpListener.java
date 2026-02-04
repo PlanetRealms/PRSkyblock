@@ -2,8 +2,8 @@ package gg.mylittleplanet.skyblock.planet.remote.listener.player.member;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;

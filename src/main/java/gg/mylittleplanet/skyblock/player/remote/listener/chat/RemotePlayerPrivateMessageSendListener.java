@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote.listener.chat;
 
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.player.chat.PlayerChatManager;
 import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageSendEvent;
 import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;

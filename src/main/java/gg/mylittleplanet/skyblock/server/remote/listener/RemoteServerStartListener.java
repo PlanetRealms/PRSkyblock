@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.server.remote.listener;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;

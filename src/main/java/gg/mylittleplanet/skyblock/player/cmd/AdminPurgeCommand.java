@@ -4,7 +4,7 @@ import com.infernalsuite.asp.api.exceptions.UnknownWorldException;
 import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPurgeEvent;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetKickCmdExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;

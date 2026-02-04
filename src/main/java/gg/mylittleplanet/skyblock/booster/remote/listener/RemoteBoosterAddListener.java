@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.booster.remote.listener;
 
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.booster.remote.event.RemoteBoosterAddEvent;

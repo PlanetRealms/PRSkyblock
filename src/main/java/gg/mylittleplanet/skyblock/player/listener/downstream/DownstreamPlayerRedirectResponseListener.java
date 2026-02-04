@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.listener.downstream;
 import gg.mylittleplanet.protocol.event.ProtocolEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerRedirectResponseEvent;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.server.ServerTypeManager;
 import org.jetbrains.annotations.NotNull;
 

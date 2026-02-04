@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.meteor.cmd;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.meteor.cmd.arg.MeteorTypeArgument;
 import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorType;

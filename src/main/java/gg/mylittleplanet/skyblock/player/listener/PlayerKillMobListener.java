@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.listener;
 
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.entity.death.EntityDeathHandler;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Player;

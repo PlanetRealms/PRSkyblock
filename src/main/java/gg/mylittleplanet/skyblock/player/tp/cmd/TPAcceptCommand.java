@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.tp.cmd;
 
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;

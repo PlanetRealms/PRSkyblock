@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.config.level;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 

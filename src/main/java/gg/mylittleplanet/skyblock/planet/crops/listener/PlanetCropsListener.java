@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.crops.listener;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCropInstance;
 import gg.mylittleplanet.skyblock.planet.crops.event.PlanetCropBreakEvent;

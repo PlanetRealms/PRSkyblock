@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.meteor.listener;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.skyblock.actions.CustomActionManager;
 import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.block.BlockBreakHandler;
 import gg.mylittleplanet.skyblock.loot.table.LootReward;
 import gg.mylittleplanet.skyblock.loot.table.LootTable;

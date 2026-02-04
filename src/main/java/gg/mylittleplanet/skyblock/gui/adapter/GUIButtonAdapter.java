@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.gui.adapter;
 
 import com.google.gson.*;
-import gg.mylittleplanet.skyblock.annotation.MLPJsonAdapter;
+import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import gg.mylittleplanet.skyblock.gui.GUIConfig;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
 

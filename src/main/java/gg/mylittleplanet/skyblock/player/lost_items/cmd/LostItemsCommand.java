@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.lost_items.cmd;
 
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;

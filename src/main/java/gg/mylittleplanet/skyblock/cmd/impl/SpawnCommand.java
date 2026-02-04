@@ -5,7 +5,7 @@ import gg.mylittleplanet.commandapi.arguments.LocationArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportCountdownTask;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;

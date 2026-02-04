@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.listener;
 
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetShutdownEvent;
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetUpdateEvent;
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberAddEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;

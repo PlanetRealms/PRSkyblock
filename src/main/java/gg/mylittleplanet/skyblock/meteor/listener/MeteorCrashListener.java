@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.meteor.listener;
 
-import gg.mylittleplanet.skyblock.annotation.MLPListener;
+import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.meteor.Meteor;
 import gg.mylittleplanet.skyblock.meteor.MeteorManager;
 import gg.mylittleplanet.skyblock.meteor.pdc.MeteorPDC;

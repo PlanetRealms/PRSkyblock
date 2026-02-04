@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.cmd;
 
 import gg.mylittleplanet.IF.gui.type.util.Gui;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.pet.gui.PlayerPetSlotsGUI;

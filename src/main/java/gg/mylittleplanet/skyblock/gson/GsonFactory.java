@@ -6,7 +6,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import gg.mylittleplanet.commons.json.adapter.BiMapAdapter;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
-import gg.mylittleplanet.skyblock.annotation.reflection.MLPAnnotationsReflection;
+import gg.mylittleplanet.protocol.annotation.reflection.MLPAnnotationsReflection;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.json.AbstractBukkitGsonFactory;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +26,7 @@ public class GsonFactory extends AbstractBukkitGsonFactory {
 
     public @NotNull GsonBuilder withAnnotations() {
         final GsonBuilder builder = this.newBuilder();
-        MLPAnnotationsReflection.registerGsonAdapters(MLPSkyblock.INSTANCE, MLPSkyblock.class.getPackageName(), builder);
+        MLPAnnotationsReflection.registerGsonAdapters(MLPSkyblock.class.getClassLoader(), MLPSkyblock.class.getPackageName(), builder);
         return builder;
     }
 }

@@ -4,7 +4,7 @@ import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplArgument;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplTypeArgument;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetSkinArgument;
