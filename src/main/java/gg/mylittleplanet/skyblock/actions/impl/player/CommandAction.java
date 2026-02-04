@@ -17,7 +17,7 @@ public class CommandAction extends CustomAction<PlayerActionContext> {
         final Player player = contextType.getPlayer().getOnlinePlayer();
         if (player == null) return false;
 
-        final String cmd = String.join("", args);
+        final String cmd = String.join(":", args);
         return Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
     }
 
