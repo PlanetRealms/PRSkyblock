@@ -14,6 +14,7 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME create a cooldown for each of these? Not sure if configurable or just static like 100ms?
 public class CustomCommand extends CommandAPICommand {
     private final @NotNull CustomCommandData customCommandData;
 
