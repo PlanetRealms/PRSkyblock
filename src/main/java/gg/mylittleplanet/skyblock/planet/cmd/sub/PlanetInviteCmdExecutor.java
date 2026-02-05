@@ -48,127 +48,6 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
     private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
     private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
 
-    @Override
-    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
-        final String targetName = args.getUnchecked(0);
-        assert targetName != null;
-
-        final UUID playerId = sender.getUniqueId();
-
-        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-invite"))
-            return;
-
-        if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-invite", 1500))
-            return;
-
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-            final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-
-            final UUID targetPlayerId = PLAYER_MANAGER.getPlayerIdByName(targetName);
-
-            // don't allow inviting owner of the planet
-            if (targetPlayerId.equals(planetId)) {
-                sender.sendMessage(ColorUtils.color(
-                        MLPMessages.PLANET_INVITE_OWNER.get(),
-                        Placeholder.parsed("player", targetName)
-                ));
-                SOUNDS.get("planet-invite-owner").play(sender);
-                return;
-            }
-
-            final PlanetInvite invite = new PlanetInvite(
-                    new ObjectId(),
-                    System.currentTimeMillis(),
-                    System.currentTimeMillis() + (PlanetGlobalConfig.PlanetInvite.EXPIRE_TIME.get() * 1000),
-                    planetId,
-                    playerId,
-                    targetPlayerId
-            );
-
-
-            PLANET_MANAGER.runActionLocalOrRemoteSync(
-                    "planet_invite_cmd",
-                    sender,
-                    planetId,
-                    planetInstance -> {
-                        if (!this.passPreInviteSendChecks(
-                                sender,
-                                RemotePlanetData.of(planetInstance.getPlanetData()),
-                                targetPlayerId
-                        )) return;
-
-                        handleInviteSend(planetInstance.getPlanetData(), invite);
-                    },
-                    (server, remotePlanetData) -> {
-                        if (!this.passPreInviteSendChecks(
-                                sender,
-                                remotePlanetData,
-                                targetPlayerId
-                        )) return;
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(
-                                new RemotePlanetPlayerInviteSentEvent(
-                                        remotePlanetData.getPlanetId(),
-                                        playerId,
-                                        invite,
-                                        RemotePlanetPlayerInviteSentEvent.HandlingType.SEND_INVITE
-                                ),
-                                server
-                        );
-                    },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-invite", 3000)
-            );
-        }));
-    }
-
-
-    private boolean passPreInviteSendChecks(Player sender,
-                                            RemotePlanetData remotePlanetData,
-                                            UUID targetPlayerId
-    ) {
-        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
-
-        // player already invited to the planet
-        if (remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
-            sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_INVITE_ALREADY_INVITED.get(),
-                    Placeholder.parsed("player", targetName)
-            ));
-            SOUNDS.get("planet-invite-already-invited").play(sender);
-            return false;
-        }
-
-        final RemotePlanetMember remoteTargetMember = remotePlanetData.getMembers().get(targetPlayerId);
-
-        // player already member of the planet
-        if (remoteTargetMember != null) {
-            sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
-                    Placeholder.parsed("player", targetName)
-            ));
-            SOUNDS.get("planet-invite-already-member").play(sender);
-            return false;
-        }
-
-        // if player is a member and not owner do a permission check
-        if (!PlanetMemberPermissionCheck.passPermissionCheck(
-                sender,
-                remotePlanetData,
-                PlanetMemberSettingImpl.INVITE_MEMBERS
-        )) return false;
-
-        // warn the sender about member limit reached
-        if (remotePlanetData.getMembers().size() >= remotePlanetData.getUpgrades().getMemberLimit()) {
-            sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
-            ));
-            SOUNDS.get("planet-invite-member-limit").play(sender);
-        }
-
-        return true;
-    }
-
     private static void notifyMembersAboutInviteSent(
             @NotNull PlanetInvite invite,
             @NotNull Set<UUID> members
@@ -284,6 +163,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
             @NotNull PlanetData planetData,
             @NotNull PlanetInvite invite
     ) {
+        System.out.println("HANDLE INVITE SENT FOR INVITE = " + invite);
         final UUID planetId = invite.getPlanetId();
 
         PLANET_INVITES_MANAGER.addValue(planetId, invite);
@@ -295,26 +175,152 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 planetData.getMembersUUIDs(true)
         );
 
-        final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
-        if (targetPlayerServer == null || targetPlayerServer.equals(INSTANCE.getServerId()))
-            LOCAL_EVENT_BUS.post(new RemotePlanetPlayerInviteSentEvent(
-                    planetId,
-                    invite.getSenderId(),
-                    invite,
-                    RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-            ));
-        else
-            REMOTE_EVENT_BUS.postToServer(
-                    new RemotePlanetPlayerInviteSentEvent(
-                            planetId,
-                            invite.getSenderId(),
-                            invite,
-                            RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-                    ),
-                    targetPlayerServer
-            );
+        final String targetServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
+        final String senderServer = PLAYER_MANAGER.getServerByPlayerId(invite.getSenderId());
+        final var event = new RemotePlanetPlayerInviteSentEvent(
+                planetId,
+                invite.getSenderId(),
+                invite,
+                RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+        );
+
+        // only post locally if at least one of the involved players is on this proxy
+        // replace `getLocalServerId()` with your actual method to obtain this server's id if different
+        final String localServerId = INSTANCE.getServerId();
+        final boolean senderOnLocal = senderServer != null && senderServer.equals(localServerId);
+        final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
+
+        if (senderOnLocal || targetOnLocal)
+            LOCAL_EVENT_BUS.post(event);
+
+        // remote: post to sender server and recipient server, avoid double-posting if same server
+        if (senderServer != null)
+            REMOTE_EVENT_BUS.postToServer(event, senderServer);
+        if (targetServer != null && !targetServer.equals(senderServer))
+            REMOTE_EVENT_BUS.postToServer(event, targetServer);
 
         // the planet data has technically not changed but the remote planet data holds the invites so we need to update it
         REMOTE_EVENT_BUS.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+    }
+
+    @Override
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
+        final String targetName = args.getUnchecked(0);
+        assert targetName != null;
+
+        final UUID playerId = sender.getUniqueId();
+
+        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-invite"))
+            return;
+
+        if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-invite", 1500))
+            return;
+
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+            final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
+
+            final UUID targetPlayerId = PLAYER_MANAGER.getPlayerIdByName(targetName);
+
+            // don't allow inviting owner of the planet
+            if (targetPlayerId.equals(planetId)) {
+                sender.sendMessage(ColorUtils.color(
+                        MLPMessages.PLANET_INVITE_OWNER.get(),
+                        Placeholder.parsed("player", targetName)
+                ));
+                SOUNDS.get("planet-invite-owner").play(sender);
+                return;
+            }
+
+            final PlanetInvite invite = new PlanetInvite(
+                    new ObjectId(),
+                    System.currentTimeMillis(),
+                    System.currentTimeMillis() + (PlanetGlobalConfig.PlanetInvite.EXPIRE_TIME.get() * 1000),
+                    planetId,
+                    playerId,
+                    targetPlayerId
+            );
+
+
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_invite_cmd",
+                    sender,
+                    planetId,
+                    planetInstance -> {
+                        if (!this.passPreInviteSendChecks(
+                                sender,
+                                RemotePlanetData.of(planetInstance.getPlanetData()),
+                                targetPlayerId
+                        )) return;
+
+                        handleInviteSend(planetInstance.getPlanetData(), invite);
+                    },
+                    (server, remotePlanetData) -> {
+                        if (!this.passPreInviteSendChecks(
+                                sender,
+                                remotePlanetData,
+                                targetPlayerId
+                        )) return;
+
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(
+                                new RemotePlanetPlayerInviteSentEvent(
+                                        remotePlanetData.getPlanetId(),
+                                        playerId,
+                                        invite,
+                                        RemotePlanetPlayerInviteSentEvent.HandlingType.SEND_INVITE
+                                ),
+                                server
+                        );
+                    },
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-invite", 3000)
+            );
+        }));
+    }
+
+    private boolean passPreInviteSendChecks(Player sender,
+                                            RemotePlanetData remotePlanetData,
+                                            UUID targetPlayerId
+    ) {
+        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetPlayerId);
+
+        // player already invited to the planet
+        if (remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
+            System.out.println("ALREADY INVITED 1");
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_INVITE_ALREADY_INVITED.get(),
+                    Placeholder.parsed("player", targetName)
+            ));
+            SOUNDS.get("planet-invite-already-invited").play(sender);
+            return false;
+        }
+
+        final RemotePlanetMember remoteTargetMember = remotePlanetData.getMembers().get(targetPlayerId);
+
+        // player already member of the planet
+        if (remoteTargetMember != null) {
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_INVITE_ALREADY_MEMBER.get(),
+                    Placeholder.parsed("player", targetName)
+            ));
+            SOUNDS.get("planet-invite-already-member").play(sender);
+            return false;
+        }
+
+        // if player is a member and not owner do a permission check
+        if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                sender,
+                remotePlanetData,
+                PlanetMemberSettingImpl.INVITE_MEMBERS
+        )) return false;
+
+        // warn the sender about member limit reached
+        if (remotePlanetData.getMembers().size() >= remotePlanetData.getUpgrades().getMemberLimit()) {
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_INVITE_MEMBER_LIMIT.get()
+            ));
+            SOUNDS.get("planet-invite-member-limit").play(sender);
+        }
+
+        return true;
     }
 }

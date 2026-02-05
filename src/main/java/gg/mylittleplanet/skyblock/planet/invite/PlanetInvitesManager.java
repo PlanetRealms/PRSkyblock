@@ -6,6 +6,7 @@ import gg.mylittleplanet.morphia.query.MorphiaCursor;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,6 +21,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
  * Stores invites in a map where the key is the planet ID and the value is a list of PlanetInvite objects.
  */
 public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetInvite> {
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
 
     public PlanetInvitesManager(@NotNull Datastore datastore) {
         super(
@@ -51,10 +53,21 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
 
             // Remove expired invites from the database
             if (!expiredInvites.isEmpty()) {
-                expiredInvites.forEach((key, value) ->
-                        value.forEach(planetInvite ->
-                                this.removeValue(key, planetInvite)
-                        )
+                expiredInvites.forEach((key, value) -> {
+                            value.forEach(planetInvite -> this.removeValue(key, planetInvite));
+                            /*
+                            when the invite expires, we need to notify other servers so they update their
+                            remote planet data with new invited members list
+                            */
+                    if (planetDataManager.has(key)) {
+                                final var planetData = planetDataManager.get(key);
+                                DEBUG_LOGGER.debug(
+                                        DebugSourceImpl.PLANET_INVITE,
+                                        "Removing expired invites for planet " + key + ": " + value.size() + " invites and posting remote change."
+                                );
+                                planetData.postRemoteChange();
+                            }
+                        }
                 );
             }
 

@@ -161,8 +161,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         return true;
     }
 
-    // FIXME should also notify the invite recipient if they are online and if not offline it should remove the deferred messages.
-    //  I thought that was already done but doesn't seem like that. Test for that first
     private static void notifyEveryoneAboutDeInvite(
             @NotNull UUID inviteSenderId,
             @NotNull UUID inviteRecipientId,
