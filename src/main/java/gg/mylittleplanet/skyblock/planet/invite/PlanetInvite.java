@@ -2,10 +2,7 @@ package gg.mylittleplanet.skyblock.planet.invite;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.bson.types.ObjectId;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,6 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PUBLIC) // No-args constructor for Morphia
 @AllArgsConstructor
 @Getter
+@ToString
 public final class PlanetInvite {
     @Id
     private @NotNull ObjectId objectId;
