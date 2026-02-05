@@ -190,9 +190,8 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
         final boolean senderOnLocal = senderServer != null && senderServer.equals(localServerId);
         final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
 
-        if (senderOnLocal || targetOnLocal) {
+        if (senderOnLocal || targetOnLocal)
             LOCAL_EVENT_BUS.post(event);
-        }
 
         // remote: post to sender server and recipient server, avoid double-posting if same server
         if (senderServer != null)
