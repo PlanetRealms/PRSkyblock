@@ -161,8 +161,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         return true;
     }
 
-    // FIXME should remove the deferred invite message for the target player.
-    //  thought that was already done but doesn't seem to be the case
     private static void notifyEveryoneAboutDeInvite(
             @NotNull UUID inviteSenderId,
             @NotNull UUID inviteRecipientId,
