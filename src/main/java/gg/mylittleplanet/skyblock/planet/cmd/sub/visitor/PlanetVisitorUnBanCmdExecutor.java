@@ -86,7 +86,7 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
 
         if (!PLAYER_MANAGER.isOnline(visitorId)) {
             final String message = MiniMessage.miniMessage().serialize(msg);
-            // FIXME remove if banned back later on
+            // FIXME remove if banned back later onF"
             final DeferredMessage deferredMessage = new DeferredMessage(
                     new ObjectId(),
                     visitorId,
@@ -179,6 +179,17 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                 visitorId,
                 visitorName,
                 planet.getPlanetData().getMembersUUIDs(true)
+        );
+
+        System.out.println("REMOVED DEFERRED MESSAGE FOR BANNED VISITOR = " +
+                DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
+                        visitorId,
+                        "planet_visitor_ban_notification",
+                        Map.of(
+                                "planetId", planetId.toString(),
+                                "visitorId", visitorId.toString()
+                        )
+                )
         );
     }
 }

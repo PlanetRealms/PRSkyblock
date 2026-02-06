@@ -11,8 +11,8 @@ import gg.mylittleplanet.skyblock.planet.remote.event.player.visitor.RemotePlane
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
-import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -40,71 +40,6 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerTeleportManager TELEPORT_MANAGER = INSTANCE.getPlayerTeleportManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
-
-    @Override
-    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
-        final UUID playerId = sender.getUniqueId();
-
-        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-visitor-ban"))
-            return;
-
-        if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-visitor-ban", 1000))
-            return;
-
-        final String visitorName = args.getUnchecked(0);
-        assert visitorName != null;
-        final UUID visitorId = PLAYER_MANAGER.getPlayerIdByName(visitorName);
-
-        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
-            final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
-
-            PLANET_MANAGER.runActionLocalOrRemoteSync(
-                    "planet_visitor_ban_cmd",
-                    sender,
-                    planetId,
-                    planet -> {
-                        if (this.handleVisitorAlreadyBanned(
-                                sender,
-                                visitorId,
-                                visitorName,
-                                planet.getPlanetData().getBannedVisitors()
-                        )) return;
-
-                        handleVisitorBan(planet, playerId, visitorId);
-                    },
-                    (server, remotePlanetData) -> {
-                        if (this.handleVisitorAlreadyBanned(
-                                sender,
-                                visitorId,
-                                visitorName,
-                                remotePlanetData.getBannedVisitors()
-                        )) return;
-
-                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new RemotePlanetVisitorBanEvent(planetId, playerId, visitorId), server);
-                    },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-ban", 3000)
-            );
-        }));
-    }
-
-
-    private boolean handleVisitorAlreadyBanned(
-            @NotNull Player sender,
-            @NotNull UUID visitorId,
-            @NotNull String visitorName,
-            @NotNull Set<@NotNull UUID> bannedVisitors
-    ) {
-        if (bannedVisitors.contains(visitorId)) {
-            INSTANCE.getSounds().get("planet-player-already-banned-visitor").play(sender);
-            sender.sendMessage(ColorUtils.color(
-                    MLPMessages.PLANET_PLAYER_ALREADY_BANNED_VISITOR.get(),
-                    Placeholder.parsed("player", visitorName)
-            ));
-            return true;
-        }
-        return false;
-    }
 
     public static void notifyBannedVisitor(
             @NotNull UUID planetId,
@@ -210,6 +145,17 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         );
         planet.banVisitor(visitorId);
 
+        System.out.println("REMOVED DEFERRED MESSAGE FOR UNBANNED VISITOR = " +
+                DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
+                        visitorId,
+                        "planet_visitor_unban_notification",
+                        Map.of(
+                                "planetId", planetId.toString(),
+                                "visitorId", visitorId.toString()
+                        )
+                )
+        );
+
         final Player visitorPlayer = Bukkit.getPlayer(visitorId);
         if (visitorPlayer != null)
             planet.kickVisitor(visitorPlayer);
@@ -221,5 +167,69 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                 visitorName,
                 planet.getPlanetData().getMembersUUIDs(true)
         );
+    }
+
+    @Override
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
+        final UUID playerId = sender.getUniqueId();
+
+        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "planet-not-created-visitor-ban"))
+            return;
+
+        if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-visitor-ban", 1000))
+            return;
+
+        final String visitorName = args.getUnchecked(0);
+        assert visitorName != null;
+        final UUID visitorId = PLAYER_MANAGER.getPlayerIdByName(visitorName);
+
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+            final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
+
+            PLANET_MANAGER.runActionLocalOrRemoteSync(
+                    "planet_visitor_ban_cmd",
+                    sender,
+                    planetId,
+                    planet -> {
+                        if (this.handleVisitorAlreadyBanned(
+                                sender,
+                                visitorId,
+                                visitorName,
+                                planet.getPlanetData().getBannedVisitors()
+                        )) return;
+
+                        handleVisitorBan(planet, playerId, visitorId);
+                    },
+                    (server, remotePlanetData) -> {
+                        if (this.handleVisitorAlreadyBanned(
+                                sender,
+                                visitorId,
+                                visitorName,
+                                remotePlanetData.getBannedVisitors()
+                        )) return;
+
+                        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        remoteEventBus.postToServer(new RemotePlanetVisitorBanEvent(planetId, playerId, visitorId), server);
+                    },
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-ban", 3000)
+            );
+        }));
+    }
+
+    private boolean handleVisitorAlreadyBanned(
+            @NotNull Player sender,
+            @NotNull UUID visitorId,
+            @NotNull String visitorName,
+            @NotNull Set<@NotNull UUID> bannedVisitors
+    ) {
+        if (bannedVisitors.contains(visitorId)) {
+            INSTANCE.getSounds().get("planet-player-already-banned-visitor").play(sender);
+            sender.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_PLAYER_ALREADY_BANNED_VISITOR.get(),
+                    Placeholder.parsed("player", visitorName)
+            ));
+            return true;
+        }
+        return false;
     }
 }
