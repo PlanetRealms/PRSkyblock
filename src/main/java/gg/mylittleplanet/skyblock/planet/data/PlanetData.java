@@ -308,7 +308,7 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
-    public void setPlanetTag(@Nullable String planetTag) {
+    void setPlanetTag(@Nullable String planetTag) {
         this.planetTag = planetTag;
         this.postRemoteChange();
     }

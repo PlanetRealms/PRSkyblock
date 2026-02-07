@@ -21,19 +21,15 @@ import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
-import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -120,30 +116,13 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                                                 if (!this.shouldStealOldPlanetTag(planetData.getLastMemberActivityTimestamp()))
                                                     return;
 
-                                                planetData.setPlanetTag(null);
-                                                /*
-                                                 technically don't need to notify on other servers
-                                                 since if the planet is inactive, no one should be online
-                                                 otherwise it wouldn't be inactive.
-                                                 So only deferred messages for offline members should be enough.
-                                                */
-                                                notifyMembersAboutTagSteal(
-                                                        tagPlanetId,
-                                                        planetData.getMembersUUIDs(true),
-                                                        planetId
-                                                );
+                                                this.postStealTagEvent(tagPlanetId, sender.getUniqueId(), planetId, INSTANCE.getServerId());
                                                 stoleTag.set(true);
                                             },
                                             (server, remotePlanetData1) -> {
                                                 if (!this.shouldStealOldPlanetTag(remotePlanetData1.getLastMemberActivityTimestamp()))
                                                     return;
-                                                final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                                remoteEventBus.postToServer(new RemotePlanetPlayerStealPlanetTagEvent(tagPlanetId, playerId, planetId), server);
-                                                notifyMembersAboutTagSteal(
-                                                        tagPlanetId,
-                                                        remotePlanetData1.getMembersUUIDs(true),
-                                                        planetId
-                                                );
+                                                this.postStealTagEvent(tagPlanetId, sender.getUniqueId(), planetId, server);
 
                                                 stoleTag.set(true);
                                             },
@@ -151,7 +130,6 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                                     );
 
 
-                                    System.out.println("STOLE TAG = " + stoleTag.get());
                                     if (stoleTag.get())
                                         return true;
 
@@ -190,99 +168,31 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                 "planet_set_tag_cmd",
                 sender,
                 planetId,
-                planet -> {
-                    final var planetData = planet.getPlanetData();
-                    planetData.setPlanetTag(tag);
-                    notifyEveryoneAboutTagSet(sender, planetId, planetData.getMembersUUIDs(true), tag);
-                },
-                (server, remotePlanetData) -> {
-                    final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                    remoteEventBus.postToServer(new RemotePlanetPlayerSetPlanetTagEvent(planetId, sender.getUniqueId(), tag), server);
-
-                    notifyEveryoneAboutTagSet(sender, planetId, remotePlanetData.getMembersUUIDs(true), tag);
-                },
+                planet ->
+                        this.postSetTagEvent(planetId, sender.getUniqueId(), tag, INSTANCE.getServerId()),
+                (server, remotePlanetData) ->
+                        this.postSetTagEvent(planetId, sender.getUniqueId(), tag, server),
                 () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)
         );
     }
 
-    private static void notifyEveryoneAboutTagSet(
-            @NotNull Player sender,
-            @NotNull UUID planetId,
-            @NotNull Set<@NotNull UUID> members,
-            @NotNull String tag
-    ) {
-        SOUNDS.get("planet-tag-success").play(sender);
-        sender.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_TAG_SUCCESS.get(),
-                Placeholder.parsed("tag", tag)
-        ));
-        notifyMembersAboutTagSet(
-                sender.getUniqueId(),
-                planetId,
-                members,
-                tag
-        );
+    private void postSetTagEvent(UUID planetId, UUID playerId, String tag, String server) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final var localEventBus = INSTANCE.getLocalEventBus();
+
+        final var event = new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, tag, server);
+
+        localEventBus.post(event);
+        remoteEventBus.post(event);
     }
 
-    private static void notifyMembersAboutTagSet(
-            @NotNull UUID senderId,
-            @NotNull UUID planetId,
-            @NotNull Set<@NotNull UUID> members,
-            @NotNull String tag
-    ) {
-        final Component message = ColorUtils.color(
-                MLPMessages.PLANET_TAG_SUCCESS_NOTIFY_MEMBERS.get(),
-                Placeholder.parsed("tag", tag),
-                Placeholder.parsed("player", PLAYER_MANAGER.getPlayerNameByIdSafe(senderId))
-        );
+    private void postStealTagEvent(UUID planetId, UUID playerId, UUID otherPlanetId, String server) {
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final String soundName = "planet-tag-success-notify-members";
-        notifyAllOnlineMembers(
-                members,
-                senderId,
-                message,
-                SOUNDS.get(soundName)
-        );
-        addDeferredMessageToOfflineMembers(
-                members,
-                message,
-                soundName,
-                -1,
-                "planet_tag_set",
-                Map.of(
-                        "tag", tag,
-                        "planetId", planetId.toString()
-                )
-        );
-    }
+        final var event = new RemotePlanetPlayerStealPlanetTagEvent(planetId, playerId, otherPlanetId, server);
 
-    private static void notifyMembersAboutTagSteal(
-            @NotNull UUID planetId,
-            @NotNull Set<@NotNull UUID> members,
-            @NotNull UUID otherPlanetId
-    ) {
-        final Component message = ColorUtils.color(
-                MLPMessages.PLANET_TAG_STOLEN_NOTIFY_MEMBERS.get(),
-                Placeholder.parsed("stoler", PLAYER_MANAGER.getPlayerNameByIdSafe(otherPlanetId))
-        );
-
-        final String soundName = "planet-tag-stolen-notify-members";
-        notifyAllOnlineMembers(
-                members,
-                null,
-                message,
-                SOUNDS.get(soundName)
-        );
-        addDeferredMessageToOfflineMembers(
-                members,
-                message,
-                soundName,
-                -1,
-                "planet_tag_steal",
-                Map.of(
-                        "planetId", planetId.toString(),
-                        "otherPlanetId", otherPlanetId.toString()
-                )
-        );
+        localEventBus.post(event);
+        remoteEventBus.postToServer(event, server);
     }
 }

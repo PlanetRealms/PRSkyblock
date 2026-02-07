@@ -14,6 +14,7 @@ import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMe
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.utils.PlaceholderUtils;
 import lombok.experimental.UtilityClass;
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -37,9 +38,10 @@ public class PlayerChatManager {
     /**
      * Send a message from a player to all servers.
      * This method also parses PlaceholderAPI placeholders + [item].
-     * @param player Player who is sending this message
+     *
+     * @param player         Player who is sending this message
      * @param allowedViewers Viewers who are allowed to see this message. If empty, all players can see this message.
-     * @param message Message to send
+     * @param message        Message to send
      */
     public static void sendMessage(@NotNull Player player,
                                    @NotNull Set<@NotNull UUID> allowedViewers,
@@ -72,13 +74,20 @@ public class PlayerChatManager {
 
         chatEvent.callEvent();
 
-        final Component messageComponent = getItemHover(itemStack, chatEvent.getMessage());
+        String processedMessage = chatEvent.getMessage();
+        if (processedMessage.isEmpty()) return;
+        processedMessage = PlaceholderAPI.setPlaceholders(player, processedMessage);
 
-        final Component format = ColorUtils.color(chatEvent.getFormat(),
+        final Component messageComponent = getItemHover(itemStack, processedMessage);
+
+        String chatFormat = chatEvent.getFormat();
+        chatFormat = PlaceholderAPI.setPlaceholders(player, chatFormat);
+
+        final Component format = ColorUtils.color(
+                chatFormat,
                 Placeholder.component("message", messageComponent),
                 Placeholder.parsed("player", player.getName()),
-                Placeholder.parsed("server", INSTANCE.getServerId()),
-                PlaceholderUtils.getPlaceholderAPITag(player)
+                Placeholder.parsed("server", INSTANCE.getServerId())
         );
 
         COOLDOWN_MANAGER.addActionCooldown(player, "chat-message", COOLDOWN);
@@ -95,6 +104,7 @@ public class PlayerChatManager {
     /**
      * Handles a remote message, using the event instance.
      * Checks for blocked players as well, and sends {@link MLPPlayerChatMessageSendEvent}.
+     *
      * @param event Event to use
      * @implNote Internal usage only!
      */
@@ -118,9 +128,10 @@ public class PlayerChatManager {
     /**
      * Send a private message from a local player to a possibly remote player.
      * This method also parses PlaceholderAPI placeholders + [item].
-     * @param player Player who sent the message
+     *
+     * @param player   Player who sent the message
      * @param targetId Player UUID of the target - must be online, either locally or remotely.
-     * @param message Message to send.
+     * @param message  Message to send.
      */
     public static void sendPrivateMessage(@NotNull Player player,
                                           @NotNull UUID targetId,
@@ -179,6 +190,7 @@ public class PlayerChatManager {
      * Also handles spying for players that have it enabled.
      * After handling the event, it sends an acknowledgement remote event that
      * serializes the format, but with the target player's placeholders.
+     *
      * @param event Event to use
      * @implNote Internal usage only!
      */
@@ -245,6 +257,7 @@ public class PlayerChatManager {
 
     /**
      * Handles an acknowledgement private message event.
+     *
      * @param event Event to use
      * @implNote Internal usage only!
      */
