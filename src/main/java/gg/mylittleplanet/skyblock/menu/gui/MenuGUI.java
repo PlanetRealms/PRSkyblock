@@ -17,9 +17,8 @@ import gg.mylittleplanet.skyblock.requirement.ActionRequirement;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.player.PlayerRequirementContext;
-import gg.mylittleplanet.toolkit.utils.PlaceholderUtils;
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -37,20 +36,17 @@ public class MenuGUI extends ChestGui {
 
     private final MLPPlayer player;
     private final MenuConfig config;
-    private final TagResolver placeholderTag;
 
     public MenuGUI(@NotNull MLPPlayer player, @NotNull MenuConfig config) {
         super(
                 config.pattern().length,
                 ComponentHolder.of(ColorUtils.color(
-                        config.title(),
-                        PlaceholderUtils.getPlaceholderAPITag(player.getOnlinePlayer())
+                        PlaceholderAPI.setPlaceholders(player.getOfflinePlayer(), config.title())
                 ))
         );
 
         this.player = player;
         this.config = config;
-        this.placeholderTag = PlaceholderUtils.getPlaceholderAPITag(player.getOnlinePlayer());
 
         final int rows = config.pattern().length;
 
@@ -63,14 +59,12 @@ public class MenuGUI extends ChestGui {
     private void initialize() {
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
-        final Player bukkitPlayer = this.player.getOnlinePlayer();
         this.config.buttonMappings().forEach((key, value) ->
                 this.patternPane.bindItem(
                         key,
                         new GuiItem(
-                                value.setTagResolvers(
-                                                this.placeholderTag
-                                        )
+                                value
+                                        .parsePapiNow(this.player.getOfflinePlayer())
                                         .build(),
                                 event -> event.setCancelled(true)
                         )
@@ -101,10 +95,10 @@ public class MenuGUI extends ChestGui {
                 item.globalRequirements().stream().map(r -> (Requirement) r).toList(),
                 context
         ));
-        resolvers.add(this.placeholderTag);
 
         return new GuiItem(
                 item.itemBuilder().clone()
+                        .parsePapiNow(this.player.getOfflinePlayer())
                         .setTagResolvers(
                                 resolvers.toArray(TagResolver[]::new)
                         )

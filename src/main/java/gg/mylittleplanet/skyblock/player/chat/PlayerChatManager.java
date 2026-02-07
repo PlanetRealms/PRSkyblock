@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerChatMessa
 import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageAcknowledgeEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageSendEvent;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
-import gg.mylittleplanet.toolkit.utils.PlaceholderUtils;
 import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
@@ -163,9 +162,12 @@ public class PlayerChatManager {
 
         final Component messageComponent = getItemHover(itemStack, message);
         final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
+
+        String targetFormatString = ChatConfig.MSG_TARGET_FORMAT.get();
+        targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
+
         final Component targetFormat = ColorUtils.color(
-                ChatConfig.MSG_TARGET_FORMAT.get(),
-                PlaceholderUtils.getPlaceholderAPITag(player),
+                targetFormatString,
                 Placeholder.component("message", messageComponent),
                 Placeholder.parsed("source_player", player.getName()),
                 Placeholder.parsed("source_server", INSTANCE.getServerId()),
@@ -235,9 +237,11 @@ public class PlayerChatManager {
         player.sendMessage(ColorUtils.color(event.getFormattedMessage()));
         mlpPlayer.setLastMessageSender(sourceId);
 
+        String targetFormatString = ChatConfig.MSG_TARGET_FORMAT.get();
+        targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
+
         final Component returnFormat = ColorUtils.color(
-                ChatConfig.MSG_SOURCE_FORMAT.get(),
-                PlaceholderUtils.getPlaceholderAPITag(player),
+                targetFormatString,
                 Placeholder.parsed("message", event.getRawMessage()),
                 Placeholder.parsed("player", sourcePlayer),
                 Placeholder.parsed("server", sourceServer),
