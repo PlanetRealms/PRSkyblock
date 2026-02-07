@@ -1,10 +1,6 @@
 ## You can use PlaceholderAPI here.
-## <papi:placeholder>
-##
-## For example, to use %player_name%, you would do:
-## <papi:player_name>
 ## Default placeholders: <message>, <player> and <server>.
-chat-format: "<papi:mlp_planet_tag_spaced><papi:luckperms_prefix><yellow><player>: <white><message>"
+chat-format: "%parsley_ifempty_{luckperms_prefix}__<dark_gray><b>[</b></dark_gray>{luckperms_prefix}<dark_gray><b>]</b></dark_gray>%<reset> %luckperms_meta_groupcolor%<player><reset>%parsley_ifempty_{mlp_planet_tag}__ <dark_gray><b>[</b></dark_gray>{mlp_planet_tag}<dark_gray><b>]</b></dark_gray>%<reset><white>: <message>"
 
 ## In milliseconds.
 chat-cooldown: 3000
@@ -17,8 +13,8 @@ msg-format:
   ## Default placeholders: <message>, <source_player>, <source_server>, <target> and <target_server>.
   spy: "<blue>[Social Spy] <gold><source_player> to <target_player>: <gray><message>"
 
-regex-filters: []
+regex-filters: ["fuck", "shit"]
 
 planet-chat:
-  format: "<green>[PC] <papi:luckperms_prefix><yellow><player>: <white><message>"
+  format: "<green>[PC] %luckperms_prefix%<yellow><player>: <white><message>"
   spy-prefix: "<blue>[Planet Spy] <message>"
