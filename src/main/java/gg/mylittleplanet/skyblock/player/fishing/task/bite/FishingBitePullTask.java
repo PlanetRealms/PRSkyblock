@@ -10,9 +10,11 @@ import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +45,7 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void onStart(@NotNull TaskContext context) {
-        INSTANCE.registerListener(this);
+        Bukkit.getPluginManager().registerEvents(this, INSTANCE);
         floatHookTask.setFrozen(true);
         floatHookTask.resetHookLocation();
     }
@@ -58,7 +60,7 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        INSTANCE.unregisterListener(this);
+        HandlerList.unregisterAll(this);
 
         if (this.reeledInTime) {
             fishHookInstance.getTaskScheduler().schedule(

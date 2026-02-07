@@ -14,9 +14,11 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -80,7 +82,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     @Override
     public void onStart(@NotNull TaskContext context) {
-        INSTANCE.registerListener(this);
+        Bukkit.getPluginManager().registerEvents(this, plugin);
 
         // Reset all state
         comboTracker.reset();
@@ -173,7 +175,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
     @Override
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
-        INSTANCE.unregisterListener(this);
+        HandlerList.unregisterAll(this);
 
         final Player player = fishHookInstance.getOwner().getOnlinePlayer();
 
