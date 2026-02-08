@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "gg.mylittleplanet"
-version = "1.0.0-SNAPSHOT"
+version = "0.1-SNAPSHOT"
 description = "Core plugin for MLP"
 val javaVersion = 21
 val apiVersion = "1.21"
