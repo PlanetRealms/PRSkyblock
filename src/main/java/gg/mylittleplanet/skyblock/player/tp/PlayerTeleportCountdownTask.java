@@ -38,12 +38,18 @@ public class PlayerTeleportCountdownTask extends CountdownTask implements Listen
     public void onMove(PlayerMoveEvent event) {
         final Player p = event.getPlayer();
         if (!this.players.contains(p)) return;
-        if (!event.hasChangedPosition()) return;
+
+        // Allow small movements (e.g., less than 0.1 blocks)
+        if (event.getFrom().getWorld().equals(event.getTo().getWorld())) {
+            double distance = event.getFrom().distance(event.getTo());
+            if (distance < 0.1) return;
+        }
 
         this.unregister();
         if (countdownContext != null)
             countdownContext.cancel();
     }
+
 
     public void unregister() {
         HandlerList.unregisterAll(this);
