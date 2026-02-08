@@ -189,7 +189,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
 
         // Body glow / smoke puff
         if (isLava()) {
-            world.spawnParticle(Particle.SMOKE, pos, 2, 0.03, 0.03, 0.03, 0.008);
+            world.spawnParticle(Particle.SMALL_FLAME, pos, 2, 0.03, 0.03, 0.03, 0.008);
             for (int i = 0; i < 2; i++) {
                 world.spawnParticle(Particle.DUST, pos, 1, 0.04, 0.03, 0.04, 0, dust(0.7f, 1.2f));
             }
@@ -236,7 +236,7 @@ public class FishJumpBiteTask extends FishingBiteTask {
 
             // Lava gets wispy smoke, water gets mist
             if (isLava() && fade > 0.3f && i % 2 == 0) {
-                world.spawnParticle(Particle.SMOKE, pos, 1, 0.02, 0.02, 0.02, 0.003);
+                world.spawnParticle(Particle.SMALL_FLAME, pos, 1, 0.02, 0.02, 0.02, 0.003);
             } else if (!isLava() && i % 2 == 0 && fade > 0.5f) {
                 world.spawnParticle(Particle.CLOUD, pos, 1, 0.02, 0.02, 0.02, 0.001);
             }

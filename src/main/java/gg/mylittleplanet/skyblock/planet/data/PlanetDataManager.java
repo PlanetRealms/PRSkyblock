@@ -195,4 +195,18 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
 
         return this.planetIdToTag.get(planetId);
     }
+
+    public void setCachedPlanetTag(@NotNull UUID planetId, @Nullable String tag) {
+        if (tag != null)
+            this.planetIdToTag.put(planetId, tag);
+        else
+            this.planetIdToTag.remove(planetId);
+    }
+
+    public void setPlanetTag(@NotNull PlanetData planetData, @Nullable String tag) {
+        final var planetId = planetData.getPlanetId();
+        this.setCachedPlanetTag(planetId, tag);
+
+        planetData.setPlanetTag(tag);
+    }
 }

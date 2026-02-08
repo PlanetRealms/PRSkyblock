@@ -164,12 +164,6 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                     yield "";
                 yield planetTag;
             }
-            case "planet_tag_spaced" -> {
-                final var planetTag = planetDataManager.getPlanetTagByPlanetId(planetId);
-                if (planetTag == null || planetTag.isEmpty())
-                    yield "";
-                yield planetTag + " ";
-            }
             default -> null;
         };
     }
