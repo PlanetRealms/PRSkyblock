@@ -1,83 +1,30 @@
 package gg.mylittleplanet.skyblock.planet.invite;
 
-import gg.mylittleplanet.commons.mongo.MongoDataMapListManager;
+import gg.mylittleplanet.commons.mongo.MongoDataManager;
 import gg.mylittleplanet.morphia.Datastore;
-import gg.mylittleplanet.morphia.query.MorphiaCursor;
+import gg.mylittleplanet.morphia.DeleteOptions;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
-import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
  * MongoDB-backed manager for PlanetInvites entities using Morphia.
  * Stores invites in a map where the key is the planet ID and the value is a list of PlanetInvite objects.
  */
-public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetInvite> {
-    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+// FIXME reset invites sent when player changes his member planet id
+public class PlanetInvitesManager extends MongoDataManager<PlanetInvite> {
 
     public PlanetInvitesManager(@NotNull Datastore datastore) {
         super(
-                new ConcurrentHashMap<>(),
                 datastore,
-                PlanetInvite.class,
-                "planetId",
-                uuid -> uuid // UUID is already the Morphia @Id
+                PlanetInvite.class
         );
-
-        this.runExpireTask();
-    }
-
-    /**
-     * Schedules a task to periodically check for expired invites and remove them from the database.
-     */
-    private void runExpireTask() {
-        INSTANCE.getTaskScheduler().schedule(Tasks.timerAsync(INSTANCE, 0L, 20L, ctx -> {
-            final Map<UUID, List<PlanetInvite>> expiredInvites = new HashMap<>();
-
-            // Iterate through all cached invites and check for expiration
-            this.getMap().forEach((key, value) -> value.stream()
-                    .filter(PlanetInvite::isExpired)
-                    .forEach(planetInvite -> expiredInvites.computeIfAbsent(
-                                    planetInvite.getPlanetId(),
-                                    k -> new ArrayList<>()
-                            ).add(planetInvite)
-                    ));
-
-            // Remove expired invites from the database
-            if (!expiredInvites.isEmpty()) {
-                expiredInvites.forEach((key, value) -> {
-                            value.forEach(planetInvite -> this.removeValue(key, planetInvite));
-                            /*
-                            when the invite expires, we need to notify other servers so they update their
-                            remote planet data with new invited members list
-                            */
-                    if (planetDataManager.has(key)) {
-                                final var planetData = planetDataManager.get(key);
-                                DEBUG_LOGGER.debug(
-                                        DebugSourceImpl.PLANET_INVITE,
-                                        "Removing expired invites for planet " + key + ": " + value.size() + " invites and posting remote change."
-                                );
-                                planetData.postRemoteChange();
-                            }
-                        }
-                );
-            }
-
-            this.saveAction();
-        }));
-    }
-
-    @Override
-    protected @NotNull UUID extractKeyFromValue(@NotNull PlanetInvite value) {
-        return value.getPlanetId();
     }
 
     @Override
@@ -85,135 +32,92 @@ public class PlanetInvitesManager extends MongoDataMapListManager<UUID, PlanetIn
         // all saves are done manually
     }
 
-    /**
-     * Common method to load invites filtered by a specific field and value.
-     *
-     * @param fieldName  The name of the field to filter by
-     * @param fieldValue The value to filter for
-     * @return a new List of PlanetInvite objects matching the filter
-     */
-    private @NotNull List<@NotNull PlanetInvite> loadInvitesByField(@NotNull String fieldName, @NotNull UUID fieldValue) {
-        final List<PlanetInvite> invites = new ArrayList<>();
+    public boolean hasInvited(@NotNull UUID senderId, @NotNull UUID recipientId) {
+        return this.getInvitesForSender(senderId).stream()
+                .anyMatch(invite -> invite.getRecipientId().equals(recipientId));
+    }
 
-        try (MorphiaCursor<PlanetInvite> cursor = datastore.find(entityClass)
-                .filter(Filters.eq(fieldName, fieldValue))
-                .iterator()) {
+    @Unmodifiable
+    public @NotNull List<@NotNull PlanetInvite> getInvitesForPlanet(@NotNull UUID planetId) {
+        // FIXME change to work only with cache and not load from database every time
+        // FIXME also filter out expired invites
+        return this.loadInvitesForPlanet(planetId);
+    }
 
-            // Collect all invites from the cursor
-            while (cursor.hasNext()) {
-                final PlanetInvite invite = cursor.next();
-                invites.add(invite);
+    @Unmodifiable
+    public @NotNull List<@NotNull PlanetInvite> getInvitesForRecipient(@NotNull UUID recipientId) {
+        // FIXME change to work only with cache and not load from database every time
+        // FIXME also filter out expired invites
+        return this.loadInvitesForRecipient(recipientId);
+    }
 
-                // Update our cache
-                final UUID planetId = invite.getPlanetId();
-                List<PlanetInvite> planetInvites = this.getFromCache(planetId);
+    @Unmodifiable
+    public @NotNull List<@NotNull PlanetInvite> getInvitesForSender(@NotNull UUID senderId) {
+        // FIXME change to work only with cache and not load from database every time
+        // FIXME also filter out expired invites
+        return this.loadInvitesForSender(senderId);
+    }
 
-                if (planetInvites == null) {
-                    planetInvites = new ArrayList<>();
-                    planetInvites.add(invite);
-                    this.add(planetId, planetInvites);
-                } else if (!planetInvites.contains(invite)) {
-                    planetInvites.add(invite);
-                    this.addToCache(planetId, planetInvites);
-                }
-            }
+    @Unmodifiable
+    public @NotNull List<@NotNull PlanetInvite> loadInvitesForPlanet(@NotNull UUID planetId) {
+        return this.loadInvitesFor(planetId, "planetId");
+    }
 
-            return invites;
-        } catch (Exception e) {
-            DEBUG_LOGGER.error(
-                    DebugSourceImpl.PLANET_DATA,
-                    "Failed to load invites by " + fieldName + " " + fieldValue + ": " + e.getMessage()
+    @Unmodifiable
+    public @NotNull List<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID recipientId) {
+        return this.loadInvitesFor(recipientId, "recipientId");
+    }
+
+    @Unmodifiable
+    public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
+        return this.loadInvitesFor(senderId, "senderId");
+    }
+
+    @Unmodifiable
+    private @NotNull List<@NotNull PlanetInvite> loadInvitesFor(@NotNull UUID fieldId, @NotNull String fieldName) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.PLANET_INVITE,
+                    "WARNING: loadInvitesFor() method should not be called on the main thread! This can cause server lag. Field: " + fieldName + ", ID: " + fieldId
             );
-            return new ArrayList<>();
+
+        final var query = datastore.find(PlanetInvite.class)
+                .filter(Filters.eq(fieldName, fieldId));
+        try (var cursor = query.iterator()) {
+            final var invites = cursor.toList();
+            this.addAll(invites);
+            return List.copyOf(invites);
         }
     }
 
-    /**
-     * Loads all planet invites where the specified player is the recipient.
-     *
-     * @param playerId The UUID of the player to load invites for
-     * @return List of PlanetInvite objects for the specified player
-     */
-    // FIXME should be called ASYNC!!
-    public @NotNull List<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID playerId) {
-        this.unLoadInvitesForRecipient(playerId);
-        return this.loadInvitesByField("recipientId", playerId);
-    }
+    public int removeInvitesInvolving(@NotNull UUID playerId) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.PLANET_INVITE,
+                    "WARNING: removeInvitesInvolving() method should not be called on the main thread! This can cause server lag. Player ID: " + playerId
+            );
 
-    /**
-     * Unloads all planet invites for a specific recipient by removing them from the cache.
-     * Invites for planets which are still loaded will not be uncached because the planet might still use them
-     * When the planet is shutdown it will uncache all its invites with it.
-     *
-     * @param playerId The UUID of the recipient whose invites should be unloaded
-     */
-    public void unLoadInvitesForRecipient(@NotNull UUID playerId) {
-        final PlanetManager planetManager = INSTANCE.getPlanetManager();
-        this.getMap().entrySet().stream()
-                // don't uncache invites for planets that are still loaded
-                .filter(entry -> !planetManager.has(entry.getKey()))
-                .filter(entry -> entry.getValue().removeIf(invite -> invite.getRecipientId().equals(playerId)))
-                .forEach(entry -> {
-                    if (entry.getValue().isEmpty())
-                        this.removeFromCache(entry.getKey());
-                });
-    }
+        final var query = datastore.find(PlanetInvite.class)
+                .filter(Filters.or(
+                        Filters.eq("senderId", playerId),
+                        Filters.eq("recipientId", playerId),
+                        Filters.eq("planetId", playerId) // His own planet invites should also be removed
+                ));
+        try (var cursor = query.iterator()) {
+            final var invitesToRemove = cursor.toList();
 
-    /**
-     * Loads all planet invites where the specified player is the sender.
-     *
-     * @param senderId The UUID of the player who sent the invites
-     * @return List of PlanetInvite objects sent by the specified player
-     */
-    // FIXME should be called ASYNC!!
-    // FIXME is never called. Should it be??? seems to work fine without this lol
-    public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
-        this.unLoadInvitesForSender(senderId);
-        return this.loadInvitesByField("senderId", senderId);
-    }
+            if (invitesToRemove.isEmpty())
+                return 0;
 
-    /**
-     * Unloads all planet invites for a specific sender by removing them from the cache.
-     * Invites for planets which are still loaded will not be uncached because the planet might still use them
-     * When the planet is shutdown it will uncache all it's invites with it.
-     *
-     * @param senderId The UUID of the sender whose invites should be unloaded
-     */
-    public void unLoadInvitesForSender(@NotNull UUID senderId) {
-        final PlanetManager planetManager = INSTANCE.getPlanetManager();
-        this.getMap().entrySet().stream()
-                // don't uncache invites for planets that are still loaded
-                .filter(entry -> !planetManager.has(entry.getKey()))
-                .filter(entry -> entry.getValue().removeIf(invite -> invite.getSenderId().equals(senderId)))
-                .forEach(entry -> {
-                    if (entry.getValue().isEmpty())
-                        this.removeFromCache(entry.getKey());
-                });
-    }
+            // Remove from MongoDB
+            datastore.delete(invitesToRemove, new DeleteOptions().multi(true));
 
-    /**
-     * Retrieves all invites for a specific recipient from the cached map.
-     *
-     * @param playerId The UUID of the recipient
-     * @return List of PlanetInvite objects for the specified recipient
-     */
-    public @NotNull List<@NotNull PlanetInvite> getInvitesForRecipient(@NotNull UUID playerId) {
-        return this.getMap().entrySet().stream()
-                .flatMap(entry -> entry.getValue().stream()
-                        .filter(invite -> invite.getRecipientId().equals(playerId)))
-                .toList();
-    }
+            // Remove from cache
+            invitesToRemove.forEach(this::remove);
 
-    /**
-     * Retrieves all invites sent by a specific sender from the cached map.
-     *
-     * @param senderId The UUID of the sender
-     * @return List of PlanetInvite objects sent by the specified sender
-     */
-    public @NotNull List<@NotNull PlanetInvite> getInvitesForSender(@NotNull UUID senderId) {
-        return this.getMap().entrySet().stream()
-                .flatMap(entry -> entry.getValue().stream()
-                        .filter(invite -> invite.getSenderId().equals(senderId)))
-                .toList();
+            this.saveAction();
+
+            return invitesToRemove.size();
+        }
     }
 }

@@ -39,19 +39,9 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
                         Placeholder.parsed("player", planetOwnerName)
                 ));
 
-            // Check if the player has an invite from this planet owner
-            final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetOwnerId);
-
-            if (planetInvites == null) {
-                INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_RECEIVED_INVITE_NOT_FOUND.get(),
-                        Placeholder.parsed("player", planetOwnerName)
-                ));
-            }
-
-            return planetInvites.stream()
-                    .filter(planetInvite -> planetInvite.getRecipientId().equals(player.getUniqueId()))
+            final var receivedInvites = INSTANCE.getPlanetInvitesManager().getInvitesForRecipient(player.getUniqueId());
+            return receivedInvites.stream()
+                    .filter(invite -> invite.getSenderId().equals(planetOwnerId))
                     .findAny()
                     .orElseThrow(() -> {
                         INSTANCE.getSounds().get("planet-received-invite-not-found").play(player);
@@ -77,7 +67,7 @@ public class PlanetReceivedInviteArgument extends CustomArgument<PlanetInvite, S
                     .exceptionally(ex -> {
                         ErrorLog.unexpectedError(
                                 DebugSourceImpl.COMMAND_ARGUMENTS,
-                                "Failed to replace suggestions for a command",
+                                "Failed to replace suggestions for planet received invite argument",
                                 ex
                         );
                         return List.of();

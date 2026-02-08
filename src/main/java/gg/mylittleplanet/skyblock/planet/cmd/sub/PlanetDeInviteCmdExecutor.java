@@ -68,7 +68,8 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                     planetInstance -> handleDeInvite(planetInstance.getPlanetData(), invite),
                     (server, remotePlanetData) -> {
                         // player is not invited to the planet
-                        if (!remotePlanetData.getInvitedMembers().contains(targetPlayerId)) {
+                        if (!PLANET_INVITES_MANAGER.hasInvited(playerId, targetPlayerId)) {
+                            System.out.println("INVITE NOT SENT 3 - target player is not invited to the planet according to remote data for planetId: " + planetId + " and targetPlayerId: " + targetPlayerId);
                             sender.sendMessage(ColorUtils.color(
                                     MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
                                     Placeholder.parsed("player", targetName)
@@ -94,6 +95,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     }
 
     public static boolean handleDeInvite(PlanetData planetData, PlanetInvite invite) {
+        System.out.println("HANDLE DEINVITE SENT FFOR INVITE = " + invite);
         final UUID inviteSenderId = invite.getSenderId();
         final UUID planetId = invite.getPlanetId();
         final UUID inviteRecipientId = invite.getRecipientId();
@@ -101,7 +103,8 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final String inviteRecipientName = PLAYER_MANAGER.getPlayerNameByIdSafe(inviteRecipientId);
 
         // If the invite is not found, we cannot remove it
-        if (!PLANET_INVITES_MANAGER.removeValue(planetId, invite)) {
+        if (!PLANET_INVITES_MANAGER.remove(invite)) {
+            System.out.println("INVITE NOT SENT 4 - failed to remove invite for planetId: " + planetId + ", senderId: " + inviteSenderId + " and recipientId: " + inviteRecipientId);
             PLAYER_MANAGER.sendMessageToProxyPlayers(
                     Set.of(inviteSenderId),
                     ColorUtils.color(
@@ -137,23 +140,18 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
 
         final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
-        if (targetPlayerServer == null || targetPlayerServer.equals(SERVER_ID))
-            localEventBus.post(new RemotePlanetPlayerInviteRemoveEvent(
+        if (targetPlayerServer != null) {
+            final var event = new RemotePlanetPlayerInviteRemoveEvent(
                     planetId,
                     inviteSenderId,
                     invite,
                     RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-            ));
-        else
-            remoteEventBus.postToServer(
-                    new RemotePlanetPlayerInviteRemoveEvent(
-                            planetId,
-                            inviteSenderId,
-                            invite,
-                            RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-                    ),
-                    targetPlayerServer
             );
+            if (targetPlayerServer.equals(SERVER_ID))
+                localEventBus.post(event);
+            else
+                remoteEventBus.postToServer(event, targetPlayerServer);
+        }
 
         // the planet data has technically not changed but the remote planet data holds the invites so we need to update it
         remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));

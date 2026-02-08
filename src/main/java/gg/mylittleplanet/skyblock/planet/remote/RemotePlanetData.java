@@ -1,13 +1,10 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.protocol.planet.ProtocolPlanetData;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
-import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettings;
@@ -35,7 +32,6 @@ public final class RemotePlanetData {
     private final @NotNull String templateName;
     private final @NotNull UUID planetId;
     private final @NotNull Map<@NotNull UUID, @NotNull RemotePlanetMember> members;
-    private final @NotNull Set<@NotNull UUID> invitedMembers;
     private final long bankBalance;
     private final @NotNull PlanetUpgrades upgrades;
     private final @NotNull PlanetPoints points;
@@ -64,7 +60,6 @@ public final class RemotePlanetData {
     }
 
     public static @NotNull RemotePlanetData of(@NotNull PlanetData planetData) {
-        final PlanetInvitesManager invitesManager = MLPSkyblock.INSTANCE.getPlanetInvitesManager();
         final UUID planetId = planetData.getPlanetId();
 
         return new RemotePlanetData(
@@ -75,9 +70,6 @@ public final class RemotePlanetData {
                                 Map.Entry::getKey,
                                 entry -> RemotePlanetMember.of(entry.getValue())
                         )),
-                invitesManager.getOrDefault(planetId, ArrayList::new).stream()
-                        .map(PlanetInvite::getRecipientId)
-                        .collect(Collectors.toUnmodifiableSet()),
                 planetData.getBankBalance(),
                 planetData.getUpgrades(),
                 planetData.getPoints(),

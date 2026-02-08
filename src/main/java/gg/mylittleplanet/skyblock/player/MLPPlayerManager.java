@@ -228,12 +228,8 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         final UUID targetId = mlpPlayer.getPlayerId();
 
         this.remove(targetId);
-        planetInvitesManager.getInvitesForSender(targetId).forEach(invite ->
-                planetInvitesManager.removeValue(invite.getPlanetId(), invite)
-        );
-        planetInvitesManager.getInvitesForRecipient(targetId).forEach(invite ->
-                planetInvitesManager.removeValue(invite.getPlanetId(), invite)
-        );
+        planetInvitesManager.removeInvitesInvolving(targetId);
+
         this.saveAction();
         planetInvitesManager.saveAction();
     }
