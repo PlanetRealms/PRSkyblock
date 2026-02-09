@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @AllArgsConstructor
 @Data
-@Entity(value = "ad_entries", useDiscriminator = false)
+@Entity(value = "planets.ad_entries", useDiscriminator = false)
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 public final class PlanetAdvertisementEntry {
     @Id

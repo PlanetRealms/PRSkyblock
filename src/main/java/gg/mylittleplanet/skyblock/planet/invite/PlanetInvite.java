@@ -24,7 +24,7 @@ public final class PlanetInvite {
     private ObjectId objectId;
 
     // TTL index with variable expiration - MongoDB deletes when current time >= expiresAt
-    @Indexed(options = @IndexOptions(expireAfterSeconds = 1))
+    @Indexed(options = @IndexOptions(expireAfterSeconds = 0))
     private Date expiresAt;
 
     @Indexed

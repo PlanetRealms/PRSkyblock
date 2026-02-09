@@ -344,8 +344,13 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                 MongoDB.PASSWORD.get(),
                 MongoDB.AUTH.get(),
                 MongoDB.DATABASE.get(),
+                List.of(this.getClass().getPackageName()),
                 codecRegistry
         );
+
+        System.out.println("MAPPED = " + mongoDatastore.getMapper().getMappedEntities());
+        System.out.println("JAVAPLUGIN CLASS LOADER = " + this.getClassLoader());
+        System.out.println("THREAD CLASS LOADER = " + Thread.currentThread().getContextClassLoader());
     }
 
     private void initializeManagers() {

@@ -12,7 +12,7 @@ public class TestCommand extends CommandAPICommand {
     public TestCommand() {
         super("test");
 
-        this.executesPlayer((sender, args) -> {
+        this.executes((sender, args) -> {
             INSTANCE.getPlanetInvitesManager().clear();
 
            
