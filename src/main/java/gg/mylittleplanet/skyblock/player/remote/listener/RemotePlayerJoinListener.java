@@ -1,10 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote.listener;
 
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
-import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
@@ -34,8 +30,8 @@ public class RemotePlayerJoinListener implements SkyblockRemoteEventSubscriber<R
         // and he was offline but from now on we can use the remote player data
         this.playerManager.removeFromCache(playerId);
 
-        if (event.isInitialJoin())
-            notifyPlanetMembers(playerId, playerName, playerData.getMemberPlanet());
+        //if (event.isInitialJoin())
+            //notifyPlanetMembers(playerId, playerName, playerData.getMemberPlanet());
     }
 
     // FIXME can be done on the one server and just send proxy-wide msg and sounds. No other remote event needed at all, just handle locally and send msg and sound to proxy

@@ -1,9 +1,9 @@
 package gg.mylittleplanet.skyblock.player.listener.downstream;
 
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.protocol.event.ProtocolRequestEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerUnloadRequestEvent;
 import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerUnloadedEvent;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -20,12 +20,12 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(DownstreamPlayerUnloadRequestEvent.class)
-public class DownstreamPlayerUnloadRequestListener implements ProtocolRequestEventSubscriber<DownstreamPlayerUnloadRequestEvent> {
+public class DownstreamPlayerUnloadRequestListener implements ProtocolRequestEventSubscriber<DownstreamPlayerUnloadRequestEvent, UpstreamPlayerUnloadedEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public @NotNull CompletableFuture<Void> onEventInternal(@NotNull DownstreamPlayerUnloadRequestEvent event) {
+    public @NotNull CompletableFuture<UpstreamPlayerUnloadedEvent> onEventInternal(@NotNull DownstreamPlayerUnloadRequestEvent event) {
         final UUID playerId = event.getPlayerId();
 
         final MLPPlayer mlpPlayer = this.playerManager.unlockPlayer(event.getPlayerId());
@@ -38,9 +38,8 @@ public class DownstreamPlayerUnloadRequestListener implements ProtocolRequestEve
         if (instance != null)
             lastPlanet = instance.getPlanetId();
 
-        event.setResponse(new UpstreamPlayerUnloadedEvent(playerId, lastPlanet));
         new MLPPlayerQuitEvent(mlpPlayer, event.isSwitchingServers()).callEvent();
 
-        return CompletableFuture.completedFuture(null);
+        return CompletableFuture.completedFuture(new UpstreamPlayerUnloadedEvent(playerId, lastPlanet));
     }
 }

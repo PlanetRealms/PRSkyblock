@@ -15,7 +15,8 @@ public class ForwardPlanetManager {
     public @NotNull CompletableFuture<@NotNull RemotePlanetData> forwardPlanetCreate(@NotNull UUID playerId, @NotNull String server, @NotNull String template) {
         final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
 
-        return INSTANCE.getRpcManager().call(
+        return INSTANCE.getRemoteEventBus()
+                .request(
                         event,
                         server,
                         RemotePlanetLoadEvent.class

@@ -101,6 +101,7 @@ import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
@@ -157,9 +158,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private EventBus<RabbitEvent> localEventBus;
     private RemoteEventBus remoteEventBus;
     private ProtocolEventBus proxyEventBus;
-    private RabbitListener<RabbitEvent> rabbitListener;
     private PluginMessageBroker pluginMessageBroker;
-    private RabbitRPCManager<RabbitEvent> rpcManager;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
     private PlanetConfigManager planetConfigManager;
@@ -429,46 +428,50 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
 
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
-                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
+                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E, ?> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
                     ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
-            this.remoteEventBus = new RemoteEventBus(
-                    this,
-                    taskScheduler,
-                    DEBUG_LOGGER,
-                    RabbitMQ.EVENTS_EXCHANGE.get(),
-                    gson,
-                    rabbitManager.getChannel(),
-                    serverId
-            );
-            this.proxyEventBus = new ProtocolEventBus(
-                    RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
-                    gson,
-                    rabbitManager.getChannel(),
-                    serverId
-            );
-
-            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
-            this.rpcManager = new RabbitRPCManager<>(rabbitManager, RabbitMQ.RPC_EXCHANGE.get(), gson, localEventBus, serverId);
-
             try {
-                this.rpcManager.startListening();
+                this.remoteEventBus = new RemoteEventBus(
+                        this,
+                        taskScheduler,
+                        DEBUG_LOGGER,
+                        RabbitMQ.EVENTS_EXCHANGE.get(),
+                        gson,
+                        rabbitManager.createChannel(),
+                        localEventRegistry,
+                        exceptionHandler,
+                        serverId
+                );
+                this.proxyEventBus = new ProtocolEventBus(
+                        RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
+                        gson,
+                        rabbitManager.createChannel(),
+                        serverId,
+                        localEventRegistry,
+                        exceptionHandler
+                );
 
                 final String groupName = serverType.name().toLowerCase(); // e.g., "lobby", "proxy", "planets"
 
+                final String skyblockQueue = serverId + ".skyblock.events";
                 this.registerQueue(
-                        serverId + ".skyblock.events",
+                        skyblockQueue,
                         RabbitMQ.EVENTS_EXCHANGE.get(),
                         RabbitEventBus.BROADCAST_KEY, serverId, groupName
                 );
+                this.remoteEventBus.startListening(skyblockQueue);
+
+                final String proxyQueue = serverId + ".proxy.events";
                 this.registerQueue(
-                        serverId + ".proxy.events",
+                        proxyQueue,
                         RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
                         RabbitEventBus.BROADCAST_KEY, serverId, groupName
                 );
+                this.proxyEventBus.startListening(proxyQueue);
 
                 future.complete(null);
             } catch (IOException e) {
@@ -482,7 +485,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
 
     private void registerQueue(String queueName, String exchange, String... routingKeys) throws IOException {
         this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange, routingKeys);
-        this.rabbitListener.startListening(queueName);
     }
 
     public void registerCommand(@NotNull ExecutableCommand<?, ?> command) {
@@ -564,7 +566,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     }
 
     @Override
-    public <E extends ProtocolEvent> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E> subscriber) {
+    public <E extends ProtocolEvent, R extends ProtocolEvent> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E, R> subscriber) {
         this.localEventRegistry.subscribe(eventType, subscriber);
     }
 }

@@ -8,7 +8,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
-public interface PlanetEventSubscriber<E> extends EventSubscriber<E> {
+public interface PlanetEventSubscriber<E> extends EventSubscriber<E, Void> {
 
     @Override
     default @NotNull CompletableFuture<Void> onEvent(@NotNull E e) {

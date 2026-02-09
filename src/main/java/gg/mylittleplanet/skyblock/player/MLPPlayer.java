@@ -132,8 +132,6 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
     @Setter
     private boolean teamChatEnabled;
-    @Setter
-    private @Transient @Nullable RemoteTeleportData<?> remoteTeleportData;
     /**
      * True ONLY if the player just logged into the network.
      * Reset to false upon any cross-server switch.

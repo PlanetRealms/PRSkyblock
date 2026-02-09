@@ -12,14 +12,11 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlayerTeleportHandleEvent extends RemotePlayerEvent {
-    private final @NotNull String targetServer;
     private final @NotNull RemoteTeleportData<?> teleportData;
 
     public RemotePlayerTeleportHandleEvent(@NotNull UUID playerId,
-                                           @NotNull String targetServer,
                                            @NotNull RemoteTeleportData<?> teleportData) {
         super(playerId);
-        this.targetServer = targetServer;
         this.teleportData = teleportData;
     }
 }

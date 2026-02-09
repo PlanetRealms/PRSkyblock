@@ -7,6 +7,7 @@ import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.server.ServerTypeManager;
 import org.jetbrains.annotations.NotNull;
 
+// FIXME use RPCs when they get merged
 @MLPRemoteListener(DownstreamPlayerRedirectResponseEvent.class)
 public class DownstreamPlayerRedirectResponseListener implements ProtocolEventSubscriber<DownstreamPlayerRedirectResponseEvent> {
     private final ServerTypeManager serverTypeManager = MLPSkyblock.INSTANCE.getServerTypeManager();

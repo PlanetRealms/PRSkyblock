@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
-import gg.mylittleplanet.skyblock.annotation.MLPRemoteListener;
+import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -16,26 +16,26 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(ForwardPlanetCreateEvent.class)
-public class ForwardPlanetCreateListener implements RemoteRequestEventSubscriber<ForwardPlanetCreateEvent> {
+public class ForwardPlanetCreateListener implements RemoteRequestEventSubscriber<ForwardPlanetCreateEvent, RemotePlanetLoadEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public @NotNull CompletableFuture<Void> onEventInternal(@NotNull ForwardPlanetCreateEvent event) {
+    public @NotNull CompletableFuture<RemotePlanetLoadEvent> onEventInternal(@NotNull ForwardPlanetCreateEvent event) {
         // will create the world and the planet instance
         final PlanetData newPlanetData = new PlanetData(event.getPlayerId(), event.getTemplate());
         return this.planetManager.createNewPlanetInstanceAsync(newPlanetData)
-                .thenAccept(planet -> {
+                .thenCompose(planet -> {
                     // something unexpected happened probably when creating the world
                     if (planet == null) {
                         ErrorLog.unexpectedError(
                                 DebugSourceImpl.PLANET_COMMANDS,
                                 "Error while creating new planet instance"
                         );
-                        return;
+                        return CompletableFuture.completedFuture(null);
                     }
                     planet.addOnlineMember(event.getPlayerId());
 
-                    event.setResponse(new RemotePlanetLoadEvent(RemotePlanetData.of(planet)));
+                    return CompletableFuture.completedFuture(new RemotePlanetLoadEvent(RemotePlanetData.of(planet)));
                 }).exceptionally(throwable -> {
                     ErrorLog.unexpectedError(
                             DebugSourceImpl.PLANET_COMMANDS,
