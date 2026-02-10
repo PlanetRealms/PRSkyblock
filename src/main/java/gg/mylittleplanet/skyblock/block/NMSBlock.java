@@ -153,6 +153,7 @@ public class NMSBlock {
         }
     }
 
+    // FIXME maybe can now use Bukkit isPreferredTool instead of this method??? IDK if it works the same way as the NMS method
     public static boolean isCorrectTool(@NotNull Block block, @NotNull org.bukkit.inventory.ItemStack tool) {
         final ItemStack itemStack = CraftItemStack.asNMSCopy(tool);
         final net.minecraft.world.level.block.Block nmsBlock = CraftMagicNumbers.getBlock(block.getType());
