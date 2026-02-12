@@ -10,6 +10,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
+// FIXME attempt to merge into protocol? (Wega)
 public interface SkyblockRPCRequestSubscriber<E extends RPCEvent<?>> extends RPCEventSubscriber<E> {
 
     @Override
@@ -21,5 +22,5 @@ public interface SkyblockRPCRequestSubscriber<E extends RPCEvent<?>> extends RPC
         return this.onEventInternal(e);
     }
 
-    CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull E event);
+    @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull E event);
 }

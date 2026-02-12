@@ -338,6 +338,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                 MongoDB.PASSWORD.get(),
                 MongoDB.AUTH.get(),
                 MongoDB.DATABASE.get(),
+                List.of(this.getClass().getPackageName()),
+                this.getClassLoader(),
                 codecRegistry
         );
     }
@@ -539,7 +541,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private void saveData() {
         this.planetWorldManager.saveAllWorldsSync();
         this.planetDataManager.saveAction();
-        this.playerManager.serverShutdown();
         this.playerManager.saveAction();
         this.boosterManager.saveAction();
         this.leaderboardHologramManager.saveAction();

@@ -1,13 +1,11 @@
 package gg.mylittleplanet.skyblock.player.listener.downstream;
 
 import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
-import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.protocol.event.ProtocolRPCEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerLoadRequestEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.exception.PlayerLockedException;
-import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -22,15 +20,9 @@ public class DownstreamPlayerLoadRequestListener implements ProtocolRPCEventSubs
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlayerLoadRequestEvent event) {
         final UUID playerId = event.getPlayerId();
-        try {
-            this.playerManager.loadFromDatabase(playerId, event.isInitialJoin());
-        } catch (PlayerLockedException e) {
-            ErrorLog.unexpectedError(
-                    DebugSourceImpl.PLAYER_CONNECTION,
-                    "Player is already locked: " + playerId
-            );
-            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
-        }
+        final MLPPlayer mlpPlayer = this.playerManager.loadFromDatabase(playerId, event.isInitialJoin());
+        if (mlpPlayer != null)
+            mlpPlayer.setInitialJoin(event.isInitialJoin());
 
         return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
     }

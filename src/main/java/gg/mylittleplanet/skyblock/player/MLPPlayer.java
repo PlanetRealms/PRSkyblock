@@ -71,10 +71,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 @Getter
 public class MLPPlayer {
-    // the server currently locking this player for editing, null if not locked
-    @Getter
-    @Setter
-    private @Nullable String lockedBy;
     @Id
     private UUID playerId;
     // player name is always set again on each player join
@@ -132,20 +128,21 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
     @Setter
     private boolean teamChatEnabled;
+    private @Transient @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
+    @Setter
+    private @Transient @Nullable UUID lastMessageSender;
+    // Used for getting these values outside of the load request.
     /**
      * True ONLY if the player just logged into the network.
      * Reset to false upon any cross-server switch.
      */
-    @Setter(value = AccessLevel.PROTECTED) // don't allow setting outside package
+    @Setter
     private transient boolean initialJoin = false;
 
     /**
      * True ONLY if this is the first time the player has EVER joined.
      */
     private transient boolean firstJoin = false;
-    private @Transient @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
-    @Setter
-    private @Transient @Nullable UUID lastMessageSender;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;

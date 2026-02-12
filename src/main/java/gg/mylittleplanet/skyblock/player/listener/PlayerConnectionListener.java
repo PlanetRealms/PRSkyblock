@@ -3,9 +3,7 @@ package gg.mylittleplanet.skyblock.player.listener;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
-import gg.mylittleplanet.protocol.event.player.UpstreamPlayerBroadcastEvent;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
-import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
@@ -15,16 +13,15 @@ import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.net.URL;
@@ -40,21 +37,7 @@ public class PlayerConnectionListener implements Listener {
     private final ProtocolServerType serverType = INSTANCE.getServerType();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    @EventHandler
-    public void onAsyncLogin(AsyncPlayerPreLoginEvent event) {
-        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(event.getUniqueId());
-        if (mlpPlayer == null) {
-            event.disallow(
-                    AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
-                    ColorUtils.color(
-                            MLPMessages.UNEXPECTED_ERROR.get()
-                    )
-            );
-            // If we're here, something went drastically wrong.
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onPlayerJoin(PlayerJoinEvent event) {
         event.joinMessage(null);
 
@@ -81,20 +64,13 @@ public class PlayerConnectionListener implements Listener {
             PlayerConfig.getConnectionConfigData(player)
                     .ifPresent(data -> {
                         final String message = data.joinMessage();
-                        this.broadcastConnectionMessage(player, message);
+                        this.playerManager.broadcastProxyMessage(
+                                ColorUtils.color(
+                                        message,
+                                        Placeholder.parsed("player", playerName)
+                                )
+                        );
                     });
-    }
-
-
-    // TODO decide whether this belongs on proxy or skyblock
-    private void broadcastConnectionMessage(@NotNull Player player, @NotNull String message) {
-        if (message.isEmpty()) return;
-
-        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerBroadcastEvent(
-                message.replace(
-                        "<player>", player.getName()
-                )
-        ));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -7,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 /**
@@ -25,7 +27,12 @@ public class ForwardPlanetManager {
                 )
                 .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
                 .exceptionally(ex -> {
-                    ex.printStackTrace();
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_ACTION,
+                            "Unable to forward planet creation",
+                            ex
+                    );
+                    // FIXME IDE warning
                     return null;
                 });
     }
