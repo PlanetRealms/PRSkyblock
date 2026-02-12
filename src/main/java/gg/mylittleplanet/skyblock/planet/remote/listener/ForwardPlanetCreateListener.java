@@ -9,7 +9,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
-import gg.mylittleplanet.toolkit.message_queue.RemoteRequestEventSubscriber;
+import gg.mylittleplanet.toolkit.message_queue.RemoteRPCEventSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -17,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(ForwardPlanetCreateEvent.class)
-public class ForwardPlanetCreateListener implements RemoteRequestEventSubscriber<ForwardPlanetCreateEvent> {
+public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<ForwardPlanetCreateEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override

@@ -10,7 +10,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
-public interface SkyblockRemoteRequestSubscriber<E extends RPCEvent<?>> extends RPCEventSubscriber<E> {
+public interface SkyblockRPCRequestSubscriber<E extends RPCEvent<?>> extends RPCEventSubscriber<E> {
 
     @Override
     default @NotNull CompletableFuture<RPCResponse<?>> onEvent(@NotNull E e) {

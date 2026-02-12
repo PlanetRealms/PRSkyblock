@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.listener.downstream;
 import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
-import gg.mylittleplanet.protocol.event.ProtocolRequestEventSubscriber;
+import gg.mylittleplanet.protocol.event.ProtocolRPCEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerLoadRequestEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.exception.PlayerLockedException;
@@ -16,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(DownstreamPlayerLoadRequestEvent.class)
-public class DownstreamPlayerLoadRequestListener implements ProtocolRequestEventSubscriber<DownstreamPlayerLoadRequestEvent> {
+public class DownstreamPlayerLoadRequestListener implements ProtocolRPCEventSubscriber<DownstreamPlayerLoadRequestEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override

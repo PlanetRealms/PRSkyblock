@@ -2,7 +2,7 @@ package gg.mylittleplanet.skyblock.planet.listener.downstream;
 
 import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
-import gg.mylittleplanet.protocol.event.ProtocolRequestEventSubscriber;
+import gg.mylittleplanet.protocol.event.ProtocolRPCEventSubscriber;
 import gg.mylittleplanet.protocol.event.planet.DownstreamPlanetRequestLoadEvent;
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetLoadEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(DownstreamPlanetRequestLoadEvent.class)
-public class DownstreamPlanetRequestLoadListener implements ProtocolRequestEventSubscriber<DownstreamPlanetRequestLoadEvent> {
+public class DownstreamPlanetRequestLoadListener implements ProtocolRPCEventSubscriber<DownstreamPlanetRequestLoadEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
