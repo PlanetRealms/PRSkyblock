@@ -12,7 +12,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHan
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
-import gg.mylittleplanet.skyblock.server.remote.event.RemoteAcknowledgeRequestEvent;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
 import org.bukkit.entity.Player;
@@ -148,13 +147,13 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
             teleportData = new RemoteTeleportPlanetData(planetId, false);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.request(
+        remoteEventBus.postAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 mlpPlayer.getPlayerId(),
                                 teleportData
                         ),
-                        remoteServer,
-                        RemoteAcknowledgeRequestEvent.class)
+                        remoteServer
+                )
                 .thenAccept(response -> {
                     messenger.sendToServer(player, remoteServer);
                 });
@@ -173,13 +172,13 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.request(
+        remoteEventBus.postAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 mlpPlayer.getPlayerId(),
                                 data
                         ),
-                        remoteServer,
-                        RemoteAcknowledgeRequestEvent.class)
+                        remoteServer
+                )
                 .thenAccept(response -> {
                     messenger.sendToServer(player, remoteServer);
                 });

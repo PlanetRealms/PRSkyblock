@@ -8,7 +8,6 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
-import gg.mylittleplanet.skyblock.server.remote.event.RemoteAcknowledgeRequestEvent;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import org.jetbrains.annotations.NotNull;
 
@@ -45,13 +44,12 @@ public class RemotePlayerManager {
         final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.request(
+        remoteEventBus.postAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 playerId,
                                 teleportData
                         ),
-                        targetServer,
-                        RemoteAcknowledgeRequestEvent.class
+                        targetServer
                 )
                 .thenAccept(response -> {
                     INSTANCE.getProxyEventBus().postToUpstream(
@@ -86,13 +84,12 @@ public class RemotePlayerManager {
         }
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.request(
+        remoteEventBus.postAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 playerToSendId,
                                 teleportData
                         ),
-                        targetServer,
-                        RemoteAcknowledgeRequestEvent.class
+                        targetServer
                 )
                 .thenAccept(response -> {
                     INSTANCE.getProxyEventBus().postToUpstream(

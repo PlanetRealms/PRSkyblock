@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.listener.downstream;
 
+import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.protocol.event.ProtocolRequestEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerUnloadRequestEvent;
@@ -20,12 +21,12 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(DownstreamPlayerUnloadRequestEvent.class)
-public class DownstreamPlayerUnloadRequestListener implements ProtocolRequestEventSubscriber<DownstreamPlayerUnloadRequestEvent, UpstreamPlayerUnloadedEvent> {
+public class DownstreamPlayerUnloadRequestListener implements ProtocolRequestEventSubscriber<DownstreamPlayerUnloadRequestEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public @NotNull CompletableFuture<UpstreamPlayerUnloadedEvent> onEventInternal(@NotNull DownstreamPlayerUnloadRequestEvent event) {
+    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlayerUnloadRequestEvent event) {
         final UUID playerId = event.getPlayerId();
 
         final MLPPlayer mlpPlayer = this.playerManager.unlockPlayer(event.getPlayerId());
@@ -40,6 +41,11 @@ public class DownstreamPlayerUnloadRequestListener implements ProtocolRequestEve
 
         new MLPPlayerQuitEvent(mlpPlayer, event.isSwitchingServers()).callEvent();
 
-        return CompletableFuture.completedFuture(new UpstreamPlayerUnloadedEvent(playerId, lastPlanet));
+        return CompletableFuture.completedFuture(
+                RPCResponse.forEvent(
+                        event,
+                        new UpstreamPlayerUnloadedEvent(playerId, lastPlanet)
+                )
+        );
     }
 }

@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -16,10 +15,9 @@ public class ForwardPlanetManager {
         final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
 
         return INSTANCE.getRemoteEventBus()
-                .request(
+                .postAndWaitForResponse(
                         event,
-                        server,
-                        RemotePlanetLoadEvent.class
+                        server
                 )
                 .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
                 .exceptionally(ex -> {

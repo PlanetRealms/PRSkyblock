@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
-public interface SkyblockRemoteEventSubscriber<E> extends RemoteEventSubscriber<E, Void> {
+public interface SkyblockRemoteEventSubscriber<E> extends RemoteEventSubscriber<E> {
 
     @Override
     default @NotNull DebugLogger getDebugLogger() {

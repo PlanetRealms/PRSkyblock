@@ -101,7 +101,6 @@ import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.logger.DebugLoggerFactory;
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessageBroker;
 import gg.mylittleplanet.toolkit.messaging_channel.PluginMessagingChannel;
@@ -442,8 +441,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                         RabbitMQ.EVENTS_EXCHANGE.get(),
                         gson,
                         rabbitManager.createChannel(),
+                        localEventBus,
                         localEventRegistry,
-                        exceptionHandler,
                         serverId
                 );
                 this.proxyEventBus = new ProtocolEventBus(
@@ -451,8 +450,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                         gson,
                         rabbitManager.createChannel(),
                         serverId,
-                        localEventRegistry,
-                        exceptionHandler
+                        localEventBus,
+                        localEventRegistry
                 );
 
                 final String groupName = serverType.name().toLowerCase(); // e.g., "lobby", "proxy", "planets"

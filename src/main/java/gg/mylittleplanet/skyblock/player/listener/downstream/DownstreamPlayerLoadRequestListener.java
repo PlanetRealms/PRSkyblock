@@ -1,10 +1,10 @@
 package gg.mylittleplanet.skyblock.player.listener.downstream;
 
+import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.protocol.event.ProtocolRequestEventSubscriber;
 import gg.mylittleplanet.protocol.event.player.connection.DownstreamPlayerLoadRequestEvent;
-import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerLoadedEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.exception.PlayerLockedException;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
@@ -16,11 +16,11 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(DownstreamPlayerLoadRequestEvent.class)
-public class DownstreamPlayerLoadRequestListener implements ProtocolRequestEventSubscriber<DownstreamPlayerLoadRequestEvent, UpstreamPlayerLoadedEvent> {
+public class DownstreamPlayerLoadRequestListener implements ProtocolRequestEventSubscriber<DownstreamPlayerLoadRequestEvent> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     @Override
-    public @NotNull CompletableFuture<UpstreamPlayerLoadedEvent> onEventInternal(@NotNull DownstreamPlayerLoadRequestEvent event) {
+    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlayerLoadRequestEvent event) {
         final UUID playerId = event.getPlayerId();
         try {
             this.playerManager.loadFromDatabase(playerId, event.isInitialJoin());
@@ -29,9 +29,9 @@ public class DownstreamPlayerLoadRequestListener implements ProtocolRequestEvent
                     DebugSourceImpl.PLAYER_CONNECTION,
                     "Player is already locked: " + playerId
             );
-            return CompletableFuture.completedFuture(null);
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
         }
 
-        return CompletableFuture.completedFuture(new UpstreamPlayerLoadedEvent(playerId));
+        return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
     }
 }

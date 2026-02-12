@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.listener.downstream;
 
+import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.protocol.event.ProtocolRequestEventSubscriber;
 import gg.mylittleplanet.protocol.event.planet.DownstreamPlanetRequestLoadEvent;
@@ -14,26 +15,29 @@ import java.util.concurrent.CompletableFuture;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(DownstreamPlanetRequestLoadEvent.class)
-public class DownstreamPlanetRequestLoadListener implements ProtocolRequestEventSubscriber<DownstreamPlanetRequestLoadEvent, UpstreamPlanetLoadEvent> {
+public class DownstreamPlanetRequestLoadListener implements ProtocolRequestEventSubscriber<DownstreamPlanetRequestLoadEvent> {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public @NotNull CompletableFuture<UpstreamPlanetLoadEvent> onEventInternal(@NotNull DownstreamPlanetRequestLoadEvent event) {
+    public CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlanetRequestLoadEvent event) {
         return this.planetManager.resolveLocalPlanetInstanceAsync(null, event.getPlanetId())
-                .thenCompose(planetInstance -> {
+                .<RPCResponse<?>>thenCompose(planetInstance -> {
                     final UUID loader = event.getLoader();
                     if (loader != null)
                         planetInstance.addOnlineMember(loader);
 
                     return CompletableFuture.completedFuture(
-                            new UpstreamPlanetLoadEvent(
-                                    planetInstance.getPlanetId(),
-                                    RemotePlanetData.of(planetInstance).toProtocolData())
+                            RPCResponse.forEvent(
+                                    event,
+                                    new UpstreamPlanetLoadEvent(
+                                            planetInstance.getPlanetId(),
+                                            RemotePlanetData.of(planetInstance).toProtocolData())
+                            )
                     );
                 })
                 .exceptionally(ex -> {
                     ex.printStackTrace();
-                    return null;
+                    return RPCResponse.forEvent(event, null);
                 });
     }
 }
