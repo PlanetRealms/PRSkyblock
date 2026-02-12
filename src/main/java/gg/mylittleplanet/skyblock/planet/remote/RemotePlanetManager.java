@@ -166,7 +166,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void warpToRemotePlanet(@NotNull MLPPlayer mlpPlayer, @NotNull String remoteServer, @NotNull UUID planetId) {
         final Player player = mlpPlayer.getOnlinePlayer();
 
-        RemoteTeleportData<?> data = new RemoteTeleportPlanetData(
+        final RemoteTeleportData<?> data = new RemoteTeleportPlanetData(
                 planetId,
                 true
         );
@@ -179,9 +179,9 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
                         ),
                         remoteServer
                 )
-                .thenAccept(response -> {
-                    messenger.sendToServer(player, remoteServer);
-                });
+                .thenAccept(response ->
+                        messenger.sendToServer(player, remoteServer)
+                );
     }
 
     /**

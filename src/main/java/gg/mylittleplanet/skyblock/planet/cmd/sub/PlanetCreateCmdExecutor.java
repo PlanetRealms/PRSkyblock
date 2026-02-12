@@ -107,10 +107,4 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
             });
         }));
     }
-
-    public static void createPlanet(@NotNull UUID planetId, @NotNull String template) {
-
-    }
-
-
 }

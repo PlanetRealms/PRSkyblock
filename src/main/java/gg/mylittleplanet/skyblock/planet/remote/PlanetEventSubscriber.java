@@ -9,7 +9,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 public interface PlanetEventSubscriber<E> extends EventSubscriber<E, Void> {
 
     @Override
-    default @NotNull Void onEvent(@NotNull E e) {
+    default Void onEvent(@NotNull E e) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_EVENTS,
                 String.format("Received planet event: %s", e)
