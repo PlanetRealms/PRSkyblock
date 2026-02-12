@@ -24,11 +24,8 @@ public class RemotePlanetPlayerInviteRemoveListener implements PlanetEventSubscr
         final PlanetInvite invite = event.getInvite();
         final UUID planetId = event.getPlanetId();
 
-        final UUID inviteRecipientId = invite.getRecipientId();
-
         switch (event.getHandlingType()) {
-            case LOAD_INVITES_FOR_RECIPIENT ->
-                planetInvitesManager.loadInvitesForRecipient(inviteRecipientId);
+            case LOAD_INVITES -> planetInvitesManager.removeFromCache(event.getInvite());
             case REMOVE_INVITE -> {
                 final PlanetData planetData = planetDataManager.getFromCache(planetId);
                 handleDeInvite(planetData, invite);

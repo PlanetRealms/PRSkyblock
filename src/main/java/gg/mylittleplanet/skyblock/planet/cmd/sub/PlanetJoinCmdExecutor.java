@@ -125,7 +125,8 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServer(new RemotePlanetPlayerInviteAcceptEvent(planetId, planetInvite.getRecipientId(), planetInvite), targetServer);
 
-                        PLANET_INVITES_MANAGER.removeFromCache(planetId, planetInvite);
+                        // FIXME do this in the response on the event above once it's implemented
+                        PLANET_INVITES_MANAGER.removeFromCache(planetInvite);
                     },
                     () -> {
                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-join", 3000);
@@ -232,7 +233,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
         final UUID recipientId = invite.getRecipientId();
 
         // If the invite is not found, we cannot accept it
-        if (!PLANET_INVITES_MANAGER.removeValue(planetId, invite)) {
+        if (!PLANET_INVITES_MANAGER.remove(invite)) {
             final Player recipientPlayer = Bukkit.getPlayer(recipientId);
             ErrorLog.unexpectedError(
                     DebugSourceImpl.PLANET_COMMANDS,

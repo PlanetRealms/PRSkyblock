@@ -7,7 +7,6 @@ import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
-import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -26,11 +25,7 @@ public class RemotePlanetPlayerInviteSentListener implements PlanetEventSubscrib
         final UUID planetId = event.getPlanetId();
 
         switch (event.getHandlingType()) {
-            case LOAD_INVITES_FOR_RECIPIENT -> {
-                if (Bukkit.getPlayer(invite.getSenderId()) != null)
-                    planetInvitesManager.loadInvitesForSender(invite.getSenderId());
-                planetInvitesManager.loadInvitesForRecipient(invite.getRecipientId());
-            }
+            case LOAD_INVITES -> planetInvitesManager.addToCache(invite);
             case SEND_INVITE -> {
                 // if the planet is loaded on this server, handle the invite send here
                 final PlanetData planetData = planetDataManager.getFromCache(planetId);

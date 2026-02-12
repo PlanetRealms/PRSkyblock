@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-@Entity(value = "bid_data", useDiscriminator = false)
+@Entity(value = "auction.bid_data", useDiscriminator = false)
 @Getter
 @Setter
 @AllArgsConstructor

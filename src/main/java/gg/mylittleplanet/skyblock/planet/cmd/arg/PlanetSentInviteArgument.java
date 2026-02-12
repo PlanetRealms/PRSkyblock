@@ -34,7 +34,6 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
             final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
             final UUID senderId = player.getUniqueId();
-            final UUID planetId = playerManager.getPlanetIdForPlayer(player.getUniqueId());
 
             final String invitedPlayerName = info.input();
             final UUID invitedPlayerId = playerManager.getPlayerIdByName(invitedPlayerName);
@@ -45,21 +44,12 @@ public class PlanetSentInviteArgument extends CustomArgument<PlanetInvite, Strin
                         Placeholder.parsed("player", invitedPlayerName)
                 ));
 
-            final List<PlanetInvite> planetInvites = INSTANCE.getPlanetInvitesManager().get(planetId);
-            if (planetInvites == null) {
-                INSTANCE.getSounds().get("planet-sent-invite-not-found").play(player);
-                throw CustomArgumentException.fromAdventureComponent(ColorUtils.color(
-                        MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),
-                        Placeholder.parsed("player", invitedPlayerName)
-                ));
-            }
-
-            return planetInvites.stream()
-                    .filter(planetInvite -> planetInvite.getSenderId().equals(senderId)
-                            && planetInvite.getRecipientId().equals(invitedPlayerId)
-                    )
+            final var sentInvites = INSTANCE.getPlanetInvitesManager().getInvitesForSender(senderId);
+            return sentInvites.stream()
+                    .filter(invite -> invite.getRecipientId().equals(invitedPlayerId))
                     .findAny()
                     .orElseThrow(() -> {
+                        System.out.println("INVITE NOT SENT 1 - no invite found for senderId: " + senderId + " and invitedPlayerId: " + invitedPlayerId);
                         INSTANCE.getSounds().get("planet-sent-invite-not-found").play(player);
                         return CustomArgumentException.fromAdventureComponent(ColorUtils.color(
                                 MLPMessages.PLANET_SENT_INVITE_NOT_FOUND.get(),

@@ -17,6 +17,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PUBLIC) // No-args constructor for Morphia
 @AllArgsConstructor
 @Getter
+// FIXME implement built in TTL index with variable expiration - MongoDB deletes when current time >= expiration
 public final class DeferredMessage {
     @Id
     private @NotNull ObjectId objectId;
