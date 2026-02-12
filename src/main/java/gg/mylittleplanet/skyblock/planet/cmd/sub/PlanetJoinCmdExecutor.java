@@ -5,6 +5,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -259,8 +260,10 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                 planetId
         );
 
+        final PlanetInstance instance = PLANET_MANAGER.get(planetId);
+
         // call this event locally
-        new PlanetMemberAddEvent(planetData, invite.getRecipientId()).callEvent();
+        new PlanetMemberAddEvent(instance, invite.getRecipientId()).callEvent();
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches

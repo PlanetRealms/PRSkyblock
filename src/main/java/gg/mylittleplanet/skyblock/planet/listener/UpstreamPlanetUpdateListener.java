@@ -30,22 +30,20 @@ public class UpstreamPlanetUpdateListener implements Listener {
 
     @EventHandler
     public void onPlanetMemberAdd(PlanetMemberAddEvent event) {
-        final PlanetInstance instance = this.planetManager.get(event.getPlanetData().getPlanetId());
-
+        final PlanetInstance instance = event.getPlanetInstance();
         instance.addOnlineMember(event.getPlayerId());
         this.updateMembers(event);
     }
 
     @EventHandler
     public void onPlanetMemberRemove(PlanetMemberRemoveEvent event) {
-        final PlanetInstance instance = this.planetManager.get(event.getPlanetData().getPlanetId());
-
+        final PlanetInstance instance = event.getPlanetInstance();
         instance.removeOnlineMember(event.getPlayerId());
         this.updateMembers(event);
     }
 
     private void updateMembers(@NotNull PlanetMemberEvent event) {
-        final PlanetData instance = event.getPlanetData();
+        final PlanetData instance = event.getPlanetInstance().getPlanetData();
         final UUID planetId = instance.getPlanetId();
 
         INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetUpdateEvent(
