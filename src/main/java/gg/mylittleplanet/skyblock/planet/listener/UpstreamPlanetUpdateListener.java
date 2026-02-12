@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.planet.listener;
 
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetShutdownEvent;
 import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetUpdateEvent;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
@@ -32,7 +31,6 @@ public class UpstreamPlanetUpdateListener implements Listener {
     @EventHandler
     public void onPlanetMemberAdd(PlanetMemberAddEvent event) {
         final PlanetInstance instance = this.planetManager.get(event.getPlanetData().getPlanetId());
-        if (instance == null) return;
 
         instance.addOnlineMember(event.getPlayerId());
         this.updateMembers(event);
@@ -41,7 +39,6 @@ public class UpstreamPlanetUpdateListener implements Listener {
     @EventHandler
     public void onPlanetMemberRemove(PlanetMemberRemoveEvent event) {
         final PlanetInstance instance = this.planetManager.get(event.getPlanetData().getPlanetId());
-        if (instance == null) return;
 
         instance.removeOnlineMember(event.getPlayerId());
         this.updateMembers(event);
