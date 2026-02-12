@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
@@ -17,7 +19,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
  * MongoDB-backed manager for PlanetInvites entities using Morphia.
  * Stores invites in a map where the key is the planet ID and the value is a list of PlanetInvite objects.
  */
-// FIXME reset invites sent when player changes his member planet id
+// FIXME reset (remove all) invites sent when player changes his member planet id
 public class PlanetInvitesManager extends MongoDataManager<PlanetInvite> {
 
     public PlanetInvitesManager(@NotNull Datastore datastore) {
@@ -38,43 +40,51 @@ public class PlanetInvitesManager extends MongoDataManager<PlanetInvite> {
     }
 
     @Unmodifiable
-    public @NotNull List<@NotNull PlanetInvite> getInvitesForPlanet(@NotNull UUID planetId) {
-        // FIXME change to work only with cache and not load from database every time
-        // FIXME also filter out expired invites
-        return this.loadInvitesForPlanet(planetId);
+    public @NotNull Set<@NotNull PlanetInvite> getInvitesForPlanet(@NotNull UUID planetId) {
+        return this.getInvitesFiltered(invite -> invite.getPlanetId().equals(planetId));
     }
 
     @Unmodifiable
-    public @NotNull List<@NotNull PlanetInvite> getInvitesForRecipient(@NotNull UUID recipientId) {
-        // FIXME change to work only with cache and not load from database every time
-        // FIXME also filter out expired invites
-        return this.loadInvitesForRecipient(recipientId);
+    public @NotNull Set<@NotNull PlanetInvite> getInvitesForRecipient(@NotNull UUID recipientId) {
+        return this.getInvitesFiltered(invite -> invite.getRecipientId().equals(recipientId));
     }
 
     @Unmodifiable
-    public @NotNull List<@NotNull PlanetInvite> getInvitesForSender(@NotNull UUID senderId) {
-        // FIXME change to work only with cache and not load from database every time
-        // FIXME also filter out expired invites
-        return this.loadInvitesForSender(senderId);
+    public @NotNull Set<@NotNull PlanetInvite> getInvitesForSender(@NotNull UUID senderId) {
+        return this.getInvitesFiltered(invite -> invite.getSenderId().equals(senderId));
     }
 
     @Unmodifiable
-    public @NotNull List<@NotNull PlanetInvite> loadInvitesForPlanet(@NotNull UUID planetId) {
+    private @NotNull Set<@NotNull PlanetInvite> getInvitesFiltered(@NotNull Predicate<@NotNull PlanetInvite> filter) {
+        return this.getSet().stream()
+                .filter(filter)
+                .filter(invite -> {
+                    if (invite.isExpired()) {
+                        this.remove(invite);
+                        return false;
+                    }
+                    return true;
+                })
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Unmodifiable
+    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForPlanet(@NotNull UUID planetId) {
         return this.loadInvitesFor(planetId, "planetId");
     }
 
     @Unmodifiable
-    public @NotNull List<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID recipientId) {
+    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForRecipient(@NotNull UUID recipientId) {
         return this.loadInvitesFor(recipientId, "recipientId");
     }
 
     @Unmodifiable
-    public @NotNull List<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
+    public @NotNull Set<@NotNull PlanetInvite> loadInvitesForSender(@NotNull UUID senderId) {
         return this.loadInvitesFor(senderId, "senderId");
     }
 
     @Unmodifiable
-    private @NotNull List<@NotNull PlanetInvite> loadInvitesFor(@NotNull UUID fieldId, @NotNull String fieldName) {
+    private @NotNull Set<@NotNull PlanetInvite> loadInvitesFor(@NotNull UUID fieldId, @NotNull String fieldName) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.warn(
                     DebugSourceImpl.PLANET_INVITE,
@@ -86,8 +96,14 @@ public class PlanetInvitesManager extends MongoDataManager<PlanetInvite> {
         try (var cursor = query.iterator()) {
             final var invites = cursor.toList();
             this.addAll(invites);
-            return List.copyOf(invites);
+            return Set.copyOf(invites);
         }
+    }
+
+    @Override
+    public boolean saveAction() {
+        this.getSet().removeIf(PlanetInvite::isExpired);
+        return super.saveAction();
     }
 
     public int removeInvitesInvolving(@NotNull UUID playerId) {

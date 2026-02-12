@@ -61,6 +61,7 @@ import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBi
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfigManager;
 import gg.mylittleplanet.skyblock.planet.config.level.PlanetLevelConfigManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
+import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSettingsConfigManager;
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
@@ -344,13 +345,18 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                 MongoDB.PASSWORD.get(),
                 MongoDB.AUTH.get(),
                 MongoDB.DATABASE.get(),
-                List.of(this.getClass().getPackageName()),
+                List.of(this.getClass().getPackageName() + ".*"),
+                this.getClassLoader(),
                 codecRegistry
         );
 
+        System.out.println("RANDOM CLASS LOADER = " + PlanetInvite.class.getClassLoader());
         System.out.println("MAPPED = " + mongoDatastore.getMapper().getMappedEntities());
         System.out.println("JAVAPLUGIN CLASS LOADER = " + this.getClassLoader());
         System.out.println("THREAD CLASS LOADER = " + Thread.currentThread().getContextClassLoader());
+        Bukkit.getScheduler().runTask(this, () ->
+                System.out.println("INSIDE BUKKIT THREAD CLASS LOADER = " + Thread.currentThread().getContextClassLoader())
+        );
     }
 
     private void initializeManagers() {
