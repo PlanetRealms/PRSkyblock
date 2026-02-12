@@ -130,23 +130,28 @@ public class MLPPlayer {
     private @Transient @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
     @Setter
     private @Transient @Nullable UUID lastMessageSender;
-    /*
-      These values are here to provide access to other events that need them,
-      as they're only available in the load request RPC listener,
-      and by the time the player actually logins, the values were already used and discarded.
-
-      This is the better solution compared to a short-term cache,
-      since it avoids timing issues from the expiration time.
-     */
     /**
      * True ONLY if the player just logged into the network.
      * Reset to false upon any cross-server switch.
+     * <p>
+     * These values are here to provide access to other events that need them,
+     * as they're only available in the load request RPC listener,
+     * and by the time the player actually logins, the values were already used and discarded.
+     * <p>
+     * This is the better solution compared to a short-term cache,
+     * since it avoids timing issues from the expiration time.
      */
     @Setter
     private transient boolean initialJoin = false;
-
     /**
      * True ONLY if this is the first time the player has EVER joined.
+     * <p>
+     * These values are here to provide access to other events that need them,
+     * as they're only available in the load request RPC listener,
+     * and by the time the player actually logins, the values were already used and discarded.
+     * <p>
+     * This is the better solution compared to a short-term cache,
+     * since it avoids timing issues from the expiration time.
      */
     private transient boolean firstJoin = false;
 
