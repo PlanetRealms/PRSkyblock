@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet;
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetCreateEvent;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -30,17 +31,13 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -55,6 +52,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     private final @NotNull PlanetWorldManager planetWorldManager;
     private final @NotNull MLPPlayerManager playerManager;
     private final @NotNull TaskScheduler taskScheduler;
+    private final @NotNull ForwardPlanetManager forwardPlanetManager;
 
     public PlanetManager(@NotNull MLPSkyblock plugin) {
         this.plugin = plugin;
@@ -62,6 +60,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.planetWorldManager = plugin.getPlanetWorldManager();
         this.playerManager = plugin.getPlayerManager();
         this.taskScheduler = plugin.getTaskScheduler();
+        this.forwardPlanetManager = plugin.getForwardPlanetManager();
 
         this.runActiveCheckTask();
     }
@@ -149,7 +148,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     ) throws PlanetNoRemoteServerException, PlanetNotCreatedException {
         // these are null when the constructor is called so i moved them here for now
         final RemoteServerManager remoteServerManager = plugin.getRemoteServerManager();
-        final ForwardPlanetManager forwardPlanetManager = plugin.getForwardPlanetManager();
         final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
         final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
 
@@ -172,22 +170,25 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
             final String serverId = server.get().serverId();
 
-            try {
-                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(null, serverId, planetId).join();
-                if (remotePlanetData == null)
-                    throw new PlanetNotCreatedException(planetId);
-
-                DEBUG_LOGGER.debug(
-                        DebugSourceImpl.PLANET_ACTION,
-                        "Running forwarded remote action for planet ID: " + planetId + " on server: " + serverId
-                );
-                remoteAction.accept(serverId, remotePlanetData);
-            } catch (CompletionException e) {
-                final Throwable cause = e.getCause();
-                if (cause instanceof PlanetNotCreatedException)
-                    throw (PlanetNotCreatedException) cause;
-                else throw e;
-            }
+            // Why does it try to load the planet, when the comment says
+            // If the planet is not loaded anywhere, a PlanetNotLoadedAnywhereException is thrown.
+            // and then contradicts itself further down
+//            try {
+//                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(null, serverId, planetId).join();
+//                if (remotePlanetData == null)
+//                    throw new PlanetNotCreatedException(planetId);
+//
+//                DEBUG_LOGGER.debug(
+//                        DebugSourceImpl.PLANET_ACTION,
+//                        "Running forwarded remote action for planet ID: " + planetId + " on server: " + serverId
+//                );
+//                remoteAction.accept(serverId, remotePlanetData);
+//            } catch (CompletionException e) {
+//                final Throwable cause = e.getCause();
+//                if (cause instanceof PlanetNotCreatedException)
+//                    throw (PlanetNotCreatedException) cause;
+//                else throw e;
+//            }
             return;
         }
 
@@ -209,19 +210,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 throw (PlanetNotCreatedException) cause;
             else throw e;
         }
-    }
-
-    /**
-     * Retrieves all planets that involve a specific player. The player is either a member or the owner of the planet.
-     *
-     * @param playerId The UUID of the player to check.
-     * @return A set of PlanetInstance objects that involve the specified player.
-     */
-    @Unmodifiable
-    public @NotNull Set<@NotNull PlanetInstance> getLoadedPlanetsInvolvingPlayer(@NotNull UUID playerId) {
-        return this.getValues().stream()
-                .filter(planet -> planet.getPlanetData().getMembersUUIDs(true).contains(playerId))
-                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**
@@ -251,39 +239,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         } catch (IllegalArgumentException e) {
             return null;
         }
-    }
-
-    /**
-     * Loads a planet if it is not currently loaded on any server.
-     * This method checks if the planet is managed remotely and if so, it does nothing.
-     * If the planet is not managed remotely, it will attempt to load the planet locally.
-     *
-     * @param playerId The UUID of the player who initiated this
-     * @param planetId The UUID of the planet to load
-     * @return A CompletableFuture that will complete with true if the planet was loaded, or false if it was already loaded or managed remotely.
-     * Can also complete with an exception if an error occurs during loading.
-     */
-    public @NotNull CompletableFuture<@NotNull Boolean> loadPlanetIfNotLoadedAnywhere(@NotNull UUID playerId, @NotNull UUID planetId) throws PlanetNoRemoteServerException {
-        if (this.has(planetId)) return CompletableFuture.completedFuture(false);
-
-        final RemotePlanetManager remotePlanetManager = plugin.getRemotePlanetManager();
-        final String targetServer = remotePlanetManager.getServerByPlanetId(planetId);
-        System.out.println("Finding target server: " + targetServer);
-        if (targetServer != null) return CompletableFuture.completedFuture(false);
-
-        if (!INSTANCE.getServerType().isHostMode()) {
-            final Optional<ProtocolServerData> server = plugin.getRemoteServerManager().findHostModeServer(false);
-            if (server.isEmpty()) {
-                throw new PlanetNoRemoteServerException(planetId);
-            }
-
-            final String serverId = server.get().serverId();
-            return plugin.getForwardPlanetManager().forwardPlanetLoad(playerId, serverId, planetId)
-                    .thenApply(Objects::nonNull);
-        }
-
-        return this.resolveLocalPlanetInstanceAsync(null, planetId)
-                .thenCompose(planetInstance -> CompletableFuture.completedFuture(planetInstance != null));
     }
 
     /**
@@ -385,6 +340,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
                     // Fire the event
                     new PlanetCreateEvent(planetInstance).callEvent();
+                    INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetCreateEvent(planetId));
 
                     return CompletableFuture.completedFuture(planetInstance);
                 })
@@ -451,13 +407,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
         this.clear();
     }
 
-    public void addOnlineMemberToPlanet(@NotNull UUID playerId) {
-        this.getLoadedPlanetsInvolvingPlayer(playerId)
-                .forEach(planetInstance ->
-                        planetInstance.addOnlineMember(playerId)
-                );
-    }
-
     public void purgePlanet(@NotNull UUID planetId) {
         DEBUG_LOGGER.debug(
                 DebugSourceImpl.PLANET_INSTANCE,
@@ -476,34 +425,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
     private void unloadPlanetWorld(PlanetInstance instance) {
         Bukkit.unloadWorld(instance.getWorldInstance().getName(), false);
-    }
-
-    /**
-     * Shuts down all planets which involve the given player and are no longer in use.
-     * Planets are considered no longer in use if there are no online members after the player in question is removed.
-     * This will save the planet data and remove it from the cache if there are no online members left.
-     *
-     * @param playerId The UUID of the player whose planets should be shut down
-     */
-    public void shutdownInactivePlanetsForPlayer(@NotNull UUID playerId) {
-        final Set<PlanetInstance> planetDataList = this.getLoadedPlanetsInvolvingPlayer(playerId);
-
-        for (PlanetInstance planetInstance : planetDataList) {
-            final UUID planetId = planetInstance.getPlanetId();
-
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.PLANET_INSTANCE,
-                    "Testing possible shutdown of planet with ID: " + planetId + " for player ID: " + playerId + "." +
-                            " Is planet currently active? " + planetInstance.isPlanetActive()
-            );
-            planetInstance.removeOnlineMember(playerId);
-            DEBUG_LOGGER.debug(
-                    DebugSourceImpl.PLANET_INSTANCE,
-                    "After removal online member, is planet with ID: " + planetId + " still active? " + planetInstance.isPlanetActive()
-            );
-            if (!planetInstance.isPlanetActive())
-                this.shutdownPlanet(planetInstance);
-        }
     }
 
     /**

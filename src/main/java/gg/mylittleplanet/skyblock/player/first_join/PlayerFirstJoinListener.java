@@ -16,8 +16,8 @@ public class PlayerFirstJoinListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     private void onPlayerFirstJoin(MLPPlayerJoinEvent event) {
-        if (!event.isPlayedBefore()) return;
         final MLPPlayer mlpPlayer = event.getPlayer();
+        if (!mlpPlayer.isFirstJoin()) return;
 
         INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 40, ctx ->
                 PlayerFirstJoinConfig.CONSOLE_COMMANDS.get().forEach(cmd -> {

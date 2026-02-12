@@ -7,9 +7,8 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetMemberKickEvent.HandlingType;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerJoinEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
 import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlanetData;
@@ -147,12 +146,17 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         else
             teleportData = new RemoteTeleportPlanetData(planetId, false);
 
-        mlpPlayer.setRemoteTeleportData(teleportData);
-
-        messenger.sendToServer(player, remoteServer);
-
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerJoinEvent(planetId, player.getUniqueId(), teleportLocation), remoteServer);
+        remoteEventBus.postAndWaitForResponse(
+                        new RemotePlayerTeleportHandleEvent(
+                                mlpPlayer.getPlayerId(),
+                                teleportData
+                        ),
+                        remoteServer
+                )
+                .thenAccept(response -> {
+                    messenger.sendToServer(player, remoteServer);
+                });
     }
 
     /**
@@ -162,15 +166,22 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
     public void warpToRemotePlanet(@NotNull MLPPlayer mlpPlayer, @NotNull String remoteServer, @NotNull UUID planetId) {
         final Player player = mlpPlayer.getOnlinePlayer();
 
-        mlpPlayer.setRemoteTeleportData(new RemoteTeleportPlanetData(
+        final RemoteTeleportData<?> data = new RemoteTeleportPlanetData(
                 planetId,
                 true
-        ));
-
-        messenger.sendToServer(player, remoteServer);
+        );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postToServer(new RemotePlanetPlayerWarpEvent(planetId, player.getUniqueId()), remoteServer);
+        remoteEventBus.postAndWaitForResponse(
+                        new RemotePlayerTeleportHandleEvent(
+                                mlpPlayer.getPlayerId(),
+                                data
+                        ),
+                        remoteServer
+                )
+                .thenAccept(response ->
+                        messenger.sendToServer(player, remoteServer)
+                );
     }
 
     /**

@@ -1378,5 +1378,10 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "player-anvil": {
+    "sound": "minecraft:block.wooden_door.open",
+    "volume": 1.0,
+    "pitch": 1.0
   }
 }

@@ -8,6 +8,7 @@ import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
+import gg.mylittleplanet.protocol.event.player.UpstreamPlayerBroadcastEvent;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlaySoundEvent;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerSendMessageEvent;
@@ -547,5 +548,14 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
         }
 
         return !localPlayers.isEmpty() || !remotePlayerIds.isEmpty();
+    }
+
+    /**
+     * Sends a message to all players connected to the proxy.
+     *
+     * @param message The Component message to be sent.
+     */
+    public void broadcastProxyMessage(@NotNull Component message) {
+        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerBroadcastEvent(message));
     }
 }

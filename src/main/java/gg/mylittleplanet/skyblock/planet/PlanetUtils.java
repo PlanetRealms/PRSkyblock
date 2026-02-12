@@ -29,6 +29,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
 public class PlanetUtils {
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
@@ -102,7 +103,9 @@ public class PlanetUtils {
         planetData.removeSavedPlayerLocation(playerId);
         PLANET_DATA_MANAGER.saveValue(planetData);
 
-        new PlanetMemberRemoveEvent(planetData, playerId).callEvent();
+        final PlanetInstance instance = PLANET_MANAGER.get(planetData.getPlanetId());
+
+        new PlanetMemberRemoveEvent(instance, playerId).callEvent();
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         // the planet data has changed, we need to notify other servers about it

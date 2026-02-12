@@ -30,7 +30,6 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
-import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
@@ -128,11 +127,33 @@ public class MLPPlayer {
     private @NotNull ConcurrentHashMap<@NotNull String, @NotNull Double> customLeaderboardValues = new ConcurrentHashMap<>();
     @Setter
     private boolean teamChatEnabled;
-    @Setter
-    private @Transient @Nullable RemoteTeleportData<?> remoteTeleportData;
     private @Transient @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
     @Setter
     private @Transient @Nullable UUID lastMessageSender;
+    /**
+     * True ONLY if the player just logged into the network.
+     * Reset to false upon any cross-server switch.
+     * <p>
+     * These values are here to provide access to other events that need them,
+     * as they're only available in the load request RPC listener,
+     * and by the time the player actually logins, the values were already used and discarded.
+     * <p>
+     * This is the better solution compared to a short-term cache,
+     * since it avoids timing issues from the expiration time.
+     */
+    @Setter
+    private transient boolean initialJoin = false;
+    /**
+     * True ONLY if this is the first time the player has EVER joined.
+     * <p>
+     * These values are here to provide access to other events that need them,
+     * as they're only available in the load request RPC listener,
+     * and by the time the player actually logins, the values were already used and discarded.
+     * <p>
+     * This is the better solution compared to a short-term cache,
+     * since it avoids timing issues from the expiration time.
+     */
+    private transient boolean firstJoin = false;
 
     public MLPPlayer(@NotNull UUID playerId) {
         this.playerId = playerId;
@@ -140,6 +161,7 @@ public class MLPPlayer {
         this.skinTexture = null; // will also be set on join
         this.firstLoginTimestamp = System.currentTimeMillis();
         this.lastSeenTimestamp = System.currentTimeMillis();
+        this.firstJoin = true;
     }
 
     public @Nullable PlayerFilter getCurrentFilter() {

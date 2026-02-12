@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
+import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -34,7 +34,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
     private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final RemoteServerManager SERVER_MANAGER = INSTANCE.getRemoteServerManager();
-    private static final ForwardPlanetCreateManager CREATE_MANAGER = INSTANCE.getForwardPlanetCreateManager();
+    private static final ForwardPlanetManager FORWARD_MANAGER = INSTANCE.getForwardPlanetManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
 
@@ -70,7 +70,7 @@ public class PlanetCreateCmdExecutor extends PlanetCommandExecutor {
 
                 final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(playerId);
                 final String serverId = server.get().serverId();
-                CREATE_MANAGER.forwardPlanetCreate(serverId, playerId, template)
+                FORWARD_MANAGER.forwardPlanetCreate(playerId, serverId, template)
                         .thenAccept(remotePlanetData ->
                                 REMOTE_PLANET_MANAGER.joinRemotePlanet(mlpPlayer, serverId, remotePlanetData.getPlanetId(), null)
                         );

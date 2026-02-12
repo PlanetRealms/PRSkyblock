@@ -62,6 +62,9 @@ permissions:
   mlp.command.repair:
     description: Allows the player to use the /repair command.
     default: true
+  mlp.command.anvil:
+    description: Allows the player to use the /anvil command.
+    default: true
   mlp.admin.command.repair:
     description: Allows the player to use the /repair command on other players.
     default: op
@@ -127,6 +130,12 @@ permissions:
     default: true
   mlp.command.heal.cooldown.N:
     description: How long the player must wait before using the /heal command again, in milliseconds
+    default: true
+  mlp.command.tpa.cooldown.N:
+    description: How long the player must wait before using the /tpa or /tpahere commands again, in milliseconds
+    default: true
+  mlp.chat.cooldown.N:
+    description: How long the player must wait before chatting again, in milliseconds
     default: true
   mlp.admin.chat.bypass:
     description: Allows the player to bypass chat restrictions.

@@ -8,11 +8,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 @Getter
-public class ForwardPlanetLoadResponseEvent extends RemotePlanetEvent {
+public class ForwardPlanetCreateResponseEvent extends RemotePlanetEvent {
     private final @Nullable RemotePlanetData planetData;
 
-    public ForwardPlanetLoadResponseEvent(@NotNull UUID planetId,
-                                          @Nullable RemotePlanetData planetData) {
+    public ForwardPlanetCreateResponseEvent(@NotNull UUID planetId,
+                                            @Nullable RemotePlanetData planetData) {
         super(planetId);
         this.planetData = planetData;
     }

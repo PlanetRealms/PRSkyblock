@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.member.event;
 
+import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -12,7 +13,7 @@ import java.util.UUID;
 @Getter
 public class PlanetMemberAddEvent extends PlanetMemberEvent {
 
-    public PlanetMemberAddEvent(@NotNull PlanetData data, @NotNull UUID playerId) {
-        super(data, playerId);
+    public PlanetMemberAddEvent(@NotNull PlanetInstance instance, @NotNull UUID playerId) {
+        super(instance, playerId);
     }
 }

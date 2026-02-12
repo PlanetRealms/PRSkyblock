@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerChatMessa
 import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageAcknowledgeEvent;
 import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageSendEvent;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
@@ -32,7 +33,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerChatManager {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-    private static final int COOLDOWN = ChatConfig.CHAT_COOLDOWN.get();
+
 
     /**
      * Send a message from a player to all servers.
@@ -59,7 +60,7 @@ public class PlayerChatManager {
         }
 
         if (!player.hasPermission("mlp.admin.chat.bypass")
-                && !COOLDOWN_MANAGER.addAndHandleActionCooldown(player, "chat-message", COOLDOWN)
+                && !COOLDOWN_MANAGER.handleActionCooldown(player, "chat-message")
         ) return;
 
         final MLPPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
@@ -89,7 +90,8 @@ public class PlayerChatManager {
                 Placeholder.parsed("server", INSTANCE.getServerId())
         );
 
-        COOLDOWN_MANAGER.addActionCooldown(player, "chat-message", COOLDOWN);
+        final int cooldownMillis = PermissionUtils.getAmount(player, "mlp.chat.cooldown", 0);
+        COOLDOWN_MANAGER.addActionCooldown(player, "chat-message", cooldownMillis);
 
         final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
                 player.getUniqueId(),

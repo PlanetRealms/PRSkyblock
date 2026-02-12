@@ -1,13 +1,14 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerDirectConnectServerEvent;
 import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
-import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
+import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -41,18 +42,23 @@ public class RemotePlayerManager {
      */
     public void teleportToRemoteLocation(@NotNull UUID playerId, @NotNull String targetServer, @NotNull LocationData locationData) {
         final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
-        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
-        if (mlpPlayer == null) {
-            // Player is not here therefore we need to send the data to another server.
-            final var event = new RemotePlayerTeleportHandleEvent(playerId, targetServer, teleportData);
 
-            final String playerServer = this.playerManager.getServerByPlayerId(playerId);
-            INSTANCE.getRemoteEventBus().postToServer(event, playerServer);
-            return;
-        }
-
-        mlpPlayer.setRemoteTeleportData(teleportData);
-        INSTANCE.getPluginMessagingChannel().sendToServer(mlpPlayer.getOnlinePlayer(), targetServer);
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postAndWaitForResponse(
+                        new RemotePlayerTeleportHandleEvent(
+                                playerId,
+                                teleportData
+                        ),
+                        targetServer
+                )
+                .thenAccept(response -> {
+                    INSTANCE.getProxyEventBus().postToUpstream(
+                            new UpstreamPlayerDirectConnectServerEvent(
+                                    playerId,
+                                    targetServer
+                            )
+                    );
+                });
     }
 
     /**
@@ -66,17 +72,32 @@ public class RemotePlayerManager {
         final String targetServer = this.playerManager.getServerByPlayerId(targetPlayerId);
         if (targetServer == null) return;
 
-        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerToSendId);
-        if (mlpPlayer == null) {
-            // Player is not here therefore we need to send the data to another server.
-            final var event = new RemotePlayerTeleportHandleEvent(playerToSendId, targetServer, teleportData);
-
-            final String playerServer = this.playerManager.getServerByPlayerId(playerToSendId);
-            INSTANCE.getRemoteEventBus().postToServer(event, playerServer);
+        if (targetServer.equals(INSTANCE.getServerId())) {
+            INSTANCE.getPlayerTeleportManager().addTeleportData(playerToSendId, teleportData);
+            INSTANCE.getProxyEventBus().postToUpstream(
+                    new UpstreamPlayerDirectConnectServerEvent(
+                            playerToSendId,
+                            targetServer
+                    )
+            );
             return;
         }
 
-        mlpPlayer.setRemoteTeleportData(teleportData);
-        INSTANCE.getPluginMessagingChannel().sendToServer(mlpPlayer.getOnlinePlayer(), targetServer);
+        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+        remoteEventBus.postAndWaitForResponse(
+                        new RemotePlayerTeleportHandleEvent(
+                                playerToSendId,
+                                teleportData
+                        ),
+                        targetServer
+                )
+                .thenAccept(response -> {
+                    INSTANCE.getProxyEventBus().postToUpstream(
+                            new UpstreamPlayerDirectConnectServerEvent(
+                                    playerToSendId,
+                                    targetServer
+                            )
+                    );
+                });
     }
 }

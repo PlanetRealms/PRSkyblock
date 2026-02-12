@@ -13,6 +13,8 @@ import gg.mylittleplanet.skyblock.player.tp.PlayerTPRequestManager;
 import gg.mylittleplanet.skyblock.player.tp.TPRequest;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
+import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
+import gg.mylittleplanet.toolkit.utils.PermissionUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +28,7 @@ public class TPACommand extends PaperUsageCommandTree {
     private static final PlayerTPRequestManager TELEPORT_MANAGER = INSTANCE.getPlayerTPRequestManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();
+    private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
 
     public TPACommand() {
         super("tpa");
@@ -40,6 +43,8 @@ public class TPACommand extends PaperUsageCommandTree {
     public static void handleTPRequest(@NotNull Player sender, @NotNull CommandArguments args, @NotNull TPRequest.Type type) {
         final UUID senderId = sender.getUniqueId();
         final String targetName = args.getUnchecked(0);
+
+        if (COOLDOWN_MANAGER.handleActionCooldown(sender, "cmd.tpa")) return;
 
         if (targetName.equals(sender.getName())) {
             sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_TPA_SELF.get()));
@@ -72,5 +77,8 @@ public class TPACommand extends PaperUsageCommandTree {
             );
             return;
         }
+
+        final int cooldownMillis = PermissionUtils.getAmount(sender, "mlp.command.tpa.cooldown", 0);
+        COOLDOWN_MANAGER.addActionCooldown(sender, "cmd.tpa", cooldownMillis);
     }
 }

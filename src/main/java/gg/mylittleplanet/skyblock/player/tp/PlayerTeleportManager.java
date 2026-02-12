@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.tp;
 
+import gg.mylittleplanet.commons.map.ExpiringMap;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.location.LocationData;
@@ -15,6 +16,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerManager;
+import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
@@ -42,6 +44,7 @@ public class PlayerTeleportManager {
     private final ProtocolServerType serverType;
     private final IDTaskScheduler teleportScheduler = new IDTaskScheduler();
     private final RemoteServerManager remoteServerManager;
+    private final ExpiringMap<UUID, RemoteTeleportData<?>> pendingTeleports = new ExpiringMap<>(10000);
 
     public PlayerTeleportManager(@NotNull MLPSkyblock plugin) {
         this.planetWorldManager = plugin.getPlanetWorldManager();
@@ -52,6 +55,10 @@ public class PlayerTeleportManager {
         this.sounds = plugin.getSounds();
         this.serverType = plugin.getServerType();
         this.remoteServerManager = plugin.getRemoteServerManager();
+    }
+
+    public void addTeleportData(@NotNull UUID playerId, @NotNull RemoteTeleportData<?> teleportData) {
+        this.pendingTeleports.add(playerId, teleportData);
     }
 
     /**
@@ -136,19 +143,17 @@ public class PlayerTeleportManager {
      *
      * @param mlpPlayer   the {@link MLPPlayer} object representing the player being handled; provides access to
      *                    both in-game and persisted player data
-     * @param initialJoin indicates whether this is the player’s first join on this server instance
      */
-    public void handleJoinLocation(MLPPlayer mlpPlayer, boolean initialJoin) {
+    public void handleJoinLocation(MLPPlayer mlpPlayer) {
         final var player = mlpPlayer.getOnlinePlayer();
-        final var teleportData = mlpPlayer.getRemoteTeleportData();
+        final var teleportData = this.pendingTeleports.remove(mlpPlayer.getPlayerId());
 
         // player is supposed to go somewhere specific here
         if (teleportData != null) {
             teleportData.handleTeleport(mlpPlayer);
-            mlpPlayer.setRemoteTeleportData(null);
             return;
             // it's an initial join to a planet server, meaning we should move him to his last location
-        } else if (initialJoin && serverType == ProtocolServerType.PLANETS) {
+        } else if (mlpPlayer.isInitialJoin() && serverType == ProtocolServerType.PLANETS) {
             final LocationData lastLoc = mlpPlayer.getLastSeenLocations().get(serverType);
             if (lastLoc != null) {
                 final var worldName = lastLoc.worldName();

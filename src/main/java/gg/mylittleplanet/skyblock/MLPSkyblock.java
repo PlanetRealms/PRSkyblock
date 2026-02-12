@@ -15,10 +15,7 @@ import gg.mylittleplanet.event.EventSubscriber;
 import gg.mylittleplanet.event.EventSubscription;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.bus.SimpleEventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitListener;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitManager;
+import gg.mylittleplanet.event.impl.rabbitmq.*;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
 import gg.mylittleplanet.morphia.Datastore;
@@ -66,7 +63,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.config.PlanetMemberSett
 import gg.mylittleplanet.skyblock.planet.ore_generator.type.PlanetOreGeneratorTypeManager;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceCodec;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlayerPointStatsCodec;
-import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetCreateManager;
 import gg.mylittleplanet.skyblock.planet.remote.ForwardPlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.settings.config.PlanetSettingsConfigManager;
@@ -161,7 +157,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private EventBus<RabbitEvent> localEventBus;
     private RemoteEventBus remoteEventBus;
     private ProtocolEventBus proxyEventBus;
-    private RabbitListener<RabbitEvent> rabbitListener;
     private PluginMessageBroker pluginMessageBroker;
 
     private PlayerActionCooldownManager playerActionCooldownManager;
@@ -203,8 +198,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private CustomCommandManager customCommandManager;
     private MeteorTypeManager meteorTypeManager;
     private RemoteServerManager remoteServerManager;
-    private ForwardPlanetManager forwardPlanetManager;
-    private ForwardPlanetCreateManager forwardPlanetCreateManager;
     private RequirementTemplateManager requirementTemplateManager;
     private MenuConfigManager menuConfigManager;
     private MeteorManager meteorManager;
@@ -216,6 +209,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
     private ServerTypeManager serverTypeManager;
     private PlanetLevelConfigManager planetLevelConfigManager;
+    private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
 
     @Override
@@ -406,8 +400,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.playerTPRequestManager = new PlayerTPRequestManager(this);
         this.customCommandManager = new CustomCommandManager(this, dataSavingManager, gson);
         this.meteorTypeManager = new MeteorTypeManager(this, dataSavingManager, gson);
-        this.forwardPlanetManager = new ForwardPlanetManager();
-        this.forwardPlanetCreateManager = new ForwardPlanetCreateManager();
         this.requirementTemplateManager = new RequirementTemplateManager(this, dataSavingManager, gson);
         this.menuConfigManager = new MenuConfigManager(this, dataSavingManager, gson);
         this.meteorManager = new MeteorManager();
@@ -417,6 +409,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
+        this.forwardPlanetManager = new ForwardPlanetManager();
         this.fishHookInstanceManager = new FishHookInstanceManager();
     }
 
@@ -436,43 +429,50 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
 
             final EventBus.EventExceptionHandler exceptionHandler = new EventBus.EventExceptionHandler() {
                 @Override
-                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
+                public <E> void eventExceptionCaught(@NotNull EventBus<? super E> eventBus, @NotNull EventSubscription<? super E, ?> eventSubscription, @NotNull E e, @NotNull Throwable throwable) {
                     ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Error dispatching event: " + e, throwable);
                 }
             };
             this.localEventBus = new SimpleEventBus<>(localEventRegistry, exceptionHandler);
 
-            this.remoteEventBus = new RemoteEventBus(
-                    this,
-                    taskScheduler,
-                    DEBUG_LOGGER,
-                    RabbitMQ.EVENTS_EXCHANGE.get(),
-                    gson,
-                    rabbitManager.getChannel(),
-                    serverId
-            );
-            this.proxyEventBus = new ProtocolEventBus(
-                    RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
-                    gson,
-                    rabbitManager.getChannel(),
-                    serverId
-            );
-
-            this.rabbitListener = new RabbitListener<>(rabbitManager.getChannel(), gson, localEventBus, serverId);
-
             try {
+                this.remoteEventBus = new RemoteEventBus(
+                        this,
+                        taskScheduler,
+                        DEBUG_LOGGER,
+                        RabbitMQ.EVENTS_EXCHANGE.get(),
+                        gson,
+                        rabbitManager.createChannel(),
+                        localEventBus,
+                        localEventRegistry,
+                        serverId
+                );
+                this.proxyEventBus = new ProtocolEventBus(
+                        RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
+                        gson,
+                        rabbitManager.createChannel(),
+                        serverId,
+                        localEventBus,
+                        localEventRegistry
+                );
+
                 final String groupName = serverType.name().toLowerCase(); // e.g., "lobby", "proxy", "planets"
 
+                final String skyblockQueue = serverId + ".skyblock.events";
                 this.registerQueue(
-                        serverId + ".skyblock.events",
+                        skyblockQueue,
                         RabbitMQ.EVENTS_EXCHANGE.get(),
                         RabbitEventBus.BROADCAST_KEY, serverId, groupName
                 );
+                this.remoteEventBus.startListening(skyblockQueue);
+
+                final String proxyQueue = serverId + ".proxy.events";
                 this.registerQueue(
-                        serverId + ".proxy.events",
+                        proxyQueue,
                         RabbitMQ.PROXY_EVENTS_EXCHANGE.get(),
                         RabbitEventBus.BROADCAST_KEY, serverId, groupName
                 );
+                this.proxyEventBus.startListening(proxyQueue);
 
                 future.complete(null);
             } catch (IOException e) {
@@ -486,7 +486,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
 
     private void registerQueue(String queueName, String exchange, String... routingKeys) throws IOException {
         this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange, routingKeys);
-        this.rabbitListener.startListening(queueName);
     }
 
     public void registerCommand(@NotNull ExecutableCommand<?, ?> command) {
@@ -567,7 +566,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     }
 
     @Override
-    public <E extends ProtocolEvent> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E> subscriber) {
+    public <E extends ProtocolEvent, R extends ProtocolEvent> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E, R> subscriber) {
         this.localEventRegistry.subscribe(eventType, subscriber);
     }
 }
