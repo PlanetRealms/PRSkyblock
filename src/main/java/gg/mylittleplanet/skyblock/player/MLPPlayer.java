@@ -30,7 +30,6 @@ import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerDataModifyEvent;
-import gg.mylittleplanet.skyblock.player.tp.data.RemoteTeleportData;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
@@ -131,7 +130,14 @@ public class MLPPlayer {
     private @Transient @NotNull Set<@NotNull UUID> spyingPlayers = Sets.newConcurrentHashSet();
     @Setter
     private @Transient @Nullable UUID lastMessageSender;
-    // Used for getting these values outside of the load request.
+    /*
+      These values are here to provide access to other events that need them,
+      as they're only available in the load request RPC listener,
+      and by the time the player actually logins, the values were already used and discarded.
+
+      This is the better solution compared to a short-term cache,
+      since it avoids timing issues from the expiration time.
+     */
     /**
      * True ONLY if the player just logged into the network.
      * Reset to false upon any cross-server switch.

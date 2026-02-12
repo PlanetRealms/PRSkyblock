@@ -8,7 +8,6 @@ import gg.mylittleplanet.commons.mongo.MongoDataMapManager;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.morphia.query.FindOptions;
 import gg.mylittleplanet.morphia.query.MorphiaCursor;
-import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerBroadcastEvent;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlanetIdChangeEvent;
 import gg.mylittleplanet.protocol.event.player.UpstreamPlayerPlaySoundEvent;
@@ -73,39 +72,6 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
                         this.getValues().forEach(this::saveValue)
                 )
         );
-    }
-
-    public @Nullable MLPPlayer loadFromDatabase(@NotNull UUID key, boolean initialJoin) {
-        final Object id = this.keyToId.apply(key);
-
-        // Check if the player exists.
-        final var existsCheck = this.datastore.find(entityClass)
-                .filter(Filters.eq("playerId", id))
-                .first();
-
-        MLPPlayer mlpPlayer = null;
-        if (existsCheck == null) {
-            mlpPlayer = new MLPPlayer(key);
-
-            try {
-                // Save immediately. If this fails, another server beat us to it.
-                this.datastore.save(mlpPlayer);
-            } catch (Exception e) {
-                // If there's an exception, it likely means another
-                // server created the player in the last few milliseconds.
-                return loadFromDatabase(key, initialJoin);
-            }
-        }else
-            mlpPlayer = this.datastore.find(entityClass)
-                    .filter(Filters.eq("playerId", id))
-                    .first();
-
-        if (mlpPlayer != null) {
-            this.add(key, mlpPlayer);
-            return mlpPlayer;
-        }
-
-        return null;
     }
 
     @Override

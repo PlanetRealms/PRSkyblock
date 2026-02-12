@@ -20,7 +20,7 @@ public class DownstreamPlayerLoadRequestListener implements ProtocolRPCEventSubs
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlayerLoadRequestEvent event) {
         final UUID playerId = event.getPlayerId();
-        final MLPPlayer mlpPlayer = this.playerManager.loadFromDatabase(playerId, event.isInitialJoin());
+        final MLPPlayer mlpPlayer = this.playerManager.get(playerId, true);
         if (mlpPlayer != null)
             mlpPlayer.setInitialJoin(event.isInitialJoin());
 

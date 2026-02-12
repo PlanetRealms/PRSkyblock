@@ -5,7 +5,6 @@ import gg.mylittleplanet.protocol.event.planet.UpstreamPlanetUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberAddEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetShutdownEvent;
 import gg.mylittleplanet.skyblock.planet.member.event.PlanetMemberEvent;
@@ -43,7 +42,7 @@ public class UpstreamPlanetUpdateListener implements Listener {
     }
 
     private void updateMembers(@NotNull PlanetMemberEvent event) {
-        final PlanetData instance = event.getPlanetInstance().getPlanetData();
+        final PlanetInstance instance = event.getPlanetInstance();
         final UUID planetId = instance.getPlanetId();
 
         INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlanetUpdateEvent(

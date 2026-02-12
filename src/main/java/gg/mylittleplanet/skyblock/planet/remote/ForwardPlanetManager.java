@@ -21,10 +21,7 @@ public class ForwardPlanetManager {
         final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
 
         return INSTANCE.getRemoteEventBus()
-                .postAndWaitForResponse(
-                        event,
-                        server
-                )
+                .postAndWaitForResponse(event, server)
                 .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
