@@ -19,7 +19,7 @@ public class DownstreamPlanetRequestLoadListener implements ProtocolRPCEventSubs
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     @Override
-    public CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlanetRequestLoadEvent event) {
+    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlanetRequestLoadEvent event) {
         return this.planetManager.resolveLocalPlanetInstanceAsync(null, event.getPlanetId())
                 .<RPCResponse<?>>thenCompose(planetInstance -> {
                     final UUID loader = event.getLoader();
