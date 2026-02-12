@@ -348,8 +348,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                 this.getClassLoader(),
                 codecRegistry
         );
-
-        System.out.println("MAPPED = " + mongoDatastore.getMapper().getMappedEntities());
     }
 
     private void initializeManagers() {

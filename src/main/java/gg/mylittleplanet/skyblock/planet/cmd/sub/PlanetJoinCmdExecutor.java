@@ -124,6 +124,9 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServer(new RemotePlanetPlayerInviteAcceptEvent(planetId, planetInvite.getRecipientId(), planetInvite), targetServer);
+
+                        // FIXME do this in the response on the event above once it's implemented
+                        PLANET_INVITES_MANAGER.removeFromCache(planetInvite);
                     },
                     () -> {
                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-join", 3000);

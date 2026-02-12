@@ -28,6 +28,6 @@ public class RemotePlanetPlayerInviteRemoveEvent extends RemotePlanetPlayerEvent
 
     public enum HandlingType {
         REMOVE_INVITE,
-        LOAD_INVITES_FOR_RECIPIENT
+        LOAD_INVITES
     }
 }

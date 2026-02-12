@@ -23,10 +23,9 @@ public class PlanetInviteListener implements Listener {
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onPlayerJoin(MLPPlayerJoinEvent event) {
         final var playerId = event.getPlayer().getPlayerId();
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-                invitesManager.loadInvitesForRecipient(playerId);
-                invitesManager.loadInvitesForSender(playerId);
-        }));
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+                invitesManager.loadInvitesInvolving(playerId)
+        ));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
@@ -37,6 +36,8 @@ public class PlanetInviteListener implements Listener {
         final var sentInvites = invitesManager.getInvitesForSender(playerId);
         final var receivedInvites = invitesManager.getInvitesForRecipient(playerId);
 
+        // checking if the other party of the invite is online before removing from cache,
+        // to avoid removing invites that might still be needed for the other player whose still online
         sentInvites.stream()
                 .filter(invite -> Bukkit.getPlayer(invite.getRecipientId()) == null)
                 .forEach(invitesManager::removeFromCache);

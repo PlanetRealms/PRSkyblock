@@ -11,8 +11,6 @@ import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
-import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -41,7 +39,8 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlayerDeferredMessagesManager DEFERRED_MESSAGES_MANAGER = INSTANCE.getPlayerDeferredMessagesManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
-    private static final String SERVER_ID = INSTANCE.getServerId();
+    private static final RemoteEventBus REMOTE_EVENT_BUS = INSTANCE.getRemoteEventBus();
+    private static final EventBus<RabbitEvent> LOCAL_EVENT_BUS = INSTANCE.getLocalEventBus();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -88,6 +87,9 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                                 ),
                                 server
                         );
+
+                        // FIXME do this in the response on the event above once it's implemented
+                        PLANET_INVITES_MANAGER.removeFromCache(invite);
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-deinvite", 3000)
             );
@@ -136,25 +138,31 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                 planetData.getMembersUUIDs(true)
         );
 
-        final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+        final var event = new RemotePlanetPlayerInviteRemoveEvent(
+                planetId,
+                inviteSenderId,
+                invite,
+                RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES
+        );
 
-        final String targetPlayerServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
-        if (targetPlayerServer != null) {
-            final var event = new RemotePlanetPlayerInviteRemoveEvent(
-                    planetId,
-                    inviteSenderId,
-                    invite,
-                    RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
-            );
-            if (targetPlayerServer.equals(SERVER_ID))
-                localEventBus.post(event);
-            else
-                remoteEventBus.postToServer(event, targetPlayerServer);
-        }
 
-        // the planet data has technically not changed but the remote planet data holds the invites so we need to update it
-        remoteEventBus.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
+        final String targetServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
+        final String senderServer = PLAYER_MANAGER.getServerByPlayerId(invite.getSenderId());
+
+        // only post locally if at least one of the involved players is on this proxy
+        // replace `getLocalServerId()` with your actual method to obtain this server's id if different
+        final String localServerId = INSTANCE.getServerId();
+        final boolean senderOnLocal = senderServer != null && senderServer.equals(localServerId);
+        final boolean targetOnLocal = targetServer != null && targetServer.equals(localServerId);
+
+        if (senderOnLocal || targetOnLocal)
+            LOCAL_EVENT_BUS.post(event);
+
+        // remote: post to sender server and recipient server, avoid double-posting if same server
+        if (senderServer != null)
+            REMOTE_EVENT_BUS.postToServer(event, senderServer);
+        if (targetServer != null && !targetServer.equals(senderServer))
+            REMOTE_EVENT_BUS.postToServer(event, targetServer);
 
         return true;
     }

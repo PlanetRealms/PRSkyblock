@@ -27,7 +27,7 @@ public class RemotePlanetPlayerInviteSentEvent extends RemotePlanetPlayerEvent {
     }
 
     public enum HandlingType {
-        LOAD_INVITES_FOR_RECIPIENT,
+        LOAD_INVITES,
         SEND_INVITE
 
     }

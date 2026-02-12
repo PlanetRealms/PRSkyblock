@@ -15,7 +15,6 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetMember;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetDataUpdateEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
@@ -296,7 +295,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 planetId,
                 invite.getSenderId(),
                 invite,
-                RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES_FOR_RECIPIENT
+                RemotePlanetPlayerInviteSentEvent.HandlingType.LOAD_INVITES
         );
 
         // only post locally if at least one of the involved players is on this proxy
@@ -313,8 +312,5 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
             REMOTE_EVENT_BUS.postToServer(event, senderServer);
         if (targetServer != null && !targetServer.equals(senderServer))
             REMOTE_EVENT_BUS.postToServer(event, targetServer);
-
-        // the planet data has technically not changed but the remote planet data holds the invites so we need to update it
-        REMOTE_EVENT_BUS.post(new RemotePlanetDataUpdateEvent(RemotePlanetData.of(planetData)));
     }
 }
