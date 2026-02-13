@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.remote;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetCreateEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetLoadEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,6 +28,23 @@ public class ForwardPlanetManager {
                     DEBUG_LOGGER.error(
                             DebugSourceImpl.PLANET_ACTION,
                             "Unable to forward planet creation",
+                            ex
+                    );
+                    // FIXME IDE warning
+                    return null;
+                });
+    }
+
+    public @NotNull CompletableFuture<@Nullable RemotePlanetData> forwardPlanetLoad(@NotNull UUID planetId, @NotNull String server) {
+        final ForwardPlanetLoadEvent event = new ForwardPlanetLoadEvent(planetId);
+
+        return INSTANCE.getRemoteEventBus()
+                .postAndWaitForResponse(event, server)
+                .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
+                .exceptionally(ex -> {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_ACTION,
+                            "Unable to forward planet loading",
                             ex
                     );
                     // FIXME IDE warning

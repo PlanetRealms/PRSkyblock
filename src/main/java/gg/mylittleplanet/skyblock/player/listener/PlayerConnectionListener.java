@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
+import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
 import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.skyblock.player.remote.event.RemotePlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
@@ -60,7 +61,7 @@ public class PlayerConnectionListener implements Listener {
         final boolean initialJoin = mlpPlayer.isInitialJoin();
         INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(mlpPlayer), playerName, skinUrl, oldPlayerName, initialJoin));
 
-        if (initialJoin)
+        if (initialJoin) {
             PlayerConfig.getConnectionConfigData(player)
                     .ifPresent(data -> {
                         final String message = data.joinMessage();
@@ -71,15 +72,31 @@ public class PlayerConnectionListener implements Listener {
                                 )
                         );
                     });
+        }
     }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMlpQuit(MLPPlayerQuitEvent event) {
+        final Player player = event.getPlayer().getOnlinePlayer();
+        PlayerConfig.getConnectionConfigData(player)
+                .ifPresent(data ->
+                        this.playerManager.broadcastProxyMessage(
+                                ColorUtils.color(
+                                        data.quitMessage(),
+                                        Placeholder.parsed("player", player.getName())
+                                )
+                        ));
+    }
+
+
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     private void onPlayerQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
+        final UUID playerId = player.getUniqueId();
 
         event.quitMessage(null);
 
-        final UUID playerId = player.getUniqueId();
         // the first world is always the main world where player data is stored
         final World dataWorld = Bukkit.getWorlds().getFirst();
         final File playerDataFile = new File(dataWorld.getWorldFolder(), "playerdata/" + playerId + ".dat");
