@@ -566,7 +566,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     }
 
     @Override
-    public <E extends ProtocolEvent, R extends ProtocolEvent> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E, R> subscriber) {
+    public <E extends ProtocolEvent, R> void registerRemoteListener(@NotNull Class<E> eventType, @NotNull EventSubscriber<E, R> subscriber) {
         this.localEventRegistry.subscribe(eventType, subscriber);
     }
 }

@@ -133,7 +133,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
     /**
      * Runs an action either on a local planet instance or on remote planet data,
      * depending on where the planet is currently loaded.
-     * If the planet is not loaded anywhere, a PlanetNotLoadedAnywhereException is thrown.
      *
      * @param planetId     The UUID of the planet
      * @param localAction  The action to run if the planet is loaded locally.
@@ -170,25 +169,22 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
             final String serverId = server.get().serverId();
 
-            // Why does it try to load the planet, when the comment says
-            // If the planet is not loaded anywhere, a PlanetNotLoadedAnywhereException is thrown.
-            // and then contradicts itself further down
-//            try {
-//                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(null, serverId, planetId).join();
-//                if (remotePlanetData == null)
-//                    throw new PlanetNotCreatedException(planetId);
-//
-//                DEBUG_LOGGER.debug(
-//                        DebugSourceImpl.PLANET_ACTION,
-//                        "Running forwarded remote action for planet ID: " + planetId + " on server: " + serverId
-//                );
-//                remoteAction.accept(serverId, remotePlanetData);
-//            } catch (CompletionException e) {
-//                final Throwable cause = e.getCause();
-//                if (cause instanceof PlanetNotCreatedException)
-//                    throw (PlanetNotCreatedException) cause;
-//                else throw e;
-//            }
+            try {
+                final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(planetId, serverId).join();
+                if (remotePlanetData == null)
+                    throw new PlanetNotCreatedException(planetId);
+
+                DEBUG_LOGGER.debug(
+                        DebugSourceImpl.PLANET_ACTION,
+                        "Running forwarded remote action for planet ID: " + planetId + " on server: " + serverId
+                );
+                remoteAction.accept(serverId, remotePlanetData);
+            } catch (CompletionException e) {
+                final Throwable cause = e.getCause();
+                if (cause instanceof PlanetNotCreatedException)
+                    throw (PlanetNotCreatedException) cause;
+                else throw e;
+            }
             return;
         }
 
