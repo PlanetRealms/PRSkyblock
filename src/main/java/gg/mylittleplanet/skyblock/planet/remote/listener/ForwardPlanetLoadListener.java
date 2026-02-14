@@ -21,27 +21,31 @@ public class ForwardPlanetLoadListener implements RemoteRPCEventSubscriber<Forwa
 
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetLoadEvent event) {
+        System.out.println("RECEIVED PLANET LOAD REQUEST FOR PLANET " + event.getPlanetId() + " FROM " + event.getOriginServerId());
         return this.planetManager.resolveLocalPlanetInstanceAsync(null, event.getPlanetId())
                 .<RPCResponse<?>>thenCompose(planet -> {
+                    System.out.println("PLANET LOAD RESULT: " + (planet == null ? "null" : "found"));
                     // something unexpected happened probably when creating the world
                     if (planet == null) {
-                        ErrorLog.unexpectedError(
-                                DebugSourceImpl.PLANET_COMMANDS,
-                                "Error while loading planet instance"
+                        return CompletableFuture.completedFuture(
+                                RPCResponse.forEvent(
+                                        event,
+                                        null
+                                )
                         );
-                        return CompletableFuture.completedFuture(null);
                     }
 
                     return CompletableFuture.completedFuture(
                             RPCResponse.forEvent(
                                     event,
-                                    new RemotePlanetLoadEvent(RemotePlanetData.of(planet))
+                                    RemotePlanetData.of(planet)
                             )
                     );
                 }).exceptionally(throwable -> {
+                    System.out.println("ERROR WHILE LOADING PLANET " + event.getPlanetId() + ": " + throwable.getMessage());
                     ErrorLog.unexpectedError(
                             DebugSourceImpl.PLANET_COMMANDS,
-                            "Error while loading planet instance",
+                            "Error while loading forwarded planet instance",
                             throwable
                     );
                     return null;
