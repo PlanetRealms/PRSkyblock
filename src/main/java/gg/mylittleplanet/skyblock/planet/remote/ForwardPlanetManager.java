@@ -30,7 +30,6 @@ public class ForwardPlanetManager {
                             "Unable to forward planet creation",
                             ex
                     );
-                    // FIXME IDE warning
                     return null;
                 });
     }
@@ -47,7 +46,6 @@ public class ForwardPlanetManager {
                             "Unable to forward planet loading",
                             ex
                     );
-                    // FIXME IDE warning
                     return null;
                 });
     }
