@@ -32,7 +32,12 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
                                 DebugSourceImpl.PLANET_COMMANDS,
                                 "Error while creating new planet instance"
                         );
-                        return CompletableFuture.completedFuture(null);
+                        return CompletableFuture.completedFuture(
+                                RPCResponse.forEvent(
+                                        event,
+                                        null
+                                )
+                        );
                     }
                     planet.addOnlineMember(event.getPlayerId());
 
