@@ -75,7 +75,7 @@ public class MLPPlayer {
     // player name is always set again on each player join
     @Indexed
     @Setter
-    private String playerName;
+    private String playerName; // FIXME what if player name changes for someone? Then 2 player can have same names. Need to check if we handle this correctly for the old player with now invalid name
     @Setter
     private String skinTexture;
     // A set of planets this player is a member of
