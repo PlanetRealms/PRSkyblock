@@ -21,7 +21,6 @@ public class ForwardPlanetLoadListener implements RemoteRPCEventSubscriber<Forwa
 
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetLoadEvent event) {
-        // FIXME try to see why the return null causes issues (Wega)
         return this.planetManager.resolveLocalPlanetInstanceAsync(null, event.getPlanetId())
                 .<RPCResponse<?>>thenCompose(planet -> {
                     // something unexpected happened probably when creating the world

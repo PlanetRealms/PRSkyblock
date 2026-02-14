@@ -23,7 +23,6 @@ public class ForwardPlanetCreateListener implements RemoteRPCEventSubscriber<For
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetCreateEvent event) {
         // will create the world and the planet instance
-        // FIXME try to see why the return null causes issues (Wega)
         final PlanetData newPlanetData = new PlanetData(event.getPlayerId(), event.getTemplate());
         return this.planetManager.createNewPlanetInstanceAsync(newPlanetData)
                 .<RPCResponse<?>>thenCompose(planet -> {
