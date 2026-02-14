@@ -2,6 +2,11 @@ package gg.mylittleplanet.skyblock;
 
 import gg.mylittleplanet.commandapi.CommandAPICommand;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
+import org.bson.types.ObjectId;
+
+import java.util.Date;
+import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -12,31 +17,18 @@ public class TestCommand extends CommandAPICommand {
     public TestCommand() {
         super("test");
 
-        this.executes((sender, args) -> {
-            INSTANCE.getPlanetInvitesManager().clear();
-
-           
-            //MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
-
-//            new PlanetMemberSettingsGUI(
-//                    planetInstance.getPlanetData(),
-//                    Bukkit.getPlayerUniqueId("test2"),
-//                    planetInstance.getPlanetData().getMembers().get(Bukkit.getPlayerUniqueId("test2"))
-//            ).show(sender);
-
-//            new PlanetSettingsGUI(planetInstance).show(sender);
-
-//            planetInstance.getPlanetData().addPoints(PlanetPointsSourceType.BLOCKS_BROKEN, new BlocksBrokenContext(100, 1, player, Material.DIRT));
-//            System.out.println("POINTS TOTAL = " + planetInstance.getPlanetData().getPoints().getTotalPoints());
-//            System.out.println("POINTS SOURCE = " + planetInstance.getPlanetData().getPoints().getSource(PlanetPointsSourceType.BLOCKS_BROKEN));
-            //planetInstance.upgradeIslandSize(player).thenAccept(result -> System.out.println("Upgrade result: " + result));
-
-           // MLPSkyblock.INSTANCE.getGlobalSeasonManager().endCurrentSeason();
-//            sender.getInventory().addItem(PetConfig.Egg.ITEM.getItemStack());
-
-//            planetInstance.getSpawnedPetEggs().forEach(petEggInstance -> {
-//                petEggInstance.getActiveModel().getAnimationHandler().playAnimation("shaking", 0, 0, 1, true);
-//            });
+        this.executesPlayer((sender, args) -> {
+            final var msg = new DeferredMessage(
+                    new ObjectId(),
+                    sender.getUniqueId(),
+                    "This is a test message " + System.currentTimeMillis(),
+                    null,
+                    new Date(System.currentTimeMillis() + 15_000),
+                    "test",
+                    Map.of("key1", "value1", "key2", "value2")
+            );
+            INSTANCE.getPlayerDeferredMessagesManager().addValue(sender.getUniqueId(), msg);
+            sender.sendMessage("Added deferred message with ID: " + msg.getObjectId() + " that expires at: " + msg.getExpiresAt());
         });
     }
 }

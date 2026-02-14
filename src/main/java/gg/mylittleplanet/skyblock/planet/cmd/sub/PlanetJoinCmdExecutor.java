@@ -195,7 +195,7 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_join",
                 Map.of()
         );

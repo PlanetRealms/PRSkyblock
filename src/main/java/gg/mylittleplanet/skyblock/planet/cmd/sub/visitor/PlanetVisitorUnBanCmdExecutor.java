@@ -92,7 +92,7 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                     visitorId,
                     message,
                     sound,
-                    -1,
+                    null,
                     "planet_visitor_unban_notification",
                     Map.of(
                             "planet_id", planetId.toString(),

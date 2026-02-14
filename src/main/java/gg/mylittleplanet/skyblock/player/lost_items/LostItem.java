@@ -5,12 +5,14 @@ import gg.mylittleplanet.toolkit.json.adapter.ItemStackAdapter;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Date;
+
 public record LostItem(
         @JsonAdapter(ItemStackAdapter.class) @NotNull ItemStack itemStack,
-        long expiration
+        @NotNull Date expiresAt
 ) {
 
     public boolean isExpired() {
-        return expiration < System.currentTimeMillis();
+        return expiresAt.getTime() < System.currentTimeMillis();
     }
 }

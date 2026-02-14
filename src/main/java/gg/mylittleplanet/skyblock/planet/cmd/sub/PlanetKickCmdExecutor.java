@@ -170,7 +170,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_kick",
                 Map.of()
         );
@@ -200,7 +200,7 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
                     Set.of(playerId),
                     msg,
                     sound,
-                    -1,
+                    null,
                     "planet_kick",
                     Map.of()
             );

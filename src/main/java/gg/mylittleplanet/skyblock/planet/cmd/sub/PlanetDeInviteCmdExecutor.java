@@ -204,7 +204,7 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_deinvite",
                 Map.of(
                         "playerId", targetName

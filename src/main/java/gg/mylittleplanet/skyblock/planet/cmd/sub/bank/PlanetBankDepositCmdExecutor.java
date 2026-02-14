@@ -162,7 +162,7 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_bank_deposit",
                 Map.of(
                         "amount", String.valueOf(amount),

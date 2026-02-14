@@ -187,7 +187,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_invite",
                 Map.of(
                         "planetId", planetId.toString()
@@ -224,7 +224,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                 Set.of(targetPlayerId),
                 msg,
                 sound,
-                invite.getExpiresAt().getTime(),
+                invite.getExpiresAt(),
                 "planet_invite",
                 Map.of(
                         "planetId", planetId.toString()

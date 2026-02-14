@@ -364,7 +364,7 @@ public class MLPPlayer {
         this.addLostItems(itemStacks.stream()
                 .map(itemStack -> new LostItem(
                         itemStack,
-                        System.currentTimeMillis() + PlayerLostItemsConfig.ITEM_EXPIRY_MILLIS.get()
+                        new Date(System.currentTimeMillis() + PlayerLostItemsConfig.ITEM_EXPIRY_MILLIS.get())
                 ))
                 .toArray(LostItem[]::new)
         );
@@ -412,7 +412,7 @@ public class MLPPlayer {
                                     Placeholder.parsed("item_count", String.valueOf(itemStack.getAmount()))
                             )),
                             "player-lost-items-notify",
-                            lostItem.expiration(),
+                            lostItem.expiresAt(),
                             "player-lost-item-notify",
                             Map.of()
                     ),

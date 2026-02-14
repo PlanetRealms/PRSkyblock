@@ -116,7 +116,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
                                         this.item.getSellerId(),
                                         MiniMessage.miniMessage().serialize(message),
                                         sound,
-                                        -1,
+                                        null,
                                         "auction_item_sold",
                                         Map.of()
                                 );

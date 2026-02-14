@@ -90,7 +90,7 @@ public abstract class PlanetPointsSource<T extends PlanetPointsContext> {
                 members,
                 message,
                 soundName,
-                -1,
+                null,
                 "planet_skill_level_up",
                 Map.of(
                         "skill", skillType.name(),

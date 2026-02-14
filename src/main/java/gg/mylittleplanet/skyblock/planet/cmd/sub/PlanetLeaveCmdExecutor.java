@@ -119,7 +119,7 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_leave",
                 Map.of()
         );

@@ -219,7 +219,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_bonus_points_purchase",
                 Map.of(
                         "amount", String.valueOf(amount),

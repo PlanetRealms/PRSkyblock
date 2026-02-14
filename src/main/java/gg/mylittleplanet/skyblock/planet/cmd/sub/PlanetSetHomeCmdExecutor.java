@@ -111,7 +111,7 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
                 members,
                 msg,
                 sound,
-                -1,
+                null,
                 "planet_home_set",
                 Map.of()
         );

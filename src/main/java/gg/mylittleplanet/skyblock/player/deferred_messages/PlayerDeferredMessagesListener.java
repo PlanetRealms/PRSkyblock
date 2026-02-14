@@ -34,7 +34,7 @@ public class PlayerDeferredMessagesListener implements Listener {
         final UUID playerId = player.getUniqueId();
 
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            final List<DeferredMessage> messageList = deferredMessagesManager.get(playerId);
+            final List<DeferredMessage> messageList = deferredMessagesManager.get(playerId, false);
             DEBUG_LOGGER.debug(
                     DebugSourceImpl.PLAYER_DEFERRED_MESSAGES,
                     "Processing deferred messages for player " + playerId + ": " +
@@ -45,10 +45,6 @@ public class PlayerDeferredMessagesListener implements Listener {
 
             // Process all deferred messages for the player
             for (DeferredMessage message : messageList) {
-                if (message.getExpiration() != -1 && message.getExpiration() <= System.currentTimeMillis())
-                    // Message has expired, skip it
-                    continue;
-
                 player.sendMessage(ColorUtils.color(message.getMessage()));
                 if (message.getSound() != null)
                     sounds.get(message.getSound()).play(player);

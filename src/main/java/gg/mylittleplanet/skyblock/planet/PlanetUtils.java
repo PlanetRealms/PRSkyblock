@@ -125,7 +125,12 @@ public class PlanetUtils {
                 );
     }
 
-    public static void addDeferredMessageToOfflineMembers(@NotNull Set<UUID> members, @NotNull Component msg, @Nullable String sound, long expiration, @NotNull String type, @NotNull Map<String, String> metadata) {
+    public static void addDeferredMessageToOfflineMembers(@NotNull Set<UUID> members,
+                                                          @NotNull Component msg,
+                                                          @Nullable String sound,
+                                                          @Nullable Date expiresAt,
+                                                          @NotNull String type,
+                                                          @NotNull Map<String, String> metadata) {
         final Set<UUID> allOnlinePlayers = PLAYER_MANAGER.getOnlinePlayers(true).values().stream()
                 .flatMap(biMap -> biMap.keySet().stream())
                 .collect(Collectors.toSet());
@@ -136,7 +141,7 @@ public class PlanetUtils {
         // we only want to add messages for offline members
         for (UUID memberId : offlineMembers) {
             final String message = MiniMessage.miniMessage().serialize(msg);
-            final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), memberId, message, sound, expiration, type, metadata);
+            final DeferredMessage deferredMessage = new DeferredMessage(new ObjectId(), memberId, message, sound, expiresAt, type, metadata);
             DEFERRED_MESSAGES_MANAGER.addValue(memberId, deferredMessage, false);
         }
 

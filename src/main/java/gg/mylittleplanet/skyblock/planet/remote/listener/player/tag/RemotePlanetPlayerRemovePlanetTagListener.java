@@ -82,7 +82,7 @@ public class RemotePlanetPlayerRemovePlanetTagListener implements PlanetEventSub
                 members,
                 message,
                 soundName,
-                -1,
+                null,
                 "planet_tag_remove",
                 Map.of(
                         "planetId", planetId.toString()

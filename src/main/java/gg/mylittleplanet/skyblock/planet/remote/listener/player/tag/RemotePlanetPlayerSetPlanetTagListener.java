@@ -95,7 +95,7 @@ public class RemotePlanetPlayerSetPlanetTagListener implements PlanetEventSubscr
                 members,
                 message,
                 soundName,
-                -1,
+                null,
                 "planet_tag_set",
                 Map.of(
                         "tag", tag,

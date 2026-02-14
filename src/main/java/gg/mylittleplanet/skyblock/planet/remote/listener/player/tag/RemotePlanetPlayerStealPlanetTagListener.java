@@ -66,7 +66,7 @@ public class RemotePlanetPlayerStealPlanetTagListener implements PlanetEventSubs
                 members,
                 message,
                 soundName,
-                -1,
+                null,
                 "planet_tag_steal",
                 Map.of(
                         "planetId", planetId.toString(),

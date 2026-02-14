@@ -103,7 +103,7 @@ public class PlayerLostItemsGUI extends ChestGui {
     private GuiItem getItemGuiButton(LostItem lostItem) {
         final TagResolver.Single expiryPlaceholder = Placeholder.parsed(
                 "expiry_time",
-                TimeUtils.formatTime((lostItem.expiration() - System.currentTimeMillis()) / 1000)
+                TimeUtils.formatTime((lostItem.expiresAt().getTime() - System.currentTimeMillis()) / 1000)
         );
         return new GuiItem(new ItemBuilder(lostItem.itemStack())
                 .appendLore(
