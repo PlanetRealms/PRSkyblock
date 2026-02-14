@@ -372,6 +372,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.planetInvitesManager = new PlanetInvitesManager(mongoDatastore);
         this.playerManager = new MLPPlayerManager(this, mongoDatastore);
         this.remotePlayerManager = new RemotePlayerManager();
+        this.forwardPlanetManager = new ForwardPlanetManager();
         this.planetManager = new PlanetManager(this);
         this.remotePlanetManager = new RemotePlanetManager(this);
         this.playerDeferredMessagesManager = new PlayerDeferredMessagesManager(mongoDatastore);
@@ -409,7 +410,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.planetAdvertisementBidManager = new PlanetAdvertisementBidManager(mongoDatastore);
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
-        this.forwardPlanetManager = new ForwardPlanetManager();
         this.fishHookInstanceManager = new FishHookInstanceManager();
     }
 
