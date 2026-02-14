@@ -41,8 +41,7 @@ public class AuctionHistoryManager extends MongoDataMapManager<UUID, AuctionHist
     }
 
     public void addToCache(@NotNull AuctionHistoryItem item) {
-        this.add(item.getAuctionId(), item);
-        this.getModifiedKeys().remove(item.getAuctionId());
+        this.addToCache(item.getAuctionId(), item);
     }
 
     public void createHistoryAsync(@NotNull AuctionHouseItem item, @NotNull UUID buyerId) {

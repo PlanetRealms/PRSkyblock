@@ -41,9 +41,8 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         throw new UnsupportedOperationException("Auctions cannot be saved with this method.");
     }
 
-    public void addToCache(@NotNull AuctionHouseItem item) {
-        this.add(item.getAuctionId(), item);
-        this.getModifiedKeys().remove(item.getAuctionId());
+    public boolean addToCache(@NotNull AuctionHouseItem item) {
+        return super.addToCache(item.getAuctionId(), item);
     }
 
     public void addItemAsync(@NotNull AuctionHouseItem item) {
