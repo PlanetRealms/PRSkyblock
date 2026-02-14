@@ -6,7 +6,6 @@ import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetLoadEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.RemotePlanetLoadEvent;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.message_queue.RemoteRPCEventSubscriber;
 import org.jetbrains.annotations.NotNull;
