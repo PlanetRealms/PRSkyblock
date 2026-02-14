@@ -21,8 +21,12 @@ public class DownstreamPlayerLoadRequestListener implements ProtocolRPCEventSubs
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull DownstreamPlayerLoadRequestEvent event) {
         final UUID playerId = event.getPlayerId();
         final MLPPlayer mlpPlayer = this.playerManager.get(playerId, true);
-        if (mlpPlayer != null)
-            mlpPlayer.setInitialJoin(event.isInitialJoin());
+
+        // Failed to load or create player, return false so the proxy won't let the player in
+        if (mlpPlayer == null)
+            return CompletableFuture.completedFuture(RPCResponse.forEvent(event, false));
+
+        mlpPlayer.setInitialJoin(event.isInitialJoin());
 
         return CompletableFuture.completedFuture(RPCResponse.forEvent(event, true));
     }

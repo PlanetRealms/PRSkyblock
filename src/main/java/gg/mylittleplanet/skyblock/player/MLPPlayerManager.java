@@ -558,4 +558,9 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
     public void broadcastProxyMessage(@NotNull Component message) {
         INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerBroadcastEvent(message));
     }
+
+    @Override
+    public @Nullable MLPPlayer createNew(@NotNull UUID key) {
+        return new MLPPlayer(key);
+    }
 }
