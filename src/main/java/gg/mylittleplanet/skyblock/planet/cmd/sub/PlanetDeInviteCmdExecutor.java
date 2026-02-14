@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetInviteModificationEvent;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteRemoveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
@@ -78,18 +79,17 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                         }
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(
+                        remoteEventBus.postToServerAndWaitForResponse(
                                 new RemotePlanetPlayerInviteRemoveEvent(
                                         remotePlanetData.getPlanetId(),
                                         playerId,
-                                        invite,
-                                        RemotePlanetPlayerInviteRemoveEvent.HandlingType.REMOVE_INVITE
+                                        invite
                                 ),
                                 server
-                        );
-
-                        // FIXME do this in the response on the event above once it's implemented
-                        PLANET_INVITES_MANAGER.removeFromCache(invite);
+                        ).thenAccept(result -> {
+                            if (result)
+                                PLANET_INVITES_MANAGER.removeFromCache(invite);
+                        });
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-deinvite", 3000)
             );
@@ -138,13 +138,11 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                 planetData.getMembersUUIDs(true)
         );
 
-        final var event = new RemotePlanetPlayerInviteRemoveEvent(
-                planetId,
+        final var event = new RemotePlanetInviteModificationEvent(
                 inviteSenderId,
                 invite,
-                RemotePlanetPlayerInviteRemoveEvent.HandlingType.LOAD_INVITES
+                RemotePlanetInviteModificationEvent.ModificationType.REMOVAL
         );
-
 
         final String targetServer = PLAYER_MANAGER.getServerByPlayerId(invite.getRecipientId());
         final String senderServer = PLAYER_MANAGER.getServerByPlayerId(invite.getSenderId());

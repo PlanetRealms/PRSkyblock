@@ -124,10 +124,18 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                         )) return;
 
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                        remoteEventBus.postToServer(new RemotePlanetPlayerInviteAcceptEvent(planetId, planetInvite.getRecipientId(), planetInvite), targetServer);
-
-                        // FIXME do this in the response on the event above once it's implemented
-                        PLANET_INVITES_MANAGER.removeFromCache(planetInvite);
+                        remoteEventBus.postToServerAndWaitForResponse(
+                                        new RemotePlanetPlayerInviteAcceptEvent(
+                                                planetId,
+                                                planetInvite.getRecipientId(),
+                                                planetInvite
+                                        ),
+                                        targetServer
+                                )
+                                .thenAccept(result -> {
+                                    if (result)
+                                        PLANET_INVITES_MANAGER.removeFromCache(planetInvite);
+                                });
                     },
                     () -> {
                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-join", 3000);
@@ -265,6 +273,12 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
 
         // call this event locally
         new PlanetMemberAddEvent(instance, invite.getRecipientId()).callEvent();
+
+        /*
+         does not need to send any invite modification event to notify other servers, since he's either
+         on the same server as the planet is hosted on in which case it's handled locally, or if he's on a remote server
+         the invite cache is updated by the RPC response when sending the RemotePlanetPlayerInviteAcceptEvent to the remote server.
+        */
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         // the planet data has changed so we need to notify the remote servers about it so they can update their caches

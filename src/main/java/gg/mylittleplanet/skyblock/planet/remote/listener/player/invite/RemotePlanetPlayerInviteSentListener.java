@@ -4,7 +4,6 @@ import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
-import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.invite.RemotePlanetPlayerInviteSentEvent;
 import org.jetbrains.annotations.NotNull;
@@ -17,23 +16,17 @@ import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetInviteCmdExecutor.
 @MLPRemoteListener(RemotePlanetPlayerInviteSentEvent.class)
 public class RemotePlanetPlayerInviteSentListener implements PlanetEventSubscriber<RemotePlanetPlayerInviteSentEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
-    private final PlanetInvitesManager planetInvitesManager = INSTANCE.getPlanetInvitesManager();
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetPlayerInviteSentEvent event) {
         final PlanetInvite invite = event.getInvite();
         final UUID planetId = event.getPlanetId();
 
-        switch (event.getHandlingType()) {
-            case LOAD_INVITES -> planetInvitesManager.addToCache(invite);
-            case SEND_INVITE -> {
-                // if the planet is loaded on this server, handle the invite send here
-                final PlanetData planetData = planetDataManager.getFromCache(planetId);
-                handleInviteSend(
-                        planetData,
-                        invite
-                );
-            }
-        }
+        // if the planet is loaded on this server, handle the invite send here
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        handleInviteSend(
+                planetData,
+                invite
+        );
     }
 }

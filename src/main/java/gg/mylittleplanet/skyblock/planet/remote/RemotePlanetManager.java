@@ -147,7 +147,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
             teleportData = new RemoteTeleportPlanetData(planetId, false);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postAndWaitForResponse(
+        remoteEventBus.postToServerAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 mlpPlayer.getPlayerId(),
                                 teleportData
@@ -172,7 +172,7 @@ public class RemotePlanetManager extends DataMapManager<String, Set<RemotePlanet
         );
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postAndWaitForResponse(
+        remoteEventBus.postToServerAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 mlpPlayer.getPlayerId(),
                                 data

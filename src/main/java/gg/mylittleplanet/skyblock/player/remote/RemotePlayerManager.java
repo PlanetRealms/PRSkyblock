@@ -44,21 +44,21 @@ public class RemotePlayerManager {
         final RemoteTeleportLocationData teleportData = new RemoteTeleportLocationData(locationData);
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postAndWaitForResponse(
+        remoteEventBus.postToServerAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 playerId,
                                 teleportData
                         ),
                         targetServer
                 )
-                .thenAccept(response -> {
-                    INSTANCE.getProxyEventBus().postToUpstream(
-                            new UpstreamPlayerDirectConnectServerEvent(
-                                    playerId,
-                                    targetServer
-                            )
-                    );
-                });
+                .thenAccept(response ->
+                        INSTANCE.getProxyEventBus().postToUpstream(
+                                new UpstreamPlayerDirectConnectServerEvent(
+                                        playerId,
+                                        targetServer
+                                )
+                        )
+                );
     }
 
     /**
@@ -84,20 +84,20 @@ public class RemotePlayerManager {
         }
 
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-        remoteEventBus.postAndWaitForResponse(
+        remoteEventBus.postToServerAndWaitForResponse(
                         new RemotePlayerTeleportHandleEvent(
                                 playerToSendId,
                                 teleportData
                         ),
                         targetServer
                 )
-                .thenAccept(response -> {
-                    INSTANCE.getProxyEventBus().postToUpstream(
-                            new UpstreamPlayerDirectConnectServerEvent(
-                                    playerToSendId,
-                                    targetServer
-                            )
-                    );
-                });
+                .thenAccept(response ->
+                        INSTANCE.getProxyEventBus().postToUpstream(
+                                new UpstreamPlayerDirectConnectServerEvent(
+                                        playerToSendId,
+                                        targetServer
+                                )
+                        )
+                );
     }
 }

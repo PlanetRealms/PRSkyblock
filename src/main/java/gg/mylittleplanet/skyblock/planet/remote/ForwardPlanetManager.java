@@ -22,7 +22,7 @@ public class ForwardPlanetManager {
         final ForwardPlanetCreateEvent event = new ForwardPlanetCreateEvent(playerId, template);
 
         return INSTANCE.getRemoteEventBus()
-                .postAndWaitForResponse(event, server)
+                .postToServerAndWaitForResponse(event, server)
                 .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(
@@ -39,7 +39,7 @@ public class ForwardPlanetManager {
         final ForwardPlanetLoadEvent event = new ForwardPlanetLoadEvent(planetId);
 
         return INSTANCE.getRemoteEventBus()
-                .postAndWaitForResponse(event, server)
+                .postToServerAndWaitForResponse(event, server)
                 .thenCompose(response -> CompletableFuture.completedFuture(response.getPlanetData()))
                 .exceptionally(ex -> {
                     DEBUG_LOGGER.error(

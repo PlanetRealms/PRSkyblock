@@ -29,6 +29,5 @@ public class MLPConfig extends ConfigPropertyClass {
         public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>("rabbitmq.password");
         public static final ConfigProperty<String> EVENTS_EXCHANGE = new ConfigProperty<>("rabbitmq.events-exchange");
         public static final ConfigProperty<String> PROXY_EVENTS_EXCHANGE = new ConfigProperty<>("rabbitmq.proxy-events-exchange");
-        public static final ConfigProperty<String> RPC_EXCHANGE = new ConfigProperty<>("rabbitmq.rpc-exchange");
     }
 }
