@@ -41,6 +41,8 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonFactory;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
+import gg.mylittleplanet.skyblock.item.db.ItemTracker;
+import gg.mylittleplanet.skyblock.item.db.TrackedItemsDB;
 import gg.mylittleplanet.skyblock.item.fake.FakeItemPacketHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
@@ -211,6 +213,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private PlanetLevelConfigManager planetLevelConfigManager;
     private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
+    private TrackedItemsDB trackedItemsDB;
+    private ItemTracker itemTracker;
 
     @Override
     public void onLoad() {
@@ -411,6 +415,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.customLeaderboardTypeManager = new CustomLeaderboardTypeManager(this, dataSavingManager, gson);
         this.planetLevelConfigManager = new PlanetLevelConfigManager(this, dataSavingManager, gson);
         this.fishHookInstanceManager = new FishHookInstanceManager();
+        this.trackedItemsDB = new TrackedItemsDB(mongoDatastore);
+        this.itemTracker = new ItemTracker(trackedItemsDB);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

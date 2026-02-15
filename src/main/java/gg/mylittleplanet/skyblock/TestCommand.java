@@ -1,34 +1,34 @@
 package gg.mylittleplanet.skyblock;
 
-import gg.mylittleplanet.commandapi.CommandAPICommand;
+import gg.mylittleplanet.commandapi.CommandTree;
+import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
-import org.bson.types.ObjectId;
-
-import java.util.Date;
-import java.util.Map;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 // FIXME remove (just for testing)
 @MLPCommand
-public class TestCommand extends CommandAPICommand {
+public class TestCommand extends CommandTree {
 
     public TestCommand() {
         super("test");
 
         this.executesPlayer((sender, args) -> {
-            final var msg = new DeferredMessage(
-                    new ObjectId(),
-                    sender.getUniqueId(),
-                    "This is a test message " + System.currentTimeMillis(),
-                    null,
-                    new Date(System.currentTimeMillis() + 15_000),
-                    "test",
-                    Map.of("key1", "value1", "key2", "value2")
-            );
-            INSTANCE.getPlayerDeferredMessagesManager().addValue(sender.getUniqueId(), msg);
-            sender.sendMessage("Added deferred message with ID: " + msg.getObjectId() + " that expires at: " + msg.getExpiresAt());
-        });
+                })
+                .then(new StringArgument("input")
+                        .executesPlayer((sender, args) -> {
+                            System.out.println("111");
+                            final String arg = args.getUnchecked(0);
+
+                            // Give player1 a tracked item
+                            ItemStack original = new ItemStack(Material.DIAMOND_SWORD);
+                            INSTANCE.getItemTracker().trackItem(original, sender, arg);
+
+                            // Give both items to players
+                            sender.getInventory().addItem(original);
+                        })
+                );
     }
 }

@@ -83,7 +83,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return;
         final Map<UUID, Long> bids = new HashMap<>(data.getBids()); // clone the map
-        this.set(null); // we delete the data locally until it's available again
+        this.setAsync(null); // we delete the data locally until it's available again
         // don't sort until we confirm that we got the deletion, saves performance
         this.delete().thenAccept(result -> {
             if (!result)
@@ -108,7 +108,7 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
                     entries
             ));
 
-            this.set(newData);
+            this.setAsync(newData);
         });
     }
 
