@@ -20,28 +20,17 @@ public class ForwardPlanetLoadListener implements RemoteRPCEventSubscriber<Forwa
 
     @Override
     public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull ForwardPlanetLoadEvent event) {
-        System.out.println("RECEIVED PLANET LOAD REQUEST FOR PLANET " + event.getPlanetId() + " FROM " + event.getOriginServerId());
         return this.planetManager.resolveLocalPlanetInstanceAsync(null, event.getPlanetId())
-                .<RPCResponse<?>>thenCompose(planet -> {
-                    System.out.println("PLANET LOAD RESULT: " + (planet == null ? "null" : "found"));
-                    // something unexpected happened probably when creating the world
-                    if (planet == null) {
-                        return CompletableFuture.completedFuture(
+                .<RPCResponse<?>>thenCompose(planet ->
+                        CompletableFuture.completedFuture(
                                 RPCResponse.forEvent(
                                         event,
-                                        null
+                                        // planet can be null if it was not created yet
+                                        planet == null ? null : RemotePlanetData.of(planet)
                                 )
-                        );
-                    }
-
-                    return CompletableFuture.completedFuture(
-                            RPCResponse.forEvent(
-                                    event,
-                                    RemotePlanetData.of(planet)
-                            )
-                    );
-                }).exceptionally(throwable -> {
-                    System.out.println("ERROR WHILE LOADING PLANET " + event.getPlanetId() + ": " + throwable.getMessage());
+                        )
+                )
+                .exceptionally(throwable -> {
                     ErrorLog.unexpectedError(
                             DebugSourceImpl.PLANET_COMMANDS,
                             "Error while loading forwarded planet instance",
