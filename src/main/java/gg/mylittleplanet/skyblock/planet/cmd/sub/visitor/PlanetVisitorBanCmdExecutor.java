@@ -144,7 +144,6 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         );
         planet.banVisitor(visitorId);
 
-
         DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
                 visitorId,
                 "planet_visitor_unban_notification",
