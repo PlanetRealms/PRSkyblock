@@ -171,7 +171,6 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
 
             try {
                 final RemotePlanetData remotePlanetData = forwardPlanetManager.forwardPlanetLoad(planetId, serverId).join();
-                System.out.println("RETURNED RESULT FOR PLANET LOAD: " + (remotePlanetData == null ? "null" : "found"));
                 if (remotePlanetData == null)
                     throw new PlanetNotCreatedException(planetId);
 
