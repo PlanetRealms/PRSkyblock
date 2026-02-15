@@ -5,6 +5,7 @@ import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
+import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.arg.EnumArgument;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
@@ -68,6 +69,9 @@ public class AdminMLPCommand extends PaperUsageCommandTree {
                                             DEBUG_LOGGER.resetSourceLevels();
                                             DEBUG_LOGGER.setMinLevel(level);
 
+                                            MLPToolkit.DEBUG_LOGGER.resetSourceLevels();
+                                            MLPToolkit.DEBUG_LOGGER.setMinLevel(level);
+
                                             sender.sendMessage(ColorUtils.color(
                                                     "<green>Set global debug level to <yellow><level>",
                                                     Placeholder.parsed("level", level.name())
@@ -85,6 +89,7 @@ public class AdminMLPCommand extends PaperUsageCommandTree {
                                             assert source != null && level != null;
 
                                             DEBUG_LOGGER.setSourceLevel(source, level);
+                                            MLPToolkit.DEBUG_LOGGER.setSourceLevel(source, level);
 
                                             sender.sendMessage(ColorUtils.color(
                                                     "<green>Set debug level of <yellow><source> to <yellow><level>",
