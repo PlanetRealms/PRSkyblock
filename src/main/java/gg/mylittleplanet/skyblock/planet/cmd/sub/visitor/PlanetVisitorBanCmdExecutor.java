@@ -67,8 +67,8 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
                     null,
                     "planet_visitor_ban_notification",
                     Map.of(
-                            "planet_id", planetId.toString(),
-                            "visitor_id", visitorId.toString()
+                            "planetId", planetId.toString(),
+                            "visitorId", visitorId.toString()
                     )
             );
             DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage, true);
