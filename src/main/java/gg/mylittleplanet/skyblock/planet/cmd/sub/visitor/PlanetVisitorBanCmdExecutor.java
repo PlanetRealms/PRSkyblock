@@ -58,7 +58,6 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
 
         if (!PLAYER_MANAGER.isOnline(visitorId)) {
             final String message = MiniMessage.miniMessage().serialize(msg);
-            System.out.println("ADD DEFERRED MESSAGE FOR BANNED VISITOR");
             final DeferredMessage deferredMessage = new DeferredMessage(
                     new ObjectId(),
                     visitorId,
@@ -145,14 +144,13 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         );
         planet.banVisitor(visitorId);
 
-        System.out.println("REMOVED DEFERRED MESSAGE FOR UNBANNED VISITOR = " +
-                DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
-                        visitorId,
-                        "planet_visitor_unban_notification",
-                        Map.of(
-                                "planetId", planetId.toString(),
-                                "visitorId", visitorId.toString()
-                        )
+
+        DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
+                visitorId,
+                "planet_visitor_unban_notification",
+                Map.of(
+                        "planetId", planetId.toString(),
+                        "visitorId", visitorId.toString()
                 )
         );
 
