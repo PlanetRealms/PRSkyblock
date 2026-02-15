@@ -451,8 +451,18 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 );
 
                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                remoteEventBus.postToServer(new RemotePlanetBankSetBalanceEvent(planetId, newBalance), targetServer);
-                // FIXME maybe could benefit from a response event to confirm the change?? This is a pretty critical operation after all
+                final boolean success = remoteEventBus.postToServerAndWaitForResponse(
+                        new RemotePlanetBankSetBalanceEvent(planetId, newBalance),
+                        targetServer
+                ).join();
+                if (!success) {
+                    ErrorLog.unexpectedError(
+                            DebugSourceImpl.PLANET_BANK,
+                            "Failed to update bank balance for planet ID: " + planetId + " on remote server: " + targetServer
+                    );
+                    return null;
+                }
+
                 return newBalance;
             }
 
