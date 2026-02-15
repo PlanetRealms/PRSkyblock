@@ -1,8 +1,8 @@
-package gg.mylittleplanet.skyblock.item.worth;
+package gg.mylittleplanet.skyblock.item.fake.worth;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.item.FakeItemApplier;
-import gg.mylittleplanet.skyblock.item.FakeItemData;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemApplier;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;

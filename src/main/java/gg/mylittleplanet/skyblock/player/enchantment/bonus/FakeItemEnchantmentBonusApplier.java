@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.player.enchantment.bonus;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.item.FakeItemApplier;
-import gg.mylittleplanet.skyblock.item.FakeItemData;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemApplier;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemData;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;

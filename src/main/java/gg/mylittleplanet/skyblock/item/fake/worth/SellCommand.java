@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.item.worth;
+package gg.mylittleplanet.skyblock.item.fake.worth;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;

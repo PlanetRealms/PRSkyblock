@@ -41,7 +41,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomy;
 import gg.mylittleplanet.skyblock.gson.GsonFactory;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
-import gg.mylittleplanet.skyblock.item.FakeItemPacketHandler;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemPacketHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;

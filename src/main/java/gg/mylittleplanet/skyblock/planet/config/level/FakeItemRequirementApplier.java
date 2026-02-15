@@ -1,8 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.config.level;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.item.FakeItemApplier;
-import gg.mylittleplanet.skyblock.item.FakeItemData;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemApplier;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
