@@ -239,6 +239,16 @@
     "volume": 0.8,
     "pitch": 1.0
   },
+  "planet-join-already-member": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "planet-join-already-member-other": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-leave-success": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
