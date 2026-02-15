@@ -41,6 +41,7 @@ public class PlanetPlayerChatListener implements Listener {
 
         event.getAllowedViewers().addAll(planetData.getMembersUUIDs(true));
         event.setFormat(ChatConfig.PLANET_CHAT_FORMAT.get());
+        event.setLogPrefix("[Planet Chat] ");
     }
 
     @EventHandler
