@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
@@ -18,7 +19,7 @@ public class ForwardPlanetCreateEvent extends RemoteRPCEvent<RemotePlanetLoadEve
     private final @NotNull String template;
 
     @Override
-    public @NotNull Class<RemotePlanetLoadEvent> getResponseType() {
+    public @NotNull Type getResponseType() {
         return RemotePlanetLoadEvent.class;
     }
 }

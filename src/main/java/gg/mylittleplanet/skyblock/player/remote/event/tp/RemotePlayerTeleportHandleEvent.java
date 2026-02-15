@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 /**
@@ -18,7 +19,7 @@ public class RemotePlayerTeleportHandleEvent extends RemoteRPCEvent<Boolean> {
     private final @NotNull RemoteTeleportData<?> teleportData;
 
     @Override
-    public @NotNull Class<Boolean> getResponseType() {
+    public @NotNull Type getResponseType() {
         return Boolean.class;
     }
 }
