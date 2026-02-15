@@ -4,6 +4,7 @@ import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 import java.util.UUID;
@@ -18,6 +19,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RemotePlayerChatMessageSendEvent extends RemoteEvent {
     private final @NotNull UUID sourcePlayerId;
+    private final @Nullable String logPrefix;
     private final @NotNull Set<@NotNull UUID> allowedViewers;
     private final @NotNull String message;
 }

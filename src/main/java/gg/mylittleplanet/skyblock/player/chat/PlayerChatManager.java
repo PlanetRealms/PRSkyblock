@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.chat;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -19,6 +20,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -27,13 +29,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Set;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
 public class PlayerChatManager {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
-
 
     /**
      * Send a message from a player to all servers.
@@ -69,6 +71,7 @@ public class PlayerChatManager {
                 sendingPlayer,
                 message,
                 allowedViewers,
+                null,
                 ChatConfig.CHAT_FORMAT.get()
         );
 
@@ -79,6 +82,8 @@ public class PlayerChatManager {
         processedMessage = PlaceholderAPI.setPlaceholders(player, processedMessage);
 
         final Component messageComponent = getItemHover(itemStack, processedMessage);
+
+        final String logPrefix = chatEvent.getLogPrefix();
 
         String chatFormat = chatEvent.getFormat();
         chatFormat = PlaceholderAPI.setPlaceholders(player, chatFormat);
@@ -95,6 +100,7 @@ public class PlayerChatManager {
 
         final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
                 player.getUniqueId(),
+                logPrefix,
                 allowedViewers,
                 MiniMessage.miniMessage().serialize(format)
         );
@@ -122,6 +128,15 @@ public class PlayerChatManager {
 
             other.sendMessage(message);
         }
+
+        final String logPrefix = event.getLogPrefix() == null ? "" : event.getLogPrefix();
+        DEBUG_LOGGER.info(
+                DebugSourceImpl.PLAYER_CHAT,
+                logPrefix
+                + INSTANCE.getPlayerManager().getPlayerNameByIdSafe(senderId)
+                        + ": "
+                        + PlainTextComponentSerializer.plainText().serialize(message)
+        );
 
         new MLPPlayerChatMessageSendEvent(event.getSourcePlayerId(), message, allowedViewers).callEvent();
     }
@@ -203,10 +218,10 @@ public class PlayerChatManager {
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
         final UUID sourceId = event.getSourceId();
-        final String sourcePlayer = PLAYER_MANAGER.getPlayerNameById(sourceId);
+        final String sourcePlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(sourceId);
         final String sourceServer = event.getOriginServerId();
         final UUID targetId = event.getTargetId();
-        final String targetPlayer = PLAYER_MANAGER.getPlayerNameById(targetId);
+        final String targetPlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
         final String targetServer = event.getTargetServer();
 
         final Component spyFormat = ColorUtils.color(
@@ -229,6 +244,16 @@ public class PlayerChatManager {
                     if (player != null)
                         player.sendMessage(spyFormat);
                 });
+
+        DEBUG_LOGGER.info(
+                DebugSourceImpl.PLAYER_CHAT,
+                "[PM] "
+                        + sourcePlayer
+                        + " -> "
+                        + targetPlayer
+                        + ": "
+                        + PlainTextComponentSerializer.plainText().serialize(deserializedMessage)
+        );
 
         final Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;
