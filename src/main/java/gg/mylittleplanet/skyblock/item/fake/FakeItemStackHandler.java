@@ -1,7 +1,7 @@
-package gg.mylittleplanet.skyblock.item;
+package gg.mylittleplanet.skyblock.item.fake;
 
-import gg.mylittleplanet.skyblock.item.worth.FakeItemSellGUIApplier;
-import gg.mylittleplanet.skyblock.item.worth.FakeItemWorthApplier;
+import gg.mylittleplanet.skyblock.item.fake.worth.FakeItemSellGUIApplier;
+import gg.mylittleplanet.skyblock.item.fake.worth.FakeItemWorthApplier;
 import gg.mylittleplanet.skyblock.planet.config.level.FakeItemRequirementApplier;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.enchantment.bonus.FakeItemEnchantmentBonusApplier;

@@ -40,7 +40,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
-// FIXME join does not seem to check and stop you if you already have a member planet?
 public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final PlanetInvitesManager PLANET_INVITES_MANAGER = INSTANCE.getPlanetInvitesManager();
@@ -70,9 +69,29 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
             // already be cached anyway
             final MLPPlayer player = PLAYER_MANAGER.getFromCache(playerId);
 
+            final UUID currentMemberPlanetId = player.getMemberPlanet();
+            if (currentMemberPlanetId != null) {
+                final String ownerName = PLAYER_MANAGER.getPlayerNameByIdSafe(currentMemberPlanetId);
+                if (currentMemberPlanetId.equals(planetId)) {
+                    sender.sendMessage(ColorUtils.color(
+                            MLPMessages.PLANET_JOIN_ALREADY_MEMBER.get(),
+                            Placeholder.parsed("planet_owner", ownerName)
+                    ));
+                    SOUNDS.get("planet-join-already-member").play(sender);
+                    return;
+                }
+
+                sender.sendMessage(ColorUtils.color(
+                        MLPMessages.PLANET_JOIN_ALREADY_MEMBER_OTHER.get(),
+                        Placeholder.parsed("planet_owner", ownerName)
+                ));
+                SOUNDS.get("planet-join-already-member-other").play(sender);
+                return;
+            }
+
             final AtomicBoolean passOwnerChecks = new AtomicBoolean(true);
             PLANET_MANAGER.runActionLocalOrRemoteSync(
-                    "planet_join_check_current_planet",
+                    "planet_join_check_own_planet",
                     sender,
                     playerId,
                     planetInstance -> {

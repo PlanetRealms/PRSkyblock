@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.item;
+package gg.mylittleplanet.skyblock.item.fake;
 
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
@@ -6,7 +6,7 @@ import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.*;
 import com.comphenix.protocol.wrappers.BukkitConverters;
 import com.comphenix.protocol.wrappers.Converters;
-import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
+import gg.mylittleplanet.skyblock.item.fake.worth.ItemWorthConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import org.bukkit.GameMode;

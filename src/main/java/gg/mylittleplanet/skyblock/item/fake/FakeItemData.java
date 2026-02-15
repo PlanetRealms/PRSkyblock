@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.item;
+package gg.mylittleplanet.skyblock.item.fake;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.meta.ItemMeta;

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.item.worth;
+package gg.mylittleplanet.skyblock.item.fake.worth;
 
 import com.google.common.collect.Maps;
 import gg.mylittleplanet.protocol.DebugSourceImpl;

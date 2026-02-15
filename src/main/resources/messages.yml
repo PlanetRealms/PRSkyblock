@@ -83,6 +83,8 @@ planet-deinvite-notify-members: "<green><player> has removed the invitation for 
 planet-join-kick-own-members: "<red>You cannot join the other planet until you kick all your own members! Please make sure to remove all members from your planet before joining another one."
 planet-join-success: "<green>(!) You have successfully joined <planet_owner>'s planet!<newline><gray>Type /planet home to teleport to your new planet or <b><click:run_command:'/planet home'><hover:show_text:'<green>Teleport to /planet home'>CLICK HERE</hover></click>"
 planet-join-success-notify-members: "<green>(!) <white><player></white> joined your planet"
+planet-join-already-member: "<red>(!) You are already a member of <planet_owner>'s planet!"
+planet-join-already-member-other: "<red>(!) You are already a member of another planet! Please make sure to leave your current planet before joining another one."
 planet-leave-success: "<green>(!) You left <white>Ceedoot's</white> planet<newline><gray>You can now play on your own planet or join another"
 planet-leave-notify-members: "<red>(!) <player> left the planet!"
 planet-leave-owner: "<red>You are not a member of another planet! You are the owner of your own planet and thus cannot leave it."

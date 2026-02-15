@@ -72,7 +72,8 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
     public static void notifyUnBannedVisitor(
             @NotNull UUID planetId,
             @NotNull UUID senderId,
-            @NotNull UUID visitorId
+            @NotNull UUID visitorId,
+            boolean shouldDeferMessageIfOffline
     ) {
         final String planetOwnerName = PLAYER_MANAGER.getPlayerNameByIdSafe(planetId);
         final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(senderId);
@@ -84,9 +85,8 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
         );
         final String sound = "planet-visitor-unbanned-notify";
 
-        if (!PLAYER_MANAGER.isOnline(visitorId)) {
+        if (!PLAYER_MANAGER.isOnline(visitorId) && shouldDeferMessageIfOffline) {
             final String message = MiniMessage.miniMessage().serialize(msg);
-            // FIXME remove if banned back later onF"
             final DeferredMessage deferredMessage = new DeferredMessage(
                     new ObjectId(),
                     visitorId,
@@ -95,8 +95,8 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                     null,
                     "planet_visitor_unban_notification",
                     Map.of(
-                            "planet_id", planetId.toString(),
-                            "visitor_id", visitorId.toString()
+                            "planetId", planetId.toString(),
+                            "visitorId", visitorId.toString()
                     )
             );
             DEFERRED_MESSAGES_MANAGER.addValue(visitorId, deferredMessage, true);
@@ -167,10 +167,26 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
         final UUID planetId = planet.getPlanetId();
         final String visitorName = PLAYER_MANAGER.getPlayerNameByIdSafe(visitorId);
 
+        final long deferredDeleted = DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
+                visitorId,
+                "planet_visitor_ban_notification",
+                Map.of(
+                        "planetId", planetId.toString(),
+                        "visitorId", visitorId.toString()
+                )
+        );
         notifyUnBannedVisitor(
                 planetId,
                 senderId,
-                visitorId
+                visitorId,
+                /*
+                 Only defer unban message if there was no ban message to defer which means the player knew about the ban
+                 (was online at that time or read the deferred ban message).
+                 If he's currently offline and there was a ban message to defer, it means he hasn't seen the ban message yet so there's no reason
+                 to notify him about the unban. When he joins back up, nothing will be changed for him.
+                 He started out unbanned, then got banned and unbanned while offline. No message will be sent.
+                */
+                deferredDeleted == 0
         );
 
         notifySenderAndMembersAboutVisitorUnBan(
@@ -179,17 +195,6 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                 visitorId,
                 visitorName,
                 planet.getPlanetData().getMembersUUIDs(true)
-        );
-
-        System.out.println("REMOVED DEFERRED MESSAGE FOR BANNED VISITOR = " +
-                DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
-                        visitorId,
-                        "planet_visitor_ban_notification",
-                        Map.of(
-                                "planetId", planetId.toString(),
-                                "visitorId", visitorId.toString()
-                        )
-                )
         );
     }
 }

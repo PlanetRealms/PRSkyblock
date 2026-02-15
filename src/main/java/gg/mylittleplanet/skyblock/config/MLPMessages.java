@@ -93,6 +93,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_JOIN_KICK_OWN_MEMBERS = new ConfigProperty<>("planet-join-kick-own-members");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS = new ConfigProperty<>("planet-join-success");
     public static final ConfigProperty<String> PLANET_JOIN_SUCCESS_NOTIFY_MEMBERS = new ConfigProperty<>("planet-join-success-notify-members");
+    public static final ConfigProperty<String> PLANET_JOIN_ALREADY_MEMBER = new ConfigProperty<>("planet-join-already-member");
+    public static final ConfigProperty<String> PLANET_JOIN_ALREADY_MEMBER_OTHER = new ConfigProperty<>("planet-join-already-member-other");
 
     public static final ConfigProperty<String> PLANET_LEAVE_SUCCESS = new ConfigProperty<>("planet-leave-success");
     public static final ConfigProperty<String> PLANET_LEAVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-leave-notify-members");
