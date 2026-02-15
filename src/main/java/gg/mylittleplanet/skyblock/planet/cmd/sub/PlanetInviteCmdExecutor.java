@@ -293,7 +293,7 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
 
         // if the recipient is on another server, send a remote event to that server so it can update the invites cache
         // for that player and show the invite if they are online
-        if (!targetServer.equals(INSTANCE.getServerId()))
+        if (!INSTANCE.getServerId().equals(targetServer) && targetServer != null)
             REMOTE_EVENT_BUS.postToServer(
                     new RemotePlanetInviteModificationEvent(
                             invite.getSenderId(),

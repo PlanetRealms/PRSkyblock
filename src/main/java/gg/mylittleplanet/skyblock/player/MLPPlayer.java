@@ -75,7 +75,12 @@ public class MLPPlayer {
     // player name is always set again on each player join
     @Indexed
     @Setter
-    private String playerName; // FIXME what if player name changes for someone? Then 2 player can have same names. Need to check if we handle this correctly for the old player with now invalid name
+    // FIXME what if player name changes for someone? Then 2 player can have same names.
+    //  Steal the name for the new player and fetch the old player's new name by their uuid.
+    //  The old player needs to either be handled on a server where he's online,
+    //  or locked until the name change is done and then we can save the data and let him in
+    //  (Wega)
+    private String playerName;
     @Setter
     private String skinTexture;
     // A set of planets this player is a member of
