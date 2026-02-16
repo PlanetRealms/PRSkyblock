@@ -39,7 +39,7 @@ public class TickBalancedTasks {
         scheduler.schedule(new MeteorSpawnTask(), 2);
         scheduler.schedule(new MeteorTickTask(), 3);
         scheduler.schedule(new PlanetAdvertisementBidTask(), 1);
-        scheduler.schedule(new ItemScannerTask(INSTANCE, INSTANCE.getItemTracker()));
+        scheduler.schedule(new ItemScannerTask(INSTANCE));
     }
 
     public static void cancelAll() {

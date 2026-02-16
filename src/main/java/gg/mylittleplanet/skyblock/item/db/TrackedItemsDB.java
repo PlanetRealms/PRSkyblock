@@ -59,7 +59,7 @@ public class TrackedItemsDB {
      * @return the next sequence number for this item type (starts at 1)
      */
     public long getNextSequence(String itemId) {
-        ItemSequenceCounter counter = datastore.find(ItemSequenceCounter.class)
+        final ItemSequenceCounter counter = datastore.find(ItemSequenceCounter.class)
                 .filter(Filters.eq("_id", itemId))  // Use itemId as the counter ID
                 .modify(
                         new ModifyOptions()
@@ -67,6 +67,7 @@ public class TrackedItemsDB {
                                 .returnDocument(ReturnDocument.AFTER),
                         UpdateOperators.inc("value", 1)
                 );
+
         return counter.getValue();
     }
 

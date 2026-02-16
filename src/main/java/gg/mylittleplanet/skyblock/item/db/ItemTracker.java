@@ -10,16 +10,18 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-
+/**
+ * Provides methods to stamp custom items with tracking metadata and read that metadata back.
+ * It interacts with the TrackedItemsDB to persist tracking information and uses PersistentDataContainer
+ * to store the tracking ID directly on the ItemStack.
+ */
 @Getter
+@RequiredArgsConstructor
 public class ItemTracker {
-    private final TrackedItemsDB trackedItemsDB;
-
-    public ItemTracker(TrackedItemsDB trackedItemsDB) {
-        this.trackedItemsDB = trackedItemsDB;
-    }
+    private final @NotNull TrackedItemsDB trackedItemsDB;
 
     /**
      * Stamps a custom item with tracking metadata and persists it to the database.
@@ -37,16 +39,16 @@ public class ItemTracker {
      * @param itemId your custom item type identifier (e.g., "hyperion")
      * @return the persisted TrackedItem record
      */
-    public TrackedItem trackItem(ItemStack item, Player player, String itemId) {
-        ObjectId objectId = new ObjectId();
-        long sequence = trackedItemsDB.getNextSequence(itemId);  // Pass itemId here
+    public @NotNull TrackedItem trackItem(@NotNull ItemStack item, @NotNull Player player, @NotNull String itemId) {
+        final ObjectId objectId = new ObjectId();
+        final long sequence = trackedItemsDB.getNextSequence(itemId);
 
         item.editMeta(meta -> {
             PDC.ID.set(meta, objectId.toHexString());
             PDC.SEQ.set(meta, sequence);
         });
 
-        TrackedItem trackedItem = new TrackedItem(
+        final TrackedItem trackedItem = new TrackedItem(
                 objectId,
                 sequence,
                 itemId,
@@ -65,22 +67,20 @@ public class ItemTracker {
      * if the item has no tracking metadata (i.e., not a tracked item).
      * Parses the stored hex string back into an ObjectId.
      */
-    public Optional<TrackedItemData> readTrackedItemData(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) {
-            return Optional.empty();
-        }
+    public @Nullable TrackedItemData readTrackedItemData(@Nullable ItemStack item) {
+        if (item == null || !item.hasItemMeta())
+            return null;
 
         final ItemMeta meta = item.getItemMeta();
-        if (!PDC.ID.has(meta)) {
-            return Optional.empty();
-        }
+        final String hexString = PDC.ID.getString(meta);
+        if (hexString == null)
+            return null;
 
-        String hexString = PDC.ID.getString(meta);
-        ObjectId objectId = new ObjectId(hexString);
-        Long sequenceOpt = PDC.SEQ.getLong(meta);
+        final ObjectId objectId = new ObjectId(hexString);
+        final Long sequenceOpt = PDC.SEQ.getLong(meta);
         long sequence = sequenceOpt != null ? sequenceOpt : -1;
 
-        return Optional.of(new TrackedItemData(objectId, sequence));
+        return new TrackedItemData(objectId, sequence);
     }
 
     @RequiredArgsConstructor

@@ -19,7 +19,6 @@ import org.bson.types.ObjectId;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Optional;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -34,30 +33,29 @@ public class AdminItemCommand extends PaperUsageCommandTree {
     public AdminItemCommand() {
         super("adminitem");
         this.withPermission("mlp.admin.command.adminitem")
-                .thenNestedWithUsage(
-                        new LiteralArgument("info")
-                                .executesPlayer(this::info)
+                .then(new LiteralArgument("info")
+                        .executesPlayer(this::info)
                 );
     }
-    private void info(Player sender, CommandArguments args) {
-        ItemStack item = sender.getInventory().getItemInMainHand();
 
-        if (item == null || item.getType().isAir()) {
+    private void info(Player sender, CommandArguments args) {
+        final ItemStack item = sender.getInventory().getItemInMainHand();
+
+        if (item.getType().isAir()) {
             sender.sendMessage(ColorUtils.color("&cYou must be holding an item!"));
             return;
         }
 
         // Read tracking data from the item (local read, no DB call)
-        Optional<TrackedItemData> dataOpt = itemTracker.readTrackedItemData(item);
+        final TrackedItemData data = itemTracker.readTrackedItemData(item);
 
-        if (dataOpt.isEmpty()) {
+        if (data == null) {
             sender.sendMessage(ColorUtils.color("&cThis item is not tracked."));
             sender.sendMessage(ColorUtils.color("&7(Only custom items created through trackItem() have tracking data)"));
             return;
         }
 
-        TrackedItemData data = dataOpt.get();
-        ObjectId itemId = data.id();
+        final ObjectId itemId = data.id();
 
         sender.sendMessage(ColorUtils.color("&e&l━━━━━━━━━ Item Tracking Info ━━━━━━━━━"));
         sender.sendMessage(ColorUtils.color("&6ObjectId: &f" + itemId.toHexString()));
@@ -65,14 +63,14 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
         // Fetch full record from database (async to avoid blocking)
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
-            TrackedItem record = trackedItemsDB.findById(itemId);
+            final TrackedItem record = trackedItemsDB.findById(itemId);
 
             if (record == null) {
                 sender.sendMessage(ColorUtils.color("&cDatabase record not found!"));
                 sender.sendMessage(ColorUtils.color("&7This item may be forged or the database is out of sync."));
             } else {
-                String ownerName = playerManager.getPlayerNameById(record.getOriginalOwnerId());
-                String timeString = DateTimeFormatter.ofPattern("MMM d, yyyy 'at' HH:mm:ss")
+                final String ownerName = playerManager.getPlayerNameById(record.getOriginalOwnerId());
+                final String timeString = DateTimeFormatter.ofPattern("MMM d, yyyy 'at' HH:mm:ss")
                         .format(Instant.ofEpochMilli(record.getCreatedAt().getTime())
                                 .atZone(ZoneId.systemDefault())
                         );

@@ -13,7 +13,7 @@ import org.bson.types.ObjectId;
 import java.util.Date;
 import java.util.UUID;
 
-@Entity(value = "tracked_items", useDiscriminator = false)
+@Entity(value = "items.tracked", useDiscriminator = false)
 @AllArgsConstructor
 @Getter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)

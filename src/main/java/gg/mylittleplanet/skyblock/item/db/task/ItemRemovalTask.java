@@ -17,6 +17,7 @@
 package gg.mylittleplanet.skyblock.item.db.task;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.item.db.ItemTracker;
 import gg.mylittleplanet.skyblock.item.db.TrackedItemData;
@@ -29,19 +30,26 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.logging.Logger;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
+
+/**
+ * This task receives a list of flagged items from the async verification phase and removes them from live player inventories.
+ * It must run on the main thread because it modifies Bukkit state (setting inventory slots to null).
+ * <p>
+ * Before removing, it re-verifies that the item in the slot still matches the flagged ObjectId. Between the snapshot and this callback,
+ * the player may have moved, dropped, traded, or otherwise relocated the item. The re-verify prevents us from accidentally deleting the wrong item if slots shifted.
+ */
 public class ItemRemovalTask extends AbstractTask {
-    private final List<FlaggedItem> flaggedItems;
-    private final ItemTracker itemTracker;
-    private final Logger logger;
+    private final @NotNull List<@NotNull FlaggedItem> flaggedItems;
+    private final @NotNull ItemTracker itemTracker;
 
-    public ItemRemovalTask(MLPSkyblock plugin, List<FlaggedItem> flaggedItems, ItemTracker itemTracker) {
+    public ItemRemovalTask(@NotNull MLPSkyblock plugin,
+                           @NotNull List<@NotNull FlaggedItem> flaggedItems,
+                           @NotNull ItemTracker itemTracker) {
         super(plugin);
         this.flaggedItems = flaggedItems;
         this.itemTracker = itemTracker;
-        this.logger = plugin.getLogger();
     }
 
     @Override
@@ -67,47 +75,66 @@ public class ItemRemovalTask extends AbstractTask {
         int removedCount = 0;
 
         for (FlaggedItem flaggedItem : flaggedItems) {
-            Player player = Bukkit.getPlayer(flaggedItem.playerUuid());
+            final Player player = Bukkit.getPlayer(flaggedItem.playerUuid());
 
             if (player == null || !player.isOnline()) {
-                // Player disconnected between verification and removal.
-                // The next scan cycle will catch this item if it reappears
-                // (e.g., if the player reconnects with it still in inventory).
-                logger.fine("[ItemTracker] Skipping removal for offline player: " + flaggedItem.playerUuid());
+                /*
+                 Player disconnected between verification and removal.
+                 The next scan cycle will catch this item if it reappears
+                */
+                DEBUG_LOGGER.info(
+                        DebugSourceImpl.ITEM_SCANNER,
+                        "Player " + flaggedItem.playerUuid() + " is offline, skipping item removal for item "
+                                + flaggedItem.itemId().toHexString() + " (reason: " + flaggedItem.reason() + ")"
+                );
                 continue;
             }
 
-            ItemStack slotItem = player.getInventory().getItem(flaggedItem.slot());
+            final ItemStack slotItem = player.getInventory().getItem(flaggedItem.slot());
 
-            // Re-verify: read the tracking data from the live item and confirm
-            // the ObjectId matches what we flagged. If the slot is now empty,
-            // holds a different item, or holds an untracked item, we skip it.
-            Optional<TrackedItemData> currentData = itemTracker.readTrackedItemData(slotItem);
+            /*
+             Re-verify: read the tracking data from the live item and confirm
+             the ObjectId matches what we flagged. If the slot is now empty,
+             holds a different item, or holds an untracked item, we skip it.
+            */
+            final TrackedItemData currentData = itemTracker.readTrackedItemData(slotItem);
 
-            if (currentData.isPresent() && currentData.get().id().equals(flaggedItem.itemId())) {
+            if (currentData != null && currentData.id().equals(flaggedItem.itemId())) {
                 player.getInventory().setItem(flaggedItem.slot(), null);
                 removedCount++;
 
-                logger.warning("[ItemTracker] Removed item " + flaggedItem.itemId().toHexString()
-                        + " from " + player.getName()
-                        + " (slot " + flaggedItem.slot() + "): " + flaggedItem.reason());
-
+                DEBUG_LOGGER.warn(
+                        DebugSourceImpl.ITEM_SCANNER,
+                        "Removed item " + flaggedItem.itemId().toHexString()
+                                + " from " + player.getName()
+                                + " (slot " + flaggedItem.slot() + "): " + flaggedItem.reason()
+                );
 
                 player.sendMessage(ColorUtils.color(
                         "<red>[ItemTracker] An item was removed from your inventory: " + flaggedItem.reason()
                 ));
             } else {
-                // Item moved or was replaced between snapshot and removal.
-                // Not an error — just means the player shuffled their inventory.
-                // The item still exists somewhere and will be caught next cycle.
-                logger.fine("[ItemTracker] Slot mismatch for " + flaggedItem.itemId().toHexString()
-                        + " in " + player.getName() + "'s inventory (slot " + flaggedItem.slot()
-                        + "), item may have moved. Will retry next scan.");
+                /*
+                 Item moved or was replaced between snapshot and removal.
+                 Not an error — just means the player shuffled their inventory.
+                 The item still exists somewhere and will be caught next cycle.
+                */
+                DEBUG_LOGGER.warn(
+                        DebugSourceImpl.ITEM_SCANNER,
+                        "Slot mismatch for item " + flaggedItem.itemId().toHexString()
+                                + " in " + player.getName() + "'s inventory (slot " + flaggedItem.slot()
+                                + "): expected ObjectId " + flaggedItem.itemId().toHexString()
+                                + ", but found " + (currentData != null ? currentData.id().toHexString() : "null")
+                                + ". Item may have moved. Will retry next scan."
+                );
             }
         }
 
         if (removedCount > 0) {
-            logger.info("[ItemTracker] Removal complete: " + removedCount + " item(s) removed.");
+            DEBUG_LOGGER.info(
+                    DebugSourceImpl.ITEM_SCANNER,
+                    "Completed item removal task. Total items removed: " + removedCount
+            );
         }
     }
 }
