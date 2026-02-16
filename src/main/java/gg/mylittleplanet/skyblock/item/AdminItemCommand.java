@@ -24,7 +24,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPCommand
 public class AdminItemCommand extends PaperUsageCommandTree {
-
     private final ItemTracker itemTracker = INSTANCE.getItemTracker();
     private final TrackedItemsDB trackedItemsDB = itemTracker.getTrackedItemsDB();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -61,25 +60,25 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
 
     private void info(Player sender, CommandArguments args) {
-        final ItemStack item = sender.getInventory().getItemInMainHand();
+        final ItemStack item = sender.getInventory().getItemInMainHand().clone();
 
         if (item.getType().isAir()) {
             sender.sendMessage(ColorUtils.color("<red>You must be holding an item!"));
             return;
         }
 
-        final TrackedItemData data = itemTracker.readTrackedItemData(item);
-
-        if (data == null) {
-            sender.sendMessage(ColorUtils.color(
-                    "<red>This item is not tracked.<newline><gray>(Only certain custom items have tracking data)"
-            ));
-            return;
-        }
-
-        final ObjectId itemId = data.id();
-
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final TrackedItemData data = itemTracker.readTrackedItemData(item);
+
+            if (data == null) {
+                sender.sendMessage(ColorUtils.color(
+                        "<red>This item is not tracked.<newline><gray>(Only certain custom items have tracking data)"
+                ));
+                return;
+            }
+
+            final ObjectId itemId = data.id();
+
             final TrackedItem record = trackedItemsDB.findById(itemId);
 
             String msg;
@@ -125,51 +124,73 @@ public class AdminItemCommand extends PaperUsageCommandTree {
 
     private void blacklistAdd(Player sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
-        final long updated = trackedItemsDB.datastore.find(TrackedItem.class)
-                .filter(Filters.eq("itemId", itemId))
-                .count();
-        if (updated == 0) {
-            sender.sendMessage(ColorUtils.color("&cNo tracked items found for itemId: " + itemId));
-            return;
-        }
-        trackedItemsDB.datastore.find(TrackedItem.class)
-                .filter(Filters.eq("itemId", itemId))
-                .forEach(item -> trackedItemsDB.updateStatus(item.getId(), TrackedItemStatus.BLACKLISTED));
-        sender.sendMessage(ColorUtils.color("&aBlacklisted " + updated + " items of type " + itemId + ". They will be auto-removed on next scan."));
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final long sequence = trackedItemsDB.getCurrentSequence(itemId);
+            if (sequence == 0) {
+                sender.sendMessage(ColorUtils.color(
+                        "<red>No tracked items found for itemId: <item_id>",
+                        Placeholder.parsed("item_id", itemId)
+                ));
+                return;
+            }
+            trackedItemsDB.updateStatus(itemId, TrackedItemStatus.BLACKLISTED);
+            sender.sendMessage(ColorUtils.color(
+                    "<green>Blacklisted <sequence> items of type <item_id>. They will be auto-removed on next scan.",
+                    Placeholder.parsed("sequence", String.valueOf(sequence)),
+                    Placeholder.parsed("item_id", itemId)
+            ));
+        }));
     }
 
     private void blacklistRemove(Player sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
-        final long updated = trackedItemsDB.datastore.find(TrackedItem.class)
-                .filter(Filters.eq("itemId", itemId), Filters.eq("status", TrackedItemStatus.BLACKLISTED))
-                .count();
-        if (updated == 0) {
-            sender.sendMessage(ColorUtils.color("&cNo blacklisted items found for itemId: " + itemId));
-            return;
-        }
-        trackedItemsDB.datastore.find(TrackedItem.class)
-                .filter(Filters.eq("itemId", itemId), Filters.eq("status", TrackedItemStatus.BLACKLISTED))
-                .forEach(item -> trackedItemsDB.updateStatus(item.getId(), TrackedItemStatus.ACTIVE));
-        sender.sendMessage(ColorUtils.color("&aUn-blacklisted " + updated + " items of type " + itemId));
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final long count = trackedItemsDB.find(
+                            Filters.eq("itemId", itemId),
+                            Filters.eq("status", TrackedItemStatus.BLACKLISTED)
+                    )
+                    .count();
+            if (count == 0) {
+                sender.sendMessage(ColorUtils.color(
+                        "<red>No blacklisted items found for itemId: <item_id>",
+                        Placeholder.parsed("item_id", itemId)
+                ));
+                return;
+            }
+            trackedItemsDB.find(
+                            Filters.eq("itemId", itemId),
+                            Filters.eq("status", TrackedItemStatus.BLACKLISTED)
+                    )
+                    .forEach(item -> trackedItemsDB.updateStatus(item.getId(), TrackedItemStatus.ACTIVE));
+
+            sender.sendMessage(ColorUtils.color("<green>Un-blacklisted <count> items of type <item_id>.",
+                    Placeholder.parsed("count", String.valueOf(count)),
+                    Placeholder.parsed("item_id", itemId)
+            ));
+        }));
     }
 
     private void blacklistList(Player sender, CommandArguments args) {
         // Simple list of blacklisted item types with counts
-        StringBuilder msg = new StringBuilder("&6Blacklisted Item Types:\n");
-        trackedItemsDB.datastore.find(TrackedItem.class)
-                .filter(Filters.eq("status", TrackedItemStatus.BLACKLISTED))
-                .iterator()
-                .forEachRemaining(item -> msg.append("&e- ").append(item.getItemId()).append(" (").append(item.getSequenceNumber()).append(")\n"));
-        sender.sendMessage(ColorUtils.color(msg.toString()));
+        final StringBuilder msg = new StringBuilder("<gold>Blacklisted Item Types:<newline>");
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            trackedItemsDB.findWithStatus(TrackedItemStatus.BLACKLISTED)
+                    .forEach(item -> msg.append("<yellow>- ").append(item.getItemId()).append(" (").append(item.getSequenceNumber()).append(")<newline>"));
+            sender.sendMessage(ColorUtils.color(msg.toString()));
+        }));
     }
 
     private void sequenceInfo(Player sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
-        final ItemSequenceCounter counter = trackedItemsDB.datastore.find(ItemSequenceCounter.class)
-                .filter(Filters.eq("id", itemId))
-                .first();
-        final long nextSeq = trackedItemsDB.getNextSequence(itemId);
-        sender.sendMessage(ColorUtils.color("&6Next sequence for " + itemId + ": &e" + nextSeq +
-                (counter != null ? " (current value: " + counter.getValue() + ")" : " (no counter yet)")));
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final long currSeq = trackedItemsDB.getCurrentSequence(itemId);
+            final long nextSeq = currSeq + 1;
+            sender.sendMessage(ColorUtils.color("&6Next sequence for " + itemId + ": &e" + nextSeq + (
+                    currSeq != 0
+                            ? " (current value: " + currSeq + ")"
+                            : " (no counter yet)"
+
+            )));
+        }));
     }
 }

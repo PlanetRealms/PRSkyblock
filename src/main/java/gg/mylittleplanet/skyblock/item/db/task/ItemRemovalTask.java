@@ -110,6 +110,7 @@ public class ItemRemovalTask extends AbstractTask {
                                 + " (slot " + flaggedItem.slot() + "): " + flaggedItem.reason()
                 );
 
+                // FIXME add proper messages and sounds
                 player.sendMessage(ColorUtils.color(
                         "<red>[ItemTracker] An item was removed from your inventory: " + flaggedItem.reason()
                 ));
