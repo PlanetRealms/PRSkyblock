@@ -14,6 +14,7 @@ import java.util.UUID;
 @Getter
 @RequiredArgsConstructor
 public class RemotePlayerTradeSetAcceptEvent extends RemoteEvent {
-    private final @NotNull UUID targetPlayerId;
+    private final @NotNull UUID tradeId;
+    private final @NotNull UUID playerId;
     private final boolean accepted;
 }

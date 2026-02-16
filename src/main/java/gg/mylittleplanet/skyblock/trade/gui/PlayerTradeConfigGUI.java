@@ -9,7 +9,6 @@ import java.util.Map;
 
 @Getter
 public class PlayerTradeConfigGUI extends GUIConfig {
-
     private final @NotNull String @NotNull[] leftPattern;
     private final @NotNull String @NotNull[] rightPattern;
     private final int maxTradeItems;

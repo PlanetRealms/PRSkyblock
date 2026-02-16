@@ -7,12 +7,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * Event triggered when a player accepts the trade.
- * This event is used to notify the remote server.
- */
-@Getter
 @RequiredArgsConstructor
-public class RemotePlayerTradeSuccessEvent extends RemoteEvent {
-    private final @NotNull UUID targetPlayerId;
+@Getter
+public abstract class RemotePlayerTradeEvent extends RemoteEvent {
+    private final @NotNull UUID tradeId;
 }

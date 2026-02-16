@@ -2,82 +2,149 @@ package gg.mylittleplanet.skyblock.trade;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.event.trade.UpstreamPlayerTradeSetAcceptEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.skyblock.trade.remote.event.*;
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
+import gg.mylittleplanet.skyblock.trade.remote.listener.*;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeCancelListener.handleTradeCancel;
+import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeSetAcceptListener.handleAcceptSet;
 
-// Player -> Trade Map
-public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
+public class TradeManager extends DataMapManager<UUID, Trade> {
+    private final @NotNull Map<@NotNull UUID, @NotNull PlayerTrade> playerTradeMap = new HashMap<>();
 
-    private void postEvent(RemoteEvent remoteEvent, String playerServer) {
-        if (playerServer.equals(INSTANCE.getServerId()))
-            INSTANCE.getLocalEventBus().post(remoteEvent);
-        else
-            INSTANCE.getRemoteEventBus().postToServer(remoteEvent, playerServer);
+    public boolean isTradeActive(@NotNull UUID playerId) {
+        return this.playerTradeMap.containsKey(playerId);
     }
 
-    public void addItem(@NotNull PlayerTrade trade, @NotNull RemoteItemStack itemStack) {
-        final PlayerTradeInfo info = trade.getTargetInfo();
-
-        final RemotePlayerTradeItemAddEvent event = new RemotePlayerTradeItemAddEvent(info.playerId(), itemStack);
-        this.postEvent(event, info.playerServer());
+    public @Nullable PlayerTrade getTradeInstance(@NotNull Player player) {
+        return this.playerTradeMap.get(player.getUniqueId());
     }
 
-    public void removeItem(@NotNull PlayerTrade trade, @NotNull RemoteItemStack itemStack) {
-        final PlayerTradeInfo info = trade.getTargetInfo();
-
-        final RemotePlayerTradeItemRemoveEvent event = new RemotePlayerTradeItemRemoveEvent(info.playerId(), itemStack.uniqueId());
-        this.postEvent(event, info.playerServer());
+    public @NotNull Collection<@NotNull PlayerTrade> getTradeInstances() {
+        return this.playerTradeMap.values();
     }
 
-    public void changeMoneyOffer(@NotNull PlayerTrade trade, long moneyOffer) {
-        final PlayerTradeInfo info = trade.getTargetInfo();
+    public void addTradeInstance(@NotNull PlayerTrade trade) {
+        this.playerTradeMap.put(trade.getInfo().playerId(), trade);
+    }
 
-        final RemotePlayerTradeMoneyOfferEvent event = new RemotePlayerTradeMoneyOfferEvent(info.playerId(), moneyOffer);
-        this.postEvent(event, info.playerServer());
+    @Override
+    public boolean add(@NonNull UUID key, @NonNull Trade value) {
+        final boolean result = super.add(key, value);
+        value.getTradeInstances().values().forEach(this::addTradeInstance);
+
+        return result;
+    }
+
+    @Override
+    public boolean remove(@NonNull UUID key) {
+        final Trade trade = this.getAndRemove(key);
+        if (trade != null) {
+            trade.getTradeInstances().values().forEach(info -> this.playerTradeMap.remove(info.getInfo().playerId()));
+            return true;
+        }
+
+        return false;
+    }
+
+    public void addLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
+        trade.getPlayerInstance(playerId).getItems().add(itemStack);
+        trade.redraw();
+
+        final UUID tradeId = trade.getTradeId();
+        if (trade.isSameServerTrade()) return;
+
+        final RemotePlayerTradeItemAddEvent event = new RemotePlayerTradeItemAddEvent(tradeId, playerId, itemStack);
+        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
+    }
+
+    public void removeLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
+        trade.getPlayerInstance(playerId).getItems().remove(itemStack);
+        trade.redraw();
+
+        final UUID tradeId = trade.getTradeId();
+        if (trade.isSameServerTrade()) return;
+
+        final RemotePlayerTradeItemRemoveEvent event = new RemotePlayerTradeItemRemoveEvent(tradeId, playerId, itemStack.uniqueId());
+        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
+    }
+
+    public void changeMoneyOffer(@NotNull Trade trade, @NotNull UUID playerId, long moneyOffer) {
+        trade.getPlayerInstance(playerId).setMoneyOffer(moneyOffer);
+        trade.redraw();
+
+        final UUID tradeId = trade.getTradeId();
+        if (trade.isSameServerTrade()) return;
+
+        final RemotePlayerTradeMoneyOfferEvent event = new RemotePlayerTradeMoneyOfferEvent(tradeId, playerId, moneyOffer);
+        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
     }
 
     public void setAccepted(@NotNull PlayerTrade trade) {
-        final PlayerTradeInfo info = trade.getTargetInfo();
+        final UpstreamPlayerTradeSetAcceptEvent event = new UpstreamPlayerTradeSetAcceptEvent(
+                trade.getParentTradeId(),
+                trade.getInfo().playerId(),
+                trade.isAccepted()
+        );
 
-        final RemotePlayerTradeSetAcceptEvent event = new RemotePlayerTradeSetAcceptEvent(info.playerId(), trade.isLocalAccept());
-        this.postEvent(event, info.playerServer());
+        INSTANCE.getProxyEventBus().postToUpstream(event);
+
+
+        final Trade mainTrade = this.get(trade.getParentTradeId());
+        if (mainTrade.isSameServerTrade()) {
+            handleAcceptSet(
+                    mainTrade.getTradeId(),
+                    trade.getInfo().playerId(),
+                    trade.isAccepted()
+            );
+            return;
+        }
+
+        // FIXME probably merge these 2 into a single abstract event
+        final RemotePlayerTradeSetAcceptEvent remoteEvent = new RemotePlayerTradeSetAcceptEvent(
+                trade.getParentTradeId(),
+                trade.getInfo().playerId(),
+                trade.isAccepted()
+        );
+
+        INSTANCE.getRemoteEventBus().postToServer(remoteEvent, mainTrade.getRemoteServer());
     }
 
-    public void tradeSuccess(@NotNull PlayerTrade trade) {
-        final PlayerTradeInfo info = trade.getTargetInfo();
+    public void cancelTrade(@NotNull Trade trade) {
+        final UUID tradeId = trade.getTradeId();
 
-        final RemotePlayerTradeSuccessEvent event = new RemotePlayerTradeSuccessEvent(info.playerId());
-        this.postEvent(event, info.playerServer());
-    }
+        this.remove(tradeId);
+        this.playerTradeMap.values().removeIf(playerTrade -> playerTrade.getParentTradeId().equals(tradeId));
 
-    public void cancelTrade(@NotNull PlayerTrade trade) {
-        this.remove(trade.getPlayer().getUniqueId());
-        final PlayerTradeInfo info = trade.getTargetInfo();
+        handleTradeCancel(tradeId);
+        if (trade.isSameServerTrade()) return;
 
-        final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(info.playerId());
-        this.postEvent(event, info.playerServer());
+        final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(tradeId);
+        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
     }
 
     public void shutdown() {
-        this.getValues().forEach(trade ->
+        this.playerTradeMap.values().forEach(trade ->
                 this.addTradeToLostItems(
-                        trade.getPlayer(),
+                        trade.getInfo().playerId(),
                         trade.getItems().stream()
                                 .map(RemoteItemStack::itemStack)
                                 .toList()
@@ -94,22 +161,24 @@ public class TradeManager extends DataMapManager<UUID, PlayerTrade> {
                         Placeholder.component("item", itemStack.displayName()),
                         Placeholder.parsed("amount", itemStack.getAmount() + "")
                 ));
-                if (moneyOffer > 0)
-                    player.sendMessage(ColorUtils.color(
-                            MLPMessages.TRADE_SUMMARY_RECEIVED_MONEY.get(),
-                            Placeholder.parsed("amount", moneyOffer + "")
-                    ));
             }
 
-            MLPEconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
             final Collection<ItemStack> unAdded = player.getInventory().addItem(itemStack).values();
             if (!unAdded.isEmpty())
-                this.addTradeToLostItems(player, unAdded);
+                this.addTradeToLostItems(player.getUniqueId(), unAdded);
         });
+
+        if (moneyOffer > 0)
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.TRADE_SUMMARY_RECEIVED_MONEY.get(),
+                    Placeholder.parsed("amount", moneyOffer + "")
+            ));
+
+        MLPEconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
     }
 
-    public void addTradeToLostItems(@NotNull Player player, @NotNull Collection<@NotNull ItemStack> items) {
-        final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
+    public void addTradeToLostItems(@NotNull UUID playerId, @NotNull Collection<@NotNull ItemStack> items) {
+        final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
         mlpPlayer.addLostItems(items);
     }
 }

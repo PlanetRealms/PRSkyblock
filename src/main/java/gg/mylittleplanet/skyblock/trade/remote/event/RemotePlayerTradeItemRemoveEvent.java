@@ -1,8 +1,6 @@
 package gg.mylittleplanet.skyblock.trade.remote.event;
 
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -12,8 +10,15 @@ import java.util.UUID;
  * This event is used to notify the remote server that an item was removed from a remote server in a trade.
  */
 @Getter
-@RequiredArgsConstructor
-public class RemotePlayerTradeItemRemoveEvent extends RemoteEvent {
-    private final @NotNull UUID targetId;
+public class RemotePlayerTradeItemRemoveEvent extends RemotePlayerTradeEvent {
+    private final @NotNull UUID playerId;
     private final @NotNull UUID itemId;
+
+    public RemotePlayerTradeItemRemoveEvent(@NotNull UUID tradeId,
+                                            @NotNull UUID playerId,
+                                            @NotNull UUID itemId) {
+        super(tradeId);
+        this.playerId = playerId;
+        this.itemId = itemId;
+    }
 }
