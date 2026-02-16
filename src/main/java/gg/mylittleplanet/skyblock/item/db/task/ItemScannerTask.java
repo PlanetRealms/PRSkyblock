@@ -60,7 +60,7 @@ public class ItemScannerTask extends AbstractTask {
         if (snapshots.isEmpty())
             return;
 
-        DEBUG_LOGGER.info(
+        DEBUG_LOGGER.debug(
                 DebugSourceImpl.ITEM_SCANNER,
                 "Scanned " + snapshots.size() + " player(s), dispatching verification task."
         );

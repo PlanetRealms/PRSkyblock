@@ -64,14 +64,14 @@ public class AdminItemCommand extends PaperUsageCommandTree {
             String msg;
             if (record == null) {
                 msg = "<gold>━━━━━━━━━ Item Tracking Info ━━━━━━━━━<newline>"
-                        + "<gold>ObjectId: <white><objectId><newline>"
+                        + "<gold>ObjectId: <white><object_id><newline>"
                         + "<gold>Sequence #: <white>#<sequence><newline>"
                         + "<red>Database record not found!<newline>"
                         + "<gray>This item may be forged or the database is out of sync.<newline>"
                         + "<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
                 sender.sendMessage(ColorUtils.color(
                         msg,
-                        Placeholder.parsed("objectId", itemId.toHexString()),
+                        Placeholder.parsed("object_id", itemId.toHexString()),
                         Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber()))
                 ));
             } else {
@@ -82,18 +82,18 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                         );
 
                 msg = "<gold>━━━━━━━━━ Item Tracking Info ━━━━━━━━━<newline>"
-                        + "<gold>ObjectId: <white><objectId><newline>"
+                        + "<gold>ObjectId: <white><object_id><newline>"
                         + "<gold>Sequence #: <white>#<sequence><newline>"
-                        + "<gold>Item Type: <white><itemType><newline>"
+                        + "<gold>Item Type: <white><item_type><newline>"
                         + "<gold>Original Owner: <white><owner><newline>"
                         + "<gold>Status: <white><status><newline>"
                         + "<gold>Created: <white><created><newline>"
                         + "<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
                 sender.sendMessage(ColorUtils.color(
                         msg,
-                        Placeholder.parsed("objectId", itemId.toHexString()),
+                        Placeholder.parsed("object_id", itemId.toHexString()),
                         Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber())),
-                        Placeholder.parsed("itemType", record.getItemId()),
+                        Placeholder.parsed("item_type", record.getItemId()),
                         Placeholder.parsed("owner", ownerName != null ? ownerName : "Unknown"),
                         Placeholder.parsed("status", record.getStatus().name()),
                         Placeholder.parsed("created", timeString)
