@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bson.types.ObjectId;
@@ -42,32 +43,37 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         final ItemStack item = sender.getInventory().getItemInMainHand();
 
         if (item.getType().isAir()) {
-            sender.sendMessage(ColorUtils.color("&cYou must be holding an item!"));
+            sender.sendMessage(ColorUtils.color("<red>You must be holding an item!"));
             return;
         }
 
-        // Read tracking data from the item (local read, no DB call)
         final TrackedItemData data = itemTracker.readTrackedItemData(item);
 
         if (data == null) {
-            sender.sendMessage(ColorUtils.color("&cThis item is not tracked."));
-            sender.sendMessage(ColorUtils.color("&7(Only custom items created through trackItem() have tracking data)"));
+            sender.sendMessage(ColorUtils.color(
+                    "<red>This item is not tracked.<newline><gray>(Only certain custom items have tracking data)"
+            ));
             return;
         }
 
         final ObjectId itemId = data.id();
 
-        sender.sendMessage(ColorUtils.color("&e&l━━━━━━━━━ Item Tracking Info ━━━━━━━━━"));
-        sender.sendMessage(ColorUtils.color("&6ObjectId: &f" + itemId.toHexString()));
-        sender.sendMessage(ColorUtils.color("&6Sequence #: &f#" + data.sequenceNumber()));
-
-        // Fetch full record from database (async to avoid blocking)
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final TrackedItem record = trackedItemsDB.findById(itemId);
 
+            String msg;
             if (record == null) {
-                sender.sendMessage(ColorUtils.color("&cDatabase record not found!"));
-                sender.sendMessage(ColorUtils.color("&7This item may be forged or the database is out of sync."));
+                msg = "<gold>━━━━━━━━━ Item Tracking Info ━━━━━━━━━<newline>"
+                        + "<gold>ObjectId: <white><objectId><newline>"
+                        + "<gold>Sequence #: <white>#<sequence><newline>"
+                        + "<red>Database record not found!<newline>"
+                        + "<gray>This item may be forged or the database is out of sync.<newline>"
+                        + "<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
+                sender.sendMessage(ColorUtils.color(
+                        msg,
+                        Placeholder.parsed("objectId", itemId.toHexString()),
+                        Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber()))
+                ));
             } else {
                 final String ownerName = playerManager.getPlayerNameById(record.getOriginalOwnerId());
                 final String timeString = DateTimeFormatter.ofPattern("MMM d, yyyy 'at' HH:mm:ss")
@@ -75,14 +81,25 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                                 .atZone(ZoneId.systemDefault())
                         );
 
-                sender.sendMessage(ColorUtils.color("&6Item Type: &f" + record.getItemId()));
-                sender.sendMessage(ColorUtils.color("&6Original Owner: &f" +
-                        (ownerName != null ? ownerName : record.getOriginalOwnerId().toString())));
-                sender.sendMessage(ColorUtils.color("&6Status: &f" + record.getStatus().name()));
-                sender.sendMessage(ColorUtils.color("&6Created: &f" + timeString));
+                msg = "<gold>━━━━━━━━━ Item Tracking Info ━━━━━━━━━<newline>"
+                        + "<gold>ObjectId: <white><objectId><newline>"
+                        + "<gold>Sequence #: <white>#<sequence><newline>"
+                        + "<gold>Item Type: <white><itemType><newline>"
+                        + "<gold>Original Owner: <white><owner><newline>"
+                        + "<gold>Status: <white><status><newline>"
+                        + "<gold>Created: <white><created><newline>"
+                        + "<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
+                sender.sendMessage(ColorUtils.color(
+                        msg,
+                        Placeholder.parsed("objectId", itemId.toHexString()),
+                        Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber())),
+                        Placeholder.parsed("itemType", record.getItemId()),
+                        Placeholder.parsed("owner", ownerName != null ? ownerName : "Unknown"),
+                        Placeholder.parsed("status", record.getStatus().name()),
+                        Placeholder.parsed("created", timeString)
+                ));
             }
-
-            sender.sendMessage(ColorUtils.color("&e&l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         }));
     }
+
 }
