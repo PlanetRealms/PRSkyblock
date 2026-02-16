@@ -41,7 +41,7 @@ public class ItemTracker {
      */
     public @NotNull TrackedItem trackItem(@NotNull ItemStack item, @NotNull Player player, @NotNull String itemId) {
         final ObjectId objectId = new ObjectId();
-        final long sequence = trackedItemsDB.getNextSequence(itemId);
+        final long sequence = trackedItemsDB.getAndIncrementNextSequence(itemId);
 
         item.editMeta(meta -> {
             PDC.ID.set(meta, objectId.toHexString());

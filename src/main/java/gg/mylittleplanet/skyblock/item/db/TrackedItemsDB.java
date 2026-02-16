@@ -12,25 +12,31 @@ import java.util.List;
 import java.util.UUID;
 
 public class TrackedItemsDB {
-    private final Datastore datastore;
+    public final Datastore datastore;
 
     public TrackedItemsDB(Datastore datastore) {
         this.datastore = datastore;
     }
 
-    /** Inserts or updates a tracked item document */
+    /**
+     * Inserts or updates a tracked item document
+     */
     public void save(TrackedItem item) {
         datastore.save(item);
     }
 
-    /** Looks up a tracked item by its ObjectId. Returns null if not found. */
+    /**
+     * Looks up a tracked item by its ObjectId. Returns null if not found.
+     */
     public TrackedItem findById(ObjectId id) {
         return datastore.find(TrackedItem.class)
                 .filter(Filters.eq("_id", id))
                 .first();
     }
 
-    /** Returns all tracked items originally given to a specific player */
+    /**
+     * Returns all tracked items originally given to a specific player
+     */
     public List<TrackedItem> findByOwner(UUID ownerUuid) {
         return datastore.find(TrackedItem.class)
                 .filter(Filters.eq("ownerUuid", ownerUuid))
@@ -38,7 +44,9 @@ public class TrackedItemsDB {
                 .toList();
     }
 
-    /** Updates the status of a tracked item by ObjectId */
+    /**
+     * Updates the status of a tracked item by ObjectId
+     */
     public void updateStatus(ObjectId id, TrackedItemStatus status) {
         datastore.find(TrackedItem.class)
                 .filter(Filters.eq("_id", id))
@@ -58,7 +66,7 @@ public class TrackedItemsDB {
      * @param itemId the custom item type identifier (e.g., "pet", "hyperion")
      * @return the next sequence number for this item type (starts at 1)
      */
-    public long getNextSequence(String itemId) {
+    public long getAndIncrementNextSequence(String itemId) {
         final ItemSequenceCounter counter = datastore.find(ItemSequenceCounter.class)
                 .filter(Filters.eq("_id", itemId))  // Use itemId as the counter ID
                 .modify(
@@ -69,6 +77,18 @@ public class TrackedItemsDB {
                 );
 
         return counter.getValue();
+    }
+
+    /**
+     * Retrieves the current sequence number for a specific item type without incrementing. Returns 0 if no counter exists yet.
+     * @param itemId the custom item type identifier (e.g., "pet", "hyperion")
+     * @return the current sequence number for this item type, or 0 if not found
+     */
+    public long getNextSequence(String itemId) {
+        final ItemSequenceCounter counter = datastore.find(ItemSequenceCounter.class)
+                .filter(Filters.eq("_id", itemId))
+                .first();
+        return counter != null ? counter.getValue() : 0L;
     }
 
 }

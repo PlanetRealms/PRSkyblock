@@ -1,13 +1,12 @@
 package gg.mylittleplanet.skyblock.item;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
+import gg.mylittleplanet.commandapi.arguments.StringArgument;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
-import gg.mylittleplanet.skyblock.item.db.ItemTracker;
-import gg.mylittleplanet.skyblock.item.db.TrackedItem;
-import gg.mylittleplanet.skyblock.item.db.TrackedItemData;
-import gg.mylittleplanet.skyblock.item.db.TrackedItemsDB;
+import gg.mylittleplanet.skyblock.item.db.*;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -35,9 +34,31 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         super("adminitem");
         this.withPermission("mlp.admin.command.adminitem")
                 .then(new LiteralArgument("info")
-                        .executesPlayer(this::info)
+                        .executesPlayer(this::info))
+                .thenNested(
+                        new LiteralArgument("blacklist"),
+                        new LiteralArgument("add"),
+                        new StringArgument("itemId")
+                                .executesPlayer(this::blacklistAdd)
+                )
+                .thenNested(
+                        new LiteralArgument("blacklist"),
+                        new LiteralArgument("remove"),
+                        new StringArgument("itemId")
+                                .executesPlayer(this::blacklistRemove)
+                )
+                .thenNested(
+                        new LiteralArgument("blacklist"),
+                        new LiteralArgument("list")
+                                .executesPlayer(this::blacklistList)
+                )
+                .thenNested(
+                        new LiteralArgument("sequence"),
+                        new StringArgument("itemId")
+                                .executesPlayer(this::sequenceInfo)
                 );
     }
+
 
     private void info(Player sender, CommandArguments args) {
         final ItemStack item = sender.getInventory().getItemInMainHand();
@@ -102,4 +123,53 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         }));
     }
 
+    private void blacklistAdd(Player sender, CommandArguments args) {
+        final String itemId = args.getUnchecked(0);
+        final long updated = trackedItemsDB.datastore.find(TrackedItem.class)
+                .filter(Filters.eq("itemId", itemId))
+                .count();
+        if (updated == 0) {
+            sender.sendMessage(ColorUtils.color("&cNo tracked items found for itemId: " + itemId));
+            return;
+        }
+        trackedItemsDB.datastore.find(TrackedItem.class)
+                .filter(Filters.eq("itemId", itemId))
+                .forEach(item -> trackedItemsDB.updateStatus(item.getId(), TrackedItemStatus.BLACKLISTED));
+        sender.sendMessage(ColorUtils.color("&aBlacklisted " + updated + " items of type " + itemId + ". They will be auto-removed on next scan."));
+    }
+
+    private void blacklistRemove(Player sender, CommandArguments args) {
+        final String itemId = args.getUnchecked(0);
+        final long updated = trackedItemsDB.datastore.find(TrackedItem.class)
+                .filter(Filters.eq("itemId", itemId), Filters.eq("status", TrackedItemStatus.BLACKLISTED))
+                .count();
+        if (updated == 0) {
+            sender.sendMessage(ColorUtils.color("&cNo blacklisted items found for itemId: " + itemId));
+            return;
+        }
+        trackedItemsDB.datastore.find(TrackedItem.class)
+                .filter(Filters.eq("itemId", itemId), Filters.eq("status", TrackedItemStatus.BLACKLISTED))
+                .forEach(item -> trackedItemsDB.updateStatus(item.getId(), TrackedItemStatus.ACTIVE));
+        sender.sendMessage(ColorUtils.color("&aUn-blacklisted " + updated + " items of type " + itemId));
+    }
+
+    private void blacklistList(Player sender, CommandArguments args) {
+        // Simple list of blacklisted item types with counts
+        StringBuilder msg = new StringBuilder("&6Blacklisted Item Types:\n");
+        trackedItemsDB.datastore.find(TrackedItem.class)
+                .filter(Filters.eq("status", TrackedItemStatus.BLACKLISTED))
+                .iterator()
+                .forEachRemaining(item -> msg.append("&e- ").append(item.getItemId()).append(" (").append(item.getSequenceNumber()).append(")\n"));
+        sender.sendMessage(ColorUtils.color(msg.toString()));
+    }
+
+    private void sequenceInfo(Player sender, CommandArguments args) {
+        final String itemId = args.getUnchecked(0);
+        final ItemSequenceCounter counter = trackedItemsDB.datastore.find(ItemSequenceCounter.class)
+                .filter(Filters.eq("id", itemId))
+                .first();
+        final long nextSeq = trackedItemsDB.getNextSequence(itemId);
+        sender.sendMessage(ColorUtils.color("&6Next sequence for " + itemId + ": &e" + nextSeq +
+                (counter != null ? " (current value: " + counter.getValue() + ")" : " (no counter yet)")));
+    }
 }
