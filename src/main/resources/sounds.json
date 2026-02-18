@@ -1398,5 +1398,10 @@
     "sound": "minecraft:entity.item.break",
     "volume": 0.8,
     "pitch": 0.7
+  },
+  "trade-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }

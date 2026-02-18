@@ -7,11 +7,17 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.SkyblockRemoteEventSubscriber;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
+import gg.mylittleplanet.skyblock.trade.PlayerTrade;
+import gg.mylittleplanet.skyblock.trade.Trade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -33,16 +39,20 @@ public class RemoteServerStopListener implements SkyblockRemoteEventSubscriber<R
 
     private void handleTradeCancel(RemoteServerStopEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                this.tradeManager.getValues().stream()
-                        .filter(trade -> event.getOnlinePlayers().contains(trade.getTargetInfo().playerId()))
-                        .forEach(trade -> {
-                            final Player player = trade.getPlayer();
+                this.tradeManager.getTradeInstances().stream()
+                        .filter(trade -> event.getOnlinePlayers().contains(trade.getInfo().playerId()))
+                        .forEach(playerTrade -> {
+                            final Trade trade = this.tradeManager.get(playerTrade.getParentTradeId());
+                            for (Map.Entry<UUID, PlayerTrade> entry : trade.getTradeInstances().entrySet()) {
+                                final Player player = Bukkit.getPlayer(entry.getKey());
+                                final PlayerTrade localInstance = entry.getValue();
 
-                            player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
-                            this.tradeManager.remove(player.getUniqueId());
-                            player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                                player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
+                                this.tradeManager.remove(player.getUniqueId());
+                                player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                            this.tradeManager.givePlayerItems(player, trade.getItems(), trade.getLocalMoney(),false);
+                                this.tradeManager.givePlayerItems(player, localInstance.getItems(), localInstance.getMoneyOffer(),false);
+                            }
                         })
         ));
     }
