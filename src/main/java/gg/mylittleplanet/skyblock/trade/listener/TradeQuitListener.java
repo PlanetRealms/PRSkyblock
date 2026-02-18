@@ -22,7 +22,7 @@ public class TradeQuitListener implements Listener {
         final PlayerTrade playerTrade = this.tradeManager.getTradeInstance(player);
         final Trade trade = this.tradeManager.get(playerTrade.getParentTradeId());
 
-      //  this.tradeManager.cancelTrade(trade);
+        this.tradeManager.cancelTrade(trade);
         this.tradeManager.givePlayerItems(player, playerTrade.getItems(), playerTrade.getMoneyOffer(), false);
     }
 }
