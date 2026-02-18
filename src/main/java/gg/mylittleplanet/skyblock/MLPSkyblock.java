@@ -43,7 +43,7 @@ import gg.mylittleplanet.skyblock.gson.GsonFactory;
 import gg.mylittleplanet.skyblock.gui.GUIConfigManager;
 import gg.mylittleplanet.skyblock.item.db.ItemTracker;
 import gg.mylittleplanet.skyblock.item.db.TrackedItemsDB;
-import gg.mylittleplanet.skyblock.item.fake.FakeItemPacketHandler;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemStackHandler;
 import gg.mylittleplanet.skyblock.kit.config.KitConfigManager;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
 import gg.mylittleplanet.skyblock.leaderboard.custom.CustomLeaderboardTypeManager;
@@ -281,7 +281,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
 
         this.scheduleTasks();
 
-        new FakeItemPacketHandler();
+        FakeItemStackHandler.initialize();
     }
 
     @Override
