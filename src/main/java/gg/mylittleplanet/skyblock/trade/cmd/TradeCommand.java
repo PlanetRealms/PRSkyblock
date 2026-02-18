@@ -3,11 +3,11 @@ package gg.mylittleplanet.skyblock.trade.cmd;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
+import gg.mylittleplanet.protocol.trade.ProtocolPlayerTradeInfo;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
-import gg.mylittleplanet.skyblock.trade.remote.PlayerTradeInfo;
 import gg.mylittleplanet.skyblock.trade.request.TradeRequestManager;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -42,12 +42,12 @@ public class TradeCommand extends PaperUsageCommandTree {
             return;
         }
 
-        if (this.tradeManager.has(player.getUniqueId())) {
+        if (this.tradeManager.isTradeActive(player.getUniqueId())) {
             player.sendMessage(ColorUtils.color(MLPMessages.ALREADY_TRADING.get()));
             return;
         }
 
-        final PlayerTradeInfo info = this.tradeRequestManager.getRequest(player, uuid);
+        final ProtocolPlayerTradeInfo info = this.tradeRequestManager.getRequest(player, uuid);
         if (info == null) {
             player.sendMessage(ColorUtils.color(
                     MLPMessages.TRADE_REQUEST_SENT.get(),

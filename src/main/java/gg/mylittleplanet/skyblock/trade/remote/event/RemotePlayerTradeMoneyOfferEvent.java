@@ -1,8 +1,6 @@
 package gg.mylittleplanet.skyblock.trade.remote.event;
 
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -12,8 +10,13 @@ import java.util.UUID;
  * This event is used to notify the remote server that the money offer was modified from a remote server in a trade.
  */
 @Getter
-@RequiredArgsConstructor
-public class RemotePlayerTradeMoneyOfferEvent extends RemoteEvent {
-    private final @NotNull UUID targetId;
+public class RemotePlayerTradeMoneyOfferEvent extends RemotePlayerTradeEvent {
     private final long moneyOffer;
+
+    public RemotePlayerTradeMoneyOfferEvent(@NotNull UUID tradeId,
+                                            @NotNull UUID playerId,
+                                            long moneyOffer) {
+        super(playerId, tradeId);
+        this.moneyOffer = moneyOffer;
+    }
 }
