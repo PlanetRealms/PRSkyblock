@@ -2,9 +2,7 @@ package gg.mylittleplanet.skyblock.player.pet.config;
 
 import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.ability.Ability;
-import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,10 +19,6 @@ public record PetImplTypeConfig(
         @Nullable MLPSound summonSound,
         @Nullable MLPSound despawnSound
 ) {
-
-    public @NotNull ItemStack getItemStack() {
-        return PetItem.getItem(this);
-    }
 
     public @NotNull String getDisplayName() {
         return Objects.requireNonNull(item.getDisplay(), "Pet item display is null");

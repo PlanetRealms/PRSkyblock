@@ -95,7 +95,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                         Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber()))
                 ));
             } else {
-                final String ownerName = playerManager.getPlayerNameById(record.getOriginalOwnerId());
+                final String ownerName = playerManager.getPlayerNameByIdSafe(record.getOriginalOwnerId());
                 final String timeString = DateTimeFormatter.ofPattern("MMM d, yyyy 'at' HH:mm:ss")
                         .format(Instant.ofEpochMilli(record.getCreatedAt().getTime())
                                 .atZone(ZoneId.systemDefault())

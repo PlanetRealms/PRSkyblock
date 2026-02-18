@@ -98,6 +98,9 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      *
      * @param playerId The UUID of the player.
      * @return The player's name if found, or null if not found.
+     * @implNote It is preferred to use {@link #getPlayerNameByIdSafe(UUID)} when the player name is needed for display or other purposes,
+     * as it provides a safe fallback of "N/A" when the player name is not found.
+     * This method should be used when you want to explicitly check for the presence of a player name and handle the null case separately.
      */
     public @Nullable String getPlayerNameById(@NotNull UUID playerId) {
         // Check if the ID exists in the BiMap

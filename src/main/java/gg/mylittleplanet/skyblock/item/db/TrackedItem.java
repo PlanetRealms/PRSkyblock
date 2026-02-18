@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.bson.types.ObjectId;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Date;
 import java.util.UUID;
@@ -32,7 +33,7 @@ public class TrackedItem {
 
     /** The player who originally received this item (Bukkit player UUID) */
     @Indexed
-    private UUID originalOwnerId;
+    private @Nullable UUID originalOwnerId;
 
     /** Current lifecycle status */
     private TrackedItemStatus status;
