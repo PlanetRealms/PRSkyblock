@@ -1394,7 +1394,7 @@
     "volume": 1.0,
     "pitch": 1.0
   },
-  "item-removed-by-value": {
+  "item-removed-by-scanner": {
     "sound": "minecraft:entity.item.break",
     "volume": 0.8,
     "pitch": 0.7

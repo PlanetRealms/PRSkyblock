@@ -119,7 +119,7 @@ public class ItemRemovalTask extends AbstractTask {
                         MLPMessages.ITEM_REMOVED_BY_SCANNER.get(),
                         Placeholder.parsed("reason", flaggedItem.reason().name())
                 ));
-                sounds.get("item-removed-by-value").play(player);
+                sounds.get("item-removed-by-scanner").play(player);
             } else {
                 /*
                  Item moved or was replaced between snapshot and removal.
