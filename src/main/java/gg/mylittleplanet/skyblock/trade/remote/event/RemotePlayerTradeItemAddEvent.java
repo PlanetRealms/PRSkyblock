@@ -1,9 +1,7 @@
 package gg.mylittleplanet.skyblock.trade.remote.event;
 
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -13,8 +11,13 @@ import java.util.UUID;
  * This event is used to notify the remote server that an item was added from a remote server in a trade.
  */
 @Getter
-@RequiredArgsConstructor
-public class RemotePlayerTradeItemAddEvent extends RemoteEvent {
-    private final @NotNull UUID targetId;
+public class RemotePlayerTradeItemAddEvent extends RemotePlayerTradeEvent {
     private final @NotNull RemoteItemStack itemStack;
+
+    public RemotePlayerTradeItemAddEvent(@NotNull UUID tradeId,
+                                         @NotNull UUID playerId,
+                                         @NotNull RemoteItemStack itemStack) {
+        super(playerId, tradeId);
+        this.itemStack = itemStack;
+    }
 }
