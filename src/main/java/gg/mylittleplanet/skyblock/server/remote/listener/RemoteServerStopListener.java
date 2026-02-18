@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.Trade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -47,8 +48,13 @@ public class RemoteServerStopListener implements SkyblockRemoteEventSubscriber<R
                                 final Player player = Bukkit.getPlayer(entry.getKey());
                                 final PlayerTrade localInstance = entry.getValue();
 
-                                player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
-                                this.tradeManager.remove(player.getUniqueId());
+                                final UUID playerId = player.getUniqueId();
+
+                                player.sendMessage(ColorUtils.color(
+                                        MLPMessages.TRADE_CANCELLED.get(),
+                                        Placeholder.parsed("player", trade.getOpposingInstance(playerId).getInfo().playerName())
+                                ));
+                                this.tradeManager.remove(trade.getTradeId());
                                 player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
                                 this.tradeManager.givePlayerItems(player, localInstance.getItems(), localInstance.getMoneyOffer(),false);

@@ -124,7 +124,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
                 new TagResolver[0],
                 event -> {
                     this.localTradeInstance.toggleAccepted();
-                    this.tradeManager.setAccepted(this.localTradeInstance);
+                    this.tradeManager.communicateTradeAccepted(this.localTradeInstance);
                     this.redraw();
                 });
 
@@ -208,8 +208,11 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
             if (!this.trade.isCompleted()) return;
 
-            this.player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
-            this.tradeManager.cancelTrade(this.trade);
+            this.player.sendMessage(ColorUtils.color(
+                    MLPMessages.TRADE_CANCELLED.get(),
+                    Placeholder.parsed("player", this.player.getName())
+            ));
+            this.tradeManager.cancelTrade(this.trade, this.player.getUniqueId());
 
             this.tradeManager.givePlayerItems(player, this.localTradeInstance.getItems(), this.localTradeInstance.getMoneyOffer(), false);
         }));
