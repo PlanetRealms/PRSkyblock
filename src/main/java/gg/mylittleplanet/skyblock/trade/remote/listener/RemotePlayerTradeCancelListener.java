@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.trade.Trade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
 import gg.mylittleplanet.skyblock.trade.remote.event.RemotePlayerTradeCancelEvent;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -36,10 +37,15 @@ public class RemotePlayerTradeCancelListener implements SkyblockRemoteEventSubsc
     }
 
     private static void handlePlayerCancel(@NotNull Trade trade, @NotNull PlayerTrade info) {
-        final Player player = Bukkit.getPlayer(info.getInfo().playerId());
+        final UUID playerId = info.getInfo().playerId();
+        final Player player = Bukkit.getPlayer(playerId);
         if (player == null) return;
 
-        player.sendMessage(ColorUtils.color(MLPMessages.TRADE_CANCELLED.get()));
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.TRADE_CANCELLED.get(),
+                Placeholder.parsed("player", trade.getOpposingInstance(playerId).getInfo().playerName())
+        ));
+
         trade.setCompleted(true);
         player.closeInventory();
 

@@ -21,7 +21,7 @@ public class DownstreamPlayerTradeCountdownSetListener implements ProtocolEventS
             final Trade trade = this.tradeManager.get(event.getTradeId());
 
             trade.getTradeInstances().values().forEach(tradeInstance -> {
-                PlayerTradeGUI inventory = tradeInstance.getTradeInventory();
+                final PlayerTradeGUI inventory = tradeInstance.getTradeInventory();
                 if (inventory != null) {
                     inventory.setCountdown(event.getCountdown());
                     inventory.redraw();

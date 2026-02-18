@@ -27,6 +27,10 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeCancelListener.handleTradeCancel;
 import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeSetAcceptListener.handleAcceptSet;
 
+/**
+ * Handles trading instance on this local server.
+ * Indexed by trade ID. Trade will only exist if this server is involved.
+ */
 public class TradeManager extends DataMapManager<UUID, Trade> {
     private final @NotNull Map<@NotNull UUID, @NotNull PlayerTrade> playerTradeMap = new HashMap<>();
 
@@ -65,6 +69,12 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         return false;
     }
 
+    /**
+     * Adds a local item into a trade instance, and propagates it to remote.
+     * @param trade     Trade instance
+     * @param playerId  Player who added the item
+     * @param itemStack Remote itemstack instance
+     */
     public void addLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
         trade.getPlayerInstance(playerId).getItems().add(itemStack);
         trade.redraw();
@@ -76,6 +86,12 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
     }
 
+    /**
+     * Remove a local item from the trade instance, and propagate it to remote.
+     * @param trade     Trade instance
+     * @param playerId  Player who removed the item
+     * @param itemStack Remote itemstack instance
+     */
     public void removeLocalItem(@NotNull Trade trade, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {
         trade.getPlayerInstance(playerId).getItems().remove(itemStack);
         trade.redraw();
@@ -87,6 +103,12 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
     }
 
+    /**
+     * Change the money offer from a trade instance, and propagate it to remote.
+     * @param trade      Trade instance
+     * @param playerId   Player who changed the money offer
+     * @param moneyOffer New money offer
+     */
     public void changeMoneyOffer(@NotNull Trade trade, @NotNull UUID playerId, long moneyOffer) {
         trade.getPlayerInstance(playerId).setMoneyOffer(moneyOffer);
         trade.redraw();
@@ -98,7 +120,11 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
     }
 
-    public void setAccepted(@NotNull PlayerTrade trade) {
+    /**
+     * Communicate the state of accepted in a trade instance to upstream and remote.
+     * @param trade Trade instance
+     */
+    public void communicateTradeAccepted(@NotNull PlayerTrade trade) {
         final UpstreamPlayerTradeSetAcceptEvent event = new UpstreamPlayerTradeSetAcceptEvent(
                 trade.getParentTradeId(),
                 trade.getInfo().playerId(),
@@ -106,7 +132,6 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         );
 
         INSTANCE.getProxyEventBus().postToUpstream(event);
-
 
         final Trade mainTrade = this.get(trade.getParentTradeId());
         if (mainTrade.isSameServerTrade()) {
@@ -118,7 +143,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
             return;
         }
 
-        // FIXME probably merge these 2 into a single abstract event
+        // FIXME probably merge these 2 (proxy + remote) into a single abstract event
         final RemotePlayerTradeSetAcceptEvent remoteEvent = new RemotePlayerTradeSetAcceptEvent(
                 trade.getParentTradeId(),
                 trade.getInfo().playerId(),
@@ -128,7 +153,12 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         INSTANCE.getRemoteEventBus().postToServer(remoteEvent, mainTrade.getRemoteServer());
     }
 
-    public void cancelTrade(@NotNull Trade trade) {
+    /**
+     * Cancel the trade and propagate it to remote.
+     * @param trade    Trade instance
+     * @param playerId Player who canceled it
+     */
+    public void cancelTrade(@NotNull Trade trade, @NotNull UUID playerId) {
         final UUID tradeId = trade.getTradeId();
 
         this.remove(tradeId);
@@ -137,7 +167,7 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
         handleTradeCancel(tradeId);
         if (trade.isSameServerTrade()) return;
 
-        final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(tradeId);
+        final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(tradeId, playerId);
         INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
     }
 

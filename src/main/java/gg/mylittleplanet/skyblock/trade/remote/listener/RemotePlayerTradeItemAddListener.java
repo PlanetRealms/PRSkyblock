@@ -19,9 +19,9 @@ public class RemotePlayerTradeItemAddListener implements SkyblockRemoteEventSubs
 
     @Override
     public void onEventInternal(@NotNull RemotePlayerTradeItemAddEvent event) {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-            handleItemAdd(event.getTradeId(), event.getPlayerId(), event.getItemStack());
-        }));
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                handleItemAdd(event.getTradeId(), event.getPlayerId(), event.getItemStack())
+        ));
     }
 
     public static void handleItemAdd(@NotNull UUID tradeId, @NotNull UUID playerId, @NotNull RemoteItemStack itemStack) {

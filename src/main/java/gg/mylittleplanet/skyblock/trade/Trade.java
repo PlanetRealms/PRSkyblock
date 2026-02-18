@@ -12,6 +12,10 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+/**
+ * This is the shared trade instance, which contains
+ * the player-specific views of every person involved in the trade.
+ */
 @Getter
 @Setter
 @RequiredArgsConstructor
@@ -34,6 +38,10 @@ public class Trade {
                 .count() <= 1;
     }
 
+    /**
+     * Get the remote server of this trade.
+     * @return Remote server, null if it's a same server trade
+     */
     public @Nullable String getRemoteServer() {
         return this.tradeInstances.values()
                 .stream()
@@ -51,14 +59,22 @@ public class Trade {
                 .orElse(null);
     }
 
+    /**
+     * Redraw all trade inventory instances that are available in this local server.
+     */
     public void redraw() {
         this.tradeInstances.values().forEach(tradeInstance -> {
-            PlayerTradeGUI inventory = tradeInstance.getTradeInventory();
+            final PlayerTradeGUI inventory = tradeInstance.getTradeInventory();
             if (inventory != null)
                 inventory.redraw();
         });
     }
 
+    /**
+     * Gets the opposing side of this trade.
+     * @param playerId Player ID involved in this trade
+     * @return Opposing player trade view, null if invalid UUID
+     */
     public @Nullable PlayerTrade getOpposingInstance(@NotNull UUID playerId) {
         return this.tradeInstances.values()
                 .stream()

@@ -35,6 +35,7 @@ public class DownstreamPlayerTradeSuccessListener implements ProtocolEventSubscr
 
             player.closeInventory();
             player.sendMessage(ColorUtils.color(MLPMessages.TRADE_SUCCESSFUL.get()));
+            INSTANCE.getSounds().get("trade-success").play(player);
 
             final PlayerTrade ownInstance = trade.getPlayerInstance(player.getUniqueId());
             ownInstance.getItems().forEach(remoteItemStack -> {

@@ -12,14 +12,12 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlayerTradeItemAddEvent extends RemotePlayerTradeEvent {
-    private final @NotNull UUID playerId;
     private final @NotNull RemoteItemStack itemStack;
 
     public RemotePlayerTradeItemAddEvent(@NotNull UUID tradeId,
                                          @NotNull UUID playerId,
                                          @NotNull RemoteItemStack itemStack) {
-        super(tradeId);
-        this.playerId = playerId;
+        super(playerId, tradeId);
         this.itemStack = itemStack;
     }
 }

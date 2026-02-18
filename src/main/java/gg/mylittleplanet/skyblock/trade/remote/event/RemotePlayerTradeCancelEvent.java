@@ -12,7 +12,7 @@ import java.util.UUID;
 @Getter
 public class RemotePlayerTradeCancelEvent extends RemotePlayerTradeEvent {
 
-    public RemotePlayerTradeCancelEvent(@NotNull UUID tradeId) {
-        super(tradeId);
+    public RemotePlayerTradeCancelEvent(@NotNull UUID playerId, @NotNull UUID tradeId) {
+        super(playerId, tradeId);
     }
 }

@@ -18,9 +18,9 @@ public class RemotePlayerTradeItemRemoveListener implements SkyblockRemoteEventS
 
     @Override
     public void onEventInternal(@NotNull RemotePlayerTradeItemRemoveEvent event) {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-            handleItemRemove(event.getTradeId(), event.getPlayerId(), event.getItemId());
-        }));
+        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
+                handleItemRemove(event.getTradeId(), event.getPlayerId(), event.getItemId())
+        ));
     }
 
     public static void handleItemRemove(@NotNull UUID tradeId, @NotNull UUID playerId, @NotNull UUID itemId) {

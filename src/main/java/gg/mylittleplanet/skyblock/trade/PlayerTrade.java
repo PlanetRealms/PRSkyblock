@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * This is the player view of a trade.
+ * Contains the inventory, items, money offer, and more.
+ */
 @Getter
 @Setter
 @RequiredArgsConstructor

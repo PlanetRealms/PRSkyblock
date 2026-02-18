@@ -1,8 +1,6 @@
 package gg.mylittleplanet.skyblock.trade.remote.event;
 
-import gg.mylittleplanet.toolkit.message_queue.RemoteEvent;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -12,9 +10,13 @@ import java.util.UUID;
  * This event is used to notify the remote server.
  */
 @Getter
-@RequiredArgsConstructor
-public class RemotePlayerTradeSetAcceptEvent extends RemoteEvent {
-    private final @NotNull UUID tradeId;
-    private final @NotNull UUID playerId;
+public class RemotePlayerTradeSetAcceptEvent extends RemotePlayerTradeEvent {
     private final boolean accepted;
+
+    public RemotePlayerTradeSetAcceptEvent(@NotNull UUID playerId,
+                                           @NotNull UUID tradeId,
+                                           boolean accepted) {
+        super(playerId, tradeId);
+        this.accepted = accepted;
+    }
 }

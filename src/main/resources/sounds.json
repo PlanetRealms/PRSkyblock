@@ -1383,5 +1383,10 @@
     "sound": "minecraft:block.wooden_door.open",
     "volume": 1.0,
     "pitch": 1.0
+  },
+  "trade-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
   }
 }
