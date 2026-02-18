@@ -40,6 +40,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     final Player player = args.getUnchecked(2);
                                     final int amount = args.getOptionalByClass(3, int.class).orElse(1);
 
+                                    // FIXME starts erroring out after restart because of the new tracking!
                                     final PlayerPet pet = PlayerPetFactory.getNewPet(typeConfig, sender.get(Identity.UUID).orElse(null));
                                     final ItemStack itemStack = pet.getItem();
                                     itemStack.setAmount(amount);
