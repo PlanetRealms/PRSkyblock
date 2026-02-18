@@ -18,12 +18,15 @@ package gg.mylittleplanet.skyblock.item.db.task;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.item.db.ItemTracker;
 import gg.mylittleplanet.skyblock.item.db.TrackedItemData;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
 import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -41,6 +44,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
  * the player may have moved, dropped, traded, or otherwise relocated the item. The re-verify prevents us from accidentally deleting the wrong item if slots shifted.
  */
 public class ItemRemovalTask extends AbstractTask {
+    private final @NotNull MLPSounds sounds;
     private final @NotNull List<@NotNull FlaggedItem> flaggedItems;
     private final @NotNull ItemTracker itemTracker;
 
@@ -48,6 +52,7 @@ public class ItemRemovalTask extends AbstractTask {
                            @NotNull List<@NotNull FlaggedItem> flaggedItems,
                            @NotNull ItemTracker itemTracker) {
         super(plugin);
+        this.sounds = plugin.getSounds();
         this.flaggedItems = flaggedItems;
         this.itemTracker = itemTracker;
     }
@@ -110,10 +115,11 @@ public class ItemRemovalTask extends AbstractTask {
                                 + " (slot " + flaggedItem.slot() + "): " + flaggedItem.reason()
                 );
 
-                // FIXME add proper messages and sounds
                 player.sendMessage(ColorUtils.color(
-                        "<red>[ItemTracker] An item was removed from your inventory: " + flaggedItem.reason()
+                        MLPMessages.ITEM_REMOVED_BY_SCANNER.get(),
+                        Placeholder.parsed("reason", flaggedItem.reason().name())
                 ));
+                sounds.get("item-removed-by-value").play(player);
             } else {
                 /*
                  Item moved or was replaced between snapshot and removal.

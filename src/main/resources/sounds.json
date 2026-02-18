@@ -1393,5 +1393,10 @@
     "sound": "minecraft:block.wooden_door.open",
     "volume": 1.0,
     "pitch": 1.0
+  },
+  "item-removed-by-value": {
+    "sound": "minecraft:entity.item.break",
+    "volume": 0.8,
+    "pitch": 0.7
   }
 }
