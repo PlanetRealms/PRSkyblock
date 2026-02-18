@@ -17,7 +17,7 @@ public class RemotePlanetAdvertisementUpdateListener implements PlanetEventSubsc
 
     @Override
     public void onEventInternal(@NotNull RemotePlanetAdvertisementUpdateEvent event) {
-        this.bidManager.set(new PlanetAdvertisementBidData(event.getNextEndTimestamp()));
+        this.bidManager.setAsync(new PlanetAdvertisementBidData(event.getNextEndTimestamp()));
         this.advertisementManager.replace(event.getEntries());
     }
 }

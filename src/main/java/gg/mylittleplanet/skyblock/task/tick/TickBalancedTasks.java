@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.task.tick;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.auction_house.task.AuctionHouseItemExpiryTask;
+import gg.mylittleplanet.skyblock.item.db.task.ItemScannerTask;
 import gg.mylittleplanet.skyblock.meteor.task.MeteorSpawnTask;
 import gg.mylittleplanet.skyblock.meteor.task.MeteorTickTask;
 import gg.mylittleplanet.skyblock.planet.advertisement.bid.PlanetAdvertisementBidTask;
@@ -38,6 +39,7 @@ public class TickBalancedTasks {
         scheduler.schedule(new MeteorSpawnTask(), 2);
         scheduler.schedule(new MeteorTickTask(), 3);
         scheduler.schedule(new PlanetAdvertisementBidTask(), 1);
+        scheduler.schedule(new ItemScannerTask(INSTANCE));
     }
 
     public static void cancelAll() {
