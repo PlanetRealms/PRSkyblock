@@ -37,6 +37,7 @@ public class ReplyMessageCommand extends PaperUsageCommandTree {
         }
 
         final String targetName = this.playerManager.getPlayerNameById(uuid);
+        // FIXME should log this case probably
         if (targetName == null) return;
 
         final String msg = args.getUnchecked(0);
