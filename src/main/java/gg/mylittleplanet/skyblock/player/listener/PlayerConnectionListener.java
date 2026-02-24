@@ -78,6 +78,8 @@ public class PlayerConnectionListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onMlpQuit(MLPPlayerQuitEvent event) {
         final Player player = event.getPlayer().getOnlinePlayer();
+        if (event.isSwitchingServers()) return;
+        
         PlayerConfig.getConnectionConfigData(player)
                 .ifPresent(data ->
                         this.playerManager.broadcastProxyMessage(

@@ -26,11 +26,11 @@ public class RemotePlayerManager {
      * @param serverType The type of remote server to switch to.
      */
     public void switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
-        INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerRedirectRequestEvent(
+        INSTANCE.getProxyEventBus().postToServerAndWaitForResponse(new UpstreamPlayerRedirectRequestEvent(
                 playerId,
                 serverType,
                 true
-        ));
+        ), "proxy"); // we don't care about the response here since it's set to true
     }
 
     /**

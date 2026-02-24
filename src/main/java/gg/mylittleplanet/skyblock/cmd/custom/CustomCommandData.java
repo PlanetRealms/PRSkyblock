@@ -7,5 +7,6 @@ import java.util.List;
 
 public record CustomCommandData(@NotNull String commandName,
                                 @NotNull List<@NotNull String> actions,
-                                @NotNull List<@NotNull ActionRequirement> requirements) {
+                                @NotNull List<@NotNull ActionRequirement> requirements,
+                                long cooldown) {
 }

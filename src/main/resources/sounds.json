@@ -1408,5 +1408,10 @@
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,
     "pitch": 1.2
+  },
+  "player-currency-modified": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
   }
 }

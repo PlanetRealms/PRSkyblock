@@ -3,5 +3,6 @@
   "actions": [
     "MESSAGE:<player>:<green>Join our Discord!"
   ],
-  "requirements": []
+  "requirements": [],
+  "cooldown": 0
 }

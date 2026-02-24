@@ -255,7 +255,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                 taskScheduler.schedule(Tasks.sync(this, ctx -> {
                     CommandAPI.unregister("gamemode");
 
-                    // FIXME some commands are not having cooldowns at all. Need to check which ones and add them
                     this.commands.addAll(MLPAnnotationsReflection.registerCommands(this.getClassLoader(), this.getClass().getPackageName()));
 
                     this.commandForwardsManager.loadAction(true);

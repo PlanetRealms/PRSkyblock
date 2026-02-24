@@ -206,7 +206,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
 
     private void cancelTrade() {
         this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-            if (!this.trade.isCompleted()) return;
+            if (this.trade.isCompleted()) return;
 
             this.player.sendMessage(ColorUtils.color(
                     MLPMessages.TRADE_CANCELLED.get(),

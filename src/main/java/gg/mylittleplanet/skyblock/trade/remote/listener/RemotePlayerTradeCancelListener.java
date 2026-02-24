@@ -24,27 +24,33 @@ public class RemotePlayerTradeCancelListener implements SkyblockRemoteEventSubsc
 
     @Override
     public void onEventInternal(@NotNull RemotePlayerTradeCancelEvent event) {
-        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                handleTradeCancel(event.getTradeId())
-        ));
+        INSTANCE.getTaskScheduler()
+                .schedule(Tasks.sync(INSTANCE, ctx -> handleTradeCancel(event.getTradeId(), event.getPlayerId())));
     }
 
-    public static void handleTradeCancel(@NotNull UUID tradeId) {
+    public static void handleTradeCancel(@NotNull UUID tradeId, @NotNull UUID cancelPlayerId) {
         final Trade trade = TRADE_MANAGER.getAndRemove(tradeId);
-        if (trade == null) return;
+        if (trade == null)
+            return;
 
-        trade.getTradeInstances().values().forEach(instance -> handlePlayerCancel(trade, instance));
+        trade.getTradeInstances().values().forEach(instance -> handlePlayerCancel(trade, instance, cancelPlayerId));
+        TRADE_MANAGER.remove(tradeId);
+        TRADE_MANAGER.getPlayerTradeMap().values().removeIf(playerTrade -> playerTrade.getParentTradeId().equals(tradeId));
     }
 
-    private static void handlePlayerCancel(@NotNull Trade trade, @NotNull PlayerTrade info) {
+    private static void handlePlayerCancel(@NotNull Trade trade, @NotNull PlayerTrade info,
+            @NotNull UUID cancelPlayerId) {
         final UUID playerId = info.getInfo().playerId();
+        if (playerId.equals(cancelPlayerId))
+            return;
+
         final Player player = Bukkit.getPlayer(playerId);
-        if (player == null) return;
+        if (player == null)
+            return;
 
         player.sendMessage(ColorUtils.color(
                 MLPMessages.TRADE_CANCELLED.get(),
-                Placeholder.parsed("player", trade.getOpposingInstance(playerId).getInfo().playerName())
-        ));
+                Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(cancelPlayerId))));
 
         trade.setCompleted(true);
         player.closeInventory();

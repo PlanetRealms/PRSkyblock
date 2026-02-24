@@ -1,69 +1,52 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
-import gg.mylittleplanet.event.bus.EventBus;
-import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
+import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
+import gg.mylittleplanet.skyblock.planet.remote.PlanetEventRPCSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.upgrade.RemotePlanetPlayerUpgradeHandledEvent;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
-import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetPlayerUpgradeEvent.class)
-public class RemotePlanetPlayerUpgradeListener implements PlanetEventSubscriber<RemotePlanetPlayerUpgradeEvent> {
-    private final PlanetManager planetManager = INSTANCE.getPlanetManager();
-    private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-    private final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+public class RemotePlanetPlayerUpgradeListener implements PlanetEventRPCSubscriber<RemotePlanetPlayerUpgradeEvent> {
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
-    public void onEventInternal(@NotNull RemotePlanetPlayerUpgradeEvent event) {
+    public CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull RemotePlanetPlayerUpgradeEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getPlanetUpgrade();
 
-        planetManager.resolveLocalPlanetInstanceAsync(null, planetId).thenAccept(planetInstance -> {
-                    if (planetInstance == null) {
-                        this.callCallbackEvent(event, false);
-                        return;
-                    }
-                    final PlanetData planetData = planetInstance.getPlanetData();
-
-                    if (upgrade == PlanetUpgrade.LEVEL) {
-                        planetInstance.upgradeIslandSizeAsync(playerId).thenAccept(upgradeResult ->
-                                        this.callCallbackEvent(event, upgradeResult)
-                                )
-                                .exceptionally(ex -> {
-                                    this.callCallbackEvent(event, false);
-                                    return null;
-                                });
-                    } else {
-                        final boolean result = planetData.getUpgrades().upgrade(upgrade);
-                        this.callCallbackEvent(event, result);
-                    }
-                }
-        );
+        return handleUpgrade(playerId, planetId, upgrade)
+                .<RPCResponse<?>>thenCompose(upgradeResult -> CompletableFuture.completedFuture(RPCResponse.forEvent(event, upgradeResult)))
+                .exceptionally(ex -> {
+                    ex.printStackTrace();
+                    return RPCResponse.forEvent(event, false);
+                });
     }
 
-    private void callCallbackEvent(RemotePlanetPlayerUpgradeEvent event, boolean upgradeResult) {
-        final UUID playerId = event.getPlayerId();
-        final UUID planetId = event.getPlanetId();
-        final PlanetUpgrade upgrade = event.getPlanetUpgrade();
-
-        final var remoteEvent = new RemotePlanetPlayerUpgradeHandledEvent(
-                planetId,
-                playerId,
-                event.getOriginServerId(),
-                upgrade,
-                upgradeResult
-        );
-        localEventBus.post(remoteEvent);
-        remoteEventBus.post(remoteEvent);
+    public static CompletableFuture<Boolean> handleUpgrade(UUID playerId, UUID planetId, PlanetUpgrade upgrade) {
+        return PLANET_MANAGER.resolveLocalPlanetInstanceAsync(null, planetId)
+                    .thenCompose(planetInstance -> {
+                        if (planetInstance == null)
+                            return CompletableFuture.completedFuture(false);
+                        
+                        final PlanetData planetData = planetInstance.getPlanetData();
+                        if (upgrade == PlanetUpgrade.LEVEL)
+                            return planetInstance.upgradeIslandSizeAsync(playerId);
+                        
+                        return CompletableFuture.completedFuture(planetData.getUpgrades().upgrade(upgrade));
+                    })
+                    .exceptionally(ex -> {
+                        ex.printStackTrace();
+                        return false;
+                    });
     }
 }

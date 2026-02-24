@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.trade;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
 import gg.mylittleplanet.protocol.event.trade.UpstreamPlayerTradeSetAcceptEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
@@ -10,6 +11,8 @@ import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.skyblock.trade.remote.event.*;
+import gg.mylittleplanet.skyblock.trade.remote.listener.*;
+import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -31,6 +34,7 @@ import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTrade
  * Indexed by trade ID. Trade will only exist if this server is involved.
  */
 public class TradeManager extends DataMapManager<UUID, Trade> {
+    @Getter
     private final @NotNull Map<@NotNull UUID, @NotNull PlayerTrade> playerTradeMap = new HashMap<>();
 
     public boolean isTradeActive(@NotNull UUID playerId) {
@@ -160,25 +164,33 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     public void cancelTrade(@NotNull Trade trade, @NotNull UUID playerId) {
         final UUID tradeId = trade.getTradeId();
 
-        this.remove(tradeId);
-        this.playerTradeMap.values().removeIf(playerTrade -> playerTrade.getParentTradeId().equals(tradeId));
+        INSTANCE.getProxyEventBus()
+                .postToServerAndWaitForResponse(
+                        new UpstreamPlayerTradeCancelEvent(tradeId),
+                        "proxy")
+                .thenAccept(response -> {
+                    if (!response)
+                        return;
 
-        handleTradeCancel(tradeId);
-        if (trade.isSameServerTrade()) return;
+                    handleTradeCancel(tradeId, playerId);
+                    if (trade.isSameServerTrade())
+                        return;
 
-        final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(tradeId, playerId);
-        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
+                    final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(playerId, tradeId);
+                    INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
+                })
+                .exceptionally(throwable -> {
+                    throwable.printStackTrace();
+                    return null;
+                });
     }
 
     public void shutdown() {
-        this.playerTradeMap.values().forEach(trade ->
-                this.addTradeToLostItems(
-                        trade.getInfo().playerId(),
-                        trade.getItems().stream()
-                                .map(RemoteItemStack::itemStack)
-                                .toList()
-                )
-        );
+        this.playerTradeMap.values().forEach(trade -> this.addTradeToLostItems(
+                trade.getInfo().playerId(),
+                trade.getItems().stream()
+                        .map(RemoteItemStack::itemStack)
+                        .toList()));
     }
 
     public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, long moneyOffer, boolean notify) {
