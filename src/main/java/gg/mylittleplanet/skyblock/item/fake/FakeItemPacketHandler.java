@@ -28,8 +28,8 @@ public class FakeItemPacketHandler {
         final ProtocolManager manager = ProtocolLibrary.getProtocolManager();
 
         manager.addPacketListener(new PacketAdapter(
-            INSTANCE, ListenerPriority.HIGHEST,
-            List.of(PacketType.Play.Server.SET_SLOT)
+                INSTANCE, ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Server.SET_SLOT)
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -51,13 +51,16 @@ public class FakeItemPacketHandler {
                     final PacketContainer packet = event.getPacket().deepClone();
                     data.applyChanges(packet.getItemModifier().read(0));
                     event.setPacket(packet);
+                    System.out.println("SET PACKET WITH FAKE DATA: " + data.getMaterial() + " x" + data.getAmount());
+                } else {
+                    System.out.println("NO CHANGES FOR ITEM, SKIP PACKET CLONE");
                 }
             }
         });
 
         manager.addPacketListener(new PacketAdapter(
-            INSTANCE, ListenerPriority.HIGHEST,
-            List.of(PacketType.Play.Server.WINDOW_ITEMS)
+                INSTANCE, ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Server.WINDOW_ITEMS)
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -69,13 +72,13 @@ public class FakeItemPacketHandler {
                 removeData(cursorItem);
 
                 packet.getItemListModifier().read(0)
-                    .forEach(item -> replaceData(player, item));
+                        .forEach(item -> replaceData(player, item));
             }
         });
 
         manager.addPacketListener(new PacketAdapter(
-            INSTANCE, ListenerPriority.HIGHEST,
-            List.of(PacketType.Play.Client.WINDOW_CLICK)
+                INSTANCE, ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Client.WINDOW_CLICK)
         ) {
             @Override
             public void onPacketReceiving(PacketEvent event) {
@@ -87,19 +90,18 @@ public class FakeItemPacketHandler {
                 removeData(itemStack);
 
                 packet.getMaps(
-                    Converters.passthrough(Integer.class),
-                    BukkitConverters.getItemStackConverter()
-                ).read(0).values().forEach(this::removeData);
-            }
-
-            private void removeData(ItemStack item) {
-                FakeItemPacketHandler.this.removeData(item);
+                                Converters.passthrough(Integer.class),
+                                BukkitConverters.getItemStackConverter()
+                        )
+                        .read(0)
+                        .values()
+                        .forEach(item -> removeData(item));
             }
         });
 
         manager.addPacketListener(new PacketAdapter(
-            INSTANCE, ListenerPriority.HIGHEST,
-            List.of(PacketType.Play.Server.GAME_STATE_CHANGE)
+                INSTANCE, ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Server.GAME_STATE_CHANGE)
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -119,7 +121,8 @@ public class FakeItemPacketHandler {
         if (!data.isValid()) return;
 
         FakeItemStackHandler.applyFakeData(mlpPlayer, data);
-        data.applyChanges(item); // flush all changes to the packet ItemStack
+        data.applyChanges(item); // set all changes to the packet ItemStack
+        System.out.println("REPLACE PACKET DATA WITH FAKE DATA: " + item);
     }
 
     private void removeData(ItemStack item) {

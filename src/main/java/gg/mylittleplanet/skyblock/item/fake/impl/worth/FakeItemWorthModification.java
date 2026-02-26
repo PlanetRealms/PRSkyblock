@@ -44,6 +44,7 @@ public class FakeItemWorthModification extends FakeItemModification<FakeItemWort
                     Placeholder.parsed("worth", String.valueOf(worth)),
                     Placeholder.parsed("total_worth", String.valueOf(totalWorth))
             );
+            System.out.println("ADD LINE = " + colored);
             loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
         }
 

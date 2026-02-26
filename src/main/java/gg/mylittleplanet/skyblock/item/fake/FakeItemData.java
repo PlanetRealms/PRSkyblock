@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
  * Mutable wrapper around item data being modified in packets.
  * Now supports empty items and allows modifications to change material/amount.
  */
-@Setter
 @Getter
 public class FakeItemData {
     private int amount;
@@ -29,14 +28,34 @@ public class FakeItemData {
         this.loreBuilder = new FakeItemLoreBuilder(itemMeta);
     }
 
+    public void setAmount(int amount) {
+        if (this.amount == amount) return;
+        this.amount = amount;
+        this.dirty = true;
+    }
+
+    public void setMaterial(@NotNull Material material) {
+        if (this.material == material) return;
+        this.material = material;
+    }
+
+    public void setItemMeta(ItemMeta itemMeta) {
+        this.itemMeta = itemMeta;
+        this.dirty = true;
+    }
+
     public boolean isValid() {
         return itemMeta != null;
     }
 
     public void applyChanges(@NotNull ItemStack itemStack) {
-        if (!dirty) return;
+        if (!dirty) {
+            System.out.println("APPLY CHANGES BUT NOT DIRTY");
+            return;
+        }
         itemStack.setType(material);
         itemStack.setAmount(amount);
         itemStack.setItemMeta(itemMeta);
+        System.out.println("APPLY CHANGES: " + material + " x" + amount);
     }
 }

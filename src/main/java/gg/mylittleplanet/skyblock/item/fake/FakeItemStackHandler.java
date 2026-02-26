@@ -36,6 +36,7 @@ public class FakeItemStackHandler {
      * Each modification checks its own config/blacklist before applying.
      */
     public static void applyFakeData(@NotNull MLPPlayer player, @NotNull FakeItemData data) {
+        System.out.println("APPLY FAKE DATA: " + data.getMaterial());
         for (FakeItemModification<?> mod : MODIFICATIONS.values()) {
             // Each modification checks its own blacklist/config
             if (!mod.shouldApply(data)) continue;

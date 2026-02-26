@@ -37,7 +37,10 @@ public class FakeItemLoreBuilder {
      * Flush once after all modifications have run.
      */
     public void apply() {
-        if (!modified) return;
+        if (!modified) {
+            System.out.println("LORE APPLY BUT NOT MODIFIED");
+            return;
+        }
         meta.lore(lore);
     }
 }
