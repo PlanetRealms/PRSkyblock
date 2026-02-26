@@ -16,6 +16,7 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME the logic is nicely broken again
 public class FakeItemPacketHandler {
 
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -51,9 +52,6 @@ public class FakeItemPacketHandler {
                     final PacketContainer packet = event.getPacket().deepClone();
                     data.applyChanges(packet.getItemModifier().read(0));
                     event.setPacket(packet);
-                    System.out.println("SET PACKET WITH FAKE DATA: " + data.getMaterial() + " x" + data.getAmount());
-                } else {
-                    System.out.println("NO CHANGES FOR ITEM, SKIP PACKET CLONE");
                 }
             }
         });
@@ -89,10 +87,7 @@ public class FakeItemPacketHandler {
                 final var itemStack = packet.getItemModifier().read(0);
                 removeData(itemStack);
 
-                packet.getMaps(
-                                Converters.passthrough(Integer.class),
-                                BukkitConverters.getItemStackConverter()
-                        )
+                packet.getMaps(Converters.passthrough(Integer.class), BukkitConverters.getItemStackConverter())
                         .read(0)
                         .values()
                         .forEach(item -> removeData(item));
@@ -122,7 +117,6 @@ public class FakeItemPacketHandler {
 
         FakeItemStackHandler.applyFakeData(mlpPlayer, data);
         data.applyChanges(item); // set all changes to the packet ItemStack
-        System.out.println("REPLACE PACKET DATA WITH FAKE DATA: " + item);
     }
 
     private void removeData(ItemStack item) {

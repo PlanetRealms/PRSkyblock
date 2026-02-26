@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.item.fake;
 
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -14,17 +15,22 @@ import org.jetbrains.annotations.NotNull;
 public class FakeItemData {
     private int amount;
     private @NotNull Material material;
-    private ItemMeta itemMeta;
     private final @NotNull ItemStack itemStack;
+    @Getter(lazy = true)
+    private final ItemMeta itemMeta = this.getItemMetaInternal();
     private final @NotNull FakeItemLoreBuilder loreBuilder;
+    @Setter
     private boolean dirty = false;
 
     public FakeItemData(@NotNull ItemStack itemStack) {
         this.itemStack = itemStack;
         this.amount = itemStack.getAmount();
         this.material = itemStack.getType();
-        this.itemMeta = itemStack.getItemMeta();
-        this.loreBuilder = new FakeItemLoreBuilder(itemMeta);
+        this.loreBuilder = new FakeItemLoreBuilder(this);
+    }
+    
+    private ItemMeta getItemMetaInternal() {
+        return itemStack.getItemMeta();
     }
 
     public void setAmount(int amount) {
@@ -38,13 +44,8 @@ public class FakeItemData {
         this.material = material;
     }
 
-    public void setItemMeta(ItemMeta itemMeta) {
-        this.itemMeta = itemMeta;
-        this.dirty = true;
-    }
-
     public boolean isValid() {
-        return itemMeta != null;
+        return !material.isEmpty();
     }
 
     public void applyChanges(@NotNull ItemStack itemStack) {
@@ -54,7 +55,7 @@ public class FakeItemData {
         }
         itemStack.setType(material);
         itemStack.setAmount(amount);
-        itemStack.setItemMeta(itemMeta);
+        itemStack.setItemMeta(this.getItemMeta());
         System.out.println("APPLY CHANGES: " + material + " x" + amount);
     }
 }

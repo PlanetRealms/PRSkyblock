@@ -24,7 +24,7 @@ public interface FakeItemModificationConfig {
     @SneakyThrows
     static <C extends FakeItemModificationConfig> C loadConfig(@NotNull Class<C> configClass, @NotNull String id) {
         final var file = INSTANCE.getFileLoader().loadSingleFile(
-                new File(INSTANCE.getDataFolder(), "items/fake_modifications/" + id + ".json")
+                new File(INSTANCE.getDataFolder(), "item/modifications/" + id + ".json")
         );
         try (Reader reader = new FileReader(file)) {
             return INSTANCE.getGson().fromJson(reader, configClass);

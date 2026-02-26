@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.player.enchantment.bonus;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.item.fake.FakeItemData;
 import gg.mylittleplanet.skyblock.item.fake.FakeItemModification;
-import gg.mylittleplanet.skyblock.item.fake.BaseFakeItemModificationConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;
 import io.papermc.paper.registry.RegistryAccess;
@@ -17,39 +16,32 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-// FIXME not registered and might not work like the previous one
-public class FakeItemEnchantmentBonusModification extends FakeItemModification<BaseFakeItemModificationConfig> {
+public class FakeItemEnchantmentBonusModification extends FakeItemModification<FakeItemEnchantmentBonusConfig> {
     private final @NotNull Object source;
-    private final @NotNull List<@NotNull String> header;
-    private final @NotNull List<@NotNull String> entry;
-    private final @NotNull List<@NotNull String> footer;
 
-    public FakeItemEnchantmentBonusModification(int orderIndex,
-                                                @NotNull Object source,
-                                                @NotNull List<@NotNull String> header,
-                                                @NotNull List<@NotNull String> entry,
-                                                @NotNull List<@NotNull String> footer) {
-        super("enchantment_bonus", BaseFakeItemModificationConfig.class, orderIndex);
+    public FakeItemEnchantmentBonusModification(@NotNull String id,
+                                                int orderIndex,
+                                                @NotNull Object source) {
+        super(id, FakeItemEnchantmentBonusConfig.class, orderIndex);
         this.source = source;
-        this.header = header;
-        this.entry = entry;
-        this.footer = footer;
     }
 
     @Override
     public void apply(@NotNull MLPPlayer player, @NotNull FakeItemData data) {
         final var meta = data.getItemMeta();
         final var loreBuilder = data.getLoreBuilder();
-
+        
         final var bonusLore = new ArrayList<Component>();
         RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).forEach(enchantment -> {
             if (meta.hasEnchant(enchantment))
                 handleEnchantmentLore(player, bonusLore, enchantment);
         });
 
+        final var config = this.getConfig();
+
         if (!bonusLore.isEmpty()) {
             // Header
-            for (String line : header) {
+            for (String line : config.getHeaderLore()) {
                 final Component colored = ColorUtils.color(this.getLorePrefix() + line);
                 loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
             }
@@ -59,14 +51,13 @@ public class FakeItemEnchantmentBonusModification extends FakeItemModification<B
                 loreBuilder.addLine(comp);
 
             // Footer
-            for (String line : footer) {
+            for (String line : config.getFooterLore()) {
                 final Component colored = ColorUtils.color(this.getLorePrefix() + line);
                 loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
             }
         }
 
         loreBuilder.apply();
-        data.setItemMeta(meta);
     }
 
     private void handleEnchantmentLore(@NotNull MLPPlayer player, @NotNull List<Component> lore, @NotNull Enchantment enchantment) {
@@ -77,7 +68,7 @@ public class FakeItemEnchantmentBonusModification extends FakeItemModification<B
 
         if (value <= 0) return;
 
-        for (String line : entry) {
+        for (String line : this.getConfig().getEntryLore()) {
             final Component colored = ColorUtils.color(
                     this.getLorePrefix() + line,
                     Placeholder.parsed("value", String.valueOf(value)),

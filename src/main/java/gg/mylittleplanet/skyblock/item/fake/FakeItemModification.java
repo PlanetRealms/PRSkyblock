@@ -31,7 +31,7 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
      * Check if this specific modification should be applied to this item.
      * Delegates to config blacklist by default but can be overridden.
      */
-    public boolean shouldApply(@NotNull FakeItemData data) {
+    public boolean shouldApply(@NotNull MLPPlayer holder, @NotNull FakeItemData data) {
         if (!config.isEnabled()) return false;
         return !config.isBlacklisted(data.getMaterial(), data.getItemMeta());
     }

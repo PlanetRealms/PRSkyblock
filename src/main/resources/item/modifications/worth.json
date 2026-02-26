@@ -5,14 +5,6 @@
     "mlptoolkit:if-uuid"
   ],
   "whitelistedMaterials": [],
-  "defaultWorth": 1,
-  "materialWorth": {
-    "DIAMOND": 1000,
-    "GOLD_INGOT": 500,
-    "IRON_INGOT": 100,
-    "COBBLESTONE": 1
-  },
-  "nbtWorth": {},
   "lore": [
     "<green>Worth: <bold>$<worth></bold> (total: <bold>$<total_worth></bold>)</green>"
   ]

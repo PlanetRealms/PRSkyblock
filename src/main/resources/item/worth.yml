@@ -1,0 +1,9 @@
+default-worth: 0
+
+material-worth:
+  DIRT: 1
+  COBBLESTONE: 1
+
+nbt-worth:
+  mlptoolkit:test: 1000 # set to 0 to block this item from having worth
+  

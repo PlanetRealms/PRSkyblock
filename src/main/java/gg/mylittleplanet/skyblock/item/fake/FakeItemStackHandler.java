@@ -1,7 +1,11 @@
 package gg.mylittleplanet.skyblock.item.fake;
 
+import gg.mylittleplanet.skyblock.item.fake.impl.sell.FakeItemSellGUIModification;
 import gg.mylittleplanet.skyblock.item.fake.impl.worth.FakeItemWorthModification;
+import gg.mylittleplanet.skyblock.planet.config.level.FakeItemPlanetLevelRequirementModification;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.enchantment.bonus.FakeItemEnchantmentBonusModification;
+import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityApplier;
 import lombok.experimental.UtilityClass;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
@@ -19,9 +23,26 @@ public class FakeItemStackHandler {
     public static void initialize() {
         // Register built-in modifications here
         registerModification(FakeItemWorthModification::new);
+        registerModification(FakeItemSellGUIModification::new);
+        registerModification(order -> new FakeItemEnchantmentBonusModification(
+                "pet_enchantment_bonus",
+                order,
+                PetAbilityApplier.Source.PET
+        ));
+        registerModification(order -> new FakeItemEnchantmentBonusModification(
+                "pet_skin_enchantment_bonus",
+                order,
+                PetAbilityApplier.Source.PET_SKIN
+        ));
+        registerModification(FakeItemPlanetLevelRequirementModification::new);
 
         // start listening to the packets
         new FakeItemPacketHandler();
+    }
+
+    public static void reload() {
+        MODIFICATIONS.clear();
+        initialize();
     }
 
     private static int nextOrder = 0;
@@ -36,10 +57,9 @@ public class FakeItemStackHandler {
      * Each modification checks its own config/blacklist before applying.
      */
     public static void applyFakeData(@NotNull MLPPlayer player, @NotNull FakeItemData data) {
-        System.out.println("APPLY FAKE DATA: " + data.getMaterial());
         for (FakeItemModification<?> mod : MODIFICATIONS.values()) {
             // Each modification checks its own blacklist/config
-            if (!mod.shouldApply(data)) continue;
+            if (!mod.shouldApply(player, data)) continue;
 
             mod.apply(player, data);
         }

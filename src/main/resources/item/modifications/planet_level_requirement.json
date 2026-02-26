@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "blacklistedMaterials": [],
+  "blacklistedNbt": [],
+  "whitelistedMaterials": [],
+  "lockedLore": [
+    "<red>This item is locked until level <level>!"
+  ]
+}

@@ -17,14 +17,13 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME not registered and might not work like the previous one
-public class FakeItemPlanetRequirementModification extends FakeItemModification<FakeItemPlanetRequirementConfig> {
+public class FakeItemPlanetLevelRequirementModification extends FakeItemModification<FakeItemPlanetLevelRequirementConfig> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final PlanetLevelConfigManager levelConfigManager = INSTANCE.getPlanetLevelConfigManager();
 
-    public FakeItemPlanetRequirementModification(int orderIndex) {
-        super("planet_requirement", FakeItemPlanetRequirementConfig.class, orderIndex);
+    public FakeItemPlanetLevelRequirementModification(int orderIndex) {
+        super("planet_level_requirement", FakeItemPlanetLevelRequirementConfig.class, orderIndex);
     }
 
     @Override
@@ -43,12 +42,11 @@ public class FakeItemPlanetRequirementModification extends FakeItemModification<
             final Component colored = ColorUtils.color(
                     getLorePrefix() + line,
                     Placeholder.parsed("level", String.valueOf(requiredLevel)),
-                    Placeholder.parsed("current_level", String.valueOf(currentLevel))  // Optional extra
+                    Placeholder.parsed("current_level", String.valueOf(currentLevel))
             );
             loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
         }
 
         loreBuilder.apply();
-        data.setItemMeta(data.getItemMeta());
     }
 }

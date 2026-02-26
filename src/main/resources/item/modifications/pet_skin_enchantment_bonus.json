@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "blacklistedMaterials": [],
+  "blacklistedNbt": [],
+  "whitelistedMaterials": [],
+  "headerLore": [
+    "",
+    "<white><bold>Pet Skins Bonus"
+  ],
+  "entryLore": [
+    "<gray>+<value> <stat>"
+  ],
+  "footerLore": [
+    ""
+  ]
+}
