@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
+// FIXME every skill gui is basically the same. Merge the logics
 public class PlanetMiningSkillGUI extends PlanetBaseSkillGUI {
     private final @NotNull BlocksBrokenSource source;
 
@@ -34,7 +35,9 @@ public class PlanetMiningSkillGUI extends PlanetBaseSkillGUI {
             final PlanetSkillLevelManager levelManager = entry.getValue().levelManager();
             final PlanetSkillLevelManager.LevelInfo level = levelManager.getLevel(blocks);
             final int nextLevel = level.level() + 1;
-            final int nextAmount = levelManager.has(nextLevel) ? levelManager.get(nextLevel).amount() : level.data().amount();
+            final int nextAmount = levelManager.getLastLevel() >= nextLevel
+                    ? levelManager.get(nextLevel).amount()
+                    : level.data().amount();
 
             this.outlinePane.addItem(new GuiItem(entry.getValue().item().clone()
                     .setTagResolvers(
