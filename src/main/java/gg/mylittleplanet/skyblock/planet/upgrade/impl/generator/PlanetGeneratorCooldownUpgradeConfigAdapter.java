@@ -19,9 +19,9 @@ public class PlanetGeneratorCooldownUpgradeConfigAdapter implements JsonDeserial
         final float defaultCooldownMultiplier = jsonObject.get("defaultCooldownMultiplier").getAsFloat();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetGeneratorCooldownUpgradeConfig config = new PlanetGeneratorCooldownUpgradeConfig(defaultCooldownMultiplier);
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetGeneratorCooldownUpgrade.class));
-
-        return config;
+        return new PlanetGeneratorCooldownUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetGeneratorCooldownUpgrade.class),
+                defaultCooldownMultiplier
+        );
     }
 }

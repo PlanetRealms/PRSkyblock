@@ -1,16 +1,28 @@
 package gg.mylittleplanet.skyblock.planet.upgrade;
 
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import oshi.annotation.concurrent.Immutable;
 
-import java.util.HashMap;
+import java.util.Map;
 
 @Getter
-@RequiredArgsConstructor
-public abstract class PlanetUpgradeConfig<T> extends HashMap<@NotNull Integer, @NotNull T> {
+public abstract class PlanetUpgradeConfig<T> {
+    @Immutable
+    private final @NotNull Map<@NotNull Integer, @NotNull T> upgrades;
+    private final int maxUpgrade;
 
-    public int getMaxUpgrade() {
-        return this.size();
+    public PlanetUpgradeConfig(@NotNull Map<@NotNull Integer, @NotNull T> m) {
+        this.upgrades = Map.copyOf(m); // immutable copy
+        this.maxUpgrade = upgrades.keySet().stream()
+                .mapToInt(Integer::intValue)
+                .max()
+                .orElse(0);
+    }
+
+    @Nullable
+    public T get(int level) {
+        return upgrades.get(level);
     }
 }

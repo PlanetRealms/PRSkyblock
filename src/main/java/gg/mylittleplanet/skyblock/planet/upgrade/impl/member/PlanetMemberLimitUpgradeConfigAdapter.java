@@ -19,9 +19,9 @@ public class PlanetMemberLimitUpgradeConfigAdapter implements JsonDeserializer<P
         final int defaultMemberSize = jsonObject.get("defaultMemberSize").getAsInt();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetMemberLimitUpgradeConfig config = new PlanetMemberLimitUpgradeConfig(defaultMemberSize);
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetMemberLimitUpgrade.class));
-
-        return config;
+        return new PlanetMemberLimitUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetMemberLimitUpgrade.class),
+                defaultMemberSize
+        );
     }
 }

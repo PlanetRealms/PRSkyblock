@@ -17,27 +17,27 @@
         ]
       },
       "levels": {
-        "0": {
+        "1": {
           "points": 0,
           "actions": []
         },
-        "1": {
+        "2": {
           "points": 25,
           "actions": []
         },
-        "2": {
+        "3": {
           "points": 50,
           "actions": []
         },
-        "3": {
+        "4": {
           "points": 75,
           "actions": []
         },
-        "4": {
+        "5": {
           "points": 100,
           "actions": []
         },
-        "5": {
+        "6": {
           "points": 125,
           "actions": []
         }
@@ -56,27 +56,27 @@
         ]
       },
       "levels": {
-        "0": {
+        "1": {
           "points": 0,
           "actions": []
         },
-        "1": {
+        "2": {
           "points": 50,
           "actions": []
         },
-        "2": {
+        "3": {
           "points": 100,
           "actions": []
         },
-        "3": {
+        "4": {
           "points": 150,
           "actions": []
         },
-        "4": {
+        "5": {
           "points": 200,
           "actions": []
         },
-        "5": {
+        "6": {
           "points": 250,
           "actions": []
         }

@@ -21,9 +21,10 @@ public class PlanetFishingTimeUpgradeConfigAdapter implements JsonDeserializer<P
 
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetFishingTimeUpgradeConfig config = new PlanetFishingTimeUpgradeConfig(defaultMinWaitTicks, defaultMaxWaitTicks);
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetFishingTimeUpgrade.class));
-
-        return config;
+        return new PlanetFishingTimeUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetFishingTimeUpgrade.class),
+                defaultMinWaitTicks, 
+                defaultMaxWaitTicks
+        );
     }
 }

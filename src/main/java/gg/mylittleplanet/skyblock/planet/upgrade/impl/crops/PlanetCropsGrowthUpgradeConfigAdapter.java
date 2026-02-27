@@ -20,9 +20,10 @@ public class PlanetCropsGrowthUpgradeConfigAdapter implements JsonDeserializer<P
         final float defaultGrowthMultiplier = jsonObject.get("defaultGrowthMultiplier").getAsFloat();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetCropsGrowthUpgradeConfig config = new PlanetCropsGrowthUpgradeConfig(defaultTickSpeed, defaultGrowthMultiplier);
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetCropsGrowthUpgrade.class));
-
-        return config;
+        return new PlanetCropsGrowthUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetCropsGrowthUpgrade.class),
+                defaultTickSpeed,
+                defaultGrowthMultiplier
+        );
     }
 }

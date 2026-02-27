@@ -85,8 +85,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     protected void fill() {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
-        int index = 0;
-        for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).entrySet()) {
+        int index = 1;
+        for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).getUpgrades().entrySet()) {
             final PlanetLevelUpgrade upgrade = (PlanetLevelUpgrade) entry.getValue();
 
             this.levelsPane.addItem(this.getLevelUpgradeButton(context, upgrade, index));
@@ -120,12 +120,11 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         else
             status = PlanetLevelUpgradeStatus.LOCKED;
 
-
         return new GuiItem(
                 upgrade.statusItems().get(status).clone()
                         .setTagResolvers(
                                 Stream.concat(
-                                        Stream.of(Placeholder.parsed("index", (index + 1) + "")),
+                                        Stream.of(Placeholder.parsed("index", String.valueOf(index))),
                                         Arrays.stream(
                                                 RequirementUtils.parseRequirementPlaceholders(
                                                         upgrade.requirements().stream().map(r -> (Requirement) r.requirement()).toList(),
