@@ -36,7 +36,9 @@ public class PlanetSlayingSkillGUI extends PlanetBaseSkillGUI {
             final PlanetSkillLevelManager levelManager = entry.getValue().levelManager();
             final PlanetSkillLevelManager.LevelInfo level = levelManager.getLevel(kills);
             final int nextLevel = level.level() + 1;
-            final int nextAmount = levelManager.has(nextLevel) ? levelManager.get(nextLevel).amount() : level.data().amount();
+            final int nextAmount = levelManager.getLastLevel() >= nextLevel
+                    ? levelManager.get(nextLevel).amount()
+                    : level.data().amount();
 
             this.outlinePane.addItem(new GuiItem(entry.getValue().item().clone()
                     .setTagResolvers(

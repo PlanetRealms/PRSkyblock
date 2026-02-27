@@ -1,101 +1,84 @@
 package gg.mylittleplanet.skyblock.planet.skills.level;
 
-import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import oshi.annotation.concurrent.Immutable;
 
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
-// FIXME is there any need for this to be abstract? Look at how it's handled in the adapter, weird
-public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, PlanetSkillLevel> {
+@Getter
+public class PlanetSkillLevelManager {
+    @Immutable
+    private final @NotNull Map<@NotNull Integer, @NotNull PlanetSkillLevel> levels;
+    private final int firstLevel;
+    private final int lastLevel;
 
-    public PlanetSkillLevelManager() {
-        this.fill();
+    public PlanetSkillLevelManager(@NotNull Map<@NotNull Integer, @NotNull PlanetSkillLevel> levelsMap) {
+        this.levels = Map.copyOf(levelsMap);
+        if (levels.isEmpty())
+            throw new IllegalArgumentException("Levels map cannot be empty");
+        final var keys = this.levels.keySet();
+        this.firstLevel = keys.stream().mapToInt(Integer::intValue).min().orElse(0);
+        this.lastLevel = keys.stream().mapToInt(Integer::intValue).max().orElse(0);
     }
-
-    protected abstract void fill();
 
     public @NotNull PlanetSkillLevel getFirstLevelAmount() {
-        return this.get(this.getFirstLevel());
-    }
-
-    public int getFirstLevel() {
-        return this.getKeys().toArray(Integer[]::new)[0];
+        return this.get(firstLevel);
     }
 
     public @NotNull PlanetSkillLevel getLastLevelAmount() {
-        return this.get(this.getLastLevel());
+        return this.get(lastLevel);
     }
 
-    public int getLastLevel() {
-        return this.getKeys().toArray(Integer[]::new)[this.getKeys().size() - 1];
-    }
-
-    @Override
-    public @NotNull PlanetSkillLevel get(@NotNull Integer key) {
-        return super.getOrDefault(key, () -> {
-            // If the key does not exist, return the amount required for the last level
-            if (key < this.getFirstLevel()) {
+    public @NotNull PlanetSkillLevel get(final int level) {
+        final PlanetSkillLevel levelData = levels.get(level);
+        if (levelData == null) {
+            if (level < this.getFirstLevel()) {
                 DEBUG_LOGGER.warn(
                         DebugSourceImpl.PLANET_SKILLS,
-                        "Key " + key + " is less than the first level. Returning first level amount."
+                        "Level " + level + " is less than the first level. Returning first level amount."
                 );
                 return this.getFirstLevelAmount();
-            } else if (key > this.getLastLevel()) {
+            } else if (level > this.getLastLevel()) {
                 DEBUG_LOGGER.warn(
                         DebugSourceImpl.PLANET_SKILLS,
-                        "Key " + key + " is greater than the last level. Returning last level amount."
+                        "Level " + level + " is greater than the last level. Returning last level amount."
                 );
                 return this.getLastLevelAmount();
             }
-            throw new IllegalArgumentException("Key " + key + " is not a valid level.");
-        });
-    }
-
-    /**
-     * Calculates the level and amount.
-     *
-     * @param amount The current amount.
-     * @return The pair of level and amount
-     */
-    public @NotNull LevelInfo getLevel(final int amount) {
-        int level = 0; // Start at level 1
-        for (Map.Entry<Integer, PlanetSkillLevel> data : this.getMap().entrySet()) {
-            if (data.getValue().amount() > amount)
-                break;
-
-            level = data.getKey();
+            throw new IllegalArgumentException("Level " + level + " is not a valid level.");
         }
-        return new LevelInfo(level, this.get(level));
+        return levelData;
     }
 
-    /**
-     * Calculates the progress towards the next level as a float between 0.0 and 1.0.
-     *
-     * @param amount The current amount.
-     * @return The progress towards the next level.
-     */
-    public float getProgress(int amount) {
-        final LevelInfo data = this.getLevel(amount);
-        final int level = data.level();
-        final int levelAmount = data.data().amount();
-        final int nextLevelAmount = this.get(level + 1).amount();
-
-        return Math.min(1, (float) (amount - levelAmount) / (nextLevelAmount - levelAmount));
+    public @NotNull LevelInfo getLevel(final int amount) {
+        int level = firstLevel;
+        for (final var entry : levels.entrySet()) {
+            if (entry.getValue().amount() > amount) {
+                break;
+            }
+            level = entry.getKey();
+        }
+        return new LevelInfo(level, get(level));
     }
 
-    public @NotNull String getProgressBar(int amount) {
-        final double percentage = this.getProgress(amount);
-        final int progressBarLength = 30;
-        final String character = "|";
-        final int filledBars = (int) Math.round(progressBarLength * percentage);
-
-        return "<green>" + character.repeat(Math.max(0, filledBars)) +
-                "<red>" + character.repeat(Math.max(0, progressBarLength - filledBars));
+    public float getProgress(final int amount) {
+        final LevelInfo info = getLevel(amount);
+        final int currentLevel = info.level();
+        final int currentAmount = info.data().amount();
+        final int nextAmount = get(currentLevel + 1).amount();
+        return Math.min(1.0f, (float) (amount - currentAmount) / (nextAmount - currentAmount));
     }
 
-    public record LevelInfo(int level, @NotNull PlanetSkillLevel data) {
+    public @NotNull String getProgressBar(final int amount) {
+        final float progress = getProgress(amount);
+        final int length = 30;
+        final int filled = Math.round(length * progress);
+        return "<green>|".repeat(Math.max(0, filled)) + "<red>|".repeat(Math.max(0, length - filled));
     }
+
+    public record LevelInfo(int level, @NotNull PlanetSkillLevel data) {}
 }
