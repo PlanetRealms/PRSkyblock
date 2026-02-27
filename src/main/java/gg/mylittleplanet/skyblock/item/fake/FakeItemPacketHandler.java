@@ -16,7 +16,6 @@ import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-// FIXME the logic is nicely broken again
 public class FakeItemPacketHandler {
 
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
