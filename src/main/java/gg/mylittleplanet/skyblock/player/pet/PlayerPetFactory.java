@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
@@ -30,7 +31,7 @@ public class PlayerPetFactory {
      * @return A randomly selected PlayerPet instance.
      * @throws IllegalStateException if no pet impl configs are available.
      */
-    public static @NotNull PlayerPet getRandomPet(@Nullable UUID originalOwnerId) {
+    public static @NotNull CompletableFuture<@NotNull PlayerPet> getRandomPet(@Nullable UUID originalOwnerId) {
         final List<PetImplConfig> configs = INSTANCE.getPetImplConfigManager().getValues();
 
         if (configs.isEmpty())
@@ -70,12 +71,14 @@ public class PlayerPetFactory {
      * @param config The PetImplTypeConfig to create the pet from.
      * @return A new PlayerPet instance with the specified type.
      */
-    public static @NotNull PlayerPet getNewPet(@NotNull PetImplTypeConfig config, @Nullable UUID originalOwnerId) {
-        final TrackedItemData trackedItemData = INSTANCE.getItemTracker().createNextTrackedItemData(
-                config.implConfig().id() + "_" + config.typeId(),
-                originalOwnerId
-        );
-        return new PlayerPet(config.implConfig().id(), config.typeId(), trackedItemData);
+    public static @NotNull CompletableFuture<@NotNull PlayerPet> getNewPet(@NotNull PetImplTypeConfig config, @Nullable UUID originalOwnerId) {
+        return CompletableFuture.supplyAsync(() -> {
+            final TrackedItemData trackedItemData = INSTANCE.getItemTracker().createNextTrackedItemData(
+                    config.implConfig().id() + "_" + config.typeId(),
+                    originalOwnerId
+            );
+            return new PlayerPet(config.implConfig().id(), config.typeId(), trackedItemData);
+        });
     }
 
     private static @NotNull PetImplTypeConfig getRandomTypeConfig(@NotNull PetImplConfig config) {
