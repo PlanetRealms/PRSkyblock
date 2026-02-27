@@ -19,9 +19,9 @@ public class PlanetSpawnerAmountUpgradeConfigAdapter implements JsonDeserializer
         final int defaultMaxSpawners = jsonObject.get("defaultMaxSpawners").getAsInt();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetSpawnerAmountUpgradeConfig config = new PlanetSpawnerAmountUpgradeConfig(defaultMaxSpawners);
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetSpawnerAmountUpgrade.class));
-
-        return config;
+        return new PlanetSpawnerAmountUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetSpawnerAmountUpgrade.class),
+                defaultMaxSpawners
+        );
     }
 }

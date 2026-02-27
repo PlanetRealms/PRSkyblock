@@ -19,9 +19,9 @@ public class PlanetBankLimitUpgradeConfigAdapter implements JsonDeserializer<Pla
         final int defaultBankLimit = jsonObject.get("defaultBankLimit").getAsInt();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetBankLimitUpgradeConfig config = new PlanetBankLimitUpgradeConfig(defaultBankLimit);
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetBankLimitUpgrade.class));
-
-        return config;
+        return new PlanetBankLimitUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetBankLimitUpgrade.class),
+                defaultBankLimit
+        );
     }
 }

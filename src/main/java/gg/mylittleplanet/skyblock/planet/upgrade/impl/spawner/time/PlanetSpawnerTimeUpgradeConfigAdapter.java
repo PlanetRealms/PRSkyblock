@@ -19,9 +19,9 @@ public class PlanetSpawnerTimeUpgradeConfigAdapter implements JsonDeserializer<P
         final float defaultCooldownMultiplier = jsonObject.get("defaultCooldownMultiplier").getAsFloat();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetSpawnerTimeUpgradeConfig config = new PlanetSpawnerTimeUpgradeConfig(defaultCooldownMultiplier);
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetSpawnerTimeUpgrade.class));
-
-        return config;
+        return new PlanetSpawnerTimeUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetSpawnerTimeUpgrade.class),
+                defaultCooldownMultiplier
+        );
     }
 }

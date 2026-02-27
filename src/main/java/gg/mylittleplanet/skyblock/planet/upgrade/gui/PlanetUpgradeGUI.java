@@ -86,7 +86,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
         final RemotePlanetRequirementContext context = new RemotePlanetRequirementContext(this.getPlanetData());
 
         int index = 1;
-        for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).entrySet()) {
+        for (Map.Entry<@NotNull Integer, ?> entry : this.planetUpgrades.getUpgradeConfig(PlanetUpgrade.LEVEL).getUpgrades().entrySet()) {
             final PlanetLevelUpgrade upgrade = (PlanetLevelUpgrade) entry.getValue();
 
             this.levelsPane.addItem(this.getLevelUpgradeButton(context, upgrade, index));

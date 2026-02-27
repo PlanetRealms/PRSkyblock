@@ -17,9 +17,6 @@ public class PlanetLevelUpgradeConfigAdapter implements JsonDeserializer<PlanetL
         final JsonObject jsonObject = json.getAsJsonObject();
         final JsonObject mapObject = jsonObject.getAsJsonObject("map");
 
-        final PlanetLevelUpgradeConfig config = new PlanetLevelUpgradeConfig();
-        config.putAll(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetLevelUpgrade.class));
-
-        return config;
+        return new PlanetLevelUpgradeConfig(PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetLevelUpgrade.class));
     }
 }
