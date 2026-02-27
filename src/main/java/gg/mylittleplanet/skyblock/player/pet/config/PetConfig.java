@@ -48,28 +48,12 @@ public class PetConfig extends ConfigPropertyClass {
         });
 
         public static final ConfigProperty<Integer> HATCH_TIME = new ConfigProperty<>("egg.hatch-time");
+        // FIXME does the egg no longer crack??
         public static final ConfigProperty<List<Integer>> CRACK_TIMES = new ConfigProperty<>("egg.crack-times");
 
         public static class Hologram {
             public static final ConfigProperty<List<String>> HATCHING = new ConfigProperty<>("egg.hologram.hatching");
             public static final ConfigProperty<List<String>> READY = new ConfigProperty<>("egg.hologram.ready");
-        }
-    }
-
-
-    public static class Pet {
-        public static class AffectedItemBonusLore {
-            public static final ConfigProperty<List<String>> HEADER = new ConfigProperty<>("pet.affected-item-bonus-lore.header");
-            public static final ConfigProperty<List<String>> ENTRY = new ConfigProperty<>("pet.affected-item-bonus-lore.entry");
-            public static final ConfigProperty<List<String>> FOOTER = new ConfigProperty<>("pet.affected-item-bonus-lore.footer");
-        }
-    }
-
-    public static class Skin {
-        public static class AffectedItemBonusLore {
-            public static final ConfigProperty<List<String>> HEADER = new ConfigProperty<>("skin.affected-item-bonus-lore.header");
-            public static final ConfigProperty<List<String>> ENTRY = new ConfigProperty<>("skin.affected-item-bonus-lore.entry");
-            public static final ConfigProperty<List<String>> FOOTER = new ConfigProperty<>("skin.affected-item-bonus-lore.footer");
         }
     }
 }
