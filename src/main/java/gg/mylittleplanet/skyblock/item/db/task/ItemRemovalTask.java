@@ -104,7 +104,7 @@ public class ItemRemovalTask extends AbstractTask {
             */
             final TrackedItemData currentData = itemTracker.readTrackedItemData(slotItem);
 
-            if (currentData != null && currentData.id().equals(flaggedItem.itemId())) {
+            if (currentData != null && currentData.getId().equals(flaggedItem.itemId())) {
                 player.getInventory().setItem(flaggedItem.slot(), null);
                 removedCount++;
 
@@ -131,7 +131,7 @@ public class ItemRemovalTask extends AbstractTask {
                         "Slot mismatch for item " + flaggedItem.itemId().toHexString()
                                 + " in " + player.getName() + "'s inventory (slot " + flaggedItem.slot()
                                 + "): expected ObjectId " + flaggedItem.itemId().toHexString()
-                                + ", but found " + (currentData != null ? currentData.id().toHexString() : "null")
+                                + ", but found " + (currentData != null ? currentData.getId().toHexString() : "null")
                                 + ". Item may have moved. Will retry next scan."
                 );
             }

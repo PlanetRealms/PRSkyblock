@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.jetbrains.annotations.NotNull;
 
 @Entity
 @Getter
@@ -12,7 +13,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @ToString
 public class PointStats {
-    public static final PointStats EMPTY = new PointStats(0, 0);
+    public static final @NotNull PointStats EMPTY = new PointStats(0, 0);
     private double points;
     private int count;
 }

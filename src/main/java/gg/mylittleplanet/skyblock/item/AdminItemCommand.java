@@ -78,7 +78,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                 return;
             }
 
-            final ObjectId itemId = data.id();
+            final ObjectId itemId = data.getId();
 
             final TrackedItem record = trackedItemsDB.findById(itemId);
 
@@ -93,7 +93,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                 sender.sendMessage(ColorUtils.color(
                         msg,
                         Placeholder.parsed("object_id", itemId.toHexString()),
-                        Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber()))
+                        Placeholder.parsed("sequence", String.valueOf(data.getSequenceNumber()))
                 ));
             } else {
                 final String ownerName = playerManager.getPlayerNameByIdSafe(record.getOriginalOwnerId());
@@ -113,7 +113,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                 sender.sendMessage(ColorUtils.color(
                         msg,
                         Placeholder.parsed("object_id", itemId.toHexString()),
-                        Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber())),
+                        Placeholder.parsed("sequence", String.valueOf(data.getSequenceNumber())),
                         Placeholder.parsed("item_type", record.getItemId()),
                         Placeholder.parsed("owner", ownerName),
                         Placeholder.parsed("status", record.getStatus().name()),

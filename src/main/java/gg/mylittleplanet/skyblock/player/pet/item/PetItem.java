@@ -42,9 +42,9 @@ public class PetItem {
         return item;
     }
 
-    public static TagResolver[] getSkinPlaceholders(@NotNull PlayerPet pet) {
+    public static @NotNull TagResolver @NotNull [] getSkinPlaceholders(@NotNull PlayerPet pet) {
         final List<TagResolver> resolvers = new ArrayList<>();
-
+        
         // pet skins
         for (PetSkinSlot slot : PetSkinSlot.values()) {
             final String placeholder = "skin_" + slot.name().toLowerCase();
@@ -63,7 +63,7 @@ public class PetItem {
 
         // sequence num
         final TrackedItemData trackedItemData = pet.getTrackedItemData();
-        resolvers.add(Placeholder.parsed("sequence", String.valueOf(trackedItemData.sequenceNumber())));
+        resolvers.add(Placeholder.parsed("sequence", String.valueOf(trackedItemData.getSequenceNumber())));
 
         return resolvers.toArray(TagResolver[]::new);
     }

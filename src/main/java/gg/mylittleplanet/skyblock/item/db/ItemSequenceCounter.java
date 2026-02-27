@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.item.db;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
 import lombok.*;
+import org.jetbrains.annotations.NotNull;
 
 @Entity(value = "items.counters", useDiscriminator = false)
 @AllArgsConstructor
@@ -10,6 +11,6 @@ import lombok.*;
 @Getter
 public class ItemSequenceCounter {
     @Id
-    private String id;
+    private @NotNull String id;
     private long value;
 }

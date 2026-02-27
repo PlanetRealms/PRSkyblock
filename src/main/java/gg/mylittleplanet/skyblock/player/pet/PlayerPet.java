@@ -7,10 +7,7 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.slot.PetSkinSlot;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,6 +19,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 @RequiredArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
+@ToString
 public class PlayerPet {
     private @NotNull String impl;
     private @NotNull String type;

@@ -100,7 +100,7 @@ public class ItemVerificationTask extends AbstractTask {
                 final TrackedItemData data = itemTracker.readTrackedItemData(item);
                 if (data == null) continue;
 
-                final ObjectId itemId = data.id();
+                final ObjectId itemId = data.getId();
                 itemLocations.computeIfAbsent(itemId, k -> new ArrayList<>())
                         .add(new ItemLocation(playerId, slot));
             }

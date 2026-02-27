@@ -1,13 +1,15 @@
 package gg.mylittleplanet.skyblock.item.db;
 
+import gg.mylittleplanet.morphia.annotations.Entity;
+import lombok.*;
 import org.bson.types.ObjectId;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Date;
-
-public record TrackedItemData(@NotNull ObjectId id, long sequenceNumber) {
-
-    public @NotNull Date timeCreated() {
-        return id.getDate();
-    }
+@Entity
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
+@AllArgsConstructor
+@Getter
+public final class TrackedItemData {
+    private @NotNull ObjectId id;
+    private long sequenceNumber;
 }

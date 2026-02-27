@@ -44,14 +44,14 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
 
         this.addResolver(Placeholder.parsed("season", String.valueOf(season)));
         this.addResolver(Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())));
-        this.addResolver(Placeholder.parsed("points", this.data.points().getTotalPoints() + ""));
+        this.addResolver(Placeholder.parsed("points", this.data.getPoints().getTotalPoints() + ""));
 
         this.initialize();
     }
 
     @Override
     protected void fill() {
-        final PlanetPoints planetPoints = this.data.points();
+        final PlanetPoints planetPoints = this.data.getPoints();
         final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
                 planetPoints.getSource(this.skillType.getSourceType());
 

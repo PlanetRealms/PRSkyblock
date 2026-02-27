@@ -71,7 +71,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 @Getter
 public class MLPPlayer {
     @Id
-    private UUID playerId;
+    private @NotNull UUID playerId;
     // player name is always set again on each player join
     @Indexed
     @Setter

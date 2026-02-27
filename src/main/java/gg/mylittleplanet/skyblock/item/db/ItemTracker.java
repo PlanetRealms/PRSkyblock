@@ -86,8 +86,8 @@ public class ItemTracker {
      */
     public void stampItem(@NotNull ItemStack item, @NotNull TrackedItemData itemData) {
         item.editMeta(meta -> {
-            PDC.ID.set(meta, itemData.id().toHexString());
-            PDC.SEQ.set(meta, itemData.sequenceNumber());
+            PDC.ID.set(meta, itemData.getId().toHexString());
+            PDC.SEQ.set(meta, itemData.getSequenceNumber());
         });
     }
 

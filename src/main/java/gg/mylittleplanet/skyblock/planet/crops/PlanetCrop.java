@@ -4,6 +4,7 @@ import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.protocol.location.LocationData;
 import lombok.*;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -17,7 +18,7 @@ public class PlanetCrop {
     private @NotNull CropType cropType;
 
     @Override
-    public boolean equals(Object object) {
+    public boolean equals(@Nullable Object object) {
         if (object == null || getClass() != object.getClass()) return false;
         final PlanetCrop that = (PlanetCrop) object;
         return Objects.equals(this.locationData, that.locationData)
