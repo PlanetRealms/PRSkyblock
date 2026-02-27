@@ -33,7 +33,8 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
      */
     public boolean shouldApply(@NotNull MLPPlayer holder, @NotNull FakeItemData data) {
         if (!config.isEnabled()) return false;
-        return !config.isBlacklisted(data.getMaterial(), data.getItemMeta());
+        return config.hasRequiredNbt(data.getItemMeta())
+                && !config.isBlacklisted(data.getMaterial(), data.getItemMeta());
     }
 
     /**

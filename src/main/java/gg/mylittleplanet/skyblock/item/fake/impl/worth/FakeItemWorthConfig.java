@@ -15,9 +15,10 @@ public final class FakeItemWorthConfig extends BaseFakeItemModificationConfig {
     public FakeItemWorthConfig(boolean enabled,
                                @NotNull EnumSet<@NotNull Material> blacklistedMaterials,
                                @NotNull HashSet<@NotNull NamespacedKey> blacklistedNbt,
+                               @NotNull HashSet<@NotNull NamespacedKey> requiredNbt,
                                @NotNull EnumSet<@NotNull Material> whitelistedMaterials,
                                @NotNull List<@NotNull String> lore) {
-        super(enabled, blacklistedMaterials, blacklistedNbt, whitelistedMaterials);
+        super(enabled, blacklistedMaterials, blacklistedNbt, requiredNbt, whitelistedMaterials);
         this.lore = lore;
     }
 }

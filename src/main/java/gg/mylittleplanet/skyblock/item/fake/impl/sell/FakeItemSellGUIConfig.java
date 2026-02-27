@@ -16,10 +16,11 @@ public final class FakeItemSellGUIConfig extends BaseFakeItemModificationConfig 
     public FakeItemSellGUIConfig(boolean enabled,
                                  @NotNull EnumSet<@NotNull Material> blacklistedMaterials,
                                  @NotNull HashSet<@NotNull NamespacedKey> blacklistedNbt,
+                                 @NotNull HashSet<@NotNull NamespacedKey> requiredNbt,
                                  @NotNull EnumSet<@NotNull Material> whitelistedMaterials, 
                                  @NotNull List<@NotNull String> leftClickLore, 
                                  @NotNull List<@NotNull String> rightClickLore) {
-        super(enabled, blacklistedMaterials, blacklistedNbt, whitelistedMaterials);
+        super(enabled, blacklistedMaterials, blacklistedNbt, requiredNbt, whitelistedMaterials);
         this.leftClickLore = leftClickLore;
         this.rightClickLore = rightClickLore;
     }

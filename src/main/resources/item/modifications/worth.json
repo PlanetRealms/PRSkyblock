@@ -4,8 +4,9 @@
   "blacklistedNbt": [
     "mlptoolkit:if-uuid"
   ],
+  "requiredNbt": [],
   "whitelistedMaterials": [],
   "lore": [
-    "<green>Worth: <bold>$<worth></bold> (total: <bold>$<total_worth></bold>)</green>"
+    "<green>Worth: <bold>$<worth></bold></green>"
   ]
 }

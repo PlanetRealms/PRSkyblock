@@ -19,11 +19,12 @@ public final class FakeItemEnchantmentBonusConfig extends BaseFakeItemModificati
     public FakeItemEnchantmentBonusConfig(boolean enabled,
                                           @NotNull EnumSet<@NotNull Material> blacklistedMaterials,
                                           @NotNull HashSet<@NotNull NamespacedKey> blacklistedNbt,
+                                          @NotNull HashSet<@NotNull NamespacedKey> requiredNbt,
                                           @NotNull EnumSet<@NotNull Material> whitelistedMaterials,
                                           @NotNull List<@NotNull String> headerLore, 
                                           @NotNull List<@NotNull String> entryLore, 
                                           @NotNull List<@NotNull String> footerLore) {
-        super(enabled, blacklistedMaterials, blacklistedNbt, whitelistedMaterials);
+        super(enabled, blacklistedMaterials, blacklistedNbt, requiredNbt, whitelistedMaterials);
         this.headerLore = headerLore;
         this.entryLore = entryLore;
         this.footerLore = footerLore;

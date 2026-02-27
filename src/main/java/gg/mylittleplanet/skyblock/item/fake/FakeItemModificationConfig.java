@@ -19,6 +19,8 @@ public interface FakeItemModificationConfig {
      */
     boolean isBlacklisted(@NotNull Material material, @Nullable ItemMeta meta);
 
+    boolean hasRequiredNbt(@NotNull ItemMeta meta);
+
     boolean isEnabled();
 
     @SneakyThrows

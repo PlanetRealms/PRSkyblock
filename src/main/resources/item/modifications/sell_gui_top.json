@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "blacklistedMaterials": [],
+  "blacklistedNbt": [],
+  "requiredNbt": [
+    "mlptoolkit:if-uuid"
+  ],
+  "whitelistedMaterials": [],
+  "leftClickLore": [
+    "<dark_purple>Left-Click to remove only this item</dark_purple>"
+  ],
+  "rightClickLore": [
+    "<dark_purple>Right-Click to remove all items of this type</dark_purple>"
+  ]
+}

@@ -23,7 +23,8 @@ public class FakeItemStackHandler {
     public static void initialize() {
         // Register built-in modifications here
         registerModification(FakeItemWorthModification::new);
-        registerModification(FakeItemSellGUIModification::new);
+        registerModification(order -> new FakeItemSellGUIModification("sell_gui_top", order));
+        registerModification(order -> new FakeItemSellGUIModification("sell_gui_bottom", order));
         registerModification(order -> new FakeItemEnchantmentBonusModification(
                 "pet_enchantment_bonus",
                 order,
