@@ -8,6 +8,7 @@ import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
+// FIXME is there any need for this to be abstract? Look at how it's handled in the adapter, weird
 public abstract class PlanetSkillLevelManager extends DataMapManager<Integer, PlanetSkillLevel> {
 
     public PlanetSkillLevelManager() {

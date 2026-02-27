@@ -498,7 +498,7 @@ public class PlanetInstance {
         final PlanetData planetData = this.getPlanetData();
         final PlanetConfig config = planetData.getPlanetConfig();
         final PlanetLevelUpgradeConfig upgradeConfig = config.upgrades().levelUpgrades();
-        final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+        final int nextUpgrade = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL) + 1;
 
         if (nextUpgrade > upgradeConfig.getMaxUpgrade()) {
             ErrorLog.unexpectedError(
@@ -510,7 +510,7 @@ public class PlanetInstance {
             return CompletableFuture.completedFuture(false);
         }
 
-        final PlanetLevelUpgrade upgrade = upgradeConfig.get(nextUpgrade + 1);
+        final PlanetLevelUpgrade upgrade = upgradeConfig.get(nextUpgrade);
 
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {

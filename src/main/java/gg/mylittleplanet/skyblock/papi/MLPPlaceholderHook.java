@@ -75,8 +75,11 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                 return "0";
 
             final int currentLevel = planetData.getUpgrades().getUpgradeLevel(PlanetUpgrade.LEVEL);
+            System.out.println("CURRENT LEVEL: " + currentLevel);
             final int nextLevel = currentLevel + 1;
+            System.out.println("NEXT LEVEL = " + nextLevel);
             final PlanetLevelUpgradeConfig levelUpgrades = planetData.getPlanetConfig().upgrades().levelUpgrades();
+            System.out.println("LEVEL UPGRADES = " + levelUpgrades);
             if (nextLevel > levelUpgrades.getMaxUpgrade())
                 return "100";
 
@@ -124,7 +127,7 @@ public class MLPPlaceholderHook extends PlaceholderExpansion {
                 final int nextLevel = currentLevel + 1;
                 if (nextLevel > planetData.getPlanetConfig().upgrades().levelUpgrades().getMaxUpgrade())
                     yield "MAX";
-                yield String.valueOf(currentLevel + 2);
+                yield String.valueOf(nextLevel);
             }
             case "planet_next_level_progress" -> {
                 final RemotePlanetData planetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);

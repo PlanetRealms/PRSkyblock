@@ -44,7 +44,7 @@ public final class PlanetUpgrades {
     }
 
     public int getUpgradeLevel(@NotNull PlanetUpgrade upgrade) {
-        return this.upgrades.computeIfAbsent(upgrade, k -> 0);
+        return this.upgrades.computeIfAbsent(upgrade, k -> upgrade.getStartingLevel());
     }
 
     public @NotNull PlanetUpgradeConfig<?> getUpgradeConfig(@NotNull PlanetUpgrade upgrade) {
@@ -63,7 +63,7 @@ public final class PlanetUpgrades {
 
     public <T> @Nullable T getCurrentUpgradeInstance(@NotNull PlanetUpgrade upgrade) {
         final int currentLevel = this.getUpgradeLevel(upgrade);
-        if (currentLevel == 0)
+        if (currentLevel == upgrade.getStartingLevel())
             return null;
         //noinspection unchecked
         return (T) this.getUpgradeConfig(upgrade).get(currentLevel);
@@ -93,7 +93,7 @@ public final class PlanetUpgrades {
     public @NotNull BoundingBox getPlanetBoundary() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int levelUpgrade = this.getUpgradeLevel(PlanetUpgrade.LEVEL);
-        if (levelUpgrade == 0)
+        if (levelUpgrade == PlanetUpgrade.LEVEL.getStartingLevel())
             return planetConfig.defaultBoundingBox().clone();
         return planetConfig.upgrades().levelUpgrades().get(levelUpgrade).boundingBox().clone();
     }
@@ -103,7 +103,7 @@ public final class PlanetUpgrades {
         final int generatorCooldownUpgrade = this.getUpgradeLevel(PlanetUpgrade.GENERATOR_COOLDOWN);
         final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownUpgrades();
 
-        if (generatorCooldownUpgrade == 0)
+        if (generatorCooldownUpgrade == PlanetUpgrade.GENERATOR_COOLDOWN.getStartingLevel())
             // If no upgrades have been applied, return the default cooldown multiplier
             return upgradeConfig.getDefaultCooldownMultiplier();
 
@@ -115,7 +115,7 @@ public final class PlanetUpgrades {
         final int spawnerTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.SPAWNER_TIME);
         final PlanetGeneratorCooldownUpgradeConfig upgradeConfig = planetConfig.upgrades().generatorCooldownUpgrades();
 
-        if (spawnerTimeUpgrade == 0)
+        if (spawnerTimeUpgrade == PlanetUpgrade.SPAWNER_TIME.getStartingLevel())
             // If no upgrades have been applied, return the default cooldown multiplier
             return upgradeConfig.getDefaultCooldownMultiplier();
 
@@ -127,7 +127,7 @@ public final class PlanetUpgrades {
         final PlanetMemberLimitUpgradeConfig upgradeConfig = planetConfig.upgrades().memberLimitUpgrades();
         final int memberLimitUpgrade = this.getUpgradeLevel(PlanetUpgrade.MEMBER_LIMIT);
 
-        if (memberLimitUpgrade == 0)
+        if (memberLimitUpgrade == PlanetUpgrade.MEMBER_LIMIT.getStartingLevel())
             // If no upgrades have been applied, return the default member size limit
             return upgradeConfig.getDefaultMemberSize();
 
@@ -137,7 +137,7 @@ public final class PlanetUpgrades {
     public int getBankLimit() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int bankLimitUpgrade = this.getUpgradeLevel(PlanetUpgrade.BANK_LIMIT);
-        if (bankLimitUpgrade == 0)
+        if (bankLimitUpgrade == PlanetUpgrade.BANK_LIMIT.getStartingLevel())
             // If no upgrades have been applied, return the default bank limit
             return planetConfig.upgrades().bankLimitUpgrades().getDefaultBankLimit();
 
@@ -149,7 +149,7 @@ public final class PlanetUpgrades {
         final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
         final int cropsGrowthUpgrade = this.getUpgradeLevel(PlanetUpgrade.CROPS_GROWTH_SPEED);
 
-        if (cropsGrowthUpgrade == 0)
+        if (cropsGrowthUpgrade == PlanetUpgrade.CROPS_GROWTH_SPEED.getStartingLevel())
             // If no upgrades have been applied, return the default tick speed
             return upgradeConfig.getDefaultTickSpeed();
 
@@ -161,7 +161,7 @@ public final class PlanetUpgrades {
         final PlanetCropsGrowthUpgradeConfig upgradeConfig = planetConfig.upgrades().cropsGrowthUpgrades();
         final int cropsGrowthUpgrade = this.getUpgradeLevel(PlanetUpgrade.CROPS_GROWTH_SPEED);
 
-        if (cropsGrowthUpgrade == 0)
+        if (cropsGrowthUpgrade == PlanetUpgrade.CROPS_GROWTH_SPEED.getStartingLevel())
             // If no upgrades have been applied, return the default growth chance
             return upgradeConfig.getDefaultGrowthMultiplier();
 
@@ -171,7 +171,7 @@ public final class PlanetUpgrades {
     public int getFishingMinWaitTicks() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
-        if (fishingTimeUpgrade == 0)
+        if (fishingTimeUpgrade == PlanetUpgrade.FISHING_TIME.getStartingLevel())
             // If no upgrades have been applied, return the default min wait ticks
             return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMinWaitTicks();
 
@@ -181,7 +181,7 @@ public final class PlanetUpgrades {
     public int getFishingMaxWaitTicks() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int fishingTimeUpgrade = this.getUpgradeLevel(PlanetUpgrade.FISHING_TIME);
-        if (fishingTimeUpgrade == 0)
+        if (fishingTimeUpgrade == PlanetUpgrade.FISHING_TIME.getStartingLevel())
             // If no upgrades have been applied, return the default max wait ticks
             return planetConfig.upgrades().fishingTimeUpgrades().getDefaultMaxWaitTicks();
 
@@ -191,7 +191,7 @@ public final class PlanetUpgrades {
     public int getMaxSpawners() {
         final PlanetConfig planetConfig = this.getPlanetConfig();
         final int spawnerAmountUpgrade = this.getUpgradeLevel(PlanetUpgrade.SPAWNER_AMOUNT);
-        if (spawnerAmountUpgrade == 0)
+        if (spawnerAmountUpgrade == PlanetUpgrade.SPAWNER_AMOUNT.getStartingLevel())
         // If no upgrades have been applied, return the default max spawners
             return planetConfig.upgrades().spawnerAmountUpgrades().getDefaultMaxSpawners();
 
