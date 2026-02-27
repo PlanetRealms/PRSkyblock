@@ -1,10 +1,12 @@
 package gg.mylittleplanet.skyblock.item.db;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -13,6 +15,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
+
 /**
  * Provides methods to stamp custom items with tracking metadata and read that metadata back.
  * It interacts with the TrackedItemsDB to persist tracking information and uses PersistentDataContainer
@@ -20,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
  */
 @Getter
 @RequiredArgsConstructor
+// FIXME implement on all items that make sense to have it
 public class ItemTracker {
     private final @NotNull TrackedItemsDB trackedItemsDB;
 
@@ -40,6 +47,15 @@ public class ItemTracker {
      * @return the persisted TrackedItem record
      */
     public @NotNull TrackedItem trackItem(@NotNull ItemStack item, @NotNull Player player, @NotNull String itemId) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_SCANNER,
+                    "trackItem called on main thread for itemId: %s, player: %s. This can cause lag spikes. Consider running this asynchronously.".formatted(
+                            itemId,
+                            player.getName()
+                    )
+            );
+
         final ObjectId objectId = new ObjectId();
         final long sequence = trackedItemsDB.incrementAndGetSequence(itemId);
 
@@ -59,6 +75,47 @@ public class ItemTracker {
         return trackedItem;
     }
 
+    /**
+     * Stamps an existing ItemStack with tracking metadata from a TrackedItemData instance.
+     * <p>
+     * This will overwrite the existing tracking metadata on the item, so be sure to pass in the correct
+     * TrackedItemData that corresponds to the item.
+     *
+     * @param item     the ItemStack to stamp (must have ItemMeta)
+     * @param itemData the TrackedItemData containing the ID and sequence number to stamp onto the item
+     */
+    public void stampItem(@NotNull ItemStack item, @NotNull TrackedItemData itemData) {
+        item.editMeta(meta -> {
+            PDC.ID.set(meta, itemData.id().toHexString());
+            PDC.SEQ.set(meta, itemData.sequenceNumber());
+        });
+    }
+
+
+    public @NotNull TrackedItemData createNextTrackedItemData(@NotNull String itemId, @Nullable UUID originalOwner) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_SCANNER,
+                    "createNextTrackedItemData called on main thread for itemId: %s, originalOwner: %s. This can cause lag spikes. Consider running this asynchronously.".formatted(
+                            itemId,
+                            originalOwner
+                    )
+            );
+
+        final long nextSequence = trackedItemsDB.incrementAndGetSequence(itemId);
+        final ObjectId nextObjectId = new ObjectId();
+
+        final TrackedItem trackedItem = new TrackedItem(
+                nextObjectId,
+                nextSequence,
+                itemId,
+                originalOwner,
+                TrackedItemStatus.ACTIVE
+        );
+        trackedItemsDB.save(trackedItem);
+
+        return new TrackedItemData(nextObjectId, nextSequence);
+    }
 
     /**
      * Reads tracking data from an item's PersistentDataContainer.

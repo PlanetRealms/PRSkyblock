@@ -1,24 +1,9 @@
 default-worth: 0
-lore:
-  - "<green>Worth: <bold>$<worth></bold> (total: <bold>$<total_worth></bold>)</green>"
-
-sell-gui:
-  lore:
-    left-click:
-      - "<dark_purple>Left-Click to put only this item up for sale</dark_purple>"
-    right-click:
-      - "<dark_purple>Right-Click to put all items of this type up for sale</dark_purple>"
-
 
 material-worth:
   DIRT: 1
   COBBLESTONE: 1
 
 nbt-worth:
-  mlptoolkit:test: 1000
-
-blacklist-material:
-  - BEDROCK
-
-blacklist-nbt:
-  - "mlptoolkit:IF-uuid"
+  mlptoolkit:test: 1000 # set to 0 to block this item from having worth
+  

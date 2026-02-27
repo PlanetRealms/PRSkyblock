@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "blacklistedMaterials": [],
+  "blacklistedNbt": [
+    "mlptoolkit:if-uuid"
+  ],
+  "requiredNbt": [],
+  "whitelistedMaterials": [],
+  "lore": [
+    "<green>Worth: <bold>$<worth></bold></green>"
+  ]
+}

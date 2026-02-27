@@ -10,10 +10,8 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
-import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.egg.PetEggInstance;
 import gg.mylittleplanet.skyblock.player.pet.egg.task.PetEggHatchedPickupTask;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -28,6 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -68,39 +67,40 @@ public class PetEggGUI extends ConfigChestGUI {
         if (hatched)
             this.setButton(takePane, "hatched", new TagResolver[0], event -> {
                 final HumanEntity clicker = event.getWhoClicked();
+                final UUID clickerId = clicker.getUniqueId();
+
                 event.setCancelled(true);
-                taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
-                    clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                    final PlayerPet playerPet = PlayerPetFactory.getRandomPet();
+                PlayerPetFactory.getRandomPet(clickerId)
+                        .thenAccept(playerPet -> taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> {
+                            clicker.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
 
-                    final PetImplTypeConfig typeConfig = playerPet.getTypeConfig();
-                    final ItemStack petItem = typeConfig.getItemStack();
-                    if (!InvUtils.canFit(clicker.getInventory(), petItem)) {
-                        clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
-                        sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
-                        return;
-                    }
+                            final ItemStack petItem = playerPet.getItem();
+                            if (!InvUtils.canFit(clicker.getInventory(), petItem)) {
+                                clicker.sendMessage(ColorUtils.color(MLPMessages.PLANET_PET_EGG_PICKUP_INVENTORY_FULL.get()));
+                                sounds.get("planet-pet-egg-pickup-inventory-full").play(clicker);
+                                return;
+                            }
 
-                    final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
+                            final PlanetInstance planetInstance = petEggInstance.getPlanetInstance();
 
-                    // stop listening for pet egg clicks at this point
-                    planetInstance.getPlanetData().removePetEgg(petEggInstance.getPetEgg());
-                    planetInstance.removePetEggInstance(petEggInstance);
+                            // stop listening for pet egg clicks at this point
+                            planetInstance.getPlanetData().removePetEgg(petEggInstance.getPetEgg());
+                            planetInstance.removePetEggInstance(petEggInstance);
 
-                    taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
-                        petEggInstance.delete();
+                            taskScheduler.schedule(new PetEggHatchedPickupTask(INSTANCE, petEggInstance, () -> {
+                                petEggInstance.delete();
 
-                        final MLPPlayer mlpPlayer = playerManager.getFromCache(clicker.getUniqueId());
-                        clicker.getInventory().addItem(petItem).values().forEach(item -> mlpPlayer.addLostItems(List.of(item)));
+                                final MLPPlayer mlpPlayer = playerManager.getFromCache(clickerId);
+                                clicker.getInventory().addItem(petItem).values().forEach(item -> mlpPlayer.addLostItems(List.of(item)));
 
-                        clicker.sendMessage(ColorUtils.color(
-                                MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
-                                Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
-                        ));
-                        sounds.get("planet-pet-egg-pickup-success").play(clicker);
-                    }));
-                }));
+                                clicker.sendMessage(ColorUtils.color(
+                                        MLPMessages.PLANET_PET_EGG_PICKUP_SUCCESS.get(),
+                                        Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName()))
+                                ));
+                                sounds.get("planet-pet-egg-pickup-success").play(clicker);
+                            }));
+                        })));
             });
         else this.setHatchingButton();
 

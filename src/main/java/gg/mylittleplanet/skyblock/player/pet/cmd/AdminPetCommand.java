@@ -5,6 +5,8 @@ import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplArgument;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplTypeArgument;
 import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetSkinArgument;
@@ -14,12 +16,16 @@ import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
+import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.InvUtils;
+import net.kyori.adventure.identity.Identity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 @MLPCommand
 public class AdminPetCommand extends PaperUsageCommandTree {
+    private final TaskScheduler taskScheduler = MLPSkyblock.INSTANCE.getTaskScheduler();
 
     public AdminPetCommand() {
         super("adminpet");
@@ -37,16 +43,21 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     final Player player = args.getUnchecked(2);
                                     final int amount = args.getOptionalByClass(3, int.class).orElse(1);
 
-                                    final ItemStack itemStack = typeConfig.getItemStack();
-                                    itemStack.setAmount(amount);
+                                    PlayerPetFactory.getNewPet(typeConfig, sender.get(Identity.UUID).orElse(null))
+                                            .thenAccept(pet -> {
+                                                taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
+                                                    final ItemStack itemStack = pet.getItem();
+                                                    itemStack.setAmount(amount);
 
-                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
-                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
-                                        return;
-                                    }
+                                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+                                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
+                                                        return;
+                                                    }
 
-                                    player.getInventory().addItem(itemStack);
-                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
+                                                    player.getInventory().addItem(itemStack);
+                                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
+                                                }));
+                                            });
                                 })
                 )
                 .thenNestedWithUsage(

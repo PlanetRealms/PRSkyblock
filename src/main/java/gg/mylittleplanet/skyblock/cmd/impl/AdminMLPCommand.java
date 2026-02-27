@@ -5,6 +5,7 @@ import gg.mylittleplanet.commons.logger.DebugLevel;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.item.fake.FakeItemStackHandler;
 import gg.mylittleplanet.toolkit.MLPToolkit;
 import gg.mylittleplanet.toolkit.command.arg.EnumArgument;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
@@ -46,6 +47,8 @@ public class AdminMLPCommand extends PaperUsageCommandTree {
                             INSTANCE.getPlanetSpawnerTypeManager().reload(true);
                             INSTANCE.getMomentumBoosterManager().reload(true);
                             INSTANCE.getMeteorTypeManager().reload(true);
+
+                            FakeItemStackHandler.reload();
 
                             Bukkit.getOnlinePlayers().forEach(Player::updateInventory);
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));

@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.player.pet.listener;
 
-import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
@@ -17,7 +17,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.jetbrains.annotations.NotNull;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -28,7 +27,7 @@ public class PlayerPetListener implements Listener {
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    private void onPlayerJoin(@NotNull MLPPlayerJoinEvent event) {
+    private void onPlayerJoin(MLPPlayerJoinEvent event) {
         final MLPPlayer player = event.getPlayer();
         final int petSlot = player.getSpawnedPetSlot();
         if (petSlot != -1) {
@@ -38,19 +37,19 @@ public class PlayerPetListener implements Listener {
                 return;
             }
 
-            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                    PlayerPetInstance.newInstance(player, pet, petSlot, false)
-            ));
+            PlayerPetInstance.newInstance(player, pet, petSlot, false);
         }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
-    private void onPlayerQuit(@NotNull MLPPlayerQuitEvent event) {
+    private void onPlayerQuit(MLPPlayerQuitEvent event) {
         final MLPPlayer mlpPlayer = event.getPlayer();
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
         if (petInstance == null) return;
 
-        petInstance.removeMob();
+        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                petInstance.removeMob()
+        ));
     }
 
 //    @EventHandler(priority = EventPriority.HIGHEST)

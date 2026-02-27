@@ -1,6 +1,5 @@
 package gg.mylittleplanet.skyblock.planet.config.level;
 
-import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import gg.mylittleplanet.protocol.annotation.MLPJsonAdapter;
 import org.bukkit.Material;
@@ -51,9 +50,6 @@ public class PlanetLevelConfigAdapter implements JsonDeserializer<PlanetLevelCon
                     )));
         }
 
-        final List<String> lockedLore = context.deserialize(rootObject.get("lockedLore"), new TypeToken<List<String>>() {
-        }.getType());
-
-        return new PlanetLevelConfig(materialMap, spawnerMap, lockedLore);
+        return new PlanetLevelConfig(materialMap, spawnerMap);
     }
 }

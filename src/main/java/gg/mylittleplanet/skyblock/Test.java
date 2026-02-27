@@ -20,9 +20,7 @@ public class Test {
 //            System.out.println("ONLINE PLAYERS = " + INSTANCE.getPlayerManager().getOnlinePlayers(true));
 //            System.out.println("REMOTE PLANETS = " + INSTANCE.getRemotePlanetManager().getMap());
 //            System.out.println("PLANET DATA = " + INSTANCE.getPlanetDataManager().getMap());
-
-            System.out.println("INVITES MANAGER = " + INSTANCE.getPlanetInvitesManager().getSet());
-
+            
             Bukkit.getOnlinePlayers().forEach(player -> {
                 final var planetInstance = INSTANCE.getPlanetManager().getInstanceFromWorld(player.getWorld().getName());
                 if (planetInstance == null) return;

@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Event called when an MLPPlayer's data is loaded on player join.
+ * Event is called sync!
  */
 @Getter
 public class MLPPlayerJoinEvent extends MLPPlayerEvent {

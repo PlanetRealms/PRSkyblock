@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.item.fake.worth;
+package gg.mylittleplanet.skyblock.item.worth;
 
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -38,6 +38,7 @@ public class SellCommand extends PaperUsageCommandTree {
                 .then(new LiteralArgument("hand")
                         .executesPlayer((player, args) -> {
                             final ItemStack itemStack = player.getInventory().getItemInMainHand();
+
                             if (ItemWorthConfig.getWorth(itemStack.getType(), itemStack.getItemMeta()) <= 0) {
                                 player.sendMessage(ColorUtils.color(MLPMessages.SELL_HAND_NO_VALUE.get()));
                                 sounds.get("sell-hand-no-value").play(player);

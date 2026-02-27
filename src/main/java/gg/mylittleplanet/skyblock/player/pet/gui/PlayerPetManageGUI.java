@@ -10,7 +10,6 @@ import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.PetUtils;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPet;
-import gg.mylittleplanet.skyblock.player.pet.item.PetItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkinManager;
 import gg.mylittleplanet.skyblock.player.pet.skin.SelectedPetSkin;
@@ -124,7 +123,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
             playerPet.getSkins().put(petSlot, new SelectedPetSkin(skinId, skinItemId));
             // update the pet item with the new PDC data
-            clicker.getInventory().setItem(petItemSlot, PetItem.getItem(playerPet));
+            clicker.getInventory().setItem(petItemSlot, playerPet.getItem());
 
             clicker.getInventory().removeItem(itemStack);
 
@@ -177,7 +176,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
                     // remove the item from the slot
                     playerPet.getSkins().remove(slot);
                     // update the pet item with the new PDC data
-                    clicker.getInventory().setItem(petItemSlot, PetItem.getItem(playerPet));
+                    clicker.getInventory().setItem(petItemSlot, playerPet.getItem());
                     clicker.getInventory().addItem(itemStack);
 
                     pane.clear();

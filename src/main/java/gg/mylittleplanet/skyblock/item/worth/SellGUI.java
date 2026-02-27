@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.item.fake.worth;
+package gg.mylittleplanet.skyblock.item.worth;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
@@ -47,6 +47,7 @@ public class SellGUI extends ConfigChestGUI {
     public SellGUI(@NotNull MLPPlayer mlpPlayer) {
         super("sell");
         this.mlpPlayer = mlpPlayer;
+
         this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
@@ -69,9 +70,6 @@ public class SellGUI extends ConfigChestGUI {
             final ItemStack itemStack = event.getCurrentItem().clone();
             final var type = itemStack.getType();
             final var itemMeta = itemStack.getItemMeta();
-
-            if (ItemWorthConfig.isBlacklisted(type, itemMeta))
-                return;
 
             final int worth = ItemWorthConfig.getWorth(type, itemMeta);
             if (worth <= 0) return;
@@ -163,17 +161,18 @@ public class SellGUI extends ConfigChestGUI {
 
     private GuiItem getSellItem(ItemStack itemStack) {
         return new GuiItem(new ItemBuilder(itemStack)
-                .appendLore(ItemWorthConfig.LORE.get().stream()
-                        .map(str -> {
-                            final int worth = ItemWorthConfig.getWorth(itemStack.getType(), itemStack.getItemMeta());
-                            return ColorUtils.color(
-                                    str,
-                                    Placeholder.parsed("worth", this.numberFormat.format(worth)),
-                                    Placeholder.parsed("total_worth", this.numberFormat.format(worth * itemStack.getAmount())
-                                    ));
-                        })
-                        .toList()
-                )
+                // FIXME should this be here or not??
+//                .appendLore(ItemWorthConfig.LORE.get().stream()
+//                        .map(str -> {
+//                            final int worth = config.getWorth(itemStack.getType(), itemStack.getItemMeta());
+//                            return ColorUtils.color(
+//                                    str,
+//                                    Placeholder.parsed("worth", this.numberFormat.format(worth)),
+//                                    Placeholder.parsed("total_worth", this.numberFormat.format(worth * itemStack.getAmount())
+//                                    ));
+//                        })
+//                        .toList()
+//                )
                 .build(),
                 event -> {
                     event.setCancelled(true);

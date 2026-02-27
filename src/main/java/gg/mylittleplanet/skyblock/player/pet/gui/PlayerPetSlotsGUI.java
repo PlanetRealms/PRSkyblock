@@ -185,7 +185,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
     private GuiItem getPetUnSpawnedButton(@NotNull PlayerPet pet, int index) {
         final PetImplTypeConfig typeConfig = pet.getTypeConfig();
-        final ItemStack petItem = PetItem.getItem(pet);
+        final ItemStack petItem = pet.getItem();
         final ConfigItemBuilder itemBuilder = this.items.get("pet_unspawned").itemBuilder().clone();
         final GuiItem guiItem = new GuiItem(itemBuilder
                 .setTypeFrom(petItem)
@@ -234,7 +234,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
 
     private GuiItem getPetSpawnedButton(@NotNull PlayerPetInstance petInstance, int index) {
         final PlayerPet pet = petInstance.getPlayerPet();
-        final ItemStack petItem = PetItem.getItem(pet);
+        final ItemStack petItem = pet.getItem();
         final GuiItem guiItem = new GuiItem(this.items.get("pet_spawned").itemBuilder().clone()
                 .setTypeFrom(petItem)
                 .setTagResolvers(
@@ -269,7 +269,7 @@ public class PlayerPetSlotsGUI extends ConfigChestGUI {
     }
 
     private void removePetFromSlot(HumanEntity clicker, GuiItem guiItem, PlayerPet pet, int index) {
-        final ItemStack item = PetItem.getItem(pet);
+        final ItemStack item = pet.getItem();
 
         if (!InvUtils.canFit(clicker.getInventory(), item)) {
             clicker.sendMessage(ColorUtils.color(MLPMessages.PLAYER_PET_SLOT_REMOVE_FULL_INV.get()));

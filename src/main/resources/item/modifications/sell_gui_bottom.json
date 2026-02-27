@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "blacklistedMaterials": [],
+  "blacklistedNbt": [
+    "mlptoolkit:if-uuid"
+  ],
+  "requiredNbt": [],
+  "whitelistedMaterials": [],
+  "leftClickLore": [
+    "<dark_purple>Left-Click to put only this item up for sale</dark_purple>"
+  ],
+  "rightClickLore": [
+    "<dark_purple>Right-Click to put all items of this type up for sale</dark_purple>"
+  ]
+}
