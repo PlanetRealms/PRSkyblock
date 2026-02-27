@@ -15,6 +15,8 @@ import java.util.HashMap;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PlayerVault {
+    public static final int SIZE = 54;
+    
     private HashMap<Integer, ItemStack> contents = new HashMap<>();
     private Material icon = PlayerVaultConfig.IconPickerGUI.ICONS.get().getFirst().builder().getMaterial();
 }

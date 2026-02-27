@@ -59,7 +59,9 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
     private GuiItem getVaultButton(int vaultNum, PlayerVault vault) {
         return new GuiItem(this.items.get("vault").itemBuilder().clone()
                 .setTagResolvers(
-                        Placeholder.parsed("vault_num", String.valueOf(vaultNum))
+                        Placeholder.parsed("vault_num", String.valueOf(vaultNum)),
+                        Placeholder.parsed("vault_max_items", String.valueOf(PlayerVault.SIZE)),
+                        Placeholder.parsed("vault_item_count", String.valueOf(vault.getContents().size()))
                 )
                 .builder()
                 .material(vault.getIcon())

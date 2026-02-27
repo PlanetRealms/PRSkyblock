@@ -31,7 +31,7 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                 INSTANCE,
                 INSTANCE.getTaskScheduler(),
                 new PlayerVaultGUIHolder(),
-                54,
+                PlayerVault.SIZE,
                 ColorUtils.color(
                         PlayerVaultConfig.GUI.TITLE.get(),
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum))
@@ -50,7 +50,7 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
         final HashMap<Integer, ItemStack> vaultsContents = playerVault.getContents();
         final ItemStack[] vaultContents = new ItemStack[54];
 
-        for (int i = 0; i < 54; i++)
+        for (int i = 0; i < PlayerVault.SIZE; i++)
             vaultContents[i] = vaultsContents.getOrDefault(i, null);
 
         super.getInv().setContents(vaultContents);
@@ -67,9 +67,11 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
                 .toArray(ItemStack[]::new);
 
         final HashMap<Integer, ItemStack> vaultsContents = new HashMap<>();
-        for (int i = 0; i < modItems.length; i++)
-            if (modItems[i] != null && !modItems[i].getType().isEmpty())
-                vaultsContents.put(i, modItems[i]);
+        for (int i = 0; i < modItems.length; i++) {
+            final var item = modItems[i];
+            if (item != null && !item.getType().isEmpty())
+                vaultsContents.put(i, item);
+        }
 
         playerVault.setContents(vaultsContents);
     }

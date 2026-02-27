@@ -49,13 +49,10 @@ public class FakeItemData {
     }
 
     public void applyChanges(@NotNull ItemStack itemStack) {
-        if (!dirty) {
-            System.out.println("APPLY CHANGES BUT NOT DIRTY");
-            return;
-        }
+        if (!dirty) return;
+        
         itemStack.setType(material);
         itemStack.setAmount(amount);
         itemStack.setItemMeta(this.getItemMeta());
-        System.out.println("APPLY CHANGES: " + material + " x" + amount);
     }
 }

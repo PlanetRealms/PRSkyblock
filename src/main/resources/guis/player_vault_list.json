@@ -1,15 +1,14 @@
 {
-  "title": "<blue>Your Vaults",
+  "title": "Your Vaults",
   "pattern": [
     "111111111",
-    "100000001",
     "100000001",
     "100000001",
     "111111111"
   ],
   "buttonMappings": {
     "1": {
-      "material": "GRAY_STAINED_GLASS_PANE",
+      "material": "BLACK_STAINED_GLASS_PANE",
       "display": ""
     }
   },
@@ -17,10 +16,15 @@
     "vault": {
       "slot": 0,
       "itemBuilder": {
-        "material": "CHEST",
-        "display": "<green>#<vault_num> Vault",
+        "material": "ENDER_CHEST",
+        "display": "<aqua><b>Pv #<vault_num>",
         "lore": [
-          "<gray>Left-Click to open this vault"
+          "<gray>/pv <vault_num>",
+          "",
+          "<white>Slots filled: <vault_item_count>/<vault_max_items>",
+          "",
+          "<gray>Left-Click to open this vault",
+          "<gray>Right-Click to change this icon"
         ]
       }
     },
@@ -28,7 +32,10 @@
       "slot": 0,
       "itemBuilder": {
         "material": "RED_STAINED_GLASS_PANE",
-        "display": "<gray>Purchase rank to unlock more vaults"
+        "display": "<red><b>Locked Pv Slot",
+        "lore": [
+          "<gray>Purchase a rank to unlock more player vaults"
+        ]
       }
     }
   }
