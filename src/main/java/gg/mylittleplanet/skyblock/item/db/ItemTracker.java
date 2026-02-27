@@ -26,6 +26,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
  */
 @Getter
 @RequiredArgsConstructor
+// FIXME implement on all items that make sense to have it
 public class ItemTracker {
     private final @NotNull TrackedItemsDB trackedItemsDB;
 
