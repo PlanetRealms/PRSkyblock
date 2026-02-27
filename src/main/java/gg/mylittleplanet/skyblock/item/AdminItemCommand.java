@@ -12,6 +12,7 @@ import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bson.types.ObjectId;
@@ -38,23 +39,23 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                         new LiteralArgument("blacklist"),
                         new LiteralArgument("add"),
                         new StringArgument("itemId")
-                                .executesPlayer(this::blacklistAdd)
+                                .executes(this::blacklistAdd)
                 )
                 .thenNested(
                         new LiteralArgument("blacklist"),
                         new LiteralArgument("remove"),
                         new StringArgument("itemId")
-                                .executesPlayer(this::blacklistRemove)
+                                .executes(this::blacklistRemove)
                 )
                 .thenNested(
                         new LiteralArgument("blacklist"),
                         new LiteralArgument("list")
-                                .executesPlayer(this::blacklistList)
+                                .executes(this::blacklistList)
                 )
                 .thenNested(
                         new LiteralArgument("sequence"),
                         new StringArgument("itemId")
-                                .executesPlayer(this::sequenceInfo)
+                                .executes(this::sequenceInfo)
                 );
     }
 
@@ -114,7 +115,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                         Placeholder.parsed("object_id", itemId.toHexString()),
                         Placeholder.parsed("sequence", String.valueOf(data.sequenceNumber())),
                         Placeholder.parsed("item_type", record.getItemId()),
-                        Placeholder.parsed("owner", ownerName != null ? ownerName : "Unknown"),
+                        Placeholder.parsed("owner", ownerName),
                         Placeholder.parsed("status", record.getStatus().name()),
                         Placeholder.parsed("created", timeString)
                 ));
@@ -122,7 +123,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         }));
     }
 
-    private void blacklistAdd(Player sender, CommandArguments args) {
+    private void blacklistAdd(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final long sequence = trackedItemsDB.getCurrentSequence(itemId);
@@ -142,7 +143,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         }));
     }
 
-    private void blacklistRemove(Player sender, CommandArguments args) {
+    private void blacklistRemove(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final long count = trackedItemsDB.find(
@@ -170,7 +171,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         }));
     }
 
-    private void blacklistList(Player sender, CommandArguments args) {
+    private void blacklistList(CommandSender sender, CommandArguments args) {
         // Simple list of blacklisted item types with counts
         final StringBuilder msg = new StringBuilder("<gold>Blacklisted Item Types:<newline>");
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
@@ -180,7 +181,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
         }));
     }
 
-    private void sequenceInfo(Player sender, CommandArguments args) {
+    private void sequenceInfo(CommandSender sender, CommandArguments args) {
         final String itemId = args.getUnchecked(0);
         taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final long currSeq = trackedItemsDB.getCurrentSequence(itemId);

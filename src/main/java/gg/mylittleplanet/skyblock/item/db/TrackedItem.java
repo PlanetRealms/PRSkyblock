@@ -29,10 +29,10 @@ public class TrackedItem {
     private long sequenceNumber;
 
     /** Custom item type identifier, e.g. "hyperion", "terminator" */
+    @Indexed
     private String itemId;
 
     /** The player who originally received this item (Bukkit player UUID) */
-    @Indexed
     private @Nullable UUID originalOwnerId;
 
     /** Current lifecycle status */
