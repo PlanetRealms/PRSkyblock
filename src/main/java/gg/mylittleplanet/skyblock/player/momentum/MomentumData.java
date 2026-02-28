@@ -34,7 +34,7 @@ public class MomentumData {
     private @Nullable MomentumActionType currentActionType;
     private long streakTime;
     private long lastTimestamp;
-    private Map<String, Integer> streakInfo = new HashMap<>();
+    private @NotNull Map<@NotNull String, @NotNull Integer> streakInfo = new HashMap<>();
 
     private transient long lastTick = System.currentTimeMillis();
     private transient @Nullable MomentumBooster momentumBooster = null;
