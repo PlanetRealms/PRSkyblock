@@ -10,8 +10,13 @@ import gg.mylittleplanet.toolkit.task.TaskConfiguration;
 import gg.mylittleplanet.toolkit.task.TaskContext;
 import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -48,6 +53,18 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
         Bukkit.getPluginManager().registerEvents(this, INSTANCE);
         floatHookTask.setFrozen(true);
         floatHookTask.resetHookLocation();
+
+        final Player player = floatHookTask.getFishHookInstance().getOwner().getOnlinePlayer();
+        if (player != null && player.isOnline()) {
+            player.playSound(
+                    player.getLocation(),
+                    Sound.ENTITY_FISHING_BOBBER_SPLASH,
+                    1.0f,
+                    1.0f
+            );
+
+            player.sendActionBar(Component.text("CLICK TO REEL IN!", NamedTextColor.GREEN).decorate(TextDecoration.BOLD));
+        }
     }
 
     @Override
@@ -62,6 +79,10 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
     public void onComplete(@NotNull TaskContext context, @NotNull CompletionReason reason) {
         HandlerList.unregisterAll(this);
 
+        final var player = floatHookTask.getFishHookInstance().getOwner().getOnlinePlayer();
+        if (player != null && player.isOnline()) 
+            player.sendActionBar(Component.empty());
+        
         if (this.reeledInTime) {
             fishHookInstance.getTaskScheduler().schedule(
                     new FishingReelMinigameTask(
