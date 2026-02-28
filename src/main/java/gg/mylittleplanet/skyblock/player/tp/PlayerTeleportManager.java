@@ -107,6 +107,18 @@ public class PlayerTeleportManager {
             this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
             return;
         }
+        
+        if (serverType == ProtocolServerType.PROXY) {
+            ErrorLog.unexpectedError(
+                    DebugSourceImpl.PROTOCOL_COMMUNICATION,
+                    sender,
+                    "Attempted to teleport player " + sender.getUniqueId() + " to PROXY server spawn. " +
+                            "This is not allowed since the PROXY server is not an actual server and players should instead be moved" +
+                            "to the LOBBY server."
+            );
+            this.teleportToServerSpawn(sender, ProtocolServerType.LOBBY);
+            return;
+        }
 
         if (this.serverType == serverType) {
             sender.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());

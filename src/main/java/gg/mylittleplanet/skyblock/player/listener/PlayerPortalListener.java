@@ -47,6 +47,7 @@ public class PlayerPortalListener implements Listener {
         if (portalEnterCache.getIfPresent(player.getUniqueId()) != null) return;
         final World world = player.getWorld();
 
+        // FIXME what if we are in the nether? This will match? What should happen with portals in nether?
         if (!WorldManagerConfig.SPAWN_LOCATION.get().getWorld().equals(world)) return;
 
         event.setCancelled(true);

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
+import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -16,7 +17,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
-import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
+import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.World;
@@ -39,6 +40,7 @@ public class PlayerPlanetListener implements Listener {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetWorldManager planetWorldManager = INSTANCE.getPlanetWorldManager();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
 
     @EventHandler(ignoreCancelled = true)
     public void onPlayerJoin(MLPPlayerJoinEvent event) {
@@ -133,7 +135,7 @@ public class PlayerPlanetListener implements Listener {
 
             player.setMetadata("planet-saved-location-reset", new FixedMetadataValue(INSTANCE, true));
             player.setFallDistance(0);
-            player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
+            teleportManager.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
         }
     }
 }
