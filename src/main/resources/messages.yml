@@ -135,6 +135,7 @@ planet-bin-shift-click-to-clear: "<gray>(!) Are you sure you want to <red><b>PER
 planet-bin-already-empty: "<gray>(!) Your planet bin is already <red>empty"
 planet-bin-cleared: "<aqua>(!) Your planet bin has been <green>cleared!</green> All items have been removed."
 planet-bin-notify: "<b>[<aqua>PLANET BIN</aqua>] <green>+</b><white><item_count>x <item><newline><gray><click:run_command:'/planet bin'><hover:show_text:'<green>Open Planet Bin'>Use /planet bin to or click here retrieve</hover></click>"
+planet-bin-has-items: "<gray>(!) Your planet bin has <yellow><item_count> items<gray> available to retrieve! Use /planet bin or click <click:run_command:'/planet bin'><hover:show_text:'<green>Open Planet Bin'>HERE</hover></click> to retrieve them."
 
 planet-setting-cannot-enable-pvp-with-visitors: "<red>You cannot enable PvP on your planet while there are visitors present! Please ask all visitors to leave your planet before enabling PvP."
 planet-setting-changed: "<green>Changed <setting> planet setting to <value>!"

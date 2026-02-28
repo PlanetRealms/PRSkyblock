@@ -10,7 +10,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
-import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
+import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetEnterEvent;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -118,7 +118,7 @@ public class PlayerPlanetListener implements Listener {
         if (planetWorldManager.isPlanetWorld(toWorld.getName())) {
             final PlanetInstance toPlanet = planetManager.getInstanceFromWorld(toWorld.getName());
             if (toPlanet != null)
-                new PlayerPlanetJoinEvent(toPlanet, mlpPlayer).callEvent();
+                new PlayerPlanetEnterEvent(toPlanet, mlpPlayer).callEvent();
         }
     }
 

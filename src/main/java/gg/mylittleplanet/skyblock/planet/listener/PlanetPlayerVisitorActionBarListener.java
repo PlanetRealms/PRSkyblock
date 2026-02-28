@@ -6,7 +6,7 @@ import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
-import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetJoinEvent;
+import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetEnterEvent;
 import gg.mylittleplanet.skyblock.planet.pvp.PlanetPVPMode;
 import gg.mylittleplanet.skyblock.planet.settings.PlanetSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -25,7 +25,7 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
     private final MLPPlayerManager playerManager = MLPSkyblock.INSTANCE.getPlayerManager();
 
     @EventHandler(ignoreCancelled = true)
-    private void onPlayerPlanetJoin(PlayerPlanetJoinEvent event) {
+    private void onPlayerPlanetJoin(PlayerPlanetEnterEvent event) {
         final MLPPlayer player = event.getPlayer();
         final var bukkitPlayer = player.getOnlinePlayer();
         if (bukkitPlayer == null) return;

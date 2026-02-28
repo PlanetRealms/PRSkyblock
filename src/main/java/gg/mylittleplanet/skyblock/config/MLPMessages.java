@@ -152,6 +152,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_BIN_ALREADY_EMPTY = new ConfigProperty<>("planet-bin-already-empty");
     public static final ConfigProperty<String> PLANET_BIN_CLEARED = new ConfigProperty<>("planet-bin-cleared");
     public static final ConfigProperty<String> PLANET_BIN_NOTIFY = new ConfigProperty<>("planet-bin-notify");
+    public static final ConfigProperty<String> PLANET_BIN_HAS_ITEMS = new ConfigProperty<>("planet-bin-has-items");
 
     public static final ConfigProperty<String> PLANET_SETTING_CANNOT_ENABLE_PVP_WITH_VISITORS = new ConfigProperty<>("planet-setting-cannot-enable-pvp-with-visitors");
     public static final ConfigProperty<String> PLANET_SETTING_CHANGED = new ConfigProperty<>("planet-setting-changed");
