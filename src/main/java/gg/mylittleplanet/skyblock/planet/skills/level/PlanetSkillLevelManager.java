@@ -5,6 +5,9 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import oshi.annotation.concurrent.Immutable;
 
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
@@ -17,9 +20,17 @@ public class PlanetSkillLevelManager {
     private final int lastLevel;
 
     public PlanetSkillLevelManager(@NotNull Map<@NotNull Integer, @NotNull PlanetSkillLevel> levelsMap) {
-        this.levels = Map.copyOf(levelsMap);
-        if (levels.isEmpty())
+        if (levelsMap.isEmpty())
             throw new IllegalArgumentException("Levels map cannot be empty");
+        
+        // Sort entries by amount ascending and collect into a LinkedHashMap, then wrap as unmodifiable
+        this.levels = Collections.unmodifiableMap(
+                levelsMap.entrySet().stream()
+                        .sorted(Map.Entry.comparingByValue(Comparator.comparingInt(PlanetSkillLevel::amount)))
+                        .collect(LinkedHashMap::new,
+                                (m, e) -> m.put(e.getKey(), e.getValue()),
+                                LinkedHashMap::putAll)
+        );
         final var keys = this.levels.keySet();
         this.firstLevel = keys.stream().mapToInt(Integer::intValue).min().orElse(0);
         this.lastLevel = keys.stream().mapToInt(Integer::intValue).max().orElse(0);
@@ -54,6 +65,7 @@ public class PlanetSkillLevelManager {
         return levelData;
     }
 
+    // Assumes 'levels' is sorted in ascending order of PlanetSkillLevel.amount()
     public @NotNull LevelInfo getLevel(final int amount) {
         int level = firstLevel;
         for (final var entry : levels.entrySet()) {
