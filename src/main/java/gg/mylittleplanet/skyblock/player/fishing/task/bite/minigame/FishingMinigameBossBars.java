@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.fishing.task.bite.minigame;
 
+import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -9,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class FishingMinigameBossBars {
+
     private final BossBar progressBar;
     private final FishingMinigameSlider slider;
 
@@ -16,7 +18,7 @@ public class FishingMinigameBossBars {
         this.progressBar = BossBar.bossBar(
                 Component.text(""),
                 1.0f,
-                BossBar.Color.GREEN,
+                BossBar.Color.BLUE,
                 BossBar.Overlay.PROGRESS
         );
         this.slider = slider;
@@ -28,41 +30,39 @@ public class FishingMinigameBossBars {
     }
 
     public void hideAll(@NotNull Player player) {
-        if (progressBar != null)
-            player.hideBossBar(progressBar);
+        if (progressBar != null) player.hideBossBar(progressBar);
         slider.hide(player);
     }
 
-    public void updateProgressBar(double remainingTicks, double maxTicks, Component title) {
-        final float progress = Math.min(Math.max((float) remainingTicks / (float) maxTicks, 0f), 1f);
+    public void updateProgressBar(double catchProgress01, @NotNull FishingLiquidType liquidType, @NotNull Component title) {
+        final float progress = (float) Math.min(Math.max(catchProgress01, 0.0), 1.0);
         progressBar.progress(progress);
         progressBar.name(title);
-        progressBar.color(progress <= 0.2f
-                ? BossBar.Color.RED
-                : progress <= 0.4f
-                ? BossBar.Color.YELLOW : BossBar.Color.GREEN
-        );
+
+        // Requested: red for lava, blue for water
+        progressBar.color(liquidType == FishingLiquidType.LAVA ? BossBar.Color.RED : BossBar.Color.BLUE);
     }
 
-    public @NotNull Component buildProgressBarTitle(double distance,
-                                                    double remainingSeconds,
-                                                    boolean comboActive,
-                                                    int comboStreak
+    public @NotNull Component buildProgressBarTitle(
+            @NotNull FishingLiquidType liquidType,
+            double elapsedSeconds,
+            boolean comboActive,
+            int comboStreak
     ) {
-        final TextColor distanceColor = distance <= 5.0
-                ? NamedTextColor.GREEN
-                : distance <= 10.0 ? NamedTextColor.YELLOW : NamedTextColor.WHITE;
-        final TextColor timeColor = remainingSeconds <= 2.0
-                ? NamedTextColor.RED
-                : remainingSeconds <= 5.0 ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
-        Component title = Component.text("🎣 ", NamedTextColor.AQUA)
-                .append(Component.text(String.format("%.1fm", distance), distanceColor))
-                .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                .append(Component.text(String.format("%.1fs", remainingSeconds), timeColor));
-        if (comboActive)
+        // elapsed time color (you can tweak this if you want different thresholds)
+        final TextColor timeColor =
+                elapsedSeconds >= 10.0 ? NamedTextColor.YELLOW :
+                        NamedTextColor.GRAY;
+
+        Component title = Component.text("🎣 ", liquidType == FishingLiquidType.LAVA ? NamedTextColor.RED : NamedTextColor.AQUA)
+                .append(Component.text(String.format("%.1fs", elapsedSeconds), timeColor));
+
+        if (comboActive) {
             title = title.append(Component.text(" | ", NamedTextColor.DARK_GRAY))
                     .append(Component.text("🔥" + comboStreak + "x", NamedTextColor.GOLD)
                             .decorate(TextDecoration.BOLD));
+        }
+
         return title;
     }
 }

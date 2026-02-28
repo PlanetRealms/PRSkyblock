@@ -24,15 +24,23 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @Getter
 public class FishingReelMinigameTask extends AbstractTask implements Listener {
-    // Add constant at top of class
-    private static final int MINIMUM_REELS_TO_CATCH = 1;
-    private static final double CATCH_DISTANCE = 2.5;
+    // Tuning knobs (adjust to taste)
+    private static final double START_PROGRESS_MIN = 0.20;
+    private static final double START_PROGRESS_MAX = 0.30;
+
+    private static final double PROGRESS_GAIN_PERFECT = 0.18;
+    private static final double PROGRESS_GAIN_NORMAL  = 0.10;
+    private static final double PROGRESS_LOSS_MISS    = 0.14;
+
+    // passive drain when no click happens (per tick)
+    private static final double PROGRESS_DRAIN_PER_TICK = 0.003;
 
     private final @NotNull JavaPlugin plugin;
     private final @NotNull FishingFloatHookTask floatHookTask;
@@ -45,12 +53,14 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
     private final FishingMinigameFeedback feedback;
     private final FishingComboTracker comboTracker;
     private final FishingMinigameBossBars bossBars;
+    
 
     private final AtomicBoolean clickDetected = new AtomicBoolean(false);
     private boolean fishCaught = false;
 
     private long maxDuration = 200L;
     private int successfulReels = 0;
+    private double catchProgress;
 
     public FishingReelMinigameTask(@NotNull JavaPlugin plugin,
                                    @NotNull FishingFloatHookTask floatHookTask) {
@@ -69,6 +79,7 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         this.feedback = new FishingMinigameFeedback();
         this.comboTracker = new FishingComboTracker();
         this.bossBars = new FishingMinigameBossBars(slider);
+        this.catchProgress = ThreadLocalRandom.current().nextDouble(START_PROGRESS_MIN, START_PROGRESS_MAX);
     }
 
     @Override
@@ -115,6 +126,9 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         slider.tick(feedback, comboTracker.getSuccessCount());
 
         // === Handle player input ===
+        // Passive drain if the player waits too long (always drains a bit)
+        catchProgress = Math.max(0.0, catchProgress - PROGRESS_DRAIN_PER_TICK);
+
         if (clickDetected.getAndSet(false)) {
             final FishingHitResult result = slider.checkHit();
             comboTracker.recordHit(result);
@@ -122,9 +136,19 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
             if (result.isSuccessful()) {
                 fishMovement.pullCloser(player, comboTracker.calculatePull(result));
                 successfulReels++;
+
+                // Progress gain
+                if (result == FishingHitResult.PERFECT) catchProgress += PROGRESS_GAIN_PERFECT;
+                else catchProgress += PROGRESS_GAIN_NORMAL;
+            } else {
+                // Miss penalty
+                catchProgress -= PROGRESS_LOSS_MISS;
             }
 
-            // Always apply time change (positive or negative)
+            // Clamp to [0..1]
+            catchProgress = Math.min(Math.max(catchProgress, 0.0), 1.0);
+
+            // Keep your existing time extension behavior if you still want it
             maxDuration += result.getTimeExtension();
 
             feedback.trigger(result);
@@ -133,23 +157,27 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
         }
 
         // === Update UI ===
-        double distance = fishMovement.getDistanceToPlayer(player);
-        double remainingSeconds = this.getRemainingDuration(context) / 20.0;
+        double elapsedSeconds = context.getExecutionCount() / 20.0;
 
         bossBars.updateProgressBar(
-                this.getRemainingDuration(context),
-                maxDuration,
+                catchProgress,
+                floatHookTask.getLiquidType(),
                 bossBars.buildProgressBarTitle(
-                        distance,
-                        remainingSeconds,
+                        floatHookTask.getLiquidType(),
+                        elapsedSeconds,
                         comboTracker.isComboActive(),
                         comboTracker.getCurrentCombo()
                 )
         );
 
-        if (distance <= CATCH_DISTANCE && successfulReels >= MINIMUM_REELS_TO_CATCH) {
+        if (catchProgress >= 1.0) {
             context.cancel();
             this.onFishCaught(player);
+            return;
+        }
+
+        if (catchProgress <= 0.0) {
+            context.cancel(); // onComplete will show "Fish Escaped!"
             return;
         }
     }
@@ -195,10 +223,5 @@ public class FishingReelMinigameTask extends AbstractTask implements Listener {
 
         fishHookInstance.killHook();
         INSTANCE.getFishHookInstanceManager().remove(fishHookInstance.getFishHook().getUniqueId());
-    }
-
-
-    public long getRemainingDuration(TaskContext taskContext) {
-        return maxDuration - taskContext.getExecutionCount();
     }
 }
