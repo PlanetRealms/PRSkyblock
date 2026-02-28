@@ -136,15 +136,18 @@ public class PlanetBinListener implements Listener {
         if (!playerManager.getPlanetIdForPlayer(mlpPlayer.getPlayerId()).equals(planetInstance.getPlanetId())) return;
         
         final PlanetData planetData = planetInstance.getPlanetData();
-        if (planetData.getBinnedItems().isEmpty()) return;
-        
-        // FIXME if member permission to open planet bin is added, there should be a check for that permission here
-        
-        final var player = mlpPlayer.getOnlinePlayer();
-        player.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_BIN_HAS_ITEMS.get(),
-                Placeholder.parsed("item_count", String.valueOf(planetData.getBinnedItems().size()))
-        ));
-        sounds.get("planet-bin-has-items").play(player);
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            planetData.filterBinnedItems();
+            if (planetData.getBinnedItems().isEmpty()) return;
+
+            // FIXME if member permission to open planet bin is added, there should be a check for that permission here
+
+            final var player = mlpPlayer.getOnlinePlayer();
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_BIN_HAS_ITEMS.get(),
+                    Placeholder.parsed("item_count", String.valueOf(planetData.getBinnedItems().size()))
+            ));
+            sounds.get("planet-bin-has-items").play(player);
+        }));
     }
 }
