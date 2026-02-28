@@ -47,10 +47,10 @@ public class AdminMLPCommand extends PaperUsageCommandTree {
                             INSTANCE.getPlanetSpawnerTypeManager().reload(true);
                             INSTANCE.getMomentumBoosterManager().reload(true);
                             INSTANCE.getMeteorTypeManager().reload(true);
+                            INSTANCE.getMenuConfigManager().reload();
 
                             FakeItemStackHandler.reload();
 
-                            Bukkit.getOnlinePlayers().forEach(Player::updateInventory);
                             sender.sendMessage(ColorUtils.color("<green>Configuration files reloaded successfully."));
                         })
                 )

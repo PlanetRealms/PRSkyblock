@@ -7,6 +7,8 @@ import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.enchantment.bonus.FakeItemEnchantmentBonusModification;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityApplier;
 import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
@@ -44,6 +46,7 @@ public class FakeItemStackHandler {
     public static void reload() {
         MODIFICATIONS.clear();
         initialize();
+        Bukkit.getOnlinePlayers().forEach(Player::updateInventory);
     }
 
     private static int nextOrder = 0;
