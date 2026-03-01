@@ -104,14 +104,21 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
 
     private @Nullable Location calculateLiquidSurface(@NotNull Location location) {
         final Location check = location.clone();
-        check.setY((int) check.getY());
-        int maxChecks = 30;
+        check.setY((int) Math.floor(check.getY()));
 
-        while (check.getBlock().isLiquid()) {
-            check.add(0, 1, 0);
-            if (--maxChecks <= 0) return null;
-        }
+        // Must be liquid where we detected impact
+        if (!check.getBlock().isLiquid()) return null;
 
-        return check;
+        // If the block above is not liquid, we're at/near a real surface boundary
+        final Location above = check.clone().add(0, 1, 0);
+        if (!above.getBlock().isLiquid()) 
+            // Return the air block just above the liquid, like your old method did
+            return above;
+
+        // Otherwise we're inside a liquid column (waterfall/lavafall).
+        // Do NOT scan up to the top; keep it local to where it landed.
+        // Spawn the carrier just above the current block position (still inside liquid column),
+        // so later bobbing uses hook Y without snapping upward.
+        return check.clone().add(0, 1, 0);
     }
 }
