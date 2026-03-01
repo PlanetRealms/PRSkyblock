@@ -20,7 +20,7 @@ public class FishingHookDescentTask extends AbstractTask {
     private final Runnable onArrival;
 
     // How fast the carrier moves toward the target per tick (blocks/tick)
-    private static final double DESCENT_SPEED = 0.45;
+    private static final double DESCENT_SPEED = 0.15;
 
     private int ticksElapsed = 0;
     private final int totalTicks;
@@ -75,12 +75,9 @@ public class FishingHookDescentTask extends AbstractTask {
 
         double progress = Math.min(1.0, (double) ticksElapsed / (double) totalTicks);
 
-        // Ease-out quad: starts faster, slows near the end
-        double eased = 1.0 - (1.0 - progress) * (1.0 - progress);
-
-        double x = lerp(startLocation.getX(), targetSurface.getX(), eased);
-        double y = lerp(startLocation.getY(), targetSurface.getY(), eased);
-        double z = lerp(startLocation.getZ(), targetSurface.getZ(), eased);
+        double x = startLocation.getX();
+        double z = startLocation.getZ();
+        double y = lerp(startLocation.getY(), targetSurface.getY(), progress);
 
         Location interpolated = new Location(
                 startLocation.getWorld(),
@@ -89,7 +86,6 @@ public class FishingHookDescentTask extends AbstractTask {
                 carrier.getLocation().getPitch()
         );
 
-        // Retain passengers so the hook stays attached while moving
         carrier.teleport(interpolated, TeleportFlag.EntityState.RETAIN_PASSENGERS);
 
         if (progress >= 1.0) {

@@ -62,7 +62,9 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
                 return;
             }
 
-            final Location targetSurface = surface.clone().add(0, 0.1, 0);
+            Location targetSurface = surface.clone().add(0, 0.1, 0);
+            targetSurface.setX(predicted.getX());
+            targetSurface.setZ(predicted.getZ());
 
             // Spawn the carrier at the ENTRY point, not the final surface
             final var carrier = this.createCarrier(predicted.clone());
@@ -81,18 +83,16 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
             // Smoothly descend to surface, THEN start the fishing phase
             fishHookInstance.getTaskScheduler().schedule(
                     new FishingHookDescentTask(
-                            getPlugin(), carrier, fishHook,
+                            this.getPlugin(), carrier, fishHook,
                             predicted, targetSurface,
-                            () -> {
-                                new PlayerStartFishingEvent(
-                                        event.getPlayer(),
-                                        fishHookInstance,
-                                        fishingLiquidType,
-                                        surface.getBlock(),
-                                        fishHook.getMinWaitTime(),
-                                        fishHook.getMaxWaitTime()
-                                ).callEvent();
-                            }
+                            () -> new PlayerStartFishingEvent(
+                                    event.getPlayer(),
+                                    fishHookInstance,
+                                    fishingLiquidType,
+                                    surface.getBlock(),
+                                    fishHook.getMinWaitTime(),
+                                    fishHook.getMaxWaitTime()
+                            ).callEvent()
                     )
             );
         }
@@ -162,7 +162,7 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
                 }
             }
 
-            if (dy >= maxDown) break;
+            if (dy == maxDown) break;
         }
 
         return null; // caller will remove hook as you require
