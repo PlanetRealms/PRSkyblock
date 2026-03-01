@@ -47,8 +47,9 @@ public class PlayerBukkitFishingListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
-        } else event.setCancelled(true);
-
+        } else if (state != PlayerFishEvent.State.IN_GROUND) 
+            event.setCancelled(true);
+        
         fishHookManager.remove(hook.getUniqueId());
     }
 }

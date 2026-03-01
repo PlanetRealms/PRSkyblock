@@ -47,7 +47,6 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
         final var velocity = fishHook.getVelocity();
         final Location predicted = current.clone()
                 .add(velocity.clone().subtract(new Vector(0, 0.2, 0)));
-        System.out.println("PREDICTED: " + predicted + " | VELOCITY: " + velocity);
 
         if (velocity.isZero()) 
             zeroVelTicks++;
@@ -62,7 +61,6 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
 
         // Only remove if it's been zero for a short window and we're not in liquid
         if (zeroVelTicks >= 5 && !fishHook.getLocation().getBlock().isLiquid()) {
-            fishHook.remove();
             taskContext.cancel();
             return;
         }
