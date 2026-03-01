@@ -103,22 +103,56 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     }
 
     private @Nullable Location calculateLiquidSurface(@NotNull Location location) {
-        final Location check = location.clone();
-        check.setY((int) Math.floor(check.getY()));
+        final Location start = location.clone();
+        start.setY((int) Math.floor(start.getY()));
 
-        // Must be liquid where we detected impact
-        if (!check.getBlock().isLiquid()) return null;
+        if (!start.getBlock().isLiquid()) return null;
 
-        // If the block above is not liquid, we're at/near a real surface boundary
-        final Location above = check.clone().add(0, 1, 0);
-        if (!above.getBlock().isLiquid()) 
-            // Return the air block just above the liquid, like your old method did
+        // A "surface position" is the AIR (or non-liquid) block directly above a liquid block.
+        // We return the position ABOVE the liquid (like your original code).
+        java.util.function.Function<Location, Location> surfaceAboveIfAny = (liquidBlockLoc) -> {
+            if (!liquidBlockLoc.getBlock().isLiquid()) return null;
+            final Location above = liquidBlockLoc.clone().add(0, 1, 0);
+            if (above.getBlock().isLiquid()) return null;
             return above;
+        };
 
-        // Otherwise we're inside a liquid column (waterfall/lavafall).
-        // Do NOT scan up to the top; keep it local to where it landed.
-        // Spawn the carrier just above the current block position (still inside liquid column),
-        // so later bobbing uses hook Y without snapping upward.
-        return check.clone().add(0, 1, 0);
+        // First: if we're already at a surface boundary, return it.
+        Location immediate = surfaceAboveIfAny.apply(start);
+        if (immediate != null) return immediate;
+
+        // We are in a column (liquid above). We search DOWN for a surface,
+        // but at each Y we also check a small horizontal radius to find the pool surface.
+        final int maxDown = 160;      // maximum vertical distance to search down
+        final int horizRadius = 3;    // search radius around the fall at each level
+        final int maxYChecks = 160;   // safety: same as maxDown
+
+        Location levelCenter = start.clone();
+
+        for (int dy = 0; dy <= maxYChecks; dy++) {
+            Location level = levelCenter.clone().add(0, -dy, 0);
+
+            // If we've left liquid entirely, stop; no surface connected below this point
+            // (this prevents scanning through caves/air forever).
+            if (!level.getBlock().isLiquid()) break;
+
+            // Search this Y-level around the fall for any surface
+            for (int dx = -horizRadius; dx <= horizRadius; dx++) {
+                for (int dz = -horizRadius; dz <= horizRadius; dz++) {
+                    // (optional) circle mask to reduce checks a bit
+                    if (dx * dx + dz * dz > horizRadius * horizRadius) continue;
+
+                    Location candidateLiquid = level.clone().add(dx, 0, dz);
+                    Location surface = surfaceAboveIfAny.apply(candidateLiquid);
+                    if (surface != null) {
+                        return surface;
+                    }
+                }
+            }
+
+            if (dy >= maxDown) break;
+        }
+
+        return null; // caller will remove hook as you require
     }
 }
