@@ -43,8 +43,8 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     public void execute(@NotNull TaskContext taskContext) {
         final Location current = fishHook.getLocation();
         final var velocity = fishHook.getVelocity();
-        // next-tick prediction
-        final Location predicted = current.clone().add(velocity.clone().subtract(new Vector(0, 0.2, 0)));
+        final Location predicted = current.clone()
+                .add(velocity.clone().subtract(new Vector(0, 0.2, 0)));
 
         if (predicted.getBlock().isLiquid()) {
             taskContext.cancel();
@@ -52,17 +52,20 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
 
             if (surface == null) {
                 fishHook.remove();
-                taskContext.cancel();
-                return;
-            }
-            final var fishingLiquidType = FishingLiquidType.fromBlock(surface.getBlock().getRelative(BlockFace.DOWN));
-            if (fishingLiquidType == null) {
-                fishHook.remove();
-                taskContext.cancel();
                 return;
             }
 
-            final var carrier = this.createCarrier(surface.clone().add(0, 0.1, 0));
+            final var fishingLiquidType = FishingLiquidType.fromBlock(
+                    surface.getBlock().getRelative(BlockFace.DOWN));
+            if (fishingLiquidType == null) {
+                fishHook.remove();
+                return;
+            }
+
+            final Location targetSurface = surface.clone().add(0, 0.1, 0);
+
+            // Spawn the carrier at the ENTRY point, not the final surface
+            final var carrier = this.createCarrier(predicted.clone());
             fishHook.setInvulnerable(true);
             fishHook.setFireTicks(0);
 
@@ -75,14 +78,23 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
             );
             fishHookManager.add(fishHook.getUniqueId(), fishHookInstance);
 
-            new PlayerStartFishingEvent(
-                    event.getPlayer(),
-                    fishHookInstance,
-                    fishingLiquidType,
-                    surface.getBlock(),
-                    fishHook.getMinWaitTime(),
-                    fishHook.getMaxWaitTime()
-            ).callEvent();
+            // Smoothly descend to surface, THEN start the fishing phase
+            fishHookInstance.getTaskScheduler().schedule(
+                    new FishingHookDescentTask(
+                            getPlugin(), carrier, fishHook,
+                            predicted, targetSurface,
+                            () -> {
+                                new PlayerStartFishingEvent(
+                                        event.getPlayer(),
+                                        fishHookInstance,
+                                        fishingLiquidType,
+                                        surface.getBlock(),
+                                        fishHook.getMinWaitTime(),
+                                        fishHook.getMaxWaitTime()
+                                ).callEvent();
+                            }
+                    )
+            );
         }
     }
 
