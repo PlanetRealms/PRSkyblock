@@ -25,6 +25,8 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
     private final @NotNull PlayerThrowFishingHookEvent event;
     private final FishHook fishHook;
 
+    private int zeroVelTicks = 0;
+
     public FishingSurfaceDetectionTask(@NotNull JavaPlugin plugin, @NotNull PlayerThrowFishingHookEvent event) {
         super(plugin);
         this.event = event;
@@ -45,6 +47,25 @@ public class FishingSurfaceDetectionTask extends AbstractTask {
         final var velocity = fishHook.getVelocity();
         final Location predicted = current.clone()
                 .add(velocity.clone().subtract(new Vector(0, 0.2, 0)));
+        System.out.println("PREDICTED: " + predicted + " | VELOCITY: " + velocity);
+
+        if (velocity.isZero()) 
+            zeroVelTicks++;
+         else 
+            zeroVelTicks = 0;
+         
+         // Stop all this custom logic if the hook is already attached to an entity (e.g. bobber hit a mob)
+         if (fishHook.getState() == FishHook.HookState.HOOKED_ENTITY) {
+            taskContext.cancel();
+            return;
+         }
+
+        // Only remove if it's been zero for a short window and we're not in liquid
+        if (zeroVelTicks >= 5 && !fishHook.getLocation().getBlock().isLiquid()) {
+            fishHook.remove();
+            taskContext.cancel();
+            return;
+        }
 
         if (predicted.getBlock().isLiquid()) {
             taskContext.cancel();

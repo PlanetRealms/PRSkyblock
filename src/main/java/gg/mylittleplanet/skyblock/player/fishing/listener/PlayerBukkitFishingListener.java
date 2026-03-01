@@ -28,6 +28,9 @@ public class PlayerBukkitFishingListener implements Listener {
         final var state = event.getState();
         final var hook = event.getHook();
 
+        if (state == PlayerFishEvent.State.CAUGHT_ENTITY) 
+            return;
+
         if (state == PlayerFishEvent.State.FISHING) {
             if (!new PlayerThrowFishingHookEvent(mlpPlayer, event).callEvent()) {
                 event.setCancelled(true);
