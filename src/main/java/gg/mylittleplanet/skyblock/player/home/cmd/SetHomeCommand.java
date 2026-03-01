@@ -82,6 +82,32 @@ public class SetHomeCommand extends PaperUsageCommandTree {
                         return;
                     }
 
+
+                    final Location loc = sender.getLocation().clone();
+                    final Location underFeetLoc = loc.clone().subtract(0, 1, 0);
+                    
+                    // Snap to block grid
+                    loc.setY(Math.floor(loc.getY()));
+                    underFeetLoc.setY(Math.floor(underFeetLoc.getY()));
+                    
+                    // Ground must be solid (not empty or liquid)
+                    if (underFeetLoc.getBlock().isEmpty() || underFeetLoc.getBlock().isLiquid()) {
+                        sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HOME_SET_INVALID_LOC.get()));
+                        sounds.get("player-home-set-invalid-loc").play(sender);
+                        return;
+                    }
+                    
+                    // Body/head: no liquids (empty/air is OK)
+                    for (int yOffset = 0; yOffset <= 2; yOffset++) {  // feet to head
+                        final Location checkLoc = loc.clone().add(0, yOffset, 0);
+                        if (checkLoc.getBlock().isLiquid()) {
+                            sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HOME_SET_INVALID_LOC.get()));
+                            sounds.get("player-home-set-invalid-loc").play(sender);
+                            return;
+                        }
+                    }
+
+
                     planetManager.resolveLocalPlanetInstanceAsync(sender, planetId).thenAccept(planet -> {
                         if (planet == null) {
                             cooldownManager.addActionCooldown(sender, "planet-not-created-set-home", 3000);

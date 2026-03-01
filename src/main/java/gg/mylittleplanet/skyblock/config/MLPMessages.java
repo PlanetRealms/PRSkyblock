@@ -66,6 +66,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_NOT_YOUR_PLANET = new ConfigProperty<>("planet-not-your-planet");
     public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>("not-on-planet");
 
+    public static final ConfigProperty<String> PLANET_HOME_SET_INVALID_LOC = new ConfigProperty<>("planet-home-set-invalid-loc");
     public static final ConfigProperty<String> PLANET_HOME_SET = new ConfigProperty<>("planet-home-set");
     public static final ConfigProperty<String> PLANET_HOME_SET_NOTIFY_MEMBERS = new ConfigProperty<>("planet-home-set-notify-members");
     public static final ConfigProperty<String> PLANET_HOME_TP_COUNTDOWN = new ConfigProperty<>("planet-home-tp-countdown");
@@ -235,6 +236,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_AFK_COMEBACK = new ConfigProperty<>("player-afk-comeback");
     public static final ConfigProperty<String> PLAYER_HOME_TP_COUNTDOWN = new ConfigProperty<>("player-home-tp-countdown");
     public static final ConfigProperty<String> PLAYER_HOME_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("player-home-tp-countdown-cancelled");
+    public static final ConfigProperty<String> PLAYER_HOME_SET_INVALID_LOC = new ConfigProperty<>("player-home-set-invalid-loc");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>("unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>("player-command-only");
