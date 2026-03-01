@@ -10,6 +10,9 @@ import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetEnterEvent;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.utils.ItemStackUtils;
@@ -46,6 +49,7 @@ public class PlanetBinListener implements Listener {
             .build();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final MLPSounds sounds = INSTANCE.getSounds();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     public PlanetBinListener() {
         this.runCheckTask();
@@ -120,5 +124,30 @@ public class PlanetBinListener implements Listener {
         UUID itemUUID = event.getItem().getUniqueId();
         trackedItems.invalidate(itemUUID);
         itemToPlanetAndPlayer.invalidate(itemUUID);
+    }
+    
+    // notify player when he goes to his planet that he has items in the bin
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    private void onPlayerJoin(PlayerPlanetEnterEvent event) {
+        final MLPPlayer mlpPlayer = event.getPlayer();
+        final PlanetInstance planetInstance = event.getPlanetInstance();
+
+        // only notify if he joined his own planet
+        if (!playerManager.getPlanetIdForPlayer(mlpPlayer.getPlayerId()).equals(planetInstance.getPlanetId())) return;
+        
+        final PlanetData planetData = planetInstance.getPlanetData();
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            planetData.filterBinnedItems();
+            if (planetData.getBinnedItems().isEmpty()) return;
+
+            // FIXME if member permission to open planet bin is added, there should be a check for that permission here
+
+            final var player = mlpPlayer.getOnlinePlayer();
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_BIN_HAS_ITEMS.get(),
+                    Placeholder.parsed("item_count", String.valueOf(planetData.getBinnedItems().size()))
+            ));
+            sounds.get("planet-bin-has-items").play(player);
+        }));
     }
 }

@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.fishing.logic;
+package gg.mylittleplanet.skyblock.player.fishing.task;
 
 import gg.mylittleplanet.skyblock.player.fishing.FishingLiquidType;
 import io.papermc.paper.entity.TeleportFlag;
@@ -104,8 +104,23 @@ public class FishMovement {
     }
 
     private boolean isValidMove(@NotNull Location origin, @NotNull Vector movement) {
-        final Location destination = origin.clone().add(movement);
-        return isInLiquid(destination);
+        final double distance = movement.length();
+        if (distance < 0.001) return true;
+
+        // Sample every ~0.4 blocks along the path + always check the destination
+        final double step = 0.4;
+        final int steps = Math.max(1, (int) Math.ceil(distance / step));
+
+        for (int i = 1; i <= steps; i++) {
+            final double t = (double) i / steps;
+            final Location check = origin.clone().add(
+                    movement.getX() * t,
+                    movement.getY() * t,
+                    movement.getZ() * t
+            );
+            if (!isInLiquid(check)) return false;
+        }
+        return true;
     }
 
     private boolean isInLiquid(@NotNull Location loc) {

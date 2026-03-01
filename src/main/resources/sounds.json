@@ -454,6 +454,11 @@
     "volume": 0.8,
     "pitch": 1.0
   },
+  "planet-bin-has-items": {
+    "sound": "minecraft:block.note_block.bell",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-player-no-longer-member": {
     "sound": "minecraft:entity.villager.no",
     "volume": 0.6,

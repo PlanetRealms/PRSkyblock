@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.listener;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
@@ -23,10 +23,11 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlayerPlanetInteractListener implements Listener {
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
-
-    // do not ignoreCancelled because it's cancelled when it's AIR interaction
-    @EventHandler(priority = EventPriority.LOW)
+    private final MLPSounds sounds = INSTANCE.getSounds();
+    
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     private void onInteract(PlayerInteractEvent event) {
+        
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
 
@@ -36,7 +37,7 @@ public class PlayerPlanetInteractListener implements Listener {
 
         if (!playerManager.getPlanetIdForPlayer(playerId).equals(planet.getPlanetId())) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_YOUR_PLANET.get()));
-            MLPSkyblock.INSTANCE.getSounds().get("planet-not-your-planet").play(player);
+            sounds.get("planet-not-your-planet").play(player);
             event.setCancelled(true);
             return;
         }
