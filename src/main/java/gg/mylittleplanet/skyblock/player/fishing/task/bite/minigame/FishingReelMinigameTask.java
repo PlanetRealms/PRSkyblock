@@ -3,7 +3,7 @@ package gg.mylittleplanet.skyblock.player.fishing.task.bite.minigame;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstance;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingReelInEvent;
-import gg.mylittleplanet.skyblock.player.fishing.logic.FishMovement;
+import gg.mylittleplanet.skyblock.player.fishing.task.FishMovement;
 import gg.mylittleplanet.skyblock.player.fishing.task.FishingFloatHookTask;
 import gg.mylittleplanet.toolkit.date.CustomTimeUnit;
 import gg.mylittleplanet.toolkit.task.AbstractTask;
