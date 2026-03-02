@@ -8,6 +8,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.apache.commons.lang.RandomStringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -27,10 +28,7 @@ public class ErrorLog {
      * e.g. "ISLAND_SERVICE-AB3F9C12"
      */
     private static String generateErrorCode(DebugSource source) {
-        final String shortId = UUID.randomUUID().toString()
-                .replace("-", "")
-                .substring(0, 8)
-                .toUpperCase();
+        final String shortId = RandomStringUtils.randomAlphanumeric(8).toUpperCase();
         return source.errorCodePrefix() + "-" + shortId;
     }
 
