@@ -84,29 +84,25 @@ public class TradeRequestManager {
         this.pendingRequests.remove(player.getUniqueId(), sourceInfo.playerId());
         final ProtocolPlayerTradeInfo targetInfo = this.createInfo(player);
 
-        INSTANCE.getProxyEventBus().postToServerAndWaitForResponse(
-                        new UpstreamPlayerTradeStartEvent(Set.of(sourceInfo, targetInfo)),
-                        "proxy"
-                )
-                .thenAccept(tradeId -> {
-                    INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-                        final PlayerTrade localTradeInstance = new PlayerTrade(tradeId, targetInfo);
-                        final PlayerTrade remoteTradeInstance = new PlayerTrade(tradeId, sourceInfo);
+        INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamPlayerTradeStartEvent(Set.of(sourceInfo, targetInfo)))
+                .thenAccept(tradeId ->
+                        INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
+                            final PlayerTrade localTradeInstance = new PlayerTrade(tradeId, targetInfo);
+                            final PlayerTrade remoteTradeInstance = new PlayerTrade(tradeId, sourceInfo);
 
-                        final Map<UUID, PlayerTrade> instances = new HashMap<>();
-                        instances.put(targetInfo.playerId(), localTradeInstance);
-                        instances.put(sourceInfo.playerId(), remoteTradeInstance);
+                            final Map<UUID, PlayerTrade> instances = new HashMap<>();
+                            instances.put(targetInfo.playerId(), localTradeInstance);
+                            instances.put(sourceInfo.playerId(), remoteTradeInstance);
 
-                        final Trade trade = new Trade(tradeId, instances);
-                        this.tradeManager.add(tradeId, trade);
+                            final Trade trade = new Trade(tradeId, instances);
+                            this.tradeManager.add(tradeId, trade);
 
-                        handleRequestAccept(trade);
-                        if (sourceInfo.playerServer().equals(INSTANCE.getServerId())) return;
+                            handleRequestAccept(trade);
+                            if (sourceInfo.playerServer().equals(INSTANCE.getServerId())) return;
 
-                        final RemotePlayerTradeRequestAcceptEvent event = new RemotePlayerTradeRequestAcceptEvent(trade);
-                        INSTANCE.getRemoteEventBus().postToServer(event, sourceInfo.playerServer());
-                    }));
-                })
+                            final RemotePlayerTradeRequestAcceptEvent event = new RemotePlayerTradeRequestAcceptEvent(trade);
+                            INSTANCE.getRemoteEventBus().postToServer(event, sourceInfo.playerServer());
+                        })))
                 .exceptionally(ex -> {
                     ex.printStackTrace();
 

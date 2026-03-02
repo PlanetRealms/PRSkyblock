@@ -52,6 +52,11 @@ public class AuctionHouseManager extends MongoDataMapManager<UUID, AuctionHouseI
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> this.saveValue(item)));
     }
 
+    /**
+     * Remove an item from the database asynchronously.
+     * @param item Item to delete
+     * @param callback Callback response. Returns true if the item was deleted by this server. Consumer runs synchronously.
+     */
     public void removeItemAsync(@NotNull AuctionHouseItem item, @NotNull Consumer<@NotNull Boolean> callback) {
         super.removeFromCache(item.getAuctionId());
         final Object id = this.getKeyToId().apply(item.getAuctionId());

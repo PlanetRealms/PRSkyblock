@@ -26,7 +26,6 @@ public class RemotePlayerTradeRequestAcceptListener
     public void onEventInternal(@NotNull RemotePlayerTradeRequestAcceptEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Trade trade = event.getTrade();
-            System.out.println("Received trade request accept - UUID: " + trade.getTradeId());
             TRADE_MANAGER.add(trade.getTradeId(), trade);
             handleRequestAccept(trade);
         }));

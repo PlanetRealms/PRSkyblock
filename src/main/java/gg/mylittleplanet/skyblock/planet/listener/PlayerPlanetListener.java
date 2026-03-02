@@ -79,6 +79,8 @@ public class PlayerPlanetListener implements Listener {
         if (memberPlanet == null) return;
         final PlanetData data = this.planetDataManager.get(memberPlanet);
 
+        if (event.isSwitchingServers()) return;
+
         this.playerManager.sendMessageToProxyPlayers(
                 data.getMembersUUIDs(true),
                 ColorUtils.color(

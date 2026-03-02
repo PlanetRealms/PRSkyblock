@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade;
 
 import gg.mylittleplanet.event.impl.rabbitmq.rpc.RPCResponse;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPRemoteListener;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
@@ -12,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlanetPlayerUpgradeEvent.class)
@@ -19,7 +21,7 @@ public class RemotePlanetPlayerUpgradeListener implements PlanetEventRPCSubscrib
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @Override
-    public CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull RemotePlanetPlayerUpgradeEvent event) {
+    public @NotNull CompletableFuture<RPCResponse<?>> onEventInternal(@NotNull RemotePlanetPlayerUpgradeEvent event) {
         final UUID playerId = event.getPlayerId();
         final UUID planetId = event.getPlanetId();
         final PlanetUpgrade upgrade = event.getPlanetUpgrade();
@@ -27,7 +29,11 @@ public class RemotePlanetPlayerUpgradeListener implements PlanetEventRPCSubscrib
         return handleUpgrade(playerId, planetId, upgrade)
                 .<RPCResponse<?>>thenCompose(upgradeResult -> CompletableFuture.completedFuture(RPCResponse.forEvent(event, upgradeResult)))
                 .exceptionally(ex -> {
-                    ex.printStackTrace();
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLANET_UPGRADES,
+                            "Failed to handle a planet upgrade",
+                            ex
+                    );
                     return RPCResponse.forEvent(event, false);
                 });
     }
@@ -45,7 +51,11 @@ public class RemotePlanetPlayerUpgradeListener implements PlanetEventRPCSubscrib
                         return CompletableFuture.completedFuture(planetData.getUpgrades().upgrade(upgrade));
                     })
                     .exceptionally(ex -> {
-                        ex.printStackTrace();
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLANET_UPGRADES,
+                                "Failed to handle a planet upgrade",
+                                ex
+                        );
                         return false;
                     });
     }

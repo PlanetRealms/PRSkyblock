@@ -22,7 +22,6 @@ public class DownstreamPlayerDisconnectListener implements ProtocolEventSubscrib
         final UUID playerId = event.getPlayerId();
         this.playerManager.removeFromNetwork(playerId);
 
-        System.out.println("Disconnecting player");
         final UUID planetId = this.playerManager.getPlanetIdForPlayer(playerId);
         final PlanetInstance planetInstance = this.planetManager.get(planetId);
         if (planetInstance != null) {

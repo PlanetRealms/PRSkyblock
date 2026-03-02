@@ -61,8 +61,6 @@ public class PlayerChatManager {
             return;
         }
 
-        System.out.println("Chat message: " + message);
-
         if (!player.hasPermission("mlp.admin.chat.bypass")
                 && COOLDOWN_MANAGER.handleActionCooldown(player, "chat-message")
         ) return;
@@ -80,7 +78,6 @@ public class PlayerChatManager {
         chatEvent.callEvent();
 
         String processedMessage = chatEvent.getMessage();
-        System.out.println("Processed message: " + processedMessage);
         if (processedMessage.isEmpty()) return;
         processedMessage = PlaceholderAPI.setPlaceholders(player, processedMessage);
 
