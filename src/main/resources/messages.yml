@@ -1,5 +1,5 @@
 action-rate-limit: "<red>(!) You are performing actions too quickly! Please wait a moment before trying again."
-unexpected-error: "<red>(!) An unexpected error occurred! Please try again later or create a support ticket in our Discord if this problem persists."
+unexpected-error: "<red>(!) An unexpected error occurred! Please try again later or create a support ticket in our Discord if this problem persists. (Error code: <error_code>)"
 positive-number: "<red>(!) Please enter a positive number!"
 not-valid-number: "<red>(!) <input> is not a valid number! Please enter a valid number."
 command-incorrect-usage: "<red>(!) Incorrect command usage!<newline>Correct usage: /<usage>"
