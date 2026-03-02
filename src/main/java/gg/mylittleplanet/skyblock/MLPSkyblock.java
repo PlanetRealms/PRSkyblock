@@ -267,7 +267,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
-                    proxyEventBus.postToUpstream(new UpstreamServerStartupEvent(remoteServerData));
+                    this.informServerStartup(0);
                 }))
         ).exceptionally(throwable -> {
             ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
@@ -281,6 +281,25 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.scheduleTasks();
 
         FakeItemStackHandler.initialize();
+    }
+
+    public void informServerStartup(final int tries) {
+        final ProtocolServerData remoteServerData = ProtocolServerData.build();
+        this.proxyEventBus.postToUpstreamAndWaitForResponse(new UpstreamServerStartupEvent(remoteServerData))
+                .thenAccept(result -> DEBUG_LOGGER.info(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Successfully established communication to upstream."))
+                .exceptionally(ex -> {
+                    if (tries >= 5) {
+                        ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Giving up after 5 tries to connect to upstream.");
+                        return null;
+                    }
+
+                    ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Unable to inform upstream about server startup. Retrying in 3 seconds.");
+
+                    final int nextTry = tries + 1;
+                    this.taskScheduler.schedule(Tasks.later(this, 60L, ctx -> this.informServerStartup(nextTry)));
+
+                    return null;
+                });
     }
 
     @Override

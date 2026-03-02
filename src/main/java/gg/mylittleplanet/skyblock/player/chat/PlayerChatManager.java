@@ -304,7 +304,9 @@ public class PlayerChatManager {
 
         return Component.text(source)
                 .replaceText(text -> text.matchLiteral("[item]")
-                        .replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent()))
+                        .replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent())
+                                .append(Component.text(" x" + itemStack.getAmount()))
+                        )
                 );
     }
 }

@@ -391,4 +391,5 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_SPY_LIST = new ConfigProperty<>("player-spy-list");
 
     public static final ConfigProperty<String> ITEM_REMOVED_BY_SCANNER = new ConfigProperty<>("item-removed-by-scanner");
+    public static final ConfigProperty<String> ITEM_LOCKED_OUT = new ConfigProperty<>("item-locked-out");
 }

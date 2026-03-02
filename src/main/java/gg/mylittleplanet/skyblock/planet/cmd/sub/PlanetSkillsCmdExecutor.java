@@ -4,7 +4,7 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
-import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetSkillsGUI;
+import gg.mylittleplanet.skyblock.planet.skills.gui.PlanetSkillsMainGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -50,7 +50,7 @@ public class PlanetSkillsCmdExecutor extends PlanetCommandExecutor {
 
     private void openGui(RemotePlanetData remotePlanetData, Player sender) {
         TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 ->
-                new PlanetSkillsGUI(remotePlanetData).show(sender)
+                new PlanetSkillsMainGUI(remotePlanetData).show(sender)
         ));
     }
 }
