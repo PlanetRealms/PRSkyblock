@@ -6,10 +6,8 @@
   ],
   "requiredNbt": [],
   "whitelistedMaterials": [],
-  "leftClickLore": [
-    "<dark_purple>Left-Click to put only this item up for sale</dark_purple>"
-  ],
-  "rightClickLore": [
+  "lore": [
+    "<dark_purple>Left-Click to put only this item up for sale</dark_purple>",
     "<dark_purple>Right-Click to put all items of this type up for sale</dark_purple>"
   ]
 }

@@ -160,20 +160,7 @@ public class SellGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSellItem(ItemStack itemStack) {
-        return new GuiItem(new ItemBuilder(itemStack)
-                // FIXME should this be here or not??
-//                .appendLore(ItemWorthConfig.LORE.get().stream()
-//                        .map(str -> {
-//                            final int worth = config.getWorth(itemStack.getType(), itemStack.getItemMeta());
-//                            return ColorUtils.color(
-//                                    str,
-//                                    Placeholder.parsed("worth", this.numberFormat.format(worth)),
-//                                    Placeholder.parsed("total_worth", this.numberFormat.format(worth * itemStack.getAmount())
-//                                    ));
-//                        })
-//                        .toList()
-//                )
-                .build(),
+        return new GuiItem(new ItemBuilder(itemStack).build(),
                 event -> {
                     event.setCancelled(true);
 
