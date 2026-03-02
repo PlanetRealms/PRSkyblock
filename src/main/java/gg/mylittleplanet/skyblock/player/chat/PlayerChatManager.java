@@ -62,7 +62,7 @@ public class PlayerChatManager {
         }
 
         if (!player.hasPermission("mlp.admin.chat.bypass")
-                && !COOLDOWN_MANAGER.handleActionCooldown(player, "chat-message")
+                && COOLDOWN_MANAGER.handleActionCooldown(player, "chat-message")
         ) return;
 
         final MLPPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
@@ -304,7 +304,9 @@ public class PlayerChatManager {
 
         return Component.text(source)
                 .replaceText(text -> text.matchLiteral("[item]")
-                        .replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent()))
+                        .replacement(name.color(NamedTextColor.AQUA).hoverEvent(itemStack.asHoverEvent())
+                                .append(Component.text(" x" + itemStack.getAmount()))
+                        )
                 );
     }
 }

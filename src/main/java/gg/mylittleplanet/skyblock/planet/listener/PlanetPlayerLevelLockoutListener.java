@@ -1,11 +1,14 @@
 package gg.mylittleplanet.skyblock.planet.listener;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.level.PlanetLevelConfig;
 import gg.mylittleplanet.skyblock.planet.config.level.PlanetLevelConfigManager;
 import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -43,7 +46,14 @@ public class PlanetPlayerLevelLockoutListener implements Listener {
         final Material type = itemStack.getType();
         final ItemMeta itemMeta = itemStack.getItemMeta();
 
-        if (levelUpgrades.getRequiredLevel(type, itemMeta) <= currentLevel) return;
+        final int requiredLevel = levelUpgrades.getRequiredLevel(type, itemMeta);
+        if (requiredLevel <= currentLevel) return;
+
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.ITEM_LOCKED_OUT.get(),
+                Placeholder.parsed("level", requiredLevel + "")
+        ));
+        INSTANCE.getSounds().get("item-locked-out").play(player);
 
         event.setCancelled(true);
     }

@@ -11,6 +11,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME update to RPCs
 public class ServerTypeManager extends DataMapManager<UUID, CompletableFuture<String>> {
 
     public @NotNull CompletableFuture<@Nullable String> requestServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {

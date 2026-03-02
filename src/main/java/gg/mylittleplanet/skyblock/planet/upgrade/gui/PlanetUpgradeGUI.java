@@ -7,6 +7,7 @@ import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.event.bus.EventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.RabbitEvent;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -25,16 +26,21 @@ import gg.mylittleplanet.skyblock.planet.upgrade.impl.member.PlanetMemberLimitUp
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.amount.PlanetSpawnerAmountUpgrade;
 import gg.mylittleplanet.skyblock.planet.upgrade.impl.spawner.time.PlanetSpawnerTimeUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.requirement.Requirement;
 import gg.mylittleplanet.skyblock.requirement.RequirementUtils;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -43,7 +49,10 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.remote.listener.player.upgrade.RemotePlanetPlayerUpgradeListener.handleUpgrade;
 import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesChecks.handleFailedRequirements;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runInitiatorActionsAfterUpgrade;
+import static gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgradesActions.runMemberActionsAfterUpgrade;
 
 public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
@@ -53,7 +62,7 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
     private final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-    private final EventBus<RabbitEvent> localEventBus = INSTANCE.getLocalEventBus();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
 
     private final MLPPlayer player;
     private final UUID playerId;
@@ -348,25 +357,55 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                         player.getOnlinePlayer(),
                         planetId,
                         planet ->
-                                localEventBus.post(
-                                        new RemotePlanetPlayerUpgradeEvent(
-                                                planetId,
-                                                playerId,
-                                                upgrade
-                                        )
-                                ),
+                                handleUpgrade(playerId, planetId, upgrade)
+                                        .thenAccept(result -> handleUpgradeResult(upgrade, result)),
                         (server, remotePlanetData) ->
-                                remoteEventBus.postToServer(
+                                remoteEventBus.postToServerAndWaitForResponse(
                                         new RemotePlanetPlayerUpgradeEvent(
                                                 planetId,
                                                 playerId,
                                                 upgrade
                                         ),
                                         server
-                                ),
+                                )
+                                .thenAccept(result -> handleUpgradeResult(upgrade, result)),
                         () -> {
                         }
                 )
         ));
+    }
+
+    private void handleUpgradeResult(PlanetUpgrade upgrade, boolean result) {
+        if (!result) {
+            ErrorLog.unexpectedError(
+                    DebugSourceImpl.PLANET_UPGRADES,
+                    playerId,
+                    "Unexpectedly failed to execute upgrade " + upgrade + " planet on a remote server"
+            );
+            return;
+        }
+
+        final RemotePlanetData remotePlanetData = remotePlanetManager.getPlanetDataByPlanetId(planetId, false);
+
+        final Player bukkitPlayer = Bukkit.getPlayer(playerId);
+        if (bukkitPlayer != null) {
+            final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
+
+            runInitiatorActionsAfterUpgrade(mlpPlayer, remotePlanetData, upgrade);
+        }
+
+        runMemberActionsAfterUpgrade(playerId, remotePlanetData, upgrade);
+
+        Bukkit.getOnlinePlayers().stream()
+                .map(Player::getOpenInventory)
+                .map(InventoryView::getTopInventory)
+                .filter(inv -> inv.getHolder() instanceof PlanetUpgradeGUI)
+                .map(inv -> (PlanetUpgradeGUI) inv.getHolder())
+                .flatMap(gui -> gui.getViewers().stream())
+                .forEach(viewer -> {
+                    final MLPPlayer viewerMlpPlayer = playerManager.getFromCache(viewer.getUniqueId());
+                    // is purposefully showing it again so it will flicker and the player will notice the change
+                    new PlanetUpgradeGUI(viewerMlpPlayer, remotePlanetData).show(viewer);
+                });
     }
 }

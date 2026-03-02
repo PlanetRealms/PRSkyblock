@@ -34,13 +34,15 @@ public class RemotePlayerCurrencyModifyListener implements SkyblockRemoteEventSu
 
         if (event.getContext() instanceof PaymentEconomyContext economyContext) {
             final Player player = mlpPlayer.getOnlinePlayer();
-            if (player != null)
-                // FIXME no sound?
-                player.sendMessage(ColorUtils.color(
+            if (player != null) {
+                       player.sendMessage(ColorUtils.color(
                         MLPMessages.PAYMENT_RECEIVED.get(),
                         Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(economyContext.getSourceId())),
                         Placeholder.parsed("amount", (event.getNewValue() - event.getPreviousValue()) + "")
                 ));
+
+                INSTANCE.getSounds().get("player-currency-modified").play(player);
+            }
         }
     }
 }

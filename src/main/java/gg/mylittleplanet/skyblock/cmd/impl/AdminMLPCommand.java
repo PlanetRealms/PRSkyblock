@@ -12,7 +12,6 @@ import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -101,6 +100,13 @@ public class AdminMLPCommand extends PaperUsageCommandTree {
                                             ));
                                         }
                                 )
+                )
+                .then(new LiteralArgument("reconnect")
+                        .executes((sender, args) -> {
+                                    sender.sendMessage(ColorUtils.color("<yellow>Attempting to reconnect with proxy..."));
+                                    INSTANCE.getServerStartupManager().informServerStartup(0);
+                                }
+                        )
                 );
     }
 }
