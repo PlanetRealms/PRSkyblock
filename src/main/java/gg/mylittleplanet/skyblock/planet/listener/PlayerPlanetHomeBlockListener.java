@@ -3,7 +3,6 @@ package gg.mylittleplanet.skyblock.planet.listener;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
-import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockBreakEvent;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetBlockPlaceEvent;
@@ -94,9 +93,7 @@ public class PlayerPlanetHomeBlockListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
-    // FIXME enter event is not triggered when /planet go is ran while already on the planet. Should it be ran or should there be a different event?
     private void onPlanetJoinEvent(PlayerPlanetEnterEvent event) {
-        System.out.println("ENTER EVENT TRIGGERED");
         final var player = event.getPlayer().getOnlinePlayer();
         final var planet = event.getPlanetInstance();
 
@@ -115,17 +112,15 @@ public class PlayerPlanetHomeBlockListener implements Listener {
         groundLoc.setY(groundY);
 
         final var groundBlock = groundLoc.getBlock();
-        if (!groundBlock.isEmpty() && !groundBlock.isLiquid()) {
-            System.out.println("IS OKAY??");
+        if (!groundBlock.isEmpty() && !groundBlock.isLiquid()) 
             return;
-        }
         
         final var originalMaterial = groundBlock.getType();
         groundBlock.setType(Material.BEDROCK);
-        System.out.println("SET TO BEDROCK");
 
         taskScheduler.schedule(Tasks.timer(INSTANCE, 20, 20, ctx -> {
             if (!player.isOnline() || player.getLocation().distanceSquared(groundLoc) > 2) {
+                // FIXME what if the world is unloaded in the meantime. We cannot let that happen
                 groundBlock.setType(originalMaterial);
                 ctx.cancel();
             }
