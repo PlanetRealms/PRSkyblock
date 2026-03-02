@@ -442,5 +442,42 @@
         }
       }
     }
+  },
+  "PLANET_BIN": {
+    "priority": 13,
+    "states": {
+      "true": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "LIME_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Planet Bin (<green>ALLOWED</green>)</color>",
+          "lore": [
+            "<gray>Allows the member to access the planet bin</gray>",
+            "",
+            "<white>Click to set to <red>DENIED</red></white>"
+          ]
+        }
+      },
+      "false": {
+        "sound": {
+          "sound": "minecraft:block.note_block.harp",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        "item": {
+          "material": "RED_STAINED_GLASS_PANE",
+          "display": "<color:#ab5641>Planet Bin (<red>DENIED</red>)</color>",
+          "lore": [
+            "<gray>Allows the member to access the planet bin</gray>",
+            "",
+            "<white>Click to set to <green>ALLOWED</green></white>"
+          ]
+        }
+      }
+    }
   }
 }

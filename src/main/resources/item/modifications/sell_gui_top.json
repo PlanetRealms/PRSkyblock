@@ -6,10 +6,10 @@
     "mlptoolkit:if-uuid"
   ],
   "whitelistedMaterials": [],
-  "leftClickLore": [
-    "<dark_purple>Left-Click to remove only this item</dark_purple>"
-  ],
-  "rightClickLore": [
-    "<dark_purple>Right-Click to remove all items of this type</dark_purple>"
+  "lore": [
+    "<dark_purple>Left-Click to remove only this item</dark_purple>",
+    "<dark_purple>Right-Click to remove all items of this type</dark_purple>",
+    "",
+    "<green>Worth: <bold>$<worth></bold> (total: <bold>$<total_worth></bold>)</green>"
   ]
 }
