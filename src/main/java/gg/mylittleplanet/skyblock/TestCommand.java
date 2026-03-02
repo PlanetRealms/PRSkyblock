@@ -2,7 +2,9 @@ package gg.mylittleplanet.skyblock;
 
 import gg.mylittleplanet.commandapi.CommandTree;
 import gg.mylittleplanet.commandapi.arguments.StringArgument;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -16,6 +18,7 @@ public class TestCommand extends CommandTree {
         super("test");
 
         this.executesPlayer((sender, args) -> {
+                    ErrorLog.unexpectedError(DebugSourceImpl.TEST, sender, "Testing unexpected error logging");
                 })
                 .then(new StringArgument("input")
                         .executesPlayer((sender, args) -> {
