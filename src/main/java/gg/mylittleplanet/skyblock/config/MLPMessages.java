@@ -66,6 +66,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_NOT_YOUR_PLANET = new ConfigProperty<>("planet-not-your-planet");
     public static final ConfigProperty<String> NOT_ON_PLANET = new ConfigProperty<>("not-on-planet");
 
+    public static final ConfigProperty<String> PLANET_HOME_SET_INVALID_LOC = new ConfigProperty<>("planet-home-set-invalid-loc");
     public static final ConfigProperty<String> PLANET_HOME_SET = new ConfigProperty<>("planet-home-set");
     public static final ConfigProperty<String> PLANET_HOME_SET_NOTIFY_MEMBERS = new ConfigProperty<>("planet-home-set-notify-members");
     public static final ConfigProperty<String> PLANET_HOME_TP_COUNTDOWN = new ConfigProperty<>("planet-home-tp-countdown");
@@ -204,6 +205,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_TAG_REMOVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-remove-notify-members");
     public static final ConfigProperty<String> PLANET_TAG_STOLEN_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-stolen-notify-members");
 
+    public static final ConfigProperty<String> PLANET_HOME_BREAK_BLOCK = new ConfigProperty<>("planet-home-break-block");
+    public static final ConfigProperty<String> PLANET_HOME_PLACE_BLOCK = new ConfigProperty<>("planet-home-place-block");
+
     public static final ConfigProperty<String> PLAYER_PET_NO_EMPTY_SLOT = new ConfigProperty<>("player-pet-no-empty-slot");
     public static final ConfigProperty<String> PLAYER_PET_PUT_SLOT_SUCCESS = new ConfigProperty<>("player-pet-put-slot-success");
     public static final ConfigProperty<String> PLAYER_PET_SLOT_REMOVE_FULL_INV = new ConfigProperty<>("player-pet-slot-remove-full-inv");
@@ -235,6 +239,7 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLAYER_AFK_COMEBACK = new ConfigProperty<>("player-afk-comeback");
     public static final ConfigProperty<String> PLAYER_HOME_TP_COUNTDOWN = new ConfigProperty<>("player-home-tp-countdown");
     public static final ConfigProperty<String> PLAYER_HOME_TP_COUNTDOWN_CANCELLED = new ConfigProperty<>("player-home-tp-countdown-cancelled");
+    public static final ConfigProperty<String> PLAYER_HOME_SET_INVALID_LOC = new ConfigProperty<>("player-home-set-invalid-loc");
 
     public static final ConfigProperty<String> UNKNOWN_PLAYER = new ConfigProperty<>("unknown-player");
     public static final ConfigProperty<String> PLAYER_COMMAND_ONLY = new ConfigProperty<>("player-command-only");

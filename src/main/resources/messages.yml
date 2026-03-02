@@ -57,6 +57,8 @@ planet-template-not-found: "<red>(!) Specified planet template not found"
 planet-already-exists: "<red>(!) You cannot make a new planet"
 planet-not-your-planet: "<red>(!) This is not your planet and thus you cannot perform this action!"
 not-on-planet: "<red>(!) You must be on your planet to perform this action!<newline><gray><b>TIP:</b> Type '/planet go' or use the Server Navigator to teleport to your planet"
+
+planet-home-set-invalid-loc: "<red>You cannot set a planet home in air or liquid! Please make sure to set your planet home on solid ground."
 planet-home-set: "<green>(!) Planet home has been updated!<newline><red><b>WARNING</b> <gray>Your /planet home is also your public planet warp.<newline>Your planet warp is currently <b><green>PUBLIC</b> you can change this in /planet settings"
 planet-home-set-notify-members: "<green>(!) <white><player></white> set a new planet home<newline><gray>Visit it with /planet go or <b><click:run_command:'/planet home'><hover:show_text:'<green>Teleport to /planet home'>CLICK HERE</hover></click>"
 planet-home-tp-countdown: "<yellow>You will be teleported to your planet in <time> seconds. Do not move."
@@ -189,7 +191,8 @@ player-pet-skin-equipped: "<green>You have successfully equipped the <skin> skin
 player-pet-skin-unequipped: "<green>You have successfully unequipped the skin for <pet_display>!"
 player-pet-invalid-skin-item: "<red><skin_item> is not a valid skin item for <skin>"
 player-pet-skin-inventory-full: "<red>Your inventory is full! Please make sure to have an empty slot before taking out the pet skin item."
-
+  
+player-home-set-invalid-loc: "<red>You cannot set a home in air or liquid! Please make sure to set your home on solid ground."
 player-home-set: "<green>Home <home_name> was set at (<x>, <y>, <z>)<newline><gray>Teleport with /home <home_name>"
 player-no-homes: "<red>(!) You do not have any homes set!<newline><gray><b>TIP:</b> To set your first home use /sethome <name> "
 player-home-not-found: "<red>Home <home_name> not found! Here are your available homes: <newline><yellow><homes_list>"
@@ -359,6 +362,10 @@ planet-tag-success-notify-members: "<green><player> has changed the planet tag t
 planet-tag-remove: "<green>Your planet tag has been successfully removed!"
 planet-tag-remove-notify-members: "<green><player> has removed the planet tag!"
 planet-tag-stolen-notify-members: "<red>Your planet tag has been stolen by <stoler>'s planet due to your planet being inactive for more than 30 days!"
+
+planet-home-break-block: "<red>You cannot break blocks around the planet home area!"
+planet-home-place-block: "<red>You cannot place blocks around the planet home area!"
+
 menu-name-invalid: "<red>Menu <menu> not found!"
 bids-not-active: "<red>Bids currently not active. Please try again later."
 enter-a-bid-increment: "<yellow>Please enter a bid increment. Your current planet bid is $<current_bid>, and the top bid is $<top_bid>."

@@ -96,31 +96,30 @@ public class PlayerPlanetListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    // We are using the TeleportEvent instead of the ChangedWorldEvent to save the last player location properly
+    // We cannot use WorldChangedEvent since we trigger stuff even when he just does /planet go and teleports on the same world
     private void onPlayerSwitchWorld(PlayerTeleportEvent event) {
-        if (event.getFrom().getWorld().equals(event.getTo().getWorld())) return;
-
         final Player player = event.getPlayer();
         final UUID playerId = player.getUniqueId();
 
         final MLPPlayer mlpPlayer = playerManager.getFromCache(playerId);
 
         final World fromWorld = event.getFrom().getWorld();
+        final World toWorld = event.getTo().getWorld();
 
         // Player is leaving their planet
-        if (planetWorldManager.isPlanetWorld(fromWorld.getName())) {
+        if (planetWorldManager.isPlanetWorld(fromWorld.getName()) && !fromWorld.equals(toWorld)) {
             final PlanetInstance fromPlanet = planetManager.getInstanceFromWorld(fromWorld.getName());
             if (fromPlanet != null)
                 new PlayerPlanetLeaveEvent(fromPlanet, mlpPlayer, LocationDataParser.fromBukkitLocation(event.getFrom())).callEvent();
         }
 
-        final World toWorld = event.getTo().getWorld();
-
         // Player is joining a planet
         if (planetWorldManager.isPlanetWorld(toWorld.getName())) {
             final PlanetInstance toPlanet = planetManager.getInstanceFromWorld(toWorld.getName());
-            if (toPlanet != null)
-                new PlayerPlanetEnterEvent(toPlanet, mlpPlayer).callEvent();
+            if (toPlanet != null) {
+                final var wasAlreadyHere = fromWorld.equals(toWorld);
+                new PlayerPlanetEnterEvent(toPlanet, mlpPlayer, wasAlreadyHere).callEvent();
+            }
         }
     }
 
