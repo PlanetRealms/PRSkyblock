@@ -213,9 +213,7 @@ public class MLPPlayerManager extends MongoDataMapManager<UUID, MLPPlayer> {
      * @param planetId The UUID of the planet to associate with the player.
      */
     public void setPlayerPlanetId(@NotNull UUID playerId, @NotNull UUID planetId) {
-        System.out.println(this.getPlanetIdForPlayer(playerId) + " vs " + planetId);
         if (!this.getPlanetIdForPlayer(playerId).equals(planetId)) {
-            System.out.println("Firing event change");
             INSTANCE.getProxyEventBus().postToUpstream(new UpstreamPlayerPlanetIdChangeEvent(playerId, planetId));
             // Remove all invites involving the player, as their planet association has changed
             INSTANCE.getPlanetInvitesManager().removeInvitesInvolving(playerId);

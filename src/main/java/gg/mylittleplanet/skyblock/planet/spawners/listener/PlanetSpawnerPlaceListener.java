@@ -86,7 +86,7 @@ public class PlanetSpawnerPlaceListener implements Listener {
 
         player.sendMessage(ColorUtils.color(
                 MLPMessages.PLANET_SPAWNER_PLACED.get(),
-                Placeholder.parsed("current", currentSpawners + ""),
+                Placeholder.parsed("current", (currentSpawners + 1) + ""),
                 Placeholder.parsed("max", maxSpawners + "")
         ));
         this.sounds.get("planet-spawner-placed").play(player);

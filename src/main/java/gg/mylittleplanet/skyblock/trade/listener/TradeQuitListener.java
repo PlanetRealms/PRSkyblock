@@ -5,6 +5,8 @@ import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.skyblock.trade.PlayerTrade;
 import gg.mylittleplanet.skyblock.trade.Trade;
 import gg.mylittleplanet.skyblock.trade.TradeManager;
+
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,6 +19,7 @@ public class TradeQuitListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onQuit(PlayerQuitEvent event) {
         final Player player = event.getPlayer();
+        if (Bukkit.isStopping()) return;
         if (!this.tradeManager.isTradeActive(player.getUniqueId())) return;
 
         final PlayerTrade playerTrade = this.tradeManager.getTradeInstance(player);

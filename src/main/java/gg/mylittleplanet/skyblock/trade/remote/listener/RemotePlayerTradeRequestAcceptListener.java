@@ -18,24 +18,25 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPRemoteListener(RemotePlayerTradeRequestAcceptEvent.class)
-public class RemotePlayerTradeRequestAcceptListener implements SkyblockRemoteEventSubscriber<RemotePlayerTradeRequestAcceptEvent> {
+public class RemotePlayerTradeRequestAcceptListener
+        implements SkyblockRemoteEventSubscriber<RemotePlayerTradeRequestAcceptEvent> {
     private static final TradeManager TRADE_MANAGER = INSTANCE.getTradeManager();
 
     @Override
     public void onEventInternal(@NotNull RemotePlayerTradeRequestAcceptEvent event) {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
-                    final Trade trade = event.getTrade();
-                    TRADE_MANAGER.add(trade.getTradeId(), trade);
-                    handleRequestAccept(trade);
-                }
-        ));
+            final Trade trade = event.getTrade();
+            TRADE_MANAGER.add(trade.getTradeId(), trade);
+            handleRequestAccept(trade);
+        }));
     }
 
     public static void handleRequestAccept(@NotNull Trade trade) {
         for (Map.Entry<@NotNull UUID, @NotNull PlayerTrade> entry : trade.getTradeInstances().entrySet()) {
             final UUID playerId = entry.getKey();
             final Player player = Bukkit.getPlayer(playerId);
-            if (player == null) continue;
+            if (player == null)
+                continue;
 
             final PlayerTrade instance = entry.getValue();
             final PlayerTradeGUI inventory = new PlayerTradeGUI(player, instance);

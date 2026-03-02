@@ -3,5 +3,6 @@
   "actions": [
     "OPEN_GUI:xp_shop"
   ],
-  "requirements": []
+  "requirements": [],
+  "cooldown": 0
 }

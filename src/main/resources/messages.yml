@@ -398,3 +398,4 @@ player-spy-list: "<green>Currently spying: <yellow><players>"
 empty-spying-list: "<red>Currently not spying on anyone!"
 
 item-removed-by-scanner: "<red>[ItemTracker] An item was removed from your inventory. Reason: <reason>"
+item-locked-out: "<red>This item is not available until level <level>!"

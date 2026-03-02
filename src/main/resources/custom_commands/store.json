@@ -3,5 +3,6 @@
   "actions": [
     "MESSAGE:<player>:<green>Check out our store!"
   ],
-  "requirements": []
+  "requirements": [],
+  "cooldown": 0
 }

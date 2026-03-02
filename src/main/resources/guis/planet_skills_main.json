@@ -1,0 +1,46 @@
+{
+  "title": "<blue>Planet Skills",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "farming": {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "WHEAT_SEEDS",
+        "display": "<yellow><bold>Farming"
+      }
+    },
+    "slaying": {
+      "slot": 21,
+      "itemBuilder": {
+        "material": "DIAMOND_SWORD",
+        "display": "<yellow><bold>Slaying"
+      }
+    },
+    "mining": {
+      "slot": 20,
+      "itemBuilder": {
+        "material": "DIAMOND_PICKAXE",
+        "display": "<yellow><bold>Mining"
+      }
+    },
+    "fishing": {
+      "slot": 24,
+      "itemBuilder": {
+        "material": "FISHING_ROD",
+        "display": "<yellow><bold>Fishing"
+      }
+    }
+  }
+}

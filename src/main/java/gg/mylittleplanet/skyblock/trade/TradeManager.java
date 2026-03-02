@@ -2,14 +2,19 @@ package gg.mylittleplanet.skyblock.trade;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
 import gg.mylittleplanet.protocol.event.trade.UpstreamPlayerTradeSetAcceptEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.economy.context.EconomyAction;
 import gg.mylittleplanet.skyblock.economy.context.EconomyContext;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.trade.remote.RemoteItemStack;
 import gg.mylittleplanet.skyblock.trade.remote.event.*;
+import gg.mylittleplanet.skyblock.trade.remote.listener.*;
+import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -22,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeCancelListener.handleTradeCancel;
 import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeSetAcceptListener.handleAcceptSet;
@@ -31,6 +37,9 @@ import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTrade
  * Indexed by trade ID. Trade will only exist if this server is involved.
  */
 public class TradeManager extends DataMapManager<UUID, Trade> {
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+    @Getter
     private final @NotNull Map<@NotNull UUID, @NotNull PlayerTrade> playerTradeMap = new HashMap<>();
 
     public boolean isTradeActive(@NotNull UUID playerId) {
@@ -144,8 +153,8 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
 
         // FIXME probably merge these 2 (proxy + remote) into a single abstract event
         final RemotePlayerTradeSetAcceptEvent remoteEvent = new RemotePlayerTradeSetAcceptEvent(
-                trade.getParentTradeId(),
                 trade.getInfo().playerId(),
+                trade.getParentTradeId(),
                 trade.isAccepted()
         );
 
@@ -160,25 +169,40 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
     public void cancelTrade(@NotNull Trade trade, @NotNull UUID playerId) {
         final UUID tradeId = trade.getTradeId();
 
-        this.remove(tradeId);
-        this.playerTradeMap.values().removeIf(playerTrade -> playerTrade.getParentTradeId().equals(tradeId));
+        INSTANCE.getProxyEventBus()
+                .postToUpstreamAndWaitForResponse(new UpstreamPlayerTradeCancelEvent(tradeId))
+                .thenAccept(response -> {
+                    if (!response)
+                        return;
 
-        handleTradeCancel(tradeId);
-        if (trade.isSameServerTrade()) return;
+                    handleTradeCancel(tradeId, playerId);
+                    if (trade.isSameServerTrade())
+                        return;
 
-        final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(tradeId, playerId);
-        INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
+                    final RemotePlayerTradeCancelEvent event = new RemotePlayerTradeCancelEvent(playerId, tradeId);
+                    INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
+                })
+                .exceptionally(throwable -> {
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_TRADE,
+                            "Unable to cancel player trade",
+                            throwable
+                    );
+                    return null;
+                });
     }
 
     public void shutdown() {
-        this.playerTradeMap.values().forEach(trade ->
-                this.addTradeToLostItems(
-                        trade.getInfo().playerId(),
-                        trade.getItems().stream()
-                                .map(RemoteItemStack::itemStack)
-                                .toList()
-                )
-        );
+        this.playerTradeMap.values().forEach(trade -> {
+            if (!trade.getInfo().playerServer().equals(INSTANCE.getServerId())) return;
+
+            final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(trade.getInfo().playerId());
+            mlpPlayer.addLostItems(
+                    trade.getItems().stream()
+                            .map(RemoteItemStack::itemStack)
+                            .toList()
+            );
+        });
     }
 
     public void givePlayerItems(@NotNull Player player, @NotNull Collection<@NotNull RemoteItemStack> items, long moneyOffer, boolean notify) {
@@ -193,8 +217,10 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
             }
 
             final Collection<ItemStack> unAdded = player.getInventory().addItem(itemStack).values();
-            if (!unAdded.isEmpty())
-                this.addTradeToLostItems(player.getUniqueId(), unAdded);
+            if (!unAdded.isEmpty()) {
+                final MLPPlayer mlpPlayer = this.playerManager.get(player);
+                mlpPlayer.addLostItems(unAdded);
+            }
         });
 
         if (moneyOffer > 0)
@@ -204,10 +230,5 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
             ));
 
         MLPEconomyType.MONEY.deposit(player.getUniqueId(), new EconomyContext(EconomyAction.PLAYER_TRADE), moneyOffer);
-    }
-
-    public void addTradeToLostItems(@NotNull UUID playerId, @NotNull Collection<@NotNull ItemStack> items) {
-        final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().getFromCache(playerId);
-        mlpPlayer.addLostItems(items);
     }
 }
