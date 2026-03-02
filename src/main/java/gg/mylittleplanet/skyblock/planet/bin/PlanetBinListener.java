@@ -11,6 +11,8 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetEnterEvent;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -140,9 +142,14 @@ public class PlanetBinListener implements Listener {
             planetData.filterBinnedItems();
             if (planetData.getBinnedItems().isEmpty()) return;
 
-            // FIXME if member permission to open planet bin is added, there should be a check for that permission here
-
             final var player = mlpPlayer.getOnlinePlayer();
+
+            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                    player,
+                    planetData,
+                    PlanetMemberSettingImpl.PLANET_BIN
+            )) return;
+
             player.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_BIN_HAS_ITEMS.get(),
                     Placeholder.parsed("item_count", String.valueOf(planetData.getBinnedItems().size()))
