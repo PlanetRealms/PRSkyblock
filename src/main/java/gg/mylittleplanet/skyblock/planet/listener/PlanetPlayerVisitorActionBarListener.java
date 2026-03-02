@@ -26,6 +26,8 @@ public class PlanetPlayerVisitorActionBarListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     private void onPlayerPlanetJoin(PlayerPlanetEnterEvent event) {
+        if (!event.isAlreadyOnThePlanet()) return;
+        
         final MLPPlayer player = event.getPlayer();
         final var bukkitPlayer = player.getOnlinePlayer();
         if (bukkitPlayer == null) return;

@@ -362,6 +362,10 @@ planet-tag-success-notify-members: "<green><player> has changed the planet tag t
 planet-tag-remove: "<green>Your planet tag has been successfully removed!"
 planet-tag-remove-notify-members: "<green><player> has removed the planet tag!"
 planet-tag-stolen-notify-members: "<red>Your planet tag has been stolen by <stoler>'s planet due to your planet being inactive for more than 30 days!"
+
+planet-home-break-block: "<red>You cannot break blocks around the planet home area!"
+planet-home-place-block: "<red>You cannot place blocks around the planet home area!"
+
 menu-name-invalid: "<red>Menu <menu> not found!"
 bids-not-active: "<red>Bids currently not active. Please try again later."
 enter-a-bid-increment: "<yellow>Please enter a bid increment. Your current planet bid is $<current_bid>, and the top bid is $<top_bid>."

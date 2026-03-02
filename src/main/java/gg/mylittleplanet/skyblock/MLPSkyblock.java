@@ -18,6 +18,8 @@ import gg.mylittleplanet.event.bus.SimpleEventBus;
 import gg.mylittleplanet.event.impl.rabbitmq.*;
 import gg.mylittleplanet.event.registry.EventRegistry;
 import gg.mylittleplanet.event.registry.SimpleEventRegistry;
+import gg.mylittleplanet.glowingentities.GlowingBlocks;
+import gg.mylittleplanet.glowingentities.GlowingEntities;
 import gg.mylittleplanet.morphia.Datastore;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.MLPProtocolPlatform;
@@ -153,6 +155,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private Datastore mongoDatastore;
     private MongoLoader slimeLoader;
     private AdvancedSlimePaperAPI slimePaperAPI;
+    private GlowingEntities glowingEntities;
+    private GlowingBlocks glowingBlocks;
     private HoloEasy holoEasy;
     private RabbitManager rabbitManager;
     // needs to be RabbitEvent and not only RemoteEvent as ProtocolEvent also comes through here!
@@ -160,7 +164,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private RemoteEventBus remoteEventBus;
     private ProtocolEventBus proxyEventBus;
     private PluginMessageBroker pluginMessageBroker;
-
+    
     private PlayerActionCooldownManager playerActionCooldownManager;
     private PlanetConfigManager planetConfigManager;
     private CustomActionManager customActionManager;
@@ -236,6 +240,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.registeredConfigs = MLPAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
         this.serverId = MLPToolkit.INSTANCE.getServerId();
         this.serverType = MLPToolkit.INSTANCE.getServerType();
+        this.glowingEntities = new GlowingEntities(this);
+        this.glowingBlocks = new GlowingBlocks(this);
         this.holoEasy = new HoloEasy(this);
         this.pluginMessageBroker = new PluginMessageBroker(this, "BungeeCord", "BungeeCord");
 
