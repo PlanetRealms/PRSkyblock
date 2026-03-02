@@ -10,6 +10,7 @@ import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -27,7 +28,7 @@ public class RemotePlayerManager {
      * @param serverType The type of remote server to switch to.
      * @return CompletableFuture with the server the player got connected to.
      */
-    public @NotNull CompletableFuture<String> switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
+    public @NotNull CompletableFuture<@Nullable String> switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
         return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamPlayerRedirectRequestEvent(
                 playerId,
                 serverType,

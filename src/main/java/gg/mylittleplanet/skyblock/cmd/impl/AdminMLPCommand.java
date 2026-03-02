@@ -103,8 +103,10 @@ public class AdminMLPCommand extends PaperUsageCommandTree {
                 )
                 .then(new LiteralArgument("reconnect")
                         .executes((sender, args) -> {
-                            sender.sendMessage(ColorUtils.color("<yellow>Attempting to reconnect with proxy..."));
-                            INSTANCE.informServerStartup(0);
-                        }));
+                                    sender.sendMessage(ColorUtils.color("<yellow>Attempting to reconnect with proxy..."));
+                                    INSTANCE.getServerStartupManager().informServerStartup(0);
+                                }
+                        )
+                );
     }
 }

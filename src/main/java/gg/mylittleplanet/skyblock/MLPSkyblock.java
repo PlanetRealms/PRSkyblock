@@ -24,7 +24,6 @@ import gg.mylittleplanet.protocol.MLPProtocolPlatform;
 import gg.mylittleplanet.protocol.event.ProtocolEvent;
 import gg.mylittleplanet.protocol.event.ProtocolEventBus;
 import gg.mylittleplanet.protocol.event.server.UpstreamServerShutdownEvent;
-import gg.mylittleplanet.protocol.event.server.UpstreamServerStartupEvent;
 import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -75,6 +74,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstanceManager;
 import gg.mylittleplanet.skyblock.player.playtime.PlayerPlaytimeTask;
+import gg.mylittleplanet.skyblock.server.ServerStartupManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.skyblock.player.deferred_messages.PlayerDeferredMessagesManager;
 import gg.mylittleplanet.skyblock.player.item.held.PlayerHeldItemCheckTask;
@@ -215,6 +215,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private FishHookInstanceManager fishHookInstanceManager;
     private TrackedItemsDB trackedItemsDB;
     private ItemTracker itemTracker;
+    private ServerStartupManager serverStartupManager;
 
     @Override
     public void onLoad() {
@@ -267,7 +268,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
-                    this.informServerStartup(0);
+                    this.serverStartupManager.informServerStartup(0);
                 }))
         ).exceptionally(throwable -> {
             ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);
@@ -281,25 +282,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.scheduleTasks();
 
         FakeItemStackHandler.initialize();
-    }
-
-    public void informServerStartup(final int tries) {
-        final ProtocolServerData remoteServerData = ProtocolServerData.build();
-        this.proxyEventBus.postToUpstreamAndWaitForResponse(new UpstreamServerStartupEvent(remoteServerData))
-                .thenAccept(result -> DEBUG_LOGGER.info(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Successfully established communication to upstream."))
-                .exceptionally(ex -> {
-                    if (tries >= 5) {
-                        ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Giving up after 5 tries to connect to upstream.");
-                        return null;
-                    }
-
-                    ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Unable to inform upstream about server startup. Retrying in 3 seconds.");
-
-                    final int nextTry = tries + 1;
-                    this.taskScheduler.schedule(Tasks.later(this, 60L, ctx -> this.informServerStartup(nextTry)));
-
-                    return null;
-                });
     }
 
     @Override
@@ -435,6 +417,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.fishHookInstanceManager = new FishHookInstanceManager();
         this.trackedItemsDB = new TrackedItemsDB(mongoDatastore);
         this.itemTracker = new ItemTracker(trackedItemsDB);
+        this.serverStartupManager = new ServerStartupManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

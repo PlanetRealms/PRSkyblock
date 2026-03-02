@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.trade;
 
 import gg.mylittleplanet.commons.data.DataMapManager;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.event.trade.UpstreamPlayerTradeCancelEvent;
 import gg.mylittleplanet.protocol.event.trade.UpstreamPlayerTradeSetAcceptEvent;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -26,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeCancelListener.handleTradeCancel;
 import static gg.mylittleplanet.skyblock.trade.remote.listener.RemotePlayerTradeSetAcceptListener.handleAcceptSet;
@@ -181,7 +183,11 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
                     INSTANCE.getRemoteEventBus().postToServer(event, trade.getRemoteServer());
                 })
                 .exceptionally(throwable -> {
-                    throwable.printStackTrace();
+                    DEBUG_LOGGER.error(
+                            DebugSourceImpl.PLAYER_TRADE,
+                            "Unable to cancel player trade",
+                            throwable
+                    );
                     return null;
                 });
     }
