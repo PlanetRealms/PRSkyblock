@@ -1,5 +1,6 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerDirectConnectServerEvent;
 import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
@@ -8,6 +9,7 @@ import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.remote.event.tp.RemotePlayerTeleportHandleEvent;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportLocationData;
 import gg.mylittleplanet.skyblock.player.tp.data.impl.RemoteTeleportPlayerData;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,10 +32,18 @@ public class RemotePlayerManager {
      */
     public @NotNull CompletableFuture<@Nullable String> switchToRemoteServer(@NotNull UUID playerId, @NotNull ProtocolServerType serverType) {
         return INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamPlayerRedirectRequestEvent(
-                playerId,
-                serverType,
-                true
-        )); // we don't care about the response here since it's set to true
+                        playerId,
+                        serverType,
+                        true
+                ))
+                .exceptionally(throwable -> {
+                    ErrorLog.unexpectedError(
+                            DebugSourceImpl.PLAYER_CONNECTION,
+                            "Unable to request a remote server type",
+                            throwable
+                    );
+                    return null;
+                }); // we don't care about the response here since it's set to true
     }
 
     /**

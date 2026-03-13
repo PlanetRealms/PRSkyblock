@@ -84,6 +84,15 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
 
                                                 this.sendMsg(sender, targetName);
                                                 this.remotePlayerManager.teleportToRemoteLocation(sender.getUniqueId(), server, lastLoc);
+                                            })
+                                            .exceptionally(throwable -> {
+                                                ErrorLog.unexpectedError(
+                                                        DebugSourceImpl.OFFLINE_PLAYER_TP,
+                                                        sender,
+                                                        "Unable to teleport player to an offline player",
+                                                        throwable
+                                                );
+                                                return null;
                                             });
                                 }
 
