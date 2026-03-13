@@ -8,13 +8,18 @@
   ],
   "ownEntrySlot": 30,
   "maxLeaderboardEntries": 10,
+  "entryColors": {
+    "1": "<#F54927>",
+    "2": "<#32D627>",
+    "3": "<#4027B2>"
+  },
   "buttonMappings": {},
   "items": {
     "entry": {
       "slot": -1,
       "itemBuilder": {
         "material": "PLAYER_HEAD",
-        "display": "<yellow>#<place>. <player>",
+        "display": "<yellow><color>#<place>. <player>",
         "lore": [
           "<gray>Balance: <points>"
         ]

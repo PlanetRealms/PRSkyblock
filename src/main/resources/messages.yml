@@ -396,6 +396,7 @@ social-spy-enabled: "<green>Social spy enabled for <player>."
 social-spy-disabled: "<red>Social spy disabled for <player>."
 player-spy-list: "<green>Currently spying: <yellow><players>"
 empty-spying-list: "<red>Currently not spying on anyone!"
+do-not-spam: "<red>Please do not spam the same message."
 
 item-removed-by-scanner: "<red>[ItemTracker] An item was removed from your inventory. Reason: <reason>"
 item-locked-out: "<red>This item is not available until level <level>!"

@@ -11,6 +11,7 @@ import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
+import gg.mylittleplanet.skyblock.planet.remote.event.ForwardPlanetPurgeEvent;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
@@ -99,8 +100,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                     // shutdown the planet. Either locally if loaded here or remotely if loaded on another server
                                     if (remoteServer != null) {
                                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-                                        // FIXME this is never actually handled :)
-                                        //remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(targetId), remoteServer);
+                                        remoteEventBus.postToServer(new ForwardPlanetPurgeEvent(targetId), remoteServer);
                                     } else {
                                         planetManager.purgePlanet(targetId);
                                     }

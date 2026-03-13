@@ -4,6 +4,7 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.item.fake.FakeItemData;
 import gg.mylittleplanet.skyblock.item.fake.FakeItemModification;
 import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
+import gg.mylittleplanet.skyblock.item.worth.SellGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -14,6 +15,20 @@ public class FakeItemWorthModification extends FakeItemModification<FakeItemWort
 
     public FakeItemWorthModification(int orderIndex) {
         super("worth", FakeItemWorthConfig.class, orderIndex);
+    }
+
+    @Override
+    public boolean shouldApply(@NotNull MLPPlayer holder, @NotNull FakeItemData data) {
+        if (!this.getConfig().isEnabled()) return false;
+        final boolean required = this.getConfig().hasRequiredNbt(data.getItemMeta());
+
+        final var player = holder.getOnlinePlayer();
+        if (player == null) return false;  // should not happen, but make sure
+
+        final boolean isBlacklisted = !(player.getOpenInventory().getTopInventory().getHolder() instanceof SellGUI)
+                && this.getConfig().isBlacklisted(data.getMaterial(), data.getItemMeta());
+
+        return required && !isBlacklisted;
     }
 
     @Override

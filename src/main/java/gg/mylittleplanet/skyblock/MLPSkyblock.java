@@ -74,6 +74,7 @@ import gg.mylittleplanet.skyblock.planet.spawners.type.PlanetSpawnerTypeManager;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
+import gg.mylittleplanet.skyblock.player.chat.PlayerChatManager;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstanceManager;
 import gg.mylittleplanet.skyblock.player.playtime.PlayerPlaytimeTask;
 import gg.mylittleplanet.skyblock.server.ServerStartupManager;
@@ -91,7 +92,6 @@ import gg.mylittleplanet.skyblock.player.tp.PlayerTeleportManager;
 import gg.mylittleplanet.skyblock.requirement.template.RequirementTemplateManager;
 import gg.mylittleplanet.skyblock.season.GlobalSeasonManager;
 import gg.mylittleplanet.skyblock.season.info.SeasonInfoManager;
-import gg.mylittleplanet.skyblock.server.ServerTypeManager;
 import gg.mylittleplanet.skyblock.server.remote.RemoteServerManager;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStartEvent;
 import gg.mylittleplanet.skyblock.server.remote.event.RemoteServerStopEvent;
@@ -213,13 +213,13 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private PlanetAdvertisementManager planetAdvertisementManager;
     private PlanetAdvertisementBidManager planetAdvertisementBidManager;
     private CustomLeaderboardTypeManager customLeaderboardTypeManager;
-    private ServerTypeManager serverTypeManager;
     private PlanetLevelConfigManager planetLevelConfigManager;
     private ForwardPlanetManager forwardPlanetManager;
     private FishHookInstanceManager fishHookInstanceManager;
     private TrackedItemsDB trackedItemsDB;
     private ItemTracker itemTracker;
     private ServerStartupManager serverStartupManager;
+    private PlayerChatManager playerChatManager;
 
     @Override
     public void onLoad() {
@@ -365,7 +365,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         // so that's why it's here and not in loadData()
         this.sounds.loadAction(true);
         this.pluginMessagingChannel = new PluginMessagingChannel(this);
-        this.serverTypeManager = new ServerTypeManager();
         this.remoteServerManager = new RemoteServerManager();
         this.playerActionCooldownManager = new PlayerActionCooldownManager(
                 this,
@@ -424,6 +423,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.trackedItemsDB = new TrackedItemsDB(mongoDatastore);
         this.itemTracker = new ItemTracker(trackedItemsDB);
         this.serverStartupManager = new ServerStartupManager();
+        this.playerChatManager = new PlayerChatManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -498,7 +498,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     }
 
     private void registerQueue(String queueName, String exchange, String... routingKeys) throws IOException {
-        this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange, routingKeys);
+        this.rabbitManager.declareAndBindEphemeralQueue(queueName, exchange, 10000L, routingKeys);
     }
 
     public void registerCommand(@NotNull ExecutableCommand<?, ?> command) {

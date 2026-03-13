@@ -8,6 +8,7 @@ import gg.mylittleplanet.protocol.server.ProtocolServerData;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.data.PlanetDataListener;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.event.PlanetCreateEvent;
 import gg.mylittleplanet.skyblock.planet.event.PlanetLoadEvent;
@@ -390,6 +391,9 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                 "Shutting down all planet instances due to server shutdown."
         );
         for (PlanetInstance instance : this.getValues()) {
+            instance.getWorldInstance().getBukkitWorld().getPlayers().forEach(player ->
+                    PlanetDataListener.handlePlanetLeave(player, instance.getPlanetData(), LocationDataParser.fromBukkitLocation(player.getLocation()))
+            );
             instance.shutdown();
 
             final PlanetData planetData = instance.getPlanetData();

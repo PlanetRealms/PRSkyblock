@@ -35,14 +35,14 @@ public class PlanetOreGeneratorBreakListener implements Listener {
         final Player player = mlpPlayer.getOnlinePlayer();
         if (player == null) return;
 
+        // If the player is sneaking, then we drop the generator block instance itself.
+        // If not, we handle the drops from the ore generator instance.
         final PlanetOreGeneratorInstance planetOreGenerator = optional.get();
         if (player.isSneaking()) {
             planetOreGenerator.remove();
 
             event.setDropItems(false);
 
-            // FIXME I DON'T UNDERSTAND THE DIFFERENCE BETWEEN WHAT IS DROPPED ON SHIFT AND NOT ON SHIFT...
-            //    THIS SHOULD'VE BEEN DOCUMENTED...
             block.getWorld().dropItemNaturally(
                     block.getLocation(),
                     planetOreGenerator.getPlanetOreGeneratorType().toItemStack()

@@ -11,6 +11,11 @@
   "ownEntrySlot": 39,
   "maxLeaderboardEntries": 10,
   "memberEntry": "<aqua>* <white><name>",
+  "entryColors": {
+    "1": "<#F54927>",
+    "2": "<#32D627>",
+    "3": "<#4027B2>"
+  },
   "buttonMappings": {
     "1": {
       "material": "GRAY_STAINED_GLASS_PANE",
@@ -22,7 +27,7 @@
       "slot": -1,
       "itemBuilder": {
         "material": "PLAYER_HEAD",
-        "display": "<aqua><bold>#<place>. <owner>",
+        "display": "<aqua><color><bold>#<place>. <owner>",
         "lore": [
           "<white><points> <aqua>points",
           "",
