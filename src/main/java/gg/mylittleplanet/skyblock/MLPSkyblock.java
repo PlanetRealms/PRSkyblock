@@ -75,6 +75,8 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstanceManager;
+import gg.mylittleplanet.skyblock.player.pet.shard.PetShardConfigManager;
+import gg.mylittleplanet.skyblock.player.pet.socket.PetSocketConfigManager;
 import gg.mylittleplanet.skyblock.player.playtime.PlayerPlaytimeTask;
 import gg.mylittleplanet.skyblock.server.ServerStartupManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
@@ -192,6 +194,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private PlayerAFKManager playerAFKManager;
     private GlobalSeasonManager globalSeasonManager;
     private PlanetOreGeneratorTypeManager planetOreGeneratorTypeManager;
+    private PetShardConfigManager petShardConfigManager;
+    private PetSocketConfigManager petSocketConfigManager;
     private PetImplConfigManager petImplConfigManager;
     private PetSkinTierManager petSkinTierManager;
     private PetSkinManager petSkinManager;
@@ -400,6 +404,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.seasonInfoManager = new SeasonInfoManager(this, dataSavingManager, gson);
         this.globalSeasonManager = new GlobalSeasonManager(mongoDatastore);
         this.planetOreGeneratorTypeManager = new PlanetOreGeneratorTypeManager(this, dataSavingManager, gson);
+        this.petShardConfigManager = new PetShardConfigManager(this, dataSavingManager, gson);
+        this.petSocketConfigManager = new PetSocketConfigManager(this, dataSavingManager, gson);
         this.petImplConfigManager = new PetImplConfigManager(this, dataSavingManager, gson);
         this.petSkinTierManager = new PetSkinTierManager(this, dataSavingManager, gson);
         this.petSkinManager = new PetSkinManager(this, dataSavingManager, gson);
@@ -543,6 +549,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
             this.customLeaderboardTypeManager.loadAction(true);
             this.leaderboardManager.loadAction();
             this.leaderboardHologramManager.loadAction(false);
+            this.petShardConfigManager.loadFilesAction();
+            this.petSocketConfigManager.loadFilesAction();
             this.petImplConfigManager.loadFilesAction();
             this.petSkinTierManager.loadAction(true);
             this.momentumBagManager.loadAction(true);

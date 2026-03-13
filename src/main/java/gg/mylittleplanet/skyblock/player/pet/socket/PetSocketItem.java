@@ -10,6 +10,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -20,7 +23,7 @@ public class PetSocketItem {
         final var config = petSocket.config();
         final var item = config.itemBuilder()
                 .builder()
-                .pdcKey(PDC.ID,  config.id())
+                .pdcKey(PDC.ID, config.id())
                 .pdcKey(PDC.APPLIED_SHARDS, petSocket.appliedShardIds())
                 .hideFlags()
                 .build();
@@ -28,6 +31,21 @@ public class PetSocketItem {
         //INSTANCE.getItemTracker().stampItem(item, pet.getTrackedItemData());
         UnstackableItem.makeUnstackable(item);
         return item;
+    }
+
+    public static @Nullable PetSocket fromItem(@NotNull ItemStack item) {
+        final var itemMeta = item.getItemMeta();
+        if (itemMeta == null) return null;
+        final String id = PDC.ID.getString(itemMeta);
+        if (id == null) return null;
+
+        final PetSocketConfig config = INSTANCE.getPetSocketConfigManager().get(id);
+        if (config == null) return null;
+
+        final List<String> appliedShardIds = ((List<String>) PDC.APPLIED_SHARDS.get(itemMeta));
+        if (appliedShardIds == null) return null;
+
+        return new PetSocket(config, appliedShardIds);
     }
 
     @Getter

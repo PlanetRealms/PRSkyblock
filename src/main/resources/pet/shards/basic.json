@@ -1,3 +1,11 @@
 {
-
+  "id": "basic",
+  "successChance": 50,
+  "itemBuilder": {
+    "material": "PRISMARINE_SHARD",
+    "displayName": "<yellow>Basic Pet Skin Shard",
+    "lore": [
+      "<gray>Insert onto a any basic pet socket to unlock a random basic pet skin."
+    ]
+  }
 }
