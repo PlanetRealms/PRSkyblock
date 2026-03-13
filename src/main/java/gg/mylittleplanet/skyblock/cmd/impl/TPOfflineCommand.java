@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.cmd.impl;
 
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.protocol.event.player.connection.UpstreamPlayerRedirectRequestEvent;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -68,7 +69,9 @@ public class TPOfflineCommand extends PaperUsageCommandTree {
                                 final LocationData lastLoc = playerData.getLastSeenLocations().get(serverType);
                                 // If it's a planet destination, then the method below will handle the planet loading and forwarding.
                                 if (serverType != ProtocolServerType.PLANETS && serverType != INSTANCE.getServerType()) {
-                                    INSTANCE.getServerTypeManager().requestServer(sender.getUniqueId(), serverType)
+                                    INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(
+                                                    new UpstreamPlayerRedirectRequestEvent(sender.getUniqueId(), serverType, false)
+                                            )
                                             .thenAccept(server -> {
                                                 if (server == null) {
                                                     ErrorLog.unexpectedError(

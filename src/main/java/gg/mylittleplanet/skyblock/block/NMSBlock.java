@@ -23,7 +23,6 @@ import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.craftbukkit.block.data.CraftBlockData;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
-import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.util.CraftMagicNumbers;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -151,13 +150,5 @@ public class NMSBlock {
                 return false;
             }
         }
-    }
-
-    // FIXME maybe can now use Bukkit isPreferredTool instead of this method??? IDK if it works the same way as the NMS method
-    public static boolean isCorrectTool(@NotNull Block block, @NotNull org.bukkit.inventory.ItemStack tool) {
-        final ItemStack itemStack = CraftItemStack.asNMSCopy(tool);
-        final net.minecraft.world.level.block.Block nmsBlock = CraftMagicNumbers.getBlock(block.getType());
-        final BlockState blockState = nmsBlock.defaultBlockState();
-        return itemStack.isCorrectToolForDrops(blockState);
     }
 }

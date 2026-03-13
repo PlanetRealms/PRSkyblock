@@ -47,9 +47,7 @@ public class PlayerPortalListener implements Listener {
         if (portalEnterCache.getIfPresent(player.getUniqueId()) != null) return;
         final World world = player.getWorld();
 
-        // FIXME what if we are in the nether? This will match? What should happen with portals in nether?
         if (!WorldManagerConfig.SPAWN_LOCATION.get().getWorld().equals(world)) return;
-
         event.setCancelled(true);
         portalEnterCache.put(player.getUniqueId(), true);
 
@@ -57,7 +55,9 @@ public class PlayerPortalListener implements Listener {
         final UUID playerPlanetId = this.playerManager.getPlanetIdForPlayer(playerId);
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
 
-        taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
+        final ProtocolServerType serverType = INSTANCE.getServerType();
+        if (serverType == ProtocolServerType.LOBBY) {
+            taskScheduler.schedule(Tasks.async(INSTANCE, ctx ->
                     planetManager.runActionLocalOrRemoteSync(
                             "spawn_portal",
                             player,
@@ -73,6 +73,13 @@ public class PlayerPortalListener implements Listener {
                                 this.taskScheduler.schedule(Tasks.later(INSTANCE, 10L, ctx2 -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
                             }
                     )));
+            return;
+        }
+
+        if (serverType == ProtocolServerType.NETHER) {
+            this.teleportManager.teleportToServerSpawn(player, ProtocolServerType.LOBBY);
+            return;
+        }
     }
 
     @EventHandler(ignoreCancelled = true)

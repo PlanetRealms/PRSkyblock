@@ -7,7 +7,6 @@ import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
-import gg.mylittleplanet.skyblock.player.chat.PlayerChatManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.OnlinePlayerNameArgument;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import org.bukkit.entity.Player;
@@ -46,6 +45,6 @@ public class MessageCommand extends PaperUsageCommandTree {
             return;
         }
 
-        PlayerChatManager.sendPrivateMessage(player, uuid, args.getUnchecked(1));
+        INSTANCE.getPlayerChatManager().sendPrivateMessage(player, uuid, args.getUnchecked(1));
     }
 }

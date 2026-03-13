@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.ability.impl.grid_mine;
 
 import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutor;
 import gg.mylittleplanet.skyblock.block.BlockHardnessConfig;
-import gg.mylittleplanet.skyblock.block.NMSBlock;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -120,7 +119,7 @@ public class GridMineAbilityExecutor extends AbilityExecutor<GridMineAbility, Gr
                         continue;
 
                     System.out.println("MODE = " + mode);
-                    if (!NMSBlock.isCorrectTool(block, tool) &&
+                    if (!block.isPreferredTool(tool) &&
                             !(mode == GridMineAbility.Mode.FARMING && tool.getType().name().endsWith("_HOE"))
                     ) {
                         System.out.println("IS NOT CORRECT TOOL: " + blockType);

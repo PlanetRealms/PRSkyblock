@@ -16,8 +16,9 @@ public class PlanetLeaderboardGUIConfig extends LeaderboardGUIConfig {
                                       @NotNull Map<@NotNull String, @NotNull GUIButton> items,
                                       int ownEntrySlot,
                                       int maxLeaderboardEntries,
+                                      @NotNull Map<@NotNull Integer, @NotNull String> entryColors,
                                       @NotNull String memberEntry) {
-        super(title, pattern, buttonMappings, items, ownEntrySlot, maxLeaderboardEntries);
+        super(title, pattern, buttonMappings, items, ownEntrySlot, maxLeaderboardEntries, entryColors);
         this.memberEntry = memberEntry;
     }
 }

@@ -1,5 +1,7 @@
 package gg.mylittleplanet.skyblock.player.chat;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -14,7 +16,6 @@ import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMe
 import gg.mylittleplanet.skyblock.player.remote.event.chat.RemotePlayerPrivateMessageSendEvent;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.utils.PermissionUtils;
-import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -28,14 +29,17 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
-@UtilityClass
 public class PlayerChatManager {
-    private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
-    private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private final PlayerActionCooldownManager cooldownManager = INSTANCE.getPlayerActionCooldownManager();
+    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final Cache<UUID, String> messageCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(ChatConfig.CHAT_SPAM_COOLDOWN.get(), TimeUnit.MILLISECONDS)
+            .build();
 
     /**
      * Send a message from a player to all servers.
@@ -45,13 +49,19 @@ public class PlayerChatManager {
      * @param allowedViewers Viewers who are allowed to see this message. If empty, all players can see this message.
      * @param message        Message to send
      */
-    public static void sendMessage(@NotNull Player player,
+    public void sendMessage(@NotNull Player player,
                                    @NotNull Set<@NotNull UUID> allowedViewers,
                                    @NotNull String message) {
         if (ChatConfig.REGEX_PATTERNS.get().stream()
                 .anyMatch(pattern -> pattern.matcher(message).find())
         ) {
             player.sendMessage(ColorUtils.color(MLPMessages.MESSAGE_FILTERED.get()));
+            return;
+        }
+
+        final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
+        if (message.equalsIgnoreCase(previousMessage)) {
+            player.sendMessage(ColorUtils.color(MLPMessages.DO_NOT_SPAM.get()));
             return;
         }
 
@@ -62,7 +72,7 @@ public class PlayerChatManager {
         }
 
         if (!player.hasPermission("mlp.admin.chat.bypass")
-                && COOLDOWN_MANAGER.handleActionCooldown(player, "chat-message")
+                && this.cooldownManager.handleActionCooldown(player, "chat-message")
         ) return;
 
         final MLPPlayer sendingPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
@@ -96,7 +106,8 @@ public class PlayerChatManager {
         );
 
         final int cooldownMillis = PermissionUtils.getAmount(player, "mlp.chat.cooldown", 0);
-        COOLDOWN_MANAGER.addActionCooldown(player, "chat-message", cooldownMillis);
+        this.cooldownManager.addActionCooldown(player, "chat-message", cooldownMillis);
+        this.messageCache.put(player.getUniqueId(), message);
 
         final RemotePlayerChatMessageSendEvent event = new RemotePlayerChatMessageSendEvent(
                 player.getUniqueId(),
@@ -149,16 +160,16 @@ public class PlayerChatManager {
      * @param targetId Player UUID of the target - must be online, either locally or remotely.
      * @param message  Message to send.
      */
-    public static void sendPrivateMessage(@NotNull Player player,
+    public void sendPrivateMessage(@NotNull Player player,
                                           @NotNull UUID targetId,
                                           @NotNull String message) {
-        if (!PLAYER_MANAGER.isOnline(targetId)) {
+        if (!this.playerManager.isOnline(targetId)) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
             return;
         }
 
-        String targetServer = PLAYER_MANAGER.getServerByPlayerId(targetId);
-        final RemotePlayerData remotePlayer = PLAYER_MANAGER.getRemotePlayerData(targetId);
+        String targetServer = this.playerManager.getServerByPlayerId(targetId);
+        final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(targetId);
         if (remotePlayer.getBlockedPlayers().contains(player.getUniqueId())) {
             player.sendMessage(ColorUtils.color(MLPMessages.PLAYER_HAS_BLOCKED_YOU.get()));
             return;
@@ -178,7 +189,7 @@ public class PlayerChatManager {
         }
 
         final Component messageComponent = getItemHover(itemStack, message);
-        final String targetName = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
+        final String targetName = this.playerManager.getPlayerNameByIdSafe(targetId);
 
         String targetFormatString = ChatConfig.MSG_TARGET_FORMAT.get();
         targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
@@ -213,15 +224,15 @@ public class PlayerChatManager {
      * @param event Event to use
      * @implNote Internal usage only!
      */
-    public static void receiveMessage(@NotNull RemotePlayerPrivateMessageSendEvent event) {
+    public void receiveMessage(@NotNull RemotePlayerPrivateMessageSendEvent event) {
         final String message = event.getRawMessage();
 
         final Component deserializedMessage = MiniMessage.miniMessage().deserialize(message);
         final UUID sourceId = event.getSourceId();
-        final String sourcePlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(sourceId);
+        final String sourcePlayer = this.playerManager.getPlayerNameByIdSafe(sourceId);
         final String sourceServer = event.getOriginServerId();
         final UUID targetId = event.getTargetId();
-        final String targetPlayer = PLAYER_MANAGER.getPlayerNameByIdSafe(targetId);
+        final String targetPlayer = this.playerManager.getPlayerNameByIdSafe(targetId);
         final String targetServer = event.getTargetServer();
 
         final Component spyFormat = ColorUtils.color(
@@ -233,7 +244,7 @@ public class PlayerChatManager {
                 Placeholder.parsed("target_server", targetServer)
         );
 
-        PLAYER_MANAGER.getValues().stream()
+        this.playerManager.getValues().stream()
                 .filter(mlpPlayer -> {
                     final UUID uuid = mlpPlayer.getPlayerId();
                     return !uuid.equals(sourceId) && !uuid.equals(targetId);
@@ -258,13 +269,13 @@ public class PlayerChatManager {
         final Player player = Bukkit.getPlayer(targetId);
         if (player == null) return;
 
-        final MLPPlayer mlpPlayer = PLAYER_MANAGER.getFromCache(player.getUniqueId());
+        final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         if (mlpPlayer.getBlockedPlayers().contains(sourceId)) return;
 
         player.sendMessage(ColorUtils.color(event.getFormattedMessage()));
         mlpPlayer.setLastMessageSender(sourceId);
 
-        String targetFormatString = ChatConfig.MSG_TARGET_FORMAT.get();
+        String targetFormatString = ChatConfig.MSG_SOURCE_FORMAT.get();
         targetFormatString = PlaceholderAPI.setPlaceholders(player, targetFormatString);
 
         final Component returnFormat = ColorUtils.color(

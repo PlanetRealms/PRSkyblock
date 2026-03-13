@@ -76,6 +76,7 @@ public class CustomLeaderboardGUI extends ConfigChestGUI {
         final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
                 .setTagResolvers(
+                        Placeholder.parsed("color", this.leaderboardConfig.getEntryColors().getOrDefault(place, "")),
                         Placeholder.parsed("player", this.playerManager.getPlayerNameByIdSafe(uuid)),
                         Placeholder.parsed("points", (int)entry.getValue() + ""),
                         Placeholder.parsed("place", place + "")
