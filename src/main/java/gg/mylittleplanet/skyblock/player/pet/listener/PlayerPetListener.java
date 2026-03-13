@@ -76,9 +76,7 @@ public class PlayerPetListener implements Listener {
         final PlayerPet playerPet = PlayerPetFactory.fromItem(item);
         if (playerPet == null) return;
 
-        taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                new PlayerPetManageGUI(mlpPlayer, playerPet, player.getInventory().getHeldItemSlot()).show(player)
-        ));
+        new PlayerPetManageGUI(mlpPlayer, playerPet, player.getInventory().getHeldItemSlot()).show(player);
         sounds.get("pet-manage-gui-open").play(player);
     }
 }
