@@ -425,9 +425,14 @@ public class PlanetInstance {
         final Location tpLoc = teleportLoc != null
                 ? teleportLoc
                 : LocationDataParser.toBukkitLocation(planetData.getPlanetHomeLocation());
-        player.teleportAsync(tpLoc);
-        SOUNDS.get("planet-home").play(player);
-        planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
+        player.teleportAsync(tpLoc).thenAccept(result -> {
+            if (!result) return;
+
+            SOUNDS.get("planet-home").play(player);
+            planetData.setLastMemberActivityTimestamp(System.currentTimeMillis());
+
+            this.setImmuneTemporarily(player);
+        });
     }
 
     /**
@@ -438,7 +443,22 @@ public class PlanetInstance {
     public void warpPlayer(@NotNull Player player) {
         final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
         final Location homeLoc = LocationDataParser.toBukkitLocation(planetHome);
-        player.teleportAsync(homeLoc);
+        player.teleportAsync(homeLoc).thenAccept(result -> {
+            if (!result) return;
+
+            // FIXME no sound?
+
+            this.setImmuneTemporarily(player);
+        });
+    }
+
+    private void setImmuneTemporarily(@NotNull Player player) {
+        player.setInvulnerable(true);
+
+        // there's also a precaution in PlayerPrecautionsListener that removes any invulnerability on player join
+        INSTANCE.getTaskScheduler().schedule(Tasks.later(INSTANCE, 60, ctx ->
+                player.setInvulnerable(false)
+        ));
     }
 
     public void addOnlineMember(@NotNull UUID memberId) {

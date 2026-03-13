@@ -9,6 +9,8 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUI;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
@@ -33,6 +35,7 @@ public class PlanetBinCmdExecutor extends PlanetCommandExecutor {
 
         if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-bin-gui-open", 1500))
             return;
+        
 
         TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
@@ -46,6 +49,12 @@ public class PlanetBinCmdExecutor extends PlanetCommandExecutor {
             }
 
             final PlanetData planetData = planet.getPlanetData();
+
+            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                    sender,
+                    planetData,
+                    PlanetMemberSettingImpl.PLANET_BIN
+            )) return;
 
             // pre-load it here so that the calculations are done async
             // this is because the gui initialization uses synchronized

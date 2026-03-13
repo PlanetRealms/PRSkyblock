@@ -66,6 +66,32 @@ public class PlanetSetHomeCmdExecutor extends PlanetCommandExecutor {
                 PlanetMemberSettingImpl.PLANET_WARP_LOCATION_SET
         )) return;
 
+
+        final Location loc = sender.getLocation().clone();
+        final Location underFeetLoc = loc.clone().subtract(0, 1, 0);
+        
+        // Snap to block grid
+        loc.setY(Math.floor(loc.getY()));
+        underFeetLoc.setY(Math.floor(underFeetLoc.getY()));
+        
+        // Ground must be solid (not empty or liquid)
+        if (underFeetLoc.getBlock().isEmpty() || underFeetLoc.getBlock().isLiquid()) {
+            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_HOME_SET_INVALID_LOC.get()));
+            SOUNDS.get("planet-home-set-invalid-loc").play(sender);
+            return;
+        }
+        
+        // Body/head: no liquids (empty/air is OK)
+        for (int yOffset = 0; yOffset <= 2; yOffset++) {
+            Location checkLoc = loc.clone().add(0, yOffset, 0);
+            if (checkLoc.getBlock().isLiquid()) {
+                sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_HOME_SET_INVALID_LOC.get()));
+                SOUNDS.get("planet-home-set-invalid-loc").play(sender);
+                return;
+            }
+        }
+
+
         final Location planetHomeLoc = sender.getLocation().clone();
         planetHomeLoc.setX(NumberUtils.roundBy(planetHomeLoc.getX(), 1));
         planetHomeLoc.setY(NumberUtils.roundBy(planetHomeLoc.getY(), 1));
