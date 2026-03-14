@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.item.worth;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -48,7 +49,7 @@ public class SellGUI extends ConfigChestGUI {
         super("sell");
         this.mlpPlayer = mlpPlayer;
 
-        this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
+        this.outlinePane = new OutlinePane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
         this.addResolver(Placeholder.parsed("base_worth", "0"));
@@ -135,7 +136,7 @@ public class SellGUI extends ConfigChestGUI {
             ));
         });
 
-        this.addPane(this.outlinePane);
+        this.addPane(Slot.fromIndex(0), this.outlinePane);
     }
 
     private void setAllItems() {
@@ -160,7 +161,8 @@ public class SellGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSellItem(ItemStack itemStack) {
-        return new GuiItem(new ItemBuilder(itemStack).build(),
+        return new GuiItem(new ItemBuilder(itemStack)
+                .build(),
                 event -> {
                     event.setCancelled(true);
 

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.momentum.bag.gui;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.momentum.bag.MomentumBag;
 import gg.mylittleplanet.skyblock.player.momentum.bag.reward.MomentumBagReward;
@@ -24,12 +25,13 @@ public class MomentumBagPreviewGUI extends ConfigChestGUI {
     private final StaticPane staticPane;
 
     private final @NotNull MomentumBag momentumBag;
+
     public MomentumBagPreviewGUI(@NotNull MomentumBag momentumBag) {
         super("momentum_bag_preview");
 
         this.momentumBag = momentumBag;
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
-        this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
+        this.itemsPane = new PaginatedMaskPane(9, this.getRows());
 
         this.addResolver(Placeholder.parsed("id", momentumBag.id()));
 
@@ -41,16 +43,18 @@ public class MomentumBagPreviewGUI extends ConfigChestGUI {
         final List<GuiItem> items = new ArrayList<>();
         for (MomentumBagTier tier : this.momentumBag.tiers())
             for (Map.Entry<MomentumBagReward, Double> reward : tier.rewards().entrySet())
-                items.add(new GuiItem(reward.getKey().previewItem()
-                        .setTagResolvers(
-                                Placeholder.parsed("chance", this.numberFormat.format(reward.getValue()))
-                        )
-                        .build()));
+                items.add(new GuiItem(
+                        reward.getKey().previewItem()
+                                .setTagResolvers(
+                                        Placeholder.parsed("chance", this.numberFormat.format(reward.getValue()))
+                                )
+                                .build()
+                ));
 
         this.itemsPane.populateWithGuiItems(items, this.mask);
         this.drawPageButtons(this.itemsPane, this.staticPane);
 
-        this.addPane(this.itemsPane);
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.itemsPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 }

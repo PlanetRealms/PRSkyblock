@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.bank.gui;
 
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.NumberUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -23,7 +24,7 @@ import java.text.NumberFormat;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlanetBankGUI extends ConfigChestGUI {
-    private final StaticPane pane = new StaticPane(0, 0, 9, 3);
+    private final StaticPane pane = new StaticPane(9, 3);
 
     private final long planetBalance;
     private final long planetBankLimit;
@@ -59,7 +60,7 @@ public class PlanetBankGUI extends ConfigChestGUI {
                 new TagResolver[0],
                 event -> event.setCancelled(true)
         );
-        this.addPane(pane);
+        this.addPane(Slot.fromIndex(0), pane);
     }
 
     private void depositAction(InventoryClickEvent event) {

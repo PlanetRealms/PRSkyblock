@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.leaderboard.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
@@ -53,8 +53,8 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         this.leaderboard = leaderboardManager.getLeaderboard(this.leaderboardType.name());
 
         this.leaderboardConfig = (PlanetLeaderboardGUIConfig) super.config;
-        this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.outlinePane = new OutlinePane(9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
         this.addResolver(Placeholder.parsed("leaderboard",
@@ -87,7 +87,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
 
             this.staticPane.addItem(this.getEntry(entry, place), slot);
         }else
-            this.staticPane.addItem(new GuiItem(this.items.get("no_planet").itemBuilder().build()), slot);
+            this.staticPane.addItem(new GuiButton(this.items.get("no_planet").itemBuilder().build()), slot);
 
         this.setButton(
                 this.staticPane,
@@ -99,11 +99,11 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
                         ))
         );
 
-        this.addPane(this.outlinePane);
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.outlinePane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 
-    private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+    private @NotNull GuiButton getEntry(@NotNull LeaderboardEntry entry, int place) {
         if (!(entry instanceof PlanetLeaderboardEntry planetEntry))
             throw new UnsupportedOperationException("Non-planet entry in planet leaderboard");
 
@@ -137,7 +137,7 @@ public class PlanetLeaderboardGUI extends ConfigChestGUI {
         else
             itemStack = itemBuilder.buildToSkull(url);
 
-        return new GuiItem(itemStack);
+        return new GuiButton(itemStack);
     }
 
     private int getNextIndex() {

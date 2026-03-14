@@ -1,7 +1,6 @@
 package gg.mylittleplanet.skyblock.gui;
 
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
-import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.PaginatedPane;
 import gg.mylittleplanet.IF.pane.Pane;
@@ -12,6 +11,7 @@ import gg.mylittleplanet.IF.pane.util.Pattern;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -34,7 +34,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         super(config.getPattern().length, ComponentHolder.of(ColorUtils.color(config.getTitle()))); // no placeholders parsed yet
         this.config = config;
         this.items = new HashMap<>(config.getItems());
-        this.patternPane = new PatternPane(0, 0, 9, this.getRows(), Pane.Priority.LOW, new Pattern(config.getPattern()));
+        this.patternPane = new PatternPane(9, this.getRows(), Pane.Priority.LOW, new Pattern(config.getPattern()));
         final String[] maskArray = new String[this.getRows()];
 
         for (int i = 0; i < this.getRows(); i++) {
@@ -47,9 +47,9 @@ public abstract class ConfigChestGUI extends ChestGui {
         }
 
         this.mask = new Mask(maskArray);
-        this.overridePane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.MONITOR);
+        this.overridePane = new StaticPane(9, this.getRows(), Pane.Priority.MONITOR);
 
-        this.addPane(this.patternPane);
+        this.addPane(Slot.fromIndex(0), this.patternPane);
     }
 
     public ConfigChestGUI(@NotNull String configName) {
@@ -129,12 +129,12 @@ public abstract class ConfigChestGUI extends ChestGui {
         this.config.getButtonMappings().forEach((key, value) ->
                 this.patternPane.bindItem(
                         key,
-                        new GuiItem(value.build())
+                        new GuiButton(value.build())
                 )
         );
 
 
-        this.addPane(this.overridePane);
+        this.addPane(Slot.fromIndex(0), this.overridePane);
 
         this.fill();
     }
@@ -158,7 +158,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         final GUIConfig.GUIButton button = this.items.get(buttonName);
 
         for (int slot : button.slots()) {
-            pane.addItem(new GuiItem(button.itemBuilder().clone()
+            pane.addItem(new GuiButton(button.itemBuilder().clone()
                             .addTagResolvers(tagResolvers)
                             .builder()
                             .hideFlags()
@@ -175,7 +175,7 @@ public abstract class ConfigChestGUI extends ChestGui {
                              @NotNull Slot index,
                              int time) {
         final GUIConfig.GUIButton button = this.items.get(buttonName);
-        this.overridePane.addItem(new GuiItem(button.itemBuilder().clone()
+        this.overridePane.addItem(new GuiButton(button.itemBuilder().clone()
                         .addTagResolvers(tagResolvers)
                         .builder()
                         .hideFlags()
@@ -198,7 +198,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         for (int slotIndex : previousPage.slots()) {
             Slot slot = Slot.fromIndex(slotIndex);
             if (paginatedPane.getPage() > 0)
-                staticPane.addItem(new GuiItem(previousPage.itemBuilder().build(), event -> {
+                staticPane.addItem(new GuiButton(previousPage.itemBuilder().build(), event -> {
                     paginatedPane.setPage(paginatedPane.getPage() - 1);
                     this.drawPageButtons(paginatedPane, staticPane);
                     this.update();
@@ -211,7 +211,7 @@ public abstract class ConfigChestGUI extends ChestGui {
         for (int slotIndex : nextPage.slots()) {
             Slot slot = Slot.fromIndex(slotIndex);
             if (paginatedPane.getPage() < (paginatedPane.getPages() - 1))
-                staticPane.addItem(new GuiItem(nextPage.itemBuilder().build(), event -> {
+                staticPane.addItem(new GuiButton(nextPage.itemBuilder().build(), event -> {
                     paginatedPane.setPage(paginatedPane.getPage() + 1);
                     this.drawPageButtons(paginatedPane, staticPane);
                     this.update();

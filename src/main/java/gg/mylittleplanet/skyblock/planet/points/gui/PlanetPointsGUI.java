@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.points.gui;
 
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -50,7 +51,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
     public PlanetPointsGUI(@NotNull UUID planetId) {
         super("planet_points");
         this.planetId = planetId;
-        this.pane = new StaticPane(0, 0, 9, this.getRows());
+        this.pane = new StaticPane(9, this.getRows());
 
         final RemotePlanetData data = this.getPlanetData();
         final PlanetPoints points = data.getPoints();
@@ -174,7 +175,7 @@ public class PlanetPointsGUI extends ConfigChestGUI {
                             .display();
                 });
 
-        this.addPane(this.pane);
+        this.addPane(Slot.fromIndex(0), this.pane);
     }
 
     public static void handlePurchasePoints(@NotNull PlanetData planetData, @NotNull UUID senderId, int finalAmount) {

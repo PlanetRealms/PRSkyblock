@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.kit.gui;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
@@ -28,8 +29,8 @@ public class KitContentsGUI extends ConfigChestGUI {
     public KitContentsGUI(@NotNull KitConfig kitConfig) {
         super(kitConfig.getGuiConfig());
 
-        this.itemPane = new StaticPane(0, 0, 9, this.getRows());
-        this.backPane = new StaticPane(0, 0, 9, this.getRows());
+        this.itemPane = new StaticPane(9, this.getRows());
+        this.backPane = new StaticPane(9, this.getRows());
 
         this.kitConfig = kitConfig;
 
@@ -48,13 +49,13 @@ public class KitContentsGUI extends ConfigChestGUI {
             this.itemPane.addItem(guiItem, Slot.fromIndex(i));
         }
 
-        this.addPane(this.itemPane);
-        this.addPane(this.backPane);
+        this.addPane(Slot.fromIndex(0), this.itemPane);
+        this.addPane(Slot.fromIndex(0), this.backPane);
     }
 
     private void setBackButton() {
         final GUIConfig.GUIButton backButton = this.items.get("back");
-        final GuiItem guiItem = new GuiItem(backButton.itemBuilder()
+        final GuiButton guiItem = new GuiButton(backButton.itemBuilder()
                 .builder()
                 .hideFlags()
                 .build(),

@@ -44,8 +44,8 @@ public class PlanetBinGUI extends ConfigChestGUI {
 
         this.planetData = planetData;
         this.binConfig = (PlanetBinGUIConfig) super.config;
-        this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows());
-        this.optionsPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
+        this.itemsPane = new PaginatedMaskPane(9, this.getRows());
+        this.optionsPane = new StaticPane(9, this.getRows(), Pane.Priority.LOW);
 
         filterBinnedItems(planetData);
         this.initialize();
@@ -110,8 +110,8 @@ public class PlanetBinGUI extends ConfigChestGUI {
         for (int slot : clearButton.slots())
             this.optionsPane.addItem(guiItem, Slot.fromIndex(slot));
 
-        this.addPane(itemsPane);
-        this.addPane(optionsPane);
+        this.addPane(Slot.fromIndex(0), itemsPane);
+        this.addPane(Slot.fromIndex(0), optionsPane);
     }
 
     private GuiItem getItemGuiButton(BinnedItem binnedItem) {

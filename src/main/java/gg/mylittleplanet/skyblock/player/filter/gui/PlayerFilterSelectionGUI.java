@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.player.filter.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
@@ -26,9 +27,9 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
     public PlayerFilterSelectionGUI(@NotNull MLPPlayer mlpPlayer) {
         super("player_filter_selection");
         this.mlpPlayer = mlpPlayer;
-        this.filterPane = new OutlinePane(0, 0, 9, this.getRows());
+        this.filterPane = new OutlinePane(9, this.getRows());
         this.filterPane.applyMask(this.mask);
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
 
         this.initialize();
     }
@@ -40,7 +41,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
             final int index = i;
             final PlayerFilter playerFilter = this.mlpPlayer.getItemFilters().get(index);
             if (playerFilter == null) {
-                this.filterPane.addItem(new GuiItem(this.items.get("not_created").itemBuilder()
+                this.filterPane.addItem(new GuiButton(this.items.get("not_created").itemBuilder()
                         .setTagResolvers(
                                 Placeholder.parsed("index", index + "")
                         )
@@ -55,7 +56,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
             }
 
             if (this.mlpPlayer.getCurrentItemFilter() == index) {
-                this.filterPane.addItem(new GuiItem(this.items.get("selected").itemBuilder()
+                this.filterPane.addItem(new GuiButton(this.items.get("selected").itemBuilder()
                         .setTagResolvers(
                                 Placeholder.parsed("index", index + "")
                         )
@@ -66,7 +67,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
                 continue;
             }
 
-            this.filterPane.addItem(new GuiItem(this.items.get("available").itemBuilder()
+            this.filterPane.addItem(new GuiButton(this.items.get("available").itemBuilder()
                     .setTagResolvers(
                             Placeholder.parsed("index", index + "")
                     )
@@ -93,7 +94,7 @@ public class PlayerFilterSelectionGUI extends ConfigChestGUI {
                 }
         );
 
-        this.addPane(this.filterPane);
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.filterPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 }

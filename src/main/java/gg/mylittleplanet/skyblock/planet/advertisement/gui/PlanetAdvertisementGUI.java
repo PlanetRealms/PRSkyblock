@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.advertisement.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -51,10 +52,10 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
 
         this.planetId = planetId;
 
-        this.planetPane = new OutlinePane(0, 0, 9, this.getRows());
+        this.planetPane = new OutlinePane(9, this.getRows());
         this.planetPane.applyMask(this.mask);
 
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
 
         this.updateResolvers();
         this.initialize();
@@ -95,7 +96,7 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
 
         for (PlanetAdvertisementEntry entry : this.advertisementManager.getSet()) {
             final String planetName = entry.getPlanetName();
-            this.planetPane.addItem(new GuiItem(
+            this.planetPane.addItem(new GuiButton(
                     button.itemBuilder().clone()
                             .setTagResolvers(
                                     Placeholder.parsed("name", planetName),
@@ -168,8 +169,8 @@ public class PlanetAdvertisementGUI extends ConfigChestGUI {
                 }
         );
 
-        this.addPane(this.planetPane);
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.planetPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 
     private void reload() {

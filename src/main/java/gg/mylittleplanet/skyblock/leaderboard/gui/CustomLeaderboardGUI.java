@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.leaderboard.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
@@ -36,8 +36,8 @@ public class CustomLeaderboardGUI extends ConfigChestGUI {
         super("custom_leaderboard");
         this.leaderboardConfig = (LeaderboardGUIConfig) super.config;
 
-        this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.outlinePane = new OutlinePane(9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
         this.leaderboardType = leaderboardType;
@@ -67,11 +67,11 @@ public class CustomLeaderboardGUI extends ConfigChestGUI {
 
         this.staticPane.addItem(this.getEntry(entry, place), slot);
 
-        this.addPane(this.staticPane);
-        this.addPane(this.outlinePane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.outlinePane);
     }
 
-    private @NotNull GuiItem getEntry(@NotNull LeaderboardEntry entry, int place) {
+    private @NotNull GuiButton getEntry(@NotNull LeaderboardEntry entry, int place) {
         final UUID uuid = entry.getUniqueId();
         final GUIConfig.GUIButton button = this.items.get("entry");
         final ItemBuilder itemBuilder = button.itemBuilder().clone()
@@ -90,6 +90,6 @@ public class CustomLeaderboardGUI extends ConfigChestGUI {
         else
             itemStack = itemBuilder.buildToSkull(url);
 
-        return new GuiItem(itemStack);
+        return new GuiButton(itemStack);
     }
 }

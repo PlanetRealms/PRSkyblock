@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.history;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
@@ -37,10 +37,10 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
         this.data = data;
         this.skillType = skillType;
 
-        this.pane = new OutlinePane(0, 0, 9, this.getRows());
+        this.pane = new OutlinePane(9, this.getRows());
         this.pane.applyMask(this.mask);
 
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
 
         this.addResolver(Placeholder.parsed("season", String.valueOf(season)));
         this.addResolver(Placeholder.parsed("skill", WordUtils.capitalizeFully(this.skillType.name())));
@@ -76,7 +76,7 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
             this.pane.addItem(this.getEntryButton(entry));
 
         final GUIConfig.GUIButton item = this.items.get("change-skill");
-        final GuiItem changeGui = new GuiItem(item.itemBuilder().clone()
+        final GuiButton changeGui = new GuiButton(item.itemBuilder().clone()
                 .build(), event ->
                 INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
                         new PlanetHistorySkillGUI(this.season, this.data, this.skillType.next()).show(event.getWhoClicked())
@@ -87,17 +87,17 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
             this.staticPane.addItem(changeGui, Slot.fromIndex(slot));
 
         final GUIConfig.GUIButton totalItem = this.items.get("total");
-        final GuiItem totalGuiItem = new GuiItem(totalItem.itemBuilder().clone().build());
+        final GuiButton totalGuiItem = new GuiButton(totalItem.itemBuilder().clone().build());
         for (int slot : totalItem.slots())
             this.staticPane.addItem(totalGuiItem, Slot.fromIndex(slot));
 
-        this.addPane(this.pane);
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.pane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 
-    private GuiItem getEntryButton(@NotNull LeaderboardEntry entry) {
+    private GuiButton getEntryButton(@NotNull LeaderboardEntry entry) {
         final UUID uuid = entry.getUniqueId();
-        return new GuiItem(this.items.get("entry").itemBuilder().clone()
+        return new GuiButton(this.items.get("entry").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("member", this.playerManager.getPlayerNameByIdSafe(uuid)),
                         Placeholder.parsed("points", entry.getValue() + "")

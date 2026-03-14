@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.pet.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -42,7 +42,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
 
         this.player = player;
         this.playerPet = playerPet;
-        this.pane = new StaticPane(0, 0, 9, this.getRows());
+        this.pane = new StaticPane(9, this.getRows());
         this.petItemSlot = petItemSlot;
 
         this.addResolver(Placeholder.component("pet_display", ColorUtils.color(playerPet.getDisplayName())));
@@ -79,7 +79,7 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
             this.pane.addItem(this.getSkinAppliedButton(slot, skin, skinItem), Slot.fromIndex(index));
         }
 
-        this.addPane(pane);
+        this.addPane(Slot.fromIndex(0), pane);
 
         this.setOnBottomClick(event -> {
             event.setCancelled(true);
@@ -154,8 +154,8 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         ));
     }
 
-    private GuiItem getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin, @NotNull PetSkinItem skinItem) {
-        return new GuiItem(
+    private GuiButton getSkinAppliedButton(@NotNull PetSkinSlot slot, @NotNull PetSkin skin, @NotNull PetSkinItem skinItem) {
+        return new GuiButton(
                 skinItem.displayItem().clone()
                         .builder()
                         .appendLore(ColorUtils.color(this.items.get("skin_applied").itemBuilder().getLore()))
@@ -194,8 +194,8 @@ public class PlayerPetManageGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiItem getSkinEmptyButton(@NotNull PetSkinSlot slot) {
-        return new GuiItem(
+    private GuiButton getSkinEmptyButton(@NotNull PetSkinSlot slot) {
+        return new GuiButton(
                 this.items.get("skin_empty").itemBuilder().build(),
                 event -> event.setCancelled(true)
         );

@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.player.filter.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.filter.PlayerFilter;
@@ -27,10 +28,10 @@ public class PlayerFilterGUI extends ConfigChestGUI {
         this.filterConfig = (PlayerFilterGUIConfig)super.config;
 
         this.playerFilter = playerFilter;
-        this.itemsPane = new OutlinePane(0, 0, 9, this.getRows());
+        this.itemsPane = new OutlinePane(9, this.getRows());
         this.itemsPane.applyMask(this.mask);
 
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
 
         this.initialize();
     }
@@ -54,7 +55,7 @@ public class PlayerFilterGUI extends ConfigChestGUI {
         this.itemsPane.clear();
         for (Material material : new ArrayList<>(this.playerFilter.getFilteredMaterials())) {
             this.itemsPane.addItem(
-                    new GuiItem(new ItemBuilder(material)
+                    new GuiButton(new ItemBuilder(material)
                             .lore(ColorUtils.color(this.filterConfig.getEntryLore()))
                             .build(), event -> {
                         this.playerFilter.getFilteredMaterials().remove(material);
@@ -70,7 +71,7 @@ public class PlayerFilterGUI extends ConfigChestGUI {
                 event -> {}
         );
 
-        this.addPane(this.itemsPane);
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.itemsPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 }

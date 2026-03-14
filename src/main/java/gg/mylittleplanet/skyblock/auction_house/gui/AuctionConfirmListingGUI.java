@@ -42,7 +42,7 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
         super("auction_confirm_listing");
         this.item = item;
         this.price = price;
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
         this.initialize();
     }
 
@@ -99,7 +99,7 @@ public class AuctionConfirmListingGUI extends ConfigChestGUI {
         for (int slot : slots)
             this.staticPane.addItem(display, Slot.fromIndex(slot));
 
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 
     private @NotNull UUID getRandomId() {

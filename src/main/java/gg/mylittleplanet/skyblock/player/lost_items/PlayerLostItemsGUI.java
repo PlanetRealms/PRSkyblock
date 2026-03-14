@@ -2,10 +2,12 @@ package gg.mylittleplanet.skyblock.player.lost_items;
 
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
 import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.PaginatedPane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -78,14 +80,15 @@ public class PlayerLostItemsGUI extends ChestGui {
 
         final int rows = getRows(lostItems.size());
 
-        this.itemsPane = new PaginatedPane(0, 0, 9, rows - 1);
-        this.pageNavigationPane = new StaticPane(0, rows - 1, 9, 1, Pane.Priority.LOW);
-        this.clearButtonPane = new StaticPane(4, rows - 1, 1, 1, Pane.Priority.NORMAL);
+        this.itemsPane = new PaginatedPane(9, rows - 1);
+        this.pageNavigationPane = new StaticPane(9, 1, Pane.Priority.LOW);
+        this.clearButtonPane = new StaticPane(1, 1, Pane.Priority.NORMAL);
 
         this.setOnGlobalClick(event -> event.setCancelled(true));
 
         this.itemsPane.populateWithGuiItems(lostItems.stream()
                 .map(this::getItemGuiButton)
+                .map(button -> (GuiItem) button)
                 .toList()
         );
         this.clearButtonPane.addItem(this.getClearButton(), 0, 0);
@@ -95,17 +98,17 @@ public class PlayerLostItemsGUI extends ChestGui {
         if (itemsPane.getPage() < (itemsPane.getPages() - 1))
             this.pageNavigationPane.addItem(this.getNextPageButton(), 6, 0);
 
-        this.addPane(itemsPane);
-        this.addPane(pageNavigationPane);
-        this.addPane(clearButtonPane);
+        this.addPane(Slot.fromIndex(0), itemsPane);
+        this.addPane(Slot.fromXY(0, rows - 1), pageNavigationPane);
+        this.addPane(Slot.fromXY(4, rows - 1), clearButtonPane);
     }
 
-    private GuiItem getItemGuiButton(LostItem lostItem) {
+    private GuiButton getItemGuiButton(LostItem lostItem) {
         final TagResolver.Single expiryPlaceholder = Placeholder.parsed(
                 "expiry_time",
                 TimeUtils.formatTime((lostItem.expiresAt().getTime() - System.currentTimeMillis()) / 1000)
         );
-        return new GuiItem(new ItemBuilder(lostItem.itemStack())
+        return new GuiButton(new ItemBuilder(lostItem.itemStack())
                 .appendLore(
                         GUI.ITEM_APPEND_LORE.get().stream()
                                 .map(str -> ColorUtils.color(
@@ -172,8 +175,8 @@ public class PlayerLostItemsGUI extends ChestGui {
         }));
     }
 
-    private GuiItem getClearButton() {
-        return new GuiItem(GUI.CLEAR_BUTTON.get().clone().build(),
+    private GuiButton getClearButton() {
+        return new GuiButton(GUI.CLEAR_BUTTON.get().clone().build(),
                 event -> {
                     event.setCancelled(true);
 
@@ -207,8 +210,8 @@ public class PlayerLostItemsGUI extends ChestGui {
         );
     }
 
-    private GuiItem getNextPageButton() {
-        return new GuiItem(
+    private GuiButton getNextPageButton() {
+        return new GuiButton(
                 GUI.NEXT_PAGE_BUTTON.get().clone().build(),
                 event -> {
                     event.setCancelled(true);
@@ -219,8 +222,8 @@ public class PlayerLostItemsGUI extends ChestGui {
         );
     }
 
-    private GuiItem getPreviousPageButton() {
-        return new GuiItem(
+    private GuiButton getPreviousPageButton() {
+        return new GuiButton(
                 GUI.PREVIOUS_PAGE_BUTTON.get().clone().build(),
                 event -> {
                     event.setCancelled(true);

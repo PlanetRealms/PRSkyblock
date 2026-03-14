@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.skills.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
@@ -24,7 +25,7 @@ public class PlanetBaseSkillGUI extends ConfigChestGUI {
     public PlanetBaseSkillGUI(@NotNull PlanetPoints points, @NotNull PlanetSkillType skillType) {
         super("planet_skills");
         this.skillType = skillType;
-        this.outlinePane = new OutlinePane(0, 0, 9, 5);
+        this.outlinePane = new OutlinePane(9, 5);
         this.outlinePane.applyMask(this.mask);
         this.skillSource = (PlanetPlayerPointsSkillSource<String, ?>) points.getSource(skillType.getSourceType());
         this.initialize();
@@ -45,7 +46,7 @@ public class PlanetBaseSkillGUI extends ConfigChestGUI {
                     ? levelManager.get(nextLevel).amount()
                     : level.data().amount();
 
-            this.outlinePane.addItem(new GuiItem(entry.getValue().item().clone()
+            this.outlinePane.addItem(new GuiButton(entry.getValue().item().clone()
                     .setTagResolvers(
                             Placeholder.parsed("count", blocks + ""),
                             Placeholder.parsed("points", (int)points + ""),
@@ -57,6 +58,6 @@ public class PlanetBaseSkillGUI extends ConfigChestGUI {
             ));
         }
 
-        this.addPane(this.outlinePane);
+        this.addPane(Slot.fromIndex(0), this.outlinePane);
     }
 }
