@@ -160,12 +160,7 @@ public class SellGUI extends ConfigChestGUI {
     }
 
     private GuiItem getSellItem(ItemStack itemStack) {
-<<<<<<< dev_l3st4t
-        return new GuiItem(new ItemBuilder(itemStack)
-                .build(),
-=======
         return new GuiItem(new ItemBuilder(itemStack).build(),
->>>>>>> main
                 event -> {
                     event.setCancelled(true);
 
