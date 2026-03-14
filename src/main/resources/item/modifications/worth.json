@@ -2,7 +2,7 @@
   "enabled": true,
   "blacklistedMaterials": [],
   "blacklistedNbt": [
-    "mlptoolkit:if-uuid"
+    "mlptoolkit:gui-button"
   ],
   "requiredNbt": [],
   "whitelistedMaterials": [],

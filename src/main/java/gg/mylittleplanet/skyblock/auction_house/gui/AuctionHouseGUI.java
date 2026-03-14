@@ -46,8 +46,8 @@ public class AuctionHouseGUI extends ConfigChestGUI {
         super("auction_house");
         this.player = player;
         this.searchTerm = searchTerm;
-        this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
-        this.optionsPane = new StaticPane(0, 0, 9, this.getRows());
+        this.itemsPane = new PaginatedMaskPane(9, this.getRows(), Pane.Priority.LOW);
+        this.optionsPane = new StaticPane(9, this.getRows());
 
         this.addResolver(Placeholder.parsed("search_term",
                 searchTerm == null ?
@@ -74,7 +74,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
 
         this.itemsPane.clear();
         this.itemsPane.populateWithGuiItems(items, this.mask);
-        this.addPane(this.itemsPane);
+        this.addPane(Slot.fromIndex(0), this.itemsPane);
 
         this.setButton(
                 this.optionsPane,
@@ -156,7 +156,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
                 event -> {}
         );
 
-        this.addPane(this.optionsPane);
+        this.addPane(Slot.fromIndex(0), this.optionsPane);
 
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);

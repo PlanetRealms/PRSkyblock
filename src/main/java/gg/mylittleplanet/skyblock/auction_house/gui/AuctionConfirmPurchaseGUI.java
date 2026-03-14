@@ -45,7 +45,7 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
     public AuctionConfirmPurchaseGUI(@NotNull AuctionHouseItem item) {
         super("auction_confirm_purchase");
         this.item = item;
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
         this.initialize();
     }
 
@@ -150,6 +150,6 @@ public class AuctionConfirmPurchaseGUI extends ConfigChestGUI {
         for (int slot : slots)
             this.staticPane.addItem(display, Slot.fromIndex(slot));
 
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 }

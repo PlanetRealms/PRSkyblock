@@ -1,9 +1,10 @@
 package gg.mylittleplanet.skyblock.player.vault.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
@@ -28,9 +29,9 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
     public PlayerVaultListGUI(@NotNull MLPPlayer player) {
         super("player_vault_list");
 
-        this.vaultsPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
+        this.vaultsPane = new OutlinePane(9, this.getRows(), Pane.Priority.HIGH);
         this.vaultsPane.applyMask(this.mask);
-        this.lockedPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
+        this.lockedPane = new StaticPane(9, this.getRows(), Pane.Priority.LOWEST);
 
         this.player = player;
         this.unlockedVaults = PermissionUtils.getAmount(player.getOnlinePlayer(), "mlp.player.vaults", 0);
@@ -52,12 +53,12 @@ public class PlayerVaultListGUI extends ConfigChestGUI {
                     .build()
             );
 
-        this.addPane(vaultsPane);
-        this.addPane(lockedPane);
+        this.addPane(Slot.fromIndex(0), vaultsPane);
+        this.addPane(Slot.fromIndex(0), lockedPane);
     }
 
-    private GuiItem getVaultButton(int vaultNum, PlayerVault vault) {
-        return new GuiItem(this.items.get("vault").itemBuilder().clone()
+    private GuiButton getVaultButton(int vaultNum, PlayerVault vault) {
+        return new GuiButton(this.items.get("vault").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("vault_num", String.valueOf(vaultNum)),
                         Placeholder.parsed("vault_max_items", String.valueOf(PlayerVault.SIZE)),

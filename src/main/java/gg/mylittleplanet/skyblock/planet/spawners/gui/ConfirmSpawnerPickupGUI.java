@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.spawners.gui;
 
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
@@ -28,7 +29,7 @@ public class ConfirmSpawnerPickupGUI extends ConfigChestGUI {
         super("confirm_spawner_pickup");
         this.player = player;
         this.instance = instance;
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
 
         this.addResolver(Placeholder.parsed("amount", this.instance.getPlanetSpawner().getStack() + ""));
 
@@ -63,6 +64,6 @@ public class ConfirmSpawnerPickupGUI extends ConfigChestGUI {
                 event -> this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> this.player.closeInventory()))
         );
 
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 }

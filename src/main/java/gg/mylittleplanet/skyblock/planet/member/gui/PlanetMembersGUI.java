@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.planet.member.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
@@ -46,8 +46,8 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         this.planetId = planetId;
         this.formatter = ((PlanetMembersGUIConfig) this.config).getDateFormat();
 
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
-        this.membersPane = new OutlinePane(0, 2, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
+        this.membersPane = new OutlinePane(9, this.getRows());
         this.membersPane.applyMask(this.mask);
 
         this.initialize();
@@ -67,8 +67,8 @@ public class PlanetMembersGUI extends ConfigChestGUI {
                 .forEach(this.membersPane::addItem);
         this.setOwnerPane();
 
-        this.addPane(membersPane);
-        this.addPane(staticPane);
+        this.addPane(Slot.fromXY(0, 2), membersPane);
+        this.addPane(Slot.fromIndex(0), staticPane);
     }
 
     private void setOwnerPane() {
@@ -92,7 +92,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         );
 
         final GUIConfig.GUIButton button = this.items.get("owner");
-        final GuiItem guiItem = new GuiItem(button.itemBuilder().clone()
+        final GuiButton guiItem = new GuiButton(button.itemBuilder().clone()
                 .setMaterial("PLAYER_HEAD")
                 .setTagResolvers(
                         Placeholder.parsed("owner_name", ownerName),
@@ -107,7 +107,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
             this.staticPane.addItem(guiItem, Slot.fromIndex(slot));
     }
 
-    private GuiItem getMemberButton(UUID memberId, RemotePlanetMember member) {
+    private GuiButton getMemberButton(UUID memberId, RemotePlanetMember member) {
         final String memberName = PLAYER_MANAGER.getPlayerNameByIdSafe(memberId);
 
         final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
@@ -134,7 +134,7 @@ public class PlanetMembersGUI extends ConfigChestGUI {
         );
 
         final GUIConfig.GUIButton button = this.items.get("member");
-        return new GuiItem(button.itemBuilder().clone()
+        return new GuiButton(button.itemBuilder().clone()
                 .setMaterial("PLAYER_HEAD")
                 .setTagResolvers(
                         Placeholder.parsed("member_name", memberName),

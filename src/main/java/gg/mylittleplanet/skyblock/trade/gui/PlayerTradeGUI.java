@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.trade.gui;
 
 import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
@@ -62,13 +63,13 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.localTradeInstance = localTradeInstance;
         this.remoteTradeInstance = this.trade.getOpposingInstance(player.getUniqueId());
 
-        this.sourcePane = new OutlinePane(0, 0, 9, this.getRows());
+        this.sourcePane = new OutlinePane(9, this.getRows());
         this.sourcePane.applyMask(new Mask(this.tradeConfig.getLeftPattern()));
 
-        this.targetPane = new OutlinePane(0, 0, 9, this.getRows());
+        this.targetPane = new OutlinePane(9, this.getRows());
         this.targetPane.applyMask(new Mask(this.tradeConfig.getRightPattern()));
 
-        this.optionsPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
+        this.optionsPane = new StaticPane(9, this.getRows(), Pane.Priority.HIGH);
         this.maxItems = this.tradeConfig.getMaxTradeItems();
 
         this.addResolver(Placeholder.parsed("player", player.getName()));
@@ -94,10 +95,10 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         this.redraw();
         this.resetCountdown();
 
-        this.addPane(this.patternPane);
-        this.addPane(this.sourcePane);
-        this.addPane(this.targetPane);
-        this.addPane(this.optionsPane);
+        this.addPane(Slot.fromIndex(0), this.patternPane);
+        this.addPane(Slot.fromIndex(0), this.sourcePane);
+        this.addPane(Slot.fromIndex(0), this.targetPane);
+        this.addPane(Slot.fromIndex(0), this.optionsPane);
 
         this.setOnBottomClick(event -> {
             final ItemStack itemStack = event.getCurrentItem();
@@ -226,7 +227,7 @@ public class PlayerTradeGUI extends ConfigChestGUI {
         INSTANCE.getSounds().get("trade-gui-tick").play(this.player);
         final GUIConfig.GUIButton button = this.items.get("countdown");
 
-        final GuiItem guiItem = new GuiItem(button.itemBuilder().clone()
+        final GuiButton guiItem = new GuiButton(button.itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("time", countdown + "")
                 )

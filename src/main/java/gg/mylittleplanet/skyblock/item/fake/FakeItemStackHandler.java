@@ -23,6 +23,12 @@ public class FakeItemStackHandler {
     private static final Map<String, FakeItemModification<?>> MODIFICATIONS = new LinkedHashMap<>();
 
     public static void initialize() {
+        registerModifications();
+        // start listening to the packets
+        new FakeItemPacketHandler();
+    }
+    
+    private void registerModifications() {
         // Register built-in modifications here
         registerModification(FakeItemWorthModification::new);
         registerModification(order -> new FakeItemSellGUIModification("sell_gui_top", order));
@@ -38,14 +44,11 @@ public class FakeItemStackHandler {
                 PetAbilityApplier.Source.PET_SKIN
         ));
         registerModification(FakeItemPlanetLevelRequirementModification::new);
-
-        // start listening to the packets
-        new FakeItemPacketHandler();
     }
 
     public static void reload() {
         MODIFICATIONS.clear();
-        initialize();
+        registerModifications();
         Bukkit.getOnlinePlayers().forEach(Player::updateInventory);
     }
 

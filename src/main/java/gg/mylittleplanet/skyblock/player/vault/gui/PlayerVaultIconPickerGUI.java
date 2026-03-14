@@ -1,9 +1,10 @@
 package gg.mylittleplanet.skyblock.player.vault.gui;
 
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.vault.PlayerVault;
@@ -17,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 public class PlayerVaultIconPickerGUI extends ChestGui {
-    private final OutlinePane pane = new OutlinePane(0, 0, 9, getRows(IconPickerGUI.ICONS.get().size()));
+    private final OutlinePane pane = new OutlinePane(9, getRows(IconPickerGUI.ICONS.get().size()));
 
     private final @NotNull MLPPlayer player;
     private final @NotNull PlayerVault vault;
@@ -47,11 +48,11 @@ public class PlayerVaultIconPickerGUI extends ChestGui {
         for (ConfigItemBuilder configBuilder : IconPickerGUI.ICONS.get())
             pane.addItem(this.getIconButton(configBuilder));
 
-        this.addPane(pane);
+        this.addPane(Slot.fromIndex(0), pane);
     }
 
-    private GuiItem getIconButton(ConfigItemBuilder configBuilder) {
-        return new GuiItem(configBuilder.clone().builder()
+    private GuiButton getIconButton(ConfigItemBuilder configBuilder) {
+        return new GuiButton(configBuilder.clone().builder()
                 .hideFlags()
                 .build(),
                 event -> {

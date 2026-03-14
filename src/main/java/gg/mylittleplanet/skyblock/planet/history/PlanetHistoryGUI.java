@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.history;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.season.SeasonalPlanetData;
@@ -22,7 +23,7 @@ public class PlanetHistoryGUI extends ConfigChestGUI {
     public PlanetHistoryGUI(@NotNull RemotePlanetData data) {
         super("planet_history");
         this.data = data;
-        this.pane = new OutlinePane(0, 0, 9, this.getRows());
+        this.pane = new OutlinePane(9, this.getRows());
         this.pane.applyMask(this.mask);
 
         this.initialize();
@@ -33,11 +34,11 @@ public class PlanetHistoryGUI extends ConfigChestGUI {
         for (Map.Entry<Integer, SeasonalPlanetData> entry : this.data.getSeasonalData().entrySet())
             this.pane.addItem(this.getSeasonButton(entry.getKey(), entry.getValue()));
 
-        this.addPane(this.pane);
+        this.addPane(Slot.fromIndex(0), this.pane);
     }
 
-    private GuiItem getSeasonButton(int season, @NotNull SeasonalPlanetData data) {
-        return new GuiItem(this.items.get("season")
+    private GuiButton getSeasonButton(int season, @NotNull SeasonalPlanetData data) {
+        return new GuiButton(this.items.get("season")
                 .itemBuilder()
                 .clone()
                 .setTagResolvers(

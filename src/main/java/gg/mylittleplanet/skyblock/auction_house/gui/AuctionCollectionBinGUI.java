@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.auction_house.gui;
 import gg.mylittleplanet.IF.gui.GuiItem;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseItem;
@@ -42,8 +43,8 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
     public AuctionCollectionBinGUI(@NotNull MLPPlayer player) {
         super("auction_collection_bin");
         this.player = player;
-        this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
-        this.optionsPane = new StaticPane(0, 0, 9, this.getRows());
+        this.itemsPane = new PaginatedMaskPane(9, this.getRows(), Pane.Priority.LOW);
+        this.optionsPane = new StaticPane(9, this.getRows());
         this.initialize();
     }
 
@@ -54,7 +55,7 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
             items.add(this.getItemButton(item));
 
         this.itemsPane.populateWithGuiItems(items, this.mask);
-        this.addPane(this.itemsPane);
+        this.addPane(Slot.fromIndex(0), this.itemsPane);
 
         this.setButton(
                 this.optionsPane,
@@ -101,11 +102,12 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                event -> {}
+                event -> {
+                }
         );
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);
-        this.addPane(this.optionsPane);
+        this.addPane(Slot.fromIndex(0), this.optionsPane);
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
@@ -115,21 +117,23 @@ public class AuctionCollectionBinGUI extends ConfigChestGUI {
         );
 
         return new GuiItem(new ItemBuilder(item.getItemStack())
-                .appendLore(lore).build(), event -> {
-            final Player player = (Player) event.getWhoClicked();
-            this.sounds.get("auction-house-click").play(player);
+                .appendLore(lore)
+                .build(),
+                event -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(player);
 
-            final PlayerInventory inventory = player.getInventory();
-            final ItemStack itemStack = item.getItemStack();
-            if (!InvUtils.canFit(inventory, itemStack)) {
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
-                return;
-            }
+                    final PlayerInventory inventory = player.getInventory();
+                    final ItemStack itemStack = item.getItemStack();
+                    if (!InvUtils.canFit(inventory, itemStack)) {
+                        player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
+                        return;
+                    }
 
-            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
-            this.player.removeExpiredItem(item);
-            inventory.addItem(itemStack);
-            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.get()));
-        });
+                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx -> player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)));
+                    this.player.removeExpiredItem(item);
+                    inventory.addItem(itemStack);
+                    player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.get()));
+                });
     }
 }

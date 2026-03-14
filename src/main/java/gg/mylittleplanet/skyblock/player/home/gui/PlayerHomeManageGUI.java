@@ -1,6 +1,6 @@
 package gg.mylittleplanet.skyblock.player.home.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.StaticPane;
 import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
@@ -37,7 +37,7 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
 
         this.player = player;
         this.home = home;
-        this.pane = new StaticPane(0, 0, 9, this.getRows());
+        this.pane = new StaticPane(9, this.getRows());
 
         this.addResolver(Placeholder.parsed("home_name", home.getName()));
 
@@ -101,7 +101,7 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
         });
 
         final GUIConfig.GUIButton button = this.items.get("pick-icon");
-        final GuiItem guiItem = new GuiItem(button.itemBuilder().clone()
+        final GuiButton guiItem = new GuiButton(button.itemBuilder().clone()
                 .builder()
                 .material(this.home.getIcon())
                 .hideFlags()
@@ -114,6 +114,6 @@ public class PlayerHomeManageGUI extends ConfigChestGUI {
         for (int slot : button.slots())
             this.pane.addItem(guiItem, Slot.fromIndex(slot));
 
-        this.addPane(pane);
+        this.addPane(Slot.fromIndex(0), pane);
     }
 }

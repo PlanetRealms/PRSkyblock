@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.kit.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -46,7 +47,7 @@ public class KitsGUI extends ConfigChestGUI {
     public KitsGUI(@NotNull MLPPlayer player) {
         super("kits");
 
-        this.outlinePane = new OutlinePane(0, 0, 9, this.getRows());
+        this.outlinePane = new OutlinePane(9, this.getRows());
         this.outlinePane.applyMask(this.mask);
 
         this.player = player;
@@ -94,11 +95,11 @@ public class KitsGUI extends ConfigChestGUI {
             }
         });
 
-        this.addPane(outlinePane);
+        this.addPane(Slot.fromIndex(0), outlinePane);
     }
 
-    private GuiItem getLockedButton(KitConfig kit, PlayerRequirementContext requirementContext, List<ActionRequirement> failedRequirements) {
-        return new GuiItem(this.items.get("locked").itemBuilder().clone()
+    private GuiButton getLockedButton(KitConfig kit, PlayerRequirementContext requirementContext, List<ActionRequirement> failedRequirements) {
+        return new GuiButton(this.items.get("locked").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Stream.concat(
@@ -134,8 +135,8 @@ public class KitsGUI extends ConfigChestGUI {
         );
     }
 
-    private GuiItem getUnlockedButton(String kitId, KitConfig kit) {
-        return new GuiItem(this.items.get("unlocked").itemBuilder().clone()
+    private GuiButton getUnlockedButton(String kitId, KitConfig kit) {
+        return new GuiButton(this.items.get("unlocked").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName()))
@@ -186,11 +187,11 @@ public class KitsGUI extends ConfigChestGUI {
         }));
     }
 
-    private GuiItem getCooldownButton(String kitId, KitConfig kit) {
+    private GuiButton getCooldownButton(String kitId, KitConfig kit) {
         final long lastUsed = player.getLastKitUsage().getOrDefault(kitId, 0L);
         final long timeLeft = (lastUsed + kit.getCooldownMillis() - System.currentTimeMillis());
 
-        return new GuiItem(this.items.get("on_cooldown").itemBuilder().clone()
+        return new GuiButton(this.items.get("on_cooldown").itemBuilder().clone()
                 .setMaterial(kit.getIcon().getMaterial())
                 .setTagResolvers(
                         Placeholder.component("kit_display", ColorUtils.color(kit.getDisplayName())),

@@ -1,7 +1,8 @@
 package gg.mylittleplanet.skyblock.planet.member.settings;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSound;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
@@ -47,13 +48,13 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
                                    @NotNull UUID planetMemberId) {
         super("planet_member_settings");
 
-        this.settingsPane = new OutlinePane(0, 0, 9, this.getRows());
+        this.settingsPane = new OutlinePane(9, this.getRows());
         this.settingsPane.applyMask(this.mask);
 
         this.planetId = planetId;
         this.planetMemberId = planetMemberId;
 
-        this.addPane(settingsPane);
+        this.addPane(Slot.fromIndex(0), settingsPane);
 
         this.addResolver(Placeholder.parsed("player", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(planetMemberId)));
 
@@ -102,7 +103,7 @@ public class PlanetMemberSettingsGUI extends ConfigChestGUI {
 
             final PlanetSettingState state = stateMap.get(itemState);
 
-            settingsPane.addItem(new GuiItem(state.builder().clone()
+            settingsPane.addItem(new GuiButton(state.builder().clone()
                     .builder()
                     .hideFlags()
                     .build(), event -> {

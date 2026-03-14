@@ -1,7 +1,7 @@
 package gg.mylittleplanet.skyblock.menu.gui;
 
 import gg.mylittleplanet.IF.adventuresupport.ComponentHolder;
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.gui.type.ChestGui;
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.PatternPane;
@@ -50,8 +50,8 @@ public class MenuGUI extends ChestGui {
 
         final int rows = config.pattern().length;
 
-        this.patternPane = new PatternPane(0, 0, 9, rows, Pane.Priority.LOW, new Pattern(config.pattern()));
-        this.staticPane = new StaticPane(0, 0, 9, rows, Pane.Priority.NORMAL);
+        this.patternPane = new PatternPane(9, rows, Pane.Priority.LOW, new Pattern(config.pattern()));
+        this.staticPane = new StaticPane(9, rows, Pane.Priority.NORMAL);
 
         this.initialize();
     }
@@ -62,7 +62,7 @@ public class MenuGUI extends ChestGui {
         this.config.buttonMappings().forEach((key, value) ->
                 this.patternPane.bindItem(
                         key,
-                        new GuiItem(
+                        new GuiButton(
                                 value
                                         .parsePapiNow(this.player.getOfflinePlayer())
                                         .build(),
@@ -84,11 +84,11 @@ public class MenuGUI extends ChestGui {
                 this.staticPane.addItem(this.getMenuItemButton(item), Slot.fromIndex(slot))
         );
 
-        this.addPane(patternPane);
-        this.addPane(staticPane);
+        this.addPane(Slot.fromIndex(0), patternPane);
+        this.addPane(Slot.fromIndex(0), staticPane);
     }
 
-    private GuiItem getMenuItemButton(@NotNull MenuConfig.MenuItem item) {
+    private GuiButton getMenuItemButton(@NotNull MenuConfig.MenuItem item) {
         final PlayerRequirementContext context = new PlayerRequirementContext(player);
 
         final List<TagResolver> resolvers = new ArrayList<>(RequirementUtils.parseRequirementPlaceholders(
@@ -96,7 +96,7 @@ public class MenuGUI extends ChestGui {
                 context
         ));
 
-        return new GuiItem(
+        return new GuiButton(
                 item.itemBuilder().clone()
                         .parsePapiNow(this.player.getOfflinePlayer())
                         .setTagResolvers(
@@ -119,13 +119,13 @@ public class MenuGUI extends ChestGui {
                                 final PlayerActionContext actionContext = new PlayerActionContext(player);
 
                                 if (!failedRequirements.isEmpty()) {
-                                    failedRequirements.forEach(actionRequirement -> {
-                                        this.actionManager.runAction(
-                                                actionContext,
-                                                actionRequirement.getParsedNotMetActions(),
-                                                new HashMap<>()
-                                        );
-                                    });
+                                    failedRequirements.forEach(actionRequirement ->
+                                            this.actionManager.runAction(
+                                                    actionContext,
+                                                    actionRequirement.getParsedNotMetActions(),
+                                                    new HashMap<>()
+                                            )
+                                    );
 
                                     return;
                                 }

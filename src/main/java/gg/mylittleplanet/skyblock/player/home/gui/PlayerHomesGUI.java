@@ -1,8 +1,9 @@
 package gg.mylittleplanet.skyblock.player.home.gui;
 
-import gg.mylittleplanet.IF.gui.GuiItem;
+import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.IF.pane.OutlinePane;
 import gg.mylittleplanet.IF.pane.Pane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.home.PlayerHome;
@@ -34,9 +35,9 @@ public class PlayerHomesGUI extends ConfigChestGUI {
 
         this.unlockedSlots = PermissionUtils.getAmount(bukkitPlayer, "mlp.player.homes", 0);
 
-        this.homesPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.HIGH);
-        this.unlockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
-        this.lockedPane = new OutlinePane(0, 0, 9, this.getRows(), Pane.Priority.LOWEST);
+        this.homesPane = new OutlinePane(9, this.getRows(), Pane.Priority.HIGH);
+        this.unlockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.NORMAL);
+        this.lockedPane = new OutlinePane(9, this.getRows(), Pane.Priority.LOWEST);
 
         this.homesPane.applyMask(this.mask);
         this.unlockedPane.applyMask(this.mask);
@@ -57,7 +58,7 @@ public class PlayerHomesGUI extends ConfigChestGUI {
         final ConfigItemBuilder unlocked = this.items.get("unlocked").itemBuilder();
         if (unlocked.getMaterial() != null && !unlocked.getMaterial().equals("AIR"))
             for (int i = 0; i < unlockedSlots; i++) {
-                unlockedPane.addItem(new GuiItem(
+                unlockedPane.addItem(new GuiButton(
                         unlocked.clone()
                                 .setTagResolvers(
                                         Placeholder.parsed("slot", String.valueOf(i + 1))
@@ -72,7 +73,7 @@ public class PlayerHomesGUI extends ConfigChestGUI {
         final ConfigItemBuilder locked = this.items.get("locked").itemBuilder();
         if (locked.getMaterial() != null && !locked.getMaterial().equals("AIR")) {
             for (int i = 0; i < PlayerHomeConfig.MAX_HOMES.get(); i++) {
-                this.lockedPane.addItem(new GuiItem(
+                this.lockedPane.addItem(new GuiButton(
                         locked.clone()
                                 .builder()
                                 .hideFlags()
@@ -82,13 +83,13 @@ public class PlayerHomesGUI extends ConfigChestGUI {
             }
         }
 
-        this.addPane(homesPane);
-        this.addPane(unlockedPane);
-        this.addPane(lockedPane);
+        this.addPane(Slot.fromIndex(0), homesPane);
+        this.addPane(Slot.fromIndex(0), unlockedPane);
+        this.addPane(Slot.fromIndex(0), lockedPane);
     }
 
-    private GuiItem getHomeButton(@NotNull PlayerHome home) {
-        return new GuiItem(this.items.get("home").itemBuilder().clone()
+    private GuiButton getHomeButton(@NotNull PlayerHome home) {
+        return new GuiButton(this.items.get("home").itemBuilder().clone()
                 .setTagResolvers(
                         Placeholder.parsed("home_name", home.getName())
                 )

@@ -45,8 +45,8 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
     public MyAuctionItemsGUI(@NotNull MLPPlayer player) {
         super("my_auction_items");
         this.player = player;
-        this.itemsPane = new PaginatedMaskPane(0, 0, 9, this.getRows(), Pane.Priority.LOW);
-        this.optionsPane = new StaticPane(0, 0, 9, this.getRows());
+        this.itemsPane = new PaginatedMaskPane(9, this.getRows(), Pane.Priority.LOW);
+        this.optionsPane = new StaticPane(9, this.getRows());
 
         this.initialize();
     }
@@ -63,7 +63,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 items.add(this.getItemButton(item));
 
         this.itemsPane.populateWithGuiItems(items, this.mask);
-        this.addPane(this.itemsPane);
+        this.addPane(Slot.fromIndex(0), this.itemsPane);
 
         this.setButton(
                 this.optionsPane,
@@ -80,7 +80,8 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 this.optionsPane,
                 "info",
                 new TagResolver[0],
-                event -> {}
+                event -> {
+                }
         );
 
         this.setButton(this.optionsPane,
@@ -99,7 +100,7 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 });
 
         this.drawPageButtons(this.itemsPane, this.optionsPane);
-        this.addPane(this.optionsPane);
+        this.addPane(Slot.fromIndex(0), this.optionsPane);
     }
 
     private GuiItem getItemButton(AuctionHouseItem item) {
@@ -108,27 +109,29 @@ public class MyAuctionItemsGUI extends ConfigChestGUI {
                 Placeholder.parsed("expiry", item.getFormattedTimeRemaining()));
 
         return new GuiItem(new ItemBuilder(item.getItemStack())
-                .appendLore(lore).build(), event -> {
-            final Player player = (Player) event.getWhoClicked();
-            this.sounds.get("auction-house-click").play(player);
-            if (!InvUtils.canFit(player.getInventory(), item.getItemStack())) {
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
-                return;
-            }
+                .appendLore(lore)
+                .build(),
+                event -> {
+                    final Player player = (Player) event.getWhoClicked();
+                    this.sounds.get("auction-house-click").play(player);
+                    if (!InvUtils.canFit(player.getInventory(), item.getItemStack())) {
+                        player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_INVENTORY_FULL.get()));
+                        return;
+                    }
 
-            this.auctionHouseManager.removeItemAsync(item, result -> {
-                if (result) {
-                    this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                            player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
-                    ));
-                    player.getInventory().addItem(item.getItemStack());
-                    player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.get()));
-                    INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingRemoveEvent(item));
-                    return;
-                }
+                    this.auctionHouseManager.removeItemAsync(item, result -> {
+                        if (result) {
+                            this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+                                    player.closeInventory(InventoryCloseEvent.Reason.PLUGIN)
+                            ));
+                            player.getInventory().addItem(item.getItemStack());
+                            player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_ITEM_CLAIMED.get()));
+                            INSTANCE.getRemoteEventBus().post(new RemoteAuctionListingRemoveEvent(item));
+                            return;
+                        }
 
-                player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CLAIM_FAILED.get()));
-            });
-        });
+                        player.sendMessage(ColorUtils.color(MLPMessages.AUCTION_CLAIM_FAILED.get()));
+                    });
+                });
     }
 }

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.player.pet.egg.gui;
 
 import gg.mylittleplanet.IF.pane.Pane;
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
@@ -43,8 +44,8 @@ public class PetEggGUI extends ConfigChestGUI {
 
     public PetEggGUI(@NotNull PetEggInstance petEggInstance) {
         super("pet_egg");
-        this.takePane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
-        this.cancelPane = new StaticPane(0, 0, 9, this.getRows(), Pane.Priority.NORMAL);
+        this.takePane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
+        this.cancelPane = new StaticPane(9, this.getRows(), Pane.Priority.NORMAL);
         this.petEggInstance = petEggInstance;
         this.wasHatched = petEggInstance.isHatched();
 
@@ -121,8 +122,8 @@ public class PetEggGUI extends ConfigChestGUI {
             }));
         });
 
-        this.addPane(takePane);
-        this.addPane(cancelPane);
+        this.addPane(Slot.fromIndex(0), takePane);
+        this.addPane(Slot.fromIndex(0), cancelPane);
     }
 
     private void setHatchingButton() {

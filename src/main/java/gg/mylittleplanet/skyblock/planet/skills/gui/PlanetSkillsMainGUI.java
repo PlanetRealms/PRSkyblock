@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.planet.skills.gui;
 
 import gg.mylittleplanet.IF.pane.StaticPane;
+import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPoints;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
@@ -20,7 +21,7 @@ public class PlanetSkillsMainGUI extends ConfigChestGUI {
 
     public PlanetSkillsMainGUI(@NotNull RemotePlanetData planetData) {
         super("planet_skills_main");
-        this.staticPane = new StaticPane(0, 0, 9, this.getRows());
+        this.staticPane = new StaticPane(9, this.getRows());
         this.planetData = planetData;
         this.initialize();
     }
@@ -44,6 +45,6 @@ public class PlanetSkillsMainGUI extends ConfigChestGUI {
             );
         }
 
-        this.addPane(this.staticPane);
+        this.addPane(Slot.fromIndex(0), this.staticPane);
     }
 }
