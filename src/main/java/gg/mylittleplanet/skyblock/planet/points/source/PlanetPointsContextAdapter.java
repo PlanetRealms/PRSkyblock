@@ -21,6 +21,7 @@ public class PlanetPointsContextAdapter implements JsonSerializer<PlanetPointsCo
         final JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("type", pointsContext.getSourceType().name());
         jsonObject.addProperty("points", pointsContext.getPoints());
+        jsonObject.addProperty("amplifiedPoints", pointsContext.getAmplifiedPoints());
         jsonObject.addProperty("count", pointsContext.getCount());
 
         if (pointsContext instanceof PlanetPlayerPointsContext playerPointsContext) {
@@ -49,6 +50,7 @@ public class PlanetPointsContextAdapter implements JsonSerializer<PlanetPointsCo
 
         final String contextType = jsonObject.get("type").getAsString();
         final double points = jsonObject.get("points").getAsDouble();
+        final double amplifiedPoints = jsonObject.get("amplifiedPoints").getAsDouble();
         final int count = jsonObject.get("count").getAsInt();
 
         // FIXME what would happen when a non-player context is added?
@@ -59,22 +61,22 @@ public class PlanetPointsContextAdapter implements JsonSerializer<PlanetPointsCo
             case "BLOCKS_BROKEN" -> {
                 final Material material = Material.getMaterial(jsonObject.get("material").getAsString());
 
-                yield new BlocksBrokenContext(points, count, playerId, multiplier, material);
+                yield new BlocksBrokenContext(points, amplifiedPoints, count, playerId, multiplier, material);
             }
             case "CROPS_FARMED" -> {
                 final Material material = Material.getMaterial(jsonObject.get("material").getAsString());
 
-                yield new CropsFarmedContext(points, count, playerId, multiplier, material);
+                yield new CropsFarmedContext(points, amplifiedPoints, count, playerId, multiplier, material);
             }
             case "ENTITY_KILLS" -> {
                 final EntityType entityType = EntityType.valueOf(jsonObject.get("entityType").getAsString());
 
-                yield new EntityKillsContext(points, count, playerId, multiplier, entityType);
+                yield new EntityKillsContext(points, amplifiedPoints, count, playerId, multiplier, entityType);
             }
             case "FISH_CAUGHT" -> {
                 final Material fishType = Material.getMaterial(jsonObject.get("fishType").getAsString());
 
-                yield new FishCaughtContext(points, count, playerId, multiplier, fishType);
+                yield new FishCaughtContext(points, amplifiedPoints, count, playerId, multiplier, fishType);
             }
             default -> throw new IllegalStateException("Unexpected value: " + contextType);
         };

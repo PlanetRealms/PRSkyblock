@@ -13,15 +13,15 @@ public abstract class PlanetPlayerPointsContext extends PlanetPointsContext {
     private final @NotNull UUID playerId;
     private final double multiplier;
 
-    public PlanetPlayerPointsContext(double points, int count, @NotNull UUID playerId, double multiplier) {
-        super(points, count);
+    public PlanetPlayerPointsContext(double points, double amplifiedPoints, int count, @NotNull UUID playerId, double multiplier) {
+        super(points, amplifiedPoints, count);
 
         this.playerId = playerId;
         this.multiplier = multiplier;
     }
 
-    public PlanetPlayerPointsContext(double points, int count, @NotNull MLPPlayer mlpPlayer) {
-        super(points, count);
+    public PlanetPlayerPointsContext(double points, double amplifiedPoints, int count, @NotNull MLPPlayer mlpPlayer) {
+        super(points, amplifiedPoints, count);
 
         this.playerId = mlpPlayer.getPlayerId();
 

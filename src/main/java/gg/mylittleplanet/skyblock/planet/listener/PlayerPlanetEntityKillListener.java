@@ -8,6 +8,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.entity_kills.EntityKillsContext;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.mobs.event.StackableMobKillEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
@@ -50,16 +51,18 @@ public class PlayerPlanetEntityKillListener implements Listener {
                            int amount) {
         final EntityType entityType = entity.getType();
 
-        final double points = INSTANCE.getPlanetSkillManager()
+        final PlanetSkillConfig.PointsData points = INSTANCE.getPlanetSkillManager()
                 .get(PlanetSkillType.SLAYING)
-                .getPointsFromSubtype(entityType.name()) * amount;
+                .getPointsFromSubtype(entityType.name());
 
         final PlanetData planetData = planet.getPlanetData();
         planetData.addPoints(
                 PlanetPointsSourceType.ENTITY_KILLS,
-                new EntityKillsContext(points, amount, mlpPlayer, entityType)
+                new EntityKillsContext(points.basePoints() * amount, points.amplifiedPoints() * amount, amount, mlpPlayer, entityType)
         );
-        mlpPlayer.getMomentumData().renewMomentum(mlpPlayer, MomentumActionType.SLAYING, entityType.name());
+
+        if (points.basePoints() > 0)
+            mlpPlayer.getMomentumData().renewMomentum(mlpPlayer, MomentumActionType.SLAYING, entityType.name());
 
         final PlayerPetInstance petInstance = mlpPlayer.getSpawnedPet();
 

@@ -374,6 +374,15 @@ public class PlanetData {
         this.postRemoteChange();
     }
 
+    public void setAmplifiedPoints(double points) {
+        this.points.setAmplifiedPointsEarnedToday(points);
+        this.postRemoteChange();
+    }
+
+    public double getRemainingDailyAmplifiedPoints() {
+        return INSTANCE.getGlobalSeasonManager().getSeasonInfo().maxAmplifiedPointsPerDay() - this.points.getAmplifiedPointsEarnedToday();
+    }
+
     public @NotNull PlanetConfig getPlanetConfig() {
         final PlanetConfigManager planetConfigManager = INSTANCE.getPlanetConfigManager();
 

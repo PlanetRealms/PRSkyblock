@@ -48,6 +48,8 @@ public class MeteorMineListener implements Listener {
         final Meteor meteor = this.meteorManager.get(customBlockData.get(key, DataType.UUID));
         if (meteor == null) return;
 
+        meteor.addBlockMined(player);
+
         if (meteor.getLuckyBlocksLeft() <= 0) return;
 
         final double luckyChance = meteor.getMeteorType().blocks().get(block.getType()).luckyBlockChance() / 100;

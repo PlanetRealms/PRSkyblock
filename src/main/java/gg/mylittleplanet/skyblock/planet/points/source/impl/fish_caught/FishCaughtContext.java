@@ -14,19 +14,21 @@ public class FishCaughtContext extends PlanetPlayerPointsContext {
     private final @NotNull Material fishType;
 
     public FishCaughtContext(double points,
+                             double amplifiedPoints,
                              int count,
                              @NotNull UUID playerId,
                              double multiplier,
                              @NotNull Material fishType) {
-        super(points, count, playerId, multiplier);
+        super(points, amplifiedPoints, count, playerId, multiplier);
         this.fishType = fishType;
     }
 
     public FishCaughtContext(double points,
+                             double amplifiedPoints,
                              int count,
                              @NotNull MLPPlayer mlpPlayer,
                              @NotNull Material fishType) {
-        super(points, count, mlpPlayer);
+        super(points, amplifiedPoints, count, mlpPlayer);
         this.fishType = fishType;
     }
 

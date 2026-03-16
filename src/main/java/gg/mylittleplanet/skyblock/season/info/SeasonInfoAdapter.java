@@ -34,8 +34,8 @@ public class SeasonInfoAdapter implements JsonDeserializer<SeasonInfo> {
                 }
             }
         }
+        final int maxAmplifiedPointsPerDay = jsonObject.get("maxAmplifiedPointsPerDay").getAsInt();
 
-
-        return new SeasonInfo(seasonNumber, amplifiedSkills);
+        return new SeasonInfo(seasonNumber, amplifiedSkills, maxAmplifiedPointsPerDay);
     }
 }

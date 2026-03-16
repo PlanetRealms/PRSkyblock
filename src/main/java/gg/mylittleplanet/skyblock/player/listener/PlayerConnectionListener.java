@@ -6,6 +6,7 @@ import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.collision.PlayerCollisionManager;
 import gg.mylittleplanet.skyblock.player.config.PlayerConfig;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerQuitEvent;
@@ -37,12 +38,15 @@ public class PlayerConnectionListener implements Listener {
     private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
     private final ProtocolServerType serverType = INSTANCE.getServerType();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final PlayerCollisionManager collisionManager = INSTANCE.getPlayerCollisionManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     private void onPlayerJoin(PlayerJoinEvent event) {
         event.joinMessage(null);
 
         final Player player = event.getPlayer();
+        this.collisionManager.setCollisionRules(player);
+
         final UUID playerId = player.getUniqueId();
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(playerId);
         final String playerName = player.getName();
@@ -98,6 +102,7 @@ public class PlayerConnectionListener implements Listener {
         final UUID playerId = player.getUniqueId();
 
         event.quitMessage(null);
+        this.collisionManager.removePlayer(player);
 
         // the first world is always the main world where player data is stored
         final World dataWorld = Bukkit.getWorlds().getFirst();

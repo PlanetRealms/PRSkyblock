@@ -4,14 +4,18 @@ import gg.mylittleplanet.commons.random.RandomCollection;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.customblockdata.CustomBlockData;
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
+import gg.mylittleplanet.skyblock.actions.context.PlayerActionContext;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
+import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
 import gg.mylittleplanet.skyblock.meteor.pdc.MeteorPDC;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorType;
+import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -20,9 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
@@ -36,6 +38,7 @@ public class Meteor {
     private final @NotNull MeteorType meteorType;
     private final @NotNull List<@NotNull MeteorBlockData> blockData;
     private final @NotNull BoundingBox boundingBox;
+    private final @NotNull Map<@NotNull UUID, @NotNull Integer> blocksMined = new HashMap<>();
     private int secondsLeft;
     private int luckyBlocksLeft;
 
@@ -43,7 +46,7 @@ public class Meteor {
         this.secondsLeft--;
     }
 
-    public void rollback() {
+    public void endEvent() {
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             for (MeteorBlockData data : this.blockData) {
                 final Block block = this.world.getBlockAt(data.x(), data.y(), data.z());
@@ -57,7 +60,30 @@ public class Meteor {
                 player.teleportAsync(WorldManagerConfig.SPAWN_LOCATION.get());
                 INSTANCE.getSounds().get("player-nether-tp").play(player);
             }
+
+            this.blocksMined.entrySet().stream()
+                    .sorted(Map.Entry.comparingByValue(Collections.reverseOrder()))
+                    .limit(MeteorConfig.REWARD_TOP_PLAYERS_AMOUNT.get())
+                    .forEach(entry -> {
+                        final Player player = Bukkit.getPlayer(entry.getKey());
+                        if (player == null) return; // FIXME add a way to queue this if the player is offline.
+
+                        final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player);
+                        final int amount = entry.getValue();
+
+                        INSTANCE.getCustomActionManager().runAction(
+                                new PlayerActionContext(mlpPlayer),
+                                MeteorConfig.REWARD_ACTIONS.get(),
+                                Map.of(
+                                        "<mined_blocks>", amount + ""
+                                )
+                        );
+                    });
         }));
+    }
+
+    public void addBlockMined(@NotNull Player player) {
+        this.blocksMined.merge(player.getUniqueId(), 1, Integer::sum);
     }
 
     public static @NotNull Meteor createMeteor(@NotNull Location center, @NotNull MeteorType meteorType) {

@@ -14,19 +14,21 @@ public class BlocksBrokenContext extends PlanetPlayerPointsContext {
     private final @NotNull Material material;
 
     public BlocksBrokenContext(double points,
+                               double amplifiedPoints,
                                int count,
                                @NotNull UUID playerId,
                                double multiplier,
                                @NotNull Material material) {
-        super(points, count, playerId, multiplier);
+        super(points, amplifiedPoints, count, playerId, multiplier);
         this.material = material;
     }
 
     public BlocksBrokenContext(double points,
+                               double amplifiedPoints,
                                int count,
                                @NotNull MLPPlayer mlpPlayer,
                                @NotNull Material material) {
-        super(points, count, mlpPlayer);
+        super(points, amplifiedPoints, count, mlpPlayer);
         this.material = material;
     }
 

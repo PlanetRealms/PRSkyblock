@@ -35,7 +35,7 @@ public class MeteorTickTask extends AbstractTask {
         for (Meteor meteor : this.meteorManager.getValues()) {
             meteor.tick();
             if (meteor.getSecondsLeft() <= 0) {
-                meteor.rollback();
+                meteor.endEvent();
                 Bukkit.broadcast(ColorUtils.color(
                         MLPMessages.METEOR_EVENT_ENDED.get()
                 ));

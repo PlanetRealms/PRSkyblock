@@ -75,6 +75,7 @@ import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.afk.PlayerAFKManager;
 import gg.mylittleplanet.skyblock.player.chat.PlayerChatManager;
+import gg.mylittleplanet.skyblock.player.collision.PlayerCollisionManager;
 import gg.mylittleplanet.skyblock.player.fishing.FishHookInstanceManager;
 import gg.mylittleplanet.skyblock.player.pet.shard.PetShardConfigManager;
 import gg.mylittleplanet.skyblock.player.pet.socket.PetSocketConfigManager;
@@ -224,6 +225,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private ItemTracker itemTracker;
     private ServerStartupManager serverStartupManager;
     private PlayerChatManager playerChatManager;
+    private PlayerCollisionManager playerCollisionManager;
 
     @Override
     public void onLoad() {
@@ -430,6 +432,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.itemTracker = new ItemTracker(trackedItemsDB);
         this.serverStartupManager = new ServerStartupManager();
         this.playerChatManager = new PlayerChatManager();
+        this.playerCollisionManager = new PlayerCollisionManager();
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {

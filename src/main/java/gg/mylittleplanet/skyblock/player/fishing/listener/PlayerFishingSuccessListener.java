@@ -4,6 +4,7 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.points.PlanetPointsUtils;
 import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.points.source.impl.fish_caught.FishCaughtContext;
+import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillConfig;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillManager;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.planet.world.PlanetWorldManager;
@@ -48,14 +49,14 @@ public class PlayerFishingSuccessListener implements Listener {
         final Item fish = event.getCaughtItem();
         final ItemStack fishItem = fish.getItemStack();
         final Material material = fishItem.getType();
-        final double points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
+        final PlanetSkillConfig.PointsData points = skillManager.get(PlanetSkillType.FISHING).getPointsFromSubtype(material.name());
 
         final UUID planetId = playerManager.getPlanetIdForPlayer(playerId);
 
         PlanetPointsUtils.addPoints(
                 planetId,
                 PlanetPointsSourceType.FISH_CAUGHT,
-                new FishCaughtContext(points, fishItem.getAmount(), mlpPlayer, fishItem.getType())
+                new FishCaughtContext(points.basePoints(), points.amplifiedPoints(), fishItem.getAmount(), mlpPlayer, fishItem.getType())
         );
         mlpPlayer.getMomentumData().renewMomentum(mlpPlayer, MomentumActionType.FISHING, material.name());
     }
