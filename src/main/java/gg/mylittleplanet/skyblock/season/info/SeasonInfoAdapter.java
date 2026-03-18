@@ -18,14 +18,14 @@ public class SeasonInfoAdapter implements JsonDeserializer<SeasonInfo> {
 
         final int seasonNumber = jsonObject.get("season").getAsInt();
 
-        final Table<PlanetSkillType, String, Double> amplifiedSkills = HashBasedTable.create();
+        final Table<PlanetSkillType, String, Float> amplifiedSkills = HashBasedTable.create();
         final JsonArray infoArray = jsonObject.getAsJsonArray("amplifiers");
         if (infoArray != null) {
             for (JsonElement infoElement : infoArray) {
                 final JsonObject infoEntry = infoElement.getAsJsonObject();
 
                 final PlanetSkillType skillType = PlanetSkillType.valueOf(infoEntry.get("skill").getAsString());
-                final double multiplier = infoEntry.get("multiplier").getAsDouble();
+                final float multiplier = infoEntry.get("multiplier").getAsFloat();
 
                 for (JsonElement jsonElement : infoEntry.getAsJsonArray("subtypes").asList()) {
                     final String subtype = jsonElement.getAsString();

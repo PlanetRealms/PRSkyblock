@@ -6,6 +6,10 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Manages player collision rules by utilizing a scoreboard team.
+ * Players added to the team will only collide with other players from the same team.
+ */
 public class PlayerCollisionManager {
     private static final String TEAM_NAME = "collision_players";
 

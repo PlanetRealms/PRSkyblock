@@ -13,18 +13,18 @@ import java.util.UUID;
 public class EntityKillsContext extends PlanetPlayerPointsContext {
     private final @NotNull EntityType entityType;
 
-    public EntityKillsContext(double points,
-                              double amplifiedPoints,
+    public EntityKillsContext(float points,
+                              float amplifiedPoints,
                               int count,
                               @NotNull UUID playerId,
-                              double multiplier,
+                              float multiplier,
                               @NotNull EntityType entityType) {
         super(points, amplifiedPoints, count, playerId, multiplier);
         this.entityType = entityType;
     }
 
-    public EntityKillsContext(double points,
-                              double amplifiedPoints,
+    public EntityKillsContext(float points,
+                              float amplifiedPoints,
                               int count,
                               @NotNull MLPPlayer mlpPlayer,
                               @NotNull EntityType entityType) {

@@ -31,12 +31,12 @@ public class PlanetPoints {
     private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
     @Indexed(value = IndexDirection.DESC)
     @Getter
-    private double totalPoints;
+    private float totalPoints;
     @Getter
-    private double bonusPoints;
+    private float bonusPoints;
     @Getter
     @Setter
-    private double amplifiedPointsEarnedToday;
+    private float amplifiedPointsEarnedToday;
     @Getter
     private long amplifiedPointsTimestamp;
 
@@ -54,8 +54,8 @@ public class PlanetPoints {
 
         final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
-        final double pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
-        final double points = this.calculateTotalPoints() + pointsToAdd;
+        final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
+        final float points = this.calculateTotalPoints() + pointsToAdd;
 
         final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
         leaderboard.modifyEntry(
@@ -82,13 +82,13 @@ public class PlanetPoints {
         this.amplifiedPointsTimestamp = TimeUtils.getNextDayStartTimestamp();
     }
 
-    public double calculateTotalPoints() {
-        return this.bonusPoints + this.sources.values().stream()
+    public float calculateTotalPoints() {
+        return this.bonusPoints + (float)this.sources.values().stream()
                 .mapToDouble(PlanetPointsSource::getTotalPoints)
                 .sum();
     }
 
-    public void addBonusPoints(int points) {
+    public void addBonusPoints(float points) {
         this.bonusPoints += points;
         this.totalPoints += points;
     }
@@ -103,6 +103,6 @@ public class PlanetPoints {
     @PostLoad
     void postPointsLoad() {
         if (System.currentTimeMillis() >= this.amplifiedPointsTimestamp)
-            this.amplifiedPointsEarnedToday = 0.0;
+            this.amplifiedPointsEarnedToday = 0.0f;
     }
 }

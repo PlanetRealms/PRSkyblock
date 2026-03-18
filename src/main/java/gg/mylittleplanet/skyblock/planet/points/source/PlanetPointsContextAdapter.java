@@ -49,13 +49,13 @@ public class PlanetPointsContextAdapter implements JsonSerializer<PlanetPointsCo
         final JsonObject jsonObject = element.getAsJsonObject();
 
         final String contextType = jsonObject.get("type").getAsString();
-        final double points = jsonObject.get("points").getAsDouble();
-        final double amplifiedPoints = jsonObject.get("amplifiedPoints").getAsDouble();
+        final float points = jsonObject.get("points").getAsFloat();
+        final float amplifiedPoints = jsonObject.get("amplifiedPoints").getAsFloat();
         final int count = jsonObject.get("count").getAsInt();
 
         // FIXME what would happen when a non-player context is added?
         final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
-        final double multiplier = jsonObject.get("multiplier").getAsDouble();
+        final float multiplier = jsonObject.get("multiplier").getAsFloat();
 
         return switch (contextType) {
             case "BLOCKS_BROKEN" -> {
