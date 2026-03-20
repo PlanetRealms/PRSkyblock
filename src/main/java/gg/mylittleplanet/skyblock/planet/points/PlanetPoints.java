@@ -1,7 +1,9 @@
 package gg.mylittleplanet.skyblock.planet.points;
 
+import gg.mylittleplanet.commons.utils.TimeUtils;
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Indexed;
+import gg.mylittleplanet.morphia.annotations.PostLoad;
 import gg.mylittleplanet.morphia.utils.IndexDirection;
 import gg.mylittleplanet.skyblock.leaderboard.AbstractLeaderboard;
 import gg.mylittleplanet.skyblock.leaderboard.LeaderboardManager;
@@ -14,6 +16,7 @@ import gg.mylittleplanet.skyblock.planet.points.source.PlanetPointsSourceType;
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,9 +31,14 @@ public class PlanetPoints {
     private @NotNull HashMap<@NotNull PlanetPointsSourceType, @NotNull PlanetPointsSource<?>> sources;
     @Indexed(value = IndexDirection.DESC)
     @Getter
-    private double totalPoints;
+    private float totalPoints;
     @Getter
-    private double bonusPoints;
+    private float bonusPoints;
+    @Getter
+    @Setter
+    private float amplifiedPointsEarnedToday;
+    @Getter
+    private long amplifiedPointsTimestamp;
 
     public PlanetPoints() {
         this.sources = new HashMap<>();
@@ -46,7 +54,8 @@ public class PlanetPoints {
 
         final LeaderboardManager leaderboardManager = INSTANCE.getLeaderboardManager();
 
-        final double points = this.calculateTotalPoints() + context.getPoints();
+        final float pointsToAdd = context.getPoints() + Math.max(data.getRemainingDailyAmplifiedPoints(), context.getAmplifiedPoints());
+        final float points = this.calculateTotalPoints() + pointsToAdd;
 
         final AbstractLeaderboard leaderboard = leaderboardManager.getLeaderboard(LeaderboardType.PLANET_TOTAL_POINTS.name());
         leaderboard.modifyEntry(
@@ -69,15 +78,17 @@ public class PlanetPoints {
         // Delegate to the specific source to handle the context
         sourceInstance.addPoints(data, context);
         this.totalPoints = points;
+        this.amplifiedPointsEarnedToday += pointsToAdd;
+        this.amplifiedPointsTimestamp = TimeUtils.getNextDayStartTimestamp();
     }
 
-    public double calculateTotalPoints() {
-        return this.bonusPoints + this.sources.values().stream()
+    public float calculateTotalPoints() {
+        return this.bonusPoints + (float)this.sources.values().stream()
                 .mapToDouble(PlanetPointsSource::getTotalPoints)
                 .sum();
     }
 
-    public void addBonusPoints(int points) {
+    public void addBonusPoints(float points) {
         this.bonusPoints += points;
         this.totalPoints += points;
     }
@@ -87,5 +98,11 @@ public class PlanetPoints {
                 source,
                 k -> source.getNewSourceSupplier().get()
         );
+    }
+
+    @PostLoad
+    void postPointsLoad() {
+        if (System.currentTimeMillis() >= this.amplifiedPointsTimestamp)
+            this.amplifiedPointsEarnedToday = 0.0f;
     }
 }

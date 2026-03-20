@@ -4,7 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 public record MomentumBooster(long requiredDuration,
                               long timeout,
-                              double multiplier,
+                              float multiplier,
                               @NotNull String bossBarMessage) {
 
 }

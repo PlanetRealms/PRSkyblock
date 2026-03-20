@@ -9,5 +9,6 @@ import org.jetbrains.annotations.NotNull;
  * To start a new season, info about the next one is needed.
  */
 public record SeasonInfo(int seasonNumber,
-                         @NotNull Table<@NotNull PlanetSkillType, @NotNull String, @NotNull Double> amplifiedSkills) {
+                         @NotNull Table<@NotNull PlanetSkillType, @NotNull String, @NotNull Float> amplifiedSkills,
+                         int maxAmplifiedPointsPerDay) {
 }

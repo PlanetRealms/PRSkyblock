@@ -17,7 +17,7 @@ public class PlanetSkillSubtypeConfigAdapter implements JsonDeserializer<PlanetS
     public PlanetSkillSubtypeConfig deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext context) throws JsonParseException {
         final JsonObject object = jsonElement.getAsJsonObject();
 
-        final int points = object.get("points").getAsInt();
+        final float points = object.get("points").getAsFloat();
         final ConfigItemBuilder itemStack = context.deserialize(object.get("item"), ConfigItemBuilder.class);
         final PlanetSkillLevelManager levelManager = new PlanetSkillLevelManager(
                 object.get("levels").getAsJsonObject().entrySet().stream()

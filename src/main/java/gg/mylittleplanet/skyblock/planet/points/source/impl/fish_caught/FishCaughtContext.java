@@ -13,20 +13,22 @@ import java.util.UUID;
 public class FishCaughtContext extends PlanetPlayerPointsContext {
     private final @NotNull Material fishType;
 
-    public FishCaughtContext(double points,
+    public FishCaughtContext(float points,
+                             float amplifiedPoints,
                              int count,
                              @NotNull UUID playerId,
-                             double multiplier,
+                             float multiplier,
                              @NotNull Material fishType) {
-        super(points, count, playerId, multiplier);
+        super(points, amplifiedPoints, count, playerId, multiplier);
         this.fishType = fishType;
     }
 
-    public FishCaughtContext(double points,
+    public FishCaughtContext(float points,
+                             float amplifiedPoints,
                              int count,
                              @NotNull MLPPlayer mlpPlayer,
                              @NotNull Material fishType) {
-        super(points, count, mlpPlayer);
+        super(points, amplifiedPoints, count, mlpPlayer);
         this.fishType = fishType;
     }
 

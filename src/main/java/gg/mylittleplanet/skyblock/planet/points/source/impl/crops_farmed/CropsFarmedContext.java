@@ -13,20 +13,22 @@ import java.util.UUID;
 public class CropsFarmedContext extends PlanetPlayerPointsContext {
     private final @NotNull Material material;
 
-    public CropsFarmedContext(double points,
+    public CropsFarmedContext(float points,
+                              float amplifiedPoints,
                               int count,
                               @NotNull UUID playerId,
-                              double multiplier,
+                              float multiplier,
                               @NotNull Material material) {
-        super(points, count, playerId, multiplier);
+        super(points, amplifiedPoints, count, playerId, multiplier);
         this.material = material;
     }
 
-    public CropsFarmedContext(double points,
+    public CropsFarmedContext(float points,
+                              float amplifiedPoints,
                               int count,
                               @NotNull MLPPlayer mlpPlayer,
                               @NotNull Material material) {
-        super(points, count, mlpPlayer);
+        super(points, amplifiedPoints, count, mlpPlayer);
         this.material = material;
     }
 

@@ -14,6 +14,6 @@ import org.jetbrains.annotations.NotNull;
 @ToString
 public class PointStats {
     public static final @NotNull PointStats EMPTY = new PointStats(0, 0);
-    private double points;
+    private float points;
     private int count;
 }

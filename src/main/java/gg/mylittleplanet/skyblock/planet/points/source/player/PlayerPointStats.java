@@ -17,14 +17,14 @@ public class PlayerPointStats extends PointStats {
     public static final PlayerPointStats EMPTY = new PlayerPointStats(new HashMap<>(), new HashMap<>());
     // needs to be String and not UUID for morphia
     // https://stackoverflow.com/questions/67849754/mongodb-mapk-v-codec-maps-must-have-string-keys-fix/
-    private HashMap<@NotNull String, @NotNull Double> pointsFromSources;
+    private HashMap<@NotNull String, @NotNull Float> pointsFromSources;
     // needs to be String and not UUID for morphia
     // https://stackoverflow.com/questions/67849754/mongodb-mapk-v-codec-m
     private HashMap<@NotNull String, @NotNull Integer> countsFromSources;
 
-    public PlayerPointStats(@NotNull HashMap<@NotNull String, @NotNull Double> pointsFromSources,
+    public PlayerPointStats(@NotNull HashMap<@NotNull String, @NotNull Float> pointsFromSources,
                             @NotNull HashMap<@NotNull String, @NotNull Integer> countsFromSources) {
-        super(getSumFromDoubleMap(pointsFromSources), getSumFromMap(countsFromSources));
+        super(getSumFromFloatMap(pointsFromSources), getSumFromMap(countsFromSources));
         this.pointsFromSources = pointsFromSources;
         this.countsFromSources = countsFromSources;
     }
@@ -35,9 +35,9 @@ public class PlayerPointStats extends PointStats {
                 .sum();
     }
 
-    private static double getSumFromDoubleMap(HashMap<String, Double> map) {
-        return map.values().stream()
-                .mapToDouble(Double::doubleValue)
+    private static float getSumFromFloatMap(HashMap<String, Float> map) {
+        return (float) map.values().stream()
+                .mapToDouble(Float::floatValue)
                 .sum();
     }
 
@@ -47,7 +47,7 @@ public class PlayerPointStats extends PointStats {
     }
 
     @Override
-    public double getPoints() {
-        return getSumFromDoubleMap(this.pointsFromSources);
+    public float getPoints() {
+        return getSumFromFloatMap(this.pointsFromSources);
     }
 }

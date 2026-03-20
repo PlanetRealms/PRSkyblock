@@ -38,7 +38,7 @@ public abstract class AbstractPlanetPointsSource<K, V, C extends PlanetPointsCon
         return statsMap.values().stream().mapToInt(this::extractCount).sum();
     }
 
-    protected abstract double extractPoints(@NotNull V value);
+    protected abstract float extractPoints(@NotNull V value);
     protected abstract int extractCount(@NotNull V value);
 
     public @NotNull V getStatForKey(@NotNull K key) {

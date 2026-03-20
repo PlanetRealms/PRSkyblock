@@ -55,16 +55,16 @@ public class PlanetHistorySkillGUI extends ConfigChestGUI {
         final PlanetPlayerPointsSkillSource<String, ?> sourceInstance = (PlanetPlayerPointsSkillSource<String, ?>)
                 planetPoints.getSource(this.skillType.getSourceType());
 
-        final Map<UUID, Double> points = new HashMap<>();
+        final Map<UUID, Float> points = new HashMap<>();
         for (Map.Entry<String, PlayerPointStats> entry : sourceInstance.getStatsMap().entrySet()) {
-            for (Map.Entry<String, Double> statsEntry : entry.getValue().getPointsFromSources().entrySet()) {
+            for (Map.Entry<String, Float> statsEntry : entry.getValue().getPointsFromSources().entrySet()) {
                 final UUID uuid = UUID.fromString(statsEntry.getKey());
-                points.put(uuid, points.getOrDefault(uuid, 0.0) + statsEntry.getValue());
+                points.put(uuid, points.getOrDefault(uuid, 0.0f) + statsEntry.getValue());
             }
         }
 
         final List<LeaderboardEntry> entries = new ArrayList<>();
-        for (Map.Entry<UUID, Double> entry : points.entrySet()) {
+        for (Map.Entry<UUID, Float> entry : points.entrySet()) {
             final UUID uuid = entry.getKey();
 
             entries.add(new LeaderboardEntry(uuid, entry.getValue()));

@@ -5,6 +5,7 @@ import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
 import org.bukkit.Material;
 
 import java.io.File;
+import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -25,4 +26,6 @@ public class MeteorConfig extends ConfigPropertyClass {
             Material.getMaterial(config.getString("lucky-block"))
     );
     public static final ConfigProperty<String> LUCKY_BLOCK_LOOT_TABLE = new ConfigProperty<>("lucky-block-loot-table");
+    public static final ConfigProperty<Integer> REWARD_TOP_PLAYERS_AMOUNT = new ConfigProperty<>("reward-top-players-amount");
+    public static final ConfigProperty<List<String>> REWARD_ACTIONS = new ConfigProperty<>("reward-actions");
 }

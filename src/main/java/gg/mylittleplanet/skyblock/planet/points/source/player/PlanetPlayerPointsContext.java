@@ -11,26 +11,26 @@ import java.util.UUID;
 @Getter
 public abstract class PlanetPlayerPointsContext extends PlanetPointsContext {
     private final @NotNull UUID playerId;
-    private final double multiplier;
+    private final float multiplier;
 
-    public PlanetPlayerPointsContext(double points, int count, @NotNull UUID playerId, double multiplier) {
-        super(points, count);
+    public PlanetPlayerPointsContext(float points, float amplifiedPoints, int count, @NotNull UUID playerId, float multiplier) {
+        super(points, amplifiedPoints, count);
 
         this.playerId = playerId;
         this.multiplier = multiplier;
     }
 
-    public PlanetPlayerPointsContext(double points, int count, @NotNull MLPPlayer mlpPlayer) {
-        super(points, count);
+    public PlanetPlayerPointsContext(float points, float amplifiedPoints, int count, @NotNull MLPPlayer mlpPlayer) {
+        super(points, amplifiedPoints, count);
 
         this.playerId = mlpPlayer.getPlayerId();
 
         final MomentumData momentumData = mlpPlayer.getMomentumData();
-        this.multiplier = (momentumData.hasBooster() ? momentumData.getMomentumBooster().multiplier() : 1.0);
+        this.multiplier = (momentumData.hasBooster() ? momentumData.getMomentumBooster().multiplier() : 1.0f);
     }
 
     @Override
-    public double getPoints() {
+    public float getPoints() {
         return super.getPoints() * this.multiplier;
     }
 }

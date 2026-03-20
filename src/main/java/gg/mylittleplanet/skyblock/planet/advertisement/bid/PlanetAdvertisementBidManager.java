@@ -7,6 +7,7 @@ import gg.mylittleplanet.skyblock.planet.advertisement.PlanetAdvertisementManage
 import gg.mylittleplanet.skyblock.planet.advertisement.config.PlanetAdvertisementConfig;
 import gg.mylittleplanet.skyblock.planet.remote.event.advertisement.RemotePlanetAdvertisementUpdateEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,6 +18,7 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 public class PlanetAdvertisementBidManager extends MongoSingleDataManager<PlanetAdvertisementBidData> {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetAdvertisementManager advertisementManager = INSTANCE.getPlanetAdvertisementManager();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
     public PlanetAdvertisementBidManager(@NotNull Datastore datastore) {
         super(
@@ -83,9 +85,11 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         final PlanetAdvertisementBidData data = this.getData();
         if (data == null) return;
         final Map<UUID, Long> bids = new HashMap<>(data.getBids()); // clone the map
-        this.setAsync(null); // we delete the data locally until it's available again
+
         // don't sort until we confirm that we got the deletion, saves performance
-        this.delete().thenAccept(result -> {
+        this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final boolean result = this.delete();
+
             if (!result)
                 return; // we didn't get the deletion, therefore do nothing and await for the server that got it to send its data
 
@@ -108,8 +112,8 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
                     entries
             ));
 
-            this.setAsync(newData);
-        });
+            this.set(newData);
+        }));
     }
 
     @Override
@@ -118,15 +122,16 @@ public class PlanetAdvertisementBidManager extends MongoSingleDataManager<Planet
         if (result) return true;
 
         final PlanetAdvertisementBidData newData = this.createNewData();
-        this.createIfNotExists(newData).thenAccept(createResult -> {
-           if (createResult)
-               INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
-                       newData.getEndTimestamp(),
-                       Collections.emptyList()
-               ));
-        });
+        final boolean createResult = this.createIfNotExists(newData);
+        this.taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 40L, ctx -> { // Remote event bus is not available when the server starts
+            if (createResult)
+                INSTANCE.getRemoteEventBus().post(new RemotePlanetAdvertisementUpdateEvent(
+                        newData.getEndTimestamp(),
+                        Collections.emptyList()
+                ));
+        }));
 
-        return false;
+        return createResult;
     }
 
     private PlanetAdvertisementBidData createNewData() {
