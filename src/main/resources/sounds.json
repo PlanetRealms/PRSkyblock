@@ -859,6 +859,21 @@
     "volume": 0.8,
     "pitch": 1.0
   },
+  "pet-shard-apply-fail": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
+  "pet-shard-apply-success": {
+    "sound": "minecraft:entity.player.levelup",
+    "volume": 1.0,
+    "pitch": 1.2
+  },
+  "pet-socket-loot": {
+    "sound": "minecraft:entity.item.pickup",
+    "volume": 0.8,
+    "pitch": 1.0
+  },
   "planet-spawner-broken": {
     "sound": "minecraft:block.note_block.bell",
     "volume": 0.8,

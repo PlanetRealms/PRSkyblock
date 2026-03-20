@@ -1,9 +1,12 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.socket;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.utils.ErrorLog;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -52,7 +55,10 @@ public class PetSkinSocketListener implements Listener {
 
         playerInv.addItem(itemLoot);
 
-        // FIXME play sound and send msg
-        player.sendMessage("loot haha");
+        player.sendMessage(ColorUtils.color(
+                MLPMessages.PET_SOCKET_LOOT.get(),
+                Placeholder.component("loot", itemLoot.displayName())
+        ));
+        sounds.get("pet_socket_loot").play(player);
     }
 }

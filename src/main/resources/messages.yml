@@ -191,6 +191,9 @@ player-pet-skin-equipped: "<green>You have successfully equipped the <skin> skin
 player-pet-skin-unequipped: "<green>You have successfully unequipped the skin for <pet_display>!"
 player-pet-invalid-skin-item: "<red><skin_item> is not a valid skin item for <skin>"
 player-pet-skin-inventory-full: "<red>Your inventory is full! Please make sure to have an empty slot before taking out the pet skin item."
+pet-shard-apply-fail: "<red>Failed to apply the shard!"
+pet-shard-apply-success: "<green>Successfully applied the shard to your pet! Your pet's stats have been increased!"
+pet-socket-loot: "<green>You opened a pet socket and found: <loot>!"
   
 player-home-set-invalid-loc: "<red>You cannot set a home in air or liquid! Please make sure to set your home on solid ground."
 player-home-set: "<green>Home <home_name> was set at (<x>, <y>, <z>)<newline><gray>Teleport with /home <home_name>"

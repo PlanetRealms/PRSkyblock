@@ -1,7 +1,9 @@
 package gg.mylittleplanet.skyblock.player.pet.skin.shard;
 
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocket;
 import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocketItem;
 import org.bukkit.entity.Player;
@@ -35,11 +37,8 @@ public class PetSkinShardListener implements Listener {
         // Check if shard doesn't already have all required shards applied
         if (socket.appliedShardIds().size() >= socket.config().requiredShardAmount())
             return;
-        
-        if (ThreadLocalRandom.current().nextFloat() * 100 > shard.successChance()) {
-            // FIXME Play fail sound and send message
-            player.sendMessage("no luck haha");
 
+        if (ThreadLocalRandom.current().nextFloat() * 100 > shard.successChance()) {
             // remove the shard item
             cursorItem.setAmount(cursorItem.getAmount() - 1);
             player.setItemOnCursor(cursorItem.getAmount() > 0
@@ -47,6 +46,10 @@ public class PetSkinShardListener implements Listener {
                     : null
             );
             event.setCancelled(true);
+
+            player.sendMessage(ColorUtils.color(MLPMessages.PET_SHARD_APPLY_FAIL.get()));
+            sounds.get("pet-shard-apply-fail").play(player);
+                    
             return;
         }
 
@@ -57,11 +60,11 @@ public class PetSkinShardListener implements Listener {
                 ? cursorItem
                 : null
         );
-        
+
         socket.appliedShardIds().add(shard.id());
         event.setCurrentItem(PetSkinSocketItem.getItem(socket));
 
-        // FIXME Play sound and send message
-        player.sendMessage("success haha");
+        player.sendMessage(ColorUtils.color(MLPMessages.PET_SHARD_APPLY_SUCCESS.get()));
+        sounds.get("pet-shard-apply-success").play(player);
     }
 }
