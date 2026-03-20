@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+// FIXME these items need to be modifiable at all times!
 public record PetSkinSocketConfig(
         @NotNull String id,
         @NotNull PlanetSkillType skillType,
