@@ -31,8 +31,9 @@ public class PetSkinShardListener implements Listener {
 
         // Check if cursor is a shard and clicked item is a socket
         final PetSkinShardConfig shard = PetSkinShardItem.fromItem(cursorItem);
+        if (shard == null) return;
         final PetSkinSocket socket = PetSkinSocketItem.fromItem(clickedItem);
-        if (shard == null || socket == null) return;
+        if (socket == null) return;
 
         // Check if shard doesn't already have all required shards applied
         if (socket.appliedShardIds().size() >= socket.config().requiredShardAmount())

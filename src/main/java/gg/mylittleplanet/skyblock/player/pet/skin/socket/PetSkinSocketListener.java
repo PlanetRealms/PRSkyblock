@@ -59,6 +59,6 @@ public class PetSkinSocketListener implements Listener {
                 MLPMessages.PET_SOCKET_LOOT.get(),
                 Placeholder.component("loot", itemLoot.displayName())
         ));
-        sounds.get("pet_socket_loot").play(player);
+        sounds.get("pet-socket-loot").play(player);
     }
 }
