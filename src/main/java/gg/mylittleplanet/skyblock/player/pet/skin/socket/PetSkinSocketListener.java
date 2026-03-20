@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.socket;
+package gg.mylittleplanet.skyblock.player.pet.skin.socket;
 
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
@@ -13,7 +13,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
-public class PetSocketListener implements Listener {
+public class PetSkinSocketListener implements Listener {
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -22,21 +22,21 @@ public class PetSocketListener implements Listener {
         final Player player = event.getPlayer();
         final var item = event.getItem();
         if (item == null) return;
-        final PetSocket petSocket = PetSocketItem.fromItem(item);
-        if (petSocket == null) return;
+        final PetSkinSocket petSkinSocket = PetSkinSocketItem.fromItem(item);
+        if (petSkinSocket == null) return;
 
         // not enough shards applied yet
-        if (petSocket.config().requiredShardAmount() > petSocket.appliedShardIds().size())
+        if (petSkinSocket.config().requiredShardAmount() > petSkinSocket.appliedShardIds().size())
             return;
 
         // open the socket and give out loot
         event.setCancelled(true);
 
-        final var itemLoot = petSocket.getRandomLoot();
+        final var itemLoot = petSkinSocket.getRandomLoot();
         if (itemLoot == null) {
             ErrorLog.unexpectedError(
                     DebugSourceImpl.PET_SOCKET,
-                    "Failed to get loot for pet socket with id " + petSocket.config().id()
+                    "Failed to get loot for pet socket with id " + petSkinSocket.config().id()
             );
             return;
         }

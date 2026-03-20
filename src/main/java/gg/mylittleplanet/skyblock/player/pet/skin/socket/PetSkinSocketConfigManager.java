@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.socket;
+package gg.mylittleplanet.skyblock.player.pet.skin.socket;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.commons.data.DataSavingManager;
@@ -10,9 +10,9 @@ import java.io.File;
 import java.lang.reflect.Type;
 import java.util.List;
 
-public class PetSocketConfigManager extends SavingDataFilesMapManager<String, PetSocketConfig> {
+public class PetSkinSocketConfigManager extends SavingDataFilesMapManager<String, PetSkinSocketConfig> {
 
-    public PetSocketConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public PetSkinSocketConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
@@ -25,7 +25,7 @@ public class PetSocketConfigManager extends SavingDataFilesMapManager<String, Pe
 
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String key) {
-        return PetSocketConfig.class;
+        return PetSkinSocketConfig.class;
     }
 
     @Override

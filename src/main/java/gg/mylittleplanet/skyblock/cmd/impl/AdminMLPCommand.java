@@ -32,8 +32,8 @@ public class AdminMLPCommand extends PaperUsageCommandTree {
                             // json files
                             INSTANCE.getGUIConfigManager().reload();
                             INSTANCE.getLeaderboardManager().reload();
-                            INSTANCE.getPetShardConfigManager().reload();
-                            INSTANCE.getPetSocketConfigManager().reload();
+                            INSTANCE.getPetSkinShardConfigManager().reload();
+                            INSTANCE.getPetSkinSocketConfigManager().reload();
                             INSTANCE.getPetSkinTierManager().reload(true);
                             INSTANCE.getPetSkinManager().reload();
                             INSTANCE.getPetImplConfigManager().reload();

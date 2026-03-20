@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.socket;
+package gg.mylittleplanet.skyblock.player.pet.skin.socket;
 
 import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.toolkit.builder.ConfigItemBuilder;
@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public record PetSocketConfig(
+public record PetSkinSocketConfig(
         @NotNull String id,
         @NotNull PlanetSkillType skillType,
         @NotNull List<@NotNull String> acceptedShardIds,
@@ -20,7 +20,7 @@ public record PetSocketConfig(
         @NotNull List<@NotNull Loot> loot
 ) {
 
-    public PetSocketConfig {
+    public PetSkinSocketConfig {
         loot = loot.stream()
                 .sorted((loot1, loot2) -> Float.compare(loot2.chance(), loot1.chance())) // Sort in descending order of chance
                 .toList();

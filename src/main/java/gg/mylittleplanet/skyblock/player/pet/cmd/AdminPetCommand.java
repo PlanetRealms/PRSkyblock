@@ -7,14 +7,16 @@ import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
-import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplArgument;
-import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetImplTypeArgument;
-import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetSkinArgument;
-import gg.mylittleplanet.skyblock.player.pet.cmd.arg.PetSkinItemArgument;
+import gg.mylittleplanet.skyblock.player.pet.cmd.arg.*;
 import gg.mylittleplanet.skyblock.player.pet.config.PetConfig;
 import gg.mylittleplanet.skyblock.player.pet.config.PetImplTypeConfig;
 import gg.mylittleplanet.skyblock.player.pet.skin.PetSkin;
 import gg.mylittleplanet.skyblock.player.pet.skin.item.PetSkinItem;
+import gg.mylittleplanet.skyblock.player.pet.skin.shard.PetSkinShardConfig;
+import gg.mylittleplanet.skyblock.player.pet.skin.shard.PetSkinShardItem;
+import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocket;
+import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocketConfig;
+import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocketItem;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -22,6 +24,8 @@ import gg.mylittleplanet.toolkit.utils.InvUtils;
 import net.kyori.adventure.identity.Identity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
 
 @MLPCommand
 public class AdminPetCommand extends PaperUsageCommandTree {
@@ -44,20 +48,18 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     final int amount = args.getOptionalByClass(3, int.class).orElse(1);
 
                                     PlayerPetFactory.getNewPet(typeConfig, sender.get(Identity.UUID).orElse(null))
-                                            .thenAccept(pet -> {
-                                                taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
-                                                    final ItemStack itemStack = pet.getItem();
-                                                    itemStack.setAmount(amount);
+                                            .thenAccept(pet -> taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
+                                                final ItemStack itemStack = pet.getItem();
+                                                itemStack.setAmount(amount);
 
-                                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
-                                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
-                                                        return;
-                                                    }
+                                                if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+                                                    sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
+                                                    return;
+                                                }
 
-                                                    player.getInventory().addItem(itemStack);
-                                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
-                                                }));
-                                            });
+                                                player.getInventory().addItem(itemStack);
+                                                sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
+                                            })));
                                 })
                 )
                 .thenNestedWithUsage(
@@ -100,6 +102,48 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                     }
                                     player.getInventory().addItem(itemStack);
                                     sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + skinItem.getDisplayName() + " to " + player.getName() + "."));
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("shard"),
+                        new LiteralArgument("give"),
+                        new PetSkinShardArgument(),
+                        new PlayerArgument("player"),
+                        new IntegerArgument("amount", 1, 64)
+                                .setOptional(true)
+                                .executes((sender, args) -> {
+                                    final PetSkinShardConfig skinShardConfig = args.getUnchecked(0);
+                                    final Player player = args.getUnchecked(1);
+                                    final int amount = args.getOptionalByClass(2, int.class).orElse(1);
+
+                                    final ItemStack itemStack = PetSkinShardItem.getItem(skinShardConfig);
+                                    itemStack.setAmount(amount);
+
+                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
+                                        return;
+                                    }
+                                    player.getInventory().addItem(itemStack);
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + skinShardConfig.id() + " to " + player.getName() + "."));
+                                })
+                )
+                .thenNestedWithUsage(
+                        new LiteralArgument("socket"),
+                        new LiteralArgument("give"),
+                        new PetSkinSocketArgument(),
+                        new PlayerArgument("player")
+                                .executes((sender, args) -> {
+                                    final PetSkinSocketConfig socketConfig = args.getUnchecked(0);
+                                    final Player player = args.getUnchecked(1);
+
+                                    final PetSkinSocket socket = new PetSkinSocket(socketConfig, new ArrayList<>());
+                                    final ItemStack itemStack = PetSkinSocketItem.getItem(socket);
+                                    if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+                                        sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
+                                        return;
+                                    }
+                                    player.getInventory().addItem(itemStack);
+                                    sender.sendMessage(ColorUtils.color("<green>Gave " + socketConfig.id() + " to " + player.getName() + "."));
                                 })
                 );
     }

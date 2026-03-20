@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.socket;
+package gg.mylittleplanet.skyblock.player.pet.skin.socket;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
 import gg.mylittleplanet.toolkit.item.UnstackableItem;
@@ -6,6 +6,7 @@ import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -17,14 +18,18 @@ import java.util.List;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
-public class PetSocketItem {
+public class PetSkinSocketItem {
 
-    public static @NotNull ItemStack getItem(@NotNull PetSocket petSocket) {
-        final var config = petSocket.config();
+    public static @NotNull ItemStack getItem(@NotNull PetSkinSocket petSkinSocket) {
+        final var config = petSkinSocket.config();
         final var item = config.itemBuilder()
+                .addTagResolvers(
+                        Placeholder.parsed("inserted_amount", petSkinSocket.appliedShardIds().size() + ""),
+                        Placeholder.parsed("required_amount", petSkinSocket.config().requiredShardAmount() + "")
+                )
                 .builder()
                 .pdcKey(PDC.ID, config.id())
-                .pdcKey(PDC.APPLIED_SHARDS, petSocket.appliedShardIds())
+                .pdcKey(PDC.APPLIED_SHARDS, petSkinSocket.appliedShardIds())
                 .hideFlags()
                 .build();
         // FIXME finish this!!
@@ -33,19 +38,19 @@ public class PetSocketItem {
         return item;
     }
 
-    public static @Nullable PetSocket fromItem(@NotNull ItemStack item) {
+    public static @Nullable PetSkinSocket fromItem(@NotNull ItemStack item) {
         final var itemMeta = item.getItemMeta();
         if (itemMeta == null) return null;
         final String id = PDC.ID.getString(itemMeta);
         if (id == null) return null;
 
-        final PetSocketConfig config = INSTANCE.getPetSocketConfigManager().get(id);
+        final PetSkinSocketConfig config = INSTANCE.getPetSkinSocketConfigManager().get(id);
         if (config == null) return null;
 
         final List<String> appliedShardIds = ((List<String>) PDC.APPLIED_SHARDS.get(itemMeta));
         if (appliedShardIds == null) return null;
 
-        return new PetSocket(config, appliedShardIds);
+        return new PetSkinSocket(config, appliedShardIds);
     }
 
     @Getter

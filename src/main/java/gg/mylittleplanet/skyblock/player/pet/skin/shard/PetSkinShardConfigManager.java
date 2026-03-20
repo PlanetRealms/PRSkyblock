@@ -1,4 +1,4 @@
-package gg.mylittleplanet.skyblock.player.pet.shard;
+package gg.mylittleplanet.skyblock.player.pet.skin.shard;
 
 import com.google.gson.Gson;
 import gg.mylittleplanet.commons.data.DataSavingManager;
@@ -10,9 +10,9 @@ import java.io.File;
 import java.lang.reflect.Type;
 import java.util.List;
 
-public class PetShardConfigManager extends SavingDataFilesMapManager<String, PetShardConfig> {
+public class PetSkinShardConfigManager extends SavingDataFilesMapManager<String, PetSkinShardConfig> {
 
-    public PetShardConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
+    public PetSkinShardConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
         super(
                 plugin.getFileLoader(),
                 dataSavingManager,
@@ -25,7 +25,7 @@ public class PetShardConfigManager extends SavingDataFilesMapManager<String, Pet
 
     @Override
     public @NotNull Type getTypeFromFileName(@NotNull String key) {
-        return PetShardConfig.class;
+        return PetSkinShardConfig.class;
     }
 
     @Override
