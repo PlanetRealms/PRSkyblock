@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.item.fake.FakeItemModification;
 import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,11 +27,11 @@ public class FakeItemWorthModification extends FakeItemModification<FakeItemWort
         final var loreBuilder = data.getLoreBuilder();
         for (String line : this.getConfig().getLore()) {
             final Component colored = ColorUtils.color(
-                    this.getLorePrefix() + line,
+                    line,
                     Placeholder.parsed("worth", String.valueOf(worth)),
                     Placeholder.parsed("total_worth", String.valueOf(totalWorth))
             );
-            loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+            loreBuilder.addLine(this.getLorePrefix(), colored);
         }
 
         loreBuilder.apply();

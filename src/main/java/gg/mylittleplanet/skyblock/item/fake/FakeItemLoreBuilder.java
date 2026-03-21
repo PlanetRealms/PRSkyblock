@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.item.fake;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,24 +27,34 @@ public class FakeItemLoreBuilder {
         return lore;
     }
 
-    public void addLine(@NotNull Component line) {
-        this.getLore().add(line);
+    public void addLine(@NotNull Component prefix, @NotNull Component line) {
+        this.getLore().add(this.modifyLoreLine(prefix, line));
         modified = true;
     }
     
-    public void addLine(int index, @NotNull Component line) {
-        this.getLore().add(index, line);
+    public void addLine(int index, @NotNull Component prefix, @NotNull Component line) {
+        this.getLore().add(index, this.modifyLoreLine(prefix, line));
         modified = true;
     }
     
-    public void addLines(@NotNull List<@NotNull Component> lines) {
-        this.getLore().addAll(lines);
+    public void addLines(@NotNull Component prefix, @NotNull List<@NotNull Component> lines) {
+        this.getLore().addAll(lines.stream()
+                .map(line -> this.modifyLoreLine(prefix, line))
+                .toList()
+        );
         modified = true;
     }
     
-    public void addLines(int index, @NotNull List<@NotNull Component> lines) {
-        this.getLore().addAll(index, lines);
+    public void addLines(int index, @NotNull Component prefix, @NotNull List<@NotNull Component> lines) {
+        this.getLore().addAll(index, lines.stream()
+                .map(line -> this.modifyLoreLine(prefix, line))
+                .toList()
+        );
         modified = true;
+    }
+    
+    private Component modifyLoreLine(Component prefix, Component line) {
+        return prefix.append(line).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
     /**

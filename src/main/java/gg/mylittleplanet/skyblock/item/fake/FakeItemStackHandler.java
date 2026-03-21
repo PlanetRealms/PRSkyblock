@@ -25,7 +25,7 @@ public class FakeItemStackHandler {
     public static void initialize() {
         registerModifications();
         // start listening to the packets
-        //new FakeItemPacketHandler();
+        new FakeItemPacketHandler();
     }
     
     private void registerModifications() {

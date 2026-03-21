@@ -37,14 +37,14 @@ public class FakeItemSellGUIModification extends FakeItemModification<FakeItemSe
         final var worth = ItemWorthConfig.getWorth(data.getMaterial(), data.getItemMeta());
         final var totalWorth = worth * data.getAmount();
 
-        loreBuilder.addLines(0, ColorUtils.color(
-                                config.getLore(),
-                                Placeholder.parsed("worth", String.valueOf(worth)),
-                                Placeholder.parsed("total_worth", String.valueOf(totalWorth))
-                        )
-                        .stream()
-                        .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
-                        .toList()
+        loreBuilder.addLines(
+                0,
+                this.getLorePrefix(),
+                ColorUtils.color(
+                        config.getLore(),
+                        Placeholder.parsed("worth", String.valueOf(worth)),
+                        Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+                )
         );
 
         loreBuilder.apply();
