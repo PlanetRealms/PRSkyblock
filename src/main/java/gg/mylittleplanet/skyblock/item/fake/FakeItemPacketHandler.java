@@ -128,8 +128,6 @@ public class FakeItemPacketHandler {
 
     private void removeData(ItemStack item) {
         if (item.isEmpty()) return;
-        System.out.println("ITEM BEFORE REMOVE = " + item);
         item.editMeta(FakeItemStackHandler::removeFakeData);
-        System.out.println("ITEM AFTER REMOVE = " + item);
     }
 }
