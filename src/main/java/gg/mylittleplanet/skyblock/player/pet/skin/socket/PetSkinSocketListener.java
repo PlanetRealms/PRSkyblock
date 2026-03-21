@@ -29,7 +29,7 @@ public class PetSkinSocketListener implements Listener {
         if (petSkinSocket == null) return;
 
         // not enough shards applied yet
-        if (petSkinSocket.config().requiredShardAmount() > petSkinSocket.appliedShardIds().size())
+        if (petSkinSocket.getConfig().requiredShardAmount() > petSkinSocket.getAppliedShardIds().size())
             return;
 
         // open the socket and give out loot
@@ -39,7 +39,7 @@ public class PetSkinSocketListener implements Listener {
         if (itemLoot == null) {
             ErrorLog.unexpectedError(
                     DebugSourceImpl.PET_SOCKET,
-                    "Failed to get loot for pet socket with id " + petSkinSocket.config().id()
+                    "Failed to get loot for pet socket with id " + petSkinSocket.getConfig().id()
             );
             return;
         }

@@ -36,7 +36,7 @@ public class PetSkinShardListener implements Listener {
         if (socket == null) return;
 
         // Check if shard doesn't already have all required shards applied
-        if (socket.appliedShardIds().size() >= socket.config().requiredShardAmount())
+        if (socket.getAppliedShardIds().size() >= socket.getConfig().requiredShardAmount())
             return;
 
         if (ThreadLocalRandom.current().nextFloat() * 100 > shard.successChance()) {
@@ -62,7 +62,7 @@ public class PetSkinShardListener implements Listener {
                 : null
         );
 
-        socket.appliedShardIds().add(shard.id());
+        socket.getAppliedShardIds().add(shard.id());
         event.setCurrentItem(PetSkinSocketItem.getItem(socket));
 
         player.sendMessage(ColorUtils.color(MLPMessages.PET_SHARD_APPLY_SUCCESS.get()));
