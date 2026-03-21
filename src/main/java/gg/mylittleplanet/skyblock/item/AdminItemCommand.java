@@ -30,6 +30,7 @@ public class AdminItemCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
+    // FIXME add subcmd to show list of all valid item ids on the DB. Don't show the removed item ids
     public AdminItemCommand() {
         super("adminitem");
         this.withPermission("mlp.admin.command.adminitem")

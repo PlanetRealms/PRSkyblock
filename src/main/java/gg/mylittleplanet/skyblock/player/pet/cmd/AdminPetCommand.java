@@ -155,6 +155,15 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                                     player.getInventory().addItem(itemStack);
                                                     sender.sendMessage(ColorUtils.color("<green>Gave " + socketConfig.id() + " to " + player.getName() + "."));
                                                 }));
+                                            })
+                                            .exceptionally(throwable -> {
+                                                ErrorLog.unexpectedError(
+                                                        DebugSourceImpl.PET_SOCKET,
+                                                        sender,
+                                                        "Failed to create pet skin socket with id " + socketConfig.id() + " for player " + player.getName(),
+                                                        throwable
+                                                );
+                                                return null;
                                             });
                                 })
                 );
