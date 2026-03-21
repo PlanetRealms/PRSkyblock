@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.item.fake.FakeItemModification;
 import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
 import gg.mylittleplanet.skyblock.item.worth.SellGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,14 +36,14 @@ public class FakeItemSellGUIModification extends FakeItemModification<FakeItemSe
         final var worth = ItemWorthConfig.getWorth(data.getMaterial(), data.getItemMeta());
         final var totalWorth = worth * data.getAmount();
 
-        loreBuilder.addLines(0, ColorUtils.color(
-                                config.getLore(),
-                                Placeholder.parsed("worth", String.valueOf(worth)),
-                                Placeholder.parsed("total_worth", String.valueOf(totalWorth))
-                        )
-                        .stream()
-                        .map(line -> line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
-                        .toList()
+        loreBuilder.addLines(
+                0,
+                this.getLorePrefix(),
+                ColorUtils.color(
+                        config.getLore(),
+                        Placeholder.parsed("worth", String.valueOf(worth)),
+                        Placeholder.parsed("total_worth", String.valueOf(totalWorth))
+                )
         );
 
         loreBuilder.apply();

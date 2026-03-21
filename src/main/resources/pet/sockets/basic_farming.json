@@ -6,11 +6,13 @@
   ],
   "requiredShardAmount": 2,
   "itemBuilder": {
-    "material": "CARROT_ON_A_STICK",
+    "material": "BOOK",
     "displayName": "<yellow>Basic Farming Socket",
     "lore": [
       "<gray>Insert 2 Basic Shards to unlock the socket.",
-      "<gray>Then open the socket to receive a random basic farming pet skin."
+      "<gray>Then open the socket to receive a random basic farming pet skin.",
+      "",
+      "<gray>Shards: <white><inserted_amount>/<required_amount>"
     ]
   },
   "loot": [

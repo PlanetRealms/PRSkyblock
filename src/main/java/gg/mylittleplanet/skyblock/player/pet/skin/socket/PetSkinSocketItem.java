@@ -1,11 +1,14 @@
-package gg.mylittleplanet.skyblock.player.pet.socket;
+package gg.mylittleplanet.skyblock.player.pet.skin.socket;
 
 import gg.mylittleplanet.morepersistentdatatypes.DataType;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
+import gg.mylittleplanet.skyblock.item.db.TrackedItemData;
 import gg.mylittleplanet.toolkit.item.UnstackableItem;
 import gg.mylittleplanet.toolkit.pdc.key.IPDCKey;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -14,38 +17,51 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @UtilityClass
-public class PetSocketItem {
+public class PetSkinSocketItem {
 
-    public static @NotNull ItemStack getItem(@NotNull PetSocket petSocket) {
-        final var config = petSocket.config();
+    public static @NotNull ItemStack getItem(@NotNull PetSkinSocket petSkinSocket) {
+        final var config = petSkinSocket.getConfig();
         final var item = config.itemBuilder()
+                .addTagResolvers(
+                        Placeholder.parsed("inserted_amount", petSkinSocket.getAppliedShardIds().size() + ""),
+                        Placeholder.parsed("required_amount", petSkinSocket.getConfig().requiredShardAmount() + "")
+                )
                 .builder()
                 .pdcKey(PDC.ID, config.id())
-                .pdcKey(PDC.APPLIED_SHARDS, petSocket.appliedShardIds())
+                .pdcKey(PDC.APPLIED_SHARDS, petSkinSocket.getAppliedShardIds())
                 .hideFlags()
                 .build();
-        // FIXME finish this!!
-        //INSTANCE.getItemTracker().stampItem(item, pet.getTrackedItemData());
+        INSTANCE.getItemTracker().stampItem(item, petSkinSocket.getTrackedItemData());
         UnstackableItem.makeUnstackable(item);
         return item;
     }
 
-    public static @Nullable PetSocket fromItem(@NotNull ItemStack item) {
+    public static @Nullable PetSkinSocket fromItem(@NotNull ItemStack item) {
         final var itemMeta = item.getItemMeta();
         if (itemMeta == null) return null;
         final String id = PDC.ID.getString(itemMeta);
         if (id == null) return null;
 
-        final PetSocketConfig config = INSTANCE.getPetSocketConfigManager().get(id);
+        final PetSkinSocketConfig config = INSTANCE.getPetSkinSocketConfigManager().get(id);
         if (config == null) return null;
 
         final List<String> appliedShardIds = ((List<String>) PDC.APPLIED_SHARDS.get(itemMeta));
         if (appliedShardIds == null) return null;
 
-        return new PetSocket(config, appliedShardIds);
+        final TrackedItemData trackedItemData = INSTANCE.getItemTracker().readTrackedItemData(item);
+        if (trackedItemData == null) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PET_SOCKET,
+                    "Failed to read tracked item data from pet item. ItemStack: %s".formatted(item)
+            );
+            return null;
+        }
+
+        return new PetSkinSocket(config, appliedShardIds, trackedItemData);
     }
 
     @Getter

@@ -25,6 +25,7 @@ public record PlayerInventorySnapshot(@NotNull UUID playerId,
             final ItemStack item = playerInventory.getItem(i);
             contentsCopy[i] = (item != null) ? item.clone() : null;
         }
+        
         return new PlayerInventorySnapshot(
                 player.getUniqueId(),
                 Collections.unmodifiableList(Arrays.asList(contentsCopy)),

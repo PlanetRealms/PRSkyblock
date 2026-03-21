@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.upgrade.PlanetUpgrade;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
@@ -40,11 +39,11 @@ public class FakeItemPlanetLevelRequirementModification extends FakeItemModifica
 
         for (String line : config.getLockedLore()) {
             final Component colored = ColorUtils.color(
-                    getLorePrefix() + line,
+                    line,
                     Placeholder.parsed("level", String.valueOf(requiredLevel)),
                     Placeholder.parsed("current_level", String.valueOf(currentLevel))
             );
-            loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+            loreBuilder.addLine(this.getLorePrefix(), colored);
         }
 
         loreBuilder.apply();

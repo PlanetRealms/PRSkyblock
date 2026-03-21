@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.item.fake;
 
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +13,7 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
 
     // Each modification uses a unique invisible prefix for its lore lines
     // so removal is scoped and doesn't collide with other modifications
-    private final @NotNull String lorePrefix;
+    private final @NotNull Component lorePrefix;
 
     private final int orderIndex;
 
@@ -24,7 +25,7 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
         this.id = id;
         this.config = config;
         this.orderIndex = orderIndex;
-        this.lorePrefix = "§z".repeat(orderIndex);
+        this.lorePrefix = Component.text("§z".repeat(orderIndex));
     }
 
     /**
@@ -47,8 +48,7 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
         final var lore = meta.getLore();
         if (lore == null) return;
 
-        final String prefix = this.getLorePrefix();  // "§z§z§z" (length 6 for index=3)
-        final int expectedLen = prefix.length();     // Unique per mod!
+        final int expectedLen = this.getOrderIndex() * 2; // since we have §z pairs, each pair is 2 chars
 
         lore.removeIf(line -> {
             if (line == null || line.length() < expectedLen) return false;
@@ -58,9 +58,7 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
             }
             return true;  // Matches exact number of §z repeated
         });
-
-        if (lore.isEmpty())
-            meta.setLore(null);
-        else meta.setLore(lore);
+        
+        meta.setLore(lore);
     }
 }

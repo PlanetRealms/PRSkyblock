@@ -5,10 +5,7 @@ import gg.mylittleplanet.skyblock.item.fake.FakeItemData;
 import gg.mylittleplanet.skyblock.item.fake.FakeItemModification;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.enchantments.Enchantment;
 import org.jetbrains.annotations.NotNull;
@@ -28,33 +25,28 @@ public class FakeItemEnchantmentBonusModification extends FakeItemModification<F
 
     @Override
     public void apply(@NotNull MLPPlayer player, @NotNull FakeItemData data) {
-        final var meta = data.getItemMeta();
+        final var enchants = data.getItemStack().getEnchantments();
+        if (enchants.isEmpty()) return;
+
         final var loreBuilder = data.getLoreBuilder();
-        
+
         final var bonusLore = new ArrayList<Component>();
-        RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).forEach(enchantment -> {
-            if (meta.hasEnchant(enchantment))
-                handleEnchantmentLore(player, bonusLore, enchantment);
-        });
+        enchants.keySet().forEach(enchantment -> handleEnchantmentLore(player, bonusLore, enchantment));
 
         final var config = this.getConfig();
 
         if (!bonusLore.isEmpty()) {
             // Header
-            for (String line : config.getHeaderLore()) {
-                final Component colored = ColorUtils.color(this.getLorePrefix() + line);
-                loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
-            }
+            for (Component line : config.getHeaderLore())
+                loreBuilder.addLine(this.getLorePrefix(), line);
 
             // Entries
             for (Component comp : bonusLore)
-                loreBuilder.addLine(comp);
+                loreBuilder.addLine(this.getLorePrefix(), comp);
 
             // Footer
-            for (String line : config.getFooterLore()) {
-                final Component colored = ColorUtils.color(this.getLorePrefix() + line);
-                loreBuilder.addLine(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
-            }
+            for (Component line : config.getFooterLore())
+                loreBuilder.addLine(this.getLorePrefix(), line);
         }
 
         loreBuilder.apply();
@@ -70,11 +62,11 @@ public class FakeItemEnchantmentBonusModification extends FakeItemModification<F
 
         for (String line : this.getConfig().getEntryLore()) {
             final Component colored = ColorUtils.color(
-                    this.getLorePrefix() + line,
+                     line,
                     Placeholder.parsed("value", String.valueOf(value)),
                     Placeholder.component("stat", EnchantmentUtils.getEnchantmentDisplayName(enchantment))
             );
-            lore.add(colored.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+            lore.add(colored);
         }
     }
 }

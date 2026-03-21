@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
 @AllArgsConstructor
 @Getter
+@ToString
 public final class TrackedItemData {
     private @NotNull ObjectId id;
     private long sequenceNumber;

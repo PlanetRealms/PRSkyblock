@@ -2,7 +2,6 @@ package gg.mylittleplanet.skyblock.item.db;
 
 import gg.mylittleplanet.morphia.annotations.Entity;
 import gg.mylittleplanet.morphia.annotations.Id;
-import gg.mylittleplanet.morphia.annotations.IndexOptions;
 import gg.mylittleplanet.morphia.annotations.Indexed;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -26,7 +25,6 @@ public class TrackedItem {
     private @NotNull ObjectId id;
 
     /** Player-facing serial number. Unique constraint for data integrity, not security */
-    @Indexed(options = @IndexOptions(unique = true))
     private long sequenceNumber;
 
     /** Custom item type identifier, e.g. "hyperion", "terminator" */
