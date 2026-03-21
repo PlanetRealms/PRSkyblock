@@ -41,18 +41,14 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("give"),
                         new PetImplArgument(),
                         new PetImplTypeArgument(),
-                        new PlayerArgument("player"),
-                        new IntegerArgument("amount", 1, 64)
-                                .setOptional(true)
+                        new PlayerArgument("player")
                                 .executes((sender, args) -> {
                                     final PetImplTypeConfig typeConfig = args.getUnchecked(1);
                                     final Player player = args.getUnchecked(2);
-                                    final int amount = args.getOptionalByClass(3, int.class).orElse(1);
 
                                     PlayerPetFactory.getNewPet(typeConfig, sender.get(Identity.UUID).orElse(null))
                                             .thenAccept(pet -> taskScheduler.schedule(Tasks.sync(MLPSkyblock.INSTANCE, ctx -> {
                                                 final ItemStack itemStack = pet.getItem();
-                                                itemStack.setAmount(amount);
 
                                                 if (!InvUtils.canFit(player.getInventory(), itemStack)) {
                                                     sender.sendMessage(ColorUtils.color("<red>" + player.getName() + "'s inventory is full."));
@@ -60,7 +56,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                                                 }
 
                                                 player.getInventory().addItem(itemStack);
-                                                sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
+                                                sender.sendMessage(ColorUtils.color("<green>Gave " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
                                             })))
                                             .exceptionally(throwable -> {
                                                 ErrorLog.unexpectedError(
@@ -77,7 +73,8 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("egg"),
                         new LiteralArgument("give"),
                         new PlayerArgument("player"),
-                        new IntegerArgument("amount", 1, 64).setOptional(true)
+                        new IntegerArgument("amount", 1, 64)
+                                .setOptional(true)
                                 .executes((sender, args) -> {
                                     final Player player = args.getUnchecked(0);
                                     final int amount = args.getOptionalByClass(1, int.class).orElse(1);
