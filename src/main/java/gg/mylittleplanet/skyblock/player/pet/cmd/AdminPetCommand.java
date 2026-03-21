@@ -4,6 +4,7 @@ import gg.mylittleplanet.commandapi.arguments.IntegerArgument;
 import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
 import gg.mylittleplanet.commandapi.arguments.PlayerArgument;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.MLPSkyblock;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetFactory;
@@ -17,6 +18,7 @@ import gg.mylittleplanet.skyblock.player.pet.skin.shard.PetSkinShardItem;
 import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocket;
 import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocketConfig;
 import gg.mylittleplanet.skyblock.player.pet.skin.socket.PetSkinSocketItem;
+import gg.mylittleplanet.skyblock.utils.ErrorLog;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
@@ -59,7 +61,16 @@ public class AdminPetCommand extends PaperUsageCommandTree {
 
                                                 player.getInventory().addItem(itemStack);
                                                 sender.sendMessage(ColorUtils.color("<green>Gave " + amount + " " + typeConfig.getDisplayName() + " to " + player.getName() + "."));
-                                            })));
+                                            })))
+                                            .exceptionally(throwable -> {
+                                                ErrorLog.unexpectedError(
+                                                        DebugSourceImpl.PET,
+                                                        sender,
+                                                        "Failed to create pet " + typeConfig.implConfig().id() + "of type " + typeConfig.typeId() + " for player " + player.getName(),
+                                                        throwable
+                                                );
+                                                return null;
+                                            });
                                 })
                 )
                 .thenNestedWithUsage(

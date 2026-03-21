@@ -112,9 +112,26 @@ public class ItemTracker {
                 originalOwner,
                 TrackedItemStatus.ACTIVE
         );
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.ITEM_SCANNER,
+                "Creating new tracked item with ObjectId: %s, sequence: %d, itemId: %s, originalOwner: %s.".formatted(
+                        nextObjectId.toHexString(),
+                        nextSequence,
+                        itemId,
+                        originalOwner
+                )
+        );
         trackedItemsDB.save(trackedItem);
 
-        return new TrackedItemData(nextObjectId, nextSequence);
+        final var trackedData = new TrackedItemData(nextObjectId, nextSequence);
+        DEBUG_LOGGER.debug(
+                DebugSourceImpl.ITEM_SCANNER,
+                "Created new tracking data " + trackedData + " for itemId: %s, originalOwner: %s.".formatted(
+                        itemId,
+                        originalOwner
+                )
+        );
+        return trackedData;
     }
 
     /**
