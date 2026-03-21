@@ -5,8 +5,6 @@ import gg.mylittleplanet.skyblock.item.fake.FakeItemData;
 import gg.mylittleplanet.skyblock.item.fake.FakeItemModification;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.toolkit.utils.EnchantmentUtils;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -28,14 +26,13 @@ public class FakeItemEnchantmentBonusModification extends FakeItemModification<F
 
     @Override
     public void apply(@NotNull MLPPlayer player, @NotNull FakeItemData data) {
-        final var meta = data.getItemMeta();
+        final var enchants = data.getItemStack().getEnchantments();
+        if (enchants.isEmpty()) return;
+        
         final var loreBuilder = data.getLoreBuilder();
         
         final var bonusLore = new ArrayList<Component>();
-        RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).forEach(enchantment -> {
-            if (meta.hasEnchant(enchantment))
-                handleEnchantmentLore(player, bonusLore, enchantment);
-        });
+        enchants.keySet().forEach(enchantment -> handleEnchantmentLore(player, bonusLore, enchantment));
 
         final var config = this.getConfig();
 
