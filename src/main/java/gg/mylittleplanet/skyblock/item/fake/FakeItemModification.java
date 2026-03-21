@@ -58,9 +58,7 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
             }
             return true;  // Matches exact number of §z repeated
         });
-
-        if (lore.isEmpty())
-            meta.setLore(null);
-        else meta.setLore(lore);
+        
+        meta.setLore(lore);
     }
 }

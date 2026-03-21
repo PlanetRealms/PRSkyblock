@@ -28,8 +28,10 @@ public class FakeItemPacketHandler {
         final ProtocolManager manager = ProtocolLibrary.getProtocolManager();
 
         manager.addPacketListener(new PacketAdapter(
-                INSTANCE, ListenerPriority.HIGHEST,
-                List.of(PacketType.Play.Server.SET_SLOT)
+                INSTANCE,
+                ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Server.SET_SLOT),
+                ListenerOptions.ASYNC
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -56,8 +58,10 @@ public class FakeItemPacketHandler {
         });
 
         manager.addPacketListener(new PacketAdapter(
-                INSTANCE, ListenerPriority.HIGHEST,
-                List.of(PacketType.Play.Server.WINDOW_ITEMS)
+                INSTANCE,
+                ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Server.WINDOW_ITEMS),
+                ListenerOptions.ASYNC
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -74,8 +78,10 @@ public class FakeItemPacketHandler {
         });
 
         manager.addPacketListener(new PacketAdapter(
-                INSTANCE, ListenerPriority.HIGHEST,
-                List.of(PacketType.Play.Client.WINDOW_CLICK)
+                INSTANCE,
+                ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Client.WINDOW_CLICK),
+                ListenerOptions.ASYNC
         ) {
             @Override
             public void onPacketReceiving(PacketEvent event) {
@@ -94,8 +100,10 @@ public class FakeItemPacketHandler {
         });
 
         manager.addPacketListener(new PacketAdapter(
-                INSTANCE, ListenerPriority.HIGHEST,
-                List.of(PacketType.Play.Server.GAME_STATE_CHANGE)
+                INSTANCE,
+                ListenerPriority.HIGHEST,
+                List.of(PacketType.Play.Server.GAME_STATE_CHANGE),
+                ListenerOptions.ASYNC
         ) {
             @Override
             public void onPacketSending(PacketEvent event) {
@@ -120,6 +128,8 @@ public class FakeItemPacketHandler {
 
     private void removeData(ItemStack item) {
         if (item.isEmpty()) return;
+        System.out.println("ITEM BEFORE REMOVE = " + item);
         item.editMeta(FakeItemStackHandler::removeFakeData);
+        System.out.println("ITEM AFTER REMOVE = " + item);
     }
 }
