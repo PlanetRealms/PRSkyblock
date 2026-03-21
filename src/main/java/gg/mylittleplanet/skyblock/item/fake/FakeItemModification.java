@@ -6,8 +6,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
-import java.awt.*;
-
 @Getter
 public abstract class FakeItemModification<C extends FakeItemModificationConfig> {
     private final @NotNull String id;
@@ -15,7 +13,6 @@ public abstract class FakeItemModification<C extends FakeItemModificationConfig>
 
     // Each modification uses a unique invisible prefix for its lore lines
     // so removal is scoped and doesn't collide with other modifications
-    // FIXME Check
     private final @NotNull Component lorePrefix;
 
     private final int orderIndex;

@@ -6,7 +6,6 @@ import gg.mylittleplanet.skyblock.item.fake.FakeItemModification;
 import gg.mylittleplanet.skyblock.item.worth.ItemWorthConfig;
 import gg.mylittleplanet.skyblock.item.worth.SellGUI;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 
