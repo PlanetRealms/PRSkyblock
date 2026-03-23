@@ -5,6 +5,8 @@ import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.ticxo.modelengine.api.model.bone.BoneBehaviorTypes;
 import com.ticxo.modelengine.api.model.bone.type.HeldItem;
+import com.ticxo.modelengine.api.model.bone.type.NameTag;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.skyblock.entity.ModelEngineMob;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityApplier;
@@ -119,6 +121,12 @@ public class PlayerPetInstance {
         final ActiveModel activeModel = ModelEngineAPI.createActiveModel(playerPet.getTypeConfig().model());
 
         modeledEntity.addModel(activeModel, true);
+
+        activeModel.getBone(this.playerPet.getTypeConfig().nametagBone()).ifPresent(bone ->
+                bone.getBoneBehavior(BoneBehaviorTypes.NAMETAG).ifPresent(nametag -> {
+                    nametag.setString(ColorUtils.toColoredLegacy(this.playerPet.getTypeConfig().getDisplayName()));
+                    nametag.setVisible(true);
+                }));
 
         this.mob = mob;
         this.activeModel = activeModel;

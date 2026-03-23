@@ -19,6 +19,7 @@ public class Booster {
     private @NotNull UUID uuid;
     private @NotNull BoosterType type;
     private float multiplier;
+    private long startTime;
     private long expireTime;
 
     public boolean isPermanent() {

@@ -1,0 +1,45 @@
+{
+  "title": "<blue>Active Boosters",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "items": {
+    "previous_page": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Previous Page"
+      }
+    },
+    "next_page": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Next Page"
+      }
+    },
+    "entry": {
+      "slot": -1,
+      "itemBuilder": {
+        "material": "PAPER",
+        "display": "<green><b><type> Booster",
+        "lore": [
+          "<gray>Multiplier: <yellow><b><multiplier>x",
+          "<gray>Starts in: <yellow><b><starts_in>",
+          "<gray>Ends in: <yellow><b><ends_in>"
+        ]
+      }
+    }
+  }
+}

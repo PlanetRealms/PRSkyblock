@@ -1,0 +1,38 @@
+{
+  "title": "<blue>Search Results",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "100000001",
+    "100000001",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "entryLore": [
+    "",
+    "<gray>Vault: <vault_num>",
+    "<yellow>Click to open the vault!"
+  ],
+  "items": {
+    "previous_page": {
+      "slot": 48,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Previous Page"
+      }
+    },
+    "next_page": {
+      "slot": 50,
+      "itemBuilder": {
+        "material": "ARROW",
+        "display": "<green>Next Page"
+      }
+    }
+  }
+}

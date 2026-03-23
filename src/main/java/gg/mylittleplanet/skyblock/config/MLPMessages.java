@@ -395,6 +395,8 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> EMPTY_SPYING_LIST = new ConfigProperty<>("empty-spying-list");
     public static final ConfigProperty<String> PLAYER_SPY_LIST = new ConfigProperty<>("player-spy-list");
     public static final ConfigProperty<String> DO_NOT_SPAM = new ConfigProperty<>("do-not-spam");
+    public static final ConfigProperty<String> TYPE_SEARCH_TERM_VAULT = new ConfigProperty<>("type-search-term-vault");
+    public static final ConfigProperty<String> REDEEMED_PHYSICAL_BOOSTER = new ConfigProperty<>("redeemed-physical-booster");
 
     public static final ConfigProperty<String> ITEM_REMOVED_BY_SCANNER = new ConfigProperty<>("item-removed-by-scanner");
     public static final ConfigProperty<String> ITEM_LOCKED_OUT = new ConfigProperty<>("item-locked-out");

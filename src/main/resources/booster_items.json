@@ -1,0 +1,18 @@
+{
+  "EXP": {
+    "material": "EXPERIENCE_BOTTLE",
+    "display": "<yellow><bold>XP Booster",
+    "lore": [
+      "<gray>Multiplier: <white><multiplier>x",
+      "<gray>Expires in: <white><expire>"
+    ]
+  },
+  "SELL": {
+    "material": "EXPERIENCE_BOTTLE",
+    "display": "<yellow><bold>Sell Booster",
+    "lore": [
+      "<gray>Multiplier: <white><multiplier>x",
+      "<gray>Expires in: <white><expire>"
+    ]
+  }
+}

@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.booster;
 
 import gg.mylittleplanet.commons.mongo.MongoDataManager;
 import gg.mylittleplanet.morphia.Datastore;
+import gg.mylittleplanet.skyblock.booster.item.BoosterItem;
 import gg.mylittleplanet.skyblock.booster.remote.RemoteBoosterTarget;
 import gg.mylittleplanet.skyblock.booster.remote.event.RemoteBoosterAddEvent;
 import gg.mylittleplanet.skyblock.booster.remote.event.RemoteBoosterRemoveEvent;
@@ -70,9 +71,21 @@ public class BoosterManager extends MongoDataManager<Booster> {
         INSTANCE.getRemoteEventBus().post(new RemoteBoosterAddEvent(RemoteBoosterTarget.GLOBAL, null, booster));
     }
 
-    public void addPlanetBooster(@NotNull UUID targetId, @NotNull Booster booster) {
+    public void addPlanetBooster(@NotNull UUID targetId, @NotNull BoosterItem item) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
             final UUID planetId = this.playerManager.getPlanetIdForPlayer(targetId);
+            final RemotePlanetData remotePlanetData = this.remotePlanetManager.getPlanetDataByPlanetId(planetId, true);
+            if (remotePlanetData == null) return;
+
+            final long startTime = this.getNextBoosterStartTime(item.getType(), remotePlanetData.getBoosters());
+
+            final Booster booster = new Booster(
+                    UUID.randomUUID(),
+                    item.getType(),
+                    item.getMultiplier(),
+                    startTime,
+                    startTime + item.getDuration()
+            );
 
             final String targetServer = this.remotePlanetManager.getServerByPlanetId(planetId);
             if (targetServer != null) {
@@ -148,9 +161,18 @@ public class BoosterManager extends MongoDataManager<Booster> {
         return this.getMultiplier(type, this.getSet());
     }
 
+    public long getNextBoosterStartTime(@NotNull BoosterType boosterType, @NotNull Collection<@NotNull Booster> boosters) {
+        return boosters.stream()
+                .filter(booster -> booster.getType() == boosterType)
+                .mapToLong(Booster::getExpireTime)
+                .max()
+                .orElse(System.currentTimeMillis());
+    }
+
     public float getMultiplier(@NotNull BoosterType boosterType, @NotNull Collection<@NotNull Booster> boosters) {
         return (float) boosters.stream()
                 .filter(booster -> booster.getType() == boosterType)
+                .filter(booster -> booster.getStartTime() < System.currentTimeMillis())
                 .mapToDouble(Booster::getMultiplier)
                 .sum();
     }

@@ -13,6 +13,7 @@ public record PetImplTypeConfig(
         @NotNull String typeId,
         @NotNull PetImplConfig implConfig,
         @NotNull String model,
+        @NotNull String nametagBone,
         float chance,
         @NotNull ConfigItemBuilder item,
         @NotNull List<@NotNull Ability> abilities,
@@ -30,6 +31,7 @@ public record PetImplTypeConfig(
                 "typeId='" + typeId + '\'' +
                 ", implConfig=" + implConfig.id() +
                 ", model='" + model + '\'' +
+                ", nametagBone='" + nametagBone + '\'' +
                 ", chance=" + chance +
                 ", item=" + item +
                 ", summonSound=" + summonSound +
