@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.booster.item.BoosterItem;
 import gg.mylittleplanet.skyblock.booster.item.BoosterItemPDC;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.toolkit.utils.EnumUtils;
+import gg.mylittleplanet.commons.utils.EnumUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

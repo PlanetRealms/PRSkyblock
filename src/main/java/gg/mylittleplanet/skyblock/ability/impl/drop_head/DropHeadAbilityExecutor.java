@@ -5,7 +5,7 @@ import gg.mylittleplanet.skyblock.ability.execution.AbilityExecutor;
 import gg.mylittleplanet.skyblock.planet.mobs.head.MobHeadConfig;
 import gg.mylittleplanet.skyblock.planet.mobs.head.MobHeadPDC;
 import gg.mylittleplanet.toolkit.builder.ItemBuilder;
-import gg.mylittleplanet.toolkit.utils.EnumUtils;
+import gg.mylittleplanet.commons.utils.EnumUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;

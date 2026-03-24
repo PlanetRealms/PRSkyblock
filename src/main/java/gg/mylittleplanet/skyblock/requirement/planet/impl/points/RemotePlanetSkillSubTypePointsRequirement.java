@@ -6,7 +6,7 @@ import gg.mylittleplanet.skyblock.planet.points.source.player.PlanetPlayerPoints
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirement;
 import gg.mylittleplanet.skyblock.requirement.planet.RemotePlanetRequirementContext;
 import gg.mylittleplanet.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
-import gg.mylittleplanet.toolkit.utils.EnumUtils;
+import gg.mylittleplanet.commons.utils.EnumUtils;
 import lombok.Getter;
 import org.apache.commons.lang.WordUtils;
 import org.jetbrains.annotations.NotNull;
