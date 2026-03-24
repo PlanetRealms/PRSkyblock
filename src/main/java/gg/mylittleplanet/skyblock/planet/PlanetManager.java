@@ -124,6 +124,8 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             fallbackAction.run();
         } catch (PlanetNotCreatedException e) {
             // FIXME don't send this to everyone! The initiator might not be planet owner, but just warping for example
+            //      I think a good example of this is /planet warp <player> where the player does not yet have any planet created but has joined.
+            //     The player gets a message that he should create a planet first, which does not really make sense for him.
             initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
             if (initiator instanceof Player player)
                 MLPSkyblock.INSTANCE.getSounds().get("planet-not-created").play(player);
