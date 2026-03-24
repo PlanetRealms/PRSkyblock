@@ -149,6 +149,9 @@ public class PlanetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("playerlist")
                                 .executesPlayer(new PlanetPlayerListCmdExecutor())
+                )
+                .then(new LiteralArgument("boosters")
+                        .executesPlayer(new PlanetBoostersCmdExecutor())
                 );
     }
 }

@@ -1,9 +1,6 @@
 package gg.mylittleplanet.skyblock.booster.cmd;
 
-import gg.mylittleplanet.commandapi.arguments.FloatArgument;
-import gg.mylittleplanet.commandapi.arguments.LiteralArgument;
-import gg.mylittleplanet.commandapi.arguments.TimeArgument;
-import gg.mylittleplanet.commandapi.arguments.UUIDArgument;
+import gg.mylittleplanet.commandapi.arguments.*;
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.commons.utils.TimeUtils;
@@ -11,6 +8,9 @@ import gg.mylittleplanet.protocol.annotation.MLPCommand;
 import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
 import gg.mylittleplanet.skyblock.booster.BoosterType;
+import gg.mylittleplanet.skyblock.booster.item.BoosterItem;
+import gg.mylittleplanet.skyblock.booster.remote.RemoteBoosterTarget;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.cmd.arg.KnownPlayerNameArgument;
@@ -18,7 +18,10 @@ import gg.mylittleplanet.toolkit.command.arg.EnumArgument;
 import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -71,7 +74,8 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                         new KnownPlayerNameArgument("player", false),
                         new EnumArgument<>(BoosterType.class),
                         new FloatArgument("multiplier"),
-                        new TimeArgument("duration")
+                        new TimeArgument("duration"),
+                        new BooleanArgument("physical")
                                 .executes(this::addPlanet)
                 )
                 .thenNestedWithUsage(
@@ -104,7 +108,7 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                 ? -1
                 : System.currentTimeMillis() + (ticks * 50L * 20L);
 
-        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, duration);
+        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, System.currentTimeMillis(), duration);
         this.boosterManager.addGlobalBooster(booster);
 
         sender.sendMessage(ColorUtils.color("<green>Booster " + boosterType.name() + " added globally with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks)) + "."));
@@ -122,7 +126,8 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                 ? -1
                 : System.currentTimeMillis() + (ticks * 50L);
 
-        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, durationTicks);
+
+        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, System.currentTimeMillis(), durationTicks);
         this.boosterManager.addBooster(uuid, booster);
 
         sender.sendMessage(ColorUtils.color("<green>Personal booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
@@ -138,10 +143,30 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         final int ticks = args.getUnchecked(3);
         final long durationTicks = ticks == -1
                 ? -1
-                : System.currentTimeMillis() + (ticks * 50L);
-        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, durationTicks);
+                : (ticks * 50L);
+        final boolean physical = args.getUnchecked(4);
 
-        this.boosterManager.addPlanetBooster(uuid, booster);
+
+        final BoosterItem boosterItem = new BoosterItem(
+                boosterType,
+                RemoteBoosterTarget.PLANET,
+                multiplier,
+                durationTicks
+        );
+
+        if (physical) {
+            final Player player = Bukkit.getPlayer(uuid);
+            if (player == null) {
+                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
+                return;
+            }
+
+
+            final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
+            player.getInventory().addItem(itemStack);
+        }else
+            this.boosterManager.addPlanetBooster(uuid, boosterItem);
+
         sender.sendMessage(ColorUtils.color("<green>Planet booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
     }
 

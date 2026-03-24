@@ -34,6 +34,7 @@ import gg.mylittleplanet.protocol.annotation.reflection.MLPAnnotationsReflection
 import gg.mylittleplanet.skyblock.auction_house.AuctionHouseManager;
 import gg.mylittleplanet.skyblock.auction_house.history.AuctionHistoryManager;
 import gg.mylittleplanet.skyblock.booster.BoosterManager;
+import gg.mylittleplanet.skyblock.booster.item.BoosterItemManager;
 import gg.mylittleplanet.skyblock.cmd.CommandForwardsManager;
 import gg.mylittleplanet.skyblock.cmd.custom.CustomCommandManager;
 import gg.mylittleplanet.skyblock.config.MLPConfig.MongoDB;
@@ -226,6 +227,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
     private ServerStartupManager serverStartupManager;
     private PlayerChatManager playerChatManager;
     private PlayerCollisionManager playerCollisionManager;
+    private BoosterItemManager boosterItemManager;
 
     @Override
     public void onLoad() {
@@ -433,6 +435,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.serverStartupManager = new ServerStartupManager();
         this.playerChatManager = new PlayerChatManager();
         this.playerCollisionManager = new PlayerCollisionManager();
+        this.boosterItemManager = new BoosterItemManager(this, dataSavingManager, gson);
     }
 
     private CompletableFuture<Void> initializeMessageQueue() {
@@ -540,6 +543,7 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.planetAdvertisementManager.loadAction();
         this.planetAdvertisementBidManager.loadAction();
         this.planetLevelConfigManager.loadAction(true);
+        this.boosterItemManager.loadAction(true);
         taskScheduler.schedule(Tasks.async(this, ctx -> {
             this.auctionHouseManager.loadAction();
             this.auctionHistoryManager.loadAction();

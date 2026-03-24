@@ -33,6 +33,7 @@ public class PetImplConfigAdapter implements JsonDeserializer<PetImplConfig> {
             final JsonObject typeObject = entry.getValue().getAsJsonObject();
 
             final String model = typeObject.get("model").getAsString();
+            final String nametagBone = typeObject.get("nametagBone").getAsString();
             final float typeChance = typeObject.get("chance").getAsFloat();
             final ConfigItemBuilder item = ctx.deserialize(typeObject.get("item"), ConfigItemBuilder.class);
             final List<Ability> abilities = ctx.deserialize(
@@ -47,7 +48,7 @@ public class PetImplConfigAdapter implements JsonDeserializer<PetImplConfig> {
                     ctx.deserialize(typeObject.get("despawnSound"), MLPSound.class) :
                     null;
 
-            types.put(typeId, new PetImplTypeConfig(typeId, config, model, typeChance, item, abilities, summonSound, despawnSound));
+            types.put(typeId, new PetImplTypeConfig(typeId, config, model, nametagBone, typeChance, item, abilities, summonSound, despawnSound));
         }
 
         return config;

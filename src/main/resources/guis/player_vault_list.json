@@ -4,7 +4,7 @@
     "111111111",
     "100000001",
     "100000001",
-    "111111111"
+    "111121111"
   ],
   "buttonMappings": {
     "1": {
@@ -35,6 +35,16 @@
         "display": "<red><b>Locked Pv Slot",
         "lore": [
           "<gray>Purchase a rank to unlock more player vaults"
+        ]
+      }
+    },
+    "search": {
+      "slot": 31,
+      "itemBuilder": {
+        "material": "BOOK",
+        "display": "<green><bold>Search Vaults",
+        "lore": [
+          "<gray>Search for a specific item in your vaults"
         ]
       }
     }

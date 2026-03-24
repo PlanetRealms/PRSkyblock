@@ -400,6 +400,8 @@ social-spy-disabled: "<red>Social spy disabled for <player>."
 player-spy-list: "<green>Currently spying: <yellow><players>"
 empty-spying-list: "<red>Currently not spying on anyone!"
 do-not-spam: "<red>Please do not spam the same message."
+type-search-term-vault: "<yellow>Please type the search term for the vault item you want to find."
 
 item-removed-by-scanner: "<red>[ItemTracker] An item was removed from your inventory. Reason: <reason>"
 item-locked-out: "<red>This item is not available until level <level>!"
+redeemed-physical-booster: "<green>You have redeemed a physical <type> <multiplier>x booster! It has been added to your planet booster queue."
