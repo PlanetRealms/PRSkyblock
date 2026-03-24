@@ -9,11 +9,15 @@ import gg.mylittleplanet.morphia.query.Query;
 import gg.mylittleplanet.morphia.query.filters.Filter;
 import gg.mylittleplanet.morphia.query.filters.Filters;
 import gg.mylittleplanet.morphia.query.updates.UpdateOperators;
+import gg.mylittleplanet.protocol.DebugSourceImpl;
 import org.bson.types.ObjectId;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+
+import static gg.mylittleplanet.skyblock.MLPSkyblock.DEBUG_LOGGER;
 
 /**
  * Data Access Object for TrackedItem documents in MongoDB.
@@ -31,19 +35,33 @@ public class TrackedItemsDB {
 
     /**
      * Inserts or updates a tracked item document
+     *
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
     public void save(@NotNull TrackedItem item) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_DB,
+                    "save called on main thread for itemId: " + item.getItemId() + ", owner: " + item.getOriginalOwnerId() + ". This can cause lag spikes. Consider running this asynchronously."
+            );
         datastore.save(item);
     }
 
     /**
      * Looks up a tracked item by its ObjectId. Returns null if not found.
+     *
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
     public @Nullable TrackedItem findById(@NotNull ObjectId id) {
         return this.find(Filters.eq("_id", id)).first();
     }
 
     public @NotNull Query<TrackedItem> find(@NotNull Filter... filters) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_DB,
+                    "find called on main thread with filters: " + List.of(filters) + ". This can cause lag spikes. Consider running this asynchronously."
+            );
         return datastore.find(TrackedItem.class)
                 .filter(filters);
     }
@@ -53,8 +71,14 @@ public class TrackedItemsDB {
      *
      * @param id     the ObjectId of the tracked item to update
      * @param status the new status to set for the tracked item
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
     public void updateStatus(@NotNull ObjectId id, @NotNull TrackedItemStatus status) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_DB,
+                    "updateStatus called on main thread for id: " + id + ", status: " + status + ". This can cause lag spikes. Consider running this asynchronously."
+            );
         this.find(Filters.eq("_id", id))
                 .update(new UpdateOptions(), UpdateOperators.set("status", status));
     }
@@ -64,13 +88,31 @@ public class TrackedItemsDB {
      *
      * @param itemId the custom item type identifier (e.g., "pet", "hyperion") to filter by
      * @param status the new status to set for all matching tracked items
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
     public void updateStatus(@NotNull String itemId, @NotNull TrackedItemStatus status) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_DB,
+                    "updateStatus called on main thread for itemId: " + itemId + ", status: " + status + ". This can cause lag spikes. Consider running this asynchronously."
+            );
         this.find(Filters.eq("itemId", itemId))
                 .update(new UpdateOptions(), UpdateOperators.set("status", status));
     }
 
+    /**
+     * Finds all tracked items with a specific status. For example, this can be used to find all BLACKLISTED items to remove them on next scan.
+     *
+     * @param status the status to filter by
+     * @return a list of tracked items matching the specified status
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     */
     public @NotNull List<@NotNull TrackedItem> findWithStatus(@NotNull TrackedItemStatus status) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_DB,
+                    "findWithStatus called on main thread for status: " + status + ". This can cause lag spikes. Consider running this asynchronously."
+            );
         try (MorphiaCursor<TrackedItem> cursor = this.find(Filters.eq("status", status)).iterator()) {
             return cursor.toList();
         }
@@ -88,8 +130,14 @@ public class TrackedItemsDB {
      *
      * @param itemId the custom item type identifier (e.g., "pet", "hyperion")
      * @return the next sequence number for this item type (starts at 1)
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
     public long incrementAndGetSequence(@NotNull String itemId) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.ITEM_DB,
+                    "incrementAndGetSequence called on main thread for itemId: " + itemId
+            );
         final ItemSequenceCounter counter = datastore.find(ItemSequenceCounter.class)
                 .filter(Filters.eq("_id", itemId))  // Use itemId as the counter ID
                 .modify(
@@ -107,11 +155,38 @@ public class TrackedItemsDB {
      *
      * @param itemId the custom item type identifier (e.g., "pet", "hyperion")
      * @return the current sequence number for this item type, or 0 if not found
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
      */
     public long getCurrentSequence(@NotNull String itemId) {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.ITEM_DB,
+                    "getCurrentSequence called on main thread for itemId: " + itemId
+            );
         final ItemSequenceCounter counter = datastore.find(ItemSequenceCounter.class)
                 .filter(Filters.eq("_id", itemId))
                 .first();
         return counter != null ? counter.getValue() : 0L;
+    }
+
+    /**
+     * Returns a distinct list of item IDs that have at least one non-DESTROYED record.
+     * Used to display valid, active item types known to the database.
+     *
+     * @implSpec Should be ran asynchronously to avoid blocking the main server thread
+     */
+    public @NotNull List<@NotNull String> getActiveItemIds() {
+        if (Bukkit.isPrimaryThread())
+            DEBUG_LOGGER.warn(
+                    DebugSourceImpl.ITEM_DB,
+                    "getActiveItemIds called on main thread. This can cause lag spikes. Consider running this asynchronously."
+            );
+        return datastore.find(TrackedItem.class)
+                .filter(Filters.ne("status", TrackedItemStatus.DESTROYED))
+                .stream()
+                .map(TrackedItem::getItemId)
+                .distinct()
+                .sorted()
+                .toList();
     }
 }

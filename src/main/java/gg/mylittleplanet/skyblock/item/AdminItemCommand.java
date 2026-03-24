@@ -12,14 +12,15 @@ import gg.mylittleplanet.toolkit.command.tree.PaperUsageCommandTree;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bson.types.ObjectId;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bson.types.ObjectId;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
@@ -30,7 +31,6 @@ public class AdminItemCommand extends PaperUsageCommandTree {
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    // FIXME add subcmd to show list of all valid item ids on the DB. Don't show the removed item ids
     public AdminItemCommand() {
         super("adminitem");
         this.withPermission("mlp.admin.command.adminitem")
@@ -57,6 +57,11 @@ public class AdminItemCommand extends PaperUsageCommandTree {
                         new LiteralArgument("sequence"),
                         new StringArgument("itemId")
                                 .executes(this::sequenceInfo)
+                )
+                .thenNested(
+                        new LiteralArgument("items"),
+                        new LiteralArgument("list")
+                                .executes(this::itemsList)
                 );
     }
 
@@ -195,4 +200,23 @@ public class AdminItemCommand extends PaperUsageCommandTree {
             )));
         }));
     }
+
+    private void itemsList(CommandSender sender, CommandArguments args) {
+        taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final List<String> itemIds = trackedItemsDB.getActiveItemIds();
+            if (itemIds.isEmpty()) {
+                sender.sendMessage(ColorUtils.color("<red>No active item IDs found in the database."));
+                return;
+            }
+
+            final StringBuilder msg = new StringBuilder("<gold>Active Item IDs (<white>")
+                    .append(itemIds.size())
+                    .append("</white>)<newline>");
+            for (String id : itemIds)
+                msg.append("<yellow>- ").append(id).append("<newline>");
+
+            sender.sendMessage(ColorUtils.color(msg.toString()));
+        }));
+    }
+
 }

@@ -12,7 +12,7 @@ import gg.mylittleplanet.IF.pane.util.Slot;
 import gg.mylittleplanet.skyblock.gui.ConfigChestGUI;
 import gg.mylittleplanet.toolkit.gui.button.GuiButton;
 import gg.mylittleplanet.toolkit.gui.pane.PaginatedMaskPane;
-import gg.mylittleplanet.toolkit.utils.EnumUtils;
+import gg.mylittleplanet.commons.utils.EnumUtils;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 

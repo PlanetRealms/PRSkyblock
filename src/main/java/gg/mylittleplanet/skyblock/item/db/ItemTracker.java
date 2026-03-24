@@ -49,7 +49,7 @@ public class ItemTracker {
     public @NotNull TrackedItem trackItem(@NotNull ItemStack item, @NotNull Player player, @NotNull String itemId) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.warn(
-                    DebugSourceImpl.ITEM_SCANNER,
+                    DebugSourceImpl.ITEM_DB,
                     "trackItem called on main thread for itemId: %s, player: %s. This can cause lag spikes. Consider running this asynchronously.".formatted(
                             itemId,
                             player.getName()
@@ -95,7 +95,7 @@ public class ItemTracker {
     public @NotNull TrackedItemData createNextTrackedItemData(@NotNull String itemId, @Nullable UUID originalOwner) {
         if (Bukkit.isPrimaryThread())
             DEBUG_LOGGER.warn(
-                    DebugSourceImpl.ITEM_SCANNER,
+                    DebugSourceImpl.ITEM_DB,
                     "createNextTrackedItemData called on main thread for itemId: %s, originalOwner: %s. This can cause lag spikes. Consider running this asynchronously.".formatted(
                             itemId,
                             originalOwner
@@ -113,7 +113,7 @@ public class ItemTracker {
                 TrackedItemStatus.ACTIVE
         );
         DEBUG_LOGGER.debug(
-                DebugSourceImpl.ITEM_SCANNER,
+                DebugSourceImpl.ITEM_DB,
                 "Creating new tracked item with ObjectId: %s, sequence: %d, itemId: %s, originalOwner: %s.".formatted(
                         nextObjectId.toHexString(),
                         nextSequence,
@@ -125,7 +125,7 @@ public class ItemTracker {
 
         final var trackedData = new TrackedItemData(nextObjectId, nextSequence);
         DEBUG_LOGGER.debug(
-                DebugSourceImpl.ITEM_SCANNER,
+                DebugSourceImpl.ITEM_DB,
                 "Created new tracking data " + trackedData + " for itemId: %s, originalOwner: %s.".formatted(
                         itemId,
                         originalOwner
