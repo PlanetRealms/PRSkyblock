@@ -1,4 +1,5 @@
 planet-invite:
   expire-time: 60 # in seconds
+  max-invites-per-sender: 5
 
 planet-creation-menu: planet_creation

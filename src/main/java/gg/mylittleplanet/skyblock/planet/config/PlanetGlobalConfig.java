@@ -18,6 +18,7 @@ public class PlanetGlobalConfig extends ConfigPropertyClass {
 
     public static class PlanetInvite {
         public static final ConfigProperty<Integer> EXPIRE_TIME = new ConfigProperty<>("planet-invite.expire-time");
+        public static final ConfigProperty<Integer> MAX_INVITES_PER_SENDER = new ConfigProperty<>("planet-invite.max-invites-per-sender");
     }
 
     public static final ConfigProperty<String> PLANET_CREATION_MENU = new ConfigProperty<>("planet-creation-menu");
