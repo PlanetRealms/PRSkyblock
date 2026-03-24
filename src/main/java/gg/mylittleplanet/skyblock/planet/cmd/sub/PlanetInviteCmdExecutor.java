@@ -6,6 +6,7 @@ import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
+import gg.mylittleplanet.skyblock.planet.config.PlanetGlobalConfig;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvite;
 import gg.mylittleplanet.skyblock.planet.invite.PlanetInvitesManager;
@@ -68,6 +69,14 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                         Placeholder.parsed("player", targetName)
                 ));
                 SOUNDS.get("planet-invite-owner").play(sender);
+                return;
+            }
+
+            if (PLANET_INVITES_MANAGER.getInvitesForSender(planetId).size() >= PlanetGlobalConfig.PlanetInvite.MAX_INVITES_PER_SENDER.get()) {
+                sender.sendMessage(ColorUtils.color(
+                        MLPMessages.PLANET_INVITE_TOO_MANY_PENDING.get()
+                ));
+                SOUNDS.get("planet-invite-too-many-pending").play(sender);
                 return;
             }
 
