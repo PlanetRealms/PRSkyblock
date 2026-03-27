@@ -16,7 +16,6 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
     public AdminPlanetCommand() {
         super("adminplanet");
 
-        // /adminplanet tag set <player> <tag>
         this.thenNestedWithUsage(
                 new LiteralArgument("tag"),
                 new LiteralArgument("set"),
@@ -24,21 +23,18 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
                 new StringArgument("tag")
                         .executesPlayer(new AdminPlanetTagSetCmdExecutor())
         )
-        // /adminplanet tag remove <player>
         .thenNestedWithUsage(
                 new LiteralArgument("tag"),
                 new LiteralArgument("remove"),
                 new KnownPlayerNameArgument("player", true)
                         .executesPlayer(new AdminPlanetTagRemoveCmdExecutor())
         )
-        // /adminplanet tag block <tag>
         .thenNestedWithUsage(
                 new LiteralArgument("tag"),
                 new LiteralArgument("block"),
                 new StringArgument("tag")
                         .executesPlayer(new AdminPlanetTagBlockCmdExecutor())
         )
-        // /adminplanet tag unblock <tag>
         .thenNestedWithUsage(
                 new LiteralArgument("tag"),
                 new LiteralArgument("unblock"),

@@ -3,6 +3,7 @@ package gg.mylittleplanet.skyblock.planet.remote.event.player.tag;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.RemotePlanetPlayerEvent;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -12,12 +13,12 @@ import java.util.UUID;
  */
 @Getter
 public class RemotePlanetPlayerSetPlanetTagEvent extends RemotePlanetPlayerEvent {
-    private final @NotNull String tag;
+    private final @Nullable String tag;
     private final @NotNull String targetServer;
 
     public RemotePlanetPlayerSetPlanetTagEvent(@NotNull UUID planetId,
                                                @NotNull UUID playerId,
-                                               @NotNull String tag,
+                                               @Nullable String tag,
                                                @NotNull String targetServer) {
         super(planetId, playerId);
         this.tag = tag;

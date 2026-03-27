@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME messages (and deferred) for the planet owner and members
 public class AdminPlanetTagBlockCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetDataManager PLANET_DATA_MANAGER = INSTANCE.getPlanetDataManager();
     private static final MLPSounds SOUNDS = INSTANCE.getSounds();

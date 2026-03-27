@@ -19,6 +19,7 @@ import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
+// FIXME messages (and deferred) for the planet owner and members
 public class AdminPlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
@@ -63,7 +64,6 @@ public class AdminPlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
     private void postSetTagEvent(UUID planetId, UUID playerId, String tag, String server) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         final var localEventBus = INSTANCE.getLocalEventBus();
-        // FIXME might need custom event
         final var event = new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, tag, server);
         localEventBus.post(event);
         remoteEventBus.post(event);

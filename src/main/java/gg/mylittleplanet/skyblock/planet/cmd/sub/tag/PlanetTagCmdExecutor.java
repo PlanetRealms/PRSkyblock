@@ -21,15 +21,19 @@ import gg.mylittleplanet.toolkit.callback.ChatCallback;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
+import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
 public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -184,6 +188,70 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
 
         localEventBus.post(event);
         remoteEventBus.post(event);
+
+        notifyEveryoneAboutTagSet(
+                event.getPlayerId(),
+                planetId,
+                planetData.getMembersUUIDs(true),
+                tag
+        );
+    }
+
+    private void notifyEveryoneAboutTagSet(
+            @NotNull UUID senderId,
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull String tag
+    ) {
+        playerManager.sendSoundToProxyPlayers(
+                Set.of(senderId),
+                sounds.get("planet-tag-success")
+        );
+        playerManager.sendMessageToProxyPlayers(
+                Set.of(senderId),
+                ColorUtils.color(
+                        MLPMessages.PLANET_TAG_SUCCESS.get(),
+                        Placeholder.parsed("tag", tag)
+                )
+        );
+        notifyMembersAboutTagSet(
+                senderId,
+                planetId,
+                members,
+                tag
+        );
+    }
+
+    private void notifyMembersAboutTagSet(
+            @NotNull UUID senderId,
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull String tag
+    ) {
+        final Component message = ColorUtils.color(
+                MLPMessages.PLANET_TAG_SUCCESS_NOTIFY_MEMBERS.get(),
+                Placeholder.parsed("tag", tag),
+                Placeholder.parsed("player", playerManager.getPlayerNameByIdSafe(senderId))
+        );
+
+        final String soundName = "planet-tag-success-notify-members";
+        notifyAllOnlineMembers(
+                members,
+                senderId,
+                message,
+                sounds.get(soundName)
+        );
+        addDeferredMessageToOfflineMembers(
+                members,
+                message,
+                soundName,
+                null,
+                "planet_tag_set",
+                Map.of(
+                        "tag", tag,
+                        "planetId", planetId.toString()
+                )
+        );
     }
 
     private void postStealTagEvent(UUID planetId, UUID playerId, UUID otherPlanetId, String server) {
