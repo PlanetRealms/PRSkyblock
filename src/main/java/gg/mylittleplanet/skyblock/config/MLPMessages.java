@@ -89,6 +89,9 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_INVITE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-invite-notify-members");
     public static final ConfigProperty<String> PLANET_INVITE_MEMBER_LIMIT = new ConfigProperty<>("planet-invite-member-limit");
     public static final ConfigProperty<String> PLANET_INVITE_TOO_MANY_PENDING = new ConfigProperty<>("planet-invite-too-many-pending");
+    public static final ConfigProperty<String> PLANET_INVITE_LIST = new ConfigProperty<>("planet-invite-list");
+    public static final ConfigProperty<String> PLANET_INVITE_LIST_ENTRY = new ConfigProperty<>("planet-invite-list-entry");
+    public static final ConfigProperty<String> PLANET_INVITE_LIST_EMPTY = new ConfigProperty<>("planet-invite-list-empty");
     public static final ConfigProperty<String> PLANET_DEINVITE_SUCCESS = new ConfigProperty<>("planet-deinvite-success");
     public static final ConfigProperty<String> PLANET_DEINVITE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-deinvite-notify-members");
 

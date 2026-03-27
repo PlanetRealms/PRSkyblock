@@ -47,6 +47,10 @@ public class PlanetCommand extends PaperUsageCommandTree {
                                 .executesPlayer(new PlanetInviteCmdExecutor())
                 )
                 .thenNestedWithUsage(
+                        new LiteralArgument("invitelist")
+                                .executesPlayer(new PlanetInviteListCmdExecutor())
+                )
+                .thenNestedWithUsage(
                         new LiteralArgument("deinvite"),
                         new PlanetSentInviteArgument()
                                 .executesPlayer(new PlanetDeInviteCmdExecutor())
