@@ -50,10 +50,6 @@ egg:
       - "pet_egg_sandy_cracked2"
       - "pet_egg_sandy_cracked3"
   hatch-time: 30000 # in millis
-  crack-times: # from highest to lowest
-    - 25000
-    - 15000
-    - 5000
   hologram:
     hatching:
       - "<gold><bold>Hatching Egg"

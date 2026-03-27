@@ -42,7 +42,7 @@ public class AdminPlanetTagBlockCmdExecutor extends PlanetCommandExecutor {
 
         SOUNDS.get("admin-planet-tag-block").play(sender);
         sender.sendMessage(ColorUtils.color(
-                MLPMessages.ADMIN_PLANET_TAG_BLOCK.get(),
+                MLPMessage.ADMIN_PLANET_TAG_BLOCK.get(),
                 Placeholder.parsed("tag", tag)
         ));
     }
