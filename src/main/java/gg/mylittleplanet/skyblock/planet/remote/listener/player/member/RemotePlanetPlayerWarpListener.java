@@ -67,7 +67,6 @@ public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubs
         final PlanetInstance planet = planetManager.get(planetId);
         if (planet == null) return;
 
-        final String targetName = playerManager.getPlayerNameByIdSafe(planetId);
-        handlePlayerWarp(player, planet, targetName);
+        handlePlayerWarp(player, planet);
     }
 }

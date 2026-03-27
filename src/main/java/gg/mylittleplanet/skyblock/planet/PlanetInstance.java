@@ -11,10 +11,12 @@ import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.protocol.server.ProtocolServerType;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
+import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.config.PlanetConfig;
 import gg.mylittleplanet.skyblock.planet.crops.CropType;
 import gg.mylittleplanet.skyblock.planet.crops.PlanetCrop;
@@ -36,6 +38,7 @@ import gg.mylittleplanet.toolkit.task.Tasks;
 import gg.mylittleplanet.toolkit.task.id.IDTaskScheduler;
 import gg.mylittleplanet.toolkit.utils.LocationDataParser;
 import lombok.Getter;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -446,8 +449,12 @@ public class PlanetInstance {
         player.teleportAsync(homeLoc).thenAccept(result -> {
             if (!result) return;
 
-            // FIXME no sound?
-
+            player.sendMessage(ColorUtils.color(
+                    MLPMessages.PLANET_WARP_USE.get(),
+                    Placeholder.parsed("planet_owner", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.planetId))
+            ));
+            SOUNDS.get("planet-warp-use").play(player);
+            
             this.setImmuneTemporarily(player);
         });
     }

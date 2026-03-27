@@ -90,7 +90,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                             sender,
                             planetId,
                             ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> handlePlayerWarp(sender, planet, targetName)
+                            () -> handlePlayerWarp(sender, planet)
                     );
                 },
                 (server, remotePlanetData) -> {
@@ -173,18 +173,11 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
 
     public static boolean handlePlayerWarp(
             @NotNull Player bukkitPlayer,
-            @NotNull PlanetInstance planet,
-            @NotNull String targetName
+            @NotNull PlanetInstance planet
     ) {
         final PlanetData planetData = planet.getPlanetData();
 
         planet.warpPlayer(bukkitPlayer);
-        bukkitPlayer.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_WARP_USE.get(),
-                Placeholder.parsed("planet_owner", targetName)
-        ));
-        SOUNDS.get("planet-warp-use").play(bukkitPlayer);
-
         notifyMembersAboutWarpUse(planetData.getMembersUUIDs(true), bukkitPlayer.getUniqueId());
         return true;
     }
