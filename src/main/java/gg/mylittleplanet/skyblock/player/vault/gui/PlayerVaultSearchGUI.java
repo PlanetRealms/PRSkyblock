@@ -84,9 +84,6 @@ public class PlayerVaultSearchGUI extends ConfigChestGUI {
         return new GuiItem(display,
                 event -> {
                     event.setCancelled(true);
-                    final var clicker = event.getWhoClicked();
-                    clicker.closeInventory();
-
                     this.taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
                             new PlayerVaultGUI(vault, vaultNum, player)
                     ));
