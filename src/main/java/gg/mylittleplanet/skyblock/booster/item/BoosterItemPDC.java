@@ -14,6 +14,6 @@ public class BoosterItemPDC implements IPDCKey {
     public static final BoosterItemPDC INSTANCE = new BoosterItemPDC();
 
     private final String key = "mlp_booster";
-    private final PersistentDataType<?, ?> type = new GsonDataType<>(BoosterItem.class, MLPSkyblock.INSTANCE.getGson());
+    private final PersistentDataType<?, ?> type = new GsonDataType<>(MLPSkyblock.INSTANCE.getGson(), BoosterItem.class);
     private final MLPSkyblock instance = MLPSkyblock.INSTANCE;
 }
