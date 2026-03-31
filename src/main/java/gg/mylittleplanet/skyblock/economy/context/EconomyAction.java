@@ -9,5 +9,7 @@ public enum EconomyAction {
     BANK_DEPOSIT,
     BANK_WITHDRAW,
     POINTS_PURCHASE,
-    PLAYER_TRADE
+    PLAYER_TRADE,
+    RANK_PURCHASE,
+    EXPERIENCE_GAIN
 }

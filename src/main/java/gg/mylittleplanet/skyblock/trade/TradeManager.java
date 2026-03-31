@@ -151,7 +151,6 @@ public class TradeManager extends DataMapManager<UUID, Trade> {
             return;
         }
 
-        // FIXME probably merge these 2 (proxy + remote) into a single abstract event
         final RemotePlayerTradeSetAcceptEvent remoteEvent = new RemotePlayerTradeSetAcceptEvent(
                 trade.getInfo().playerId(),
                 trade.getParentTradeId(),

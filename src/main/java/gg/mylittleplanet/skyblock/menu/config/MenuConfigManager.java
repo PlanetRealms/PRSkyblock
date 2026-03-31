@@ -14,7 +14,6 @@ public class MenuConfigManager extends SavingDataFilesMapManager<String, MenuCon
     private static final List<String> DEFAULT_FILES = List.of(
             "example.json",
             "planet_creation.json",
-            "shops/star_shop.json",
             "shops/xp_shop.json",
             "shops/main_shop.json"
     );
