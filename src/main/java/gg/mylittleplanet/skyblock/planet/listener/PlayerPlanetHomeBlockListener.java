@@ -121,6 +121,8 @@ public class PlayerPlanetHomeBlockListener implements Listener {
         taskScheduler.schedule(Tasks.timer(INSTANCE, 20, 20, ctx -> {
             if (!player.isOnline() || player.getLocation().distanceSquared(groundLoc) > 2) {
                 // FIXME what if the world is unloaded in the meantime. We cannot let that happen
+                // Thoughts about introducing a lock system, where if set, the world cannot be unloaded?
+                // This would need a lot of safety measures to prevent forever-locked worlds though.
                 groundBlock.setType(originalMaterial);
                 ctx.cancel();
             }

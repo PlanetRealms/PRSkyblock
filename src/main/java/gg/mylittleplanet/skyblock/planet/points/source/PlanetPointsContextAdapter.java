@@ -53,27 +53,29 @@ public class PlanetPointsContextAdapter implements JsonSerializer<PlanetPointsCo
         final float amplifiedPoints = jsonObject.get("amplifiedPoints").getAsFloat();
         final int count = jsonObject.get("count").getAsInt();
 
-        // FIXME what would happen when a non-player context is added?
-        final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
         final float multiplier = jsonObject.get("multiplier").getAsFloat();
 
         return switch (contextType) {
             case "BLOCKS_BROKEN" -> {
+                final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
                 final Material material = Material.getMaterial(jsonObject.get("material").getAsString());
 
                 yield new BlocksBrokenContext(points, amplifiedPoints, count, playerId, multiplier, material);
             }
             case "CROPS_FARMED" -> {
+                final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
                 final Material material = Material.getMaterial(jsonObject.get("material").getAsString());
 
                 yield new CropsFarmedContext(points, amplifiedPoints, count, playerId, multiplier, material);
             }
             case "ENTITY_KILLS" -> {
+                final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
                 final EntityType entityType = EntityType.valueOf(jsonObject.get("entityType").getAsString());
 
                 yield new EntityKillsContext(points, amplifiedPoints, count, playerId, multiplier, entityType);
             }
             case "FISH_CAUGHT" -> {
+                final UUID playerId = context.deserialize(jsonObject.get("playerId"), UUID.class);
                 final Material fishType = Material.getMaterial(jsonObject.get("fishType").getAsString());
 
                 yield new FishCaughtContext(points, amplifiedPoints, count, playerId, multiplier, fishType);

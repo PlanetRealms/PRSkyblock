@@ -10,11 +10,13 @@ import gg.mylittleplanet.skyblock.meteor.config.MeteorConfig;
 import gg.mylittleplanet.skyblock.meteor.pdc.MeteorPDC;
 import gg.mylittleplanet.skyblock.meteor.type.MeteorType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
+import gg.mylittleplanet.skyblock.player.deferred_messages.DeferredMessage;
 import gg.mylittleplanet.skyblock.world.WorldManagerConfig;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.bson.types.ObjectId;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -65,8 +67,23 @@ public class Meteor {
                     .sorted(Map.Entry.comparingByValue(Collections.reverseOrder()))
                     .limit(MeteorConfig.REWARD_TOP_PLAYERS_AMOUNT.get())
                     .forEach(entry -> {
-                        final Player player = Bukkit.getPlayer(entry.getKey());
-                        if (player == null) return; // FIXME add a way to queue this if the player is offline.
+                        final UUID playerId = entry.getKey();
+                        final Player player = Bukkit.getPlayer(playerId);
+                        if (player == null) {
+                            final DeferredMessage deferredMessage = new DeferredMessage(
+                                    new ObjectId(),
+                                    playerId,
+                                    "",
+                                    null,
+                                    null,
+                                    "player_meteor_reward",
+                                    Map.of(
+                                            "playerId", playerId.toString()
+                                    )
+                            );
+                            INSTANCE.getPlayerDeferredMessagesManager().addValue(playerId, deferredMessage, true);
+                            return;
+                        }
 
                         final MLPPlayer mlpPlayer = INSTANCE.getPlayerManager().get(player);
                         final int amount = entry.getValue();

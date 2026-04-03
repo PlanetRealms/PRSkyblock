@@ -18,7 +18,6 @@ public class CustomCommandManager extends SavingDataFilesMapManager<String, Cust
             "discord.json",
             "store.json",
             "shop.json",
-            "starshop.json",
             "xpshop.json"
     );
 

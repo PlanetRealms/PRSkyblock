@@ -39,12 +39,13 @@ public class BoosterItemListener implements Listener {
         final BoosterItem boosterItem = (BoosterItem) BoosterItemPDC.INSTANCE.get(itemMeta);
         if (boosterItem == null) return;
 
+        event.setCancelled(true);
+
         // TODO add more targets for physical boosters in the future
         switch (boosterItem.getTarget()) {
             case PLANET -> this.boosterManager.addPlanetBooster(player.getUniqueId(), boosterItem);
         }
-
-        event.setCancelled(true);
+        
         itemStack.setAmount(itemStack.getAmount() - 1);
 
         player.sendMessage(ColorUtils.color(

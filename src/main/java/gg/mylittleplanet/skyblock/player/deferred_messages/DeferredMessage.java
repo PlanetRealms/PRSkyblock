@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -27,6 +28,7 @@ public final class DeferredMessage {
     private @NotNull UUID playerId;
     private @NotNull String message;
     private @Nullable String sound;
+    private @Nullable List<@NotNull String> actions;
 
     // TTL index with variable expiration - MongoDB deletes when current time >= expiresAt
     @Indexed(options = @IndexOptions(expireAfterSeconds = 0))
@@ -34,4 +36,14 @@ public final class DeferredMessage {
 
     private @NotNull String type;
     private @NotNull Map<@NotNull String, @Nullable String> metadata;
+
+    public DeferredMessage(@NotNull ObjectId objectId,
+                           @NotNull UUID playerId,
+                           @NotNull String message,
+                           @Nullable String sound,
+                           @Nullable Date expiresAt,
+                           @NotNull String type,
+                           @NotNull Map<@NotNull String, @Nullable String> metadata) { // compatibility constructor
+        this(objectId, playerId, message, sound, null, expiresAt, type, metadata);
+    }
 }

@@ -361,11 +361,11 @@ public class PlanetInstance {
         this.getSpawnedPetEggs().forEach(PetEggInstance::kill);
     }
 
-    // FIXME shouldn't this be called on crops upgrades as well??
-    //      no, as that would reset the progress completely,
-    //      but my point is that if you upgrade crops now it might not take effect?
     private void resetCropTickTimer() {
-        this.remainingCropTicks = this.getPlanetData().getUpgrades().getCropsGrowthTickSpeed();
+        this.remainingCropTicks = Math.min(
+                this.getPlanetData().getUpgrades().getCropsGrowthTickSpeed(),
+                this.remainingCropTicks
+        );
     }
 
     /**
@@ -455,6 +455,8 @@ public class PlanetInstance {
             ));
             SOUNDS.get("planet-warp-use").play(player);
             
+            SOUNDS.get("planet-warp-use").play(player);
+
             this.setImmuneTemporarily(player);
         });
     }

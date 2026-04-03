@@ -1,0 +1,177 @@
+{
+  "title": "<blue>Available Ranks",
+  "pattern": [
+    "111111111",
+    "100000001",
+    "111111111"
+  ],
+  "buttonMappings": {
+    "1": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": ""
+    }
+  },
+  "rankEntries": [
+    {
+      "rankName": "dust",
+      "priority": 1,
+      "starsCost": 100,
+      "purchaseActions": [
+        "MESSAGE:<player>:<green>You have purchased the <yellow>Dust <green>rank!"
+      ],
+      "available": {
+        "material": "GUNPOWDER",
+        "display": "<yellow>Dust Rank",
+        "lore": [
+          "<gray>Cost: <yellow><price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "discounted": {
+        "material": "GUNPOWDER",
+        "display": "<yellow>Dust Rank <green>(Discounted)",
+        "lore": [
+          "<gray>Cost: <red><strikethrough><previous_price> Stars</strikethrough> <yellow><new_price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "bought": {
+        "material": "BARRIER",
+        "display": "<yellow>Dust Rank <green>(Purchased)",
+        "lore": [
+          "<gray>You have already purchased this rank!"
+        ]
+      },
+      "slot": 11
+    },
+    {
+      "rankName": "void",
+      "priority": 2,
+      "starsCost": 200,
+      "purchaseActions": [
+        "MESSAGE:<player>:<green>You have purchased the <yellow>Void <green>rank!"
+      ],
+      "available": {
+        "material": "COAL",
+        "display": "<yellow>Void Rank",
+        "lore": [
+          "<gray>Cost: <yellow><price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "discounted": {
+        "material": "COAL",
+        "display": "<yellow>Void Rank <green>(Discounted)",
+        "lore": [
+          "<gray>Cost: <red><strikethrough><previous_price> Stars</strikethrough> <yellow><new_price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "bought": {
+        "material": "BARRIER",
+        "display": "<yellow>Void Rank <green>(Purchased)",
+        "lore": [
+          "<gray>You have already purchased this rank!"
+        ]
+      },
+      "slot": 12
+    },
+    {
+      "rankName": "nova",
+      "priority": 3,
+      "starsCost": 300,
+      "purchaseActions": [
+        "MESSAGE:<player>:<green>You have purchased the <yellow>Nova <green>rank!"
+      ],
+      "available": {
+        "material": "BLAZE_POWDER",
+        "display": "<yellow>Nova Rank",
+        "lore": [
+          "<gray>Cost: <yellow><price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "discounted": {
+        "material": "BLAZE_POWDER",
+        "display": "<yellow>Nova Rank <green>(Discounted)",
+        "lore": [
+          "<gray>Cost: <red><strikethrough><previous_price> Stars</strikethrough> <yellow><new_price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "bought": {
+        "material": "BARRIER",
+        "display": "<yellow>Nova Rank <green>(Purchased)",
+        "lore": [
+          "<gray>You have already purchased this rank!"
+        ]
+      },
+      "slot": 13
+    },
+    {
+      "rankName": "nebula",
+      "priority": 4,
+      "starsCost": 400,
+      "purchaseActions": [
+        "MESSAGE:<player>:<green>You have purchased the <yellow>Nebula <green>rank!"
+      ],
+      "available": {
+        "material": "AMETHYST_SHARD",
+        "display": "<yellow>Nebula Rank",
+        "lore": [
+          "<gray>Cost: <yellow><price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "discounted": {
+        "material": "AMETHYST_SHARD",
+        "display": "<yellow>Nebula Rank <green>(Discounted)",
+        "lore": [
+          "<gray>Cost: <red><strikethrough><previous_price> Stars</strikethrough> <yellow><new_price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "bought": {
+        "material": "BARRIER",
+        "display": "<yellow>Nebula Rank <green>(Purchased)",
+        "lore": [
+          "<gray>You have already purchased this rank!"
+        ]
+      },
+      "slot": 14
+    },
+    {
+      "rankName": "star",
+      "priority": 5,
+      "starsCost": 500,
+      "purchaseActions": [
+        "MESSAGE:<player>:<green>You have purchased the <yellow>Star <green>rank!"
+      ],
+      "available": {
+        "material": "NETHER_STAR",
+        "display": "<yellow>Star Rank",
+        "lore": [
+          "<gray>Cost: <yellow><price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "discounted": {
+        "material": "NETHER_STAR",
+        "display": "<yellow>Star Rank <green>(Discounted)",
+        "lore": [
+          "<gray>Cost: <red><strikethrough><previous_price> Stars</strikethrough> <yellow><new_price> Stars",
+          "<gray>Click to purchase this rank!"
+        ]
+      },
+      "bought": {
+        "material": "BARRIER",
+        "display": "<yellow>Star Rank <green>(Purchased)",
+        "lore": [
+          "<gray>You have already purchased this rank!"
+        ]
+      },
+      "slot": 15
+    }
+  ],
+  "items": {}
+}

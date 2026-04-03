@@ -1,8 +1,0 @@
-{
-  "commandName": "starshop",
-  "actions": [
-    "OPEN_GUI:star_shop"
-  ],
-  "requirements": [],
-  "cooldown": 0
-}
