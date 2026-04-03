@@ -406,3 +406,4 @@ type-search-term-vault: "<yellow>Please type the search term for the vault item 
 item-removed-by-scanner: "<red>[ItemTracker] An item was removed from your inventory. Reason: <reason>"
 item-locked-out: "<red>This item is not available until level <level>!"
 redeemed-physical-booster: "<green>You have redeemed a physical <type> <multiplier>x booster! It has been added to your planet booster queue."
+not-enough-stars: "<red>Not enough stars to buy this!"

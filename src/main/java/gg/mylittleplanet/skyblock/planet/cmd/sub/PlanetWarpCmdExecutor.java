@@ -31,6 +31,7 @@ import java.util.UUID;
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 // FIXME what if member warps to his own planet? Does it still add him as online etc. etc.?
+// Answer: The player is already added as online when they join the server.
 public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final MLPPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
@@ -183,7 +184,6 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 MLPMessages.PLANET_WARP_USE.get(),
                 Placeholder.parsed("planet_owner", targetName)
         ));
-        SOUNDS.get("planet-warp-use").play(bukkitPlayer);
 
         notifyMembersAboutWarpUse(planetData.getMembersUUIDs(true), bukkitPlayer.getUniqueId());
         return true;

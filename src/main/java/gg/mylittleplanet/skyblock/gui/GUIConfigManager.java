@@ -9,6 +9,7 @@ import gg.mylittleplanet.skyblock.leaderboard.gui.config.PlanetLeaderboardGUICon
 import gg.mylittleplanet.skyblock.planet.bin.PlanetBinGUIConfig;
 import gg.mylittleplanet.skyblock.planet.member.gui.PlanetMembersGUIConfig;
 import gg.mylittleplanet.skyblock.player.filter.gui.PlayerFilterGUIConfig;
+import gg.mylittleplanet.skyblock.player.rank.RankGUIConfig;
 import gg.mylittleplanet.skyblock.player.vault.gui.config.PlayerVaultSearchGUIConfig;
 import gg.mylittleplanet.skyblock.trade.gui.PlayerTradeConfigGUI;
 import org.jetbrains.annotations.NotNull;
@@ -55,7 +56,8 @@ public class GUIConfigManager extends SavingDataFilesMapManager<String, GUIConfi
             Map.entry("planet_skills_main.json", GUIConfig.class),
             Map.entry("player_vault_search.json", PlayerVaultSearchGUIConfig.class),
             Map.entry("planet_boosters.json", GUIConfig.class),
-            Map.entry("planet_booster_list.json", GUIConfig.class)
+            Map.entry("planet_booster_list.json", GUIConfig.class),
+            Map.entry("ranks.json", RankGUIConfig.class)
     );
 
     public GUIConfigManager(@NotNull MLPSkyblock plugin, @NotNull DataSavingManager dataSavingManager, @NotNull Gson gson) {
