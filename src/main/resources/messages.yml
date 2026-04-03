@@ -81,6 +81,9 @@ planet-invite-owner: "<red>(!) You cannot invite the owner of the planet"
 planet-invite-notify-members: "<green><player> has invited <invited_player> to the planet!"
 planet-invite-member-limit: "<red>Warning: The planet is full! The invited player will not be able to join the planet unless you upgrade the planet member limit."
 planet-invite-too-many-pending: "<red>You already have too many unanswered invites sent. Please wait for the invited players to accept or deinvite them before sending more invites."
+planet-invite-list: "<green>Your sent and unanswered planet invites: (<count>) <newline><yellow><invite_list>"
+planet-invite-list-entry: "<yellow>- <player>"
+planet-invite-list-empty: "<green>You do not have any sent and unanswered planet invites!"
 planet-deinvite-success: "<green>You have successfully removed the invitation for <player> to join your planet! They can no longer accept the invitation."
 planet-deinvite-notify-members: "<green><player> has removed the invitation for <invited_player> to join the planet!"
 planet-join-kick-own-members: "<red>You cannot join the other planet until you kick all your own members! Please make sure to remove all members from your planet before joining another one."
@@ -195,7 +198,7 @@ player-pet-skin-inventory-full: "<red>Your inventory is full! Please make sure t
 pet-shard-apply-fail: "<red>Failed to apply the shard!"
 pet-shard-apply-success: "<green>Successfully applied the shard to your pet! Your pet's stats have been increased!"
 pet-socket-loot: "<green>You opened a pet socket and found: <loot>!"
-  
+
 player-home-set-invalid-loc: "<red>You cannot set a home in air or liquid! Please make sure to set your home on solid ground."
 player-home-set: "<green>Home <home_name> was set at (<x>, <y>, <z>)<newline><gray>Teleport with /home <home_name>"
 player-no-homes: "<red>(!) You do not have any homes set!<newline><gray><b>TIP:</b> To set your first home use /sethome <name> "

@@ -184,6 +184,16 @@
     "volume": 0.6,
     "pitch": 1.0
   },
+  "planet-invite-list": {
+    "sound": "minecraft:ui.button.click",
+    "volume": 0.5,
+    "pitch": 1.0
+  },
+  "planet-invite-list-empty": {
+    "sound": "minecraft:entity.villager.no",
+    "volume": 0.6,
+    "pitch": 1.0
+  },
   "planet-deinvite-success": {
     "sound": "minecraft:entity.player.levelup",
     "volume": 1.0,

@@ -91,7 +91,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                             sender,
                             planetId,
                             ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> handlePlayerWarp(sender, planet, targetName)
+                            () -> handlePlayerWarp(sender, planet)
                     );
                 },
                 (server, remotePlanetData) -> {
@@ -174,8 +174,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
 
     public static boolean handlePlayerWarp(
             @NotNull Player bukkitPlayer,
-            @NotNull PlanetInstance planet,
-            @NotNull String targetName
+            @NotNull PlanetInstance planet
     ) {
         final PlanetData planetData = planet.getPlanetData();
 
