@@ -4,11 +4,8 @@ import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
 import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
-import gg.mylittleplanet.skyblock.planet.PlanetInstance;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
-import gg.mylittleplanet.skyblock.planet.PlanetUtils;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
-import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.pvp.PlanetPVPMode;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
@@ -91,7 +88,7 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                             sender,
                             planetId,
                             ((PlanetPVPMode) planet.getPlanetData().getSettings().getSetting(PlanetSettingImpl.PVP).getValue()),
-                            () -> handlePlayerWarp(sender, planet)
+                            () -> planet.warpPlayer(sender)
                     );
                 },
                 (server, remotePlanetData) -> {
@@ -154,37 +151,5 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                     action.run();
                 }
         ));
-    }
-
-    private static void notifyMembersAboutWarpUse(
-            @NotNull Set<UUID> members,
-            @NotNull UUID callerId
-    ) {
-        final String senderName = PLAYER_MANAGER.getPlayerNameByIdSafe(callerId);
-        PlanetUtils.notifyAllOnlineMembers(
-                members,
-                callerId,
-                ColorUtils.color(
-                        MLPMessages.PLANET_WARP_USE_NOTIFY_MEMBERS.get(),
-                        Placeholder.parsed("player", senderName)
-                ),
-                SOUNDS.get("planet-warp-use-notify-members")
-        );
-    }
-
-    public static boolean handlePlayerWarp(
-            @NotNull Player bukkitPlayer,
-            @NotNull PlanetInstance planet
-    ) {
-        final PlanetData planetData = planet.getPlanetData();
-
-        planet.warpPlayer(bukkitPlayer);
-        bukkitPlayer.sendMessage(ColorUtils.color(
-                MLPMessages.PLANET_WARP_USE.get(),
-                Placeholder.parsed("planet_owner", targetName)
-        ));
-
-        notifyMembersAboutWarpUse(planetData.getMembersUUIDs(true), bukkitPlayer.getUniqueId());
-        return true;
     }
 }

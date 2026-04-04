@@ -9,7 +9,6 @@ import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
 import gg.mylittleplanet.skyblock.planet.remote.event.player.member.RemotePlanetPlayerWarpEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
-import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.skyblock.player.event.MLPPlayerJoinEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -22,12 +21,10 @@ import java.time.Duration;
 import java.util.UUID;
 
 import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
-import static gg.mylittleplanet.skyblock.planet.cmd.sub.PlanetWarpCmdExecutor.handlePlayerWarp;
 
 @MLPListener
 @MLPRemoteListener(RemotePlanetPlayerWarpEvent.class)
 public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubscriber<RemotePlanetPlayerWarpEvent> {
-    private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final PlanetManager planetManager = INSTANCE.getPlanetManager();
 
     // waiting for the player to actually join the server
@@ -67,6 +64,6 @@ public class RemotePlanetPlayerWarpListener implements Listener, PlanetEventSubs
         final PlanetInstance planet = planetManager.get(planetId);
         if (planet == null) return;
 
-        handlePlayerWarp(player, planet);
+        planet.warpPlayer(player);
     }
 }

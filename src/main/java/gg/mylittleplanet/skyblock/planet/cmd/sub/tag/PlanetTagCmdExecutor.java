@@ -11,8 +11,8 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerSetPlanetTagEvent;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.tag.RemotePlanetStealPlanetTagEvent;
 import gg.mylittleplanet.skyblock.planet.tag.PlanetTagConfig;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
@@ -172,50 +172,54 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                 "planet_set_tag_cmd",
                 sender,
                 planetId,
-                planet ->
-                        this.postSetTagEvent(planetId, sender.getUniqueId(), tag, INSTANCE.getServerId()),
-                (server, remotePlanetData) ->
-                        this.postSetTagEvent(planetId, sender.getUniqueId(), tag, server),
+                planet -> this.postSetTagEvent(
+                        planetId,
+                        planet.getPlanetData().getMembersUUIDs(true),
+                        sender,
+                        tag,
+                        INSTANCE.getServerId()
+                ),
+                (server, remotePlanetData) -> this.postSetTagEvent(
+                        planetId,
+                        remotePlanetData.getMembersUUIDs(true),
+                        sender,
+                        tag,
+                        server
+                ),
                 () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)
         );
     }
 
-    private void postSetTagEvent(UUID planetId, UUID playerId, String tag, String server) {
+    private void postSetTagEvent(UUID planetId, Set<UUID> members, Player sender, String tag, String server) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final var event = new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, tag, server);
+        final var event = new RemotePlanetSetPlanetTagEvent(planetId, tag, server);
 
         localEventBus.post(event);
         remoteEventBus.post(event);
 
         notifyEveryoneAboutTagSet(
-                event.getPlayerId(),
+                sender,
                 planetId,
-                planetData.getMembersUUIDs(true),
+                members,
                 tag
         );
     }
 
     private void notifyEveryoneAboutTagSet(
-            @NotNull UUID senderId,
+            @NotNull Player sender,
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members,
             @NotNull String tag
     ) {
-        playerManager.sendSoundToProxyPlayers(
-                Set.of(senderId),
-                sounds.get("planet-tag-success")
-        );
-        playerManager.sendMessageToProxyPlayers(
-                Set.of(senderId),
-                ColorUtils.color(
-                        MLPMessages.PLANET_TAG_SUCCESS.get(),
-                        Placeholder.parsed("tag", tag)
-                )
-        );
+        sender.sendMessage(ColorUtils.color(
+                MLPMessages.PLANET_TAG_SUCCESS.get(),
+                Placeholder.parsed("tag", tag)
+        ));
+        SOUNDS.get("planet-tag-success").play(sender);
         notifyMembersAboutTagSet(
-                senderId,
+                sender.getUniqueId(),
                 planetId,
                 members,
                 tag
@@ -231,7 +235,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         final Component message = ColorUtils.color(
                 MLPMessages.PLANET_TAG_SUCCESS_NOTIFY_MEMBERS.get(),
                 Placeholder.parsed("tag", tag),
-                Placeholder.parsed("player", playerManager.getPlayerNameByIdSafe(senderId))
+                Placeholder.parsed("player", PLAYER_MANAGER.getPlayerNameByIdSafe(senderId))
         );
 
         final String soundName = "planet-tag-success-notify-members";
@@ -239,7 +243,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                 members,
                 senderId,
                 message,
-                sounds.get(soundName)
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,
@@ -258,7 +262,7 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final var event = new RemotePlanetPlayerStealPlanetTagEvent(planetId, playerId, otherPlanetId, server);
+        final var event = new RemotePlanetStealPlanetTagEvent(planetId, otherPlanetId, server);
 
         localEventBus.post(event);
         remoteEventBus.postToServer(event, server);

@@ -144,6 +144,7 @@ public class PlanetVisitorBanCmdExecutor extends PlanetCommandExecutor {
         );
         planet.banVisitor(visitorId);
 
+        // FIXME deferred message for the offline members is never removed?? There already is a way, look at admin planet tag set command
         DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
                 visitorId,
                 "planet_visitor_unban_notification",

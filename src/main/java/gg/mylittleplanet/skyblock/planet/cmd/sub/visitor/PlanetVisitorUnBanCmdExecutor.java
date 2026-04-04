@@ -179,6 +179,7 @@ public class PlanetVisitorUnBanCmdExecutor extends PlanetCommandExecutor {
                 planetId,
                 senderId,
                 visitorId,
+                // FIXME deferred message for the offline members is never removed?? There already is a way, look at admin planet tag set command
                 /*
                  Only defer unban message if there was no ban message to defer which means the player knew about the ban
                  (was online at that time or read the deferred ban message).

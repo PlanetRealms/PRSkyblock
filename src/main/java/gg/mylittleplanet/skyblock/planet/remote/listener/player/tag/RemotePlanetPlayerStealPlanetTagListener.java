@@ -7,7 +7,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.data.PlanetData;
 import gg.mylittleplanet.skyblock.planet.data.PlanetDataManager;
 import gg.mylittleplanet.skyblock.planet.remote.PlanetEventSubscriber;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerStealPlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.tag.RemotePlanetStealPlanetTagEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,14 +21,14 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 import static gg.mylittleplanet.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
 import static gg.mylittleplanet.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
 
-@MLPRemoteListener(RemotePlanetPlayerStealPlanetTagEvent.class)
-public class RemotePlanetPlayerStealPlanetTagListener implements PlanetEventSubscriber<RemotePlanetPlayerStealPlanetTagEvent> {
+@MLPRemoteListener(RemotePlanetStealPlanetTagEvent.class)
+public class RemotePlanetPlayerStealPlanetTagListener implements PlanetEventSubscriber<RemotePlanetStealPlanetTagEvent> {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final MLPPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final MLPSounds sounds = INSTANCE.getSounds();
 
     @Override
-    public void onEventInternal(@NotNull RemotePlanetPlayerStealPlanetTagEvent event) {
+    public void onEventInternal(@NotNull RemotePlanetStealPlanetTagEvent event) {
         final UUID planetId = event.getPlanetId();
 
         if (!event.getTargetServer().equals(INSTANCE.getServerId())) {

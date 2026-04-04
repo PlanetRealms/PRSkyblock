@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.cmd.sub.tag;
 
 import gg.mylittleplanet.commandapi.executors.CommandArguments;
 import gg.mylittleplanet.commons.utils.ColorUtils;
+import gg.mylittleplanet.protocol.sound.MLPSounds;
 import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.cmd.executor.PlanetCommandExecutor;
@@ -9,7 +10,7 @@ import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberPermissionC
 import gg.mylittleplanet.skyblock.planet.member.settings.PlanetMemberSettingImpl;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
-import gg.mylittleplanet.skyblock.planet.remote.event.player.tag.RemotePlanetPlayerSetPlanetTagEvent;
+import gg.mylittleplanet.skyblock.planet.remote.event.tag.RemotePlanetSetPlanetTagEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
 import gg.mylittleplanet.toolkit.cooldown.PlayerActionCooldownManager;
 import gg.mylittleplanet.toolkit.message_queue.RemoteEventBus;
@@ -33,6 +34,7 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
     private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
     private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
     private static final RemotePlanetManager REMOTE_PLANET_MANAGER = INSTANCE.getRemotePlanetManager();
+    private static final MLPSounds SOUNDS = INSTANCE.getSounds();
 
     @Override
     public void execute(@NotNull Player sender, @NotNull CommandArguments args) {
@@ -63,46 +65,49 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
                         "planet_tag_remove",
                         sender,
                         planetId,
-                        planetInstance ->
-                                this.postTagRemoveEvent(planetId, playerId, INSTANCE.getServerId()),
-                        (server, remotePlanetData1) ->
-                                this.postTagRemoveEvent(planetId, playerId, server),
+                        planetInstance -> this.postTagRemoveEvent(
+                                planetId,
+                                planetInstance.getPlanetData().getMembersUUIDs(true),
+                                sender,
+                                INSTANCE.getServerId()
+                        ),
+                        (server, remotePlanetData1) -> this.postTagRemoveEvent(
+                                planetId,
+                                remotePlanetData1.getMembersUUIDs(true),
+                                sender,
+                                server
+                        ),
                         () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-remove-tag", 5000)
                 )
         ));
     }
 
-    private void postTagRemoveEvent(UUID planetId, UUID playerId, String server) {
+    private void postTagRemoveEvent(UUID planetId, Set<UUID> members, Player sender, String server) {
         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
         final var localEventBus = INSTANCE.getLocalEventBus();
 
-        final var event = new RemotePlanetPlayerSetPlanetTagEvent(planetId, playerId, null, server);
+        final var event = new RemotePlanetSetPlanetTagEvent(planetId, null, server);
 
         localEventBus.post(event);
         remoteEventBus.post(event);
 
         notifyEveryoneAboutTagRemove(
-                event.getPlayerId(),
+                sender,
                 planetId,
-                planetData.getMembersUUIDs(true)
+                members
         );
     }
 
     private void notifyEveryoneAboutTagRemove(
-            @NotNull UUID senderId,
+            @NotNull Player sender,
             @NotNull UUID planetId,
             @NotNull Set<@NotNull UUID> members
     ) {
-        playerManager.sendSoundToProxyPlayers(
-                Set.of(senderId),
-                sounds.get("planet-tag-remove")
-        );
-        playerManager.sendMessageToProxyPlayers(
-                Set.of(senderId),
-                ColorUtils.color(MLPMessages.PLANET_TAG_REMOVE.get())
-        );
+        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_TAG_REMOVE.get()));
+        SOUNDS.get("planet-tag-remove").play(sender);
+
         notifyMembersAboutTagRemove(
-                senderId,
+                sender.getUniqueId(),
                 planetId,
                 members
         );
@@ -120,7 +125,7 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
                 members,
                 senderId,
                 message,
-                sounds.get(soundName)
+                SOUNDS.get(soundName)
         );
         addDeferredMessageToOfflineMembers(
                 members,

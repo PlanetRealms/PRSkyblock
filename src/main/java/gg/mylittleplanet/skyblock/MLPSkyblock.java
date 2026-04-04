@@ -279,6 +279,8 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
                     MLPAnnotationsReflection.registerAllListeners(this, this.getClass().getPackageName());
 
                     CustomBlockData.registerListener(this);
+                    
+                    this.loadDataAfterMessageQueueIsInitiated();
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
@@ -540,7 +542,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
         this.seasonInfoManager.loadAction(true);
         this.lootTableManager.loadFilesAction();
         this.customLootActionManager.loadAction(true);
-        this.planetAdvertisementManager.loadAction();
         this.planetAdvertisementBidManager.loadAction();
         this.planetLevelConfigManager.loadAction(true);
         this.boosterItemManager.loadAction(true);
@@ -549,8 +550,6 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
             this.auctionHistoryManager.loadAction();
             this.planetSettingsConfigManager.loadAction(true);
             this.planetMemberSettingsConfigManager.loadAction(true);
-            this.playerManager.loadAllBasicPlayerData();
-            this.playerManager.loadPlayerToPlanetMap();
             this.planetConfigManager.loadAction(true);
             this.boosterManager.loadAction();
             this.customLeaderboardTypeManager.loadAction(true);
@@ -562,8 +561,16 @@ public final class MLPSkyblock extends JavaPlugin implements MLPProtocolPlatform
             this.petSkinTierManager.loadAction(true);
             this.momentumBagManager.loadAction(true);
             this.petSkinManager.loadFilesAction();
-            this.planetDataManager.loadPlanetIdToTagMap();
         }));
+    }
+    
+    private void loadDataAfterMessageQueueIsInitiated() {
+        this.playerManager.loadAllBasicPlayerData();
+        this.playerManager.loadPlayerToPlanetMap();
+        // because if other server just now changes the planet tag or something, 
+        // we want to be able to receive the change msg on the queue or have db updated before we load this map in.
+        this.planetDataManager.loadPlanetIdToTagMap();
+        this.planetAdvertisementManager.loadAction();
     }
 
     private void saveData() {

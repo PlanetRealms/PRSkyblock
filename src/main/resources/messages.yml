@@ -369,6 +369,19 @@ planet-tag-success-notify-members: "<green><player> has changed the planet tag t
 planet-tag-remove: "<green>Your planet tag has been successfully removed!"
 planet-tag-remove-notify-members: "<green><player> has removed the planet tag!"
 planet-tag-stolen-notify-members: "<red>Your planet tag has been stolen by <stoler>'s planet due to your planet being inactive for more than 30 days!"
+admin-planet-tag-search: "<dark_gray>» <gold><bold>Tag Search</bold> <dark_gray>| <gray>Pattern: 
+<newline><white><tag>
+<newline><dark_gray>» <gray>Found: <white><count> <gray>planet(s)
+<newline><dark_gray>» <gray>Map: <hover:show_text:'<gray>Click to open map paste'><click:open_url:'<map_link>'><aqua><map_link></click></hover> <dark_gray>
+<newline><dark_gray>» <gray>UUIDs: <hover:show_text:'<gray>Click to open uuid paste'><click:open_url:'<uuid_link>'><aqua><uuid_link></click></hover> <hover:show_text:'<gray>Click to copy<newline><white>/adminplanet tag removelink \"<uuid_link>\"'><click:suggest_command:'/adminplanet tag removelink \"<uuid_link>\"'><red><bold>REMOVE ALL CMD</click></hover>
+"
+planet-tag-removed-by-admin: "<red>Your planet tag has been removed by an administrator"
+admin-planet-tag-remove: "<green>Removed planet tag <tag> from <player>'s planet."
+admin-planet-tag-remove-no-tag: "<red><player>'s planet does not have a planet tag to remove."
+admin-planet-tag-remove-link: "<green>Successfully removed <successful_count> tags, <failed_count> failed to remove."
+admin-planet-tag-remove-link-empty: "<red>No list of planet uuids found with the provided link!"
+admin-planet-tag-set: "<green>Set <player>'s planet tag to <tag>."
+planet-tag-set-by-admin: "<red>Your planet tag has been set to <tag> by an administrator"
 
 planet-home-break-block: "<red>You cannot break blocks around the planet home area!"
 planet-home-place-block: "<red>You cannot place blocks around the planet home area!"

@@ -446,17 +446,32 @@ public class PlanetInstance {
     public void warpPlayer(@NotNull Player player) {
         final LocationData planetHome = this.getPlanetData().getPlanetHomeLocation();
         final Location homeLoc = LocationDataParser.toBukkitLocation(planetHome);
+        
+        final boolean wasAlreadyHere = player.getWorld().equals(homeLoc.getWorld());
+        
         player.teleportAsync(homeLoc).thenAccept(result -> {
             if (!result) return;
-
+            
             player.sendMessage(ColorUtils.color(
                     MLPMessages.PLANET_WARP_USE.get(),
                     Placeholder.parsed("planet_owner", INSTANCE.getPlayerManager().getPlayerNameByIdSafe(this.planetId))
             ));
             SOUNDS.get("planet-warp-use").play(player);
             
-            SOUNDS.get("planet-warp-use").play(player);
-
+            if (!wasAlreadyHere) {
+                final UUID playerId = player.getUniqueId();
+                final String senderName = INSTANCE.getPlayerManager().getPlayerNameByIdSafe(playerId);
+                PlanetUtils.notifyAllOnlineMembers(
+                        this.getPlanetData().getMembersUUIDs(true),
+                        playerId,
+                        ColorUtils.color(
+                                MLPMessages.PLANET_WARP_USE_NOTIFY_MEMBERS.get(),
+                                Placeholder.parsed("player", senderName)
+                        ),
+                        SOUNDS.get("planet-warp-use-notify-members")
+                );
+            }
+            
             this.setImmuneTemporarily(player);
         });
     }

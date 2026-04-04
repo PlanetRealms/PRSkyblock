@@ -2,6 +2,7 @@ package gg.mylittleplanet.skyblock.planet.tag;
 
 import gg.mylittleplanet.toolkit.config.ConfigPropertyClass;
 import gg.mylittleplanet.toolkit.config.property.ConfigProperty;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.List;
@@ -24,5 +25,13 @@ public class PlanetTagConfig extends ConfigPropertyClass {
                     .stream()
                     .map(Pattern::compile)
                     .toList()
-    );
+    ) {
+        @Override
+        public void set(@Nullable Object value) {
+            super.set(((List<Pattern>) value).stream()
+                    .map(Pattern::pattern)
+                    .toList()
+            );
+        }
+    };
 }
