@@ -208,7 +208,15 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> PLANET_TAG_REMOVE = new ConfigProperty<>("planet-tag-remove");
     public static final ConfigProperty<String> PLANET_TAG_REMOVE_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-remove-notify-members");
     public static final ConfigProperty<String> PLANET_TAG_STOLEN_NOTIFY_MEMBERS = new ConfigProperty<>("planet-tag-stolen-notify-members");
-
+    public static final ConfigProperty<String> ADMIN_PLANET_TAG_SEARCH = new ConfigProperty<>("admin-planet-tag-search");
+    public static final ConfigProperty<String> PLANET_TAG_REMOVED_BY_ADMIN = new ConfigProperty<>("planet-tag-removed-by-admin");
+    public static final ConfigProperty<String> ADMIN_PLANET_TAG_REMOVE = new ConfigProperty<>("admin-planet-tag-remove");
+    public static final ConfigProperty<String> ADMIN_PLANET_TAG_REMOVE_NO_TAG = new ConfigProperty<>("admin-planet-tag-remove-no-tag");
+    public static final ConfigProperty<String> ADMIN_PLANET_TAG_REMOVE_LINK = new ConfigProperty<>("admin-planet-tag-remove-link");
+    public static final ConfigProperty<String> ADMIN_PLANET_TAG_REMOVE_LINK_EMPTY = new ConfigProperty<>("admin-planet-tag-remove-link-empty");
+    public static final ConfigProperty<String> ADMIN_PLANET_TAG_SET = new ConfigProperty<>("admin-planet-tag-set");
+    public static final ConfigProperty<String> PLANET_TAG_SET_BY_ADMIN = new ConfigProperty<>("planet-tag-set-by-admin");
+    
     public static final ConfigProperty<String> PLANET_HOME_BREAK_BLOCK = new ConfigProperty<>("planet-home-break-block");
     public static final ConfigProperty<String> PLANET_HOME_PLACE_BLOCK = new ConfigProperty<>("planet-home-place-block");
 

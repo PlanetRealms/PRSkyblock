@@ -123,7 +123,8 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
 
         // make sure to save the changes to the DB so other servers can re-fetch the invites appropriately
         PLANET_INVITES_MANAGER.saveAction();
-
+        
+        // FIXME deferred message for the offline members is never removed?? There already is a way, look at admin planet tag set command
         DEFERRED_MESSAGES_MANAGER.removeDeferredMessages(
                 inviteRecipientId,
                 "planet_invite",
@@ -198,7 +199,6 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
         final String sound = "planet-deinvite-notify-members";
 
         notifyAllOnlineMembers(members, callerId, msg, SOUNDS.get(sound));
-
 
         addDeferredMessageToOfflineMembers(
                 members,

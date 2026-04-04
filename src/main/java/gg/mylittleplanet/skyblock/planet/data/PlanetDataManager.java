@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.config.MLPMessages;
 import gg.mylittleplanet.skyblock.planet.exception.PlanetLockedException;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -204,9 +205,17 @@ public class PlanetDataManager extends MongoDataMapManager<UUID, PlanetData> {
     }
 
     public void setPlanetTag(@NotNull PlanetData planetData, @Nullable String tag) {
+        if (Bukkit.isPrimaryThread()) {
+            DEBUG_LOGGER.error(
+                    DebugSourceImpl.PLANET_DATA,
+                    "setPlanetTag should not be called from the main thread as it involves database operations."
+            );
+            INSTANCE.getTaskScheduler().schedule(Tasks.async(INSTANCE, ctx -> this.setPlanetTag(planetData, tag)));
+        }
         final var planetId = planetData.getPlanetId();
         this.setCachedPlanetTag(planetId, tag);
 
         planetData.setPlanetTag(tag);
+        this.saveValue(planetData);
     }
 }

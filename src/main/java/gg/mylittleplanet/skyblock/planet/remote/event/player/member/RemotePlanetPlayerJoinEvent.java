@@ -16,6 +16,7 @@ import java.util.UUID;
 public class RemotePlanetPlayerJoinEvent extends RemotePlanetPlayerEvent {
     private final @Nullable LocationData teleportLocation;
 
+    // FIXME never called thus listener never used!
     public RemotePlanetPlayerJoinEvent(@NotNull UUID planetId,
                                        @NotNull UUID playerId,
                                        @Nullable LocationData teleportLocation) {

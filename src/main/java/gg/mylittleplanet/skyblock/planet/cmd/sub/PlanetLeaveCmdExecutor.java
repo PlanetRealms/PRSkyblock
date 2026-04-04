@@ -78,6 +78,8 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                     },
                     (server, remotePlanetData) -> {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
+                        // FIXME can't this use the same as TP logic and it's classes and we can remove this and RemoteLeaveEvent and Listener? We did the same for join, it was removed 
+                        //  (or at least the event is never run now)
                         remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetId, sender.getUniqueId()), server);
                     },
                     () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500)
