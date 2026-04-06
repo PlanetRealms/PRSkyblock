@@ -39,7 +39,7 @@ public class RankGUI extends ConfigChestGUI {
         this.currentRank = LuckPermsUtils.getPrimaryGroup(player.getOnlinePlayer());
         this.currentRankPrice = this.rankConfig.getRankEntries()
                 .stream()
-                .filter(rankEntry -> isPartOf(rankEntry.rankName()))
+                .filter(rankEntry -> this.isPartOf(rankEntry.rankName()))
                 .sorted(Collections.reverseOrder(Comparator.comparingInt(RankGUIConfig.RankEntry::priority)))
                 .map(RankGUIConfig.RankEntry::starsCost)
                 .findFirst()
@@ -53,7 +53,7 @@ public class RankGUI extends ConfigChestGUI {
     protected void fill() {
         for (RankGUIConfig.@NotNull RankEntry rank : this.rankConfig.getRankEntries()) {
             final String rankName = rank.rankName();
-            if (isPartOf(rankName)) {
+            if (this.isPartOf(rankName)) {
                 this.staticPane.addItem(
                         new GuiButton(
                                 rank.bought().build()

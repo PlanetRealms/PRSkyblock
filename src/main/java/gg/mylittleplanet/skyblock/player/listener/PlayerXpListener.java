@@ -30,7 +30,7 @@ public class PlayerXpListener implements Listener {
                 2L, 2L,
                 ctx -> Bukkit.getOnlinePlayers().forEach(player -> {
                     final MLPPlayer mlpPlayer = PLAYER_MANAGER.get(player);
-                    if (mlpPlayer == null) return; // Player can be null when he's about to be moved to another server.mlpem
+                    if (mlpPlayer == null) return; // Player can be null when he's about to be moved to another server
 
                     final double levelAndExp = ExperienceUtils.getLevelFromExp(mlpPlayer.getCurrency(MLPEconomyType.EXP));
                     final int level = (int) levelAndExp;
