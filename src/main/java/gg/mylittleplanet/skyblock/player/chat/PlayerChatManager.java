@@ -59,10 +59,12 @@ public class PlayerChatManager {
             return;
         }
 
-        final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
-        if (message.equalsIgnoreCase(previousMessage)) {
-            player.sendMessage(ColorUtils.color(MLPMessages.DO_NOT_SPAM.get()));
-            return;
+        if (!player.hasPermission("mlp.admin.chat.bypass")) {
+            final String previousMessage = this.messageCache.getIfPresent(player.getUniqueId());
+            if (message.equalsIgnoreCase(previousMessage)) {
+                player.sendMessage(ColorUtils.color(MLPMessages.DO_NOT_SPAM.get()));
+                return;
+            }
         }
 
         final ItemStack itemStack = player.getInventory().getItemInMainHand();

@@ -65,7 +65,8 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
                         new KnownPlayerNameArgument("player", false),
                         new EnumArgument<>(BoosterType.class),
                         new FloatArgument("multiplier"),
-                        new TimeArgument("duration")
+                        new TimeArgument("duration"),
+                        new BooleanArgument("physical")
                                 .executes(this::addPlayer)
                 )
                 .thenNestedWithUsage(
@@ -125,10 +126,26 @@ public class AdminBoosterCommand extends PaperUsageCommandTree {
         final long durationTicks = ticks == -1
                 ? -1
                 : System.currentTimeMillis() + (ticks * 50L);
+        final boolean physical = args.getUnchecked(4);
+
+        final BoosterItem boosterItem = new BoosterItem(
+                boosterType,
+                RemoteBoosterTarget.PLAYER,
+                multiplier,
+                durationTicks
+        );
+        if (physical) {
+            final Player player = Bukkit.getPlayer(uuid);
+            if (player == null) {
+                sender.sendMessage(ColorUtils.color(MLPMessages.PLAYER_OFFLINE.get()));
+                return;
+            }
 
 
-        final Booster booster = new Booster(UUID.randomUUID(), boosterType, multiplier, System.currentTimeMillis(), durationTicks);
-        this.boosterManager.addBooster(uuid, booster);
+            final ItemStack itemStack = INSTANCE.getBoosterItemManager().getBoosterItem(boosterItem);
+            player.getInventory().addItem(itemStack);
+        }else
+            this.boosterManager.addBooster(uuid, boosterItem);
 
         sender.sendMessage(ColorUtils.color("<green>Personal booster " + boosterType.name() + " added for player " + targetName + " with multiplier " + multiplier + "x for " + (ticks == -1 ? "forever" : TimeUtils.formatTime(ticks / 20L)) + "."));
     }

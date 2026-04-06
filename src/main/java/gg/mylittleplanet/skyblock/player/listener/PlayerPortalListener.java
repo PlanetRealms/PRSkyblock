@@ -71,7 +71,8 @@ public class PlayerPortalListener implements Listener {
                                 player.setVelocity(player.getLocation().getDirection().multiply(-1.25));
                                 // can't immediately open a menu cuz of the portal
                                 this.taskScheduler.schedule(Tasks.later(INSTANCE, 10L, ctx2 -> new MenuGUI(mlpPlayer, menuConfig).show(player)));
-                            }
+                            },
+                            true
                     )));
             return;
         }

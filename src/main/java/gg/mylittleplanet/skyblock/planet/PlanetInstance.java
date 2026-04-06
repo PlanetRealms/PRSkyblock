@@ -95,6 +95,8 @@ public class PlanetInstance {
     private @NotNull BoundingBox regionBox;
     @Getter
     private int remainingCropTicks;
+    @Getter
+    private final @NotNull Set<@NotNull Runnable> fallbackTasks = Sets.newConcurrentHashSet();
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -318,6 +320,8 @@ public class PlanetInstance {
         this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
         this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
         this.getActiveCrops().forEach(PlanetCropInstance::save);
+        this.getFallbackTasks().forEach(Runnable::run);
+        this.getFallbackTasks().clear();
 
         // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
         if (!Bukkit.isStopping()) {

@@ -73,7 +73,8 @@ public class PlanetVisitorInviteCmdExecutor extends PlanetCommandExecutor {
                         if (!Boolean.TRUE.equals(remotePlanetData.getSettings().getSetting(PlanetSettingImpl.PUBLIC_WARP).getValue()))
                             checkPass.set(false);
                     },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-invite", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-invite", 3000),
+                    true
             );
 
             if (!checkPass.get()) {

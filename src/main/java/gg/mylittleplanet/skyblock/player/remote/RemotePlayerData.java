@@ -1,6 +1,7 @@
 package gg.mylittleplanet.skyblock.player.remote;
 
 import gg.mylittleplanet.skyblock.MLPSkyblock;
+import gg.mylittleplanet.skyblock.booster.Booster;
 import gg.mylittleplanet.skyblock.economy.MLPEconomyType;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import lombok.AccessLevel;
@@ -37,6 +38,7 @@ public final class RemotePlayerData {
     private final long lastSeenTimestamp;
 
     private final @NotNull Map<@NotNull String, @NotNull Double> customLeaderboardValues;
+    private final @NotNull Set<@NotNull Booster> boosters;
 
     public long getBalance(@NotNull MLPEconomyType economyType) {
         return this.currencies.getOrDefault(economyType, 0L);
@@ -58,7 +60,8 @@ public final class RemotePlayerData {
                 player.isPaymentsEnabled(),
                 player.isTpaEnabled(),
                 player.getLastSeenTimestamp(),
-                player.getCustomLeaderboardValues()
+                player.getCustomLeaderboardValues(),
+                player.getBoosters()
         );
     }
 }

@@ -106,12 +106,14 @@ public class PlanetWarpCmdExecutor extends PlanetCommandExecutor {
                 },
                 () -> {
                     COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-warp", 3000);
-                    sender.sendMessage(ColorUtils.color(
-                            MLPMessages.PLAYER_PLANET_NOT_FOUND.get(),
-                            Placeholder.parsed("player", targetName)
-                    ));
-                    SOUNDS.get("player-planet-not-found").play(sender);
-                }
+                    // FIXME figure out if we can use this message too
+//                    sender.sendMessage(ColorUtils.color(
+//                            MLPMessages.PLAYER_PLANET_NOT_FOUND.get(),
+//                            Placeholder.parsed("player", targetName)
+//                    ));
+//                    SOUNDS.get("player-planet-not-found").play(sender);
+                },
+                false
         );
     }
 

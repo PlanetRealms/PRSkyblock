@@ -47,7 +47,8 @@ public class PlanetUpgradeCmdExecutor extends PlanetCommandExecutor {
                             this.openGui(player, RemotePlanetData.of(planetInstance.getPlanetData()), sender),
                     (server, remotePlanetData) ->
                             this.openGui(player, remotePlanetData, sender),
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-upgrade", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-upgrade", 3000),
+                    true
             );
         }));
     }

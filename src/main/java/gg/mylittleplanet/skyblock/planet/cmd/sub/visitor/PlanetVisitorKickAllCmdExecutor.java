@@ -67,7 +67,8 @@ public class PlanetVisitorKickAllCmdExecutor extends PlanetCommandExecutor {
                         final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
                         remoteEventBus.postToServer(new RemotePlanetVisitorKickAllEvent(planetId, playerId), server);
                     },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-kickall", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-visitor-kickall", 3000),
+                    true
             );
         }));
     }

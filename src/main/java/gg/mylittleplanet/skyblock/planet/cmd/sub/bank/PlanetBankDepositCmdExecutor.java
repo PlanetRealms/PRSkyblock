@@ -106,7 +106,8 @@ public class PlanetBankDepositCmdExecutor extends PlanetCommandExecutor {
                                 amount
                         );
                     },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-bank", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-bank", 3000),
+                    true
             );
         }));
     }

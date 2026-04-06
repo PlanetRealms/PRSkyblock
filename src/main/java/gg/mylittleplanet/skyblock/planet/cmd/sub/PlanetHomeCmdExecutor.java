@@ -57,7 +57,8 @@ public class PlanetHomeCmdExecutor extends PlanetCommandExecutor {
                     (server, remotePlanetData) -> this.runWithCountdown(sender, () ->
                             REMOTE_PLANET_MANAGER.joinRemotePlanet(mlpPlayer, server, planetId, null)
                     ),
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-home", 3000),
+                    true
             );
         }));
     }

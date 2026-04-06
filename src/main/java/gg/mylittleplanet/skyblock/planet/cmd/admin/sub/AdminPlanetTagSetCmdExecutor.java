@@ -68,12 +68,8 @@ public class AdminPlanetTagSetCmdExecutor extends PlanetCommandExecutor {
                             tag,
                             server
                     ),
-                    () -> {
-                        // FIXME this is incorrect to send to an ADMIN! This is a msg for the player himself on planet actions.
-                        //  Different message is needed! Check all usages!
-                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                        SOUNDS.get("planet-not-created").play(sender);
-                    }
+                    () -> {},
+                    false
             );
         }));
     }

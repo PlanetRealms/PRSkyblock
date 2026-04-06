@@ -77,10 +77,8 @@ public class AdminPlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
                             targetName,
                             server
                     ),
-                    () -> {
-                        sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                        SOUNDS.get("planet-not-created").play(sender);
-                    }
+                    () -> {},
+                    false
             );
         }));
     }

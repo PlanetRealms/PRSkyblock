@@ -91,7 +91,8 @@ public class PlanetDeInviteCmdExecutor extends PlanetCommandExecutor {
                                 PLANET_INVITES_MANAGER.removeFromCache(invite);
                         });
                     },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-deinvite", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-deinvite", 3000),
+                    true
             );
         }));
     }

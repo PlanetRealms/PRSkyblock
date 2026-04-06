@@ -12,6 +12,7 @@ import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetData;
 import gg.mylittleplanet.skyblock.planet.remote.RemotePlanetManager;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import gg.mylittleplanet.skyblock.player.MLPPlayerManager;
+import gg.mylittleplanet.skyblock.player.remote.RemotePlayerData;
 import gg.mylittleplanet.toolkit.task.TaskScheduler;
 import gg.mylittleplanet.toolkit.task.Tasks;
 import org.bukkit.Bukkit;
@@ -45,17 +46,30 @@ public class BoosterManager extends MongoDataManager<Booster> {
         );
     }
 
-    public void addBooster(@NotNull UUID targetId, @NotNull Booster booster) {
-        final String targetServer = this.playerManager.getServerByPlayerId(targetId);
-        if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
-            INSTANCE.getRemoteEventBus().postToServer(
-                    new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
-                    targetServer
-            );
-            return;
-        }
-
+    public void addBooster(@NotNull UUID targetId, @NotNull BoosterItem item) {
         this.taskScheduler.schedule(Tasks.async(INSTANCE, ctx -> {
+            final RemotePlayerData remotePlayer = this.playerManager.getRemotePlayerData(targetId, true);
+            if (remotePlayer == null) return;
+
+            final long startTime = this.getNextBoosterStartTime(item.getType(), remotePlayer.getBoosters());
+
+            final Booster booster = new Booster(
+                    UUID.randomUUID(),
+                    item.getType(),
+                    item.getMultiplier(),
+                    startTime,
+                    startTime + item.getDuration()
+            );
+
+            final String targetServer = this.playerManager.getServerByPlayerId(targetId);
+            if (targetServer != null) {
+                INSTANCE.getRemoteEventBus().postToServer(
+                        new RemoteBoosterAddEvent(RemoteBoosterTarget.PLAYER, targetId, booster),
+                        targetServer
+                );
+                return;
+            }
+
             final MLPPlayer player = this.playerManager.get(targetId, false);
             if (player == null) return;
 

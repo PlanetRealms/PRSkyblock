@@ -104,7 +104,8 @@ public class PlanetKickCmdExecutor extends PlanetCommandExecutor {
 
                         REMOTE_PLANET_MANAGER.kickRemotePlanetMember(senderId, server, planetId, targetId);
                     },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-kick", 1500),
+                    true
             );
         }));
     }
