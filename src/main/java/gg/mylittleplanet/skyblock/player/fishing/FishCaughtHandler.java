@@ -14,7 +14,6 @@ import gg.mylittleplanet.skyblock.planet.skills.PlanetSkillType;
 import gg.mylittleplanet.skyblock.player.fishing.event.PlayerFishingSuccessEvent;
 import gg.mylittleplanet.skyblock.player.fishing.nms.NMSFishing;
 import gg.mylittleplanet.skyblock.player.pet.PlayerPetInstance;
-import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilities;
 import gg.mylittleplanet.skyblock.player.pet.ability.PetAbilityExecution;
 import lombok.experimental.UtilityClass;
 import org.bukkit.enchantments.Enchantment;
@@ -38,7 +37,7 @@ public class FishCaughtHandler {
         final var tool = fishHookInstance.getRodItem();
         final var originalDrop = event.getCaughtItem();
 
-        boolean smelted;
+        boolean smelted = false;
 
         final List<ItemStack> customDrops = new ArrayList<>();
 
@@ -58,14 +57,16 @@ public class FishCaughtHandler {
             );
             REGISTRY.MULTI_LOOT.handle(new PetAbilityExecution(context, petInstance));
             lootLoops *= context.getNewLootLoops();
+        }
 
-            for (int i = 0; i < lootLoops; i++) {
-                final List<ItemStack> loopDrops = new ArrayList<>(NMSFishing.getDrops(player, tool, fishHook));
-                final var dropCause = LootDropEvent.DropCause.FISHING;
-                new FishingLootDropEvent(mlpPlayer, dropCause, loopDrops).callEvent();
-                drops.addAll(loopDrops);
-            }
+        for (int i = 0; i < lootLoops; i++) {
+            final List<ItemStack> loopDrops = new ArrayList<>(NMSFishing.getDrops(player, tool, fishHook));
+            final var dropCause = LootDropEvent.DropCause.FISHING;
+            new FishingLootDropEvent(mlpPlayer, dropCause, loopDrops).callEvent();
+            drops.addAll(loopDrops);
+        }
 
+        if (petInstance != null) {
             final var smeltContext = new SmeltAbilityExecutionContext(
                     SmeltAbility.DropType.FISHING,
                     drops,
@@ -79,9 +80,8 @@ public class FishCaughtHandler {
 
                 customDrops.addAll(newDrops);
                 smelted = true;
-            } else {
-                smelted = false;
             }
+
 
             final var dropsToInvContext = new DropToInvAbilityExecutionContext(
                     mlpPlayer,
@@ -95,19 +95,19 @@ public class FishCaughtHandler {
 
             // if not executed we need to drop the custom drops ourselves
             if (REGISTRY.DROP_TO_INV.handle(dropExecution).isEmpty()) {
-                dropsToInvContext.getItemsToDrop().forEach(drop -> {
-                    player.getWorld().dropItemNaturally(originalDrop.getLocation(), drop);
-                });
+                dropsToInvContext.getItemsToDrop().forEach(drop -> 
+                        // FIXME how come we don't set the velocity here but we do below? Maybe it's valid, but if it is, explain in comment why
+                        player.getWorld().dropItemNaturally(originalDrop.getLocation(), drop)
+                );
             } else {
                 dropsToInvContext.getDroppedItems().forEach(item ->
                         item.setVelocity(originalDrop.getVelocity())
                 );
             }
-
-
+            
             final var gridingContext = new GrindingActionAbilityExecutionContext(PlanetSkillType.FISHING, new PlayerActionContext(mlpPlayer));
             final var gridingExecution = new PetAbilityExecution(gridingContext, petInstance);
-            PetAbilities.REGISTRY.GRINDING_ACTION.handle(gridingExecution);
+            REGISTRY.GRINDING_ACTION.handle(gridingExecution);
         }
 
         if (bonus != null)
