@@ -40,6 +40,9 @@ import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbility;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbilityExecutor;
+import gg.mylittleplanet.skyblock.ability.impl.lava_fishing.LavaFishingAbility;
+import gg.mylittleplanet.skyblock.ability.impl.lava_fishing.LavaFishingAbilityExecutionContext;
+import gg.mylittleplanet.skyblock.ability.impl.lava_fishing.LavaFishingAbilityExecutor;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutionContext;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbilityExecutor;
@@ -94,6 +97,7 @@ public abstract class AbilityRegistry<E extends AbilityExecution> {
     public final AbilitiesHandler<BlockConvertAbility, BlockConvertAbilityExecutionContext, E> BLOCK_CONVERT = this.createHandler(new BlockConvertAbilityExecutor());
     public final AbilitiesHandler<GrindingActionAbility, GrindingActionAbilityExecutionContext, E> GRINDING_ACTION = this.createHandler(new GrindingActionAbilityExecutor());
     public final AbilitiesHandler<SellBoostAbility, SellBoostAbilityExecutionContext, E> SELL_BOOST = this.createHandler(new SellBoostAbilityExecutor());
+    public final AbilitiesHandler<LavaFishingAbility, LavaFishingAbilityExecutionContext, E> LAVA_FISHING = this.createHandler(new LavaFishingAbilityExecutor());
 
     @Getter
     private final @NotNull String registryId;

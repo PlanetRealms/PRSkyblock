@@ -15,6 +15,7 @@ import gg.mylittleplanet.skyblock.ability.impl.grid_mine.GridMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.grinding_action.GrindingActionAbility;
 import gg.mylittleplanet.skyblock.ability.impl.hold.HoldAbility;
 import gg.mylittleplanet.skyblock.ability.impl.kill_stacked.KillStackedAbility;
+import gg.mylittleplanet.skyblock.ability.impl.lava_fishing.LavaFishingAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_loot.MultiLootAbility;
 import gg.mylittleplanet.skyblock.ability.impl.multi_mine.MultiMineAbility;
 import gg.mylittleplanet.skyblock.ability.impl.place.ReplantAbility;
@@ -136,6 +137,10 @@ public class AbilityAdapter implements JsonDeserializer<Ability> {
                 }.getType());
                 final float multiplier = jsonObject.get("multiplier").getAsFloat();
                 yield new SellBoostAbility(chance, items, multiplier);
+            }
+            case "LAVA_FISHING" -> {
+                final float timeMultiplier = jsonObject.get("timePercentage").getAsFloat() / 100f;
+                yield new LavaFishingAbility(chance, timeMultiplier);
             }
             default -> throw new JsonParseException("Unknown PetSkinAbility type: " + type);
         };

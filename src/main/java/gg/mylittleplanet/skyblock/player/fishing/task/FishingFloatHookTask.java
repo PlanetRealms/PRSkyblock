@@ -70,9 +70,11 @@ public class FishingFloatHookTask extends AbstractTask {
         }
 
         this.executionCount = 0;
-        this.waitTicks = ThreadLocalRandom.current().nextInt(this.minWaitTicks, this.maxWaitTicks + 1);
         this.bobPhase = 0.0;
         this.previousBobOffset = 0.0;
+        this.waitTicks = (this.minWaitTicks == -1 || this.maxWaitTicks == -1)
+                ? -1
+                : ThreadLocalRandom.current().nextInt(this.minWaitTicks, this.maxWaitTicks);
 
         this.resetHookLocation();
         this.frozen = false;
@@ -104,7 +106,7 @@ public class FishingFloatHookTask extends AbstractTask {
         // Bobber animation (starts after 10 ticks for stability)
         if (executionCount > 10) {
             // Try to start the bite task once, after the wait time has passed
-            if (fishBiteTask == null && (executionCount - 10) >= waitTicks) {
+            if (fishBiteTask == null && (executionCount - 10) >= waitTicks && waitTicks != -1) {
                 fishBiteTask = FishingBiteTasks.startRandomFishBite(this);
                 return;
             }
