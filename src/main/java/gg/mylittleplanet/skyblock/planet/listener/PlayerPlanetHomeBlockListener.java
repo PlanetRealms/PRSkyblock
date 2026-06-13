@@ -119,17 +119,17 @@ public class PlayerPlanetHomeBlockListener implements Listener {
         groundBlock.setType(Material.BEDROCK);
 
         final Runnable runnable = () -> groundBlock.setType(originalMaterial);
-        planet.getFallbackTasks().add(runnable);
+        planet.getShutdownFallbackActions().add(runnable);
 
         taskScheduler.schedule(Tasks.timer(INSTANCE, 20, 20, ctx -> {
-            if (!planet.getFallbackTasks().contains(runnable)) {
+            if (!planet.getShutdownFallbackActions().contains(runnable)) {
                 ctx.cancel();
                 return;
             }
 
             if (!player.isOnline() || player.getLocation().distanceSquared(groundLoc) > 2) {
                 groundBlock.setType(originalMaterial);
-                planet.getFallbackTasks().remove(runnable);
+                planet.getShutdownFallbackActions().remove(runnable);
                 ctx.cancel();
             }
         }));
