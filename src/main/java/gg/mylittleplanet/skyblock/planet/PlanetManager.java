@@ -99,7 +99,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
      * @param fallbackAction The action to run if any error occurs (e.g., planet not created or no remote server available)
      *                       Do note that there are already messages sent to the initiator in those cases.
      *                       This should be used only in cases where additional handling is needed.
-     * @param isIslandMember Whether the player is an island member or not
+     * @param ownPlanetAction Whether the player is this action for his own planet (or for one he's a member of) or not
      * @implNote THIS ACTION IS THREAD-BLOCKING AND THUS SHOULD BE RAN ASYNC.
      * DO ALSO NOTE THAT THIS MIGHT LOAD THE PLANET IF IT WAS NOT LOADED ANYWHERE.
      */
@@ -109,7 +109,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
                                            @NotNull Consumer<@NotNull PlanetInstance> localAction,
                                            @NotNull BiConsumer<@NotNull String, @NotNull RemotePlanetData> remoteAction,
                                            @NotNull Runnable fallbackAction,
-                                           boolean isIslandMember
+                                           boolean ownPlanetAction
     ) {
         try {
             DEBUG_LOGGER.debug(
@@ -125,7 +125,7 @@ public class PlanetManager extends DataMapManager<UUID, PlanetInstance> {
             );
             fallbackAction.run();
         } catch (PlanetNotCreatedException e) {
-            if (isIslandMember)
+            if (ownPlanetAction)
                 initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
             else
                 initiator.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED_OTHER.get()));
