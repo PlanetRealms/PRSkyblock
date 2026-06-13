@@ -2,7 +2,7 @@
   "enabled": true,
   "blacklistedMaterials": [],
   "blacklistedNbt": [
-    "mlptoolkit:if-uuid"
+    "prtoolkit:if-uuid"
   ],
   "requiredNbt": [],
   "whitelistedMaterials": [],

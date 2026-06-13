@@ -1,0 +1,35 @@
+package com.planetrealms.skyblock.ability.impl.multi_mine;
+
+import com.planetrealms.skyblock.ability.Ability;
+import lombok.Getter;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+
+@Getter
+public class MultiMineAbility extends Ability {
+    private final int amount;
+    private final @NotNull List<@NotNull Material> whitelist;
+    private final @NotNull List<@NotNull Material> blacklist;
+
+    public MultiMineAbility(float chance,
+                            int amount,
+                            @NotNull List<@NotNull Material> whitelist,
+                            @NotNull List<@NotNull Material> blacklist) {
+        super(chance);
+        this.amount = amount;
+        this.whitelist = whitelist;
+        this.blacklist = blacklist;
+    }
+
+    public boolean isViableBlock(@NotNull Block block) {
+        final Material material = block.getType();
+
+        if (!this.whitelist.isEmpty() && !this.whitelist.contains(material))
+            return false;
+
+        return !this.blacklist.contains(material);
+    }
+}

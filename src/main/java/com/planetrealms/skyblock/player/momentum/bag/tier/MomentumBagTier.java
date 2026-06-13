@@ -1,0 +1,29 @@
+package com.planetrealms.skyblock.player.momentum.bag.tier;
+
+import com.planetrealms.commons.random.RandomCollection;
+import com.planetrealms.skyblock.player.momentum.bag.reward.MomentumBagReward;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+public record MomentumBagTier(int itemsToGive,
+                              @NotNull Map<@NotNull MomentumBagReward, @NotNull Double> rewards,
+                              @NotNull RandomCollection<@NotNull MomentumBagReward> randomCollection
+) {
+
+    public MomentumBagTier(int itemsToGive,
+                           @NotNull Set<@NotNull MomentumBagReward> rewards) {
+        this(itemsToGive, new HashMap<>(), new RandomCollection<>());
+
+        final double sum = rewards.stream()
+                .mapToDouble(MomentumBagReward::weight)
+                .sum();
+
+        for (MomentumBagReward reward : rewards) {
+            this.rewards.put(reward, (reward.weight() / sum) * 100);
+            this.randomCollection.add(reward.weight(), reward);
+        }
+    }
+}

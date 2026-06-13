@@ -1,0 +1,19 @@
+package com.planetrealms.skyblock.planet.remote.event;
+
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+@Getter
+public class ForwardPlanetCreateResponseEvent extends RemotePlanetEvent {
+    private final @Nullable RemotePlanetData planetData;
+
+    public ForwardPlanetCreateResponseEvent(@NotNull UUID planetId,
+                                            @Nullable RemotePlanetData planetData) {
+        super(planetId);
+        this.planetData = planetData;
+    }
+}

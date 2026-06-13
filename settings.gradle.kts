@@ -1,1 +1,1 @@
-rootProject.name = "MLPSkyblock"
+rootProject.name = "PRSkyblock"

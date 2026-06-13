@@ -6,9 +6,9 @@ plugins {
     id("com.gradleup.shadow") version "9.1.0"
 }
 
-group = "gg.mylittleplanet"
+group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
-description = "Core plugin for MLP"
+description = "Core plugin for PR"
 val javaVersion = 21
 val apiVersion = "1.21"
 val paperVersion = "1.21.4-R0.1-SNAPSHOT"
@@ -46,7 +46,7 @@ dependencies {
         exclude(group = "org.bson", module = "bson")
     }
 
-    compileOnly("gg.mylittleplanet:MLPToolkit:0.3-SNAPSHOT:all")
+    compileOnly("com.planetrealms:PRToolkit:0.3-SNAPSHOT:all")
 
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 

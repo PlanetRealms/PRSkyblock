@@ -1,0 +1,15 @@
+package com.planetrealms.skyblock.planet.points.source;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
+
+@Getter
+@RequiredArgsConstructor
+public abstract class PlanetPointsContext {
+    private final float points;
+    private final float amplifiedPoints;
+    private final int count;
+
+    public abstract @NotNull PlanetPointsSourceType getSourceType();
+}

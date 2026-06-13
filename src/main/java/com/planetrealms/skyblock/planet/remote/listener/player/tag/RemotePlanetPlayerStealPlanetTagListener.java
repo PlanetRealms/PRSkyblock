@@ -1,0 +1,77 @@
+package com.planetrealms.skyblock.planet.remote.listener.player.tag;
+
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.protocol.sound.PRSounds;
+import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.data.PlanetDataManager;
+import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
+import com.planetrealms.skyblock.planet.remote.event.tag.RemotePlanetStealPlanetTagEvent;
+import com.planetrealms.skyblock.player.PRPlayerManager;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.planet.PlanetUtils.addDeferredMessageToOfflineMembers;
+import static com.planetrealms.skyblock.planet.PlanetUtils.notifyAllOnlineMembers;
+
+@PRRemoteListener(RemotePlanetStealPlanetTagEvent.class)
+public class RemotePlanetPlayerStealPlanetTagListener implements PlanetEventSubscriber<RemotePlanetStealPlanetTagEvent> {
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PRSounds sounds = INSTANCE.getSounds();
+
+    @Override
+    public void onEventInternal(@NotNull RemotePlanetStealPlanetTagEvent event) {
+        final UUID planetId = event.getPlanetId();
+
+        if (!event.getTargetServer().equals(INSTANCE.getServerId())) {
+            planetDataManager.setCachedPlanetTag(planetId, null);
+            return;
+        }
+
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        planetDataManager.setPlanetTag(planetData, null);
+        notifyMembersAboutTagSteal(
+                planetId,
+                planetData.getMembersUUIDs(true),
+                event.getOtherPlanetId()
+        );
+    }
+
+    private void notifyMembersAboutTagSteal(
+            @NotNull UUID planetId,
+            @NotNull Set<@NotNull UUID> members,
+            @NotNull UUID otherPlanetId
+    ) {
+        final Component message = ColorUtils.color(
+                PRMessages.PLANET_TAG_STOLEN_NOTIFY_MEMBERS.get(),
+                Placeholder.parsed("stoler", playerManager.getPlayerNameByIdSafe(otherPlanetId))
+        );
+
+        final String soundName = "planet-tag-stolen-notify-members";
+        notifyAllOnlineMembers(
+                members,
+                null,
+                message,
+                sounds.get(soundName)
+        );
+        addDeferredMessageToOfflineMembers(
+                members,
+                message,
+                soundName,
+                null,
+                "planet_tag_steal",
+                Map.of(
+                        "planetId", planetId.toString(),
+                        "otherPlanetId", otherPlanetId.toString()
+                )
+        );
+    }
+}

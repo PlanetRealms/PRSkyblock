@@ -1,12 +1,12 @@
 name: '${name}'
 version: '${version}'
 description: '${description}'
-main: gg.mylittleplanet.skyblock.MLPSkyblock
+main: com.planetrealms.skyblock.PRSkyblock
 api-version: '${apiVersion}'
 author: Wega
 
 depend: [
-  MLPToolkit,
+  PRToolkit,
   ProtocolLib,
   PlaceholderAPI,
   FastAsyncWorldEdit,
@@ -17,129 +17,129 @@ depend: [
 ]
 
 permissions:
-  mlp.admin.command.adminbooster:
+  pr.admin.command.adminbooster:
     description: Allows the player to use the /adminbooster command.
     default: op
-  mlp.admin.command.adminmlp:
-    description: Allows the player to use the /adminmlp command.
+  pr.admin.command.adminpr:
+    description: Allows the player to use the /admincommand.
     default: op
-  mlp.admin.command.clearinventory:
+  pr.admin.command.clearinventory:
     description: Allows the player to use the /clearinventory command.
     default: op
-  mlp.command.disposal:
+  pr.command.disposal:
     description: Allows the player to use the /disposal command.
     default: true
-  mlp.command.enderchest:
+  pr.command.enderchest:
     description: Allows the player to use the /enderchest command.
     default: true
-  mlp.admin.command.enderchest:
+  pr.admin.command.enderchest:
     description: Allows the player to use the /enderchest command on other players.
     default: op
-  mlp.command.feed:
+  pr.command.feed:
     description: Allows the player to use the /feed command.
     default: true
-  mlp.command.xpbottle:
+  pr.command.xpbottle:
     description: Allows the player to use the /xpbottle command.
     default: true
-  mlp.admin.command.feed:
+  pr.admin.command.feed:
     description: Allows the player to use the /feed command on other players.
     default: op
-  mlp.command.flyspeed:
+  pr.command.flyspeed:
     description: Allows the player to use the /flyspeed command.
     default: true
-  mlp.admin.command.flyspeed:
+  pr.admin.command.flyspeed:
     description: Allows the player to use the /flyspeed command on other players.
     default: op
-  mlp.admin.command.gamemode:
+  pr.admin.command.gamemode:
     description: Allows the player to use the /gamemode command on other players.
     default: op
-  mlp.command.heal:
+  pr.command.heal:
     description: Allows the player to use the /heal command.
     default: true
-  mlp.admin.command.heal:
+  pr.admin.command.heal:
     description: Allows the player to use the /heal command on other players.
     default: op
-  mlp.command.repair:
+  pr.command.repair:
     description: Allows the player to use the /repair command.
     default: true
-  mlp.command.anvil:
+  pr.command.anvil:
     description: Allows the player to use the /anvil command.
     default: true
-  mlp.admin.command.repair:
+  pr.admin.command.repair:
     description: Allows the player to use the /repair command on other players.
     default: op
-  mlp.admin.command.spawn.set:
+  pr.admin.command.spawn.set:
     description: Allows the player to use the /spawn set command.
     default: op
-  mlp.admin.command.nether.set:
+  pr.admin.command.nether.set:
     description: Allows the player to use the /nether set command.
     default: op
-  mlp.admin.command.tpoffline:
+  pr.admin.command.tpoffline:
     description: Allows the player to use the /tpoffline command.
     default: op
-  mlp.command.walkspeed:
+  pr.command.walkspeed:
     description: Allows the player to use the /walkspeed command.
     default: true
-  mlp.admin.command.walkspeed:
+  pr.admin.command.walkspeed:
     description: Allows the player to use the /walkspeed command on other players.
     default: op
-  mlp.command.workbench:
+  pr.command.workbench:
     description: Allows the player to use the /workbench command.
     default: true
-  mlp.admin.command.adminhologram:
+  pr.admin.command.adminhologram:
     description: Allows the player to use the /adminhologram command.
     default: op
-  mlp.admin.command.admingenerator:
+  pr.admin.command.admingenerator:
     description: Allows the player to use the /admingenerator command.
     default: op
-  mlp.admin.command.adminspawner:
+  pr.admin.command.adminspawner:
     description: Allows the player to use the /adminspawner command.
     default: op
-  mlp.admin.command.adminplayer:
+  pr.admin.command.adminplayer:
     description: Allows the player to use the /adminplayer command.
     default: op
-  mlp.admin.command.adminpurge:
+  pr.admin.command.adminpurge:
     description: Allows the player to use the /adminpurge command.
     default: op
-  mlp.admin.command.adminpet:
+  pr.admin.command.adminpet:
     description: Allows the player to use the /adminpet command.
     default: op
-  mlp.admin.command.adminseason:
+  pr.admin.command.adminseason:
     description: Allows the player to use the /adminseason command.
     default: op
-  mlp.admin.command.adminmenu:
+  pr.admin.command.adminmenu:
     description: Allows the player to use the /adminmenu command.
     default: op
-  mlp.admin.command.adminkit:
+  pr.admin.command.adminkit:
     description: Allows the player to use the /adminkit command.
     default: op
-  mlp.player.homes.N:
-    description: Allows the player to set and teleport to N homes. Replace N with a number (e.g., mlp.player.homes.3).
+  pr.player.homes.N:
+    description: Allows the player to set and teleport to N homes. Replace N with a number (e.g., pr.player.homes.3).
     default: true
-  mlp.player.pet.slots.N:
-    description: Allows the player to have N pet slots. Replace N with a number (e.g., mlp.player.pet.slots.2).
+  pr.player.pet.slots.N:
+    description: Allows the player to have N pet slots. Replace N with a number (e.g., pr.player.pet.slots.2).
     default: true
-  mlp.player.vaults.N:
-    description: Allows the player to have N vaults. Replace N with a number (e.g., mlp.player.vaults.5).
+  pr.player.vaults.N:
+    description: Allows the player to have N vaults. Replace N with a number (e.g., pr.player.vaults.5).
     default: true
-  mlp.command.repair.cooldown.N:
-    description: How long the player must wait before using the /repair command again, in milliseconds. Replace N with a number (e.g., mlp.command.repair.cooldown.60000 for a 60-second cooldown).
+  pr.command.repair.cooldown.N:
+    description: How long the player must wait before using the /repair command again, in milliseconds. Replace N with a number (e.g., pr.command.repair.cooldown.60000 for a 60-second cooldown).
     default: true
-  mlp.command.feed.cooldown.N:
+  pr.command.feed.cooldown.N:
     description: How long the player must wait before using the /feed command again, in milliseconds
     default: true
-  mlp.command.heal.cooldown.N:
+  pr.command.heal.cooldown.N:
     description: How long the player must wait before using the /heal command again, in milliseconds
     default: true
-  mlp.command.tpa.cooldown.N:
+  pr.command.tpa.cooldown.N:
     description: How long the player must wait before using the /tpa or /tpahere commands again, in milliseconds
     default: true
-  mlp.chat.cooldown.N:
+  pr.chat.cooldown.N:
     description: How long the player must wait before chatting again, in milliseconds
     default: true
-  mlp.admin.chat.bypass:
+  pr.admin.chat.bypass:
     description: Allows the player to bypass chat restrictions.
     default: op
-  mlp.admin.command.socialspy:
+  pr.admin.command.socialspy:
     description: Allows the player to use the /socialspy command.
     default: op

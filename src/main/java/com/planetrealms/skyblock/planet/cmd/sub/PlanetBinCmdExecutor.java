@@ -1,0 +1,69 @@
+package com.planetrealms.skyblock.planet.cmd.sub;
+
+import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.sound.PRSounds;
+import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.planet.PlanetInstance;
+import com.planetrealms.skyblock.planet.PlanetManager;
+import com.planetrealms.skyblock.planet.bin.PlanetBinGUI;
+import com.planetrealms.skyblock.planet.cmd.executor.PlanetCommandExecutor;
+import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.member.settings.PlanetMemberPermissionCheck;
+import com.planetrealms.skyblock.planet.member.settings.PlanetMemberSettingImpl;
+import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.toolkit.cooldown.PlayerActionCooldownManager;
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.toolkit.task.Tasks;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+public class PlanetBinCmdExecutor extends PlanetCommandExecutor {
+    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
+    private static final PRPlayerManager PLAYER_MANAGER = INSTANCE.getPlayerManager();
+    private static final PRSounds SOUNDS = INSTANCE.getSounds();
+    private static final TaskScheduler TASK_SCHEDULER = INSTANCE.getTaskScheduler();
+    private static final PlayerActionCooldownManager COOLDOWN_MANAGER = INSTANCE.getPlayerActionCooldownManager();
+
+    @Override
+    public void execute(@NotNull Player sender, @NotNull CommandArguments args)  {
+        final UUID playerId = sender.getUniqueId();
+
+        if (!COOLDOWN_MANAGER.addAndHandleActionCooldown(sender, "planet-bin-gui-open", 1500))
+            return;
+        
+
+        TASK_SCHEDULER.schedule(Tasks.async(INSTANCE, ctx -> {
+            final UUID planetId = PLAYER_MANAGER.getPlanetIdForPlayer(playerId);
+
+            final PlanetInstance planet = PLANET_MANAGER.get(planetId);
+            // planet is not created or loaded or the player is not on the planet world
+            if (planet == null || !sender.getWorld().equals(planet.getWorldInstance().getBukkitWorld())) {
+                sender.sendMessage(ColorUtils.color(PRMessages.NOT_ON_PLANET.get()));
+                SOUNDS.get("not-on-planet").play(sender);
+                return;
+            }
+
+            final PlanetData planetData = planet.getPlanetData();
+
+            if (!PlanetMemberPermissionCheck.passPermissionCheck(
+                    sender,
+                    planetData,
+                    PlanetMemberSettingImpl.PLANET_BIN
+            )) return;
+
+            // pre-load it here so that the calculations are done async
+            // this is because the gui initialization uses synchronized
+            // so it can technically block the thread
+            final PlanetBinGUI gui = new PlanetBinGUI(planetData);
+            TASK_SCHEDULER.schedule(Tasks.sync(INSTANCE, ctx2 -> {
+                gui.show(sender);
+                SOUNDS.get("planet-bin-gui-open").play(sender);
+            }));
+        }));
+    }
+}

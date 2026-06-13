@@ -1,0 +1,18 @@
+package com.planetrealms.skyblock.planet.member.event;
+
+import com.planetrealms.skyblock.planet.PlanetInstance;
+import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+/**
+ * This event is called when a planet adds a member to its list of members.
+ */
+@Getter
+public class PlanetMemberAddEvent extends PlanetMemberEvent {
+
+    public PlanetMemberAddEvent(@NotNull PlanetInstance instance, @NotNull UUID playerId) {
+        super(instance, playerId);
+    }
+}

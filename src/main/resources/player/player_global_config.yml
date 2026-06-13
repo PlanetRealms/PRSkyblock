@@ -14,4 +14,4 @@ connection-messages:
     priority: 0
     join: "<yellow><player> has joined the server."
     quit: "<yellow><player> has quit the server."
-    permission: mlp.messages.default
+    permission: pr.messages.default

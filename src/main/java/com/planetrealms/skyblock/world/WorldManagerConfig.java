@@ -1,0 +1,31 @@
+package com.planetrealms.skyblock.world;
+
+import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.toolkit.config.ConfigPropertyClass;
+import com.planetrealms.toolkit.config.property.ConfigProperty;
+import org.bukkit.Location;
+
+import java.io.File;
+import java.util.List;
+
+public class WorldManagerConfig extends ConfigPropertyClass {
+
+    public WorldManagerConfig() {
+        super(PRSkyblock.INSTANCE, PRSkyblock.INSTANCE.getFileLoader().loadSingleFile(new File(PRSkyblock.INSTANCE.getDataFolder(), "world_manager.yml")));
+    }
+
+    public static class MongoDB {
+        public static final ConfigProperty<String> HOST = new ConfigProperty<>("mongodb.host");
+        public static final ConfigProperty<Integer> PORT = new ConfigProperty<>("mongodb.port");
+        public static final ConfigProperty<String> AUTH = new ConfigProperty<>("mongodb.auth");
+        public static final ConfigProperty<String> DATABASE = new ConfigProperty<>("mongodb.database");
+        public static final ConfigProperty<String> COLLECTION = new ConfigProperty<>("mongodb.collection");
+        public static final ConfigProperty<String> USERNAME = new ConfigProperty<>("mongodb.username");
+        public static final ConfigProperty<String> PASSWORD = new ConfigProperty<>("mongodb.password");
+        public static final ConfigProperty<String> URI = new ConfigProperty<>("mongodb.uri");
+    }
+
+    public static final ConfigProperty<Location> SPAWN_LOCATION = new ConfigProperty<>("spawn-location");
+
+    public static final ConfigProperty<List<String>> TEMPLATE_WORLD_NAMES = new ConfigProperty<>("template-world-names");
+}

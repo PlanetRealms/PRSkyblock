@@ -2,7 +2,7 @@
   "enabled": true,
   "blacklistedMaterials": [],
   "blacklistedNbt": [
-    "mlptoolkit:gui-button"
+    "prtoolkit:gui-button"
   ],
   "requiredNbt": [],
   "whitelistedMaterials": [],

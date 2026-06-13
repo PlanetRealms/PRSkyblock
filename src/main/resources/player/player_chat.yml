@@ -1,6 +1,6 @@
 ## You can use PlaceholderAPI here.
 ## Default placeholders: <message>, <player> and <server>.
-chat-format: "%parsley_ifempty_{luckperms_prefix}__<dark_gray><b>[</b></dark_gray>{luckperms_prefix}<dark_gray><b>]</b></dark_gray>%<reset> %luckperms_meta_groupcolor%<player><reset>%parsley_ifempty_{mlp_planet_tag}__ <dark_gray><b>[</b></dark_gray>{mlp_planet_tag}<dark_gray><b>]</b></dark_gray>%<reset><white>: <message>"
+chat-format: "%parsley_ifempty_{luckperms_prefix}__<dark_gray><b>[</b></dark_gray>{luckperms_prefix}<dark_gray><b>]</b></dark_gray>%<reset> %luckperms_meta_groupcolor%<player><reset>%parsley_ifempty_{pr_planet_tag}__ <dark_gray><b>[</b></dark_gray>{pr_planet_tag}<dark_gray><b>]</b></dark_gray>%<reset><white>: <message>"
 
 ## In milliseconds.
 chat-spam-cooldown: 3000

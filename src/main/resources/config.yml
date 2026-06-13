@@ -4,7 +4,7 @@ mongodb:
   auth: admin
   username: worldmanager
   password: worldmanager
-  database: mylittleplanet
+  database: planetrealms
   uri: ''
 
 rabbitmq:
@@ -12,5 +12,5 @@ rabbitmq:
   port: 5672
   username: guest
   password: guest
-  events-exchange: mylittleplanet.skyblock.events
-  proxy-events-exchange: mylittleplanet.proxy.events
+  events-exchange: planetrealms.skyblock.events
+  proxy-events-exchange: planetrealms.proxy.events

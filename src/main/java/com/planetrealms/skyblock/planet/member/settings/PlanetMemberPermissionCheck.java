@@ -1,0 +1,74 @@
+package com.planetrealms.skyblock.planet.member.settings;
+
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.sound.PRSounds;
+import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.member.PlanetMember;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetData;
+import com.planetrealms.skyblock.planet.remote.RemotePlanetMember;
+import lombok.experimental.UtilityClass;
+import org.bukkit.entity.HumanEntity;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Utility class to check permissions for planet members.
+ * It checks if a player has the required permissions for a specific setting on a planet.
+ */
+@UtilityClass
+public class PlanetMemberPermissionCheck {
+    private static final PRSounds SOUNDS = PRSkyblock.INSTANCE.getSounds();
+
+    public static boolean passPermissionCheck(@NotNull HumanEntity player,
+                                              @NotNull PlanetData planetData,
+                                              @NotNull PlanetMemberSettingImpl setting) {
+        final UUID planetId = planetData.getPlanetId();
+        final UUID playerId = player.getUniqueId();
+
+        if (playerId.equals(planetId)) return true; // Owner always has permissions
+
+        final PlanetMember planetMember = planetData.getMembers().get(playerId);
+        if (planetMember == null) return false;
+
+        final boolean result = Objects.equals(planetMember.getSettings().getSetting(setting).getValue(), true);
+
+        if (!result) {
+            noPermissionHandle(player);
+            return false;
+        }
+
+        return true;
+    }
+
+    public static boolean passPermissionCheck(@NotNull HumanEntity player,
+                                              @NotNull RemotePlanetData remotePlanetData,
+                                              @NotNull PlanetMemberSettingImpl setting) {
+        final UUID planetId = remotePlanetData.getPlanetId();
+        final UUID playerId = player.getUniqueId();
+
+        if (playerId.equals(planetId)) return true; // Owner always has permissions
+
+        final RemotePlanetMember remotePlanetMember = remotePlanetData.getMembers().get(playerId);
+        if (remotePlanetMember == null) return false;
+
+        final boolean result = Objects.equals(remotePlanetMember.settings().getSetting(setting).getValue(), true);
+
+        if (!result) {
+            noPermissionHandle(player);
+            return false;
+        }
+
+        return true;
+    }
+
+    public static void noPermissionHandle(@NotNull HumanEntity player) {
+        player.sendMessage(ColorUtils.color(
+                PRMessages.PLANET_MEMBER_NO_PERMISSION.get()
+        ));
+        SOUNDS.get("planet-member-no-permission").play(player);
+    }
+}

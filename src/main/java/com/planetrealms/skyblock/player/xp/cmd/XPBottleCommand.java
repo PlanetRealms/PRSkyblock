@@ -1,0 +1,59 @@
+package com.planetrealms.skyblock.player.xp.cmd;
+
+import com.planetrealms.commandapi.executors.CommandArguments;
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.skyblock.config.PRMessages;
+import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.config.PlayerConfig;
+import com.planetrealms.skyblock.player.xp.pdc.XPBottlePDC;
+import com.planetrealms.toolkit.command.tree.PaperUsageCommandTree;
+import com.planetrealms.toolkit.utils.ExperienceUtils;
+import com.planetrealms.toolkit.utils.InvUtils;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+@PRCommand
+public class XPBottleCommand extends PaperUsageCommandTree {
+    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+    public XPBottleCommand() {
+        super("xpbottle");
+        this.withPermission("pr.command.xpbottle")
+                .executesPlayer(this::onXPBottle);
+    }
+
+    private void onXPBottle(Player player, CommandArguments args) {
+        final int xp = ExperienceUtils.getExp(player);
+        if (xp <= 0) {
+            player.sendMessage(ColorUtils.color(PRMessages.XP_BOTTLE_NOT_ENOUGH_XP.get()));
+            return;
+        }
+
+        final ItemStack itemStack = PlayerConfig.XP_BOTTLE_ITEM.get()
+                .clone()
+                .setTagResolvers(
+                        Placeholder.parsed("xp", xp + "")
+                )
+                .builder()
+                .pdcKey(XPBottlePDC.INSTANCE, xp)
+                .build();
+
+        if (!InvUtils.canFit(player.getInventory(), itemStack)) {
+            player.sendMessage(ColorUtils.color(PRMessages.XP_BOTTLE_INVENTORY_FULL.get()));
+            return;
+        }
+
+        player.getInventory().addItem(itemStack);
+        player.sendMessage(ColorUtils.color(
+                PRMessages.XP_BOTTLE_RECEIVED.get(),
+                Placeholder.parsed("xp", xp + "")
+        ));
+
+        player.setLevel(0);
+        player.setExp(0.0f);
+    }
+}

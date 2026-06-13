@@ -1,0 +1,41 @@
+package com.planetrealms.skyblock.player.pet.config;
+
+import com.planetrealms.protocol.sound.PRSound;
+import com.planetrealms.skyblock.ability.Ability;
+import com.planetrealms.toolkit.builder.ConfigItemBuilder;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Objects;
+
+public record PetImplTypeConfig(
+        @NotNull String typeId,
+        @NotNull PetImplConfig implConfig,
+        @NotNull String model,
+        @NotNull String nametagBone,
+        float chance,
+        @NotNull ConfigItemBuilder item,
+        @NotNull List<@NotNull Ability> abilities,
+        @Nullable PRSound summonSound,
+        @Nullable PRSound despawnSound
+) {
+
+    public @NotNull String getDisplayName() {
+        return Objects.requireNonNull(item.getDisplay(), "Pet item display is null");
+    }
+
+    @Override
+    public @NotNull String toString() {
+        return "PetImplTypeConfig{" +
+                "typeId='" + typeId + '\'' +
+                ", implConfig=" + implConfig.id() +
+                ", model='" + model + '\'' +
+                ", nametagBone='" + nametagBone + '\'' +
+                ", chance=" + chance +
+                ", item=" + item +
+                ", summonSound=" + summonSound +
+                ", despawnSound=" + despawnSound +
+                '}';
+    }
+}

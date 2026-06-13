@@ -1,0 +1,28 @@
+package com.planetrealms.skyblock.planet.remote.listener.player.member;
+
+import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.data.PlanetDataManager;
+import com.planetrealms.skyblock.planet.remote.PlanetEventSubscriber;
+import com.planetrealms.skyblock.planet.remote.event.player.member.RemotePlanetPlayerLeaveEvent;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.planet.cmd.sub.PlanetLeaveCmdExecutor.handlePlayerLeavePlanet;
+
+@PRRemoteListener(RemotePlanetPlayerLeaveEvent.class)
+public class RemotePlanetPlayerLeaveListener implements PlanetEventSubscriber<RemotePlanetPlayerLeaveEvent> {
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+
+    @Override
+    public void onEventInternal(@NotNull RemotePlanetPlayerLeaveEvent event) {
+        final UUID playerId = event.getPlayerId();
+        final UUID planetId = event.getPlanetId();
+
+        // if the planet is handled here, we can remove the player from the planet data here
+        final PlanetData planetData = planetDataManager.getFromCache(planetId);
+        handlePlayerLeavePlanet(planetData, playerId);
+    }
+}

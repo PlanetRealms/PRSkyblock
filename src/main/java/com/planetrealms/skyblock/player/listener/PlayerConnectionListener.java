@@ -1,0 +1,127 @@
+package com.planetrealms.skyblock.player.listener;
+
+import com.planetrealms.commons.utils.ColorUtils;
+import com.planetrealms.protocol.DebugSourceImpl;
+import com.planetrealms.protocol.annotation.PRListener;
+import com.planetrealms.protocol.server.ProtocolServerType;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.player.collision.PlayerCollisionManager;
+import com.planetrealms.skyblock.player.config.PlayerConfig;
+import com.planetrealms.skyblock.player.event.PRPlayerJoinEvent;
+import com.planetrealms.skyblock.player.event.PRPlayerQuitEvent;
+import com.planetrealms.skyblock.player.remote.RemotePlayerData;
+import com.planetrealms.skyblock.player.remote.event.RemotePlayerJoinEvent;
+import com.planetrealms.skyblock.player.tp.PlayerTeleportManager;
+import com.planetrealms.toolkit.task.TaskScheduler;
+import com.planetrealms.toolkit.task.Tasks;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.io.File;
+import java.net.URL;
+import java.util.UUID;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+import static com.planetrealms.skyblock.PRSkyblock.DEBUG_LOGGER;
+
+@PRListener
+public class PlayerConnectionListener implements Listener {
+    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+    private final PlayerTeleportManager teleportManager = INSTANCE.getPlayerTeleportManager();
+    private final ProtocolServerType serverType = INSTANCE.getServerType();
+    private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
+    private final PlayerCollisionManager collisionManager = INSTANCE.getPlayerCollisionManager();
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
+    private void onPlayerJoin(PlayerJoinEvent event) {
+        event.joinMessage(null);
+
+        final Player player = event.getPlayer();
+        this.collisionManager.setCollisionRules(player);
+
+        final UUID playerId = player.getUniqueId();
+        final PRPlayer PRPlayer = this.playerManager.getFromCache(playerId);
+        final String playerName = player.getName();
+        final String oldPlayerName = PRPlayer.getPlayerName();
+
+        this.playerManager.setPlayerName(PRPlayer, playerName);
+        final URL skinUrl = player.getPlayerProfile().getTextures().getSkin();
+        this.playerManager.setPlayerTexture(PRPlayer, skinUrl);
+        PRPlayer.getMomentumData().getMomentumBossBar().addPlayer(player);
+        PRPlayer.setLastServerType(this.serverType);
+
+        new PRPlayerJoinEvent(PRPlayer).callEvent();
+
+        this.teleportManager.handleJoinLocation(PRPlayer);
+
+        final boolean initialJoin = PRPlayer.isInitialJoin();
+        INSTANCE.getRemoteEventBus().post(new RemotePlayerJoinEvent(RemotePlayerData.of(PRPlayer), playerName, skinUrl, oldPlayerName, initialJoin));
+
+        if (initialJoin) {
+            PlayerConfig.getConnectionConfigData(player)
+                    .ifPresent(data -> {
+                        final String message = data.joinMessage();
+                        this.playerManager.broadcastProxyMessage(
+                                ColorUtils.color(
+                                        message,
+                                        Placeholder.parsed("player", playerName)
+                                )
+                        );
+                    });
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPRQuit(PRPlayerQuitEvent event) {
+        final Player player = event.getPlayer().getOnlinePlayer();
+        if (event.isSwitchingServers()) return;
+        
+        PlayerConfig.getConnectionConfigData(player)
+                .ifPresent(data ->
+                        this.playerManager.broadcastProxyMessage(
+                                ColorUtils.color(
+                                        data.quitMessage(),
+                                        Placeholder.parsed("player", player.getName())
+                                )
+                        ));
+    }
+
+
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
+    private void onPlayerQuit(PlayerQuitEvent event) {
+        final Player player = event.getPlayer();
+        final UUID playerId = player.getUniqueId();
+
+        event.quitMessage(null);
+        this.collisionManager.removePlayer(player);
+
+        // the first world is always the main world where player data is stored
+        final World dataWorld = Bukkit.getWorlds().getFirst();
+        final File playerDataFile = new File(dataWorld.getWorldFolder(), "playerdata/" + playerId + ".dat");
+        final File playerDataFileOld = new File(dataWorld.getWorldFolder(), "playerdata/" + playerId + ".dat_old");
+        taskScheduler.schedule(Tasks.laterAsync(INSTANCE, 20L, ctx -> {
+                    try {
+                        if (playerDataFile.exists())
+                            playerDataFile.delete();
+                        if (playerDataFileOld.exists())
+                            playerDataFileOld.delete();
+                    } catch (Exception e) {
+                        DEBUG_LOGGER.error(
+                                DebugSourceImpl.PLAYER_DATA,
+                                "Failed to delete player data files for player " + playerId,
+                                e
+                        );
+                    }
+                }
+        ));
+    }
+}

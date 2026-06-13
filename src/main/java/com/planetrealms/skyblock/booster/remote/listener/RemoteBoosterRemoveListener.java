@@ -1,0 +1,43 @@
+package com.planetrealms.skyblock.booster.remote.listener;
+
+import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.skyblock.booster.BoosterManager;
+import com.planetrealms.skyblock.booster.remote.event.RemoteBoosterRemoveEvent;
+import com.planetrealms.skyblock.planet.data.PlanetData;
+import com.planetrealms.skyblock.planet.data.PlanetDataManager;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.player.PRPlayerManager;
+import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
+
+@PRRemoteListener(RemoteBoosterRemoveEvent.class)
+public class RemoteBoosterRemoveListener implements SkyblockRemoteEventSubscriber<RemoteBoosterRemoveEvent> {
+    private final BoosterManager boosterManager = INSTANCE.getBoosterManager();
+    private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
+    private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
+
+    @Override
+    public void onEventInternal(@NotNull RemoteBoosterRemoveEvent event) {
+        final UUID boosterId = event.getBoosterId();
+
+        // if it's planet or player type then this server holds the data
+        switch (event.getBoosterTarget()) {
+            case GLOBAL -> this.boosterManager.removeFromCache(boosterId);
+            case PLANET -> {
+                final PlanetData planetData = this.planetDataManager.getFromCache(event.getTargetId()); // target is not null if it's a planet type
+                if (planetData == null) return;
+
+                planetData.removeBooster(boosterId);
+                this.planetDataManager.saveValue(planetData);
+            }
+            case PLAYER -> {
+                final PRPlayer PRPlayer = this.playerManager.getFromCache(event.getTargetId());
+                PRPlayer.getBoosters().removeIf(booster -> booster.getUuid().equals(boosterId));
+            }
+        }
+    }
+}

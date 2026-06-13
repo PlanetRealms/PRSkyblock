@@ -1,0 +1,22 @@
+package com.planetrealms.skyblock.ability.impl.cancel_damage;
+
+import com.planetrealms.skyblock.ability.Ability;
+import lombok.Getter;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.jetbrains.annotations.NotNull;
+
+@Getter
+public class CancelDamageAbility extends Ability {
+    private final @NotNull EntityDamageEvent.DamageCause damageCause;
+
+    public CancelDamageAbility(float chance, @NotNull EntityDamageEvent.DamageCause damageCause) {
+        super(chance);
+        this.damageCause = damageCause;
+    }
+
+    @Override
+    public boolean isSameAs(@NotNull Ability other) {
+        if (!(other instanceof CancelDamageAbility otherSmelt)) return false;
+        return this.damageCause == otherSmelt.damageCause;
+    }
+}

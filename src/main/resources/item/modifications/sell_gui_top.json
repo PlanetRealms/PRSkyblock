@@ -3,7 +3,7 @@
   "blacklistedMaterials": [],
   "blacklistedNbt": [],
   "requiredNbt": [
-    "mlptoolkit:if-uuid"
+    "prtoolkit:if-uuid"
   ],
   "whitelistedMaterials": [],
   "lore": [

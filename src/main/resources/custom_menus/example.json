@@ -24,7 +24,7 @@
       "viewRequirements": [
         {
           "type": "PLAYER_PERMISSION",
-          "permission": "mlp.menus.example",
+          "permission": "pr.menus.example",
           "status": "true",
           "metDescription": "",
           "notMetDescription": "",

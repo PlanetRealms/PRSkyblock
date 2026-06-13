@@ -1,0 +1,41 @@
+package com.planetrealms.skyblock.planet.upgrade.impl.spawner.time;
+
+import com.google.common.reflect.TypeToken;
+import com.google.gson.*;
+import com.planetrealms.protocol.annotation.PRJsonAdapter;
+import com.planetrealms.skyblock.requirement.ActionRequirement;
+import com.planetrealms.skyblock.requirement.Requirement;
+import com.planetrealms.toolkit.builder.ConfigItemBuilder;
+
+import java.lang.reflect.Type;
+import java.util.List;
+
+@PRJsonAdapter(PlanetSpawnerTimeUpgrade.class)
+public class PlanetSpawnerTimeUpgradeAdapter implements JsonDeserializer<PlanetSpawnerTimeUpgrade> {
+
+
+    @Override
+    public PlanetSpawnerTimeUpgrade deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+        final JsonObject upgradeJson = json.getAsJsonObject();
+        final float cooldownMultiplier = upgradeJson.get("cooldownMultiplier").getAsFloat();
+
+        final ConfigItemBuilder itemBuilder = ctx.deserialize(
+                upgradeJson.get("itemBuilder"),
+                ConfigItemBuilder.class
+        );
+
+        final List<ActionRequirement> requirements = ctx.deserialize(
+                upgradeJson.getAsJsonArray("requirements"),
+                new TypeToken<List<Requirement<?>>>() {}.getType()
+        );
+
+        final List<String> actionsForInitiator = upgradeJson.getAsJsonArray("actionsForInitiator").asList().stream()
+                .map(JsonElement::getAsString)
+                .toList();
+        final List<String> actionsForMembers = upgradeJson.getAsJsonArray("actionsForMembers").asList().stream()
+                .map(JsonElement::getAsString)
+                .toList();
+
+        return new PlanetSpawnerTimeUpgrade(cooldownMultiplier, itemBuilder, requirements, actionsForInitiator, actionsForMembers);
+    }
+}

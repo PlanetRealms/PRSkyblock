@@ -1,6 +1,6 @@
-**MLPSkyblock** is a Skyblock plugin designed for the **MyLittlePlanet** Minecraft server
+**PRSkyblock** is a Skyblock plugin designed for the **PlanetRealms** Minecraft server
 
-Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia** for database integration, MLPSkyblock ensures efficient and robust world management.
+Built on top of **AdvancedSlimePaper** and backed by **MongoDB** with **Morphia** for database integration, PRSkyblock ensures efficient and robust world management.
 
 ---
 

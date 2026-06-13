@@ -1,0 +1,29 @@
+package com.planetrealms.skyblock.auction_house.remote.listener;
+
+import com.planetrealms.skyblock.PRSkyblock;
+import com.planetrealms.protocol.annotation.PRRemoteListener;
+import com.planetrealms.skyblock.auction_house.AuctionHouseItem;
+import com.planetrealms.skyblock.auction_house.remote.event.RemoteAuctionListingExpireEvent;
+import com.planetrealms.skyblock.player.PRPlayer;
+import com.planetrealms.skyblock.server.remote.SkyblockRemoteEventSubscriber;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.UUID;
+
+@PRRemoteListener(RemoteAuctionListingExpireEvent.class)
+public class RemoteAuctionListingExpireListener implements SkyblockRemoteEventSubscriber<RemoteAuctionListingExpireEvent> {
+
+    @Override
+    public void onEventInternal(@NotNull RemoteAuctionListingExpireEvent event) {
+        final AuctionHouseItem item = event.getItem();
+        final UUID sellerId = item.getSellerId();
+        final Player player = Bukkit.getPlayer(sellerId);
+
+        if (player != null) {
+            final PRPlayer PRPlayer = PRSkyblock.INSTANCE.getPlayerManager().getFromCache(sellerId);
+            PRPlayer.addExpiredItem(item);
+        }
+    }
+}

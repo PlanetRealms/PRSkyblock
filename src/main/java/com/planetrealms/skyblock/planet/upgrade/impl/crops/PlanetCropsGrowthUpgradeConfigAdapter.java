@@ -1,0 +1,29 @@
+package com.planetrealms.skyblock.planet.upgrade.impl.crops;
+
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.planetrealms.protocol.annotation.PRJsonAdapter;
+import com.planetrealms.skyblock.planet.upgrade.PlanetUpgradesConfigAdapterUtils;
+
+import java.lang.reflect.Type;
+
+@PRJsonAdapter(PlanetCropsGrowthUpgradeConfig.class)
+public class PlanetCropsGrowthUpgradeConfigAdapter implements JsonDeserializer<PlanetCropsGrowthUpgradeConfig> {
+
+    @Override
+    public PlanetCropsGrowthUpgradeConfig deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext ctx) {
+        final JsonObject jsonObject = json.getAsJsonObject();
+
+        final int defaultTickSpeed = jsonObject.get("defaultTickSpeed").getAsInt();
+        final float defaultGrowthMultiplier = jsonObject.get("defaultGrowthMultiplier").getAsFloat();
+        final JsonObject mapObject = jsonObject.getAsJsonObject("map");
+
+        return new PlanetCropsGrowthUpgradeConfig(
+                PlanetUpgradesConfigAdapterUtils.loadUpgradesFromFiles(mapObject, PlanetCropsGrowthUpgrade.class),
+                defaultTickSpeed,
+                defaultGrowthMultiplier
+        );
+    }
+}

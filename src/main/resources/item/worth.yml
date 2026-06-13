@@ -5,6 +5,6 @@ material-worth:
   COBBLESTONE: 1
 
 nbt-worth:
-  mlptoolkit:test: 1000
-  mlpskyblock:pet_id: 0 # set to 0 to block this item from having worth
+  PRtoolkit:test: 1000
+  PRskyblock:pet_id: 0 # set to 0 to block this item from having worth
   
