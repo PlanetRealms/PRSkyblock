@@ -130,7 +130,8 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
 
                                                 stoleTag.set(true);
                                             },
-                                            () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)
+                                            () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000),
+                                            false
                                     );
 
 
@@ -186,7 +187,8 @@ public class PlanetTagCmdExecutor extends PlanetCommandExecutor {
                         tag,
                         server
                 ),
-                () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000)
+                () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-set-tag", 5000),
+                true
         );
     }
 

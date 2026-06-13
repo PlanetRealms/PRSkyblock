@@ -16,8 +16,8 @@ import org.jetbrains.annotations.NotNull;
 public class PlayerStartFishingEvent extends FishingEvent {
     private final @NotNull FishingLiquidType liquidType;
     private final @NotNull Block liquidBlock;
-    private final int minWaitTicks;
-    private final int maxWaitTicks;
+    private int minWaitTicks;
+    private int maxWaitTicks;
 
     public PlayerStartFishingEvent(@NotNull MLPPlayer player,
                                    @NotNull FishHookInstance fishHookInstance,

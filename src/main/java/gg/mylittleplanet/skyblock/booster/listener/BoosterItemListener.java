@@ -44,6 +44,7 @@ public class BoosterItemListener implements Listener {
         // TODO add more targets for physical boosters in the future
         switch (boosterItem.getTarget()) {
             case PLANET -> this.boosterManager.addPlanetBooster(player.getUniqueId(), boosterItem);
+            case PLAYER -> this.boosterManager.addBooster(player.getUniqueId(), boosterItem);
         }
         
         itemStack.setAmount(itemStack.getAmount() - 1);

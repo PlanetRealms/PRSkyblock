@@ -88,7 +88,8 @@ public class HomeCommand extends PaperUsageCommandTree {
                                         remotePlanetManager.joinRemotePlanet(mlpPlayer, server, planetId, home.getLocationData())
                                 ));
                             }),
-                            () -> cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000)
+                            () -> cooldownManager.addActionCooldown(sender, "planet-not-created-player-home", 3000),
+                            true
                     );
                 })
         );

@@ -417,4 +417,5 @@ public class MLPMessages extends ConfigPropertyClass {
     public static final ConfigProperty<String> ITEM_LOCKED_OUT = new ConfigProperty<>("item-locked-out");
 
     public static final ConfigProperty<String> NOT_ENOUGH_STARS = new ConfigProperty<>("not-enough-stars");
+    public static final ConfigProperty<String> PLANET_NOT_CREATED_OTHER = new ConfigProperty<>("planet-not-created-other");
 }

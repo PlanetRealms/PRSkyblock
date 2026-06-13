@@ -43,7 +43,8 @@ public class PlanetMembersCmdExecutor extends PlanetCommandExecutor {
                             this.openGui(RemotePlanetData.of(planetInstance.getPlanetData()), sender),
                     (server, remotePlanetData) ->
                             this.openGui(remotePlanetData, sender),
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-members", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-members", 3000),
+                    true
             );
         }));
     }

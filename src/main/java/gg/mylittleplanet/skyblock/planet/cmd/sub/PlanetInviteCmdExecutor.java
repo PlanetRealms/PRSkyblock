@@ -119,7 +119,8 @@ public class PlanetInviteCmdExecutor extends PlanetCommandExecutor {
                                         PLANET_INVITES_MANAGER.addToCache(invite);
                                 });
                     },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-invite", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-invite", 3000),
+                    true
             );
         }));
     }

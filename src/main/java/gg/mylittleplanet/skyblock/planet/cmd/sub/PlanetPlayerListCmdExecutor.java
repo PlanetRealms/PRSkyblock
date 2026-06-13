@@ -48,7 +48,8 @@ public class PlanetPlayerListCmdExecutor extends PlanetCommandExecutor {
                     planetId,
                     planetInstance -> this.printList(RemotePlanetData.of(planetInstance), sender),
                     (server, remotePlanetData) -> this.printList(remotePlanetData, sender),
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-playerlist", 3000)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-playerlist", 3000),
+                    true
             );
         }));
     }

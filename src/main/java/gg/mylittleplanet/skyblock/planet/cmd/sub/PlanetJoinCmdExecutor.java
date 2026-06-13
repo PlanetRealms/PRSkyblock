@@ -111,7 +111,8 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                     },
                     () -> {
                         // player is not on any planet, we can continue
-                    }
+                    },
+                    true
             );
             if (!passOwnerChecks.get()) return;
 
@@ -158,9 +159,11 @@ public class PlanetJoinCmdExecutor extends PlanetCommandExecutor {
                     },
                     () -> {
                         COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-join", 3000);
-                        sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.get()));
-                        SOUNDS.get("unknown-planet").play(sender);
-                    }
+                        // FIXME figure out if we still use this message or the other new one
+                        //sender.sendMessage(ColorUtils.color(MLPMessages.UNKNOWN_PLANET.get()));
+                        //SOUNDS.get("unknown-planet").play(sender);
+                    },
+                    false
             );
         }));
     }

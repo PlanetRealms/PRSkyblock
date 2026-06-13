@@ -43,7 +43,7 @@ public class LuckyBlockMineListener implements Listener {
         if (!customBlockData.has(key)) return;
 
         final LootTable loot = INSTANCE.getLootTableManager().get(MeteorConfig.LUCKY_BLOCK_LOOT_TABLE.get());
-        final LootReward reward = loot.weightedTable().next();
+        final LootReward reward = loot.getDrop(player.getLocation());
 
         final MLPPlayer mlpPlayer = this.playerManager.getFromCache(player.getUniqueId());
         final PlayerActionContext context = new PlayerActionContext(mlpPlayer);

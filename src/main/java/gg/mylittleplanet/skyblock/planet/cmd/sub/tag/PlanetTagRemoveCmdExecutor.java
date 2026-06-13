@@ -77,7 +77,8 @@ public class PlanetTagRemoveCmdExecutor extends PlanetCommandExecutor {
                                 sender,
                                 server
                         ),
-                        () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-remove-tag", 5000)
+                        () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-not-created-remove-tag", 5000),
+                        true
                 )
         ));
     }

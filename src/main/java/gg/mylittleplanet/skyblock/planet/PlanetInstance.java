@@ -95,6 +95,56 @@ public class PlanetInstance {
     private @NotNull BoundingBox regionBox;
     @Getter
     private int remainingCropTicks;
+    /**
+     * Fallback actions executed when a planet shuts down before a scheduled action can complete.
+     *
+     * <p>Use this set to register small, non-blocking cleanup or compensation tasks that must run if
+     * the planet is shut down while a delayed or asynchronous action is still pending.</p>
+     *
+     * <p>Behavior</p>
+     * <ul>
+     *   <li>The {@link PlanetInstance#shutdown()} method will iterate this set, execute each
+     *       {@code Runnable}, and then clear the set.</li>
+     *   <li>The set is thread-safe (a concurrent set) so membership checks and removals are safe,
+     *       but callers should follow the recommended claim protocol below to avoid races or
+     *       double-execution.</li>
+     * </ul>
+     *
+     * <p>Recommended (race-safe) usage pattern</p>
+     * <ul>
+     *   <li>Add a fallback before scheduling a delayed/async task.</li>
+     *   <li>When the delayed task runs, <em>remove</em> the fallback from the set to "claim" it.
+     *       Only proceed if the removal succeeded; otherwise the fallback already ran during shutdown
+     *       and the scheduled task should cancel itself.</li>
+     * </ul>
+     *
+     * <pre>{@code
+     * Runnable fallback = () -> {
+     *     // short, non-blocking cleanup executed on shutdown
+     * };
+     *
+     * planet.getShutdownFallbackActions().add(fallback);
+     *
+     * taskScheduler.schedule(Tasks.later(INSTANCE, 20, ctx -> {
+     *     // Try to claim the fallback: proceed only if we successfully remove it.
+     *     if (!planet.getShutdownFallbackActions().remove(fallback)) {
+     *         // Shutdown already ran fallback — cancel this scheduled action.
+     *         ctx.cancel();
+     *         return;
+     *     }
+     *
+     *     // Perform the intended action (we "won" the race).
+     * }));
+     * }</pre>
+     *
+     * <p>Guidelines</p>
+     * <ul>
+     *   <li>Keep fallback runnables short and non-blocking — they may execute during server shutdown.</li>
+     *   <li>Avoid scheduling new long-running tasks from a fallback unless you know the server is not stopping.</li>
+     * </ul>
+     */
+    @Getter
+    private final @NotNull Set<@NotNull Runnable> shutdownFallbackActions = Sets.newConcurrentHashSet();
 
     public PlanetInstance(@NotNull SlimeWorldInstance worldInstance, @NotNull UUID planetId) {
         this.worldInstance = worldInstance;
@@ -318,6 +368,8 @@ public class PlanetInstance {
         this.getActiveOreGenerators().forEach(PlanetOreGeneratorInstance::save);
         this.getActiveSpawners().forEach(PlanetSpawnerInstance::save);
         this.getActiveCrops().forEach(PlanetCropInstance::save);
+        this.getShutdownFallbackActions().forEach(Runnable::run);
+        this.getShutdownFallbackActions().clear();
 
         // Can't schedule anything while server is shutting down, so only do this if the server isn't shutting down.
         if (!Bukkit.isStopping()) {

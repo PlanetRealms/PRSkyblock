@@ -82,7 +82,8 @@ public class PlanetLeaveCmdExecutor extends PlanetCommandExecutor {
                         //  (or at least the event is never run now)
                         remoteEventBus.postToServer(new RemotePlanetPlayerLeaveEvent(planetId, sender.getUniqueId()), server);
                     },
-                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500)
+                    () -> COOLDOWN_MANAGER.addActionCooldown(sender, "planet-leave", 1500),
+                    true
             );
         }));
     }

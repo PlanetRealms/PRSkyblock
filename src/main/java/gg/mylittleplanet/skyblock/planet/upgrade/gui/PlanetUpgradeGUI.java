@@ -368,7 +368,8 @@ public class PlanetUpgradeGUI extends ConfigChestGUI {
                                 )
                                 .thenAccept(result -> handleUpgradeResult(upgrade, result)),
                         () -> {
-                        }
+                        },
+                        true
                 )
         ));
     }

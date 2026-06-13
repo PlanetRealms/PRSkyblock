@@ -327,7 +327,8 @@ public class PlayerTeleportManager {
                                     "Failed to load planet " + planetId + " to teleport to. The planet is missing it seems."
                             );
                             teleported.set(false);
-                        }
+                        },
+                        remotePlanetData.getMembersUUIDs(true).contains(player.getUniqueId())
                 );
                 return teleported.get();
             }).exceptionally(

@@ -81,12 +81,8 @@ public class AdminPlanetTagRemoveLinkCmdExecutor extends PlanetCommandExecutor {
                                 server,
                                 successfulRemovals
                         ),
-                        () -> {
-                            failedRemovals.incrementAndGet();
-                            // FIXME change msg to he doesn't have planet, not ME!
-                            sender.sendMessage(ColorUtils.color(MLPMessages.PLANET_NOT_CREATED.get()));
-                            SOUNDS.get("planet-not-created").play(sender);
-                        }
+                        failedRemovals::incrementAndGet,
+                        false
                 );
             }
 
