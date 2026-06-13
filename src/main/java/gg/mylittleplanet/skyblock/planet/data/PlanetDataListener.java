@@ -4,7 +4,6 @@ import gg.mylittleplanet.protocol.DebugSourceImpl;
 import gg.mylittleplanet.protocol.annotation.MLPListener;
 import gg.mylittleplanet.protocol.location.LocationData;
 import gg.mylittleplanet.skyblock.planet.PlanetInstance;
-import gg.mylittleplanet.skyblock.planet.PlanetManager;
 import gg.mylittleplanet.skyblock.planet.event.player.PlayerPlanetLeaveEvent;
 import gg.mylittleplanet.skyblock.player.MLPPlayer;
 import org.bukkit.entity.Player;
@@ -18,7 +17,6 @@ import static gg.mylittleplanet.skyblock.MLPSkyblock.INSTANCE;
 
 @MLPListener
 public class PlanetDataListener implements Listener {
-    private static final PlanetManager PLANET_MANAGER = INSTANCE.getPlanetManager();
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
     private void onPlanetLeave(PlayerPlanetLeaveEvent event) {
