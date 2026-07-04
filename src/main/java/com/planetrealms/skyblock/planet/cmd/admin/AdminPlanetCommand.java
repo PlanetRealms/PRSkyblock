@@ -15,7 +15,8 @@ public class AdminPlanetCommand extends PaperUsageCommandTree {
     public AdminPlanetCommand() {
         super("adminplanet");
 
-        this.thenNestedWithUsage(
+        this.withPermission("pr.admin.command.adminplanet")
+                .thenNestedWithUsage(
                         new LiteralArgument("tag"),
                         new LiteralArgument("set"),
                         new KnownPlayerNameArgument("player", true),
