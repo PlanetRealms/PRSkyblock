@@ -5,13 +5,15 @@
       "weight": 0.5,
       "actions": [
         "MESSAGE:<player>:<green>You found a good action!"
-      ]
+      ],
+      "requirements": []
     },
     {
       "weight": 0.1,
       "actions": [
         "MESSAGE:<player>:<red>You found a bad action!"
-      ]
+      ],
+      "requirements": []
     }
   ]
 }
