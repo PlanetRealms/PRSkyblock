@@ -12,8 +12,7 @@ depend: [
   FastAsyncWorldEdit,
   Vault,
   packetevents,
-  ModelEngine,
-  HuskSync
+  ModelEngine
 ]
 
 permissions:

@@ -41,6 +41,7 @@ public class PlanetOreGeneratorBreakListener implements Listener {
         if (player.isSneaking()) {
             planetOreGenerator.remove();
 
+            // FIXME SAME ISSUE AS HERE
             event.setDropItems(false);
 
             block.getWorld().dropItemNaturally(

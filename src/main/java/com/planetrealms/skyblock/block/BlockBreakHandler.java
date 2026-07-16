@@ -75,6 +75,7 @@ public class BlockBreakHandler {
         final List<ItemStack> drops = new ArrayList<>();
 
         final PlayerPetInstance petInstance = PRPlayer.getSpawnedPet();
+        // FIXME SAME ISSUE AS AE
         event.setDropItems(false);
 
         if (dropItems) {

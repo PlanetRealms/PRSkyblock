@@ -21,8 +21,6 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.identity.Identity;
-import net.william278.husksync.api.HuskSyncAPI;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.Nullable;
 
@@ -124,20 +122,22 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     }
 
     private void purgeHuskSyncData(CommandSender sender, String playerName, UUID playerId) {
-        final var huskSyncAPI = HuskSyncAPI.getInstance();
-        huskSyncAPI.getUser(playerId).thenAccept(optUser -> {
-            if (optUser.isEmpty()) return;
-            final var user = optUser.get();
-            huskSyncAPI.getSnapshots(user).thenAccept(snapshots ->
-                    snapshots.forEach(snapshot ->
-                            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-                                    Bukkit.dispatchCommand(
-                                            sender,
-                                            "userdata delete " + playerName + " " + snapshot.getId()
-                                    )
-                            ))
-                    )
-            );
-        });
+// FIXME FIGURE OUT
+        // FIXME also put back in plugin.yml after
+        //        final var huskSyncAPI = HuskSyncAPI.getInstance();
+//        huskSyncAPI.getUser(playerId).thenAccept(optUser -> {
+//            if (optUser.isEmpty()) return;
+//            final var user = optUser.get();
+//            huskSyncAPI.getSnapshots(user).thenAccept(snapshots ->
+//                    snapshots.forEach(snapshot ->
+//                            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
+//                                    Bukkit.dispatchCommand(
+//                                            sender,
+//                                            "userdata delete " + playerName + " " + snapshot.getId()
+//                                    )
+//                            ))
+//                    )
+//            );
+//        });
     }
 }

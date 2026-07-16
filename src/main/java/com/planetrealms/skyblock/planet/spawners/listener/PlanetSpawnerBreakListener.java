@@ -51,6 +51,7 @@ public class PlanetSpawnerBreakListener implements Listener {
 
         if (planetSpawner.getStack() == 1) {
             planetSpawnerInstance.remove();
+            // FIXME SAME ISSUE AS AE?
             event.setDropItems(false);
         } else {
             event.setCancelled(true);
