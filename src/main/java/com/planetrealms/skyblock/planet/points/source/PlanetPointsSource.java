@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.apache.commons.lang.WordUtils;
+import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;

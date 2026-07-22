@@ -1,6 +1,7 @@
 package com.planetrealms.skyblock.utils;
 
 import com.planetrealms.commons.logger.DebugSource;
+import com.planetrealms.text.RandomStringGenerator;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.skyblock.config.PRMessages;
 import com.planetrealms.skyblock.player.PRPlayer;
@@ -8,7 +9,6 @@ import com.planetrealms.toolkit.task.Tasks;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.apache.commons.lang.RandomStringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -22,13 +22,16 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @UtilityClass
 public class ErrorLog {
+    private static final RandomStringGenerator STRING_GEN = RandomStringGenerator.builder()
+            .withinRange('A', 'Z')
+            .get();
 
     /**
      * Generates a human-reportable error code prefixed with the source system.
      * e.g. "ISLAND_SERVICE-AB3F9C12"
      */
     private static String generateErrorCode(DebugSource source) {
-        final String shortId = RandomStringUtils.randomAlphanumeric(8).toUpperCase();
+        final String shortId = STRING_GEN.generate(8);
         return source.errorCodePrefix() + "-" + shortId;
     }
 

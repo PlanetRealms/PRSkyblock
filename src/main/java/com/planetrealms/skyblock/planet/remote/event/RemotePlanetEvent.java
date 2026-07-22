@@ -15,9 +15,4 @@ import java.util.UUID;
 @Getter
 public abstract class RemotePlanetEvent extends RemoteEvent {
     private final @NotNull UUID planetId;
-
-    public RemotePlanetEvent(@NotNull String originServerId, @NotNull UUID planetId) {
-        super(originServerId);
-        this.planetId = planetId;
-    }
 }

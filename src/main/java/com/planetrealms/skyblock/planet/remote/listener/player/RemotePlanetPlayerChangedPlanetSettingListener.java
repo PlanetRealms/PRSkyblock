@@ -57,10 +57,11 @@ public class RemotePlanetPlayerChangedPlanetSettingListener implements PlanetEve
         // where the change was initiated from
 
         // we also want to call the event on the local server
-        if (planetManager.has(planetId)) {
-            final var planetInstance = planetManager.get(planetId);
-            planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
-        } else setting.setValue(event.getValue());
+//        if (planetManager.has(planetId)) {
+//            final var planetInstance = planetManager.get(planetId);
+//            planetInstance.getPlanetData().getSettings().setValueAndCallEvent(planetInstance, settingImpl, setting, event.getValue());
+//            // FIXME HERE
+//        } else setting.setValue(event.getValue());
 
         notifyMembers(
                 event.getMembers(),

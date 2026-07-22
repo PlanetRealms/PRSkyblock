@@ -52,10 +52,14 @@ public enum PREconomyType {
         final String targetServer = playerManager.getServerByPlayerId(uuid);
         if (targetServer != null && !targetServer.equals(INSTANCE.getServerId())) {
             final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
-            remoteEventBus.postToServer(new RemotePlayerCurrencyModifyEvent(uuid, this, context, prevValue, value), targetServer);
+            //FIXME here use RPC here and convert PREconomy class to be async wait for response!!
+            remoteEventBus.postToServerAndWaitForResponse(
+                    new RemotePlayerCurrencyModifyEvent(uuid, this, context, prevValue, value), 
+                    targetServer
+            );
             return true;
         }
-
+        
         final PRPlayer player = playerManager.get(uuid, false);
         if (player == null) return false;
 

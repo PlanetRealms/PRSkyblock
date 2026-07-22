@@ -7,7 +7,6 @@ import com.planetrealms.toolkit.date.CustomTimeUnit;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
-import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
@@ -83,7 +82,7 @@ public class FishingFloatHookTask extends AbstractTask {
     public void resetHookLocation() {
         final Location loc = fishHook.getLocation().clone();
         loc.setY(originalY);
-        carrier.teleport(loc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        carrier.teleport(loc);
     }
 
     @Override
@@ -123,7 +122,7 @@ public class FishingFloatHookTask extends AbstractTask {
             final Location newLocation = carrier.getLocation().clone();
             newLocation.setY(currY + bobOffset);
 
-            carrier.teleport(newLocation, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            carrier.teleport(newLocation);
 
             previousBobOffset = bobOffset;
         }

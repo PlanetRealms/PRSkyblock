@@ -150,12 +150,13 @@ public class PlanetSettingsGUI extends ConfigChestGUI {
 
                 final RemoteEventBus remoteEventBus = INSTANCE.getRemoteEventBus();
 
+                // FIXME HERE
                 // kind of a workaround, since if the planet is on a remote server but we are modifying it here
                 // we want to send the event as if it was sent from the server where the planet is located
-                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
-                if (targetServer == null)
-                    targetServer = INSTANCE.getServerId();
-                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
+//                String targetServer = remotePlanetManager.getServerByPlanetId(planetData.getPlanetId());
+//                if (targetServer == null)
+//                    targetServer = INSTANCE.getServerId();
+//                remoteEventBus.post(new RemotePlanetDataUpdateEvent(targetServer, planetData));
 
                 remoteEventBus.post(new RemotePlanetPlayerChangedPlanetSettingEvent(
                         planetData.getPlanetId(),

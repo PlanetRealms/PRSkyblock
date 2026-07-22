@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.cmd.impl;
 
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.MultiLiteralArgument;
-import com.planetrealms.commandapi.arguments.PlayerArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -53,7 +53,7 @@ public class RepairCommand extends PaperUsageCommandTree {
                 )
                 .thenNestedWithUsage(
                         new MultiLiteralArgument("item", "hand", "all"),
-                        new PlayerArgument("player")
+                        new EntitySelectorArgument.OnePlayer("player")
                                 .withPermission("pr.admin.command.repair")
                                 .executes((sender, args) -> {
                                     final String type = args.getUnchecked(0);

@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.cmd.impl;
 
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.IntegerArgument;
-import com.planetrealms.commandapi.arguments.PlayerArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.PRSkyblock;
@@ -34,7 +34,7 @@ public class FlySpeedCommand extends PaperUsageCommandTree {
                         }))
                 .thenNestedWithUsage(
                         new IntegerArgument("speed", 1, 10),
-                        new PlayerArgument("player")
+                        new EntitySelectorArgument.OnePlayer("player")
                                 .withPermission("pr.admin.command.flyspeed")
                                 .executes((sender, args) -> {
                                     final int speed = args.getByClass(0, Integer.class);

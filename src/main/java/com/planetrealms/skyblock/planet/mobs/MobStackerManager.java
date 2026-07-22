@@ -5,7 +5,7 @@ import com.planetrealms.skyblock.planet.spawners.config.SpawnerConfig;
 import com.planetrealms.toolkit.pdc.key.IPDCKey;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.apache.commons.lang.WordUtils;
+import com.planetrealms.text.WordUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;

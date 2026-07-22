@@ -61,11 +61,11 @@ public class NMSEntity {
                     .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity())
                     .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
 
-            final boolean playerKill = entity.getLastHurtByPlayerTime() > 0;
+            final boolean playerKill = entity.getLastHurtMobTimestamp() > 0;
             if (playerKill && entity.lastHurtByPlayer != null) {
                 builder = builder
-                        .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, entity.lastHurtByPlayer)
-                        .withLuck(entity.lastHurtByPlayer.getLuck());
+                        .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, entity.getLastHurtByPlayer())
+                        .withLuck(entity.getLastHurtByPlayer().getLuck());
             }
 
             final LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
@@ -93,7 +93,7 @@ public class NMSEntity {
         if (directEntity instanceof CraftEntity craftDirectEntity)
             nmsDirectEntity = craftDirectEntity.getHandle();
 
-        final Vec3 sourcePos = damageLocation == null ? null : CraftLocation.toVec3D(damageLocation);
+        final Vec3 sourcePos = damageLocation == null ? null : CraftLocation.toVec3(damageLocation);
         return new net.minecraft.world.damagesource.DamageSource(holderDamageType, nmsDirectEntity, nmsCausingEntity, sourcePos);
     }
 }

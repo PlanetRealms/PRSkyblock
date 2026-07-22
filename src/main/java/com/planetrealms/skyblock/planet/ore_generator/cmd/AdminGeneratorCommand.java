@@ -1,8 +1,8 @@
 package com.planetrealms.skyblock.planet.ore_generator.cmd;
 
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
-import com.planetrealms.commandapi.arguments.PlayerArgument;
 import com.planetrealms.commandapi.executors.CommandArguments;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -43,7 +43,7 @@ public class AdminGeneratorCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("give"),
                         new PlanetOreGeneratorTypeArgument(),
-                        new PlayerArgument("target").setOptional(true),
+                        new EntitySelectorArgument.OnePlayer("target").setOptional(true),
                         new IntegerArgument("amount", 1, 64).setOptional(true)
                                 .executes(this::onGive)
                 )

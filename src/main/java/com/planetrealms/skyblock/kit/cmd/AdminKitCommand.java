@@ -1,7 +1,7 @@
 package com.planetrealms.skyblock.kit.cmd;
 
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
-import com.planetrealms.commandapi.arguments.PlayerArgument;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.kit.cmd.arg.KitArgument;
@@ -32,7 +32,7 @@ public class AdminKitCommand extends PaperUsageCommandTree {
                         new LiteralArgument("resetcooldownall"),
                         // won't work cross server and for offline players
                         // would need to be implemented and so far I thought it wasn't worth it
-                        new PlayerArgument("player")
+                        new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);
                                     final var PRPlayer = playerManager.getFromCache(target.getUniqueId());
@@ -45,7 +45,7 @@ public class AdminKitCommand extends PaperUsageCommandTree {
                         new LiteralArgument("resetcooldown"),
                         // won't work cross server and for offline players
                         // would need to be implemented and so far I thought it wasn't worth it
-                        new PlayerArgument("player"),
+                        new EntitySelectorArgument.OnePlayer("player"),
                         new KitArgument()
                                 .executes((sender, args) -> {
                                     final Player target = args.getUnchecked(0);

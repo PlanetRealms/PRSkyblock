@@ -4,7 +4,6 @@ import com.planetrealms.toolkit.date.CustomTimeUnit;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
-import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
@@ -86,7 +85,7 @@ public class FishingHookDescentTask extends AbstractTask {
                 carrier.getLocation().getPitch()
         );
 
-        carrier.teleport(interpolated, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        carrier.teleport(interpolated);
 
         if (progress >= 1.0) {
             taskContext.cancel();

@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.menu.cmd;
 
-import com.planetrealms.commandapi.arguments.PlayerArgument;
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.protocol.annotation.PRCommand;
 import com.planetrealms.skyblock.menu.cmd.arg.MenuConfigArgument;
@@ -21,7 +21,7 @@ public class AdminMenuCommand extends PaperUsageCommandTree {
         this.withPermission("pr.admin.command.adminmenu")
                 .thenNestedWithUsage(
                         new MenuConfigArgument(),
-                        new PlayerArgument("player")
+                        new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final MenuConfig menuConfig = args.getUnchecked(0);
                                     final Player player = args.getUnchecked(1);

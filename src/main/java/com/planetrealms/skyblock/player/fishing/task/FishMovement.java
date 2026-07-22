@@ -1,7 +1,6 @@
 package com.planetrealms.skyblock.player.fishing.task;
 
 import com.planetrealms.skyblock.player.fishing.FishingLiquidType;
-import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -51,7 +50,7 @@ public class FishMovement {
         final Vector movement = dir.clone().multiply(SPEED);
         if (this.isValidMove(loc, movement)) {
             loc.add(movement);
-            carrier.teleport(loc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            carrier.teleport(loc);
             return true;
         }
         return false;
@@ -73,7 +72,7 @@ public class FishMovement {
 
         if (this.isValidMove(loc, pullMovement)) {
             loc.add(pullMovement);
-            carrier.teleport(loc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            carrier.teleport(loc);
             return true;
         }
         return false;

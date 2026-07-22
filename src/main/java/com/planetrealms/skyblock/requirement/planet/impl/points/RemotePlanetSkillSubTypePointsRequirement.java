@@ -8,7 +8,7 @@ import com.planetrealms.skyblock.requirement.planet.RemotePlanetRequirementConte
 import com.planetrealms.skyblock.requirement.planet.impl.points.RemotePlanetSkillPointsRequirement.DataType;
 import com.planetrealms.commons.utils.EnumUtils;
 import lombok.Getter;
-import org.apache.commons.lang.WordUtils;
+import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

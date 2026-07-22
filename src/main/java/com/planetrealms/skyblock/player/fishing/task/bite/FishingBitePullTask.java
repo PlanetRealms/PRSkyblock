@@ -8,7 +8,6 @@ import com.planetrealms.toolkit.date.CustomTimeUnit;
 import com.planetrealms.toolkit.task.AbstractTask;
 import com.planetrealms.toolkit.task.TaskConfiguration;
 import com.planetrealms.toolkit.task.TaskContext;
-import io.papermc.paper.entity.TeleportFlag;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -72,7 +71,7 @@ public class FishingBitePullTask extends AbstractTask implements Listener {
         // Pull the carrier (float) slightly down during bite
         final Location loc = floatHookTask.getCarrier().getLocation().clone();
         loc.setY(loc.getY() - PULL_DOWN_AMOUNT);
-        floatHookTask.getCarrier().teleport(loc, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        floatHookTask.getCarrier().teleport(loc);
     }
 
     @Override

@@ -8,7 +8,7 @@ import com.planetrealms.skyblock.planet.skills.PlanetSkillSubtypeConfig;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
 import com.planetrealms.skyblock.planet.skills.level.PlanetSkillLevelManager;
 import lombok.ToString;
-import org.apache.commons.lang.WordUtils;
+import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

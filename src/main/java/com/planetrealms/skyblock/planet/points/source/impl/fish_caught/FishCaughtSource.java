@@ -4,7 +4,7 @@ import com.planetrealms.skyblock.planet.points.source.PlanetPointsSourceType;
 import com.planetrealms.skyblock.planet.points.source.player.PlanetPlayerPointsSkillSource;
 import com.planetrealms.skyblock.planet.points.source.player.PlayerPointStats;
 import com.planetrealms.skyblock.planet.skills.PlanetSkillType;
-import org.apache.commons.lang.WordUtils;
+import com.planetrealms.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;

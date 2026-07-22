@@ -14,10 +14,5 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Getter
 public abstract class RemotePlanetRPCEvent<T> extends RemoteRPCEvent<T> {
-    private final @NotNull UUID planetId;
-
-    public RemotePlanetRPCEvent(@NotNull String originServerId, @NotNull UUID planetId) {
-        super(originServerId);
-        this.planetId = planetId;
-    }
+    private final UUID planetId;
 }

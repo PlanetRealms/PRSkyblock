@@ -18,9 +18,4 @@ public class RemotePlanetDataUpdateEvent extends RemotePlanetEvent {
         super(planetData.getPlanetId());
         this.planetData = planetData;
     }
-
-    public RemotePlanetDataUpdateEvent(@NotNull String instanceId, @NotNull RemotePlanetData planetData) {
-        super(instanceId, planetData.getPlanetId());
-        this.planetData = planetData;
-    }
 }

@@ -40,7 +40,6 @@ import com.planetrealms.skyblock.cmd.custom.CustomCommandManager;
 import com.planetrealms.skyblock.config.PRConfig.MongoDB;
 import com.planetrealms.skyblock.config.PRConfig.RabbitMQ;
 import com.planetrealms.skyblock.config.PRMessages;
-import com.planetrealms.skyblock.economy.PREconomy;
 import com.planetrealms.skyblock.gson.GsonFactory;
 import com.planetrealms.skyblock.gui.GUIConfigManager;
 import com.planetrealms.skyblock.item.db.ItemTracker;
@@ -146,7 +145,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
     private Map<Class<? extends ConfigPropertyClass>, ConfigPropertyClass> registeredConfigs;
     private final Set<ExecutableCommand<?, ?>> commands = new HashSet<>();
     private final Set<Listener> listeners = new HashSet<>();
-    private final PREconomy economy = new PREconomy();
+    //FIXME ADD add back when properly implemented
+    //private final PREconomy economy = new PREconomy();
     private final EventRegistry<RabbitEvent> localEventRegistry = new SimpleEventRegistry<>(RabbitEvent.class);
     private final NumberFormat compactNumberFormat = NumberFormat.getCompactNumberInstance(Locale.US, NumberFormat.Style.SHORT);
     private FileLoader fileLoader;
@@ -244,7 +244,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
         this.fileLoader = new FileLoader(this.getDataFolder(), this.getClassLoader());
         this.gson = gsonFactory.withAnnotations().create();
 
-        Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
+        //FIXME ADD back when properly implemented
+        //Bukkit.getServicesManager().register(Economy.class, economy, this, ServicePriority.High);
 
         this.registeredConfigs = PRAnnotationsReflection.registerConfigs(this.getClassLoader(), ConfigPropertyClass.class, this.getClass().getPackageName());
         this.serverId = PRToolkit.INSTANCE.getServerId();
@@ -302,7 +303,8 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
     @Override
     public void onDisable() {
-        Bukkit.getServicesManager().unregister(Economy.class, economy);
+        //FIXME ADD back when properly implemented
+        //Bukkit.getServicesManager().unregister(Economy.class, economy);
 
         this.tradeManager.shutdown();
         this.planetManager.serverShutdown();

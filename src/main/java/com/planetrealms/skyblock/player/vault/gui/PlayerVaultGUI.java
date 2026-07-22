@@ -69,7 +69,7 @@ public class PlayerVaultGUI extends StorageGUI implements Listener {
         final HashMap<Integer, ItemStack> vaultsContents = new HashMap<>();
         for (int i = 0; i < modItems.length; i++) {
             final var item = modItems[i];
-            if (item != null && !item.getType().isEmpty())
+            if (item != null && !item.getType().isAir())
                 vaultsContents.put(i, item);
         }
 

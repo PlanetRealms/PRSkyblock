@@ -66,8 +66,8 @@ public class NMSBlock {
         BlockState blockState = level.getBlockState(pos);
         Block bblock = CraftBlock.at(level, pos);
         GameType gameModeForPlayer = player.gameMode.getGameModeForPlayer();
-
-        boolean canAttackBlock = !player.getMainHandItem().getItem().canAttackBlock(blockState, level, pos, player);
+        
+        boolean canAttackBlock = !player.getMainHandItem().canDestroyBlock(blockState, level, pos, player);
         BlockBreakEvent event = new BlockBreakEvent(bblock, bPlayer);
         event.setCancelled(canAttackBlock);
         BlockState updatedBlockState = level.getBlockState(pos);

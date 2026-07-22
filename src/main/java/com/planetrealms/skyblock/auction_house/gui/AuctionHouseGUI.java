@@ -20,7 +20,7 @@ import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
@@ -68,7 +68,7 @@ public class AuctionHouseGUI extends ConfigChestGUI {
 
         for (AuctionHouseItem item : auctionItems) {
             final String itemName = ColorUtils.stripColor(item.getItemStack().displayName());
-            if (this.searchTerm == null || StringUtils.containsIgnoreCase(itemName, this.searchTerm))
+            if (this.searchTerm == null || Strings.CI.contains(itemName, this.searchTerm))
                 items.add(this.getItemButton(item));
         }
 

@@ -2,7 +2,6 @@ package com.planetrealms.skyblock.auction_house.config;
 
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.toolkit.config.ConfigPropertyClass;
-import com.planetrealms.toolkit.config.property.ConfigItemBuilderConfigProperty;
 import com.planetrealms.toolkit.config.property.ConfigProperty;
 
 import java.io.File;

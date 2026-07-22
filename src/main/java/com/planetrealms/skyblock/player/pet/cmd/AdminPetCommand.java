@@ -1,8 +1,8 @@
 package com.planetrealms.skyblock.player.pet.cmd;
 
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.commandapi.arguments.IntegerArgument;
 import com.planetrealms.commandapi.arguments.LiteralArgument;
-import com.planetrealms.commandapi.arguments.PlayerArgument;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.DebugSourceImpl;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -40,7 +40,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("give"),
                         new PetImplArgument(),
                         new PetImplTypeArgument(),
-                        new PlayerArgument("player")
+                        new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final PetImplTypeConfig typeConfig = args.getUnchecked(1);
                                     final Player player = args.getUnchecked(2);
@@ -71,7 +71,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                 .thenNestedWithUsage(
                         new LiteralArgument("egg"),
                         new LiteralArgument("give"),
-                        new PlayerArgument("player"),
+                        new EntitySelectorArgument.OnePlayer("player"),
                         new IntegerArgument("amount", 1, 64)
                                 .setOptional(true)
                                 .executes((sender, args) -> {
@@ -93,7 +93,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("give"),
                         new PetSkinArgument(),
                         new PetSkinItemArgument(),
-                        new PlayerArgument("player"),
+                        new EntitySelectorArgument.OnePlayer("player"),
                         new IntegerArgument("amount", 1, 64)
                                 .setOptional(true)
                                 .executes((sender, args) -> {
@@ -115,7 +115,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("shard"),
                         new LiteralArgument("give"),
                         new PetSkinShardArgument(),
-                        new PlayerArgument("player"),
+                        new EntitySelectorArgument.OnePlayer("player"),
                         new IntegerArgument("amount", 1, 64)
                                 .setOptional(true)
                                 .executes((sender, args) -> {
@@ -138,7 +138,7 @@ public class AdminPetCommand extends PaperUsageCommandTree {
                         new LiteralArgument("socket"),
                         new LiteralArgument("give"),
                         new PetSkinSocketArgument(),
-                        new PlayerArgument("player")
+                        new EntitySelectorArgument.OnePlayer("player")
                                 .executes((sender, args) -> {
                                     final PetSkinSocketConfig socketConfig = args.getUnchecked(0);
                                     final Player player = args.getUnchecked(1);

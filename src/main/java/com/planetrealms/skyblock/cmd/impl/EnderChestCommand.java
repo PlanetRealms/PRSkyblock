@@ -1,6 +1,6 @@
 package com.planetrealms.skyblock.cmd.impl;
 
-import com.planetrealms.commandapi.arguments.PlayerArgument;
+import com.planetrealms.commandapi.arguments.EntitySelectorArgument;
 import com.planetrealms.protocol.sound.PRSounds;
 import com.planetrealms.skyblock.PRSkyblock;
 import com.planetrealms.protocol.annotation.PRCommand;
@@ -20,7 +20,7 @@ public class EnderChestCommand extends PaperUsageCommandTree {
                     sender.openInventory(sender.getEnderChest());
                     sounds.get("player-enderchest").play(sender);
                 })
-                .then(new PlayerArgument("player")
+                .then(new EntitySelectorArgument.OnePlayer("player")
                         .withPermission("pr.admin.command.enderchest")
                         .executesPlayer((sender, args) -> {
                             final var target = args.getByClass(0, Player.class);

@@ -12,7 +12,7 @@ import com.planetrealms.skyblock.player.momentum.booster.MomentumBooster;
 import com.planetrealms.skyblock.player.momentum.booster.MomentumBoosterManager;
 import lombok.Data;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.apache.commons.lang.WordUtils;
+import com.planetrealms.text.WordUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;

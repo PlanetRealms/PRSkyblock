@@ -45,13 +45,13 @@ public class FakeItemData {
     }
 
     public boolean isValid() {
-        return !material.isEmpty();
+        return !material.isAir();
     }
 
     public void applyChanges(@NotNull ItemStack itemStack) {
         if (!dirty) return;
         
-        itemStack.setType(material);
+        itemStack = itemStack.withType(material);
         itemStack.setAmount(amount);
         itemStack.setItemMeta(this.getItemMeta());
     }
