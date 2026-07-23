@@ -5,6 +5,7 @@ import com.infernalsuite.asp.loaders.mongo.MongoLoader;
 import com.planetrealms.commons.utils.ColorUtils;
 import com.planetrealms.protocol.event.player.UpstreamPlayerPurgeEvent;
 import com.planetrealms.protocol.annotation.PRCommand;
+import com.planetrealms.skyblock.hook.husksync.HuskSyncPurgeService;
 import com.planetrealms.skyblock.planet.PlanetManager;
 import com.planetrealms.skyblock.planet.cmd.sub.PlanetKickCmdExecutor;
 import com.planetrealms.skyblock.planet.data.PlanetData;
@@ -21,7 +22,6 @@ import com.planetrealms.toolkit.message_queue.RemoteEventBus;
 import com.planetrealms.toolkit.task.TaskScheduler;
 import com.planetrealms.toolkit.task.Tasks;
 import net.kyori.adventure.identity.Identity;
-import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -38,6 +38,7 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
     private final PlanetDataManager planetDataManager = INSTANCE.getPlanetDataManager();
     private final PRPlayerManager playerManager = INSTANCE.getPlayerManager();
     private final RemotePlanetManager remotePlanetManager = INSTANCE.getRemotePlanetManager();
+    private final HuskSyncPurgeService huskSyncPurgeService = new HuskSyncPurgeService();
 
     public AdminPurgeCommand() {
         super("adminpurge");
@@ -104,7 +105,19 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                                     }
 
                                     playerManager.purgePlayer(PRPlayer);
-                                    this.purgeHuskSyncData(sender, targetName, targetId);
+                                    huskSyncPurgeService.purgeSnapshots(targetId)
+                                            .thenAccept(result -> sender.sendMessage(ColorUtils.color(
+                                                    "<green>Successfully purged planet world and data and player data for "
+                                                            + targetName + " (" + targetId + ")! "
+                                                            + "HuskSync snapshots: " + result.succeeded()
+                                                            + " succeeded, " + result.failed() + " failed."
+                                            )))
+                                            .exceptionally(ex -> {
+                                                sender.sendMessage(ColorUtils.color(
+                                                        "<red>Player purge finished, but HuskSync snapshot cleanup failed: " + ex.getMessage()
+                                                ));
+                                                return null;
+                                            });
 
                                     try {
                                         slimeLoader.deleteWorld(PlanetWorldManager.WORLD_PREFIX + targetId);
@@ -119,25 +132,5 @@ public class AdminPurgeCommand extends PaperUsageCommandTree {
                             }));
                         })
                 );
-    }
-
-    private void purgeHuskSyncData(CommandSender sender, String playerName, UUID playerId) {
-// FIXME FIGURE OUT
-        // FIXME also put back in plugin.yml after
-        //        final var huskSyncAPI = HuskSyncAPI.getInstance();
-//        huskSyncAPI.getUser(playerId).thenAccept(optUser -> {
-//            if (optUser.isEmpty()) return;
-//            final var user = optUser.get();
-//            huskSyncAPI.getSnapshots(user).thenAccept(snapshots ->
-//                    snapshots.forEach(snapshot ->
-//                            taskScheduler.schedule(Tasks.sync(INSTANCE, ctx ->
-//                                    Bukkit.dispatchCommand(
-//                                            sender,
-//                                            "userdata delete " + playerName + " " + snapshot.getId()
-//                                    )
-//                            ))
-//                    )
-//            );
-//        });
     }
 }
