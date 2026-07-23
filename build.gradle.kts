@@ -9,7 +9,7 @@ plugins {
 group = "com.planetrealms"
 version = "0.1-SNAPSHOT"
 description = "Core plugin for PR"
-val javaVersion = 21
+val javaVersion = 25
 val apiVersion = "1.21"
 val paperVersion = "1.21.11-R0.1-SNAPSHOT"
 
@@ -58,7 +58,7 @@ dependencies {
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.17")
     compileOnly("com.comphenix.protocol:ProtocolLib:5.4.0-SNAPSHOT")
     compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.3")
-    compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.9")
+    compileOnly("com.ticxo.modelengine:ModelEngine:R4.1.0")
 
     compileOnly("net.william278.husksync:husksync-bukkit:3.8.7+1.21.8")
 }
