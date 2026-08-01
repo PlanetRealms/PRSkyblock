@@ -1,7 +1,9 @@
 {
   "commandName": "xpshop",
+  "aliases": ["experienceshop", "xps"],
   "actions": [
-    "OPEN_GUI:xp_shop"
+    "OPEN_GUI:xp_shop",
+    "SOUND:false:0.8:1.15:minecraft:entity.experience_orb.pickup"
   ],
   "requirements": [],
   "cooldown": 0

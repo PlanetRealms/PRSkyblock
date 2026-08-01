@@ -20,17 +20,19 @@ public class CustomCommand extends CommandAPICommand {
     public CustomCommand(@NotNull CustomCommandData customCommandData) {
         super(customCommandData.commandName());
         this.customCommandData = customCommandData;
+        
+        this.withAliases(customCommandData.aliases().toArray(String[]::new));
         this.executesPlayer(this::onExecute);
     }
 
     private void onExecute(Player player, CommandArguments args) {
         if (INSTANCE.getPlayerActionCooldownManager().addAndHandleActionCooldown(
-            player,
-            "custom-command-" + this.customCommandData.commandName(),
-            this.customCommandData.cooldown()
+                player,
+                "custom-command-" + this.customCommandData.commandName(),
+                this.customCommandData.cooldown()
         ))
             return;
-            
+
         final PRPlayer PRPlayer = INSTANCE.getPlayerManager().getFromCache(player.getUniqueId());
         final PlayerRequirementContext context = new PlayerRequirementContext(PRPlayer);
 

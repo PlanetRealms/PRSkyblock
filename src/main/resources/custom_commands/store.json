@@ -1,7 +1,9 @@
 {
   "commandName": "store",
+  "aliases": ["buy", "donate", "shopweb", "vip", "tebex"],
   "actions": [
-    "MESSAGE:<player>:<green>Check out our store!"
+    "MESSAGE:<player>:<click:open_url:'https://planetrealms.com/store'><hover:show_text:'<gradient:#CFF4FF:#86DBFF:#42C2FF>PlanetRealms Store</gradient><newline><#DDE8EC>Pick up ranks, perks, and cool extras</#DDE8EC><newline><#DDE8EC>while supporting the PlanetRealms community.</#DDE8EC><newline><#E7BE67>Click to visit the store</#E7BE67>'><gradient:#CFF4FF:#86DBFF:#42C2FF>PlanetRealms</gradient><#DDE8EC> ✦ Visit our </#DDE8EC><#E7BE67>Store</#E7BE67><#DDE8EC> for ranks, perks, extras, and more — </#DDE8EC><#E7BE67>planetrealms.com/store</#E7BE67></hover></click>",
+    "SOUND:false:0.9:1.0:minecraft:ui.toast.challenge_complete"
   ],
   "requirements": [],
   "cooldown": 0

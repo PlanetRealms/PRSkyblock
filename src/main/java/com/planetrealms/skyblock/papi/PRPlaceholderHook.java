@@ -37,7 +37,7 @@ public class PRPlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getIdentifier() {
-        return "PR";
+        return "pr";
     }
 
     @Override

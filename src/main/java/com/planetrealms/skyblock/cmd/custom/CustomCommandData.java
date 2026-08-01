@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public record CustomCommandData(@NotNull String commandName,
+                                @NotNull List<@NotNull String> aliases,
                                 @NotNull List<@NotNull String> actions,
                                 @NotNull List<@NotNull ActionRequirement> requirements,
                                 long cooldown) {

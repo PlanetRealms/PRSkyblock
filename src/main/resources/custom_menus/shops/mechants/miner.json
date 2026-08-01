@@ -1,0 +1,580 @@
+{
+  "title": "<gradient:#C7CDD6:#9AA6B2:#6F8191>Miner Merchant</gradient>",
+  "pattern": [
+    "344444443",
+    "421111124",
+    "410000014",
+    "421111124",
+    "344454443"
+  ],
+  "buttonMappings": {
+    "5": {
+      "material": "YELLOW_STAINED_GLASS_PANE",
+      "display": " "
+    },
+    "4": {
+      "material": "LIGHT_GRAY_STAINED_GLASS_PANE",
+      "display": " "
+    },
+    "3": {
+      "material": "GRAY_STAINED_GLASS_PANE",
+      "display": " "
+    },
+    "2": {
+      "material": "BLACK_STAINED_GLASS_PANE",
+      "display": " "
+    },
+    "1": {
+      "material": "TINTED_GLASS",
+      "display": " "
+    }
+  },
+  "items": [
+    {
+      "slot": 10,
+      "itemBuilder": {
+        "material": "COBBLESTONE",
+        "display": "<#A9B4BF>Cobblestone</#A9B4BF>",
+        "lore": [
+          "<#DDE8EC>Reliable building material for island expansion.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>64</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $250</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_250-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 250,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $250 to buy Cobblestone. Missing: $%math_250-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> cobblestone 64",
+            "COMMAND:eco take <player> 250",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 11,
+      "itemBuilder": {
+        "material": "STONE",
+        "display": "<#BDC7D1>Stone</#BDC7D1>",
+        "lore": [
+          "<#DDE8EC>Clean stone blocks for smoother builds.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>64</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $400</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_400-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 400,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $400 to buy Stone. Missing: $%math_400-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> stone 64",
+            "COMMAND:eco take <player> 400",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 12,
+      "itemBuilder": {
+        "material": "COAL",
+        "display": "<#555555>Coal</#555555>",
+        "lore": [
+          "<#DDE8EC>Fuel for furnaces and early crafting.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>32</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $300</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_300-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 300,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $300 to buy Coal. Missing: $%math_300-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> coal 32",
+            "COMMAND:eco take <player> 300",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 13,
+      "itemBuilder": {
+        "material": "IRON_INGOT",
+        "display": "<#D8D8D8>Iron Ingot</#D8D8D8>",
+        "lore": [
+          "<#DDE8EC>A core material for tools, hoppers, and farms.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>16</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $650</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_650-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 650,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $650 to buy Iron Ingots. Missing: $%math_650-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> iron_ingot 16",
+            "COMMAND:eco take <player> 650",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 14,
+      "itemBuilder": {
+        "material": "REDSTONE",
+        "display": "<#D94B4B>Redstone</#D94B4B>",
+        "lore": [
+          "<#DDE8EC>Essential for automation and technical builds.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>32</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $500</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_500-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 500,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $500 to buy Redstone. Missing: $%math_500-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> redstone 32",
+            "COMMAND:eco take <player> 500",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 15,
+      "itemBuilder": {
+        "material": "LAPIS_LAZULI",
+        "display": "<#4C78D9>Lapis Lazuli</#4C78D9>",
+        "lore": [
+          "<#DDE8EC>Useful for enchanting and blue-toned builds.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>24</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $550</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_550-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 550,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $550 to buy Lapis Lazuli. Missing: $%math_550-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> lapis_lazuli 24",
+            "COMMAND:eco take <player> 550",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 16,
+      "itemBuilder": {
+        "material": "GOLD_INGOT",
+        "display": "<#E0B84F>Gold Ingot</#E0B84F>",
+        "lore": [
+          "<#DDE8EC>Useful for rails, apples, and premium crafting.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>16</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $800</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_800-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 800,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $800 to buy Gold Ingots. Missing: $%math_800-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> gold_ingot 16",
+            "COMMAND:eco take <player> 800",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 19,
+      "itemBuilder": {
+        "material": "COPPER_INGOT",
+        "display": "<#D68352>Copper Ingot</#D68352>",
+        "lore": [
+          "<#DDE8EC>A flexible decorative and technical resource.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>16</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $450</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_450-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 450,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $450 to buy Copper Ingots. Missing: $%math_450-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> copper_ingot 16",
+            "COMMAND:eco take <player> 450",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 20,
+      "itemBuilder": {
+        "material": "EMERALD",
+        "display": "<#3DBB6B>Emerald</#3DBB6B>",
+        "lore": [
+          "<#DDE8EC>A rarer gem with premium value.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>8</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $1250</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_1250-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 1250,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $1250 to buy Emeralds. Missing: $%math_1250-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> emerald 8",
+            "COMMAND:eco take <player> 1250",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 21,
+      "itemBuilder": {
+        "material": "DIAMOND",
+        "display": "<#63D8FF>Diamond</#63D8FF>",
+        "lore": [
+          "<#DDE8EC>Premium resource for strong gear and tools.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>6</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $1800</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_1800-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 1800,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $1800 to buy Diamonds. Missing: $%math_1800-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> diamond 6",
+            "COMMAND:eco take <player> 1800",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 22,
+      "itemBuilder": {
+        "material": "OBSIDIAN",
+        "display": "<#6C5B7B>Obsidian</#6C5B7B>",
+        "lore": [
+          "<#DDE8EC>Valuable utility block for portals and builds.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>8</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $900</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_900-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 900,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $900 to buy Obsidian. Missing: $%math_900-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> obsidian 8",
+            "COMMAND:eco take <player> 900",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 23,
+      "itemBuilder": {
+        "material": "DEEPSLATE",
+        "display": "<#4D4D58>Deepslate</#4D4D58>",
+        "lore": [
+          "<#DDE8EC>Darker stone for richer build palettes.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>64</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $500</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_500-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 500,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $500 to buy Deepslate. Missing: $%math_500-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> deepslate 64",
+            "COMMAND:eco take <player> 500",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 24,
+      "itemBuilder": {
+        "material": "AMETHYST_SHARD",
+        "display": "<#B084F5>Amethyst Shard</#B084F5>",
+        "lore": [
+          "<#DDE8EC>Decorative crystal resource with nice utility.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>16</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $950</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_950-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 950,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $950 to buy Amethyst Shards. Missing: $%math_950-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> amethyst_shard 16",
+            "COMMAND:eco take <player> 950",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 25,
+      "itemBuilder": {
+        "material": "QUARTZ",
+        "display": "<#F2EEE7>Quartz</#F2EEE7>",
+        "lore": [
+          "<#DDE8EC>Bright decorative resource and comparator part.</#DDE8EC>",
+          "<#DDE8EC>Bundle: <#E7BE67>16</#E7BE67></#DDE8EC>",
+          "",
+          "<#E7BE67>Cost: $700</#E7BE67>",
+          "<#DDE8EC>Balance: <#86DBFF>%pr_money%</#86DBFF></#DDE8EC>",
+          "<#DDE8EC>Missing: <#E7BE67>%math_700-{pr_money}%</#E7BE67></#DDE8EC>",
+          "",
+          "<requirement_1>"
+        ]
+      },
+      "globalRequirements": [
+        {
+          "type": "PLAYER_ECONOMY",
+          "economyType": "MONEY",
+          "amount": 700,
+          "metDescription": "<green>✔ Enough money</green>",
+          "notMetDescription": "<red>✘ Not enough money</red>",
+          "notMetActions": [
+            "MESSAGE:<player>:<red>You need $700 to buy Quartz. Missing: $%math_700-{pr_money}%</red>",
+            "SOUND:false:0.9:0.9:minecraft:entity.villager.no"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "actions": [
+            "COMMAND:give <player> quartz 16",
+            "COMMAND:eco take <player> 700",
+            "SOUND:false:0.9:1.0:minecraft:entity.villager.trade"
+          ]
+        }
+      ]
+    }
+  ]
+}
