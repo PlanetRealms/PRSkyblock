@@ -1,2 +1,2 @@
 console-commands:
-  - "adminpet give alien black <player> 1"
+  - "adminpet give alien black <player>"
