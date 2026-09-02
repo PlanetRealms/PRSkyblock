@@ -22,140 +22,120 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 
 @UtilityClass
 public class ErrorLog {
-    private static final RandomStringGenerator STRING_GEN = RandomStringGenerator.builder()
-            .withinRange('A', 'Z')
-            .get();
-
-    /**
-     * Generates a human-reportable error code prefixed with the source system.
-     * e.g. "ISLAND_SERVICE-AB3F9C12"
-     */
-    private static String generateErrorCode(DebugSource source) {
-        final String shortId = STRING_GEN.generate(8);
-        return source.errorCodePrefix() + "-" + shortId;
-    }
 
     /**
      * Builds the message shown to the player, appending the error code so they
      * can report it back to you.
      */
-    private static Component playerMessage(String errorCode) {
+    private static Component playerMessage() {
         return ColorUtils.color(
                 PRMessages.UNEXPECTED_ERROR.get(),
-                Placeholder.parsed("error_code", errorCode)
+                Placeholder.parsed("timestamp", String.valueOf(System.currentTimeMillis()))
         );
     }
 
     /**
      * Prefixes the internal log message with the error code for easy grepping.
      */
-    private static String logMessage(String errorCode, String message) {
-        return "[" + errorCode + "] " + message;
+    private static String logMessage(String message) {
+        return message;
     }
 
     private static void playErrorSound(Player player) {
         INSTANCE.getSounds().get("unexpected-error").play(player);
     }
-    
+
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @Nullable UUID senderId,
                                        @NotNull String message,
                                        @NotNull Throwable throwable) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Player sender = senderId != null ? Bukkit.getPlayer(senderId) : null;
             if (sender != null) {
-                sender.sendMessage(playerMessage(code));
+                sender.sendMessage(playerMessage());
                 playErrorSound(sender);
             }
-            DEBUG_LOGGER.error(debugSource, logMessage(code, message), throwable);
+            DEBUG_LOGGER.error(debugSource, logMessage(message), throwable);
         }));
     }
 
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @Nullable UUID senderId,
                                        @NotNull String message) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             final Player sender = senderId != null ? Bukkit.getPlayer(senderId) : null;
             if (sender != null) {
-                sender.sendMessage(playerMessage(code));
+                sender.sendMessage(playerMessage());
                 playErrorSound(sender);
             }
-            DEBUG_LOGGER.error(debugSource, logMessage(code, message));
+            DEBUG_LOGGER.error(debugSource, logMessage(message));
         }));
     }
-    
+
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @Nullable PRPlayer sender,
                                        @NotNull String message,
                                        @NotNull Throwable throwable) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null && sender.getOnlinePlayer().isOnline()) {
                 final Player player = sender.getOnlinePlayer();
-                player.sendMessage(playerMessage(code));
+                player.sendMessage(playerMessage());
                 playErrorSound(player);
             }
-            DEBUG_LOGGER.error(debugSource, logMessage(code, message), throwable);
+            DEBUG_LOGGER.error(debugSource, logMessage(message), throwable);
         }));
     }
 
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @Nullable PRPlayer sender,
                                        @NotNull String message) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null && sender.getOnlinePlayer().isOnline()) {
                 final Player player = sender.getOnlinePlayer();
-                player.sendMessage(playerMessage(code));
+                player.sendMessage(playerMessage());
                 playErrorSound(player);
             }
-            DEBUG_LOGGER.error(debugSource, logMessage(code, message));
+            DEBUG_LOGGER.error(debugSource, logMessage(message));
         }));
     }
-    
+
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @Nullable CommandSender sender,
                                        @NotNull String message,
                                        @NotNull Throwable throwable) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null) {
-                sender.sendMessage(playerMessage(code));
+                sender.sendMessage(playerMessage());
                 if (sender instanceof Player player) playErrorSound(player);
             }
-            DEBUG_LOGGER.error(debugSource, logMessage(code, message), throwable);
+            DEBUG_LOGGER.error(debugSource, logMessage(message), throwable);
         }));
     }
 
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @Nullable CommandSender sender,
                                        @NotNull String message) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx -> {
             if (sender != null) {
-                sender.sendMessage(playerMessage(code));
+                sender.sendMessage(playerMessage());
                 if (sender instanceof Player player) playErrorSound(player);
             }
-            DEBUG_LOGGER.error(debugSource, logMessage(code, message));
+            DEBUG_LOGGER.error(debugSource, logMessage(message));
         }));
     }
-    
+
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @NotNull String message) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                DEBUG_LOGGER.error(debugSource, logMessage(code, message))
+                DEBUG_LOGGER.error(debugSource, logMessage(message))
         ));
     }
 
     public static void unexpectedError(@NotNull DebugSource debugSource,
                                        @NotNull String message,
                                        @NotNull Throwable throwable) {
-        final String code = generateErrorCode(debugSource);
         INSTANCE.getTaskScheduler().schedule(Tasks.sync(INSTANCE, ctx ->
-                DEBUG_LOGGER.error(debugSource, logMessage(code, message), throwable)
+                DEBUG_LOGGER.error(debugSource, logMessage(message), throwable)
         ));
     }
 }
