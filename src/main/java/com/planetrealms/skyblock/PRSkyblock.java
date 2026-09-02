@@ -285,7 +285,7 @@ public final class PRSkyblock extends JavaPlugin implements PRProtocolPlatform {
 
                     final ProtocolServerData remoteServerData = ProtocolServerData.build();
                     remoteEventBus.post(new RemoteServerStartEvent(remoteServerData));
-                    this.serverStartupManager.informServerStartup(0);
+                    this.serverStartupManager.informServerStartup();
                 }))
         ).exceptionally(throwable -> {
             ErrorLog.unexpectedError(DebugSourceImpl.RABBITMQ, "Failed to initialize message queue", throwable);

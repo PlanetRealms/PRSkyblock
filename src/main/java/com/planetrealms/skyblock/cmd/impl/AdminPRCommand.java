@@ -106,7 +106,7 @@ public class AdminPRCommand extends PaperUsageCommandTree {
                 .then(new LiteralArgument("reconnect")
                         .executes((sender, args) -> {
                                     sender.sendMessage(ColorUtils.color("<yellow>Attempting to reconnect with proxy..."));
-                                    INSTANCE.getServerStartupManager().informServerStartup(0);
+                                    INSTANCE.getServerStartupManager().informServerStartup();
                                 }
                         )
                 );

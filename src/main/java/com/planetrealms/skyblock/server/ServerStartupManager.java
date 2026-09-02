@@ -17,20 +17,14 @@ import static com.planetrealms.skyblock.PRSkyblock.INSTANCE;
 public class ServerStartupManager {
     private final TaskScheduler taskScheduler = INSTANCE.getTaskScheduler();
 
-    public void informServerStartup(final int tries) {
+    public void informServerStartup() {
         final ProtocolServerData remoteServerData = ProtocolServerData.build();
         INSTANCE.getProxyEventBus().postToUpstreamAndWaitForResponse(new UpstreamServerStartupEvent(remoteServerData))
                 .thenAccept(result -> DEBUG_LOGGER.info(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Successfully established communication to upstream."))
                 .exceptionally(ex -> {
-                    if (tries >= 5) {
-                        ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Giving up after 5 tries to connect to upstream.", ex);
-                        return null;
-                    }
-
                     ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Unable to inform upstream about server startup. Retrying in 3 seconds.", ex);
 
-                    final int nextTry = tries + 1;
-                    this.taskScheduler.schedule(Tasks.later(INSTANCE, 60L, ctx -> this.informServerStartup(nextTry)));
+                    this.taskScheduler.schedule(Tasks.later(INSTANCE, 60L, ctx -> this.informServerStartup()));
 
                     return null;
                 });
