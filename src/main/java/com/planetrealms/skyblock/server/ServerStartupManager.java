@@ -23,11 +23,11 @@ public class ServerStartupManager {
                 .thenAccept(result -> DEBUG_LOGGER.info(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Successfully established communication to upstream."))
                 .exceptionally(ex -> {
                     if (tries >= 5) {
-                        ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Giving up after 5 tries to connect to upstream.");
+                        ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Giving up after 5 tries to connect to upstream.", ex);
                         return null;
                     }
 
-                    ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Unable to inform upstream about server startup. Retrying in 3 seconds.");
+                    ErrorLog.unexpectedError(DebugSourceImpl.PROTOCOL_COMMUNICATION, "Unable to inform upstream about server startup. Retrying in 3 seconds.", ex);
 
                     final int nextTry = tries + 1;
                     this.taskScheduler.schedule(Tasks.later(INSTANCE, 60L, ctx -> this.informServerStartup(nextTry)));
